@@ -24,6 +24,7 @@ const WALK={belt:1,split:1,junc:1};const BELTY={belt:1,split:1,junc:1};
 const TIERS=[null,{fe:1200,cu:1000,ic:100},{fe:3500,cu:3000,ic:600}],WIN=500;
 let warned=false,plan=null,raidNest=null,clutL=[],order=[],orderDirty=true,ordT=0,flowT=0,wrecks=new Map(),hqBurn=0,pops=[],seed,grid,rock,ore,blds,enemies,nests,fx,dist,flowDirty,groundDirty,inv,deliv,tier,pollution,waveN,waveT,spawnQ,time=0,pf=1,supply=10,demand=0,raidT,hq,started=false,paused=false,over=false,speed=1,tool='gun',rotOff=0,sel=null,infoB=null,lastBrown=0,kills=0,rocksL=[];
 const P={x:0,y:0,z:0,vy:0,yaw:0,pitch:-.12,hp:100,dead:0,hurtT:9,hurtFx:0,kick:0,ground:true};
+let mapSeed=0; // the map's own seed, fixed for a game: seed itself is rnd()'s running state and changes on every roll (flora, ground stains)
 function rnd(){seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}
 function hash(i){let t=Math.imul(i^0x9e3779b9,0x85ebca6b);t^=t>>>13;t=Math.imul(t,0xc2b2ae35);return((t^t>>>16)>>>0)/4294967296}
 const threat=()=>pollution/250;
