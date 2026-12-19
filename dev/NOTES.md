@@ -276,9 +276,10 @@ Then per user (Dec 19): defaults size 2, 95% plants/cluster, 81 clusters/ha, clu
 - Gestures: ZACT (drum, twiddle, flex, rub), picked at random with short rests by zapFidget(). A click presses with the index finger instead of shooting (ZP.tap, first .22 s); holding goes on to the weld or shoot pose as before.
 - zapParts() holds the hinge's stop: a plate folds at most 41 degrees against its arm. All changes to and from the hand and all gestures were checked for parts passing through each other.
 
-## v1.31 – new minerals, chiselled stone and painted surfaces (user picked the looks, Dec 19)
+## v1.33 – new minerals, chiselled stone and painted surfaces (user picked the looks, Dec 19)
 - Shapes: iron = crossed plates of an iron meteorite, coal = stacked graphite leaves, copper = smooth body cut by winding folds, blocking stone = 12 clusters of chiselled chunks after a picture the user sent (worn light edges, cracks). Shapes 0-5 are low, 6-11 tall; 01-world.js puts tall ones mostly inside rock patches. Each has a light version `rockN_l` beyond 45 m.
 - js/40-minerals-data.js (meshes), js/41-minerals.js (loader, look per mineral), tx/min_<stone|io|co|coal>_{c,n,m}.jpg. Made by models/minerals: bake_minerals.py (Blender: shapes, layout, bakes), then paint_minerals.py (plain Python with numpy and Pillow: colours, cracks, wear). The 07-gl.js shader reads the pictures from texture units 10-12 when uMoss is on.
 - Growth (moss, rust, patina, ash bloom) is NOT in the pictures: matOf() ties it to the Rocks sliders for amount, patch size and facing. The relief and edge burnish sliders also still work on minerals. The old generated minerals in 08-geom.js and the "Rock smoothing angle" slider are gone; old presets still load.
 - Walking heights of rocks and ores come from MESH[..].top.
 - Every picture loader sets crossOrigin='anonymous': the githack play links redirect pictures to another address, and WebGL refuses those without it.
+- Close up (within 24 m) a small repeating picture per mineral, tx/min_*_d.jpg from models/minerals/paint_detail.py, adds fine grain and slope, and makes worn edges and growth end crisply (user: the textures were blurry). matOf() dt = repeats per metre and depth. It replaces the calculated bumps on minerals, which were slower.

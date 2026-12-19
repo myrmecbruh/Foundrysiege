@@ -58,7 +58,7 @@ body.touch #act{display:block}body.touch #hint{right:110px}
 #needs .nb button:disabled{opacity:.45}#needs .nb button[data-n=craft]:not(:disabled){border-color:#f2b33d;color:#f2b33d}
 .tb{position:relative}.tb .hk{position:absolute;top:2px;left:4px;font-size:10px;color:#9aa2ae}
 /* build menu */
-#bm{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(112px + env(safe-area-inset-bottom));width:min(760px,calc(100vw - 16px));max-height:calc(100vh - 200px);background:#15181cf2;border:1px solid #3a414c;border-radius:12px;padding:8px;display:none;gap:8px;z-index:7;box-shadow:0 8px 30px #000a}
+#bm{box-sizing:border-box;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(112px + env(safe-area-inset-bottom));width:min(760px,calc(100vw - 16px));max-height:calc(100vh - 200px);background:#15181cf2;border:1px solid #3a414c;border-radius:12px;padding:8px;display:none;gap:8px;z-index:7;box-shadow:0 8px 30px #000a}
 .bmf{display:flex;flex-direction:column;gap:3px;flex:0 0 152px;overflow:auto}.bmf button{display:flex;align-items:center;gap:8px;min-height:34px;padding:0 8px;text-align:left;background:#1d2127;border:1px solid transparent;border-radius:7px;font-size:13px}
 .bmf button b{width:9px;height:18px;border-radius:2px;background:var(--c);flex:none}.bmf button.on{background:#2a3038;border-color:#5a6472}.bmf button:hover,.bmg button:hover{background:#2a3038}
 #bm kbd{font:11px/16px system-ui;min-width:16px;text-align:center;border-radius:3px;background:#0e1114;color:#8e96a3}#bm kbd.on{background:#f2b33d;color:#1a1408;font-weight:700}

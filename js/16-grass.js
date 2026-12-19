@@ -36,8 +36,8 @@ function floraGeo(kind){const T=[];
     br(x+dx*len,y+dy*len,z+dz*len,nx/l,ny/l,nz/l,len*.65,h0+(1-h0)*.55,dep+1)}};br(0,0,0,0,1,0,.14,0,0)}
  const o=new Float32Array(T.length*7);T.forEach((v,i)=>o.set([...v[0],...v[1],v[2]],i*7));return o}
 // ---- cluster centres: fixed per map + density; each cluster is mostly one kind ----
-function floraClusters(){const key=seed+':'+VIS.clut+':'+GRS.clusters+':'+GRS.csize;if(floraCl&&floraKey===key)return floraCl;floraKey=key;
- let sd=(Math.abs(seed|0)%2147483646)+1;const r=()=>(sd=(sd*16807)%2147483647)/2147483647;
+function floraClusters(){const key=mapSeed+':'+VIS.clut+':'+GRS.clusters+':'+GRS.csize;if(floraCl&&floraKey===key)return floraCl;floraKey=key;
+ let sd=(Math.abs(mapSeed|0)%2147483646)+1;const r=()=>(sd=(sd*16807)%2147483647)/2147483647;
  const area=W*S*H*S/10000,n=Math.round(area*GRS.clusters*Math.min(VIS.clut,3)),cl=[];
  for(let k=0;k<n;k++){const x=r()*W*S,z=r()*H*S,ty=Math.floor(r()*FLORA.length),rad=GRS.csize*(.45+r()*.9);cl.push({x,z,ty,rad})}
  floraAll=null;return floraCl=cl}
@@ -46,7 +46,7 @@ function floraStain(g){const ga=hx(GRS.colA),gb=hx(GRS.colB);for(const c of flor
   px=c.x/S*TS,py=c.z/S*TS,R=c.rad*1.5/S*TS,gr=g.createRadialGradient(px,py,0,px,py,R);gr.addColorStop(0,`rgba(${col},.8)`);gr.addColorStop(.6,`rgba(${col},.45)`);gr.addColorStop(1,`rgba(${col},0)`);g.fillStyle=gr;g.fillRect(px-R,py-R,2*R,2*R)}}
 function floraBuild(){const cl=floraClusters(),M=grassMaskData(),F=grassFootData(),fw=W*GF,per=FLORA.map(()=>[]);
  // each plant gets its own random stream (map seed, cluster, plant), so a plant skipped near a crystal or building doesn't shift every plant after it
- let sd=1;const r=()=>(sd=(sd*16807)%2147483647)/2147483647,sz=GRS.size,s0=Math.abs(seed|0);
+ let sd=1;const r=()=>(sd=(sd*16807)%2147483647)/2147483647,sz=GRS.size,s0=Math.abs(mapSeed|0);
  for(let ci=0;ci<cl.length;ci++){const c=cl[ci],n=Math.round(FLORA[c.ty].den*PI*c.rad*c.rad*GRS.dens/100);
   for(let j=0;j<n;j++){sd=(Math.imul(s0^Math.imul(ci+1,0x9E3779B1)^Math.imul(j+1,0x85EBCA77),0x27D4EB2F)>>>0)%2147483646+1;r();let t2=c.ty;if(r()<.18){t2=Math.floor(r()*FLORA.length);if(r()<.6)continue}const f=FLORA[t2];
    const g=Math.sqrt(-2*Math.log(r()+1e-6))*c.rad*.55,b=r()*2*PI,x=c.x+Math.cos(b)*g,z=c.z+Math.sin(b)*g,tx=Math.floor(x/S),tz=Math.floor(z/S);

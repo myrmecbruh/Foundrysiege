@@ -5,7 +5,7 @@ const nodes=[];
 function node(t,d0,d1){for(let k=0;k<300;k++){const a=rnd()*6.28,d=d0+rnd()*(d1-d0),x=Math.round(W/2+Math.cos(a)*d),y=Math.round(H/2+Math.sin(a)*d*.66);if(x<5||y<5||x>=W-5||y>=H-5)continue;if(nodes.some(n=>Math.hypot(n[0]-x,n[1]-y)<14))continue;
  for(let j=y-2;j<=y+2;j++)for(let i=x-2;i<=x+2;i++)rock[j*W+i]=0;nodes.push([x,y]);ore[y*W+x]={t,a:(3000+rnd()*2000)|0};return}}
 function newGame(){
- seed=(Math.random()*1e9)|0;gBase=null;grid=new Array(W*H).fill(null);rock=new Uint8Array(W*H);ore=new Array(W*H).fill(null);
+ seed=(Math.random()*1e9)|0;mapSeed=seed;gBase=null;grid=new Array(W*H).fill(null);rock=new Uint8Array(W*H);ore=new Array(W*H).fill(null);
  blds=[];enemies=[];nests=[];fx=[];wrecks=new Map();order=[];orderDirty=true;flowT=0;inv={fe:180,cu:180,ic:0,am:80,io:0,co:0,coal:0};deliv={fe:0,cu:0,ic:0};tier=1;pollution=0;waveN=0;waveT=600;spawnQ=[];plan=null;raidNest=null;time=0;pf=1;raidT=200;over=false;sel=null;kills=0;hqBurn=0;
  for(let k=0;k<34;k++){const x=rnd()*W,y=rnd()*H;if(Math.hypot(x-W/2,(y-H/2)*1.4)<14)continue;blob(x,y,1+rnd()*2.6,i=>rock[i]=1)}
  nodes.length=0;{const hx=W/2-3,hy=H/2-3;{const a0=rnd()*6.28;['io','co','coal'].forEach((t,k)=>{for(let tr=0;tr<40;tr++){const a=a0+k*2.094+(rnd()-.5)*.5,d=14+rnd()*3+tr*.15,x=Math.round(W/2+Math.cos(a)*d),y=Math.round(H/2+Math.sin(a)*d*.75);
