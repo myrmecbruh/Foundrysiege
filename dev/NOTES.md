@@ -260,3 +260,12 @@ Then per user (Dec 19): defaults size 2, 95% plants/cluster, 81 clusters/ha, clu
 ## v1.25 – dark ports (user asked, Dec 19)
 - The tunnels of input and output ports, and the six HQ intakes, fade to black over the first 42 cm. js/39-dark.js explains it: port models darken in the shader of 32-textured.js (instance flag m3.w = 2, set by txPut for port_in0/port_out0), items in the shader of 07-gl.js (set DK around item3(), see put() in 08-geom.js).
 - Items start and stop 0.7 m behind the mouth, so nothing pops up or vanishes in view. Looks only: belt timing and storage are unchanged. Ports above ground level (with a lift) have the dark tunnel, but items still appear at the foot of the lift.
+
+## v1.26 – the Halo zapper (user approved, Dec 19)
+- js/42-zapper-data.js (meshes), js/43-zapper.js (everything else), tx/zapper_*. Made in Blender by `zapper/scripts` (halo2.py shapes and poses, bake.py, pack.py). The old five boxes in 11-render.js only draw until the pictures have loaded, or with the L key.
+- Purely mechanical, by the user's wish: a geared ring with a motor, four hinged arms with pistons, a turntable under each plate, and a tentacle cable that runs off screen. Nothing on it floats (that belongs to the enemies), and no part of the player's body shows. It is tinted by nothing; a small painted tab in the family colour pops up instead.
+- Poses (ZP.SH, the user's choice): idle = closed claw, mine = barrel, shoot = plates thrown wide, weld = two plates against two like a wrench with a thin laser from each tip, build = folded plates, for every placing tool and Delete. zapWant() picks the pose: with the Zapper it follows what is under the crosshair (zapSee, same order as fire()), then falls back to idle.
+- A change takes ZP.DUR = .55 s and can be interrupted. Looks only: fire() still hits at once, at the same rate and damage. fire() tells zapFire() what it did, which replaces the tracer.
+- Weld lasers are amber because ghosts are bright cyan. Ghost frames and modules were made more see-through so the lasers show.
+- 32-textured.js: txDraw() is split out of flush so the tool can be drawn after the depth buffer is cleared.
+- On narrow screens the tool is smaller and nearer the middle.
