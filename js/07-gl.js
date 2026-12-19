@@ -126,7 +126,7 @@ void main(){vec3 d=normalize(uF+vP.x*uTan.x*uR+vP.y*uTan.y*uUp);float el=d.y,az=
  skyP=gl.createProgram();gl.attachShader(skyP,sh(gl.VERTEX_SHADER,VS));gl.attachShader(skyP,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(skyP);
  for(const u of['uR','uUp','uF','uSun','uM1','uM2','uM3','uHor','uZen','uFogC','uTan','uT','uDay','uFogK','uLandOK','uLand'])skyU[u]=gl.getUniformLocation(skyP,u);
  // painted 360° backdrop (land.webp: 180° wide, mirrored); procedural layers until it loads
- const li=new Image();li.onload=()=>{const t=gl.createTexture();gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,li);gl.generateMipmap(gl.TEXTURE_2D);
+ const li=new Image();li.crossOrigin='anonymous';li.onload=()=>{const t=gl.createTexture();gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,li);gl.generateMipmap(gl.TEXTURE_2D);
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.MIRRORED_REPEAT);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.activeTexture(gl.TEXTURE0);landOK=1};li.src='land.webp';
  skyVAO=gl.createVertexArray();gl.bindVertexArray(skyVAO);const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);gl.bindVertexArray(null)}
 let tod0=Math.random();const lerp3=(a,b,t)=>a.map((x,i)=>x+(b[i]-x)*t),nrm3=v=>{const l=Math.hypot(...v)||1;return v.map(x=>x/l)};

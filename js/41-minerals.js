@@ -1,4 +1,4 @@
-// ---------- minerals from Blender (v1.30): iron, copper, coal, chiselled stone, with painted surfaces ----------
+// ---------- minerals from Blender (v1.31): iron, copper, coal, chiselled stone, with painted surfaces ----------
 // Data: 40-minerals-data.js and tx/min_*, made by models/minerals (bake_minerals.py in Blender, then paint_minerals.py). MINIDX[name]=[offset,vertices,corners].
 // A vertex is 14 bytes: position 3 x int16 (/16000), normal 3 x int8 (/127), one spare byte, picture position 2 x uint16 (/65535). Then one uint16 vertex number per triangle corner.
 // Pictures per mineral: _c colour, _n surface direction in the mineral's own space, _m red = open (dark = crevice), green = worn edge, blue = shine.
@@ -11,7 +11,7 @@ function mineralMeshes(){const raw=atob(MINB64),u8=new Uint8Array(raw.length);fo
   mesh(nm,g);MESH[nm].top=top}
  const an=gl.getExtension('EXT_texture_filter_anisotropic'),small=matchMedia('(pointer:coarse)').matches,tiny={c:[110,108,112],n:[128,255,128],m:[255,0,80]};
  for(const s of['stone','io','co','coal'])MINTX.t[s]=['c','n','m'].map(k=>{const t=gl.createTexture();gl.activeTexture(gl.TEXTURE10);gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([...tiny[k],255]));gl.activeTexture(gl.TEXTURE0);
-  const i=new Image();i.onload=()=>{let src=i;if(small){src=document.createElement('canvas');src.width=src.height=1024;src.getContext('2d').drawImage(i,0,0,1024,1024)}
+  const i=new Image();i.crossOrigin='anonymous';i.onload=()=>{let src=i;if(small){src=document.createElement('canvas');src.width=src.height=1024;src.getContext('2d').drawImage(i,0,0,1024,1024)}
    gl.activeTexture(gl.TEXTURE10);gl.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,src);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);if(an)gl.texParameteri(gl.TEXTURE_2D,an.TEXTURE_MAX_ANISOTROPY_EXT,4);gl.activeTexture(gl.TEXTURE0);MINTX.ok++};
   i.onerror=()=>console.warn('missing picture min_'+s+'_'+k);i.src='tx/min_'+s+'_'+k+'.jpg';return t});
  gl.useProgram(prog);gl.uniform1i(U.uXC,10);gl.uniform1i(U.uXN,11);gl.uniform1i(U.uXM,12)}

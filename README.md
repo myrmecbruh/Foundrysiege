@@ -2,7 +2,7 @@
 
 Browser factory/defence game (WebGL, plain JS, no build step). Open `index.html` from any static web server.
 
-- `index.html`, `style.css`, `js/`, `tx/`, `land.webp` — the game (v1.30).
+- `index.html`, `style.css`, `js/`, `tx/`, `land.webp` — the game (v1.31).
 - `dev/` — dev notes (`dev/NOTES.md`, read first) and test scripts.
 - `models/modules/` — battletech player modules: game GLBs (`glb/`), PBR textures (`textures/`: color, normal, ORM, glow), Blender sources.
 - `models/enemies/` — Stalker, Wraith, Colossus, Fabricator game GLBs + Blender source.
