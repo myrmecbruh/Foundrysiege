@@ -28,12 +28,13 @@ function zapInit(){const raw=atob(ZPB64),u8=new Uint8Array(raw.length);for(let i
  Promise.all(['c','n','m'].map(load)).then(t=>{TXR.tex.zapper=t;ZP.ok=true}).catch(e=>console.warn(e.message))}
 // ---------- which pose ----------
 // what the Zapper would do to the thing under the crosshair; same order as fire()
+// (_fnw: unfinished or damaged; a built turret that is only short of ammo still gets the hand)
 function zapSee(){const o=eye(),f=fwd();let t=40,k=null;for(const e of enemies){const q=raySph(o,f,[e.x*S,EH[e.t],e.y*S],EN[e.t].r*S*1.4);if(q>0&&q<t){t=q;k='shoot'}}for(const n of nests){const q=raySph(o,f,[n.cx*S,.6,n.cy*S],1.5);if(q>0&&q<t){t=q;k='shoot'}}
- if(aim.hit&&aim.t<t){k=null;if(typeof clickTarget==='function'&&clickTarget())return'hand';if(aim.b&&frameNeedsWork(aim.b)&&aim.t<16)k='weld';else if(!aim.b&&aim.t<20&&nodes.some(n=>Math.abs(n[0]-aim.cell[0])<=1&&Math.abs(n[1]-aim.cell[1])<=1&&ore[n[1]*W+n[0]]))k='mine'}return k}
-function zapWant(now){if(tool==='inspect')return'idle';if(tool!=='gun')return'build';if(now-ZP.ft<.5)return ZP.kind;const k=zapSee();if(k!==ZP.see){ZP.see=k;ZP.seeT=now}return now-ZP.seeT>(k==='hand'&&aim.b&&/^(belt|wall)$/.test(aim.b.t)?.4:k?.12:.2)?k||'idle':ZP.pose==='build'?'idle':ZP.pose}
+ if(aim.hit&&aim.t<t){k=null;if(typeof clickTarget==='function'&&clickTarget()&&!_fnw(aim.b))return'hand';if(aim.b&&frameNeedsWork(aim.b)&&aim.t<16)k='weld';else if(!aim.b&&aim.t<20&&nodes.some(n=>Math.abs(n[0]-aim.cell[0])<=1&&Math.abs(n[1]-aim.cell[1])<=1&&ore[n[1]*W+n[0]]))k='mine'}return k}
+function zapWant(now){if(tool==='inspect')return'idle';if(tool!=='gun')return'build';if(ZP.pose==='hand'&&typeof CLK!=='undefined'&&CLK.b&&!CLK.foe&&CLK.t0!==ZP.tk){ZP.tk=CLK.t0;if(now-CLK.t0/1000<.2)ZP.tap=now}if(now-ZP.ft<.5)return ZP.kind;const k=zapSee();if(k!==ZP.see){ZP.see=k;ZP.seeT=now}return now-ZP.seeT>(k==='hand'&&aim.b&&/^(belt|wall)$/.test(aim.b.t)?.4:k?.12:.2)?k||'idle':ZP.pose==='build'?'idle':ZP.pose}
 // called by fire() instead of the old tracer
 // the first moment of a click on something you can open is a press with a finger, not a shot; holding goes on to zap
-function zapFire(kind,dist){if(!ZP.ok||!TXR.on)return false;if(typeof CLK!=='undefined'&&CLK.b&&!CLK.foe&&acting&&performance.now()-CLK.t0<220){if(performance.now()-ZP.tap*1000>300)ZP.tap=performance.now()/1000;return true}ZP.kind=kind;ZP.d=dist;ZP.ft=performance.now()/1000;return true}
+function zapFire(kind,dist){if(!ZP.ok||!TXR.on)return false;if(ZP.pose==='hand'&&typeof CLK!=='undefined'&&CLK.b&&!CLK.foe&&acting&&performance.now()-CLK.t0<220)return true;ZP.kind=kind;ZP.d=dist;ZP.ft=performance.now()/1000;return true}
 // joint state: r ring turn, nz nozzle travel, a = per arm [arm angle, plate pitch, turntable, slide round the ring]
 const zHold=(p,c)=>{if(p==='hand'){let best=null;for(let i=0;i<4;i++){const q=ZP.TH-45-90*i,r=q+360*Math.round((c-q)/360);if(!best||Math.abs(r-c)<Math.abs(best.r-c))best={r,i}}return{r:best.r,nz:ZP.nz,th:best.i,a:[0,1,2,3].map(i=>ZP.HN[(i-best.i+4)%4].slice())}}
  const h=ZP.SH[p];return{r:h[0]+180*Math.round((c-h[0])/180),nz:h[4],a:[0,1,2,3].map(i=>[h[1],h[2],h[3],i%2?h[5]:-h[5]])}}; // these look the same after half a turn

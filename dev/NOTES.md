@@ -271,7 +271,7 @@ Then per user (Dec 19): defaults size 2, 95% plants/cluster, 81 clusters/ha, clu
 - On narrow screens the tool is smaller and nearer the middle.
 
 ## v1.29 – the waiting hand (Dec 19)
-- With the Zapper in hand, anything a click would open (clickTarget() in 44-click.js: the HQ bench, ghosts, frames, machines) puts the tool in the 'hand' pose: a thumb and three fingers that fidget until you click. Belts and walls need a longer look (.4 s) so the tool does not change all the time while you look around a factory. Enemies in front still win.
+- With the Zapper in hand, anything a click would open (clickTarget() in 44-click.js: the HQ bench, built frames, machines) puts the tool in the 'hand' pose: a thumb and three fingers that fidget until you click. Belts and walls need a longer look (.4 s) so the tool does not change all the time while you look around a factory. Enemies in front still win. Ghosts, unfinished frames and frames with knocked-out modules show the weld pose instead (v1.30, the user meant built frames), although a click opens them too.
 - 43-zapper.js: joints are now per arm ({r, nz, a:[[arm, pitch, turntable, slide] x4]}). zHold('hand') makes whichever arm is nearest the thumb's place (ZP.TH) the thumb; the two outer fingers slide round the ring toward the middle one.
 - Gestures: ZACT (drum, twiddle, flex, rub), picked at random with short rests by zapFidget(). A click presses with the index finger instead of shooting (ZP.tap, first .22 s); holding goes on to the weld or shoot pose as before.
 - zapParts() holds the hinge's stop: a plate folds at most 41 degrees against its arm. All changes to and from the hand and all gestures were checked for parts passing through each other.
