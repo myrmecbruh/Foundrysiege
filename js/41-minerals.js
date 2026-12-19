@@ -1,4 +1,4 @@
-// ---------- minerals from Blender (v1.29): iron, copper, coal, chiselled stone, with painted surfaces ----------
+// ---------- minerals from Blender (v1.30): iron, copper, coal, chiselled stone, with painted surfaces ----------
 // Data: 40-minerals-data.js and tx/min_*, made by models/minerals (bake_minerals.py in Blender, then paint_minerals.py). MINIDX[name]=[offset,vertices,corners].
 // A vertex is 14 bytes: position 3 x int16 (/16000), normal 3 x int8 (/127), one spare byte, picture position 2 x uint16 (/65535). Then one uint16 vertex number per triangle corner.
 // Pictures per mineral: _c colour, _n surface direction in the mineral's own space, _m red = open (dark = crevice), green = worn edge, blue = shine.
