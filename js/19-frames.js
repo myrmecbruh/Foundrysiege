@@ -1,0 +1,154 @@
+// ---------- stage 2: frames with slot grids, shaped modules, in-world fitting, presets ----------
+// A frame is 1 tile (2 m) wide, L tiles long, H cubes tall; each 2 m cube = 2x2x2 slots of 1 m.
+// Module voxels are stored in world-aligned slot coords (ix along x, iy along y, iz up) relative to the frame's corner.
+const FR={fr1:{L:1,H:1},fr2:{L:2,H:1},fr3:{L:3,H:1},fr4:{L:2,H:2},fr5:{L:1,H:2}};
+for(const k in FR){const f=FR[k];DEF[k]={n:'Frame 1×'+f.L+'×'+f.H,cost:{kit:f.L*f.H},hp:150*f.L*f.H,d:`Empty frame, ${2}×${2*f.L}×${2*f.H} slots. Fit modules into it with the Module tool, then weld them.`};FP[k]=[1,f.L];BH[k]=2*f.H;BIG[k]=1}
+const SLAB=[[0,0,0],[1,0,0],[0,1,0],[1,1,0]],CUBE=SLAB.concat(SLAB.map(v=>[v[0],v[1],1]));
+const MOD={
+ power:{n:'Power hookup',v:[[0,0,0]],cost:{wire:2,fe:1},rule:'port',c:'#d9b23a',d:'Connects the frame to the power grid. Needed by every powered module.'},
+ in:{n:'Input port',v:[[0,0,0]],cost:{fe:2},rule:'port',c:'#3f7fd0',d:'Accepts items from a belt on the side it faces.'},
+ out:{n:'Output port',v:[[0,0,0]],cost:{fe:2},rule:'port',c:'#e8a030',d:'Pushes products onto a belt on the side it faces. Above the bottom layer a chute drops them down.'},
+ store:{n:'Storage bay',v:SLAB,cost:{fe:4},c:'#7a8494',d:'+200 item storage.'},
+ armor:{n:'Armour',v:[[0,0,0],[1,0,0]],cost:{arm:2},rule:'outer',c:'#5c636d',d:'200 HP shield: absorbs hits from its side before they reach what is behind it. Must sit on an outer face.'},
+ drill:{n:'Drill head',v:SLAB,cost:{motor:1,gear:2,fe:2},rule:'bottom',pow:8,pol:1,c:'#c48a3a',d:'Bottom layer, over an ore node: 30 ore/min.'},
+ furnace:{n:'Furnace',v:CUBE,cost:{fe:6,arm:2},pow:10,pol:2,c:'#8a4a2a',d:'Ore to plates, 15/min. Runs at half speed unless a fan touches it.'},
+ press:{n:'Press',v:[[0,0,0],[1,0,0],[2,0,0],[1,1,0]],cost:{motor:1,fe:4},pow:6,pol:1,c:'#5f7f9a',d:'Iron plates to rods (30/min), gears (15/min) or armour (10/min); pick in Inspect.'},
+ drawer:{n:'Drawer',v:[[0,0,0],[1,0,0]],cost:{motor:1,fe:2},pow:4,c:'#b0703a',d:'Copper plates to wire, 30 wire/min.'},
+ fan:{n:'Fan',v:[[0,0,0],[1,0,0],[0,0,1],[1,0,1]],cost:{motor:1,fe:2},rule:'fan',pow:2,c:'#9fb0c0',d:'Cools the furnace or generator it touches. Outer face, facing out sideways or up, never down.'},
+ gun:{n:'Gun mount',v:SLAB,cost:{motor:1,gear:2,arm:2},rule:'top',pow:4,c:'#454a52',d:'Turret. Top layer with nothing above, so it can turn and aim up. Fires ammo from storage.'},
+ gencore:{n:'Generator core',v:CUBE,cost:{motor:1,wire:4,arm:4},pol:5,c:'#6a5a4a',d:'Burns 15 coal/min for 40 MW (half without a fan). Needs a power hookup to export.'},
+ speed:{n:'Speed motor',v:[[0,0,0],[0,1,0]],cost:{motor:1,wire:2},pow:5,tier:2,c:'#4f7fb0',d:'+50% speed for the work module it touches.'}};
+const MODS=Object.keys(MOD),WORK={drill:1,furnace:1,press:1,drawer:1,gencore:1,gun:1};
+// all distinct orientations of each shape (24 rotations, deduped)
+(function(){const R=[];const rx=v=>[v[0],-v[2],v[1]],ry=v=>[v[2],v[1],-v[0]],rz=v=>[-v[1],v[0],v[2]];
+ const seen=new Set(),seqs=[[]];for(let i=0;i<6;i++){const n=seqs.length;for(let j=0;j<n;j++)for(const f of[rx,ry,rz])seqs.push(seqs[j].concat([f]))}
+ for(const k of MODS){const out=[],keys=new Set();for(const s of seqs){let vs=MOD[k].v.map(v=>s.reduce((a,f)=>f(a),v));const m=[0,1,2].map(i=>Math.min(...vs.map(v=>v[i])));vs=vs.map(v=>v.map((x,i)=>x-m[i]));vs.sort((a,b)=>a[2]-b[2]||a[1]-b[1]||a[0]-b[0]);const key=JSON.stringify(vs);if(!keys.has(key)){keys.add(key);out.push(vs)}if(out.length>=24)break}MOD[k].or=out}})();
+const fdim=b=>[2*b.fw,2*b.fh,2*FR[b.t].H];
+function fOcc(b){const o=new Map();for(const m of b.mods)for(const v of m.vx)o.set(v.join(),m);return o}
+// place-check: returns reason string or null
+function modFit(b,k,vx,face){const[nx,ny,nz]=fdim(b),M=MOD[k],occ=fOcc(b),set=new Set(vx.map(v=>v.join()));
+ for(const v of vx){if(v[0]<0||v[1]<0||v[2]<0||v[0]>=nx||v[1]>=ny||v[2]>=nz)return 'Does not fit inside the frame';if(occ.has(v.join()))return 'Slots taken'}
+ if((M.tier||1)>tier)return 'Locked — reach tier '+M.tier;
+ if(!vx.some(v=>v[2]===0||(!set.has([v[0],v[1],v[2]-1].join())&&occ.has([v[0],v[1],v[2]-1].join()))))return 'Needs support underneath'; // a module is rigid: one supported slot holds it up
+ const outer=v=>v[0]===0||v[1]===0||v[0]===nx-1||v[1]===ny-1||v[2]===nz-1;
+ if(M.rule==='bottom'){if(vx.some(v=>v[2]!==0))return 'Must be on the bottom layer';if(k==='drill'&&!vx.some(v=>ore[(b.y+(v[1]>>1))*W+b.x+(v[0]>>1)]))return 'Must sit over an ore node'}
+ if(M.rule==='top'&&Math.max(...vx.map(v=>v[2]))!==nz-1)return 'Its top must be the frame\'s top layer';
+ if(M.rule==='outer'&&!vx.some(outer))return 'Must be on an outer face';
+ if(M.rule==='port'){if(face<0)return 'No outer face here'}
+ if(M.rule==='fan'){if(face<0)return 'Must be on an outer face, not facing down'}
+ return null}
+// facing for ports (cycle with R) and fans (from their thin axis)
+function portFaces(b,v){const[nx,ny]=fdim(b),f=[];if(v[0]===nx-1)f.push(0);if(v[1]===ny-1)f.push(1);if(v[0]===0)f.push(2);if(v[1]===0)f.push(3);return f}
+function fanFace(b,vx){const[nx,ny,nz]=fdim(b),ext=[0,1,2].map(i=>Math.max(...vx.map(v=>v[i]))-Math.min(...vx.map(v=>v[i])));
+ if(ext[0]===0){if(vx[0][0]===nx-1)return 0;if(vx[0][0]===0)return 2}if(ext[1]===0){if(vx[0][1]===ny-1)return 1;if(vx[0][1]===0)return 3}if(ext[2]===0&&vx[0][2]===nz-1)return 4;return -1}
+// world-aligned slot coords of a canonical (u across, v along the length toward the front, z up) slot, and canonical dir → world dir
+function canon(b,u,v,z){const[nx,ny]=fdim(b);switch(b.d){case 0:return[v,u,z];case 1:return[1-u,v,z];case 2:return[nx-1-v,1-u,z];default:return[u,ny-1-v,z]}}
+const cdir=(b,c)=>c==='front'?b.d:c==='back'?(b.d+2)%4:c==='right'?(b.d+1)%4:(b.d+3)%4;
+// presets: frame shape + module layout in canonical coords
+const PRESET={
+ miner:{fr:'fr1',m:[['drill',[[0,0,0],[1,0,0],[0,1,0],[1,1,0]]],['power',[[0,0,1]],'back'],['out',[[1,1,1]],'front']]},
+ turret:{fr:'fr1',m:[['in',[[0,0,0]],'back'],['power',[[1,0,0]],'back'],['armor',[[0,1,0],[1,1,0]]],['gun',[[0,0,1],[1,0,1],[0,1,1],[1,1,1]]]]},
+ smelter:{fr:'fr3',m:[['in',[[0,0,0]],'back'],['power',[[1,0,0]],'back'],['furnace',[[0,1,0],[1,1,0],[0,2,0],[1,2,0],[0,1,1],[1,1,1],[0,2,1],[1,2,1]]],['fan',[[1,3,0],[1,4,0],[1,3,1],[1,4,1]]],['out',[[0,5,0]],'front']]},
+ gen:{fr:'fr3',m:[['in',[[0,0,0]],'back'],['power',[[1,0,0]],'back'],['gencore',[[0,1,0],[1,1,0],[0,2,0],[1,2,0],[0,1,1],[1,1,1],[0,2,1],[1,2,1]]],['fan',[[1,3,0],[1,4,0],[1,3,1],[1,4,1]]]]},
+ press:{fr:'fr2',m:[['in',[[0,0,0]],'back'],['power',[[1,0,0]],'back'],['press',[[0,1,0],[0,2,0],[0,3,0],[1,2,0]]],['drawer',[[0,1,1],[0,2,1]]],['out',[[1,3,0]],'front']]}};
+DEF.press={n:'Parts press',cost:{kit:2},hp:300,d:'Preset: 1×2×1 frame with press + drawer: plates to rods, gears or armour, and copper to wire.'};FP.press=[1,2];
+for(const t in PRESET){const p=PRESET[t];FP[t]=FP[p.fr];BH[t]=BH[p.fr];const c=Object.assign({},DEF[p.fr].cost);for(const[k]of p.m)for(const i in MOD[k].cost)c[i]=(c[i]||0)+MOD[k].cost[i];DEF[t].cost=c;DEF[t].d=`Preset: ${DEF[p.fr].n} frame with `+p.m.map(m=>MOD[m[0]].n.toLowerCase()).join(', ')+'. Place it, then weld the frame and each module with the Zapper.'}
+// make a frame building (from a frame tool or a preset)
+function frameInit(b,preset){b.mods=[];b.st={};b.fin='any';b.fout='any';b.pr='rod';b.fx=null;b.am=0;b.ang=-1.57;b.tc=0;b.tgt=null;b.pri='near';
+ if(preset){const P_=PRESET[preset];b.preset=preset;for(const[k,cv,cd]of P_.m){const vx=cv.map(c=>canon(b,c[0],c[1],c[2]));b.mods.push({k,vx,face:cd?cdir(b,cd):(k==='fan'?fanFace(b,vx):-1),ghost:1,paid:0,wp:0,p:0})}}
+ frameCalc(b)}
+function frameCalc(b){const built=b.mods.filter(m=>!m.ghost&&!m.ko),touch=(a,c)=>a.vx.some(v=>c.vx.some(w=>Math.abs(v[0]-w[0])+Math.abs(v[1]-w[1])+Math.abs(v[2]-w[2])===1));
+ const F={power:built.some(m=>m.k==='power'),ins:built.filter(m=>m.k==='in'),outs:built.filter(m=>m.k==='out'),cap:20+200*built.filter(m=>m.k==='store').length,work:[]};
+ for(const m of built)if(WORK[m.k]){let mult=1;if(built.some(s=>s.k==='speed'&&touch(s,m)))mult*=1.5;if((m.k==='furnace'||m.k==='gencore')&&!built.some(f=>f.k==='fan'&&touch(f,m)))mult*=.5;m.mult=mult;F.work.push(m)}
+ F.prod=new Set();for(const m of F.work){if(m.k==='drill')F.prod.add('io').add('co').add('coal');if(m.k==='furnace')F.prod.add('fe').add('cu');if(m.k==='press')F.prod.add('rod').add('gear').add('arm');if(m.k==='drawer')F.prod.add('wire')}
+ const base=DEF[b.t].hp;b.mhp=base;if(!b.ghost)b.hp=Math.min(b.hp,b.mhp);b.fx=F}
+const stN=b=>Object.values(b.st).reduce((a,v)=>a+v,0);
+function stAdd(b,k,n){n=n||1;if(stN(b)+n>b.fx.cap)return false;b.st[k]=(b.st[k]||0)+n;return true}
+function stTake(b,k,n){n=n||1;if((b.st[k]||0)<n)return false;b.st[k]-=n;if(!b.st[k])delete b.st[k];return true}
+// item arriving from a belt in lane (sx,sy)
+function frameAccept(b,item,sx,sy){if(b.ghost||!b.fx)return false;if(b.fin!=='any'&&item!==b.fin)return false;
+ for(const p of b.fx.ins){const l=portLane(b,p);if(l[0]===sx&&l[1]===sy){if(b.fx.prod.size&&!b.fx.prod.has(item)&&stN(b)>=b.fx.cap*.75)return false;return stAdd(b,item)}}return false} // inputs leave a quarter of storage free for products
+const PRESS={rod:{in:{fe:1},k:1,rate:30},gear:{in:{fe:2},k:1,rate:15},arm:{in:{fe:3},k:1,rate:10}};
+function frameUpd(b,dt){const F=b.fx;b.work=false;b.fpw=0;b.fsup=0;b.fpol=0;if(b.hit>0)b.hit-=dt;if(b.off)return;const pw=F.power?pf:0;
+ for(const m of F.work){const M=MOD[m.k];let on=false;
+  if(m.k==='gencore'){if(!F.power)continue;if((m.fuel||0)<=0&&stTake(b,'coal'))m.fuel=4/m.mult;if(m.fuel>0){m.fuel-=dt;b.fsup+=40*m.mult;on=true}}
+  else if(m.k==='gun'){if(!F.power||!b.st.am)continue;const used=gun(b,12,b.st.am,dt,14*pw,BH[b.t]+.6,1.6);if(used>0){stTake(b,'am',Math.min(used,b.st.am));on=true}else on=!!b.tgt}
+  else if(pw>0){const rate=m.mult*pw/60;
+   if(m.k==='drill'){const v=m.vx.find(v=>ore[(b.y+(v[1]>>1))*W+b.x+(v[0]>>1)]),ni=v&&(b.y+(v[1]>>1))*W+b.x+(v[0]>>1),o=v&&ore[ni];if(o&&o.a>0&&stN(b)<F.cap){m.p+=dt*30*rate;on=true;while(m.p>=1&&stN(b)<F.cap){m.p--;o.a--;stAdd(b,o.t);if(o.a<=0){ore[ni]=null;groundDirty=true;break}}}}
+   if(m.k==='furnace'){const k=(b.st.io||0)>=(b.st.co||0)?'io':'co';if(b.st[k]){m.p+=dt*15*rate;on=true;if(m.p>=1){m.p=0;stTake(b,k);stAdd(b,k==='io'?'fe':'cu')}}}
+   if(m.k==='press'){const r=PRESS[b.pr];if(Object.keys(r.in).every(i=>(b.st[i]||0)>=r.in[i])&&stN(b)<F.cap){m.p+=dt*r.rate*rate;on=true;if(m.p>=1){m.p=0;for(const i in r.in)stTake(b,i,r.in[i]);stAdd(b,b.pr,r.k)}}}
+   if(m.k==='drawer'){if(b.st.cu&&stN(b)<F.cap){m.p+=dt*15*rate;on=true;if(m.p>=1){m.p=0;stTake(b,'cu');stAdd(b,'wire',2)}}}}
+  m.on=on;if(on){b.work=true;b.fpw+=M.pow||0;b.fpol+=M.pol||0}}
+ // output ports push products (anything, if the frame makes nothing)
+ for(const p of F.outs){p.cd=(p.cd||0)-dt;if(p.cd>0)continue;const l=portLane(b,p),t=laneAt(l[0],l[1]);if(!t||t===b)continue;
+  for(const k of Object.keys(b.st)){if(F.prod.size&&!F.prod.has(k))continue;if(b.fout!=='any'&&k!==b.fout)continue;if(accept(t,k,l[0]-DX[p.face],l[1]-DY[p.face])){stTake(b,k);p.cd=.25;break}}}}
+// ---------- aiming into a frame's slots ----------
+function frameRay(){const o=eye(),f=fwd();let best=null;
+ for(const b of blds){if(!FR[b.t]||b.dead)continue;const[nx,ny,nz]=fdim(b),x0=b.x*S,z0=b.y*S,mn=[x0,0,z0],mx=[x0+nx,nz,z0+ny];
+  let t0=0,t1=30;const oo=[o[0],o[1],o[2]],ff=[f[0],f[1],f[2]];let ok=true;for(let i=0;i<3;i++){if(Math.abs(ff[i])<1e-9){if(oo[i]<mn[i]||oo[i]>mx[i]){ok=false;break}continue}let a=(mn[i]-oo[i])/ff[i],c=(mx[i]-oo[i])/ff[i];if(a>c)[a,c]=[c,a];t0=Math.max(t0,a);t1=Math.min(t1,c);if(t0>t1){ok=false;break}}
+  if(!ok||(best&&t0>best.t))continue;
+  const occ=fOcc(b);let t=t0+1e-4,prev=null,hit=null,last=null;for(let s=0;s<40&&t<t1;s++){const p=[oo[0]+ff[0]*t-x0,oo[1]+ff[1]*t,oo[2]+ff[2]*t-z0],v=[Math.floor(p[0]),Math.floor(p[2]),Math.floor(p[1])];
+   if(v[0]>=0&&v[1]>=0&&v[2]>=0&&v[0]<nx&&v[1]<ny&&v[2]<nz){if(occ.has(v.join())){hit={v,m:occ.get(v.join())};break}last=v;prev=v}
+   // step to next voxel boundary
+   let dt_=1e9;for(const[i,c]of[[0,p[0]],[1,p[1]],[2,p[2]]]){const fi=ff[i];if(Math.abs(fi)<1e-9)continue;const nb=fi>0?Math.floor(c)+1:Math.ceil(c)-1;dt_=Math.min(dt_,(nb-c)/fi)}t+=Math.max(dt_,1e-4)+1e-4}
+  best={b,t:t0,hit,anchor:hit?prev:last}}
+ return best}
+// ---------- Frame tool and Module tool ----------
+let frShape='fr1',modK='power',modRot=0,modAim=null;const FRS=Object.keys(FR);
+function modCandidate(){const r=frameRay();if(!r||!r.anchor||r.b.ghost)return r?{b:r.b,hit:r.hit,err:r.b.ghost?'Weld the frame first':'Aim at an empty slot'}:null;
+ const ors=MOD[modK].or,o=ors[modRot%ors.length];let firstErr=null;
+ for(const anchorV of o){const vx=o.map(v=>[v[0]-anchorV[0]+r.anchor[0],v[1]-anchorV[1]+r.anchor[1],v[2]-anchorV[2]+r.anchor[2]]);
+  let face=-1;if(MOD[modK].rule==='port'){const fs=portFaces(r.b,vx[0]);face=fs.length?fs[modFi%fs.length]:-1}if(modK==='fan'){face=fanFace(r.b,vx)}
+  const e=modFit(r.b,modK,vx,face);if(!e)return{b:r.b,vx,face,hit:r.hit};if(!firstErr)firstErr={b:r.b,vx,face,err:e}}
+ return firstErr}
+function modPlace(){const c=modCandidate();if(!c||!c.vx||c.err){if(c&&c.err)toast(c.err,1);return}c.b.mods.push({k:modK,vx:c.vx,face:c.face,ghost:1,paid:0,wp:0,p:0});frameCalc(c.b);P.kick=.5}
+function modWeld(b,dt){const m=b.mods.find(m=>m.ghost);if(!m)return false;
+ if(!m.paid){const miss=payParts(MOD[m.k].cost,nearHQ());if(miss){if(time>weldMsgT){weldMsgT=time+2;toast('Need '+costStr(miss)+' for '+MOD[m.k].n+(nearHQ()?'':' (refill at the HQ)'),1)}return true}m.paid=1}
+ m.wp=Math.min(1,m.wp+dt/(1+Object.values(MOD[m.k].cost).reduce((a,v)=>a+v,0)*.15));if(m.wp>=1){m.ghost=0;frameCalc(b);burst(b.cx,b.cy,1,10,'#9fe8ff',3);toast(MOD[m.k].n+' fitted')}return true}
+function modGrind(b,m){if(m.paid||!m.ghost){const c=MOD[m.k].cost;for(const k in c){const put=packAdd(k,c[k]);if(c[k]>put)inv[k]=(inv[k]||0)+c[k]-put}}b.mods.splice(b.mods.indexOf(m),1);frameCalc(b)}
+// ---------- drawing ----------
+const MC={};for(const k of MODS)MC[k]=hx(MOD[k].c);
+function slotW(b,v){return[b.x*S+v[0]+.5,v[2]+.5,b.y*S+v[1]+.5]} // world centre of a slot
+function frame3(b,T){const[nx,ny,nz]=fdim(b),x0=b.x*S,z0=b.y*S,hit=b.hit>0,st=hit?C.hit:C.steel,dk=C.dark;
+ put('box',x0+nx/2,0,z0+ny/2,0,0,0,nx,.12,ny,C.slab||dk);
+ // posts at every cube corner, beams along the top of every layer
+ for(let i=0;i<=nx;i+=2)for(let j=0;j<=ny;j+=2)put('box',x0+i,0,z0+j,0,0,0,.14,nz,.14,st);
+ for(let h=2;h<=nz;h+=2){for(let i=0;i<=nx;i+=2)put('boxc',x0+i,h-.05,z0+ny/2,0,0,0,.1,.1,ny,st);for(let j=0;j<=ny;j+=2)put('boxc',x0+nx/2,h-.05,z0+j,0,0,0,nx,.1,.1,st)}
+ for(const m of b.mods||[]){const M=MOD[m.k],lo=[0,1,2].map(i=>Math.min(...m.vx.map(v=>v[i]))),hi=[0,1,2].map(i=>Math.max(...m.vx.map(v=>v[i]))),c=[x0+(lo[0]+hi[0]+1)/2,(lo[2]+hi[2]+1)/2,z0+(lo[1]+hi[1]+1)/2],sz=[hi[0]-lo[0]+1,hi[2]-lo[2]+1,hi[1]-lo[1]+1];
+  const tr=m.ghost&&!GH,col=hit||m.hit>0?C.hit:m.ko?C.dark:M.rule==='port'?C.steel:MC[m.k],ga=m.ghost?.25+.5*m.wp:0;
+  const box=(cx,cy,cz,sx,sy,sz_,cl,e)=>tr?put('boxc',cx,cy,cz,0,0,0,sx,sy,sz_,[.45,.85,1],ga,true):put('boxc',cx,cy,cz,0,0,0,sx,sy,sz_,cl,e||0);
+  if(tr||!MODEL[m.k]||!modDraw(b,m,T,col)){if(m.vx.length===sz[0]*sz[1]*sz[2])box(c[0],c[1],c[2],sz[0]*.9,sz[1]*.9,sz[2]*.9,col);else for(const v of m.vx){const w=slotW(b,v);box(w[0],w[1],w[2],.9,.9,.9,col)}}
+  if(m.hit>0)m.hit-=.016;if(m.ghost)continue;if(m.ko){if(Math.random()<.04)burst(c[0]/S,c[2]/S,c[1],2,'#ffd060',3);continue}const on=m.on;
+  if(m.k==='drill'&&!MODEL.drill){const a=T*(on?8:0);for(let i=0;i<3;i++)put('cone',c[0]+Math.cos(a+i*2.1)*.5,-.05,c[2]+Math.sin(a+i*2.1)*.5,0,0,PI,.35,.5,.35,C.light)}
+  if((m.k==='furnace'||m.k==='gencore')&&!MODEL.furnace)box(c[0],c[1]+.2,c[2],sz[0]*.92,.25,sz[2]*.92,on?C.glow:C.dark,on?.9:0);
+  if(m.k==='fan'&&m.face>=0){const n=m.face<4?[DX[m.face],0,DY[m.face]]:[0,1,0],p=[c[0]+n[0]*.48,c[1]+n[1]*.48,c[2]+n[2]*.48],a=T*(on?12:1);
+   for(let i=0;i<4;i++){const r=a+i*PI/2;if(m.face===4)put('boxc',p[0],p[1],p[2],0,r,0,1.6,.04,.25,C.light);else put('boxc',p[0],p[1],p[2],m.face%2?PI/2:0,0,r,.04,1.6,.25,C.light)}}
+  if(M.rule==='port'&&m.face>=0)portModel(b,m,T);
+  if(m.k==='gun'){at(c[0],c[2],-(b.ang||0));pt('cyl',0,c[1]+.3,0,1.6,.2,1.6,C.dark);pt('boxc',.2,c[1]+.7,0,1.1,.5,.8,col);pt('rodx',.6,c[1]+.75,.18,1.4,.16,.16,C.dark);pt('rodx',.6,c[1]+.75,-.18,1.4,.16,.16,C.dark)}}}
+function modPreview(){if(!started)return;const c=modCandidate();modAim=c;if(!c||!c.vx)return;const ok=!c.err;GH=ok?[.35,1,.5,.45]:[1,.35,.3,.45];for(const v of c.vx){const w=slotW(c.b,v);put('boxc',w[0],w[1],w[2],0,0,0,.96,.96,.96,GH)}GH=null}
+// ---------- toolbar: Frame and Module tools ----------
+function mkTool(lbl,onclick,draw){const b=document.createElement('button');b.className='tb';b.innerHTML=`<canvas width="56" height="56"></canvas><div>${lbl}</div><div class="k"></div>`;draw(b.querySelector('canvas').getContext('2d'));b.onclick=onclick;bar.insertBefore(b,tbs.miner);return b}
+const frBtn=mkTool('Frame',()=>{if(FR[tool])frShape=FRS[(FRS.indexOf(frShape)+1)%FRS.length];setTool(frShape)},c=>{c.strokeStyle='#9aa8ba';c.lineWidth=3;c.strokeRect(14,14,28,28);c.beginPath();c.moveTo(14,14);c.lineTo(22,8);c.lineTo(50,8);c.lineTo(42,14);c.moveTo(50,8);c.lineTo(50,36);c.lineTo(42,42);c.stroke()});
+const modBtn=mkTool('Module',()=>{setTool('module');bmToggle()},c=>{c.fillStyle='#d9b23a';c.fillRect(12,26,16,16);c.fillStyle='#4f7fb0';c.fillRect(28,26,16,16);c.fillRect(28,10,16,16)});
+const _setTool=setTool;setTool=function(t){if(t==='module'){tool='module';actUp();for(const k in tbs)tbs[k].classList.remove('on');sel=null;$('act').textContent='FIT'}else _setTool(t);frBtn.classList.toggle('on',!!FR[t]);modBtn.classList.toggle('on',t==='module');
+ frBtn.querySelector('.k').innerHTML=FR[t]||tool===frShape?DEF[frShape].n.replace('Frame ',''):'';modBtn.querySelector('.k').innerHTML=MOD[modK].n.split(' ')[0];
+ if(FR[t])$('hint').innerHTML=`${DEF[t].n} — ${costStr(DEF[t].cost)} · tap Frame again (or E) for another shape. ${DEF[t].d}`;
+ if(t==='module'){const M=MOD[modK];$('hint').innerHTML=`${M.n} — ${costStr(M.cost)} · ${M.d} Aim into a frame and click to place, then weld it with the Zapper. R turns · M tips over · ${isTouch()?'tap Module again':'3 or B'} opens the build menu · E next in its family.`}};
+addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;const k=e.key.toLowerCase();if(k==='e'&&FR[tool]){frShape=FRS[(FRS.indexOf(frShape)+1)%FRS.length];setTool(frShape)}if(k==='e'&&tool==='module')bmNext()});
+const _rotate=rotate;rotate=function(){if(tool==='module'){modTurn('yaw');return}_rotate()};
+const _rotBld=rotBld;rotBld=function(b){if(b&&b.mods&&b.mods.length){toast('Remove the modules before rotating a frame',1);return}_rotBld(b)};
+// ---------- Inspect panel for frames ----------
+function framePanel(b){const F=b.fx,L=t=>`<div class="lbl">${t}</div>`;let h='';
+ if(b.ghost)return L('Ghost frame: weld it with the Zapper, then fit and weld modules.');
+ h+=`<div>${F.power?ic('pow')+' powered':'<span style="color:#ff6b5a">No power hookup</span>'} · storage ${stN(b)}/${F.cap}</div>`;
+ h+=`<div>${Object.keys(b.st).length?Object.keys(b.st).map(k=>`<span class="cst">${ic(k)}${b.st[k]}</span>`).join(''):'empty'}</div>`;
+ h+=L('Modules')+b.mods.map(m=>`<div>${m.ghost?'◌ ':m.ko?'✖ ':m.on?'● ':'○ '}${MOD[m.k].n}${m.ghost?' (weld it)':m.ko?' <span style="color:#ff6b5a">knocked out — weld to repair</span>':m.hp!==undefined&&m.hp<modMax(m)?' '+Math.round(m.hp/modMax(m)*100)+'%':''}${m.mult&&m.mult!==1&&!m.ghost?' ×'+m.mult:''}</div>`).join('');
+ if(b.mods.some(m=>m.k==='press'&&!m.ghost))h+=L('Press makes')+seg('pr',[['rod',ic('rod')+' Rods'],['gear',ic('gear')+' Gears'],['arm',ic('arm')+' Armour']],b.pr);
+ const opts=[['any','Any']].concat(['io','co','coal','fe','cu','am','rod','gear','wire'].map(k=>[k,ic(k)]));
+ if(F.ins.length)h+=L('Input ports accept')+seg('fin',opts,b.fin);if(F.outs.length)h+=L('Output ports send')+seg('fout',opts,b.fout);
+ if(b.mods.some(m=>m.k==='gun'))h+=L('Target')+seg('pri',[['near','Nearest'],['tough','Toughest'],['fly','Flyers']],b.pri);
+ return h+L('Delete tool on a module grinds just that module.')}
+for(const k in FR)OFFABLE[k]=1;
+const prBtn=mkTool('Press',()=>setTool('press'),c=>{c.fillStyle='#5f7f9a';c.fillRect(10,30,36,14);c.fillStyle='#c9d1dc';c.fillRect(24,12,8,18);c.fillStyle='#b0703a';c.fillRect(12,20,10,8)});
+const _setTool2=setTool;setTool=function(t){_setTool2(t);prBtn.classList.toggle('on',t==='press');if(t==='press')$('hint').innerHTML=`${DEF.press.n} — ${costStr(DEF.press.cost)} · ${DEF.press.d}`};
+for(const t in tbs){const e=tbs[t].querySelector('.k');if(DEF[t])e.innerHTML=costStr(DEF[t].cost)}prBtn.querySelector('.k').innerHTML=costStr(DEF.press.cost);

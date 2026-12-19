@@ -1,0 +1,49 @@
+// ---------- blueprints: save any frame's layout as your own preset, place copies ----------
+// Stored in localStorage 'fs-bp' (new key): [{id,name,fr,m:[[k,[[u,v,z]..],cd|null]],set:{...}}]. Each becomes PRESET/DEF 'bp<id>'.
+const BP_MAX=16,BP_SET=['fin','fout','pr','ar','sw','pri'];
+let BPS=[],bpCur=null;
+const bpKey=id=>'bp'+id;
+function bpRegister(bp){const t=bpKey(bp.id),fr=bp.fr;PRESET[t]={fr,m:bp.m,bp:1,set:bp.set};
+ const c=Object.assign({},DEF[fr].cost);for(const[k]of bp.m)for(const i in MOD[k].cost)c[i]=(c[i]||0)+MOD[k].cost[i];
+ DEF[t]={n:bp.name,cost:c,hp:DEF[fr].hp,d:`Blueprint: ${DEF[fr].n} with `+bp.m.map(m=>MOD[m[0]].n.toLowerCase()).join(', ')+'. Place it, then weld the frame and each module.'};
+ FP[t]=FP[fr];BH[t]=BH[fr];BIG[t]=1}
+function bpUnregister(id){const t=bpKey(id);delete PRESET[t];delete DEF[t];delete FP[t];delete BH[t];delete BIG[t]}
+function bpSave(){try{localStorage.setItem('fs-bp',JSON.stringify(BPS))}catch(e){}}
+function bpLoad(){let a=[];try{a=JSON.parse(localStorage.getItem('fs-bp')||'[]')}catch(e){}
+ BPS=(Array.isArray(a)?a:[]).filter(b=>b&&FR[b.fr]&&Array.isArray(b.m)&&b.m.every(m=>MOD[m[0]]&&Array.isArray(m[1])));for(const b of BPS)bpRegister(b);bpCur=BPS.length?BPS[0].id:null}
+// world-aligned slot → canonical (u across, v toward the front, z up), by inverting canon()
+function bpCanon(b){const[nx,ny,nz]=fdim(b),L=Math.max(nx,ny),map=new Map();for(let u=0;u<2;u++)for(let v=0;v<L;v++)for(let z=0;z<nz;z++){const w=canon(b,u,v,z);if(w[0]>=0&&w[1]>=0&&w[0]<nx&&w[1]<ny)map.set(w.join(),[u,v,z])}return map}
+function bpFromFrame(b){const map=bpCanon(b),dirs=['front','back','right','left'],m=[];
+ for(const md of b.mods){const cv=md.vx.map(v=>map.get(v.join()));if(cv.some(x=>!x))return null;const cd=md.face>=0&&md.face<4&&MOD[md.k].rule==='port'?dirs.find(d=>cdir(b,d)===md.face):null;m.push([md.k,cv,cd||null])}
+ const set={};for(const k of BP_SET)if(b[k]!==undefined)set[k]=b[k];return{fr:b.t,m,set}}
+function bpAddFrom(b){if(!b||!FR[b.t]||!b.mods.length){toast('Fit some modules first',1);return null}
+ if(BPS.length>=BP_MAX){toast('Blueprint limit ('+BP_MAX+') — delete one first',1);return null}
+ const d=bpFromFrame(b);if(!d){toast('Could not read this layout',1);return null}
+ const sig=JSON.stringify([d.fr,d.m]),dup=BPS.find(x=>JSON.stringify([x.fr,x.m])===sig);if(dup){toast('Same as blueprint “'+dup.name+'”',1);return dup}
+ const id=BPS.reduce((a,x)=>Math.max(a,x.id),0)+1,base=b.preset&&DEF[b.preset]&&!PRESET[b.preset].bp?DEF[b.preset].n:DEF[b.t].n.replace(' frame','');
+ const bp={id,name:base+' '+id,fr:d.fr,m:d.m,set:d.set};BPS.push(bp);bpRegister(bp);bpSave();bpCur=id;toast('Saved blueprint “'+bp.name+'”',1);bpRefresh();return bp}
+function bpDelete(id){const i=BPS.findIndex(x=>x.id===id);if(i<0)return;for(const b of blds)if(b.preset===bpKey(id))b.preset=null;BPS.splice(i,1);if(tool===bpKey(id))setTool('gun');bpUnregister(id);bpSave();if(bpCur===id)bpCur=BPS.length?BPS[0].id:null;bpRefresh()}
+function bpRename(id,n){const bp=BPS.find(x=>x.id===id);n=String(n||'').trim().slice(0,24);if(!bp||!n)return;bp.name=n;DEF[bpKey(id)].n=n;bpSave();if(tool===bpKey(id))setTool(tool);else bpRefresh()}
+// blueprints follow frame placement rules (ore is fine); parts are paid when welding
+const _bpCanPlace=canPlace;canPlace=function(t,x,y,d){if(PRESET[t]&&PRESET[t].bp){const e=_bpCanPlace(PRESET[t].fr,x,y,d);return e&&e.startsWith('Need ')?null:e}return _bpCanPlace(t,x,y,d)};
+// placing applies the saved settings (port filters, recipe, switch mode, targeting)
+const _bpPlace=place;place=function(t,x,y,d,quiet){const b=_bpPlace(t,x,y,d,quiet);if(b&&PRESET[t]&&PRESET[t].set){for(const k in PRESET[t].set)b[k]=PRESET[t].set[k];frameCalc(b)}return b};
+// ghost preview: presets and blueprints draw as their frame with modules (not the old building models)
+let prevF=null;function prevFrame(t,x,y,d){if(prevF&&prevF.k===t+','+x+','+y+','+d)return prevF.b;const p=PRESET[t],b=mk(p.fr,x,y,d);frameInit(b,t);b.ghost=1;prevF={k:t+','+x+','+y+','+d,b};return b}
+// toolbar button: click to pick the current blueprint, click again for the next one
+const bpBtn=mkTool('Blueprint',()=>{if(!BPS.length){toast('No blueprints yet — Inspect a built frame and press “Save as blueprint”',1);return}
+ if(tool.startsWith('bp')&&PRESET[tool]){const i=BPS.findIndex(x=>bpKey(x.id)===tool);bpCur=BPS[(i+1)%BPS.length].id}if(!PRESET[bpKey(bpCur)])bpCur=BPS[0].id;setTool(bpKey(bpCur))},
+ c=>{c.strokeStyle='#8fd8ff';c.lineWidth=2;c.strokeRect(12,14,32,28);c.setLineDash([3,3]);c.strokeRect(18,20,20,16);c.setLineDash([]);c.fillStyle='#8fd8ff';c.fillRect(12,42,32,3)});
+const bpList=(()=>{const e=document.createElement('div');e.id='bpl';document.body.appendChild(e);return e})();
+function bpRefresh(){bpBtn.querySelector('.k').textContent=BPS.length?BPS.length+' saved':'none';
+ const on=tool.startsWith('bp')&&!!PRESET[tool];bpBtn.classList.toggle('on',on);bpList.style.display=on?'block':'none';if(!on)return;
+ bpList.innerHTML=`<div class="lbl">Blueprints · click the button again for the next · R rotates</div>`+BPS.map(x=>{const t=bpKey(x.id);return `<div class="bprow${t===tool?' on':''}" data-id="${x.id}"><button data-b="pick">${t===tool?'▶ ':''}</button><input data-b="name" value="${x.name.replace(/"/g,'&quot;')}" maxlength="24"><button data-b="q" title="Queue its parts on the HQ workbench">Queue</button><button data-b="del" title="Delete blueprint">✕</button><div class="bpc">${DEF[t]?costStr(DEF[t].cost):''}</div></div>`}).join('')}
+bpList.addEventListener('click',e=>{const bt=e.target.closest('button');if(!bt)return;const id=+bt.closest('.bprow').dataset.id,a=bt.dataset.b;
+ if(a==='pick'){bpCur=id;setTool(bpKey(id))}if(a==='del')bpDelete(id);if(a==='q'&&DEF[bpKey(id)])queueFor(DEF[bpKey(id)].cost)});
+bpList.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')e.target.blur()});bpList.addEventListener('keyup',e=>e.stopPropagation());
+bpList.addEventListener('change',e=>{const r=e.target.closest('.bprow');if(r&&e.target.dataset.b==='name')bpRename(+r.dataset.id,e.target.value)});
+const _bpSetTool=setTool;setTool=function(t){_bpSetTool(t);if(t.startsWith('bp')&&PRESET[t]){bpCur=+t.slice(2);$('hint').innerHTML=`${DEF[t].n} — ${costStr(DEF[t].cost)} · ${DEF[t].d}`}bpRefresh()};
+// frame panel: save the inspected frame as a blueprint
+const _bpFramePanel=framePanel;framePanel=function(b){let h=_bpFramePanel(b);if(b.ghost||!b.mods.length)return h;return h+`<div class="row"><button data-a="bpsave">Save as blueprint</button></div>`};
+$('info').addEventListener('click',e=>{const bt=e.target.closest('button');if(bt&&bt.dataset.a==='bpsave'&&infoB){const bp=bpAddFrom(infoB);if(bp)setTool(bpKey(bp.id))}});
+bpLoad();bpRefresh();

@@ -1,0 +1,37 @@
+// ---------- pinned "needed for ghosts" list + slimmer toolbar (v1.19) ----------
+// Lists the parts every unfinished frame and module still needs, what is in your backpack and at the HQ.
+// "Craft missing" queues the shortfall on the HQ workbench from anywhere; walking into HQ range packs them for you.
+function ghostNeeds(){const need={};let n=0;for(const b of blds){if(b.dead)continue;
+  if(b.ghost&&!b.paid){n++;for(const i in b.cost){const v=b.cost[i]-((b.got&&b.got[i])||0);if(v>0)need[i]=(need[i]||0)+v}}
+  if(b.mods)for(const m of b.mods)if(m.ghost&&!m.paid){n++;for(const i in MOD[m.k].cost)need[i]=(need[i]||0)+MOD[m.k].cost[i]}}return{need,n}}
+const needsEl=(()=>{const e=document.createElement('div');e.id='needs';document.body.appendChild(e);return e})();
+let needsHTML='',needsMin=false,wasNear=null;try{needsMin=localStorage.getItem('fs-needs')==='min'}catch(e){}
+function craftMissing(){const{need,n}=ghostNeeds();if(!n){toast('No ghosts waiting for parts',1);return}queueFor(need);needsHTML=''}
+function needsUpdate(){const{need,n}=ghostNeeds(),keys=Object.keys(need),bp=document.getElementById('bpl'),hide=!started||over||!n||(bp&&bp.style.display==='block');
+ needsEl.style.display=hide?'none':'block';if(hide){needsHTML='';return}
+ const mm=$('mm').getBoundingClientRect();needsEl.style.top=Math.round(mm.bottom+30)+'px';
+ const near=nearHQ();let short=0;const rows=keys.map(k=>{const p=pack[k]||0,h=inv[k]||0,v=need[k],st=p>=v?'ok':(near?p+h:p+h)>=v?'hq':'no';if(st==='no')short++;
+  return `<tr class="${st}"><td>${ic(k)} ${escN(IT[k]?IT[k].n:k)}</td><td>${v}</td><td>${p}</td><td>${h}</td></tr>`}).join('');
+ const wb=wbQ.length?`Workbench: ${wbQ.length} queued`+(wbP>=0?` · ${Math.round(wbP*100)}%`:(()=>{const m=wbMissing();return m?' · waiting for '+costStr(m):''})()):'Workbench idle';
+ const html=`<div class="nh"><b>Needed for ${n} ghost${n>1?'s':''}</b><button data-n="min" title="${needsMin?'Show':'Hide'} the list">${needsMin?'+':'–'}</button></div>`+(needsMin?'':
+  `<table><tr><th></th><th>Need</th><th>Pack</th><th>HQ</th></tr>${rows}</table><div class="nf">${wb}</div><div class="nb"><button data-n="craft"${short?'':' disabled'}>Craft missing${isTouch()?'':' (C)'}</button>${near?'<button data-n="take">Pack them</button>':''}</div>`
+  +`<div class="nf">${near?'At the HQ: welding uses HQ stock.':'Away from the HQ you weld from your pack.'}</div>`);
+ if(html!==needsHTML){needsHTML=html;needsEl.innerHTML=html}}
+const escN=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+needsEl.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;e.stopPropagation();const a=b.dataset.n;
+ if(a==='min'){needsMin=!needsMin;try{localStorage.setItem('fs-needs',needsMin?'min':'')}catch(_){}}if(a==='craft')craftMissing();if(a==='take')hqAction('tkg');needsHTML='';needsUpdate()});
+// auto-pack on arrival at the HQ
+const _ndHud=hud;hud=function(){_ndHud();if(!started)return;const near=nearHQ();if(near&&wasNear===false&&ghostNeeds().n){const before=JSON.stringify(pack);hqAction('tkg');if(JSON.stringify(pack)===before)toast('At the HQ: welding near here uses HQ stock')}wasNear=near;needsUpdate()};
+// ---------- toolbar: tools only; presets stay in the game for blueprints and tests but leave the bar ----------
+const HIDDEN_TOOLS=['miner','smelter','asm','gen','turret','tesla','scrub','uplink'];
+for(const t of HIDDEN_TOOLS)if(tbs[t])tbs[t].style.display='none';
+for(const b of[typeof prBtn!=='undefined'&&prBtn,typeof poBtn!=='undefined'&&poBtn])if(b)b.style.display='none';
+// hotkeys 1-7 follow the bar: conveyor, frame, module, blueprint, wall, router, junction
+const HOTBAR=[()=>setTool('belt'),()=>frBtn.click(),()=>modBtn.click(),()=>bpBtn.click(),()=>setTool('wall'),()=>setTool('split'),()=>setTool('junc')];
+const HOTKEY_LBL=['1','2','3','4','5','6','7'];
+[tbs.belt,frBtn,modBtn,bpBtn,tbs.wall,tbs.split,tbs.junc].forEach((b,i)=>{if(!b)return;const k=document.createElement('div');k.className='hk';k.textContent=HOTKEY_LBL[i];b.appendChild(k)});
+addEventListener('keydown',e=>{if(!started||e.target&&e.target.tagName==='INPUT')return;const k=e.key.toLowerCase();if(bmKey(k)){e.stopImmediatePropagation();e.preventDefault();return}
+ if(/^[0-9=\-]$/.test(k)){e.stopImmediatePropagation();const i=+k-1;if(i>=0&&HOTBAR[i])HOTBAR[i]()}
+ if(k==='c'&&!e.repeat)craftMissing()},true);
+// mouse wheel cycles the visible tools only
+{const order=()=>['gun','inspect','belt',frShape,'module'].concat(BPS.length?[bpKey(bpCur||BPS[0].id)]:[]).concat(['wall','split','junc','del']);gc.addEventListener('wheel',e=>{e.stopImmediatePropagation();e.preventDefault();const o=order(),i=o.indexOf(FR[tool]?frShape:tool),n=o[(Math.max(0,i)+(e.deltaY>0?1:o.length-1))%o.length];setTool(n)},{capture:true,passive:false})}

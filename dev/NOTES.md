@@ -1,0 +1,262 @@
+# Foundry Siege – dev notes (read first)
+
+Artifact slug fc47b8e4-19d6-4bed-af27-534911be4e1f. Bump the version in index.html (welcome card) on every publish. Standing approval to republish.
+
+## Layout (since v0.72)
+Multi-file artifact, no build step. Classic <script> tags share one global scope, loaded in order:
+00-core (constants, defs, state, rnd) · 01-world (map gen, newGame) · 02-flow (enemy flow field) · 03-buildings (place/remove/upd, I/O slots INS/OUTS) · 04-enemies · 05-sim (step, waves, win/lose) · 06-ground2d (ground texture, 2D icons, belt geometry helpers) · 07-gl (WebGL init, main + sky shaders, skyState) · 08-geom (mesh builders, rocks/minerals, facetGeom, put/pt/at batching, matOf) · 09-models (bld3, enemy3, item3) · 10-camera (aim, spec) · 11-render · 12-player (terrH, collide, act, paint, fire) · 13-ui (toolbar, inspect panel, HUD, debug panel) · 14-input · 15-loop (frame, begin, boot).
+- Small change: edit_version with path js/NN-x.js. Everything is global: grep all files before adding a name.
+- Top-level code runs at load in file order; a function used at load must be defined in the same or an earlier file.
+- Local check: fetch all files with read_file paths into src/, then `node dev/check.js src shot.png 4` (syntax check + headless Chromium run, start shift, console errors, screenshot). Ignore FPS under swiftshader.
+
+## Design facts and history
+See the v0.71 handoff: balance table, kept features (Inspect controls, fixed I/O slots, INSET 0.9 bodies, wrecks, junction auto-place, rotate resets belts to Auto-bend, right-click = Zapper), rendering (instanced put/pt/at, facetGeom smoothing groups, world-space procedural textures, burnish), belt visuals (plates S+0.04, curve top radius S/2±0.31S, thin inner arc rail – never fill inner corner).
+Rejected: chamfered rock edges; routers feeding any wall; stretched brushed metal on buildings.
+Traps: S=2 m/tile vs TS=12 px/tile; uMoss>.5 = rock/mineral, uTex ground, uPl plates (1 straight, 2 curve), uVM zapper; ground normal must point up; don't change localStorage keys fs-dbg, fs-presets, fs-vis or slider meanings.
+Open: v0.61 curve-join crack and v0.62 speckle fix unconfirmed; moons/landscape unchecked on a GPU; ideas: belt lifts, save game.
+
+## Sky (v0.73, matched to a user reference picture: twilight alien vista)
+07-gl.js initSky: deep violet sky, diagonal Milky Way band (normal nB, 3D fbm, dust lanes), white/blue stars with 4-point flares on bright ones, ringed gas giant on uM1 (ray-sphere + ring plane rn, Cassini gap, planet shadow on ring), small moons uM2/uM3 (dark sides fade into bright sky), sun hidden behind bodies (occ), perspective cloud sheet lit orange toward sun, 4 landscape layers (0 farthest): ridges, mesas, chunky needle-spire clusters, massive arches (layers 1-3), lavender haze hzC. skyState palette: violet day/night, orange dusk.
+Check: `node dev/sky.js src prefix` screenshots dusk/night/day toward sun or the giant.
+
+## Painted backdrop (v0.74)
+land.webp = landscape cut from the user's reference painting (1774x500, RGBA, alpha = land). Made in a cloud session: SegFormer-ADE sky mask, refined with a gradient-boosted colour classifier + guided filter, fringe colours decontaminated. Shader maps 1774 px to 180° azimuth (MIRRORED_REPEAT gives 360°), angular scale 1:1, image row 480 = horizon (v=(380-asin(el)*564.68)/500). textureGrad fixes the az=±π mip seam. Texture on unit 3. Lit by time of day (lv), hazed toward hzC. The procedural layers remain as the fallback until the image loads (uLandOK). A true equirectangular panorama (e.g. Blockade Labs Skybox AI) can replace it: change the mapping to u=az/(2π), wrap REPEAT.
+
+## Creatures (v0.75)
+08-geom.js: lathe(cf,rf,m,n,f0,f1,close) sweeps a circle along a curve with smooth normals. Organic primitives, each along +x from 0 to 1, radius .5: seg (limb), spike (horn/stinger), hook (claw/mandible arc, curls to +y; roll ±PI/2 to curl sideways), shell (plated half dome with keel, flat underside), abd (ring-grooved abdomen), pod (egg), band (open ring for stripes), wingm (flat membrane, draw transparent).
+09-models.js: lim(m,a,b,th) draws a primitive from local point a to b; leg3(hip,foot,l1,l2) two-bone IK leg with knee joint and claw. pt() now takes a 13th arg tr (transparent; then the 9th arg is alpha). enemy3: crawl = soldier ant, brute = horned armoured beetle, fly = wasp; tripod gait from e.ph, mandibles open after a bite (e.ac). Colours in BUGC.
+Check: `node dev/bugs.js src prefix` (close-ups away from the HQ).
+
+## Robots (v0.76) – user: "make them robots, you're not fighting nature"
+Enemies are machines now. Hard-surface primitives added: beam (box x 0..1), rodx (closed cylinder x 0..1), hexp (hex plate), tbox (tapered armour block, y 0..1), blade (rotor). legM(): box thigh, telescoping piston shin, axle joints, foot pad. crawl = skitter drone (hex hull, sensor dome, cutter claws, 6 legs); brute = juggernaut walker (armour hull, hazard stripes, ram, turret with twin cannons that recoil after a hit, exhaust stacks, 4 legs); fly = quad-rotor drone (spinning blades + blur discs, nose gun). Colours in BUGC. The organic primitives (shell, abd, pod, wingm...) remain for other uses. Game text still says "nests" and "creatures"; not yet reworded.
+
+## Biomechanical faction (v0.77) – user: "more biomechanical, sleeker, far-future"; nests are robot factories
+Look: pearl ceramic + graphite with glowing seams (BUGC: crawl magenta, brute orange core, fly cyan). legB(): sleek thigh, blade shin tapering to a point, glowing knee ring. crawl = Stalker (slit visor, dorsal fins, segmented glowing scorpion tail, 6 blade legs); brute = Colossus (graphite carapace, pearl armour, exposed pulsing core in a rib cage, plasma prongs that recoil after a hit, 4 legs); fly = Wraith (dart hull, swept wings with glow strips, engine ring). Nests render as fab3() Fabricators (hex foundation, 3 converging spires, pulsing core, hovering halo; bay lights glow when that fabricator is due to launch the next wave). Text now says fabricators / drones. legM() (pure-robot leg) was replaced; code variable names (nests, hotNests) unchanged.
+
+## Ground cover (v0.78) – user: "Ico-style ground clutter, but alien … use the techniques they used on Ico"
+16-grass.js: shell ("fur") grass, the technique Ico used for its fields. The ground within GR_R=32 m of the player is redrawn as GR_N=26 stacked layers up to GR_H=.42 m; each layer keeps pixels inside per-strand discs (GR_DEN=20 strands/m, jittered) that shrink with height, so it reads as a carpet dark at the roots and pale at the tips. Wind gusts shear the upper layers; backlit tips glow toward the sun; the edge dissolves with screen-space dithering into a matching tint painted on the ground texture (06-ground2d.js, from grassMaskData()). Mask texture (unit 4, R8 per tile): no grass on buildings, rocks, ore or within 3 tiles of a fabricator; rebuilt when the ground changes (renderGround sets grassDirty). Layer count follows the Visuals > flora density slider; 0 turns grass off.
+Props kept as accents (01-world.js / 11-render.js clutter types 2-6): curl (fiddleheads), bloom (glowing bulbs), mound (moss with a tuft), stones, ruin stubs. tuft/tuftT meshes remain but are not scattered.
+Script order: 16-grass.js loads before 15-loop.js (the first frame needs it). dev/check.js now fails on console errors too.
+Note: hx is shadowed by a block-local variable inside newGame(); use hxC() there.
+
+## v0.79 – bloom, no props, taller uneven grass
+17-bloom.js (loads before 15-loop.js): render() draws into a 4x MSAA offscreen buffer (bloomBegin), resolved to a texture; bright pass (threshold .5) at 1/2 res, separable gaussian at 1/4 and 1/8 res, composited with a soft screen-style add and 7% desaturation (bloomEnd, before the 2D overlay). Toggle: Visuals > Bloom glow (VIS.bloom). Falls back to direct rendering if setup throws.
+Grass: GR_H .95 m, 68 layers (v0.80; was 34), 10 strands/m. Variation: big clumps vs low lawn, clearings, sparse cells, straw-coloured dry patches, per-strand lean, occasional tall stalks. Grass lighting is deliberately dimmer than the main shader so bloom doesn't wash it white.
+Ground props removed (clutL stays empty); the prop meshes (curl, bloomS/B, mound, tuft) are still built in 08-geom.js but unused.
+
+## v0.81 – grass vs foundations, stronger wind
+Bug fixed: place()/remove() never set groundDirty, so the grass mask only knew the starting map and grass grew through new foundations. drawGrass() now checks a signature of grid occupancy + wrecks + fabricators every 15 frames and rebuilds the mask on change. The shader also discards any pixel whose own tile (texelFetch, unfiltered, at the drawn position, not the wind-shifted one) is masked, so no strand is ever drawn on a built tile; the filtered mask only shapes density near edges. Wrecks block grass too.
+Wind: rolling gust waves travelling across the field, gust strength squared for contrast, plus a quick flutter; shear p-=wd*t*t*1.9.
+
+## v0.82 – whole strands, mineral clearance
+The per-pixel tile check (v0.81) sliced strands that straddled a tile edge. Now each strand is kept or dropped whole by the tile under its root ((c+.5+jit)/uDen, the unshifted base); depth testing already hides anything that dips below a foundation's surface, so strands may lean over slab edges like real grass. Live ore nodes clear grass within 2 tiles (the mineral cluster spills well past the single ore tile) and thin it out to 3.2 tiles; depleted nodes regrow (included in the mask signature).
+
+## v0.83 – no bare soil, exact mineral footprints
+Black "holes" at night were bare clearings: inside them nothing covered the soil, and the main shader's soil goes near-black at night. Clearings are now low lawn (height x0.1) and the root layer (t<.06) is never dropped for height, so soil never shows under grass. The ore-node clearing of v0.82 (an ugly bare square, user disliked it) is gone. Instead grassFootData() rasterises each crystal's real footprint (same placement as the render loop; radius = mesh ground radius MESH[m].fr x scale, computed in mesh()) into a 4-texels-per-tile mask (unit 5, uF); strands whose root falls inside are dropped, so grass grows right up to the crystals.
+
+## v0.84 – no cleared squares anywhere (user: "don't put cleared squares under any minerals or rocks; I just didn't want tall grass poking through")
+Rule: never exclude whole tiles for natural objects. Rocks now use the same exact footprint mask as crystals (rocksL: centre r[0],r[1], radius MESH['rock'+r[5]].fr*r[2]*.95). The tile mask only excludes buildings, wrecks and fabricators.
+
+## v0.85 – grass antialiasing; root layer smoothing reverted (user did not ask for it – don't change grass looks unasked)
+Strand edges output partial coverage (signed distance / fwidth) as alpha, drawn with SAMPLE_ALPHA_TO_COVERAGE, so the 4x MSAA buffer (bloom path) or the default antialiased canvas smooths strand outlines that discard alone left jagged.
+
+## v0.86 – alpha-to-coverage grass AA removed (user: no smoother, edge artifacts). Grass is back to v0.84 discard edges with the v0.85 root-layer revert kept.
+
+## v0.87 – real fix for vertically sliced strands
+Each pixel only tests the strand of its own cell, so any strand reaching past the cell border was cut in a straight line (since v0.79's bigger jitter/lean). Now jitter and lean are ±.2 each and the strand radius is capped at .5 - max(|offset|), so every strand stays inside its cell. Don't raise jitter/lean/radius without a neighbour-cell search.
+
+## v0.88 – dithered edge around minerals
+RULE (user): "minerals" = rocks AND mineable ore. Treat them the same.
+Footprint mask is now 8 texels per tile, linear-filtered, with a 0.7 m soft margin (GE) outside each rock/crystal footprint. In the margin, strands are dropped at random with probability rising toward the mineral (fv > hash), so the edge dissolves instead of being cut.
+
+## v0.89 – one root layer
+Only the first shell (uRoot=1) is the solid root sheet; every other layer, including the low ones, draws strands. (Before, all layers below 6% height were solid, but only the top one of them was ever visible.)
+
+## v0.90 – no root layer; strands coloured by the ground pixel under their root
+uRoot is always 0 (ground shows between strands). Strand colour = ground texture texel (tex, bound to unit 6 as uG; texelFetch at the root position) x small per-strand variation, darker at the root (x.55) to lighter at the tip (x1.3). The old uA/uB/uTip palette uniforms are still set but unused. Grass colour therefore follows the ground texture, including the grass tint painted in renderGround (rgba(62,84,84,...)).
+
+## v0.91 – meadow palette in the ground, taller grass, layers biased to the tips
+paintMeadow() (06-ground2d.js) paints teal / lilac / straw per ground pixel where grass grows (replaces the v0.78 flat tint). Strands sample that pixel (uG) and are lit exactly like the ground with an up normal (uSky*.8 + L.y*uLC, x(.9+fb*.2) using the main shader's fb noise, same uLC threat dimming), so stalk bases are indistinguishable from the ground; colour brightens to x1.32 toward the tip. GR_H 1.9 m. Layer heights t=((i+.5)/den)^.6: sparse near the ground where strands are thick, dense near the tips.
+
+## v0.92 – exact ground match at the base, one strand per ground pixel, 1 m grass, smooth day/night
+Grass lower stalk (tip factor < .6) copies the main shader's ground lighting exactly: same fb bump-normal (k=.4, distance fade 25–90 m, view-angle fade), mix(uGnd,uSky,n.y)*.8 ambient, specular (pow 12, .08), (.9+bh*.2) brightness, same uLC threat dimming, same fog; blends to a simpler up-normal light toward the tip. Per-strand brightness variation only grows toward the tip, so the base is exactly the ground colour. GR_DEN = TS/S (6/m): strand cells coincide with ground texture pixels, so a strand's base sits wholly on the pixel whose colour it took. GR_H back to 1 m. GLSL: never name a variable gl_* (reserved).
+Day/night: skyState() no longer hard-switches from sun to the highest moon at e=-.04 (that and moon-order swaps caused visible steps). Sunlight fades out smoothly through dusk (smoothstep over sun elevation -.12…+.25) while a height-weighted blend of all three moons fades in; light direction is interpolated. Max change in light per 0.5 s of game time ≈ .03.
+
+## v0.93 – grass reverted to the v0.78 look (user: "this sucks, revert to how you first had it")
+Back to v0.78: 26 layers, 20 strands/m, uA/uB teal-lavender palette with uTip mint tips, v0.78 lighting (uAmb + uLC), gentle wind, no clearings/lean/dry patches, flat grass tint on the ground (paintMeadow removed). Kept from later: ONE root layer (uRoot on the first layer only), dithered fade around minerals (uF footprint), roots off foundations/wrecks/fabricators (texelFetch on uM), strands confined to their cell (jitter ±.2, radius cap) so they never slice. Then per user: GR_H 1 m, layer heights t=((i+.5)/den)^.6 so more of the 26 layers go to the thin upper part.
+Note: bloom (v0.79) did not exist in v0.78, so the pale tips glow more than they did then.
+
+## v0.94 – thicker, more layers, 1.5 m (user: "make the blobs way thicker, double layers, I can't see it turned all the way up"; then "1.5 m tall")
+GR_N 52, GR_DEN 9/m (strands ~2x wider), jitter ±.15, radius .46 (+.1 far) tapering only to 25% at the tip, capped to stay in the cell. GR_H 1.5 m. Lighting dimmed vs v0.78 (uAmb*.7 + uLC*(.25+.55*L.y), backlight .4) because bloom washed the thicker pale tips to white. Note: shells read poorly when seen edge-on near eye height (1.7 m); told the user, they chose to continue with shells.
+
+## v0.95 – patchy grass
+Stalks are kept only where a clump field D (two octaves of noise at the root position, clumps a few metres across, ~50% coverage) beats a per-strand hash, so about half the stalks are missing, in clumps with dithered edges. The root layer still covers everywhere.
+
+## v0.96 – Grass tab in the debug panel
+GRS (16-grass.js) holds every grass/wind/sky setting in absolute units, saved in localStorage 'fs-grass' (new key; other keys untouched): height m, base width cm, tip width % of base, spacing cm (strands/m = 100/spacing), layers, layer-spacing exponent, draw distance m, patch coverage %, patch size m, brightness %, tip sway m (peak tip displacement in gusts), gust speed m/s, wind direction deg, time of day h (clock: 6 = sunrise, 12 = noon), day length s, freeze time. GR_H/GR_DEN/GR_N/GR_R constants are now only legacy. Base width is capped at the stalk spacing (a stalk can't be wider than its cell). The Visuals flora slider no longer scales the layer count (0 still turns grass off). skyState() uses GRS.daylen and a frozen tod when GRS.freeze; grsHour()/grsSetHour() map between tod and clock hours.
+
+## User rules for replies
+- Speak as briefly as possible, important points only.
+- End every publish reply with the playable link: https://claude.ai/artifact/Y9rT19uc1jMV1apZMbF4Qn
+
+## v0.97 – grid through the grass fixed
+Cause: the root layer shaded each strand cell by its own height (ao=t/hgt), drawing the square cell lattice. Root layer now uses ao=0 (one even shade = the strand base colour). Strand lattice also gently warped (2 cells over ~2 m) so rows don't form straight lanes.
+
+## v0.98 – wide stalks, more sway, no root layer
+Stalks wider than ~0.68x spacing (uRad>.34) search the 3x3 neighbouring cells (keep tallest covering stalk), so base width works up to 2.7x spacing (uRad capped 1.35). That path costs ~9x per pixel; at or below ~0.68x spacing the cheap single-cell path is used (default width 7.5 cm @ 11.1 cm spacing = old effective look). Sway slider up to 6 m. Root layer removed (uRoot always 0). Perf vs v0.78: v0.78 was 26 layers, small strands, no bloom – much cheaper.
+
+## v0.99 – no expensive wide-stalk path
+User: don't allow the 9x path. K is always 0 (single cell). Effective spacing = max(spacing slider, width/.68): wider stalks automatically space out, so cost stays constant at any width. Spacing slider is now a minimum.
+
+## v1.00 – Ico-style grass defaults + colour pickers
+GRSDEF is now an Ico-like meadow: 0.5 m, 3 cm blades, 3.5 cm spacing, 40 layers, 85% coverage, 7 m patches, gentle slow wind, greens colA #5f8a3a / colB #4c7034 with pale tips #c6dc8c. Colours are in GRS (colour pickers in the Grass tab) and the ground tint under grass follows them. Saved settings without look:'ico' are replaced once on load (GRSDEF.look).
+
+## v1.01 – strand lattice warped at cell scale (~0.7 cell over ~5 cells) plus the metre-scale warp, so rows of fine blades no longer form a visible grid. Cost: 2 extra noise lookups per pixel.
+
+## v1.02 – user's tuned grass saved as defaults: 1.25 m, base 5.5 cm, tip 20%, spacing 5.5 cm, 40 layers, layer spacing 1, 32 m, coverage 57%, patch 8.9 m, brightness 115%. Wind/colours/sky defaults unchanged. Grass tab has 'Copy settings' (JSON to clipboard) for sending full settings.
+
+## v1.03 – Stage 1 of the modular rework: parts, backpack, workbench, welding
+Design doc (Claude Doc): https://claude.ai/artifact/CzkWqFeheyyVsswmWsvhDe – "Foundry Siege – modular machines design" (stages 2–4 come next: slots + shaped modules, module damage/salvage, helper drones).
+18-parts.js (loads before 15-loop): new items rod, gear, wire, kit (frame kit), motor, arm (armour plate) + existing ic. DEF costs are now parts. BIG buildings (miner, smelter, asm, gen, turret, tesla, scrub, uplink) are placed as ghosts (b.ghost, b.wp 0..1, b.paid, b.cost, b.wt weld seconds = 1.5 + 0.12 x item count); they do nothing, take double damage, accept no items and render translucent with a weld bar. Zapper on a ghost within 16 m welds it (fire() → weld()); the first tick pays b.cost from the backpack, then from HQ stock if within 16 m of the HQ. Small blocks (belt, wall, junction, router) are placed instantly, paid from backpack then HQ stock (anywhere). Delete = grind: full refund into the backpack, overflow to HQ stock; unpaid ghosts refund nothing.
+Backpack: pack{}, 20 stacks of 50. HQ panel (Inspect HQ): stock, HQ furnace (smelts belted or hand-mined ore at 15/min, counts as delivered), workbench queue (WB recipes, hand-craft times from the design doc, from HQ stock), backpack take +10 / take for ghosts / store all (within 16 m). Hand-mining gives ore, 1 per 3 zaps. Start stock 40 iron + 20 copper plates. Assembler REC gained rod, gear, wire, armour, frame kit, motor (indices 0 ammo, 1 circuit unchanged). Tier goals unchanged for now.
+
+## v1.04 – Stage 2: frames, slot grids, shaped modules, presets
+19-frames.js. Frame types fr1 (1x1x1), fr2 (1x2x1), fr3 (1x3x1), fr4 (1x2x2): 1 tile wide, L tiles long, H cubes tall; slots 2 x 2L x 2H, 1 m each. Modules (MOD): power, in, out, store, armor, drill, furnace, press, drawer, fan, gun, gencore, speed (tier 2); each has voxel shape v (all 24 orientations precomputed in .or), cost in parts, rule (port/outer/bottom/top/fan), pow, pol. b.mods = [{k, vx: world-aligned slot coords, face: world dir 0-3 or 4 = up, ghost, paid, wp, p}]. Rules in modFit: in bounds, free, support underneath, tier, bottom (+drill over ore), top, outer, ports need an outer face (R cycles), fans need an outer face not facing down. frameCalc builds b.fx: power, ins, outs, cap (20 + 200 per storage), work modules with mult (speed motor x1.5 touching; furnace/gen x0.5 without a touching fan), products set. frameUpd runs drill (30/min), furnace (15/min), press (b.pr rod 30 / gear 15 / armour 10 per min), drawer (30 wire/min), gencore (15 coal/min → 40 MW, needs hookup), gun (reuses gun()), output ports push products (anything if no producer), input ports accept from the belt tile they face (frame filters fin/fout). Power: b.fpw demand, b.fsup supply, b.fpol pollution, summed in step().
+Presets (PRESET, canonical u across / v along toward front / z up, canon() maps by b.d): miner fr1 (drill, power, out), turret fr1 (in, power, armour, gun on top), smelter fr3 (in, power, furnace, fan, out), gen fr3 (in, power, gencore, fan), press fr2 (in, power, press, drawer, out) — new 'Press' toolbar button. Preset buildings are frames with b.preset; legacy assembler, tesla, scrubber, uplink stay fixed buildings for now.
+Tools: Frame button (tap again / E cycles shape), Module button (tap again / E cycles module, R rotates orientation or port facing; click places a ghost module). Zapper on a frame welds the frame, then its ghost modules one by one (modules are paid in parts at weld time, no separate module items). Delete aimed at a module grinds just that module; on the frame grinds everything (all parts back). frameRay() does the voxel DDA for aiming. Frames with modules can't be rotated.
+
+## v1.05 – version shown next to the FPS counter (VER, read from the start card at load in 15-loop.js).
+
+## v1.06 – fix: the placement preview builds a bare mk() frame without mods; frame3 crashed on it every frame (render aborted), so frames and presets looked unselectable. frame3 now tolerates b.mods missing.
+
+## v1.07 – Stage 3: location-based module damage, knock-outs, repair, wrecks with modules, enemy preferences
+20-damage.js. damage(b,d,src) on a built frame → frameHit: the hit enters from the attacker's side (Wraiths from above; Stalkers at height 0–2 slots, Colossi 0–4) at a random spot near the attacker, travels inward and lands on the first live module (m.hp: 40 per slot, armour 200). Armour absorbs fully; other modules pass 25% to the frame; empty columns hit the frame. m.hp ≤ 0 → m.ko (excluded by frameCalc, drawn dark with sparks). Armour no longer adds frame HP. Zapper on a frame: welds ghost modules first, then repairs knocked-out/damaged modules (2 s to full), then the frame (free) — frameNeedsWork(). Destroyed frames' wrecks keep surviving modules (w.mods): salvage returns their parts in full; placing the same frame shape on the wreck refits them. Fabricators drop 2 kits, 2 motors, 6 gears, 40 fe, 40 cu. prefTarget(): Stalkers → ghosts within 14 tiles; Colossi → the powered frame with most working modules; Wraiths → generator frames, then gun frames / turrets / tesla (was: legacy turret types only, which broke when turrets became frames).
+Consistency fixes vs the design doc: belts feed parts into ghosts (b.got, used before backpack/HQ when welding, refunded on grind); tier goals are now deliveries of parts to the HQ (tier 2: 300 rods, 200 gears, 100 motors; tier 3: 400 motors, 600 circuits) — deliv counts every item belted in. Doc updated: preset table matches the code, armour, damage, fabricator loot, module fitting wording, generator core tier 1. Known gaps (later): assembler arm module (assembler is still a fixed building), power relay/poles (power is one shared pool), battery, switch, repair kit, beacon; helper drones are stage 4.
+
+## v1.08 – design gaps filled (21-gaps.js)
+New modules: Assembler arm (11 slots, upright only, needs the slot above each of its top slots empty — "swing space"; other modules can't go there; recipes = REC, picked in Inspect via b.ar), Power relay (top layer), Battery (tier 2, 400 MJ), Switch (tier 2; b.sw: always / output not full / spare power / during a wave), Repair kit (tier 2; 5 HP/s, 1 iron plate per 25 HP from storage), Beacon (top layer; glows at night, minimap ring). Presets: Assembler (fr4: 2 inputs, power, arm, output) replaces the old fixed assembler on the toolbar; Power pole (fr1: armour + relay).
+Power networks: buildNets() every 0.5 s links the HQ (14 m), power hookups, relays (12 m), touching frames' hookups (3.2 m) and modules of one frame; each network sums its own supply (gencores, plus the HQ's 30 + coal 75 MW and the legacy tesla/scrubber/uplink demand on the HQ network), demand and battery charge (b.batE per frame) and sets b.npf per frame. frameUpd runs with pf temporarily set to the frame's network power (0 if unconnected or its switch is off). HUD power = HQ network. Cables drawn between linked relays/HQ.
+Input ports now leave 25% of storage free for products (prevents full-of-input deadlocks).
+Still legacy fixed buildings: Tesla coil, Scrubber, Uplink.
+
+## v1.09 – last fixed buildings converted (22-convert.js)
+New modules: arc emitter (2x2x1 slab, top layer, tier 2, 20 MW, chain lightning = old Tesla logic), air filter (2x2x2, tier 2, 10 MW, b.fpol -8 x mult; fan touching for full speed), uplink dish (2x4x2, tier 3, 50 MW, top must be the frame's top layer; takes circuits from storage 120/min into b.n, win() at WIN). Presets: tesla (fr1: power, armour, switch, arc), scrub (fr3: power, filter, fan), uplink (fr4: input, power, 3 storage, armour, dish = 32/32). Old tesla/scrub/uplink building code is now unused (still in 03/09 for reference). Every toolbar building is now a frame preset except belts, walls, routers and junctions.
+
+## v1.10 – playtest fixes (dev/playtest.js = scripted playtest: hand-mine, craft, place + weld a miner, belt to HQ, turret, wave 1)
+- Aim passed through ore crystals, so hand-mining a crystal never registered: doAim treats tiles within 1 of a live node as terrain height (terrH). When a building stands on the node, its crystals shrink to 38% (render) and stop blocking aim and movement, so you can weld the miner on top.
+- 1x1 presets (Miner, Turret, Tesla, Pole) used the cursor cell instead of spec() snapping: big() now includes every BIG building.
+- A power network with no supply reported full power while idle, so unconnected frames ran every other tick: npf = 0 when the network has no supply and no stored charge.
+- HQ power reach 14 → 34 m: the guaranteed starting nodes (~30 m) work without poles.
+- Turrets had no early ammo source: the workbench now makes ammo (1 fe + 1 cu → 8), backpack can take ammo, and zapping a gun frame loads ammo (up to 40 or the storage room) from backpack, or the HQ when near. (Fixed a drain: loading past the storage cap destroyed HQ ammo.)
+- Range rings and minimap colours now recognise gun/arc frames (were legacy turret/tesla only). Start-screen help rewritten for frames/modules.
+
+## v1.11 — test sweep fixes
+- Test tools (dev/): fuzz.js (random actions + invariants), ui.js (every tool/key/button/panel, touch mode), waves.js (long multi-wave run), data.js (all presets × 4 rotations fit/weld/power, costs, icons).
+- Fixed: assembler preset broke its own arm-swing rule (swing is now only above the arm's top layer; the notch is free for the output port).
+- Fixed: removing a frame destroyed its stored items (e.g. loaded ammo); now returned to pack, overflow to HQ.
+- Fixed: NaN/zero/negative damage ignored.
+- Fixed: Wraiths now target Tesla (arc) frames like gun frames.
+- Verified clean: 7 fuzz seeds (~8k actions), UI sweep desktop + phone touch, 12 waves (step ~0.01 ms), heap/GL objects flat over 4 min, eslint no-undef.
+
+## To do (user-approved backlog)
+- Purge unused legacy building code (switch cases in 03-buildings, 06-ground2d, 09-models, 13-ui). Not urgent.
+- Stage 4 helper drones: later, user's call.
+- ~~Blueprints~~ done v1.13.
+- Balance pass: turret ammo cap (20), overkill carry-over between modules, measure ~3 min to first miner in real play.
+- Save/load runs (new localStorage key; never change existing keys).
+- ~~Onboarding prompts for the first miner~~ done v1.12.
+- Enemies that exploit location damage (e.g. flankers hitting unarmoured sides).
+
+## v1.12 — onboarding
+- js/23-tutorial.js (loads before 15-loop): 7 steps in a #tut line under the HUD (zap 5 ore, craft miner parts, place, take for ghosts, weld, power, belt to HQ). Steps only advance and auto-skip when already done. Highlights the relevant toolbar button. Touch-aware text.
+- New localStorage key 'fs-tut' = done|skip. Start card has a "Show tutorial" checkbox; Skip button on the line.
+- HQ panel: "Queue Miner parts" button (during tutorial) uses queueFor(cost), which queues all workbench crafts a cost needs, ingredients first. Reusable for blueprints.
+- Fixed: HQ "Take for ghosts" ignored unbuilt modules; now includes them.
+- While the tutorial shows, #info/#mm/#fps shift down under the HUD.
+
+## v1.13 — blueprints
+- js/24-blueprints.js (before 15-loop). New localStorage key 'fs-bp' (max 16). Each blueprint registers PRESET/DEF/FP/BH/BIG under 'bp<id>' (PRESET[..].bp=1, .set = saved settings fin/fout/pr/ar/sw/pri).
+- Frame panel: "Save as blueprint" (built frames with modules) → saves canonical layout (inverse of canon()), selects the Blueprint tool. Identical layouts are not duplicated.
+- Toolbar "Blueprint": click = current, click again = next. #bpl list (right side) while active: pick, rename (inline input), Queue parts (queueFor), delete. Deleting clears b.preset on placed copies.
+- canPlace for blueprints uses the frame's rules (ore OK); parts are paid when welding (like presets).
+- Preset/blueprint ghost previews now draw the frame with its modules (prevFrame) instead of the old building models.
+- Fixed: tutorial glow stayed on the Zapper when the tutorial was turned off on the start card.
+- Tests: dev/bp.js (save, 4 rotations identical + legal, settings carried, works, reload, rename, delete). fuzz.js now saves/places/deletes blueprints.
+
+## v1.14 — rotate/flip, port preview, hands-on tutorial
+- js/25-flip.js: M / Flip button mirrors presets & blueprints when placing (preview too). Placed frames: Rotate now carries modules (was refused), new Flip (mirror) in the frame panel / M in Inspect. Layout kept in canonical coords (frameLayout/applyLayout); refused with a toast if any module rule would break. Mirrors u→1-u, swaps right/left port faces, fans recomputed.
+- js/25-flip.js: frames (and drill blueprints) snap over an ore node within 1 tile, like the Miner preset.
+- js/26-portview.js: port markers on the belt tile of each in/out port (pad + post + animated arrows at 1.7 m, above the grass): blue = input, yellow = output, green = a belt there is lined up, red = wrong way / blocked. Shown on the placement preview, ghost frames, unwelded ports, and all nearby frames while the Conveyor tool is held. Preview range ring now follows gun/arc modules.
+- Tutorial rewritten (user: presets confuse new players): 9 steps — zap ore, queue parts, Take miner parts, place a 1×1×1 Frame on ore, weld it, fit Drill / Power hookup / Output port (quick-pick chips in the tutorial line), weld modules, power, belt. Ends by suggesting saving it as a blueprint.
+- Tests: dev/flip.js (all presets mirrored × 4 rotations legal + ports work; rotate×4 and flip×2 are identity), dev/tutorial-test.js updated.
+- User decision: presets stay unlocked during the tutorial (v1.14).
+
+## v1.15 — tower frame
+- New frame fr5 "Frame 1×1×2" (tower): 2×2×4 slots, 1 tile footprint, 2 frame kits, 300 HP. Cycles after 1×2×2 on the Frame button. Made for tall shapes (furnace with chimney, upright repair kit).
+- Design pages: Module shape editor (artifact 2222f4c1…, db collection `shapes`) holds the user's edited module shapes (not yet applied in game); Module reference picker (artifact 4495427f…, db `picks`) holds approved references.
+- Pending decisions before applying shapes: arc posts orientation + reserved arc gap, arm swing space beside its column, explicit tip-over rotation key, whether to reshape plain 2×2 modules (store, drill, gun).
+
+## v1.16 — module shapes from the shape editor
+- js/27-shapes.js applies the user's shapes: arc (2×3 slab + 2 posts, gap kept clear), arm (2×2×2 base + 2-high column, swing space beside the column), dish (pedestal + 2×3×2 head), drawer (L, a lathe), filter (2×3×2, outer), furnace (stepped + chimney, 3 tall), gencore (step), repair (3-slot mast). Rules: power, switch and beacon now just "outer face" (no facing).
+- Rules changed (19/21): a module is rigid — supported if any slot rests on the floor or another module (overhangs OK); "top" = the module's top reaches the frame top; reserved space (armSwing) = empty top-layer slots inside the module's own footprint, for arm and arc.
+- Arm, arc, dish and furnace keep upright orientations only. R turns a module about the vertical axis (cycles a port's facing); M / Flip button tips it over in the Module tool. Rotate/Flip buttons now call the current handlers (the Rotate button could not turn modules before).
+- Presets rebuilt: smelter → tower frame (fr5); asm/arm, tesla (fr2), scrub, uplink, press (L drawer), gen re-laid; power ports have no facing.
+- Ports: one model for both (portModel): door frame, half-open roll-up door, hazard posts, belt tongue, lift chute when raised. Input = blue markings, chevrons moving in; output = yellow, moving out. Body colour is the same steel for both.
+- Tests: dev/rules-test.js. Old saved blueprints keep their own module layouts.
+
+## v1.17 — module models
+- js/28-models.js: one model per module (all 22), authored in the module's own slot space and turned/mirrored to any of 48 orientations (frames lay presets out mirrored, so mirror images are needed). modR finds the transform; modKit gives box/cyl/cone/sph helpers in local space; wFace handles face-mounted parts (power, armour, switch, louvres). Cached per module (vx identity), so cost is ~1 ms per 40 machines.
+- Designs from the user's reference picks: power = junction box with LED ring socket; store = ribbed container with fill gauge; armour = layered plates with rivets, darkens with damage; drill = housing + spiral screw bit into the ground; furnace = brick, stepped, chimney, glowing firebox; press = H-frame with moving ram; drawer = lathe; fan = housing + shroud ring (blades from before); gun = base ring + turntable (head from before); gencore = engine block, pumping pistons, drum with red glow rings; speed = finned motor; arm = cabinet + yellow robot arm that swings and grips; relay = insulator stack with glowing cap; battery = power cell with charge strips; switch = lever + lamp; repair = mast with a docking drone that orbits while healing; beacon = caged lantern; arc = deck + two copper Tesla posts with lightning between; filter = air handler with louvres, top fan, smog drawn in; dish = pedestal, yoke, white dish, beam when sending.
+- Status lamps on working modules: green working, amber powered/idle, red knocked out. Ghost modules keep the see-through block; knocked-out modules draw dark and still.
+- Old per-module extras in 19/21/22 are skipped when a model exists.
+- Tests: dev/models-test.js (every preset × 4 rotations × mirrored, every orientation matched), dev/perf-test.js.
+
+## v1.18 — playtest fixes
+- Playtest (dev/playtest2.js, player actions): miner → belt → smelter tower → belt → HQ delivers ~13.5 plates/min; hand-built 1×2×1 frame takes press, lathe, power and both ports by aiming; turret loads and holds wave 1.
+- Fixed: a module whose current turn doesn't fit where you aim (e.g. the press across a 1-wide frame) now tries its other turns automatically (same tip) instead of failing; your own R choice wins when it fits.
+
+## v1.19 — pinned needs list, slim toolbar, workbench, input fixes
+- js/29-needs.js: pinned "Needed for N ghosts" list under the minimap: per part Need / Pack / HQ (green = packed, amber = at the HQ, red = must be crafted), workbench status, "Craft missing" (C key) queues the shortfall on the HQ workbench from anywhere, "Pack them" near the HQ, and walking into HQ range packs ghost parts automatically. Collapsible (localStorage 'fs-needs', new key). Hidden while the blueprint list shows.
+- Toolbar: preset buttons hidden (Miner, Smelter, Assembler, Generator, Turret, Coil, Scrubber, Uplink, Press, Pole); presets remain in code for blueprints/tests. Hotkeys 1–7 follow the bar: Conveyor, Frame, Module, Blueprint, Wall, Router, Junction. Mouse wheel cycles the visible tools (it skipped Frame/Module/Blueprint before). Tutorial key hints updated; tutorial end tells how to hand-build a turret.
+- js/30-workbench.js: queueing any craft also queues the ingredients it lacks (e.g. a Frame kit queues its 4 rods); a blocked front item steps aside for the first item that can be built; queueFor counts pack items only for top-level parts (ingredients must be at the HQ).
+- Fixed: mouse lock gave up for the whole session after one refused request (browsers refuse a re-lock for ~1 s after Esc) → now retries on the next click, falls back to right-drag only after 4 refusals.
+- Fixed: clicks on panel buttons were lost when the panel redrew mid-click (HQ panel redraws as the workbench % changes) → panel buttons act on press.
+- Tests: dev/needs-test.js, dev/wb-test.js, dev/clk-test.js.
+
+## v1.20 – alien flora replaces shell grass (user approved, Dec 19)
+16-grass.js rewritten: shell grass is gone. Six alien kinds (FLORA: glass needles, tube worms, copper coil moss, ribbon fronds (toned down per user), lantern pods, ash coral) grow in mixed clusters with bare soil between, each kind one GPU-instanced mesh (drawArraysInstanced, 6 draw calls). Cluster centres are fixed per map seed (GRS.clusters per hectare x Visuals flora slider, GRS.csize m); plants are scattered per cluster (82% its own kind) and dropped where grassMaskData() forbids growth or on grassFootData() mineral/rock footprints (same rebuild-on-signature logic as before). floraCull() copies instances within GRS.dist+4 m into the draw buffers whenever the player moves >3 m; plants shrink to nothing at the draw-distance edge. Shader behaviours by mode: needles/ribbons tilt away from the player, tube worms retract, coils bounce, pods glow up and pulse at night, coral shivers and greys. Glow is mostly at night (bloom picks it up). Ground: the flat grass tint is replaced by floraStain(): soft radial soil stains under each cluster. Grass tab now: plant size, plants per cluster, clusters/ha, cluster size, draw distance, brightness, glow, wind, sky; settings key 'fs-grass' reset once (look:'alien'). Concept page: artifact "Alien ground cover ideas".
+Then per user (Dec 19): defaults size 2, 95% plants/cluster, 81 clusters/ha, cluster size 6.2 m, sway .03, gust 0.
+
+## v1.21 – textured steel modules (user approved, Dec 19)
+- js/31-textured-data.js: meshes of 27 pieces (22 modules, frame, belt, curve, router, junction) packed as 16 bytes per corner, made by dev/togame.py in Blender. js/32-textured.js: own shader (normal, roughness, metal, glow maps), instanced, flushed right after the main opaque pass. tx/<piece>_{c,n,m}.jpg = colour, normal xy + roughness, metal/glow/AO; made by dev/maps_game.py.
+- frame3 and bld3 are wrapped: until all pictures a frame needs have loaded, or with the L key, the old models draw. Ghosts and previews keep the old see-through blocks.
+- txR finds how a module is turned (upright first, front facing out). Moving parts are a second mesh group: gun turret, fan blades, drill bit, press ram, arm head, belt surface.
+- MOD.arm is now a 2x3x2 gantry with a free gap under it; the assembler preset's output moved to layer 2. Raised ports get a belt lift. Relay cables and router items use the new heights.
+- Scripted playthrough and dev/data, ports, models-test, rules-test pass. 60 machines on an RTX 2080 Super: 22-32 fps against 14-17 with the old models.
+
+## v1.22 – liquid-metal enemies (user approved, Dec 19)
+- js/33-enemies-data.js: Stalker, Wraith, Colossus and Fabricator from Blender, 4 detail levels each, every animation frame's bone matrices baked; made by dev/pack-enemies.mjs. js/34-enemies.js: own shader (mirror of sky, land.webp and sun), one instanced draw per kind and level, texture unit 5.
+- It wraps enemy3, fab3, drawGrass (enemies draw just before the plants) and raySph (aim matches the new bodies), and sets EH.brute 1.9, EH.crawl .65. Health, damage and speed are unchanged. Walk loops advance by distance covered, so feet stay planted.
+- If it fails to start, the old box-built enemies draw. FOE.off=true in the console shows them for comparison.
+- 60 enemies on an RTX 2080 Super: 0.8 ms a frame against 1.4 ms with the old ones. Not tested on phones.
+
+## v1.23 – half-size belts and a build menu (user asked, Dec 19)
+- Belts, routers and junctions are 1 m wide on their own lane grid LG (LW x LH = 288 x 192), so an input and an output port fit on one side of a frame. js/35-lanes.js holds placing, aiming, sweeping, deleting; the flow code is in 03, 05, 06 and 19. Lanes carry lx,ly; x,y,fw,fh stay in tiles, as halves. grid[] keeps one lane of each tile so enemies, walking, plants and the minimap still see it as taken.
+- laneAt(lx,ly) = lane, or the building on that tile. portLane(frame,module) = lane in front of a port. accept(target,item,sx,sy) takes LANE numbers of the source. place('belt',x,y) takes tiles in halves.
+- BS is now 2 lanes/s: same 2 m/s as before, but items sit 1 m apart, so a belt carries 120/min (was 60). One iron plate still lays 2 m (beltHalf). Belt rubble marks the spot but never blocks building. A belt beside an output port bends away from it.
+- js/36-buildmenu.js: Build button, 3 or B. Families on the left (BM_FAM, the locked colours), pieces on the right; number keys work for both steps. E now steps within the family. tx/icons.webp is drawn by dev/icons.mjs with the game's own shader, in BM_ICON order: rerun it after adding a module.
+- dev/lanes.js tests both. ports, playtest, flip, fuzz and tutorial-test now use lanes.
+
+## v1.24 – the HQ is a landed dropship (user approved, Dec 19)
+- js/37-hq-data.js (meshes) and js/38-hq.js (everything else), tx/hqhull_* and tx/hqbay_*. Made in Blender by `hq_pavilion/scripts`: ship_game.py builds and bakes, pack_game.py writes the game files. Positions are stored at half size and drawn at scale 2 with the shader of 32-textured.js. Half the hull, one pod, one intake and two door panels are stored; the rest are mirrored or repeated copies. About 22,000 triangles on screen; frame time measured the same as with the old HQ.
+- Same 6x6 tiles. The grid still holds it as one building, so placing, enemies and the minimap work as before, but walking and aiming use the boxes in HQB (metres from the centre). Change the model and you must change HQB.
+- Belts: accept() for the HQ goes through hqTake(); only the six lanes of hqLanes() count (two on each open side, two at the tail). With the Conveyor tool arrows mark them, and a belt aimed at a hood snaps to its lane. A belt stuck against the hull elsewhere gets a toast.
+- Guns: two turrets on the spine (hq.tl), each with its own target, each at half the old rate, so total damage and ammo use are unchanged. gun() has no line-of-sight check, so they also hit drones right against the hull.
+- Doors: six panels a side nest inside the roof lip (telescoping pocket doors), so nothing sticks out under the turrets. They shut when a drone is within 22 m and open for you within 11 m on your side. Looks only: they do not block anything.
+- updEnemy wrapper: while you are in the bay only Stalkers (crawl) follow you in, and only through an open side; others attack the hull.
+- 32-textured.js: the fourth number of m2 (vO) is now the strength of baked lamp light from the blue channel of the _m picture; above 1.2 also means indoors. Modules leave it at 0.
+- Test: dev/hq.js (walking, aiming, intakes, turret cover at 72 spots, drones, doors). playtest and tutorial-test now route belts to an intake.
+
+## v1.25 – dark ports (user asked, Dec 19)
+- The tunnels of input and output ports, and the six HQ intakes, fade to black over the first 42 cm. js/39-dark.js explains it: port models darken in the shader of 32-textured.js (instance flag m3.w = 2, set by txPut for port_in0/port_out0), items in the shader of 07-gl.js (set DK around item3(), see put() in 08-geom.js).
+- Items start and stop 0.7 m behind the mouth, so nothing pops up or vanishes in view. Looks only: belt timing and storage are unchanged. Ports above ground level (with a lift) have the dark tunnel, but items still appear at the foot of the lift.
