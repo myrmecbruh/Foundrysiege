@@ -1,4 +1,4 @@
-// ---------- build menu: pick a family, then a module (v1.23) ----------
+// ---------- build menu: pick a family, then a module (v1.23; steady height v1.31) ----------
 // Opens with the Module button, 3 or B. Two steps, by mouse, touch or number keys: branch on the left, its pieces on the right.
 const BM_FAM=[
  {n:'Frames',c:'#9aa8ba',fr:1,k:FRS},
@@ -21,7 +21,10 @@ function bmDraw(){const F=BM_FAM[bm.fam],cur=bmCur(),show=bm.hov||(F.k.includes(
  const h=`<div class="bmf">${BM_FAM.map((f,i)=>`<button data-f="${i}" class="${i===bm.fam?'on':''}" style="--c:${f.c}">${num(bm.step===0,i)}<b></b><span>${f.n}</span></button>`).join('')}</div>
 <div class="bmr" style="--c:${F.c}"><div class="bmg">${F.k.map((k,i)=>{const lock=!FR[k]&&(MOD[k].tier||1)>tier;return `<button data-k="${k}" class="${k===cur?'on':''}${lock?' lock':''}">${num(bm.step===1,i)}${bmIc(k)}<span class="n">${bmN(k)}</span><span class="c">${lock?'Tier '+MOD[k].tier:bmCostH(k)}</span></button>`}).join('')}</div>
 <div class="bmd"><b>${bmN(show)}</b>${!FR[show]&&D.pow?` · ${ic('pow')}${D.pow} MW`:''} · ${D.d}</div></div><button class="bmx" data-x title="Close" aria-label="Close">×</button>`;if(h!==bm.h){bm.h=h;bmEl.innerHTML=h}}
-function bmOpen(){if(!started||over)return;bm.open=true;bm.step=0;bm.hov=null;bm.h='';bm.fam=Math.max(0,bmFamOf(bmCur()));bm.relock=locked;actUp();if(locked)try{document.exitPointerLock()}catch(e){}bmEl.style.display='flex';document.body.classList.add('bmo');bmDraw()}
+function bmOpen(){if(!started||over)return;bm.open=true;bm.step=0;bm.hov=null;bm.h='';bm.fam=Math.max(0,bmFamOf(bmCur()));bm.relock=locked;actUp();if(locked)try{document.exitPointerLock()}catch(e){}bmEl.style.display='flex';document.body.classList.add('bmo');bmFit()}
+// the menu sits on the bottom edge, so a branch with more pieces made it taller and slid the branch list under the pointer onto the next branch, which flickered back and forth: size it once for the tallest branch
+function bmFit(){const f0=bm.fam;let mx=0;bmEl.style.minHeight='';for(let i=0;i<BM_FAM.length;i++){bm.fam=i;bmDraw();mx=Math.max(mx,bmEl.offsetHeight)}bm.fam=f0;bmDraw();bmEl.style.minHeight=mx+'px'}
+addEventListener('resize',()=>{if(bm.open)bmFit()});
 function bmClose(){if(!bm.open)return;bm.open=false;bmEl.style.display='none';document.body.classList.remove('bmo');if(bm.relock&&!locked&&!lockFail)try{const r=gc.requestPointerLock();if(r&&r.catch)r.catch(()=>{})}catch(e){}}
 function bmToggle(){bm.open?bmClose():bmOpen()}
 function bmPick(k){if(FR[k]){frShape=k;setTool(k)}else{if((MOD[k].tier||1)>tier){toast('Locked — reach tier '+MOD[k].tier,1);return}if(modK!==k){modK=k;modRot=0}setTool('module')}bmClose()}
