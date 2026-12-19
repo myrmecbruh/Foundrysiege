@@ -45,9 +45,10 @@ function floraClusters(){const key=seed+':'+VIS.clut+':'+GRS.clusters+':'+GRS.cs
 function floraStain(g){const ga=hx(GRS.colA),gb=hx(GRS.colB);for(const c of floraClusters()){const so=FLORA[c.ty].soil,m=(c.x*7.3+c.z)%1,col=[0,1,2].map(k=>Math.round(so[k]*.5+(ga[k]*(1-m)+gb[k]*m)*255*.5)),
   px=c.x/S*TS,py=c.z/S*TS,R=c.rad*1.5/S*TS,gr=g.createRadialGradient(px,py,0,px,py,R);gr.addColorStop(0,`rgba(${col},.8)`);gr.addColorStop(.6,`rgba(${col},.45)`);gr.addColorStop(1,`rgba(${col},0)`);g.fillStyle=gr;g.fillRect(px-R,py-R,2*R,2*R)}}
 function floraBuild(){const cl=floraClusters(),M=grassMaskData(),F=grassFootData(),fw=W*GF,per=FLORA.map(()=>[]);
- let sd=(Math.abs(seed|0)%2147483646)+11;const r=()=>(sd=(sd*16807)%2147483647)/2147483647;const sz=GRS.size;
- for(const c of cl){const n=Math.round(FLORA[c.ty].den*PI*c.rad*c.rad*GRS.dens/100);
-  for(let j=0;j<n;j++){let t2=c.ty;if(r()<.18){t2=Math.floor(r()*FLORA.length);if(r()<.6)continue}const f=FLORA[t2];
+ // each plant gets its own random stream (map seed, cluster, plant), so a plant skipped near a crystal or building doesn't shift every plant after it
+ let sd=1;const r=()=>(sd=(sd*16807)%2147483647)/2147483647,sz=GRS.size,s0=Math.abs(seed|0);
+ for(let ci=0;ci<cl.length;ci++){const c=cl[ci],n=Math.round(FLORA[c.ty].den*PI*c.rad*c.rad*GRS.dens/100);
+  for(let j=0;j<n;j++){sd=(Math.imul(s0^Math.imul(ci+1,0x9E3779B1)^Math.imul(j+1,0x85EBCA77),0x27D4EB2F)>>>0)%2147483646+1;r();let t2=c.ty;if(r()<.18){t2=Math.floor(r()*FLORA.length);if(r()<.6)continue}const f=FLORA[t2];
    const g=Math.sqrt(-2*Math.log(r()+1e-6))*c.rad*.55,b=r()*2*PI,x=c.x+Math.cos(b)*g,z=c.z+Math.sin(b)*g,tx=Math.floor(x/S),tz=Math.floor(z/S);
    if(tx<0||tz<0||tx>=W||tz>=H||!M[tz*W+tx])continue;const u=Math.floor(x/S*GF),v=Math.floor(z/S*GF);if(F[v*fw+u]>8)continue;
    const edge=Math.exp(-g*g/(c.rad*c.rad));per[t2].push(x,z,r(),(f.r0[0]+(f.r0[1]-f.r0[0])*r())*(.55+.45*edge)*sz)}}
