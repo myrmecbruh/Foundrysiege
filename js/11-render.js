@@ -11,10 +11,10 @@ function render(T,rdt){if(!gl)return;bloomBegin();camMat();const th=threat(),k=M
  for(const key in BT)BT[key].n=0;LAYER='';GH=null;
  if(!grid){bloomEnd(T);return}
  if(groundDirty){renderGround();gl.bindTexture(gl.TEXTURE_2D,tex);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,ground);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.generateMipmap(gl.TEXTURE_2D);groundDirty=false}
-const near=(x,z,r)=>(x-P.x)**2+(z-P.z)**2<(r||190)**2;
+const WHITE=[1,1,1],near=(x,z,r)=>(x-P.x)**2+(z-P.z)**2<(r||190)**2;
  put('box',W*S/2,-.6,H*S/2,0,0,0,W*S*4,.55,H*S*4,C.out,0);
- for(const r of rocksL)if(near(r[0],r[1]))put('rock'+r[5],r[0],r[3]*.1,r[1],r[4],r[7],r[6],r[2],r[3],r[2]*.9,r[8],0);
- for(const n of nodes){const i=n[1]*W+n[0],o=ore[i];if(!o)continue;const x=(n[0]+.5)*S,z=(n[1]+.5)*S;if(!near(x,z,170))continue;const mk_='m_'+o.t,under=grid[i]?.38:1;for(let j=0;j<3;j++){const sc=(j?1.7:3.4)*(.85+hash(i*37+j)*.3)*under,a=j/3*6.28+hash(i+j)*2,rr=(j?1.6+hash(i*41+j)*.6:0)*under;put(mk_+((i+j)%3),x+Math.cos(a)*rr,0,z+Math.sin(a)*rr,hash(i*43+j)*6.283,(hash(i*47+j)-.5)*.2,(hash(i*53+j)-.5)*.2,sc,sc,sc,COL[o.t],0)}}
+ for(const r of rocksL)if(near(r[0],r[1]))put('rock'+r[5]+(near(r[0],r[1],MINLOD)?'':'_l'),r[0],0,r[1],r[4],r[7],r[6],r[2],r[3],r[2]*.9,r[8],0);
+ for(const n of nodes){const i=n[1]*W+n[0],o=ore[i];if(!o)continue;const x=(n[0]+.5)*S,z=(n[1]+.5)*S;if(!near(x,z,170))continue;const mk_='m_'+o.t,under=grid[i]?.38:1;for(let j=0;j<3;j++){const sc=(j?1.7:3.4)*(.85+hash(i*37+j)*.3)*under,a=j/3*6.28+hash(i+j)*2,rr=(j?1.6+hash(i*41+j)*.6:0)*under;put(mk_+((i+j)%3),x+Math.cos(a)*rr,0,z+Math.sin(a)*rr,hash(i*43+j)*6.283,(hash(i*47+j)-.5)*.2,(hash(i*53+j)-.5)*.2,sc,sc,sc,WHITE,0)}}
  drawCables();for(const b of blds){if(b.t==='belt')b.cv=curveOf(b);if(b!==hq&&!near(b.cx*S,b.cy*S))continue;if(b.ghost){GH=[.45,.85,1,.15+.2*b.wp];bld3(b,T);GH=null;continue}bld3(b,T);if(OUTS[b.t]||INS[b.t])ports3(b,T);if(SCR[b.t]&&near(b.cx*S,b.cy*S,70))screen3(b)}
  for(const b of blds)if(b.t==='junc'&&near(b.cx*S,b.cy*S,80))for(const l of b.ln)if(l)item3(l.it,(b.cx+DX[l.d]*(l.p-.5)/2)*S,(b.cy+DY[l.d]*(l.p-.5)/2)*S,txOK('junc')?.3:.56);
  for(const b of blds)if((b.t==='belt'||b.t==='split')&&b.it&&near(b.cx*S,b.cy*S,80)){if(b.t==='belt'&&portItem(b))continue;const q=b.t==='belt'?beltPtV(b,b.p):[b.cx,b.cy];item3(b.it,q[0]*S,q[1]*S,b.t==='belt'?.25:txOK('router')?.62:.5)}

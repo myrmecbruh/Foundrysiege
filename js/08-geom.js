@@ -25,7 +25,7 @@ function buildMeshes(){
  {const g=Gm(),n=24,cx=S/2,cz=-S/2,r0=S/2-S*.31,r1=S/2+S*.31;for(let i=0;i<n;i++){const t0=PI/2+PI/2*i/n,t1=PI/2+PI/2*(i+1)/n,V=(r,t)=>[cx+Math.cos(t)*r,1,cz+Math.sin(t)*r],a=V(r0,t0),b=V(r1,t0),c=V(r1,t1),d=V(r0,t1);g.p.push(...a,...b,...c,...a,...c,...d);for(let k=0;k<6;k++)g.n.push(0,1,0);for(let k=0;k<12;k++)g.u.push(0);for(const[r,sg]of[[r0,-1],[r1,1]]){const y0=.2/.24,P_=(t,y)=>[cx+Math.cos(t)*r,y,cz+Math.sin(t)*r],N_=t=>[Math.cos(t)*sg,0,Math.sin(t)*sg];g.p.push(...P_(t0,y0),...P_(t1,y0),...P_(t1,1),...P_(t0,y0),...P_(t1,1),...P_(t0,1));g.n.push(...N_(t0),...N_(t1),...N_(t1),...N_(t0),...N_(t1),...N_(t0));for(let k=0;k<12;k++)g.u.push(0)}}mesh('curvetop',g)}
  {const g=Gm();smoothRail(g,S/2,-S/2,.16,.28,PI/2,PI,24);smoothRail(g,S/2,-S/2,1.72,1.84,PI/2,PI,24);mesh('curverail',g)}
  mesh('wedge',prism(Gm(),arcSegs(0,0,S*.19,S*.81,0,PI/48,1),0,1));
- {const g=Gm();smoothRail(g,0,0,.93,1,0,2*PI,64);for(let v=0;v<ROCKV;v++)mesh('rock'+v,rockMesh(v+1));for(let v=0;v<3;v++){mesh('m_io'+v,ironMesh(v+3));mesh('m_co'+v,copperMesh(v+5));mesh('m_coal'+v,coalMesh(v+9))}
+ {const g=Gm();smoothRail(g,0,0,.93,1,0,2*PI,64);mineralMeshes();
  mesh('ring',g)}
  mesh('tri',prism(Gm(),[[[.5,0],[-.3,-.35],[-.3,.35]]],0,1));
  SK.forEach((k,i)=>{const g=Gm(),u0=i/SK.length,u1=(i+1)/SK.length;tri(g,[-.45,0,0],[.45,0,0],[.45,.9,0],null,[u0,1],[u1,1],[u1,0]);tri(g,[-.45,0,0],[.45,.9,0],[-.45,.9,0],null,[u0,1],[u1,0],[u0,0]);mesh('scr_'+k,g)});
@@ -39,51 +39,8 @@ function smoothRail(g,cx,cz,r0,r1,a0,a1,n){const V=(r,t,y)=>[cx+Math.cos(t)*r,y,
   q(V(r0,t0,0),V(r0,t1,0),V(r0,t1,1),V(r0,t0,1),N(t0,-1),N(t1,-1),N(t1,-1),N(t0,-1));
   q(V(r0,t0,1),V(r1,t0,1),V(r1,t1,1),V(r0,t1,1),up,up,up,up)}
  for(const t of[a0,a1]){const nn=[-Math.sin(t)*(t===a0?-1:1),0,Math.cos(t)*(t===a0?-1:1)];q(V(r0,t,0),V(r1,t,0),V(r1,t,1),V(r0,t,1),nn,nn,nn,nn)}}
-const ROCKV=6;const DBGDEF={rb:1.1,rs:1.1,sa:38,ma:.55,ms:.6,mf:-.05,ew:.22,es:.7,wa:.45,wl:.45};let DBG=Object.assign({},DBGDEF);try{Object.assign(DBG,JSON.parse(localStorage.getItem('fs-dbg')||'{}'))}catch(e){}
-const DBGS=[['rb','Rock bump strength',0,3,.05],['rs','Rock bump scale',.2,4,.05],['sa','Rock smoothing angle °',0,90,1],['ma','Moss amount',0,1,.01],['ms','Moss patch size',.1,2,.01],['mf','Moss facing (down ↔ up)',-.8,.8,.01],['ew','Edge burnish width (m)',0,.8,.01],['es','Edge burnish strength',0,1,.01],['wa','Burnish wobble amount',0,1,.01],['wl','Burnish wobble length (m)',.05,3,.01]];
-function rockMesh(seed){let sd=seed*7919+13;const r=()=>{sd=(sd*16807)%2147483647;return sd/2147483647};
- const t=(1+Math.sqrt(5))/2;let V=[[-1,t,0],[1,t,0],[-1,-t,0],[1,-t,0],[0,-1,t],[0,1,t],[0,-1,-t],[0,1,-t],[t,0,-1],[t,0,1],[-t,0,-1],[-t,0,1]].map(v=>{const l=Math.hypot(...v);return v.map(x=>x/l)});
- const F=[[0,11,5],[0,5,1],[0,1,7],[0,7,10],[0,10,11],[1,5,9],[5,11,4],[11,10,2],[10,7,6],[7,1,8],[3,9,4],[3,4,2],[3,2,6],[3,6,8],[3,8,9],[4,9,5],[2,4,11],[6,2,10],[8,6,7],[9,8,1]],mid={};
- const M=(a,b)=>{const k=a<b?a+'_'+b:b+'_'+a;if(mid[k]!=null)return mid[k];const v=V[a].map((x,i)=>(x+V[b][i])/2),l=Math.hypot(...v);V.push(v.map(x=>x/l));return mid[k]=V.length-1};
- const F2=[];for(const[a,b,c]of F){const ab=M(a,b),bc=M(b,c),ca=M(c,a);F2.push([a,ab,ca],[b,bc,ab],[c,ca,bc],[ab,bc,ca])}
- const k=V.map(()=>.8+r()*.35),planes=[...Array(3+(r()*3|0))].map(()=>{const n=[r()-.5,r()*.6-.1,r()-.5],l=Math.hypot(...n);return[n.map(x=>x/l),.5+r()*.3]});
- V=V.map((v,i)=>{let w=v.map(x=>x*k[i]);for(const[n,d]of planes){const dd=w[0]*n[0]+w[1]*n[1]+w[2]*n[2];if(dd>d)w=w.map((x,j)=>x-n[j]*(dd-d))}if(w[1]<-.3)w[1]=-.3;return w.map(x=>x*.5)});
- return facetGeom(V,F2,DBG.sa)}
-function mRng(seed){let sd=seed*48271+7;return()=>{sd=(sd*16807)%2147483647;return sd/2147483647}}
-function xform(v,sc,rx,ry,rz,t){let[x,y,z]=[v[0]*sc[0],v[1]*sc[1],v[2]*sc[2]];let c=Math.cos(rx),s_=Math.sin(rx);[y,z]=[y*c-z*s_,y*s_+z*c];c=Math.cos(ry);s_=Math.sin(ry);[x,z]=[x*c+z*s_,-x*s_+z*c];c=Math.cos(rz);s_=Math.sin(rz);[x,y]=[x*c-y*s_,x*s_+y*c];return[x+t[0],y+t[1],z+t[2]]}
-function addPart(V,F,pv,pf,tf){const o=V.length;pv.forEach(v=>V.push(tf(v)));pf.forEach(f=>F.push(f.map(i=>i+o)))}
-function subdiv(pv,pf,sph){const V=pv.map(v=>v.slice()),mid={},F=[];const M=(a,b)=>{const k=a<b?a+'_'+b:b+'_'+a;if(mid[k]!=null)return mid[k];let v=V[a].map((x,i)=>(x+V[b][i])/2);if(sph){const l=Math.hypot(...v);v=v.map(x=>x/l)}V.push(v);return mid[k]=V.length-1};
- for(const[a,b,c]of pf){const ab=M(a,b),bc=M(b,c),ca=M(c,a);F.push([a,ab,ca],[b,bc,ab],[c,ca,bc],[ab,bc,ca])}return[V,F]}
-const OCT=[[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]],[[0,2,4],[2,1,4],[1,3,4],[3,0,4],[2,0,5],[1,2,5],[3,1,5],[0,3,5]]];
-const BOX=[[[-1,-1,-1],[1,-1,-1],[1,1,-1],[-1,1,-1],[-1,-1,1],[1,-1,1],[1,1,1],[-1,1,1]],[[0,1,2],[0,2,3],[4,6,5],[4,7,6],[0,4,5],[0,5,1],[3,2,6],[3,6,7],[0,3,7],[0,7,4],[1,5,6],[1,6,2]]];
-const ICO=(()=>{const t=(1+Math.sqrt(5))/2,v=[[-1,t,0],[1,t,0],[-1,-t,0],[1,-t,0],[0,-1,t],[0,1,t],[0,-1,-t],[0,1,-t],[t,0,-1],[t,0,1],[-t,0,-1],[-t,0,1]].map(v=>{const l=Math.hypot(...v);return v.map(x=>x/l)});return[v,[[0,11,5],[0,5,1],[0,1,7],[0,7,10],[0,10,11],[1,5,9],[5,11,4],[11,10,2],[10,7,6],[7,1,8],[3,9,4],[3,4,2],[3,2,6],[3,6,8],[3,8,9],[4,9,5],[2,4,11],[6,2,10],[8,6,7],[9,8,1]]]})();
-function floorClamp(V,y0){return V.map(v=>[v[0],Math.max(y0,v[1]),v[2]])}
-// iron (magnetite): interpenetrating octahedral crystals, crisp
-function ironMesh(seed){const r=mRng(seed),V=[],F=[];const[ov,of]=subdiv(...OCT,false);const n=4+(r()*3|0);
- for(let i=0;i<n;i++){const big=i===0,s=big?.42+r()*.1:.16+r()*.16,a=r()*6.28,d=big?0:.22+r()*.28,sy=s*(1.05+r()*.35),rx=r()*.6-.3,ry=r()*6.28,rz=r()*.6-.3,T=[Math.cos(a)*d,sy*.42-(big?0:.04),Math.sin(a)*d];addPart(V,F,ov,of,v=>xform(v,[s,sy,s],rx,ry,rz,T))}
- return facetGeom(floorClamp(V,-.02),F,18*DBG.sa/38)}
-// copper (malachite / native copper): botryoidal rounded nodules
-function copperMesh(seed){const r=mRng(seed),V=[],F=[];const[iv,ifc]=subdiv(...ICO,true);const n=6+(r()*4|0);
- for(let i=0;i<n;i++){const s=i?.12+r()*.14:.3+r()*.06,a=r()*6.28,d=i?.18+r()*.3:0,ry=r()*6.28,T=[Math.cos(a)*d,s*.85*(i?.25+r()*.3:.45),Math.sin(a)*d],kv=iv.map(()=>.94+r()*.08);let vi=0;addPart(V,F,iv,ifc,v=>{const k=kv[vi++];return xform(v.map(x=>x*k),[s,s*.85,s],0,ry,0,T)})}
- return facetGeom(floorClamp(V,-.02),F,Math.min(89,70*DBG.sa/38))}
-// coal: layered slabs with conchoidal chips
-function coalMesh(seed){const r=mRng(seed),V=[],F=[];const n=3+(r()*2|0);let y=0;
- for(let i=0;i<n;i++){const w=.42-i*.07+r()*.08,h=.07+r()*.05,dd=.34-i*.05+r()*.08,pl=[...Array(2+(r()*2|0))].map(()=>{const q=[r()-.5,r()*.4,r()-.5],l=Math.hypot(...q);return[q.map(x=>x/l),.55+r()*.35]});
-  const[bv,bf]=subdiv(...BOX,false),rx=(r()-.5)*.12,ry=r()*6.28,rz=(r()-.5)*.12,T=[(r()-.5)*.12,y+h,(r()-.5)*.12];addPart(V,F,bv,bf,v=>{let w_=[v[0],v[1],v[2]];for(const[q,d]of pl){const t=w_[0]*q[0]+w_[1]*q[1]+w_[2]*q[2];if(t>d)w_=w_.map((x,j)=>x-q[j]*(t-d))}return xform(w_,[w,h,dd],rx,ry,rz,T)});y+=h*1.7}
- return facetGeom(V,F,22*DBG.sa/38)}
-function facetGeom(V,F2,sa){const sub=(a,b)=>a.map((x,i)=>x-b[i]);
- const FN=F2.map(([a,b,c])=>{const u=V[b].map((x,i)=>x-V[a][i]),w=V[c].map((x,i)=>x-V[a][i]);let n=[u[1]*w[2]-u[2]*w[1],u[2]*w[0]-u[0]*w[2],u[0]*w[1]-u[1]*w[0]];const l=Math.hypot(...n)||1;n=n.map(x=>x/l);const m=[0,1,2].map(i=>(V[a][i]+V[b][i]+V[c][i])/3);if(n[0]*m[0]+n[1]*m[1]+n[2]*m[2]<0)n=n.map(x=>-x);return n});
- const adj=V.map(()=>[]);F2.forEach((f,i)=>f.forEach(v=>adj[v].push(i)));const ct=Math.cos(sa*PI/180),g=Gm();
- const ek=(a,b)=>a<b?a+'_'+b:b+'_'+a,EF={};F2.forEach((f,i)=>{for(let j=0;j<3;j++){const k=ek(f[j],f[(j+1)%3]);(EF[k]=EF[k]||[]).push(i)}});
- const nbr=F2.map((f,i)=>{const r=[];for(let j=0;j<3;j++)for(const o of EF[ek(f[j],f[(j+1)%3])])if(o!==i)r.push(o);return r});
- const grp=new Array(F2.length).fill(-1),area=F2.map(([a,b,c])=>{const u=V[b].map((x,i)=>x-V[a][i]),w=V[c].map((x,i)=>x-V[a][i]);return Math.hypot(u[1]*w[2]-u[2]*w[1],u[2]*w[0]-u[0]*w[2],u[0]*w[1]-u[1]*w[0])});
- const orderF=F2.map((_,i)=>i).sort((a,b)=>area[b]-area[a]);let G=0;
- for(const seedF of orderF){if(grp[seedF]>=0)continue;const id=G++;grp[seedF]=id;let avg=FN[seedF].map(x=>x*area[seedF]);const q=[seedF];
-  while(q.length){const f=q.shift();for(const o of nbr[f]){if(grp[o]>=0)continue;const l=Math.hypot(...avg)||1,an=avg.map(x=>x/l);if(FN[o][0]*an[0]+FN[o][1]*an[1]+FN[o][2]*an[2]>=ct){grp[o]=id;avg=avg.map((x,i)=>x+FN[o][i]*area[o]);q.push(o)}}}}
- F2.forEach((f,fi)=>{const n0=FN[fi],flip=(()=>{const u=V[f[1]].map((x,i)=>x-V[f[0]][i]),w=V[f[2]].map((x,i)=>x-V[f[0]][i]);return(u[1]*w[2]-u[2]*w[1])*n0[0]+(u[2]*w[0]-u[0]*w[2])*n0[1]+(u[0]*w[1]-u[1]*w[0])*n0[2]<0})(),ord=flip?[f[0],f[2],f[1]]:f;
-  const hard=[0,1,2].map(j=>{const a_=ord[(j+1)%3],b_=ord[(j+2)%3],o=(EF[ek(a_,b_)]||[]).find(x=>x!==fi);return o==null||grp[o]!==grp[fi]?1:0});const P3=ord.map(v=>V[v]),cr=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],sub=(a,b)=>a.map((x,i)=>x-b[i]),area2=Math.hypot(...cr(sub(P3[1],P3[0]),sub(P3[2],P3[0]))),alt=[0,1,2].map(j=>hard[j]?area2/(Math.hypot(...sub(P3[(j+1)%3],P3[(j+2)%3]))||1):0);const bv=ord.map(v=>new Set(adj[v].map(j=>grp[j])).size>1),kk=[0,1,2].map(j=>bv[j]?(Math.hypot(...sub(P3[(j+1)%3],P3[j]))+Math.hypot(...sub(P3[(j+2)%3],P3[j])))/2:0);g.b=g.b||[];g.h=g.h||[];g.k=g.k||[];
-  ord.forEach((v,j)=>{g.b.push(j===0?1:0,j===1?1:0,j===2?1:0);g.h.push(...alt);g.k.push(...kk)});
-  for(const v of ord){let n=[0,0,0];for(const j of adj[v]){if(grp[j]!==grp[fi])continue;const m=FN[j];n=n.map((x,i)=>x+m[i]*area[j])}const l=Math.hypot(...n)||1;g.p.push(...V[v]);g.n.push(...n.map(x=>x/l));g.u.push(0,0)}});return g}
+const DBGDEF={rb:1.1,rs:1.1,ma:.55,ms:.6,mf:-.05,ew:.22,es:.7,wa:.45,wl:.45};let DBG=Object.assign({},DBGDEF);try{Object.assign(DBG,JSON.parse(localStorage.getItem('fs-dbg')||'{}'))}catch(e){}
+const DBGS=[['rb','Rock bump strength',0,3,.05],['rs','Rock bump scale',.2,4,.05],['ma','Moss amount',0,1,.01],['ms','Moss patch size',.1,2,.01],['mf','Moss facing (down ↔ up)',-.8,.8,.01],['ew','Edge burnish width (m)',0,.8,.01],['es','Edge burnish strength',0,1,.01],['wa','Burnish wobble amount',0,1,.01],['wl','Burnish wobble length (m)',.05,3,.01]];
 function mesh(name,g){const vao=gl.createVertexArray();gl.bindVertexArray(vao);
  const buf=(data,loc,sz)=>{const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(data),gl.STATIC_DRAW);gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,sz,gl.FLOAT,false,0,0)};
  buf(g.p,0,3);buf(g.n,1,3);buf(g.u,2,2);const nv=g.p.length/3;buf(g.b||Array.from({length:nv*3},(_,i)=>(i%3)===((i/3|0)%3)?1:0),8,3);buf(g.h||new Array(nv*3).fill(0),9,3);buf(g.k||new Array(nv*3).fill(0),10,3);gl.bindBuffer(gl.ARRAY_BUFFER,IB);
@@ -101,12 +58,7 @@ let PB={x:0,z:0,c:1,s:0,yaw:0,kx:1,kz:1};const INSET=.9;
 function kf(t){if(BELTY[t])return[.5,.5];const f=FP[t]||[1,1];if(f[0]<2&&f[1]<2)return[1,1];const L=f[1]*S,Wd=f[0]*S;return[(L-2*INSET)/L,(Wd-2*INSET)/Wd]}
 function at(x,z,yaw){PB.x=x;PB.z=z;PB.c=Math.cos(yaw);PB.s=Math.sin(yaw);PB.yaw=yaw;PB.kx=PB.kz=1}
 function pt(m,lx,ly,lz,sx,sy,sz,col,a,ry,rz,rx,tr){const kx=PB.kx,kz=PB.kz;if(kx!==1||kz!==1){lx*=kx;lz*=kz;if(ry){const k=Math.min(kx,kz);sx*=k;sz*=k}else{sx*=kx;sz*=kz}}put(m,PB.x+PB.c*lx+PB.s*lz,ly,PB.z-PB.s*lx+PB.c*lz,PB.yaw+(ry||0),rz||0,rx||0,sx,sy,sz,col,a,tr)}
-function matOf(m){if(m.startsWith('rock'))return{rb:DBG.rb,rs:DBG.rs,ma:DBG.ma,mf:DBG.mf,sp:.12,sh:18,pc:[.27,.38,.16],ms:DBG.ms};
- const kb=DBG.rb/1.1,ks=DBG.rs/1.1,ka=x=>Math.min(1,x*DBG.ma/.55),km=DBG.ms/.6,kf=DBG.mf+.05;
- if(m.startsWith('m_coal'))return{rb:.15*kb,rs:1.4*ks,ma:ka(.22),mf:-.1+kf,sp:.9,sh:90,pc:[.42,.41,.37],ms:.9*km};
- if(m.startsWith('m_io'))return{rb:.12*kb,rs:1.2*ks,ma:ka(.72),mf:.35+kf,sp:.55,sh:50,pc:[.5,.24,.1],ms:.8*km};
- if(m.startsWith('m_co'))return{rb:.1*kb,rs:1.2*ks,ma:ka(.62),mf:.2+kf,sp:.5,sh:40,pc:[.2,.55,.44],ms:1.1*km};return null}
-function flush(L,tr,scr=false){for(const k in BT){const b=BT[k];if(b.L!==L||b.tr!==tr||!b.n||b.m==='ground'||(scr!==b.m.startsWith('scr_')))continue;const M=MESH[b.m],mt=matOf(b.m);gl.uniform1f(U.uPl,b.m==='plate'?1:b.m==='curvetop'?2:0);gl.uniform1f(U.uMoss,mt?1:0);if(mt){gl.uniform1f(U.uRB,mt.rb);gl.uniform1f(U.uRS,mt.rs);gl.uniform1f(U.uMA,mt.ma);gl.uniform1f(U.uMF,mt.mf);gl.uniform1f(U.uSpS,mt.sp);gl.uniform1f(U.uSpH,mt.sh);gl.uniform3fv(U.uPC,mt.pc);gl.uniform1f(U.uMS,mt.ms)}gl.uniform1f(U.uVM,L==='vm'?1:0);gl.bindVertexArray(M.vao);gl.bindBuffer(gl.ARRAY_BUFFER,IB);gl.bufferData(gl.ARRAY_BUFFER,b.arr.subarray(0,b.n*20),gl.DYNAMIC_DRAW);gl.drawArraysInstanced(gl.TRIANGLES,0,M.count,b.n)}}
+function flush(L,tr,scr=false){for(const k in BT){const b=BT[k];if(b.L!==L||b.tr!==tr||!b.n||b.m==='ground'||(scr!==b.m.startsWith('scr_')))continue;const M=MESH[b.m],mt=matOf(b.m);gl.uniform1f(U.uPl,b.m==='plate'?1:b.m==='curvetop'?2:0);gl.uniform1f(U.uMoss,mt?1:0);if(mt){gl.uniform1f(U.uRB,mt.rb);gl.uniform1f(U.uRS,mt.rs);gl.uniform1f(U.uMA,mt.ma);gl.uniform1f(U.uMF,mt.mf);gl.uniform1f(U.uSpS,mt.sp);gl.uniform1f(U.uSpH,mt.sh);gl.uniform3fv(U.uPC,mt.pc);gl.uniform1f(U.uMS,mt.ms);gl.uniform3fv(U.uPD,mt.pd);gl.uniform3fv(U.uPE,mt.pl);gl.uniform1f(U.uCv,mt.cv);gl.uniform1f(U.uMt,mt.mt);gl.uniform1f(U.uEW,mt.ew);gl.uniform1f(U.uES,mt.es);gl.uniform3fv(U.uEC,mt.ec);gl.uniform2fv(U.uDt,mt.dt);minTex(mt.tx)}else{gl.uniform1f(U.uEW,DBG.ew);gl.uniform1f(U.uES,DBG.es)}gl.uniform1f(U.uVM,L==='vm'?1:0);gl.bindVertexArray(M.vao);gl.bindBuffer(gl.ARRAY_BUFFER,IB);gl.bufferData(gl.ARRAY_BUFFER,b.arr.subarray(0,b.n*20),gl.DYNAMIC_DRAW);gl.drawArraysInstanced(gl.TRIANGLES,0,M.count,b.n)}}
 
 // ---------- organic primitives (creatures) ----------
 // lathe(): sweep a circle of radius rf(t,f) along centreline cf(t) (t 0..1, in the xy plane), f from f0 to f1; smooth normals.
