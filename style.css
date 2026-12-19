@@ -68,3 +68,4 @@ body.touch #act{display:block}body.touch #hint{right:110px}
 .bmd{margin-top:auto;padding:8px 2px 2px;font-size:12px;color:#c9ccd3;min-height:50px}.bmd b{color:#fff}.bmx{position:absolute;right:6px;top:6px;width:30px;height:30px;border-radius:6px;background:#232830;border:1px solid #3a414c;font-size:16px}
 .bmo #hint,.bmo #needs{visibility:hidden}
 @media(max-width:600px){.bmf{flex-basis:112px}.bmf button{font-size:12px;gap:5px;padding:0 5px;min-height:38px}.bmg{grid-template-columns:repeat(2,1fr)}.bmg button{min-height:100px}.bmi{width:54px;height:54px}}
+#info h3 .ix{float:right;flex:none;width:24px;height:22px;padding:0;font-size:12px;line-height:1;margin:-2px -2px 0 6px}

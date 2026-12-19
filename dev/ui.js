@@ -11,7 +11,7 @@ const srv=http.createServer((q,r)=>{let u=q.url.split('?')[0];if(u==='/')u='/ind
  await pg.evaluate(()=>{for(const k of PARTS.concat(['am','ic']))inv[k]=999;tier=3});
  const ONLY=process.env.ONLY;const tools=await pg.evaluate(()=>TOOLS.slice());
  // every tool, aimed at several spots, with R/E/T and action press
- if(!ONLY)for(const t of tools.concat(['module','del','inspect','gun'])){
+ if(!ONLY)for(const t of tools.concat(['module','del','gun'])){
   for(const yaw of [0,3.1]){await pg.evaluate(([t,yaw])=>{setTool(t);P.yaw=yaw;P.pitch=-.5},[t,yaw]);
    for(const k of ['r','e','t'])await pg.keyboard.press(k);
    await pg.evaluate(()=>{try{actDown();actUp()}catch(e){throw e}});await mark('tool '+t+' yaw '+yaw)}}

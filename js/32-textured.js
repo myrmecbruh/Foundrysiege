@@ -8,7 +8,7 @@ const TXV={power:[[0,0,0]],relay:[[0,0,0]],battery:[[0,0,0],[0,0,1]],in:[[0,0,0]
  Object.assign(TXV,{gencore:bx(0,2,0,2,0,1).concat([[0,0,1],[0,1,1]]),store:bx(0,2,0,2,0,1),fan:bx(0,2,0,1,0,2),filter:bx(0,2,0,3,0,2),dish:bx(0,2,1,2,0,2).concat(bx(0,2,0,3,2,4)),gun:bx(0,2,0,2,0,1),arc:bx(0,2,0,3,0,1).concat([[1,0,1],[0,2,1]]),
   drill:bx(0,2,0,2,0,1),furnace:bx(0,2,0,2,0,1).concat([[0,0,1],[1,0,1],[0,1,1],[1,0,2]]),arm:bx(0,2,0,1,0,1).concat(bx(0,2,2,3,0,1),bx(0,2,0,3,1,2))});
  // the assembler is now a gantry over a tunnel, so its slots follow the model; its preset sends products out above the bench
- const rz=v=>[-v[1],v[0],v[2]],nrm=vs=>MODNORM(vs);let v=TXV.arm;MOD.arm.v=TXV.arm;MOD.arm.or=[nrm(v),nrm(v.map(rz))];MOD.arm.d='Builds parts, ammo and circuits (pick the recipe in Inspect). A gantry bench: the gap under it stays free for other modules.';
+ const rz=v=>[-v[1],v[0],v[2]],nrm=vs=>MODNORM(vs);let v=TXV.arm;MOD.arm.v=TXV.arm;MOD.arm.or=[nrm(v),nrm(v.map(rz))];MOD.arm.d='Builds parts, ammo and circuits (click it to pick the recipe). A gantry bench: the gap under it stays free for other modules.';
  PRESET.asm.m=[['in',[[0,0,0]],'back'],['in',[[1,0,0]],'back'],['power',[[0,0,1]]],['arm',TXV.arm.map(c=>[c[0],c[1]+1,c[2]])],['out',[[1,3,2]],'front']]}
 const txName=k=>k==='in'?'port_in':k==='out'?'port_out':k;
 const TXFRONT={power:1,in:1,out:1,armor:1,sw:1,filter:1,fan:1,battery:1,repair:1,beacon:1};

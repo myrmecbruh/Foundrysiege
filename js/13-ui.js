@@ -8,15 +8,15 @@ TOOLS.forEach(t=>{const b=document.createElement('button');b.className='tb';cons
 function mk2(t){return DEF[t]?Object.assign(mk(t,0,0,0),{am:30,n:50}):{t,x:0,y:0,d:0}}
 function drawRot(){const c=rotB.querySelector('canvas').getContext('2d');c.clearRect(0,0,56,56);c.strokeStyle='#ddd';c.lineWidth=3;c.beginPath();c.arc(28,28,15,-1,4.2);c.stroke();arrow(c,56,rotOff,'#f2b33d')}
 const isTouch=()=>document.body.classList.contains('touch');
-function setTool(t){tool=t;actUp();for(const k in tbs)tbs[k].classList.toggle('on',k===t);if(t!=='inspect')sel=null;
- $('act').textContent=t==='gun'?'FIRE':t==='del'?'REMOVE':t==='inspect'?'SELECT':'BUILD';
- const tc=isTouch();$('hint').textContent=t==='gun'?'Zapper — '+(tc?'hold the button':'click / hold')+' to shoot drones and fabricators, weld ghost frames, or zap an ore node to hand-mine it.':t==='inspect'?'Look at a building to inspect it'+(tc?'; tap SELECT to pin it and use its controls.':'; E cycles its option, T turns it on/off, R rotates it.'):t==='del'?'Look at a building and remove it (75% refund).':DEF[t].n+' — '+DEF[t].d+(rotOff?' (rotated +'+rotOff*90+'°)':'')}
+function setTool(t){tool=t;actUp();for(const k in tbs)tbs[k].classList.toggle('on',k===t);
+ $('act').textContent=t==='gun'?'FIRE':t==='del'?'REMOVE':'BUILD';
+ const tc=isTouch();$('hint').textContent=t==='gun'?'Zapper — '+(tc?'hold the button':'click / hold')+' to shoot drones and fabricators, weld ghost frames, or zap an ore node to hand-mine it. '+(tc?'Tap':'Click')+' the HQ workbench or a ghost to open crafting, or one of your machines for its controls.':t==='del'?'Look at a building and remove it (75% refund).':DEF[t].n+' — '+DEF[t].d+(rotOff?' (rotated +'+rotOff*90+'°)':'')}
 function rotBld(b){if(!b||b===hq)return;if(b.t==='belt'){b.straight=false;lastInfo=''}const f=FP[b.t];b.d=(b.d+(f&&f[0]!==f[1]?2:1))%4;orderDirty=true}
-function rotate(){const b=infoB;if(tool==='inspect'&&b&&b!==hq){rotBld(b);return}rotOff=(rotOff+1)%4;drawRot();setTool(tool)}
+function rotate(){const b=infoB;if(sel&&b===sel&&b!==hq&&tool==='gun'){rotBld(b);return}rotOff=(rotOff+1)%4;drawRot();setTool(tool)}
 const seg=(k,opts,cur)=>`<div class="seg">${opts.map(([v,l])=>`<button data-a="set" data-k="${k}" data-v="${v}" class="${String(cur)===String(v)?'on':''}">${l}</button>`).join('')}</div>`;
 let lastInfo='';
 function renderInfo(){const b=infoB;$('info').style.display=b?'block':'none';if(!b){lastInfo='';return}const nm=b===hq?'HQ':DEF[b.t].n+(b.preset?' · '+DEF[b.preset].n:'');
- let h=`<h3>${nm}${b.off?' <span style="color:#ff6b5a">(off)</span>':''}</h3><div class="hpb"><i style="width:${Math.max(0,b.hp/b.mhp*100)|0}%"></i></div>`;
+ let h=`<h3><button data-a="close" class="ix" title="Close">✕</button>${nm}${b.off?' <span style="color:#ff6b5a">(off)</span>':''}</h3><div class="hpb"><i style="width:${Math.max(0,b.hp/b.mhp*100)|0}%"></i></div>`;
  const L=t=>`<div class="lbl">${t}</div>`;
  switch(b.t){case 'hq':h+=`<div>Belts go into the six lit intakes: two on each open side, two at the tail. Roof guns: ${ic('am')} ${inv.am}</div>`+hqPanel();break;
  case 'miner':{const o=ore[b.ni];h+=`<div>${o?ic(o.t)+' '+o.a+' left':'Node exhausted'}</div><div>${b.work?Math.round(60*pf):0}/min · buffer ${b.out}/10</div>`;break}
@@ -33,6 +33,7 @@ function renderInfo(){const b=infoB;$('info').style.display=b?'block':'none';if(
  if(OFFABLE[b.t])h+=L('Power')+seg('off',[[0,'On'],[1,'Off']],b.off?1:0);
  if(b!==hq)h+=`<div class="row"><button data-a="rot">Rotate</button><button data-a="del">Delete</button></div>`;
  if(!isTouch())h+=`<div class="lbl">E cycles the option · T on/off · Esc frees the mouse to click</div>`;
+ if(typeof clickExtra==='function')h+=clickExtra(b);
  if(h!==lastInfo){$('info').innerHTML=h;lastInfo=h}}
 function setOpt(b,k,v){if(k==='r'){b.r=+v;b.prog=0}else if(k==='off')b.off=!!+v;else if(k==='straight')b.straight=!!+v;else b[k]=v}
 function cycleOpt(b){if(!b)return;const c=(k,arr)=>{b[k]=arr[(arr.indexOf(b[k])+1)%arr.length]};switch(b.t){case 'asm':b.r^=1;b.prog=0;break;case 'smelter':c('sel',['auto','io','co']);break;case 'gen':c('mode',['always','demand']);break;case 'turret':c('pri',['near','tough','fly']);break;case 'split':c('mode',['even','over','sort']);break;case 'belt':b.d=(b.d+2)%4;orderDirty=true;break}}
@@ -44,7 +45,7 @@ function hud(){const st=(id,html,cls)=>{const e=$(id);e.innerHTML=html;e.classNa
  st('hPk','Pack '+packUsed()+'/'+PACK_STACKS);st('hHq','HQ '+Math.ceil(hq.hp),hq.hp<hq.mhp*.4?'bad':'');st('hYou','You '+Math.ceil(P.hp),P.hp<40?'bad':'');
  const g=TIERS[tier];$('goal').innerHTML=g?`Tier ${tier+1}: deliver ${Object.keys(g).map(k=>ic(k)+Math.min(deliv[k]||0,g[k])+'/'+g[k]).join(' · ')}`:'Final: build an Uplink and belt '+WIN+' '+ic('ic')+' into it';
  for(const k in tbs)if(DEF[k])tbs[k].classList.toggle('lock',(DEF[k].tier||1)>tier);
- infoB=sel&&!sel.dead?sel:(tool==='inspect'&&aim.hit&&aim.b?aim.b:null);renderInfo();minimap()}
+ infoB=sel&&!sel.dead?sel:null;renderInfo();minimap()}
 function rebuildFacets(){for(let v=0;v<ROCKV;v++)mesh('rock'+v,rockMesh(v+1));for(let v=0;v<3;v++){mesh('m_io'+v,ironMesh(v+3));mesh('m_co'+v,copperMesh(v+5));mesh('m_coal'+v,coalMesh(v+9))}}
 let PRE={};try{PRE=JSON.parse(localStorage.getItem('fs-presets')||'{}')}catch(e){}let curPre='';
 function savePre(){try{localStorage.setItem('fs-presets',JSON.stringify(PRE))}catch(e){}}
