@@ -8,9 +8,9 @@ const ZP={ok:false,pose:'idle',from:null,J:null,B:null,t:1,at:null,pf:null,spin:
  SH:{idle:[45,11.8,26,0,-1.55,0],mine:[0,-4.2,0,0,-1.55,0],weld:[0,14.2,12.5,0,-1.55,20],shoot:[45,40,-62,0,.75,0],build:[0,32,0,90,-1.55,0]},
  // the hand (v1.28): the arm nearest the thumb's place becomes the thumb, the other three slide together opposite it.
  // TH = where the thumb sits (degrees round the ring, 0 = up, 90 = right); per role (thumb, index, middle, little): arm angle, plate pitch, turntable, slide
- TH:290,HN:[[52,-24,0,0],[26,-4,0,40],[28,0,0,0],[26,-4,0,-40]],nz:-1.55,hs:0,act:null,tap:-9,
+ TH:180,HN:[[36,0,0,58],[14,22,12,40],[18,22,0,0],[14,22,-12,-40]],nz:-1.55,hs:0,act:null,tap:-9,
  // where the cable holds the tool for each pose: position (dm, eye space), then rotation about x, y, z in degrees
- AT:{idle:[10.2,-4.6,-3,0,-6,30],mine:[11.2,-5,-3,0,0,19],weld:[13.4,-6.2,-2.9,0,0,31],shoot:[10.2,-4.4,-2.9,0,-3,9],build:[9.4,-3.9,-2.7,0,-3,11],hand:[11.8,-4.8,-3.1,0,-57,17]},
+ AT:{idle:[10.2,-4.6,-3,0,-6,30],mine:[11.2,-5,-3,0,0,19],weld:[13.4,-6.2,-2.9,0,0,31],shoot:[10.2,-4.4,-2.9,0,-3,9],build:[9.4,-3.9,-2.7,0,-3,11],hand:[11.6,-4.4,-3,0,-52,26]},
  MZ:{mine:4.6,weld:4.4,shoot:3.2,build:1.8,idle:4.4,hand:4}};
 // 3x4 matrices: three columns, then the origin
 const zM=(A,B)=>{const C=new Array(12);for(let c=0;c<4;c++)for(let r=0;r<3;r++)C[c*3+r]=A[r]*B[c*3]+A[3+r]*B[c*3+1]+A[6+r]*B[c*3+2]+(c>2?A[9+r]:0);return C},zT=(x,y,z)=>[1,0,0,0,1,0,0,0,1,x,y,z],zAp=(A,v)=>[0,1,2].map(r=>A[r]*v[0]+A[3+r]*v[1]+A[6+r]*v[2]+A[9+r]);
@@ -44,14 +44,12 @@ function zapJoints(A,B,t,p){const C=B.a.map(q=>q.slice());if(t>=1)return{r:B.r,n
  return{r:m(A.r,B.r,.30,.70),nz:p==='shoot'?m(A.nz,B.nz,.55,.95):m(A.nz,B.nz,.05,.45),a:C.map((b,i)=>{const a=A.a[i],top=Math.max(a[0],b[0],40);
   return[a[0]+(top-a[0])*zW(t,.02,.34)+(b[0]-top)*zW(t,.64,.96),a[1]+(cl-a[1])*zW(t,.08,.38)+(b[1]-cl)*zW(t,.62,.95),m(a[2],b[2],.34,.68),m(a[3],b[3],.30,.66)]})}}
 // ---------- the waiting hand ----------
-// small gestures with short rests between them; each starts and ends at the resting hand. d[role] = [arm, pitch, turntable]
-const ZACT={drum:[1.15,(s,d)=>{for(let n=0;n<2;n++)for(let k=0;k<3;k++){const b=zBump((s-n*.52-k*.12)/.26),q=d[3-k];q[0]-=14*b;q[1]+=32*b}d[0][1]+=3*zBump(s/1.15)}],
- twiddle:[2.1,(s,d)=>{const e=zW(s,0,.3)*(1-zW(s,1.8,2.1)),w=s*2*PI/.7;d[0][2]+=22*e*Math.sin(w);d[0][1]+=e*(18+11*Math.cos(w));d[0][0]-=e*(13+7*Math.cos(w));for(let k=1;k<4;k++){const q=1+Math.sin(w-k*1.1);d[k][0]-=5*e*q;d[k][1]+=11*e*q}}],
- flex:[.95,(s,d)=>{const c=zBump(s/.5),o=zBump((s-.42)/.5);for(let k=0;k<4;k++){d[k][0]+=7*o-8*c;d[k][1]+=20*c-12*o}}],
- rub:[1.5,(s,d)=>{const e=zW(s,0,.25)*(1-zW(s,1.2,1.5)),w=Math.sin(s*2*PI/.42);d[0][0]-=e*18;d[0][1]+=e*26;d[0][2]+=e*14*w;d[1][0]-=e*9;d[1][1]+=e*(20+5*w);d[1][2]-=e*8*w;d[2][0]-=e*6;d[2][1]+=e*12}]};
-function zapFidget(J,dt,now,T){const d=[[0,0,0],[0,0,0],[0,0,0],[0,0,0]];ZP.hs+=dt;let a=ZP.act;if(!a||a.s>a.n){const k=['drum','twiddle','drum','flex','rub','twiddle'].filter(q=>!a||q!==a.k),q=k[Math.random()*k.length|0];a=ZP.act={k:q,s:a?-.15-Math.random()*.45:-.05,n:ZACT[q][0]}}
- a.s+=dt;if(a.s>0)ZACT[a.k][1](Math.min(a.s,a.n),d);for(let k=0;k<4;k++)d[k][0]+=.9*Math.sin(T*2.1+k*1.7)*Math.min(1,ZP.hs*3);const tp=zBump((now-ZP.tap)/.34);
- for(let i=0;i<4;i++){const k=(i-ZP.B.th+4)%4,q=d[k],v=J.a[i];for(let n=0;n<3;n++)v[n]+=q[n]*(1-tp);if(k===1){v[0]-=6*tp;v[1]-=9*tp}else if(k)v[1]+=13*tp}J.r+=(4*Math.sin(T*1.15)+2*Math.sin(T*2.7))*Math.min(1,ZP.hs*2)}
+// Seen from above, palm down: the fingers curl over and tap one after another, little finger first, like on a desk. Each round
+// starts and ends at the resting hand. d[role] = [arm, pitch, turntable]; n = how many times the fingers run through
+const zTap=(s,n,d)=>{for(let i=0;i<n;i++)for(let k=0;k<3;k++){const b=zBump((s-i*.5-k*.11)/.24),q=d[3-k];q[0]+=13*b;q[1]-=30*b}d[0][0]+=4*Math.sin(Math.min(1,s/(n*.5+.1))*2*PI)};
+function zapFidget(J,dt,now,T){const d=[[0,0,0],[0,0,0],[0,0,0],[0,0,0]];ZP.hs+=dt;let a=ZP.act;if(!a||a.s>a.n*.5+.1)a=ZP.act={s:a?-.25-Math.random()*.6:-.05,n:1+(Math.random()*3|0)};
+ a.s+=dt;if(a.s>0)zTap(a.s,a.n,d);for(let k=0;k<4;k++)d[k][0]+=.9*Math.sin(T*2.1+k*1.7)*Math.min(1,ZP.hs*3);const tp=zBump((now-ZP.tap)/.34);
+ for(let i=0;i<4;i++){const k=(i-ZP.B.th+4)%4,q=d[k],v=J.a[i];for(let n=0;n<3;n++)v[n]+=q[n]*(1-tp);if(k===1){v[0]+=5*tp;v[1]-=24*tp}}J.r+=(4*Math.sin(T*1.15)+2*Math.sin(T*2.7))*Math.min(1,ZP.hs*2)}
 // every moving part of the tool for joint state J: calls dr(part, matrix in tool space, glow); returns the four plates
 function zapParts(J,spin,hot,dr){const r=J.r+spin,nz=J.nz,I=zT(0,0,0),D=PI/180,q0=112.5*D,AX=ZP.AX,AZ=ZP.AZ,LA=ZP.LA,up=[0,0,1],sub=(p,q)=>[p[0]-q[0],p[1]-q[1],p[2]-q[2]],out=[];
  dr('core',I);dr('cable_sw',I);dr('pinion',zM(zT(-.76,1.86*Math.cos(q0),1.86*Math.sin(q0)),zR(0,-r*4+5.6)));
