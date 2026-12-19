@@ -56,15 +56,17 @@ function txPut(key,A,bright,glow,hit,lampS,clip,off){let q=TXR.q[key];if(!q)q=TX
 const txAdd=(A,v)=>{const B=A.slice();for(let i=0;i<3;i++)B[9+i]+=A[i]*v[0]+A[3+i]*v[1]+A[6+i]*v[2];return B};
 // turn about the slot axis ax through point c by angle a
 function txSpin(A,ax,c,a){const i=(ax+1)%3,j=(ax+2)%3,s=Math.sin(a),k=Math.cos(a),B=A.slice();for(let r=0;r<3;r++){B[i*3+r]=A[i*3+r]*k+A[j*3+r]*s;B[j*3+r]=A[j*3+r]*k-A[i*3+r]*s}for(let r=0;r<3;r++)B[9+r]=A[9+r]+[0,1,2].reduce((t,q)=>t+(A[q*3+r]-B[q*3+r])*c[q],0);return B}
-const _txFlush=flush;flush=function(L,tr,scr=false){_txFlush(L,tr,scr);if(L!==''||tr||scr||!TXR.P)return;let any=false;for(const k in TXR.q)if(TXR.q[k].n)any=true;if(!any)return;
+const _txFlush=flush;flush=function(L,tr,scr=false){_txFlush(L,tr,scr);if(L!==''||tr||scr||!TXR.P)return;txDraw()};
+// draws everything queued with txPut; also used for the zapper in your view (43-zapper.js)
+function txDraw(){let any=false;for(const k in TXR.q)if(TXR.q[k].n)any=true;if(!any)return;
  const th=threat(),k=Math.min(1,th/80),SKY=skyState(time),u=TXR.u,fog=lerp3(SKY.hor,[SKY.hor[0]*.7+.08,SKY.hor[1]*.75+.1,SKY.hor[2]*.4+.02],k),amb=.35+.65*SKY.day;gl.useProgram(TXR.P);gl.uniformMatrix4fv(u.uVP,false,VP);gl.uniform3f(u.uL,SKY.L[0],Math.max(.05,SKY.L[1]),SKY.L[2]);gl.uniform3fv(u.uLC,SKY.LC.map(x=>x*(1-k*.3)));gl.uniform3fv(u.uCam,eye());gl.uniform3fv(u.uFog,fog);
  gl.uniform3f(u.uSky,Math.max(.12,SKY.zen[0]*1.4+.1*amb),Math.max(.14,SKY.zen[1]*1.3+.1*amb),Math.max(.2,SKY.zen[2]*1.2+.1*amb));gl.uniform3f(u.uGnd,.3*amb+.06,.27*amb+.06,.24*amb+.08);gl.uniform1f(u.uFD,VIS.fog?.0055+Math.min(th,150)*.00012:0);gl.uniform1i(u.uC,7);gl.uniform1i(u.uNr,8);gl.uniform1i(u.uM,9);
  for(const key in TXR.q){const q=TXR.q[key];if(!q.n)continue;const v=TXR.vao[key],t=TXR.tex[key.slice(0,-1)];if(v&&t){t.forEach((x,i)=>{gl.activeTexture(gl.TEXTURE7+i);gl.bindTexture(gl.TEXTURE_2D,x)});gl.bindVertexArray(v[0]);gl.bindBuffer(gl.ARRAY_BUFFER,TXR.ib);gl.bufferData(gl.ARRAY_BUFFER,q.a.subarray(0,q.n*20),gl.DYNAMIC_DRAW);gl.drawArraysInstanced(gl.TRIANGLES,0,v[1],q.n)}q.n=0}
- gl.activeTexture(gl.TEXTURE0);gl.bindVertexArray(null);gl.useProgram(prog)};
+ gl.activeTexture(gl.TEXTURE0);gl.bindVertexArray(null);gl.useProgram(prog)}
 // frames and their modules
 const _txFrame3=frame3;frame3=function(b,T){if(GH||b.ghost||!txOK('frame')||(b.mods||[]).some(m=>!m.ghost&&(!txOK(txName(m.k))||!txR(b,m)))){_txFrame3(b,T);return}
  const[nx,ny,nz]=fdim(b),x0=b.x*S,z0=b.y*S,hit=b.hit>0?.55:0;for(let h=0;h<nz;h+=2)for(let i=0;i<nx;i+=2)for(let j=0;j<ny;j+=2){const A=[1,0,0,0,0,1,0,1,0,x0+i,h,z0+j];txPut('frame0',A,1,0,hit,0);if(!h)txPut('frame1',A,1,0,hit,0)}
- const gh=(b.mods||[]).filter(m=>m.ghost);for(const m of gh){const ga=.25+.5*m.wp;for(const v of m.vx){const w=slotW(b,v);put('boxc',w[0],w[1],w[2],0,0,0,.9,.9,.9,[.45,.85,1],ga,true)}}
+ const gh=(b.mods||[]).filter(m=>m.ghost);for(const m of gh){const ga=.15+.2*m.wp;for(const v of m.vx){const w=slotW(b,v);put('boxc',w[0],w[1],w[2],0,0,0,.9,.9,.9,[.45,.85,1],ga,true)}}
  for(const m of b.mods||[]){if(m.ghost)continue;const k=txName(m.k),{R,cb,cw}=txR(b,m),port=m.k==='in'||m.k==='out',out2=m.k==='out',n=[nx,ny,nz],sc=port?[1,1,1]:[1-.12/nx,1-.12/ny,1-.11/nz],A=new Array(12);
   // slot point p -> frame point q = R(p-cb)+cw, squeezed 6 cm in from the frame's outer bars; world = (q.x, q.z, q.y)
   const fr=q=>[x0+nx/2+(q[0]-nx/2)*sc[0],(port?0:.05)+q[2]*sc[2],z0+ny/2+(q[1]-ny/2)*sc[1]],O=rv(R,[-cb[0],-cb[1],-cb[2]]).map((v,i)=>v+cw[i]),o=fr(O);for(let a=0;a<3;a++){const e=fr([0,1,2].map(i=>O[i]+R[i][a]));for(let i=0;i<3;i++)A[a*3+i]=e[i]-o[i]}for(let i=0;i<3;i++)A[9+i]=o[i];

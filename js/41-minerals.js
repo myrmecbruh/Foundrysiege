@@ -1,4 +1,4 @@
-// ---------- minerals from Blender (v1.26): iron, copper, coal, plain rocks ----------
+// ---------- minerals from Blender (v1.27): iron, copper, coal, plain rocks ----------
 // Data: 40-minerals-data.js, made by minerals/scripts/build_game.py. MINIDX[name]=[offset,vertices,corners]. A vertex is 10 bytes: position 3 x int16 (/16000), normal 3 x int8 (/127), crevice uint8.
 // Then one uint16 per triangle corner: low 14 bits = vertex, bit 14 = the edge opposite this corner is sharp, bit 15 = the corner lies on a sharp edge (both feed the burnished edges in 07-gl.js).
 // The crevice value goes into the mesh's u coordinate: the shader darkens crevices and lets the growth gather there. The growth itself is never baked: the Rocks sliders drive it live.
