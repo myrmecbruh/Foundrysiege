@@ -260,3 +260,9 @@ Then per user (Dec 19): defaults size 2, 95% plants/cluster, 81 clusters/ha, clu
 ## v1.25 – dark ports (user asked, Dec 19)
 - The tunnels of input and output ports, and the six HQ intakes, fade to black over the first 42 cm. js/39-dark.js explains it: port models darken in the shader of 32-textured.js (instance flag m3.w = 2, set by txPut for port_in0/port_out0), items in the shader of 07-gl.js (set DK around item3(), see put() in 08-geom.js).
 - Items start and stop 0.7 m behind the mouth, so nothing pops up or vanishes in view. Looks only: belt timing and storage are unchanged. Ports above ground level (with a lift) have the dark tunnel, but items still appear at the foot of the lift.
+
+## v1.26 – new minerals and plain rocks (user picked the looks, Dec 19)
+- js/40-minerals-data.js (meshes) and js/41-minerals.js (loader and look per mineral). Made in Blender by models/minerals/build_game.py (needs minlib3.py beside it). Iron = crossed plates of an iron meteorite, coal = stacked graphite leaves, copper = smooth body cut by winding folds, blocking stone = 12 ordinary rocks (ROCKV), each with a light version `rockN_l` used beyond 45 m (MINLOD).
+- The old generated minerals in 08-geom.js and the "Rock smoothing angle" slider are gone. Old presets still load.
+- Growth (moss, rust, patina, ash bloom) is NOT baked: matOf() ties it to the Rocks sliders for amount, patch size and facing. Each vertex carries a crevice value in u: the shader darkens crevices and lets growth gather there. Growth has three tones (pd, pc, pl). Plain rock gets blotches, grain and faint bedding in the shader.
+- Ores mirror a cheap sky colour (uMt); edge burnish is scaled per mineral (ew, es). Walking heights of ores come from MESH[..].top.
