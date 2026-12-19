@@ -1,9 +1,9 @@
 // ---------- filling the design gaps: assembler arm, power networks + relays, battery, switch, repair kit, beacon ----------
 Object.assign(MOD,{
- arm:{n:'Assembler arm',v:[0,1].flatMap(x=>[0,1,2].flatMap(y=>[0,1].map(z=>[x,y,z]))).filter(v=>!(v[0]===1&&v[1]===2&&v[2]===1)),cost:{motor:2,ic:1},rule:'arm',pow:12,pol:3,c:'#6f8fb0',d:'Builds parts, ammo and circuits (pick the recipe in Inspect). Needs empty space directly above it for the arm to swing.'},
+ arm:{n:'Assembler arm',v:[0,1].flatMap(x=>[0,1,2].flatMap(y=>[0,1].map(z=>[x,y,z]))).filter(v=>!(v[0]===1&&v[1]===2&&v[2]===1)),cost:{motor:2,ic:1},rule:'arm',pow:12,pol:3,c:'#6f8fb0',d:'Builds parts, ammo and circuits (click it to pick the recipe). Needs empty space directly above it for the arm to swing.'},
  relay:{n:'Power relay',v:[[0,0,0]],cost:{wire:3,rod:1},rule:'top',c:'#e6c84a',d:'Top layer. Carries power 12 m to other relays, frames and the HQ.'},
  battery:{n:'Battery',v:[[0,0,0],[0,0,1]],cost:{wire:2,fe:4},tier:2,c:'#3fa86a',d:'Stores 400 MJ for its power network: about 30 s of ride-through.'},
- sw:{n:'Switch',v:[[0,0,0]],cost:{wire:2,fe:1},tier:2,c:'#8a7fd0',d:'Runs the frame only when its rule is true (set in Inspect).'},
+ sw:{n:'Switch',v:[[0,0,0]],cost:{wire:2,fe:1},tier:2,c:'#8a7fd0',d:'Runs the frame only when its rule is true (click it to set it).'},
  repair:{n:'Repair kit',v:[[0,0,0],[1,0,0],[0,1,0]],cost:{motor:1,fe:2},pow:1,tier:2,c:'#c94a4a',d:'Heals the frame and its modules 5 HP/s, using 1 iron plate per 25 HP from storage.'},
  beacon:{n:'Beacon',v:[[0,0,0]],cost:{wire:1,fe:1},rule:'top',pow:.5,c:'#7ff0ff',d:'Top layer. Light at night and a marker on the minimap.'}});
 WORK.arm=1;WORK.repair=1;

@@ -12,7 +12,7 @@ const MOD={
  armor:{n:'Armour',v:[[0,0,0],[1,0,0]],cost:{arm:2},rule:'outer',c:'#5c636d',d:'200 HP shield: absorbs hits from its side before they reach what is behind it. Must sit on an outer face.'},
  drill:{n:'Drill head',v:SLAB,cost:{motor:1,gear:2,fe:2},rule:'bottom',pow:8,pol:1,c:'#c48a3a',d:'Bottom layer, over an ore node: 30 ore/min.'},
  furnace:{n:'Furnace',v:CUBE,cost:{fe:6,arm:2},pow:10,pol:2,c:'#8a4a2a',d:'Ore to plates, 15/min. Runs at half speed unless a fan touches it.'},
- press:{n:'Press',v:[[0,0,0],[1,0,0],[2,0,0],[1,1,0]],cost:{motor:1,fe:4},pow:6,pol:1,c:'#5f7f9a',d:'Iron plates to rods (30/min), gears (15/min) or armour (10/min); pick in Inspect.'},
+ press:{n:'Press',v:[[0,0,0],[1,0,0],[2,0,0],[1,1,0]],cost:{motor:1,fe:4},pow:6,pol:1,c:'#5f7f9a',d:'Iron plates to rods (30/min), gears (15/min) or armour (10/min); click it to pick.'},
  drawer:{n:'Drawer',v:[[0,0,0],[1,0,0]],cost:{motor:1,fe:2},pow:4,c:'#b0703a',d:'Copper plates to wire, 30 wire/min.'},
  fan:{n:'Fan',v:[[0,0,0],[1,0,0],[0,0,1],[1,0,1]],cost:{motor:1,fe:2},rule:'fan',pow:2,c:'#9fb0c0',d:'Cools the furnace or generator it touches. Outer face, facing out sideways or up, never down.'},
  gun:{n:'Gun mount',v:SLAB,cost:{motor:1,gear:2,arm:2},rule:'top',pow:4,c:'#454a52',d:'Turret. Top layer with nothing above, so it can turn and aim up. Fires ammo from storage.'},
@@ -137,7 +137,7 @@ const _setTool=setTool;setTool=function(t){if(t==='module'){tool='module';actUp(
 addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;const k=e.key.toLowerCase();if(k==='e'&&FR[tool]){frShape=FRS[(FRS.indexOf(frShape)+1)%FRS.length];setTool(frShape)}if(k==='e'&&tool==='module')bmNext()});
 const _rotate=rotate;rotate=function(){if(tool==='module'){modTurn('yaw');return}_rotate()};
 const _rotBld=rotBld;rotBld=function(b){if(b&&b.mods&&b.mods.length){toast('Remove the modules before rotating a frame',1);return}_rotBld(b)};
-// ---------- Inspect panel for frames ----------
+// ---------- panel for frames ----------
 function framePanel(b){const F=b.fx,L=t=>`<div class="lbl">${t}</div>`;let h='';
  if(b.ghost)return L('Ghost frame: weld it with the Zapper, then fit and weld modules.');
  h+=`<div>${F.power?ic('pow')+' powered':'<span style="color:#ff6b5a">No power hookup</span>'} · storage ${stN(b)}/${F.cap}</div>`;

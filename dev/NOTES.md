@@ -270,9 +270,9 @@ Then per user (Dec 19): defaults size 2, 95% plants/cluster, 81 clusters/ha, clu
 - 32-textured.js: txDraw() is split out of flush so the tool can be drawn after the depth buffer is cleared.
 - On narrow screens the tool is smaller and nearer the middle.
 
-## v1.27 – new minerals and plain rocks (user picked the looks, Dec 19)
-- js/40-minerals-data.js (meshes) and js/41-minerals.js (loader and look per mineral). Made in Blender by models/minerals/build_game.py (needs minlib3.py beside it). Iron = crossed plates of an iron meteorite, coal = stacked graphite leaves, copper = smooth body cut by winding folds, blocking stone = 12 ordinary rocks (ROCKV), each with a light version `rockN_l` used beyond 45 m (MINLOD).
-- The old generated minerals in 08-geom.js and the "Rock smoothing angle" slider are gone. Old presets still load.
-- Growth (moss, rust, patina, ash bloom) is NOT baked: matOf() ties it to the Rocks sliders for amount, patch size and facing. Each vertex carries a crevice value in u: the shader darkens crevices and lets growth gather there. Growth has three tones (pd, pc, pl). Plain rock gets blotches, grain and faint bedding in the shader.
-- Ores mirror a cheap sky colour (uMt); edge burnish is scaled per mineral (ew, es). Walking heights of ores come from MESH[..].top.
+## v1.28 – new minerals, chiselled stone and painted surfaces (user picked the looks, Dec 19)
+- Shapes: iron = crossed plates of an iron meteorite, coal = stacked graphite leaves, copper = smooth body cut by winding folds, blocking stone = 12 clusters of chiselled chunks after a picture the user sent (worn light edges, cracks). Shapes 0-5 are low, 6-11 tall; 01-world.js puts tall ones mostly inside rock patches. Each has a light version `rockN_l` beyond 45 m.
+- js/40-minerals-data.js (meshes), js/41-minerals.js (loader, look per mineral), tx/min_<stone|io|co|coal>_{c,n,m}.jpg. Made by models/minerals: bake_minerals.py (Blender: shapes, layout, bakes), then paint_minerals.py (plain Python with numpy and Pillow: colours, cracks, wear). The 07-gl.js shader reads the pictures from texture units 10-12 when uMoss is on.
+- Growth (moss, rust, patina, ash bloom) is NOT in the pictures: matOf() ties it to the Rocks sliders for amount, patch size and facing. The relief and edge burnish sliders also still work on minerals. The old generated minerals in 08-geom.js and the "Rock smoothing angle" slider are gone; old presets still load.
+- Walking heights of rocks and ores come from MESH[..].top.
 - Fixed: since v1.26 the ground showed strong bumps. It used to be drawn smooth only because the old tool left uVM at 1; the ground draw in 11-render.js now sets uMoss, uPl and uVM itself.

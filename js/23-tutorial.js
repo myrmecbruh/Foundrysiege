@@ -17,8 +17,8 @@ const tK=(d,t)=>isTouch()?t:d;const tutKey=t=>{if(isTouch())return '';const i=['
 const tutChk=ok=>ok?'<span style="color:#7dff9a">✓</span>':'<span style="color:#8a94a3">☐</span>';
 const TUT_STEPS=[
  {t:'mine',hl:'gun',txt:()=>`Zap ore: ${tK('pick the Zapper (F) and hold fire','pick the Zapper and hold the yellow button')} on an ore crystal — 3 zaps = 1 ore, and the HQ furnace smelts it. <b>${Math.min(TUT.mined,5)}/5</b>`,done:()=>TUT.mined>=5||!!tutFrame()},
- {t:'craft',hl:'inspect',txt:()=>{const c=TUT_NEED();return `Craft parts for a miner: ${tK('Inspect (Q) the HQ','pick Inspect, aim at the HQ and tap SELECT')}, then press <b>Queue miner parts</b> on its Workbench. Need ${Object.keys(c).map(k=>ic(k)+Math.min((inv[k]||0)+(pack[k]||0),c[k])+'/'+c[k]).join(' ')}`},done:()=>!!tutFrame()||tutHave(TUT_NEED(),k=>(inv[k]||0)+(pack[k]||0))},
- {t:'take',hl:'inspect',txt:()=>`Pack them: in the HQ panel press <b>Take miner parts</b>. Away from the HQ you build from your backpack.`,done:()=>tutBuilt(tutFrame())||tutHave(tutOwed(),k=>pack[k]||0)},
+ {t:'craft',hl:'gun',txt:()=>{const c=TUT_NEED();return `Craft parts for a miner: walk into the HQ and ${tK('click its workbench with the Zapper','tap FIRE on its workbench')}, then press <b>Queue miner parts</b> on its Workbench. Need ${Object.keys(c).map(k=>ic(k)+Math.min((inv[k]||0)+(pack[k]||0),c[k])+'/'+c[k]).join(' ')}`},done:()=>!!tutFrame()||tutHave(TUT_NEED(),k=>(inv[k]||0)+(pack[k]||0))},
+ {t:'take',hl:null,txt:()=>`Pack them: in the HQ panel press <b>Take miner parts</b>. Away from the HQ you build from your backpack.`,done:()=>tutBuilt(tutFrame())||tutHave(tutOwed(),k=>pack[k]||0)},
  {t:'frame',hl:'frame',txt:()=>`Place a frame: pick <b>Frame</b>${tK(' (2)','')} (1×1×1) and put it over an ore node — the crystals. It goes down as a see-through ghost.`,done:()=>!!tutFrame()},
  {t:'weldf',hl:'gun',txt:()=>`Weld the frame: hold the Zapper on the ghost until it turns solid.`,done:()=>{const f=tutFrame();return f&&!f.ghost}},
  {t:'fit',hl:'module',txt:()=>{const f=tutFrame();return `Fit modules: pick one (or the Module tool${tK(', 3','')}), aim into the frame and ${tK('click','tap the yellow button')}. ${TUT_MODS.map(k=>`<button class="tutmk" data-mk="${k}">${tutChk(tutHas(f,k))} ${MOD[k].n}</button>`).join(' ')} — the drill fills the bottom; R turns a port to face where its belt will go.`},done:()=>{const f=tutFrame();return f&&TUT_MODS.every(k=>tutHas(f,k))}},
@@ -30,7 +30,7 @@ const tutBtns=()=>Object.assign({},tbs,{frame:frBtn,module:modBtn});
 const tutClear=()=>{const B=tutBtns();for(const k in B)B[k].classList.remove('tut')};
 function tutInit(){TUT={on:false,i:0,seed:hq,mined:0,belted:0,shown:-1};let s=null;try{s=localStorage.getItem('fs-tut')}catch(e){}TUT.on=!s;tutClear()}
 function tutEnd(how){TUT.on=false;try{localStorage.setItem('fs-tut',how)}catch(e){}tutClear();
- if(how==='done')toast('First miner online! Save it as a blueprint (Inspect it) to place copies. Next, before the wave: a frame with a gun mount on top, armour on the side drones come from, an input port and power — then zap it to load ammo',1)}
+ if(how==='done')toast('First miner online! Save it as a blueprint (click it) to place copies. Next, before the wave: a frame with a gun mount on top, armour on the side drones come from, an input port and power — then zap it to load ammo',1)}
 // count hand-mined ore and belt deliveries into the HQ
 const _tutFire=fire;fire=function(){const h=mineHits;_tutFire.apply(this,arguments);if(h===2&&mineHits===0)TUT.mined++};
 const _tutAccept=accept;accept=function(t,item,sx,sy){const r=_tutAccept(t,item,sx,sy);if(r&&t===hq){const s=laneAt(sx,sy);if(s&&s.t==='belt')TUT.belted++}return r};

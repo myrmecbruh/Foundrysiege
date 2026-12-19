@@ -11,7 +11,7 @@ const srv=http.createServer((q,r)=>{let u=q.url.split('?')[0];if(u==='/')u='/ind
  await pg.evaluate(()=>{for(const k of PARTS.concat(['am','ic']))inv[k]=999;tier=3});
  const ONLY=process.env.ONLY;const tools=await pg.evaluate(()=>TOOLS.slice());
  // every tool, aimed at several spots, with R/E/T and action press
- if(!ONLY)for(const t of tools.concat(['module','del','inspect','gun'])){
+ if(!ONLY)for(const t of tools.concat(['module','del','gun'])){
   for(const yaw of [0,3.1]){await pg.evaluate(([t,yaw])=>{setTool(t);P.yaw=yaw;P.pitch=-.5},[t,yaw]);
    for(const k of ['r','e','t'])await pg.keyboard.press(k);
    await pg.evaluate(()=>{try{actDown();actUp()}catch(e){throw e}});await mark('tool '+t+' yaw '+yaw)}}
@@ -31,7 +31,7 @@ const srv=http.createServer((q,r)=>{let u=q.url.split('?')[0];if(u==='/')u='/ind
  await pg.click('#dbReset',{force:true}).catch(()=>{});await mark('dbReset');await pg.keyboard.press('`');
  // panels: select HQ, each building type, click every panel button
  const kinds=await pg.evaluate(()=>{const out=[];for(const t of ['miner','smelter','asm','gen','turret','press','pole','tesla','scrub','uplink','fr1','fr2','fr3','belt','split','wall']){let ok=0;for(let d=4;d<30&&!ok;d++)for(let a=0;a<12&&!ok;a++){const x=hq.x+Math.round(Math.cos(a)*d),y=hq.y+Math.round(Math.sin(a)*d);for(let yy=y-3;yy<y+3&&!ok;yy++)for(let xx=x-3;xx<x+3&&!ok;xx++){const b=place(t,xx,yy,0,true);if(b){b.ghost=0;ok=1;out.push(t)}}}}return out});
- for(const t of ['hq'].concat(kinds)){await pg.evaluate(t=>{const b=t==='hq'?hq:blds.filter(b=>b.t===t).pop();sel=b;infoB=b;lastInfo='';setTool('inspect')},t);await pg.waitForTimeout(150);
+ for(const t of ['hq'].concat(kinds)){await pg.evaluate(t=>{const b=t==='hq'?hq:blds.filter(b=>b.t===t).pop();sel=b;infoB=b;lastInfo='';setTool('gun')},t);await pg.waitForTimeout(150);
   await pg.evaluate(()=>{for(let pass=0;pass<2;pass++){const pb=[...document.querySelectorAll('#info button')];for(const el of pb){el.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}));el.click()}}});await mark('panel '+t)}
  await pg.evaluate(()=>{for(let i=0;i<90*3;i++)step(1/30)});await pg.waitForTimeout(2000);await mark('run');
  await pg.screenshot({path:process.argv[6]||'/tmp/claude-0/s/237687466956/scratchpad/ui.png'});

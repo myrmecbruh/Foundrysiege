@@ -1,4 +1,4 @@
-// ---------- minerals from Blender (v1.27): iron, copper, coal, chiselled stone, with painted surfaces ----------
+// ---------- minerals from Blender (v1.28): iron, copper, coal, chiselled stone, with painted surfaces ----------
 // Data: 40-minerals-data.js and tx/min_*, made by models/minerals (bake_minerals.py in Blender, then paint_minerals.py). MINIDX[name]=[offset,vertices,corners].
 // A vertex is 14 bytes: position 3 x int16 (/16000), normal 3 x int8 (/127), one spare byte, picture position 2 x uint16 (/65535). Then one uint16 vertex number per triangle corner.
 // Pictures per mineral: _c colour, _n surface direction in the mineral's own space, _m red = open (dark = crevice), green = worn edge, blue = shine.
@@ -18,7 +18,7 @@ function mineralMeshes(){const raw=atob(MINB64),u8=new Uint8Array(raw.length);fo
 function minTex(s){MINTX.t[s].forEach((t,i)=>{gl.activeTexture(gl.TEXTURE10+i);gl.bindTexture(gl.TEXTURE_2D,t)});gl.activeTexture(gl.TEXTURE0)}
 // look per mineral: tx pictures, rb/rs surface relief, ma/mf/ms growth amount, facing and patch size, pd/pc/pl dark, middle and light tone of the growth, cv how much it gathers in crevices, sp/sh highlight, mt mirror strength, ew/es worn edges: width and strength
 function matOf(m){const kb=DBG.rb/1.1,ks=DBG.rs/1.1,ka=x=>Math.min(1,x*DBG.ma/.55),km=DBG.ms/.6,kf=DBG.mf+.05,ew=DBG.ew/.22,es=DBG.es/.7;
- if(m.startsWith('rock'))return{tx:'stone',rb:kb,rs:DBG.rs,ma:DBG.ma,mf:DBG.mf,ms:DBG.ms,pd:[.11,.15,.07],pc:[.22,.3,.13],pl:[.42,.46,.25],cv:.6,sp:.1,sh:14,mt:0,ew,es:.75*es,ec:[.80,.80,.83]};
+ if(m.startsWith('rock'))return{tx:'stone',rb:kb,rs:DBG.rs,ma:DBG.ma,mf:DBG.mf,ms:DBG.ms,pd:[.11,.15,.07],pc:[.22,.3,.13],pl:[.42,.46,.25],cv:.6,sp:.05,sh:14,mt:0,ew,es:.85*es,ec:[.68,.68,.71]};
  if(m.startsWith('m_coal'))return{tx:'coal',rb:kb,rs:1.4*ks,ma:ka(.5),mf:-.05+kf,ms:.9*km,pd:[.16,.16,.17],pc:[.36,.36,.36],pl:[.56,.56,.54],cv:.7,sp:.6,sh:60,mt:.6,ew,es:.4*es,ec:[.36,.37,.42]};
  if(m.startsWith('m_io'))return{tx:'io',rb:kb,rs:1.2*ks,ma:ka(.62),mf:kf,ms:.8*km,pd:[.16,.07,.03],pc:[.43,.19,.07],pl:[.66,.36,.14],cv:.95,sp:.3,sh:34,mt:.35,ew,es:.4*es,ec:[.56,.60,.68]};
  if(m.startsWith('m_co'))return{tx:'co',rb:kb,rs:1.2*ks,ma:ka(.62),mf:.1+kf,ms:1.1*km,pd:[.08,.25,.2],pc:[.17,.49,.41],pl:[.46,.74,.64],cv:1,sp:.2,sh:24,mt:.28,ew,es:.5*es,ec:[.80,.48,.31]};return null}

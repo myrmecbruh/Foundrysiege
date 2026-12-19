@@ -22,7 +22,7 @@ const _flPrev=prevFrame;prevFrame=function(t,x,y,d){const b=_flPrev(t,x,y,d);if(
 const flipB=document.createElement('button');flipB.className='tb';flipB.innerHTML='<canvas width="56" height="56"></canvas><div>Flip</div><div class="k">M</div>';rotB.after(flipB);
 function drawFlip(){const c=flipB.querySelector('canvas').getContext('2d');c.clearRect(0,0,56,56);c.strokeStyle='#ddd';c.lineWidth=2;c.setLineDash([3,3]);c.beginPath();c.moveTo(28,10);c.lineTo(28,46);c.stroke();c.setLineDash([]);
  c.fillStyle=flipOn?'#f2b33d':'#9aa4b2';c.beginPath();c.moveTo(24,16);c.lineTo(10,40);c.lineTo(24,40);c.fill();c.fillStyle=flipOn?'#9aa4b2':'#f2b33d';c.beginPath();c.moveTo(32,16);c.lineTo(46,40);c.lineTo(32,40);c.fill()}
-function flip(){const b=infoB;if(tool==='inspect'&&b&&FR[b.t]){flipBld(b);return}flipOn=!flipOn;drawFlip();flipB.classList.toggle('on',flipOn);if(PRESET[tool])toast(flipOn?'Placing mirrored':'Placing normal');setTool(tool)}
+function flip(){const b=infoB;if(sel&&b===sel&&FR[b.t]&&tool==='gun'){flipBld(b);return}flipOn=!flipOn;drawFlip();flipB.classList.toggle('on',flipOn);if(PRESET[tool])toast(flipOn?'Placing mirrored':'Placing normal');setTool(tool)}
 flipB.onclick=flip;drawFlip();
 addEventListener('keydown',e=>{if(!started||e.target&&e.target.tagName==='INPUT')return;if(e.key.toLowerCase()==='m')flip()});
 const _flSetTool=setTool;setTool=function(t){_flSetTool(t);if(flipOn&&PRESET[t]){const h=$('hint');h.innerHTML=h.innerHTML+' · <b>mirrored</b> (M)'}};

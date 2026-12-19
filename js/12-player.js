@@ -17,7 +17,7 @@ function movePlayer(dt){if(P.dead>0){P.dead-=dt;if(P.dead<=0)respawn();return}
  P.hurtT+=dt;if(P.hurtT>4&&P.hp<100)P.hp=Math.min(100,P.hp+8*dt);P.hurtFx=Math.max(0,P.hurtFx-dt*1.5);P.kick=Math.max(0,P.kick-dt*6);P.pitch=Math.max(-1.45,Math.min(1.45,P.pitch))}
 let acting=false,G=null,fireCd=0;
 function actDown(){if(!started||over||P.dead>0)return;acting=true;if(tool==='gun')return;
- if(tool==='inspect'){sel=aim.b||null;return}if(tool==='module'){modPlace();return}G={mine:new Set(),last:null,g0:groundCell()};doPaint(true)}
+ if(tool==='module'){modPlace();return}G={mine:new Set(),last:null,g0:groundCell()};doPaint(true)}
 function actUp(){acting=false;G=null}
 function act(x,y,first,dir){if(over||!started)return;dir=dir??buildDir();if(tool==='del'){const b=cellB(x,y);if(b&&b.mods&&first){const r=frameRay();if(r&&r.b===b&&r.hit){modGrind(b,r.hit.m);return}}if(b)remove(b);else salvage(x,y);return}
  const ex=cellB(x,y);if(tool==='belt'&&ex&&ex.t==='junc')return ex;

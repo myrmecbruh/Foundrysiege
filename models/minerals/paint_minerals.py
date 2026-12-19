@@ -33,10 +33,10 @@ def stone(p,n,ao,a2,ed,tc):
     def crack(q):
         u=q+.035*np.stack([noise(q*13,k) for k in(21,22,23)],1);return np.exp(-(cells(u*3.1,31)/.013)**2)*S(.08,.26,fbm(q*2.6,2,41))+.6*np.exp(-(cells(u*6.3+4,35)/.02)**2)*S(.14,.32,fbm(q*3.3+9,2,44))
     cr=crack(p);n=dents(lambda q:fine(q)-.0028*crack(q),p,n,1.,.0025)
-    b=.47+.10*fbm(p*2.2,3,50)+.07*fbm(w*np.array([5,5,22]),3,54)+.15*fbm(p*70,2,58)*.6;sp=S(.28,.5,fbm(p*19,3,61));b=b-.07*sp
+    b=.41+.10*fbm(p*2.2,3,50)+.07*fbm(w*np.array([5,5,22]),3,54)+.15*fbm(p*70,2,58)*.6;sp=S(.28,.5,fbm(p*19,3,61));b=b-.07*sp
     vein=np.exp(-(np.abs(fbm(w*3.1,2,64))/.012)**2)*S(0,.25,fbm(p*3,2,66))
     c=np.clip(b,.1,1)[:,None]*np.array([1.,.985,1.03]);c=mix(c,np.array([.46,.43,.40])*np.ones_like(c),.35*S(0,.4,fbm(p*1.7+5,3,70)))
-    wear=np.clip(S(.3,.92,tc[:,0]+.22*fbm(p*22,3,74))*(.85+.9*fbm(p*6,2,76))*S(.35,.8,ao),0,1);c=c+.10*vein[:,None];c=mix(c,np.array([.10,.095,.10]),np.clip(cr,0,1)*.85);c=c*(.55+.45*S(.1,.95,ao))[:,None]*(.6+.4*S(.2,.95,a2))[:,None]
+    wear=np.clip(S(.58,1.,tc[:,0]+.3*fbm(p*22,3,74))*(.75+1.3*fbm(p*6,2,76))*S(.35,.8,ao),0,1);c=c+.10*vein[:,None];c=mix(c,np.array([.10,.095,.10]),np.clip(cr,0,1)*.85);c=c*(.55+.45*S(.1,.95,ao))[:,None]*(.6+.4*S(.2,.95,a2))[:,None]
     return c,n,a2*(1-.7*np.clip(cr,0,1)),wear,.25+.2*wear
 def iron(p,n,ao,a2,ed,tc):
     core=tc[:,2]>30;t=tc.copy();pl=_h(*np.floor(tc/3.1).astype(np.int64).T,3);br=lambda q:fbm(q*np.array([7,150,60]),2,5);b1=br(t)

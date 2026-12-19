@@ -3,7 +3,7 @@
 (function(){
  const box=(x0,x1,y0,y1,z0,z1)=>{const o=[];for(let z=z0;z<=z1;z++)for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)o.push([x,y,z]);return o};
  Object.assign(MOD.arc,{v:box(0,1,0,2,0,0).concat([[1,0,1],[0,2,1]]),d:'Top of the frame: a slab with two posts, chain lightning arcs across the gap between them (keep it clear). 30 damage to up to 5 drones, 16 m, every 1.2 s.'});
- Object.assign(MOD.arm,{v:box(0,1,0,1,0,1).concat([[0,0,2],[0,1,2]]),d:'Builds parts, ammo and circuits (pick the recipe in Inspect). A base block with the arm column on one side; the 2 slots beside the column must stay clear for it to swing.'});
+ Object.assign(MOD.arm,{v:box(0,1,0,1,0,1).concat([[0,0,2],[0,1,2]]),d:'Builds parts, ammo and circuits (click it to pick the recipe). A base block with the arm column on one side; the 2 slots beside the column must stay clear for it to swing.'});
  Object.assign(MOD.beacon,{rule:'outer',d:'Any outer face. Light at night and a marker on the minimap.'});
  Object.assign(MOD.dish,{v:box(0,1,1,1,0,1).concat(box(0,1,0,2,2,3)),d:'A pedestal with a big dish head; its top must be the frame\'s top layer. Sends circuits from storage, 120/min: 500 sent wins.'});
  Object.assign(MOD.drawer,{v:[[0,0,0],[1,0,0],[0,0,1]],d:'A small lathe: copper plates to wire, 30 wire/min.'});
@@ -12,7 +12,7 @@
  Object.assign(MOD.gencore,{v:box(0,1,0,1,0,0).concat([[0,0,1],[0,1,1]]),d:'Engine block with a raised head. Burns 15 coal/min for 40 MW (half without a fan). Needs a power hookup to export.'});
  Object.assign(MOD.power,{rule:'outer',d:'Any outer face. Connects the frame to the power grid; every powered module needs one.'});
  Object.assign(MOD.repair,{v:[[0,0,0],[0,0,1],[0,0,2]],d:'A docking mast for a repair drone: heals the frame and its modules 5 HP/s, using 1 iron plate per 25 HP from storage.'});
- Object.assign(MOD.sw,{rule:'outer',d:'Any outer face. Runs the frame only when its rule is true (set in Inspect).'});
+ Object.assign(MOD.sw,{rule:'outer',d:'Any outer face. Runs the frame only when its rule is true (click it to set it).'});
  // one model for both ports: same housing, opposite markings and belt direction
  MC.in=MC.out=hx('#8a929c');
  // orientations: 24 turns, but tall machines stay upright (chimney, dish, arm column and arc posts point up)
