@@ -69,3 +69,7 @@ body.touch #act{display:block}body.touch #hint{right:110px}
 .bmo #hint,.bmo #needs{visibility:hidden}
 @media(max-width:600px){.bmf{flex-basis:112px}.bmf button{font-size:12px;gap:5px;padding:0 5px;min-height:38px}.bmg{grid-template-columns:repeat(2,1fr)}.bmg button{min-height:100px}.bmi{width:54px;height:54px}}
 #info h3 .ix{float:right;flex:none;width:24px;height:22px;padding:0;font-size:12px;line-height:1;margin:-2px -2px 0 6px}
+/* debug panel: typed values, slimmer on phones */
+#dbg label span[contenteditable]{cursor:text;min-width:3em;text-align:right;outline:none;border-bottom:1px dotted #f2b33d80}
+#dbg label span[contenteditable]:focus{background:#0d0f12;border-bottom-color:#f2b33d}
+@media(max-width:600px){#dbg{width:min(190px,52vw);padding:6px;font-size:10px;max-height:calc(100vh - 200px - env(safe-area-inset-top));overflow:auto}#dbg label{margin-top:2px}#dbg input[type=range]{height:14px;margin:0}#dbg .tabs{flex-wrap:wrap;gap:3px}#dbg .tabs button{flex:1 1 40%;height:22px;font-size:10px}#dbg .row button,#dbg .pr input,#dbg .pr button{height:24px;margin-top:4px;font-size:10px}#dbg h4{font-size:11px;margin-bottom:3px}#dbg .lbl{font-size:9.5px;margin-top:4px}}
