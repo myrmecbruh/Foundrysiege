@@ -289,3 +289,6 @@ Then per user (Dec 19): defaults size 2, 95% plants/cluster, 81 clusters/ha, clu
 - 07-gl.js builds two programs from one source (FSof): `prog`/`U` for everything, `progG`/`UG` for the ground draw only (#define GROUND). Uniforms the ground needs are set on UG in 11-render.js, so a new ground or lighting uniform must be set there too.
 - gnd() samples its 3 height points in a loop with a uniform limit (uN). Keep it that way, and don't use fwidth/dFdx or implicit-mip texture() inside lay(): they force the compiler to unroll.
 - Looks the same as v1.41 (compared pixel by pixel), and draws faster.
+
+## v1.44 – backpack you can see (user: "have backpack be a visible thing like Satisfactory", "use Blender to make it a 3D UI", "match style to multitool")
+46-pack-data.js + 47-backpack.js, pictures tx/pack_*. Tab / I / clicking the Pack chip: the pack swings up into view, doors open on pistons, the 5x4 rack slides out; each bay = one stack (pack item -> stacks of STACK). Item icons are HTML (#bpk) placed over the bays with proj(). Drawn in the zapper's view layer by wrapping zapDraw; the zapper dips down/right while the pack is up (temporary offset on ZP.AT). Blender source: models/backpack.

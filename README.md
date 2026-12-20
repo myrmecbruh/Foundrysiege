@@ -8,4 +8,5 @@ Browser factory/defence game (WebGL, plain JS, no build step). Open `index.html`
 - `models/enemies/` — Stalker, Wraith, Colossus, Fabricator game GLBs + Blender source.
 - `models/hq/` — dropship HQ Blender files (`hq_game.blend` is the game version).
 - `models/minerals/` — how the ores and stone are made: `bake_minerals.py` (Blender), then `paint_minerals.py` and `paint_detail.py` (Python with numpy and Pillow), and the round 3 design scene.
+- `models/backpack/` — the 3D backpack (Tab / I in game): Blender scripts and pictures.
 - `models/zapper/` — the Halo zapper: Blender scripts (`halo2.py` shapes and poses, `bake.py`, `pack.py`) and a picture of the poses.
