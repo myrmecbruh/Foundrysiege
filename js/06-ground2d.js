@@ -15,7 +15,7 @@ function renderGround(){grassDirty=true;const g=ground.getContext('2d');if(!gBas
  for(const nd of nodes){const o=ore[nd[1]*W+nd[0]];if(!o)continue;const c=o.t==='coal'?'#111111':IT[o.t].c,px=(nd[0]+.5)*TS,py=(nd[1]+.5)*TS,gr=g.createRadialGradient(px,py,1,px,py,TS*2.5);gr.addColorStop(0,c);gr.addColorStop(1,c+'00');g.fillStyle=gr;g.fillRect(px-TS*3,py-TS*3,TS*6,TS*6)}
  for(const n of nests){const px=n.cx*TS,py=n.cy*TS,gr=g.createRadialGradient(px,py,2,px,py,TS*5);gr.addColorStop(0,'#2a0d3a');gr.addColorStop(1,'#2a0d3a00');g.fillStyle=gr;g.fillRect(px-TS*5,py-TS*5,TS*10,TS*10)}}
 // ground debug settings (Ground tab, 45-ground-dbg.js)
-const GRDDEF={v:2,on:1,solo:0,cell:1.1,bump:100,patch:1,soft:150,rock:50,flora:50,ore:50,floraM:.3,oreM:4.5,myc:100,nod:23,bright:100,sat:67,warm:0,tint:0}; // absolute units: metres and percent
+const GRDDEF={v:2,on:1,solo:0,cell:1.1,bump:100,patch:1,soft:150,rock:50,flora:50,ore:50,floraM:.3,oreM:4.5,myc:100,nod:23,bright:100,sat:67,warm:0,tint:0,spec:100,gloss:100}; // absolute units: metres and percent
 let GRD=Object.assign({},GRDDEF);try{const sv=JSON.parse(localStorage.getItem('fs-ground2')||'{}');if(sv.soft!=null&&!sv.v)sv.soft=Math.round(sv.soft*1.5);Object.assign(GRD,sv,{v:2})}catch(e){} // v2: blend softness in cm
 // splat map for the procedural ground (07-gl.js gnd()): r = rock, g = flora clusters, b = ore. 2 texels per tile, blurred.
 const gSplat=document.createElement('canvas');gSplat.width=W*4;gSplat.height=H*4;
