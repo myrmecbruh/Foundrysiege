@@ -15,15 +15,15 @@ function renderGround(){grassDirty=true;const g=ground.getContext('2d');if(!gBas
  for(const nd of nodes){const o=ore[nd[1]*W+nd[0]];if(!o)continue;const c=o.t==='coal'?'#111111':IT[o.t].c,px=(nd[0]+.5)*TS,py=(nd[1]+.5)*TS,gr=g.createRadialGradient(px,py,1,px,py,TS*2.5);gr.addColorStop(0,c);gr.addColorStop(1,c+'00');g.fillStyle=gr;g.fillRect(px-TS*3,py-TS*3,TS*6,TS*6)}
  for(const n of nests){const px=n.cx*TS,py=n.cy*TS,gr=g.createRadialGradient(px,py,2,px,py,TS*5);gr.addColorStop(0,'#2a0d3a');gr.addColorStop(1,'#2a0d3a00');g.fillStyle=gr;g.fillRect(px-TS*5,py-TS*5,TS*10,TS*10)}}
 // ground debug settings (Ground tab, 45-ground-dbg.js)
-const GRDDEF={on:1,solo:0,scale:1,bump:1,patch:1,sharp:.35,rock:1,flora:1,ore:1,nod:.45,myc:.5,floraR:1.1,oreR:1,bright:1,sat:1,warm:0,tint:.35};
-let GRD=Object.assign({},GRDDEF);try{Object.assign(GRD,JSON.parse(localStorage.getItem('fs-ground')||'{}'))}catch(e){}
+const GRDDEF={on:1,solo:0,cell:1.1,bump:33,patch:29,soft:23,rock:50,flora:50,ore:50,floraM:.3,oreM:7,myc:50,nod:45,bright:100,sat:100,warm:0,tint:35}; // absolute units: metres and percent
+let GRD=Object.assign({},GRDDEF);try{Object.assign(GRD,JSON.parse(localStorage.getItem('fs-ground2')||'{}'))}catch(e){}
 // splat map for the procedural ground (07-gl.js gnd()): r = rock, g = flora clusters, b = ore. 2 texels per tile, blurred.
 const gSplat=document.createElement('canvas');gSplat.width=W*4;gSplat.height=H*4;
 function renderSplat(){const K=4,g=gSplat.getContext('2d'),t=document.createElement('canvas');t.width=W*K;t.height=H*K;const c=t.getContext('2d');c.fillStyle='#000';c.fillRect(0,0,W*K,H*K);c.globalCompositeOperation='lighter';
  const blob=(px,py,R,col)=>{const gr=c.createRadialGradient(px,py,0,px,py,R);gr.addColorStop(0,col+'ff');gr.addColorStop(.5,col+'99');gr.addColorStop(1,col+'00');c.fillStyle=gr;c.fillRect(px-R,py-R,2*R,2*R)};
  for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(rock[y*W+x])blob((x+.5)*K,(y+.5)*K,K*1.5,'#ff0000'); // round, overlapping blobs: no square tile edges
- if(VIS.clut&&typeof floraClusters==='function')for(const cl of floraClusters())blob(cl.x/S*K,cl.z/S*K,cl.rad*GRD.floraR/S*K,'#00ff00');
- for(const nd of nodes)if(ore[nd[1]*W+nd[0]])blob((nd[0]+.5)*K,(nd[1]+.5)*K,3.5*K*GRD.oreR,'#0000ff');
+ if(VIS.clut&&typeof floraClusters==='function')for(const cl of floraClusters())blob(cl.x/S*K,cl.z/S*K,Math.max(.2,cl.rad+GRD.floraM)/S*K,'#00ff00');
+ for(const nd of nodes)if(ore[nd[1]*W+nd[0]])blob((nd[0]+.5)*K,(nd[1]+.5)*K,GRD.oreM/S*K,'#0000ff');
  g.clearRect(0,0,W*K,H*K);g.filter='blur(3px)';g.drawImage(t,0,0);g.filter='none'}
 // does n push items into belt b? A frame does through an output port that faces b's lane.
 function feeds(n,b,dp){if(!n||n.dead)return false;if(n.t==='belt')return n.lx+DX[n.d]===b.lx&&n.ly+DY[n.d]===b.ly;
