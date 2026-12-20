@@ -283,3 +283,9 @@ Then per user (Dec 19): defaults size 2, 95% plants/cluster, 81 clusters/ha, clu
 - Walking heights of rocks and ores come from MESH[..].top.
 - Every picture loader sets crossOrigin='anonymous': the githack play links redirect pictures to another address, and WebGL refuses those without it.
 - Close up (within 24 m) a small repeating picture per mineral, tx/min_*_d.jpg from models/minerals/paint_detail.py, adds fine grain and slope, and makes worn edges and growth end crisply (user: the textures were blurry). matOf() dt = repeats per metre and depth. It replaces the calculated bumps on minerals, which were slower.
+
+## v1.42 – faster first load (user asked, Dec 20)
+- v1.41 took about 40 s to open in a fresh browser on Windows: 37 s of it compiling the main shader, where the ground's layer code was inlined 18 times (6 layers x 3 sample points). Now about 8 s.
+- 07-gl.js builds two programs from one source (FSof): `prog`/`U` for everything, `progG`/`UG` for the ground draw only (#define GROUND). Uniforms the ground needs are set on UG in 11-render.js, so a new ground or lighting uniform must be set there too.
+- gnd() samples its 3 height points in a loop with a uniform limit (uN). Keep it that way, and don't use fwidth/dFdx or implicit-mip texture() inside lay(): they force the compiler to unroll.
+- Looks the same as v1.41 (compared pixel by pixel), and draws faster.
