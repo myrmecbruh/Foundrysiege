@@ -1,9 +1,9 @@
-// ---------- the backpack you can see (v1.44): Tab or I, or tap the Pack chip ----------
+// ---------- the backpack you can see (v1.44; v1.45: the zapper carries it in by the top handle): Tab or I, or tap the Pack chip ----------
 // Meshes: 46-pack-data.js, pictures: tx/pack_*. Made in Blender with the zapper's kit (models/backpack: bp.py, bp_bake.py, bp_pack.py).
 // Purely mechanical: it swings up into view, two armoured doors open on side hinges driven by pistons, then the 5x4 bay rack slides out.
 // Each bay holds one stack (STACK items); the item pictures sit over the bays.
 // Pack space: decimetres, x away from the player, y left, z up (same as Blender). Mirror of bp.py: keep the numbers in step.
-const BP={ok:false,key:{},want:0,v:0,o:0,last:0,
+const BP={ok:false,key:{},want:0,v:0,o:0,r:0,last:0,hold:null,
  HX:-1.25,HY:3,PA:[.3,2.3,2.6],PB:1.5,OPEN:118,BW:1.08,BH:1.05,COLS:5,ROWS:4,
  AT:[10.5,.5,-1.3,0,-16,-6],K:.1,el:null,cells:[]};
 function bpInit(){const raw=atob(BPB64),u8=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)u8[i]=raw.charCodeAt(i);const vb=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,vb);gl.bufferData(gl.ARRAY_BUFFER,u8,gl.STATIC_DRAW);
@@ -27,11 +27,15 @@ function bpParts(o){const sm=t=>{t=Math.min(1,Math.max(0,t));return t*t*(3-2*t)}
 function bpQueue(T){if(!BP.ok||!TXR.on||!TXR.P||!started)return false;const now=performance.now()/1000,dt=Math.min(.05,now-(BP.last||now));BP.last=now;
  if(P.dead>0)BP.want=0;
  // in: swing up (.35 s), then open (.8 s); out: close (.5 s), then drop away (.3 s)
- if(BP.want){if(BP.v<1)BP.v=Math.min(1,BP.v+dt/.35);else BP.o=Math.min(1,BP.o+dt/.8)}else{if(BP.o>0)BP.o=Math.max(0,BP.o-dt/.5);else BP.v=Math.max(0,BP.v-dt/.3)}
- const el=BP.el;if(BP.v<=0){if(el)el.style.display='none';return false}
+ // in: the zapper swings it into view (.5 s), the doors start opening halfway through the swing (.8 s), the zapper lets go (.3 s)
+ // out: the zapper takes hold while the doors close, then swings it away
+ if(BP.want){BP.v=Math.min(1,BP.v+dt/.5);if(BP.v>.5)BP.o=Math.min(1,BP.o+dt/.8);if(BP.v>=1)BP.r=Math.min(1,BP.r+dt/.3)}
+ else{BP.r=Math.max(0,BP.r-dt/.2);BP.o=Math.max(0,BP.o-dt/.5);if(BP.o<.5&&BP.r<=0)BP.v=Math.max(0,BP.v-dt/.4)}
+ const el=BP.el;if(BP.v<=0){BP.hold=null;if(el)el.style.display='none';return false}
  const v=BP.v*BP.v*(3-2*BP.v),a=BP.AT,W_=VW/VH,sc=Math.min(1,W_/1.45),walk=P.ground===false?0:Math.min(1,Math.hypot(mvx,mvz)/7),
-  px=a[0],py=a[1],pz=a[2]-(1-v)*7+.05*Math.sin(T*1.6)+Math.sin(T*9)*.08*walk;
- let M=zM(zT(px*.1,py*.1,pz*.1),zM(zR(2,a[5]),zM(zR(1,a[4]-(1-v)*35),zR(0,a[3]))));for(let i=0;i<9;i++)M[i]*=BP.K;for(let i=0;i<12;i++)M[i]*=sc; // pack -> eye space, smaller on narrow screens
+  u=1-v,arc=Math.sin(PI*v),px=a[0]-3.5*u-1.5*arc,py=a[1]-9*u,pz=a[2]-6*u+2.2*arc+.05*Math.sin(T*1.6)+Math.sin(T*9)*.08*walk;
+ // swung in from the lower right on the zapper's arm: it comes in turned and tipped, and settles square
+ let M=zM(zT(px*.1,py*.1,pz*.1),zM(zR(2,a[5]+70*u),zM(zR(1,a[4]+25*u),zR(0,a[3]-40*u))));BP.hold=[px-1.7,py-2.9,pz+4.6,0,25,60];for(let i=0;i<9;i++)M[i]*=BP.K;for(let i=0;i<12;i++)M[i]*=sc; // pack -> eye space, smaller on narrow screens
  const e=eye(),f=fwd(),cy=Math.cos(P.yaw),sy=Math.sin(P.yaw),cp=Math.cos(P.pitch),sp=Math.sin(P.pitch),E=[...f,-cy,0,sy,sy*sp,cp,cy*sp,...e],R=zM(E,M),parts=bpParts(BP.o);
  for(const k in parts)txPut(BP.key[k],zM(R,parts[k]),.74,.6,0,0);
  // item pictures over the bays, once the rack is out
@@ -45,7 +49,9 @@ function bpQueue(T){if(!BP.ok||!TXR.on||!TXR.P||!started)return false;const now=
 // draw with the zapper (same view layer, same shader); if the zapper is off, draw on our own
 // while the pack is up, the zapper dips down and to the right out of its way
 {const _bpZ=zapDraw;zapDraw=function(T){const q=bpQueue(T),v=BP.v*BP.v*(3-2*BP.v),k=typeof ZP!=='undefined'&&ZP.AT[ZP.pose]?ZP.pose:null,sv=k&&ZP.AT[k].slice();
- if(k&&v>0){ZP.AT[k][1]-=2.2*v;ZP.AT[k][2]-=4.5*v}let r;try{r=_bpZ(T)}finally{if(k)ZP.AT[k]=sv}if(q&&!r)txDraw();return r||q}}
+ // carrying: the zapper holds the top handle in its hand pose (BP.hold, eye space dm); let go: dips down and right
+ if(k&&v>0&&BP.hold){const g=zSm(BP.v/.2)*(1-BP.r),d=BP.r;for(let i=0;i<6;i++)ZP.AT[k][i]+=(BP.hold[i]-ZP.AT[k][i])*g;ZP.AT[k][1]-=2.2*d;ZP.AT[k][2]-=4.5*d}let r;try{r=_bpZ(T)}finally{if(k)ZP.AT[k]=sv}if(q&&!r)txDraw();return r||q}}
+{const _bpW=zapWant;zapWant=function(now){return BP.v>0&&BP.r<1?'hand':_bpW(now)}}
 addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(!started||e.repeat)return;if(k==='tab'||k==='i'){e.preventDefault();bpToggle()}else if(k==='escape'&&BP.want)bpToggle(0)});
 {const h=$('hPk');if(h){h.style.pointerEvents='auto';h.style.cursor='pointer';h.title='Backpack (Tab or I)';h.addEventListener('click',e=>{e.stopPropagation();bpToggle()})}}
 try{if(gl&&TXR.P)bpInit()}catch(e){console.error('backpack model off:',e)}

@@ -292,3 +292,4 @@ Then per user (Dec 19): defaults size 2, 95% plants/cluster, 81 clusters/ha, clu
 
 ## v1.44 – backpack you can see (user: "have backpack be a visible thing like Satisfactory", "use Blender to make it a 3D UI", "match style to multitool")
 46-pack-data.js + 47-backpack.js, pictures tx/pack_*. Tab / I / clicking the Pack chip: the pack swings up into view, doors open on pistons, the 5x4 rack slides out; each bay = one stack (pack item -> stacks of STACK). Item icons are HTML (#bpk) placed over the bays with proj(). Drawn in the zapper's view layer by wrapping zapDraw; the zapper dips down/right while the pack is up (temporary offset on ZP.AT). Blender source: models/backpack.
+- v1.45: the zapper grips the top handle (hand pose forced via a zapWant wrapper while BP.v>0 and BP.r<1), swings the pack in over .5 s on an arc while the doors start opening, then lets go (BP.r) and dips. Closing reverses it.
