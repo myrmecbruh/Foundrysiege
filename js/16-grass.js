@@ -119,7 +119,7 @@ function drawGrass(SKY,fog,fd,T){if(!VIS.clut)return;if(!grassP)initGrass();
 
 // ---------- Grass tab (debug panel): absolute-unit settings, saved in localStorage 'fs-grass' ----------
 // defaults = alien flora in mixed clusters (v1.20). colA/colB tint the soil under clusters (06-ground2d.js).
-const GRSDEF={look:'alien',size:2,dens:95,clusters:81,csize:6.2,dist:45,bright:100,glow:100,sway:.03,gust:0,wdir:37,hour:12,daylen:480,freeze:0,colA:'#3a3442',colB:'#2c3a30'};
+const GRSDEF={look:'alien',size:2,dens:70,clusters:250,csize:2.5,dist:45,bright:100,glow:100,sway:.06,gust:0,wdir:37,hour:12,daylen:480,freeze:0,colA:'#3a3442',colB:'#2c3a30'};
 let GRS=Object.assign({},GRSDEF);try{const sv=JSON.parse(localStorage.getItem('fs-grass')||'{}');if(sv.look===GRSDEF.look)Object.assign(GRS,sv)}catch(e){} // settings saved before the alien flora are replaced once
 const GRSL=[['Alien flora'],['size','Plant size','x',.5,6,.05],['dens','Plants per cluster','%',10,300,5],['clusters','Clusters per hectare','',5,250,1],['csize','Cluster size','m',.5,8,.1],['dist','Draw distance','m',10,120,1],['bright','Brightness','%',30,200,1],['glow','Glow','%',0,300,5],
  ['Wind'],['sway','Sway in gusts','',0,1.5,.01],['gust','Gust speed','m/s',0,30,.1],['wdir','Wind direction','deg',0,359,1],
