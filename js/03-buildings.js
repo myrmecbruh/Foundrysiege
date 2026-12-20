@@ -49,16 +49,17 @@ function remove(b){if(!b||b.t==='hq')return;refundParts(b);destroy(b,true);burst
 function damage(b,d){if(b.ghost)d*=2;b.hp-=d;b.hit=.15;if(b.hp<=0)destroy(b)}
 // sx,sy = the lane the item comes from
 function accept(t,item,sx,sy){if(t.ghost)return ghostAccept(t,item);if(FR[t.t])return frameAccept(t,item,sx,sy);if(INS[t.t]&&!inCells(t).some(c=>c[0]===sx&&c[1]===sy))return false;switch(t.t){
- case 'belt':{if(t.it||(sx===t.lx+DX[t.d]&&sy===t.ly+DY[t.d]))return false;const behind=sx===t.lx-DX[t.d]&&sy===t.ly-DY[t.d],cs=t.cv?(t.cv<0?(t.d+3)%4:(t.d+1)%4):-1,onCurve=cs>=0&&sx===t.lx+DX[cs]&&sy===t.ly+DY[cs];t.it=item;t.p=behind||onCurve?0:.5;return true}
- case 'junc':{const dx=t.lx-sx,dy=t.ly-sy,d=dx>0?0:dx<0?2:dy>0?1:3,a=d%2;if(t.ln[a])return false;t.ln[a]={it:item,d,p:0};return true}
- case 'split':{if(t.it)return false;const dx=t.lx-sx,dy=t.ly-sy;t.td=dx>0?0:dx<0?2:dy>0?1:3;t.it=item;t.p=0;return true}
+ case 'belt':{if(t.it||(sx===t.lx+DX[t.d]&&sy===t.ly+DY[t.d]))return false;const behind=sx===t.lx-DX[t.d]&&sy===t.ly-DY[t.d],cs=t.cv?(t.cv<0?(t.d+3)%4:(t.d+1)%4):-1,onCurve=cs>=0&&sx===t.lx+DX[cs]&&sy===t.ly+DY[cs];t.it=item;t.iv=IVC??Math.random();t.p=behind||onCurve?0:.5;return true}
+ case 'junc':{const dx=t.lx-sx,dy=t.ly-sy,d=dx>0?0:dx<0?2:dy>0?1:3,a=d%2;if(t.ln[a])return false;t.ln[a]={it:item,d,p:0,iv:IVC??Math.random()};return true}
+ case 'split':{if(t.it)return false;const dx=t.lx-sx,dy=t.ly-sy;t.td=dx>0?0:dx<0?2:dy>0?1:3;t.it=item;t.iv=IVC??Math.random();t.p=0;return true}
  case 'smelter':if((item!=='io'&&item!=='co')||(t.sel!=='auto'&&item!==t.sel)||t.n>=20||(t.n>0&&t.in!==item))return false;t.in=item;t.n++;return true;
  case 'asm':{const r=REC[t.r];if(!r.in[item]||(t.inv[item]||0)>=20)return false;t.inv[item]=(t.inv[item]||0)+1;return true}
  case 'gen':if(item!=='coal'||t.coal>=20)return false;t.coal++;return true;
  case 'turret':if(item!=='am'||t.am>=100)return false;t.am++;return true;
  case 'uplink':if(item!=='ic')return false;t.n++;return true;
  case 'hq':if(!hqTake(item,sx,sy))return false;inv[item]=(inv[item]||0)+1;deliv[item]=(deliv[item]||0)+1;return true}return false}
-function give(b,item,dir){if(!BELTY[b.t])return false;const t=laneAt(b.lx+DX[dir],b.ly+DY[dir]);return !!t&&t!==b&&accept(t,item,b.lx,b.ly)}
+// iv: the item's own number, handed on so an ore chunk keeps its shape belt to belt (see item3)
+let IVC=null;function give(b,item,dir,iv){if(!BELTY[b.t])return false;const t=laneAt(b.lx+DX[dir],b.ly+DY[dir]);IVC=iv??null;const ok=!!t&&t!==b&&accept(t,item,b.lx,b.ly);IVC=null;return ok}
 function findTarget(b,R,pri){let best=null,bs=-1e9,bd=R*R;for(const e of enemies){const d=(e.x-b.cx)**2+(e.y-b.cy)**2;if(d>R*R)continue;const sc=pri==='tough'?e.hp:pri==='fly'?(e.t==='fly'?1e6:0)-d:-d;if(sc>bs){bs=sc;best=e}}
  if(!best)for(const n of nests){const d=(n.cx-b.cx)**2+(n.cy-b.cy)**2;if(d<bd){bd=d;best=n}}return best}
 function hurt(t,d){t.hp-=d;t.hit=.1;if(t.hp>0)return;if(t.nest){const k=nests.indexOf(t);if(k>=0){nests.splice(k,1);inv.kit+=2;inv.motor+=2;inv.gear+=6;inv.fe+=40;inv.cu+=40;toast('Fabricator destroyed! +2'+ic('kit')+' +2'+ic('motor')+' +6'+ic('gear')+' +40'+ic('fe')+' +40'+ic('cu'));groundDirty=true;burst(t.cx,t.cy,.8,24,'#a24fdc',7)}}
@@ -70,10 +71,10 @@ function gun(b,R,ammo,dt,dmg,mh,ml){b.tc-=dt;b.cd-=dt;if(b.tc<=0||(b.tgt&&(b.tgt
 const OFFABLE={miner:1,smelter:1,asm:1,gen:1,turret:1,tesla:1,scrub:1};
 function upd(b,dt){if(b.ghost){b.work=false;b.fpw=b.fsup=b.fpol=0;if(b.hit>0)b.hit-=dt;return}if(FR[b.t]){frameUpd(b,dt);return}if(b.off&&OFFABLE[b.t]){b.work=false;if(b.out>0&&b.ot&&give(b,b.ot,b.d))b.out--;if(b.hit>0)b.hit-=dt;return}
  switch(b.t){
- case 'belt':if(b.it){b.p+=dt*BS;if(b.p>=1){b.p=1;if(give(b,b.it,b.d)){b.it=null;b.p=0}}}break;
- case 'junc':for(let a=0;a<2;a++){const l=b.ln[a];if(!l)continue;l.p+=dt*BS*1.5;if(l.p>=1){l.p=1;if(give(b,l.it,l.d))b.ln[a]=null}}break;
- case 'split':if(b.it){const td=b.td??b.d;b.p+=dt*BS*1.5;if(b.p>=1){b.p=1;if(b.mode==='even'){for(let k=0;k<3;k++){const dir=(td+[0,1,3][(b.k+k)%3])%4;if(give(b,b.it,dir)){b.it=null;b.p=0;b.k=(b.k+k+1)%3;break}}}
-  else{const o=b.mode==='over'?[0,3,1]:b.it===b.filt?[0]:(b.k%2?[1,3]:[3,1]);for(const k of o)if(give(b,b.it,(td+k)%4)){b.it=null;b.p=0;b.k++;break}}}}break;
+ case 'belt':if(b.it){b.p+=dt*BS;if(b.p>=1){b.p=1;if(give(b,b.it,b.d,b.iv)){b.it=null;b.p=0}}}break;
+ case 'junc':for(let a=0;a<2;a++){const l=b.ln[a];if(!l)continue;l.p+=dt*BS*1.5;if(l.p>=1){l.p=1;if(give(b,l.it,l.d,l.iv))b.ln[a]=null}}break;
+ case 'split':if(b.it){const td=b.td??b.d;b.p+=dt*BS*1.5;if(b.p>=1){b.p=1;if(b.mode==='even'){for(let k=0;k<3;k++){const dir=(td+[0,1,3][(b.k+k)%3])%4;if(give(b,b.it,dir,b.iv)){b.it=null;b.p=0;b.k=(b.k+k+1)%3;break}}}
+  else{const o=b.mode==='over'?[0,3,1]:b.it===b.filt?[0]:(b.k%2?[1,3]:[3,1]);for(const k of o)if(give(b,b.it,(td+k)%4,b.iv)){b.it=null;b.p=0;b.k++;break}}}}break;
  case 'miner':{const o=ore[b.ni];b.work=false;if(o&&o.a>0&&b.out<10){b.work=true;b.anim+=dt*pf*4;b.cd-=dt*pf;if(b.cd<=0){b.cd=1;b.out++;b.ot=o.t;o.a--;if(o.a<=0){ore[b.ni]=null;groundDirty=true;toast(ic(o.t)+' node ran dry — expand!',1)}}}
   if(b.out>0&&give(b,b.ot,b.d))b.out--;break}
  case 'smelter':{b.work=false;if(b.n>0){const p=b.in==='io'?'fe':'cu';if(b.out<20&&(b.out===0||b.ot===p)){b.work=true;b.prog+=dt*pf/2;if(b.prog>=1){b.prog=0;b.n--;b.out++;b.ot=p}}}if(b.out>0&&give(b,b.ot,b.d))b.out--;break}

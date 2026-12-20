@@ -10,7 +10,7 @@ function portItem(b){let o=null;for(const s of[2,1,3])if(!o&&(s===2||b.cv))o=pdP
  const i=pdPort(laneNb(b,b.d),'ins',b.lx,b.ly);if(!o&&!i)return false;let x,z;
  if(!o){const q=beltPtV(b,b.p);x=q[0]*S;z=q[1]*S}
  else{const e=b.cv||!i?1:1.25,q=-PDEEP+b.p*(e+PDEEP);if(q>=0&&b.cv){const c=beltPt(b,q);x=c[0]*S;z=c[1]*S}else{x=b.lx+.5+DX[o.face]*(q-.5);z=b.ly+.5+DY[o.face]*(q-.5)}}
- DK=o&&(!i||b.p<.6)?pdMouth(b.lx,b.ly,o.face):pdMouth(b.lx,b.ly,i.face);item3(b.it,x,z,.25);DK=null;return true}
+ DK=o&&(!i||b.p<.6)?pdMouth(b.lx,b.ly,o.face):pdMouth(b.lx,b.ly,i.face);item3(b.it,x,z,.25,b.iv);DK=null;return true}
 // an accepted item keeps gliding in for a moment (looks only, the frame already has it)
 const _pdAccept=frameAccept;frameAccept=function(b,item,sx,sy){const r=_pdAccept(b,item,sx,sy);
  if(r&&PD.feed.length<80){const m=pdPort(b,'ins',sx,sy),s=m&&laneAt(sx,sy);if(s&&BELTY[s.t])PD.feed.push({it:item,x:sx+.5-DX[m.face]*.5,z:sy+.5-DY[m.face]*.5,f:m.face,k:pdMouth(sx,sy,m.face),d:s.t==='belt'?.25:s.t==='split'?-.5:0})}return r};

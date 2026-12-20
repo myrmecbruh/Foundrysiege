@@ -33,7 +33,7 @@ const _lnAct=act;act=function(x,y,first,dir){if(!laneTool())return _lnAct(x,y,fi
  if(tool==='belt'&&ex&&ex.t==='junc')return ex;
  if(tool==='belt'&&ex&&ex.t==='belt'){if(!first&&G&&!G.mine.has(ex)){G.pend={b:ex,d:dir};return null}ex.d=dir;ex.straight=false;orderDirty=true;return ex}
  if(tool==='junc'&&ex&&ex.t==='belt')return toJunc(ex,first);const wk=wrecks.get(laneKey(x,y));if(wk&&wk.of===tool&&first)dir=wk.d;
- if(tool==='split'&&ex&&ex.t==='belt'){if(!affordP(DEF.split.cost)){if(first)toast('Need '+costStr(DEF.split.cost),1);return null}const it=ex.it,d=ex.d;remove(ex);const b=place('split',x,y,d,!first);if(b){b.it=it;b.p=0}return b}
+ if(tool==='split'&&ex&&ex.t==='belt'){if(!affordP(DEF.split.cost)){if(first)toast('Need '+costStr(DEF.split.cost),1);return null}const it=ex.it,iv=ex.iv,d=ex.d;remove(ex);const b=place('split',x,y,d,!first);if(b){b.it=it;b.iv=iv;b.p=0}return b}
  return place(tool,x,y,dir,!first)};
 const _lnDo=doPaint;doPaint=function(first){if(first||tool!=='del')return _lnDo(first);if(!G.last)return;const c=groundCell();if(!c||(G.g0&&c[0]===G.g0[0]&&c[1]===G.g0[1]))return;G.g0=null;const b=laneB(c[0],c[1]);if(b)remove(b);else salvage(c[0],c[1])};
 const _lnPaint=paintTo;paintTo=function(c){if(!BELTY[tool])return _lnPaint(c);let[x,y]=G.last;while(x!==c[0]||y!==c[1]){const dx=Math.sign(c[0]-x),dy=Math.sign(c[1]-y),d=dx?(dx>0?0:2):(dy>0?1:3);if(dx)x+=dx/2;else y+=dy/2;
