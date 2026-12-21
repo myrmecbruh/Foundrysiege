@@ -71,7 +71,7 @@ function zapDraw(T){if(!ZP.ok||!TXR.on||!TXR.P)return false;const now=performanc
  // ---- the cable carries the tool: pull back during a change, bob, sway, lag behind quick turns
  if(ZP.yaw===null)ZP.yaw=P.yaw;let dy=P.yaw-ZP.yaw;ZP.yaw=P.yaw;dy=Math.atan2(Math.sin(dy),Math.cos(dy));if(dt>0)ZP.lag+=(Math.max(-1,Math.min(1,-dy/dt*.22))-ZP.lag)*Math.min(1,dt*9);
  const b=t<1?zBump(t):0,walk=P.ground===false?0:Math.min(1,Math.hypot(mvx,mvz)/7),thud=Math.exp(-ZP.land*22)*Math.sin(ZP.land*70)*.18,rec=P.kick*(pose==='shoot'?.55:pose==='mine'?.18:pose==='weld'?.03:.1),W_=VW/VH,side=Math.max(.42,Math.min(1,W_/1.5)),a=ZP.at;
- const px=a[0]-b*1.15-rec+thud+(pose==='hand'?1.1*zBump((now-ZP.tap)/.34):0),py=a[1]*side+ZP.lag*.5-.08*Math.sin(T*1.1),pz=a[2]+.08*Math.sin(T*1.7)+.35*b+Math.sin(T*9)*.13*walk,k=ZP.K*(.5+.5*Math.min(1,W_/1.3));ZP.sway=.04*Math.sin(T*1.3)+.10*b+.03*Math.sin(T*9+1)*walk;
+ const px=a[0]-b*1.15-rec+thud+(pose==='hand'?1.1*zBump((now-ZP.tap)/.34):0),py=a[1]*side+ZP.lag*.5-.08*Math.sin(T*1.1),pz=a[2]+.08*Math.sin(T*1.7)+.35*b+(Math.sin(T*1.9)+Math.sin(T*2.77+1))*.06*walk,k=ZP.K*(.5+.5*Math.min(1,W_/1.3));ZP.sway=.04*Math.sin(T*1.3)+.10*b+.03*Math.sin(T*9+1)*walk;
  let M=zM(zT(px*.1,py*.1,pz*.1),zM(zR(2,a[5]*side+ZP.lag*7),zM(zR(1,a[4]+3*b+rec*3),zR(0,a[3]+14*b+ZP.lag*6))));for(let i=0;i<9;i++)M[i]*=k; // tool -> eye space
  const e=eye(),f=fwd(),cy=Math.cos(P.yaw),sy=Math.sin(P.yaw),cp=Math.cos(P.pitch),sp=Math.sin(P.pitch),E=[...f,-cy,0,sy,sy*sp,cp,cy*sp,...e],R=zM(E,M),dr=(n,A,gl_)=>zPut(n,zM(R,A),gl_);ZP.R=R;
  const D=PI/180,sub=(p,q)=>[p[0]-q[0],p[1]-q[1],p[2]-q[2]],tips=zapParts(J,ZP.spin,pose==='shoot'?1:.2,dr).map(A=>zAp(R,zAp(A,[3.58,0,.1])));

@@ -333,3 +333,7 @@ Items carry iv (0-1): set in accept(), handed on by give(b,item,dir,iv) through 
 - 54-sound-mixer.js: 🔊 panel > Open mixer. Every sound has play, volume 0 to 200% (squared, like the group sliders), mute and solo; group sliders with meters on top; "Playing now" keeps a sound listed for ten seconds. Saved in localStorage 'fs-mix'. "Copy settings" gives text the user can paste to Claude: turn it into new defaults in the volumes of 48 and 50.
 - All volumes go through sndV(name) in 48. A new sound needs a plain name in MIX_L, or it lands in the group Other under its file name.
 - Test: `node dev/mixer-test.js`.
+
+## v1.57 – no footsteps: the player's body stays ambiguous (user: "footsteps are implying a bipedal anatomy of player character. I want PC to be ambiguous")
+- RULE: nothing about the player may suggest a body plan: no steps, no even beat while moving, no heartbeat, breath or voice, no walking bob.
+- 51: acGo() runs one ground loop (p_go_soil, _steel, _belt, _rock) plus p_go_whirr, louder and faster with the real speed; p_creak and p_clink (cable, backpack) come at random distances. Jump and landing are a spring, low health is a failing motor. The zapper drifts slowly instead of rocking in step (43, 11).
