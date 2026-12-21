@@ -13,10 +13,10 @@ const TXV={power:[[0,0,0]],relay:[[0,0,0]],battery:[[0,0,0],[0,0,1]],in:[[0,0,0]
 const txName=k=>k==='in'?'port_in':k==='out'?'port_out':k;
 const TXFRONT={power:1,in:1,out:1,armor:1,sw:1,filter:1,fan:1,battery:1,repair:1,beacon:1};
 // how this module is turned: the turn that covers its slots, keeps it upright if it can, faces outwards and is not mirrored if there is a choice
-// turns plus their mirror images: a flipped frame mirrors handed shapes like the furnace, which no turn alone can match (v1.61)
+// turns plus their mirror images: a flipped frame mirrors handed shapes like the furnace, which no turn alone can match (v1.62)
 const TXROT=ROT24.concat(ROT24.map(R=>R.map(r=>[-r[0],r[1],r[2]])));
 function txR(b,m){if(m._tk===m.vx&&m._tf===m.face)return m._T;m._tk=m.vx;m._tf=m.face;m._T=null;if(!TXV[m.k])return null;txFit(b,m,m.k==='arm');if(!m._T&&m.k!=='arm')txFit(b,m,true);return m._T}
-// box=true: fit the model anywhere inside the module's bounding box (older saves and blueprints can hold an older outline, v1.61)
+// box=true: fit the model anywhere inside the module's bounding box (older saves and blueprints can hold an older outline, v1.62)
 function txFit(b,m,arm){const base=TXV[m.k];if(!arm&&base.length!==m.vx.length)return;
  const cb=bbC(base),cw=bbC(m.vx),set=new Set(m.vx.map(v=>v.join()));if(arm){const r=[0,1,2].map(i=>m.vx.map(v=>v[i])),q=i=>[Math.min(...r[i]),Math.max(...r[i])];for(let x=q(0)[0];x<=q(0)[1];x++)for(let y=q(1)[0];y<=q(1)[1];y++)for(let z=q(2)[0];z<=q(2)[1];z++)set.add([x,y,z].join())} /* older blueprints hold the old arm outline */ let n=null;if(m.face>=0)n=m.face===4?[0,0,1]:[DX[m.face],DY[m.face],0];else if(TXFRONT[m.k])n=outN(b,m);if(m.k==='filter'){const d=fdim(b),o=[[0,1,0],[0,-1,0],[1,0,0],[-1,0,0]].filter(q=>{const i=q[0]?0:1,s=q[i],e=m.vx.map(v=>v[i]),len=Math.max(...e)-Math.min(...e);return len===2&&(s>0?Math.max(...e)===d[i]-1:Math.min(...e)===0)});if(o.length)n=o[0]}let bs=-1e9;
  for(const R of TXROT){if(!base.every(v=>{const p=rv(R,[v[0]+.5-cb[0],v[1]+.5-cb[1],v[2]+.5-cb[2]]);return set.has([p[0]+cw[0]-.5,p[1]+cw[1]-.5,p[2]+cw[2]-.5].map(Math.round).join())}))continue;
@@ -68,7 +68,7 @@ function txDraw(){let any=false;for(const k in TXR.q)if(TXR.q[k].n)any=true;if(!
  for(const key in TXR.q){const q=TXR.q[key];if(!q.n)continue;const v=TXR.vao[key],t=TXR.tex[key.slice(0,-1)];if(v&&t){t.forEach((x,i)=>{gl.activeTexture(gl.TEXTURE7+i);gl.bindTexture(gl.TEXTURE_2D,x)});gl.bindVertexArray(v[0]);gl.bindBuffer(gl.ARRAY_BUFFER,TXR.ib);gl.bufferData(gl.ARRAY_BUFFER,q.a.subarray(0,q.n*20),gl.DYNAMIC_DRAW);gl.drawArraysInstanced(gl.TRIANGLES,0,v[1],q.n)}q.n=0}
  gl.activeTexture(gl.TEXTURE0);gl.bindVertexArray(null);gl.useProgram(prog)}
 // frames and their modules
-// a module whose model or pictures aren't ready draws as its old block on its own; the rest of the frame stays textured (was: the whole frame went old, v1.61)
+// a module whose model or pictures aren't ready draws as its old block on its own; the rest of the frame stays textured (was: the whole frame went old, v1.62)
 const _txFrame3=frame3;frame3=function(b,T){if(GH||b.ghost||!txOK('frame')){_txFrame3(b,T);return}const old=(b.mods||[]).filter(m=>!m.ghost&&(!txOK(txName(m.k))||!txR(b,m)));
  if(old.length){const o=Object.create(b);o.mods=old;o._modsOnly=1;_txFrame3(o,T);b=Object.assign(Object.create(b),{mods:b.mods.filter(m=>!old.includes(m))})}
  const[nx,ny,nz]=fdim(b),x0=b.x*S,z0=b.y*S,hit=b.hit>0?.55:0;for(let h=0;h<nz;h+=2)for(let i=0;i<nx;i+=2)for(let j=0;j<ny;j+=2){const A=[1,0,0,0,0,1,0,1,0,x0+i,h,z0+j];txPut('frame0',A,1,0,hit,0);if(!h)txPut('frame1',A,1,0,hit,0)}
