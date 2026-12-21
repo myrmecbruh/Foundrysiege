@@ -1,5 +1,5 @@
 // ---------- alien flora (GPU-instanced, grown in habitats) ----------
-// Eighteen kinds of ground plant from Blender (54-flora-data.js, 3 detail levels), with patterns from 55-flora-patterns.js. They live in five
+// Eighteen kinds of ground plant from Blender (55-flora-data.js, 3 detail levels), with patterns from 56-flora-patterns.js. They live in five
 // communities (HAB) placed by the land and by slow noise, so no spot has everything at once; at the borders two communities mix.
 // Each cluster is mostly one kind. Each kind and detail level is one drawArraysInstanced-style draw call; wind, the player's push and glow run in the shader.
 // Instances are placed once per map from cluster centres and kept only where grassMaskData() allows growth (no buildings, wrecks, fabricator

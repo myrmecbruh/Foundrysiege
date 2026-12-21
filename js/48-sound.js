@@ -14,7 +14,9 @@ const SFX={
  z_pose_shoot:{n:1,bus:'z',pri:2,vol:.45,pit:.03,max:1},z_pose_build:{n:1,bus:'z',pri:2,vol:.38,pit:.03,max:1},z_pose_carry:{n:1,bus:'z',pri:2,vol:.42,pit:.03,max:1},
  z_tap:{n:4,bus:'z',pri:1,vol:.32,pit:.06,max:4},z_cable:{n:3,bus:'z',pri:1,vol:.28,pit:.06,max:1}};
 const SND_BUS={z:'Zapper',m:'Machines',e:'Enemies',w:'World',u:'Menus'},SND_DEF={all:.8,z:1,m:1,e:1,w:1,u:1};
-const SND={ctx:null,vol:Object.assign({},SND_DEF),mute:false,bus:{},voices:[],loops:{},buf:{},last:{},log:[],max:matchMedia('(pointer:coarse)').matches?24:44,off:false,pz:false};
+const SND={ctx:null,vol:Object.assign({},SND_DEF),mute:false,bus:{},voices:[],loops:{},buf:{},last:{},log:[],max:matchMedia('(pointer:coarse)').matches?24:44,off:false,pz:false,pct:{},off1:new Set(),solo:new Set()};
+// volume of one sound with the player's own setting from the mixer (54-sound-mixer.js): pct 0..200, off1 = muted, solo = only these are heard
+function sndV(n){return SND.off1.has(n)||(SND.solo.size&&!SND.solo.has(n))?0:SFX[n].vol*((SND.pct[n]??100)/100)**2}
 try{const s=JSON.parse(localStorage.getItem('fs-snd')||'{}');if(s&&s.vol)for(const k in SND_DEF)if(typeof s.vol[k]==='number'&&s.vol[k]>=0&&s.vol[k]<=1)SND.vol[k]=s.vol[k];SND.mute=!!(s&&s.mute)}catch(e){}
 function sndSave(){try{localStorage.setItem('fs-snd',JSON.stringify({vol:SND.vol,mute:SND.mute}))}catch(e){}}
 const sndTo=(p,v,t)=>{p.cancelScheduledValues(SND.ctx.currentTime);p.setTargetAtTime(v,SND.ctx.currentTime,t||.02)};
@@ -44,8 +46,8 @@ function sndRoom(n,d){const S_=SFX[n],L=SND.voices.filter(v=>!v.dead),same=L.fil
  if(L.filter(v=>!v.dead).length<SND.max)return true;let w=null;for(const v of L)if(!v.dead&&!v.loop&&(!w||v.pri<w.pri))w=v;if(!w||w.pri>S_.pri)return false;sndStop(w);return true}
 function sndMake(n,o,loop){const c=SND.ctx,S_=SFX[n],b=sndPick(n);if(!b)return null;const s=c.createBufferSource(),g=c.createGain();s.buffer=b;s.playbackRate.value=(o.rate||1)*(1+(Math.random()*2-1)*(loop?0:S_.pit||0));
  let e=g,p=null;if(o.at){p=c.createPanner();p.panningModel='equalpower';p.distanceModel='inverse';p.refDistance=S_.ref||4;p.rolloffFactor=1.1;p.maxDistance=S_.far||90;if(p.positionX){p.positionX.value=o.at[0];p.positionY.value=o.at[1];p.positionZ.value=o.at[2]}else p.setPosition(o.at[0],o.at[1],o.at[2]);g.connect(p);e=p}
- e.connect(SND.bus[S_.in?'mi':S_.bus]);s.connect(g);const v={n,s,g,p,pri:S_.pri,loop:!!loop,t:c.currentTime};
- if(loop){s.loop=true;if(b._ls===undefined)sndSeam(b);s.loopStart=b._ls;s.loopEnd=b._le;g.gain.value=0;sndTo(g.gain,S_.vol*(o.vol??1),o.fade||.025)}else g.gain.value=S_.vol*(o.vol??1);
+ if(o.test){const q=c.createGain();q.gain.value=sndGain(SND.vol[S_.bus]);e.connect(q);q.connect(SND.bus.all);e=q}else e.connect(SND.bus[S_.in?'mi':S_.bus]);s.connect(g);const v={n,s,g,p,pri:S_.pri,loop:!!loop,t:c.currentTime,ov:o.vol??1};
+ if(loop){s.loop=true;if(b._ls===undefined)sndSeam(b);s.loopStart=b._ls;s.loopEnd=b._le;g.gain.value=0;sndTo(g.gain,sndV(n)*(o.vol??1),o.fade||.025)}else g.gain.value=sndV(n)*(o.vol??1);
  s.onended=()=>{v.dead=true;v.end=true;try{g.disconnect();if(p)p.disconnect()}catch(e){}const i=SND.voices.indexOf(v);if(i>=0)SND.voices.splice(i,1)};s.start(0,loop?s.loopStart:0);SND.voices.push(v);return v}
 // MP3 adds a little silence at the ends, so a loop file carries LAP extra seconds: its last LAP is the same sound as its first. The jump lands inside that overlap
 const SND_LAP=.25;
@@ -59,7 +61,7 @@ function snd(n,o){o=o||{};if(!SND.ctx||SND.off||!SFX[n])return null;if(SFX[n].bu
  try{if(!sndRoom(n,d))return null;const v=sndMake(n,o,false);if(v){SND.log.push(n);if(SND.log.length>200)SND.log.shift()}return v}catch(e){return null}}
 function sndLoop(id,n,on,o){o=o||{};let v=SND.loops[id];if(!on||(v&&v.n!==n)){if(v){sndStop(v,Math.max(.06,(o.fade||0)*3));delete SND.loops[id]}if(!on)return null;v=null}
  if(!SND.ctx||SND.off)return null;try{if(!v||v.dead){if(!sndRoom(n,0))return null;v=sndMake(n,o,true);if(!v)return null;SND.loops[id]=v}
-  else{if(o.vol!==undefined)v.g.gain.setTargetAtTime(SFX[n].vol*o.vol,SND.ctx.currentTime,o.fade||.05);if(o.at&&v.p&&v.p.positionX){const t=SND.ctx.currentTime;v.p.positionX.setTargetAtTime(o.at[0],t,.12);v.p.positionY.setTargetAtTime(o.at[1],t,.12);v.p.positionZ.setTargetAtTime(o.at[2],t,.12)}
+  else{if(o.vol!==undefined)v.g.gain.setTargetAtTime(sndV(n)*(v.ov=o.vol),SND.ctx.currentTime,v.q>SND.ctx.currentTime?.03:o.fade||.05);if(o.at&&v.p&&v.p.positionX){const t=SND.ctx.currentTime;v.p.positionX.setTargetAtTime(o.at[0],t,.12);v.p.positionY.setTargetAtTime(o.at[1],t,.12);v.p.positionZ.setTargetAtTime(o.at[2],t,.12)}
    if(o.rate)v.s.playbackRate.setTargetAtTime(o.rate,SND.ctx.currentTime,.08)}return v}catch(e){return null}}
 function sndFrame(){const c=SND.ctx;if(!c)return;const q=!!(paused||!started||over);if(q!==SND.pz){SND.pz=q;sndTo(SND.bus.game.gain,q?0:1,.04)}
  const L=c.listener,e=eye(),f=fwd();if(L.positionX){L.positionX.value=e[0];L.positionY.value=e[1];L.positionZ.value=e[2];L.forwardX.value=f[0];L.forwardY.value=f[1];L.forwardZ.value=f[2]}else{L.setPosition(e[0],e[1],e[2]);L.setOrientation(f[0],f[1],f[2],0,1,0)}}

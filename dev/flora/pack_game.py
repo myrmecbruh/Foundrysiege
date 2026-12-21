@@ -1,5 +1,5 @@
 # blender -b --factory-startup -P pack_game.py -- <out js file>
-# Packs the 18 ground plants for the game (js/54-flora-data.js): 3 detail levels each.
+# Packs the 18 ground plants for the game (js/55-flora-data.js): 3 detail levels each.
 # Vertex, 16 bytes: int16 x,y,z (metres*32767/.6) | uint8 h*200 | uint8 part*100 | int8 normal xyz,0 | uint16 u,v (*8192)
 import bpy,sys,os,math,struct,base64,json
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))

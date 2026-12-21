@@ -326,11 +326,19 @@ Items carry iv (0-1): set in accept(), handed on by give(b,item,dir,iv) through 
 - New building, module or enemy kinds need: a line in WK_LOOP (loop), FG_KIND (enemy), files in snd/ and a line in the list.
 - Tests: `node dev/sound-world-test.js . actions|works|fight` triggers every sound in the real game; `node dev/sound-cost-test.js` measures time per frame (120 machines, 900 belts, 60 drones: about 0.1 ms). dev/sound-test.js `fabricator` can fail on a map where something stands in the line of fire: run it again.
 
-## Ground plants in habitats (v1.55) – user: "use all of them, but somewhat segregated (like real-world plant life concentrations) rather than everything everywhere all at once"
-- 18 kinds: the six old ones remade in look D (lit tips) plus twelve new ones. Meshes and 3 detail levels come from Blender: `blender -b --factory-startup -P dev/flora/pack_game.py -- js/54-flora-data.js`. Lighter models take over at 13 m and 27 m (`FLOD`).
+## v1.55 – unusable items leave through output ports
+- 19-frames.js frameUses(b): inputs the frame's built modules consume with current settings (press recipe, assembler recipe, etc.). Output ports now push products AND anything in storage that nothing uses (e.g. raw ore fed to a press/assembler frame), so a wrong item can't jam storage. Frames with no work modules still push everything.
+
+## v1.56 – sound mixer (user: "need a sound mixer")
+- 54-sound-mixer.js: 🔊 panel > Open mixer. Every sound has play, volume 0 to 200% (squared, like the group sliders), mute and solo; group sliders with meters on top; "Playing now" keeps a sound listed for ten seconds. Saved in localStorage 'fs-mix'. "Copy settings" gives text the user can paste to Claude: turn it into new defaults in the volumes of 48 and 50.
+- All volumes go through sndV(name) in 48. A new sound needs a plain name in MIX_L, or it lands in the group Other under its file name.
+- Test: `node dev/mixer-test.js`.
+
+## Ground plants in habitats (v1.57) – user: "use all of them, but somewhat segregated (like real-world plant life concentrations) rather than everything everywhere all at once"
+- 18 kinds: the six old ones remade in look D (lit tips) plus twelve new ones. Meshes and 3 detail levels come from Blender: `blender -b --factory-startup -P dev/flora/pack_game.py -- js/55-flora-data.js`. Lighter models take over at 13 m and 27 m (`FLOD`).
 - 16-grass.js: `FLORA` (one entry per kind), `HAB` (five communities with shares), `habAt()` picks the community: salt field near ore, rock garden near stone, the rest by slow noise. Clusters blur the borders; a second noise makes stands of one kind. Tune sizes with the noise scales in `habAt` and `floraClusters`.
 - `floraClusters()` entries keep x, z, rad, ty (ground, stain and sound code use them) and gained h (community).
 - Big kinds have `gap` (keep-clear radius) so they do not grow through each other. The gap is claimed before the building check, so building never shifts other plants.
-- Surfaces: 55-flora-patterns.js works out 22 procedural patterns once at start-up into a texture array on unit 15. No pictures, one plant shader for all kinds.
+- Surfaces: 56-flora-patterns.js works out 22 procedural patterns once at start-up into a texture array on unit 15. No pictures, one plant shader for all kinds.
 - Feet: each plant stands on a low root mound and turns see-through towards the soil along a ragged line (`fade`), so the real ground shows. Harp strings are exempt (`threads`).
 - `node dev/flora-test.js [dir] [outdir] [name]` with GPU=d3d11: first load in a fresh profile, frame time and triangles at fixed spots, pictures; HOUR=11, CLOSE=1 for a close-up of every kind. On an RTX 2080 SUPER: first load 8.2 s before and after, frame time 7.9 ms before and 7.7 ms after, triangles about 1.3 M before and 0.4 M after.
