@@ -1,0 +1,12 @@
+// What the sound watchers cost per frame, with a big factory and a wave on screen. Usage: node dev/sound-cost-test.js [dir=.]
+const {chromium}=require('playwright'),fs=require('fs'),path=require('path'),http=require('http'),dir=path.resolve(process.argv[2]||'.'),T={'.html':'text/html','.js':'text/javascript','.css':'text/css','.mp3':'audio/mpeg'};
+const srv=http.createServer((q,r)=>{let u=q.url.split('?')[0];if(u==='/')u='/index.html';fs.readFile(path.join(dir,u),(e,d)=>{if(e){r.writeHead(404);r.end();return}r.writeHead(200,{'content-type':T[path.extname(u)]||'application/octet-stream'});r.end(d)})}).listen(0,async()=>{
+ const b=await chromium.launch({args:['--use-angle='+(process.env.GPU||'swiftshader'),'--autoplay-policy=no-user-gesture-required']}),pg=await b.newPage({viewport:{width:320,height:200}});
+ await pg.goto(`http://localhost:${srv.address().port}/`,{timeout:120000});await pg.evaluate(()=>window.dispatchEvent(new Event('pointerup')));await pg.waitForFunction(()=>SND.ready,null,{timeout:60000});await pg.evaluate(()=>document.getElementById('go').click());
+ const r=await pg.evaluate(async()=>{tutEnd('skip');waveT=1e9;tier=3;for(const k of Object.keys(IT))inv[k]=9999;P.hp=1e9;let n=0;
+  for(let y=2;y<H-4;y+=3)for(let x=2;x<W-4;x+=2)if(n<120&&Math.hypot(x-hq.cx,y-hq.cy)<22&&!canPlace('smelter',x,y,0)){const q=place('smelter',x,y,0,true);if(q){q.ghost=0;for(const m of q.mods)m.ghost=0;frameCalc(q);q.st.io=20;n++}}
+  let k=0;for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++)if(k<900&&Math.hypot(x-hq.cx,y-hq.cy)<30&&!canPlace('belt',x,y,0)){const q=place('belt',x,y,0,true);if(q){q.it='io';k++}}
+  for(let i=0;i<60;i++)enemies.push({t:['crawl','brute','fly'][i%3],x:hq.cx+Math.random()*20-10,y:hq.cy+Math.random()*20-10,hp:1e9,mhp:1e9,ac:9e9,ox:0,oy:0,ph:0,hd:0,hit:0});
+  const F=[wkMachines,wkBelts,wkOther,wkDoors,acMenus,acPack,acBody,fgFoes,fgMoments,fgWorld],o={};await new Promise(r=>setTimeout(r,2000));
+  for(const f of F){const t=performance.now();for(let i=0;i<60;i++)f();o[f.name]=+((performance.now()-t)/60).toFixed(3)}return{machines:n,belts:k,drones:enemies.length,voices:SND.voices.length,loops:Object.keys(SND.loops).length,ms:o,errs:[AC.err,WK.err,FG.err]}});
+ console.log(JSON.stringify(r,null,1));const worst=Object.values(r.ms).reduce((a,v)=>a+v,0);console.log(worst<4&&!r.errs.some(Boolean)?'PASS':'FAIL','worst single frame',worst.toFixed(2),'ms');await b.close();srv.close()});

@@ -7,7 +7,7 @@
 </head><body>
 <div id="load"><div class="lc"><h1>Foundry Siege</h1><div class="lbar"><i id="lfill"></i></div><div id="lmsg">Loading game code…</div></div></div>
 <script>/* loading screen: counts the game's scripts, then the textures each module asks for (every new Image), then hides once the world is built and drawn */
-(function(){const NS=50,L={s:0,i:0,id:0,ready:false},f=document.getElementById('lfill'),m=document.getElementById('lmsg');
+(function(){const NS=54,L={s:0,i:0,id:0,ready:false},f=document.getElementById('lfill'),m=document.getElementById('lmsg');
  const show=()=>{const p=L.ready?1:Math.min(.98,.55*L.s/NS+(L.i?.43*L.id/L.i:0));f.style.width=(p*100).toFixed(1)+'%';m.textContent=L.s<NS?'Loading game code… '+L.s+'/'+NS:L.id<L.i?'Loading textures… '+L.id+'/'+L.i:'Building the world…'};
  addEventListener('load',e=>{if(e.target&&e.target.tagName==='SCRIPT'){L.s++;show()}},true);
  const I=window.Image;window.Image=function(w,h){const i=new I(w,h);L.i++;let d=false;const ok=()=>{if(d)return;d=true;L.id++;show();check()};i.addEventListener('load',ok);i.addEventListener('error',ok);show();return i};window.Image.prototype=I.prototype;
@@ -19,7 +19,7 @@
 <canvas id="mm" width="288" height="192"></canvas><div id="fps"></div>
 <div id="sndp"></div>
 <div id="dbg"><h4>Debug <button id="dbX">×</button></h4><div class="tabs"><button data-t="rk" class="on">Rocks</button><button data-t="vs">Visuals</button><button data-t="gr">Grass</button><button data-t="gd">Ground</button></div><div id="tabGd" style="display:none"></div><div id="tabG" style="display:none"></div><div id="tabV" style="display:none"></div><div id="tabR"><div id="dbR"></div><div class="row"><button id="dbReset">Reset</button></div><div class="pr"><input id="pnm" placeholder="Preset name" maxlength="24"><button id="psv">Save preset</button></div><div id="pls"></div><div class="row"><button id="pcp">Copy values</button></div></div><div class="lbl">` toggles · Esc frees the mouse</div></div><div id="toasts"></div><div id="info"></div><div id="hint"></div><button id="act">FIRE</button><div id="bar"></div>
-<div id="ov"><div class="card"><h1>Foundry Siege</h1><div style="font-size:12px;color:#8e96a3;margin:-2px 0 6px">v1.53 · 21 Dec 2026</div><p>A big world, huge machines, and time to build, until the machine swarm comes for it.</p><ul>
+<div id="ov"><div class="card"><h1>Foundry Siege</h1><div style="font-size:12px;color:#8e96a3;margin:-2px 0 6px">v1.54 · 21 Dec 2026</div><p>A big world, huge machines, and time to build, until the machine swarm comes for it.</p><ul>
 <li><b>Build.</b> Mine ore with the Zapper, craft parts at the HQ workbench (walk into the dropship), place Frames as ghosts, fit modules from the Build menu (B) and weld them with the Zapper.</li>
 <li><b>Connect.</b> Belt ore and parts between machine ports. Power reaches 34 m from the HQ; chain Power poles beyond that.</li>
 <li><b>Defend.</b> First wave in about 10 minutes. Smog makes waves bigger and sooner. Hits land on the side they come from, so armour that side.</li>
@@ -74,5 +74,9 @@
 <script src="js/47-backpack.js"></script>
 <script src="js/48-sound.js"></script>
 <script src="js/49-sound-zapper.js"></script>
+<script src="js/50-sound-list.js"></script>
+<script src="js/51-sound-actions.js"></script>
+<script src="js/52-sound-works.js"></script>
+<script src="js/53-sound-fight.js"></script>
 <script src="js/15-loop.js"></script>
 </body></html>

@@ -316,3 +316,12 @@ Items carry iv (0-1): set in accept(), handed on by give(b,item,dir,iv) through 
 - Raw recordings are NOT in this repo (licence: Sonniss GDC bundle 2.0 forbids passing on the sounds as sounds). Only finished mixes in snd/.
 - Test: `node dev/sound-test.js . player` and `node dev/sound-test.js . zapper` (env GPU=d3d11 on Windows is much faster).
 - Live game = GitHub Pages from main: https://myrmecbruh.github.io/Foundrysiege/ (the claude.ai artifact is still v1.42).
+
+## v1.54 – sound, batches 2 to 6: everything else (131 more sounds, 242 files)
+- 50-sound-list.js: the list with volumes, written by the making scripts (outside the repo). Extra fields: `ref` (metres before fading starts), `far` (skipped beyond), `in` (clear inside the closed HQ, not muffled). Name prefixes: p you, c building, u menus, m machines, b belts, n power, h HQ, g guns, d damage, e enemies, w moments and world.
+- 51-sound-actions.js (body, backpack, building, menus), 52-sound-works.js (machines, belts, power, HQ), 53-sound-fight.js (guns, drones, damage, moments, weather). They only wrap functions and watch state. Their render guards keep the last error in AC.err, WK.err, FG.err: look there if something is silent.
+- One loop per machine kind, placed at the distance-weighted centre of the near ones (`wkAdd`, `wkLoops`); same for drones. 44 voices, 24 on touch. With the HQ doors shut the world is dulled (`sndMuffle`).
+- w_win and w_lose are on the Menus bus because the game buses go silent when the shift is over.
+- A toast plays u_msg or u_warn unless its event has a sound of its own: add new ones to the `own` pattern in 51.
+- New building, module or enemy kinds need: a line in WK_LOOP (loop), FG_KIND (enemy), files in snd/ and a line in the list.
+- Tests: `node dev/sound-world-test.js . actions|works|fight` triggers every sound in the real game; `node dev/sound-cost-test.js` measures time per frame (120 machines, 900 belts, 60 drones: about 0.1 ms). dev/sound-test.js `fabricator` can fail on a map where something stands in the line of fire: run it again.
