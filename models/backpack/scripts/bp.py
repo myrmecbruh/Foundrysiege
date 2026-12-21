@@ -30,8 +30,9 @@ def pack():
     for s in (1, -1):    # shoulder rails and their clamps
         b.rod((1.95, s*1.55, -2.0), (1.95, s*1.55, 2.0), .13, 'steel_e', 8)
         for z in (-1.7, 1.7): b.box(1.7, 2.12, s*1.55-.26, s*1.55+.26, z-.22, z+.22, 'gun', .04)
-    for s in (1, -1): b.rod((.0, s*1.4, 2.42), (.0, s*1.4, 3.0), .11, 'steel_e', 6)    # carry handle
-    b.lathe([(-1.4, .17, 'gun'), (-1.2, .19, 'black'), (1.2, .19, 'black'), (1.4, .17, 'gun')], seg=8, c=(0, 0, 3.0), ax='y')
+    for s in (1, -1): b.box(-.22, .22, s*1.45-.16, s*1.45+.16, 2.40, 3.25, 'gun', .05).rod((0, s*1.25, 3.25), (0, s*1.65, 3.25), .30, 'steel_e', 10)   # carry handle posts: the zapper's claw grips this bar
+    b.lathe([(-1.40, .38, 'steel_e'), (-1.30, .44, 'gun'), (-1.16, .44, 'black'), (1.16, .44, 'black'), (1.30, .44, 'gun'), (1.40, .38, 'steel_e')], seg=12, c=(0, 0, 3.25), ax='y')
+    for y in (-.7, 0, .7): b.lathe([(y-.05, .45), (y+.05, .45)], 'gun', 12, c=(0, 0, 3.25), ax='y')
     for s in (1, -1):    # piston lugs on the top
         b.box(PA[0]-.18, PA[0]+.18, s*PA[1]-.2, s*PA[1]+.2, 2.40, 2.72, 'gun', .04).rod((PA[0], s*PA[1]-.22, PA[2]), (PA[0], s*PA[1]+.22, PA[2]), .08, 'steel_e', 6)
     for s in (1, -1):    # body hinge knuckles and pins
