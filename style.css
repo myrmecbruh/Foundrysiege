@@ -85,3 +85,4 @@ body.touch #act{display:block}body.touch #hint{right:110px}
 #bpk .bpc span{width:58%;height:58%;display:flex}#bpk .bpc span img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 2px 3px #000c)}
 #bpk .bpc b{position:absolute;right:6%;bottom:4%;font:600 12px system-ui,sans-serif;color:#fff;text-shadow:0 1px 2px #000,0 0 4px #000}
 #bpk .bpt{position:absolute;transform:translate(-50%,-100%);font:600 13px system-ui,sans-serif;color:#dfe6ee;background:#0d1014c0;border:1px solid #333a44;border-radius:6px;padding:2px 8px;white-space:nowrap}
+#act.sm{font-size:10px;letter-spacing:-.2px}.tb>div:not(.k){white-space:nowrap;letter-spacing:-.2px}

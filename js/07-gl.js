@@ -49,9 +49,9 @@ vec3 gnd(vec2 p0,float dist,out float h,out vec2 sp,out vec3 em,out vec3 gn){gn=
 #endif
 void main(){vec3 Vv=normalize(uCam-vW),fn=normalize(cross(dFdx(vW),dFdy(vW)));if(dot(fn,Vv)<0.)fn=-fn;float ndv=dot(fn,Vv);vec3 n=normalize(vN+vec3(0.,1e-5,0.));if(dot(n,fn)<0.&&(ndv>.2||dot(n,Vv)<-.05))n=-n;vec3 b=vC.rgb,xm=vec3(1.,0.,0.);if(uTex>.5)b*=texture(uS,vU).rgb;
  float dist=length(uCam-vW),fade=1.-smoothstep(25.,90.,dist),dt=0.,dk=0.;
- if(uMoss>.5){b*=texture(uXC,vU).rgb;xm=texture(uXM,vU).rgb;vec3 q=normalize(texture(uXN,vU).rgb*2.-1.),lz=cross(vD,vE),lp=vW-vO;lp=vec3(dot(lp,vD),dot(lp,vE),dot(lp,lz))*uDt.x;vec3 px=dFdx(lp),py=dFdy(lp);
+ if(uMoss>.5){float fr=step(1.5,vU.x);vec2 mU=vU-vec2(2.*fr,0.);b*=texture(uXC,mU).rgb*(1.+.12*fr);xm=mix(texture(uXM,mU).rgb,vec3(1.,.15,.75),fr);vec3 q=normalize(texture(uXN,mU).rgb*2.-1.),lz=cross(vD,vE),lp=vW-vO;lp=vec3(dot(lp,vD),dot(lp,vE),dot(lp,lz))*uDt.x;vec3 px=dFdx(lp),py=dFdy(lp);
   if(dist<24.&&uBump>.5){vec3 w=pow(abs(q),vec3(5.));w/=w.x+w.y+w.z;vec3 a=textureGrad(uXD,lp.zy,px.zy,py.zy).rgb-.5,e=textureGrad(uXD,lp.xz+.37,px.xz,py.xz).rgb-.5,g=textureGrad(uXD,lp.xy+.71,px.xy,py.xy).rgb-.5;float k=1.-smoothstep(14.,24.,dist);dk=k;dt=(a.r*w.x+e.r*w.y+g.r*w.z)*k;vec3 s=(vec3(0.,a.b,a.g)*w.x+vec3(e.g,0.,e.b)*w.y+vec3(g.g,g.b,0.)*w.z)*4.*k*uDt.y;q=normalize(q-(s-dot(s,q)*q));b*=1.+dt*1.35;xm.g=clamp(xm.g+dt*1.1*smoothstep(.02,.3,xm.g),0.,1.);xm.b=clamp(xm.b+dt*.8,0.,1.);}
-  q=normalize(vD*q.x+vE*q.y+lz*q.z);n=normalize(mix(n,q,uRB));} /* painted minerals, with a repeating close-up picture on top: see 41-minerals.js */
+  q=normalize(vD*q.x+vE*q.y+lz*q.z);n=normalize(mix(n,q,uRB*(1.-fr)));} /* fr: a fresh break on an ore chunk keeps its own flat face */ /* painted minerals, with a repeating close-up picture on top: see 41-minerals.js */
  vec3 P=vW*(uTex>.5?vec3(1.6):(uMoss>.5?vec3(uRS*14.):vec3(2.2)));if(uPl>.5){vec2 q;if(uPl<1.5){vec3 sd=normalize(cross(vec3(0.,1.,0.),vD));q=vec2(dot(vW,vD)-uTm*2.,dot(vW,sd));}else{vec2 rl=vL.xz-vec2(1.,-1.);q=vec2((3.14159265-atan(rl.y,rl.x)-1.5707963*uTm)*1.,length(rl));}P=vec3(q*2.2,0.);}float bh=fb(P);vec3 gE=vec3(0.),gN=vec3(0.,1.,0.);vec2 gSp=vec2(0.);float gNf=0.;
 #ifdef GROUND
  {float gh;vec3 A=gnd(vW.xz,dist,gh,gSp,gE,gN);b=A*mix(vec3(1.),clamp(b/vec3(.41,.37,.25),.3,1.5),uG0.z);gNf=1.-smoothstep(25.,35.,dist);bh=gh*(1.-gNf)+.5*gNf;}

@@ -1,5 +1,9 @@
 // ---------- 3D models ----------
-function item3(it,x,z,y){const c=COL[it];if(it==='io'||it==='co'||it==='coal')put('sph',x,y+.14,z,0,0,0,.34,.28,.34,c,0);else if(it==='am')put('cyl',x,y,z,0,0,0,.2,.42,.2,c,.25);else if(it==='ic')put('box',x,y,z,0,0,0,.44,.08,.44,c,.4);else put('box',x,y,z,0,0,0,.44,.14,.44,c,.08)}
+// ores ride as chunks broken off the minerals (41-minerals.js); iv = the item's own number (0-1), kept as it moves belt to belt, picks the chunk and its turn.
+// They bump and rock with the distance travelled, so a stopped chunk sits still.
+const ONE3=[1,1,1];function item3(it,x,z,y,iv){const c=COL[it];if((it==='io'||it==='co'||it==='coal')&&MESH['m_'+it+'k0']){const s=iv??.37,nm='m_'+it+'k'+((s*997|0)%CHUNKS),M=MESH[nm],sc=.36*(.9+.2*((s*7919)%1)),ph=(x+z)*4.2+s*50,bump=Math.max(0,Math.sin(ph*2.3))**8*.03;
+  put(nm,x,y+M.lift*sc+bump+.005,z,s*6.283+.1*Math.sin(ph*.6),M.rest[0]+.1*Math.sin(ph*1.3+s*9)+bump*2,M.rest[1]+.1*Math.sin(ph*1.7+s*5),sc,sc,sc,ONE3,0);return}
+ if(it==='io'||it==='co'||it==='coal')put('sph',x,y+.14,z,0,0,0,.34,.28,.34,c,0);else if(it==='am')put('cyl',x,y,z,0,0,0,.2,.42,.2,c,.25);else if(it==='ic')put('box',x,y,z,0,0,0,.44,.08,.44,c,.4);else put('box',x,y,z,0,0,0,.44,.14,.44,c,.08)}
 function gunHead(b,y,col,s){s=s||1;at(b.cx*S,b.cy*S,-b.ang);pt('box',0,y,0,2*s,1.1*s,2*s,col);pt('box',-1.1*s,y+.2*s,0,.3*s,.8*s,1.4*s,C.yel,.25);for(const z of[-.38,.38])pt('box',1.5*s,y+.4*s,z*s,1.6*s,.26*s,.26*s,C.barrel);pt('box',2.3*s,y+.37*s,0,.2*s,.36*s,1.1*s,C.dark)}
 function slab(f,Lm,Wd){const e=.06;pt('box',0,0,0,Lm-2*e,.12,Wd-2*e,C.slab);
  for(const s of[-1,1]){pt('box',s*(Lm/2-e-.12),.12,0,.24,.025,Wd-2*e,C.yel,.15);pt('box',0,.12,s*(Wd/2-e-.12),Lm-2*e,.025,.24,C.yel,.15)}

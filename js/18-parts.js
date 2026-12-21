@@ -25,7 +25,7 @@ function payParts(c,src){const have=k=>(pack[k]||0)+(src?inv[k]||0:0),miss={};fo
 // weld a ghost: called from fire() while the zapper is on it
 function weld(b,dt){if(!b.paid){const need={};for(const k in b.cost){const n=b.cost[k]-((b.got&&b.got[k])||0);if(n>0)need[k]=n}const miss=payParts(need,nearHQ());if(miss){if(time>weldMsgT){weldMsgT=time+2;toast('Need '+costStr(miss)+(nearHQ()?'':' in your backpack (refill at the HQ)'),1)}return}b.paid=1}
  b.wp=Math.min(1,b.wp+dt/b.wt);b.hp=b.mhp*(.15+.85*b.wp);if(b.wp>=1){b.ghost=0;b.hp=b.mhp;flowDirty=true;orderDirty=true;burst(b.cx,b.cy,1.5,24,'#9fe8ff',5);toast(DEF[b.t].n+' built')}}
-// grinding (Delete): every part back, into the backpack first, overflow to HQ stock
+// grinding (Disassemble): every part back, into the backpack first, overflow to HQ stock
 function refundParts(b){if(b.mods)for(const m of b.mods.slice())modGrind(b,m);if(b.st){for(const k in b.st){const n=Math.floor(b.st[k]);if(n>0){const put=packAdd(k,n);if(n>put)inv[k]=(inv[k]||0)+n-put}}b.st={}}if(b.ghost&&!b.paid){if(b.got)for(const k in b.got)inv[k]=(inv[k]||0)+b.got[k];return}const c=b.cost||DEF[b.t].cost;for(const k in c){const put=packAdd(k,c[k]);if(c[k]>put)inv[k]=(inv[k]||0)+c[k]-put}}
 function partsStep(dt){// HQ furnace: 15 ore/min, plates count as delivered
  if((inv.io||0)>0||(inv.co||0)>0){hqF+=dt;if(hqF>=4){hqF=0;const k=(inv.io||0)>=(inv.co||0)?'io':'co',p=k==='io'?'fe':'cu';inv[k]--;inv[p]++;deliv[p]=(deliv[p]||0)+1}}else hqF=0;

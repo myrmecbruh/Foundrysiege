@@ -18,8 +18,9 @@ const hqIn=(m=0)=>!!hq&&Math.abs(P.x-hq.cx*S)<6+m&&Math.abs(P.z-hq.cy*S)<6+m;
 const hqBay=()=>!!hq&&Math.abs(P.x-hq.cx*S)<3.5&&Math.abs(P.z-hq.cy*S)<4.1;
 function hqSolid(x,y,z){x-=hq.cx*S;z-=hq.cy*S;for(const b of HQB)if(x>b[0]&&x<b[1]&&y>b[2]&&y<b[3]&&z>b[4]&&z<b[5])return true;return false}
 // walking: parts up to 0.7 m above your feet are steps, anything else at body height blocks
-function hqBlock(x,z){if(!hq)return false;x-=hq.cx*S;z-=hq.cy*S;if(Math.abs(x)>6.5||Math.abs(z)>6.5)return false;const r=.4;
- for(const b of HQB){if(b[3]<=P.y+.7||b[2]>=P.y+1.8)continue;const dx=x-Math.max(b[0],Math.min(b[1],x)),dz=z-Math.max(b[4],Math.min(b[5],z));if(dx*dx+dz*dz<r*r)return true}return false}
+function hqPen(x,z){if(!hq)return -9;x-=hq.cx*S;z-=hq.cy*S;if(Math.abs(x)>6.5||Math.abs(z)>6.5)return -9;let d=-9;
+ for(const b of HQB){if(b[3]<=P.y+.7||b[2]>=P.y+1.8)continue;d=Math.max(d,boxPen(x,z,b[0],b[1],b[4],b[5],.4))}return d}
+const hqBlock=(x,z)=>hqPen(x,z)>0;
 function hqFloor(x,z){if(!hq)return 0;x-=hq.cx*S;z-=hq.cy*S;if(Math.abs(x)>6||Math.abs(z)>6)return 0;let h=0;for(const b of HQB)if(b[3]<=P.y+.7&&b[3]>h&&x>b[0]-.15&&x<b[1]+.15&&z>b[4]-.15&&z<b[5]+.15)h=b[3];return h}
 // ---------- belts ----------
 // called by accept(): only the six intakes take belt items
