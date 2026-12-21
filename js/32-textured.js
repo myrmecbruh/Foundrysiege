@@ -13,11 +13,15 @@ const TXV={power:[[0,0,0]],relay:[[0,0,0]],battery:[[0,0,0],[0,0,1]],in:[[0,0,0]
 const txName=k=>k==='in'?'port_in':k==='out'?'port_out':k;
 const TXFRONT={power:1,in:1,out:1,armor:1,sw:1,filter:1,fan:1,battery:1,repair:1,beacon:1};
 // how this module is turned: the turn that covers its slots, keeps it upright if it can, faces outwards and is not mirrored if there is a choice
-function txR(b,m){if(m._tk===m.vx&&m._tf===m.face)return m._T;m._tk=m.vx;m._tf=m.face;m._T=null;const base=TXV[m.k];const arm=m.k==='arm';if(!base||(!arm&&base.length!==m.vx.length))return null;
+// turns plus their mirror images: a flipped frame mirrors handed shapes like the furnace, which no turn alone can match (v1.61)
+const TXROT=ROT24.concat(ROT24.map(R=>R.map(r=>[-r[0],r[1],r[2]])));
+function txR(b,m){if(m._tk===m.vx&&m._tf===m.face)return m._T;m._tk=m.vx;m._tf=m.face;m._T=null;if(!TXV[m.k])return null;txFit(b,m,m.k==='arm');if(!m._T&&m.k!=='arm')txFit(b,m,true);return m._T}
+// box=true: fit the model anywhere inside the module's bounding box (older saves and blueprints can hold an older outline, v1.61)
+function txFit(b,m,arm){const base=TXV[m.k];if(!arm&&base.length!==m.vx.length)return;
  const cb=bbC(base),cw=bbC(m.vx),set=new Set(m.vx.map(v=>v.join()));if(arm){const r=[0,1,2].map(i=>m.vx.map(v=>v[i])),q=i=>[Math.min(...r[i]),Math.max(...r[i])];for(let x=q(0)[0];x<=q(0)[1];x++)for(let y=q(1)[0];y<=q(1)[1];y++)for(let z=q(2)[0];z<=q(2)[1];z++)set.add([x,y,z].join())} /* older blueprints hold the old arm outline */ let n=null;if(m.face>=0)n=m.face===4?[0,0,1]:[DX[m.face],DY[m.face],0];else if(TXFRONT[m.k])n=outN(b,m);if(m.k==='filter'){const d=fdim(b),o=[[0,1,0],[0,-1,0],[1,0,0],[-1,0,0]].filter(q=>{const i=q[0]?0:1,s=q[i],e=m.vx.map(v=>v[i]),len=Math.max(...e)-Math.min(...e);return len===2&&(s>0?Math.max(...e)===d[i]-1:Math.min(...e)===0)});if(o.length)n=o[0]}let bs=-1e9;
- for(const R of ROT24){if(!base.every(v=>{const p=rv(R,[v[0]+.5-cb[0],v[1]+.5-cb[1],v[2]+.5-cb[2]]);return set.has([p[0]+cw[0]-.5,p[1]+cw[1]-.5,p[2]+cw[2]-.5].map(Math.round).join())}))continue;
+ for(const R of TXROT){if(!base.every(v=>{const p=rv(R,[v[0]+.5-cb[0],v[1]+.5-cb[1],v[2]+.5-cb[2]]);return set.has([p[0]+cw[0]-.5,p[1]+cw[1]-.5,p[2]+cw[2]-.5].map(Math.round).join())}))continue;
   const up=R[2][2],fr=n?R[0][1]*n[0]+R[1][1]*n[1]+R[2][1]*n[2]:0,det=R[0][0]*(R[1][1]*R[2][2]-R[1][2]*R[2][1])-R[0][1]*(R[1][0]*R[2][2]-R[1][2]*R[2][0])+R[0][2]*(R[1][0]*R[2][1]-R[1][1]*R[2][0]);
-  const s=fr*(m.face===4?9:3)+up*4+det*.5;if(s>bs+1e-6){bs=s;m._T={R,cb,cw}}}return m._T}
+  const s=fr*(m.face===4?9:3)+up*4+det*.5;if(s>bs+1e-6){bs=s;m._T={R,cb,cw}}}}
 function txInit(){
  const raw=atob(TXB64),u8=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)u8[i]=raw.charCodeAt(i);
  const vb=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,vb);gl.bufferData(gl.ARRAY_BUFFER,u8,gl.STATIC_DRAW);TXR.ib=gl.createBuffer();
@@ -48,7 +52,7 @@ void main(){if(vC>.5&&vC<1.5&&(vQ.y<0.||vQ.y>1.))discard;if(vC>1.5){vec2 d=vec2(
  const an=gl.getExtension('EXT_texture_filter_anisotropic'),small=matchMedia('(pointer:coarse)').matches;
  const load=(k,s)=>new Promise((ok,no)=>{const i=new Image();i.crossOrigin='anonymous';i.onload=()=>{const t=gl.createTexture();let src=i;if(small&&s!=='m'){src=document.createElement('canvas');src.width=src.height=512;src.getContext('2d').drawImage(i,0,0,512,512)}
   gl.activeTexture(gl.TEXTURE7);gl.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,src);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);if(an)gl.texParameteri(gl.TEXTURE_2D,an.TEXTURE_MAX_ANISOTROPY_EXT,8);gl.activeTexture(gl.TEXTURE0);ok(t)};i.onerror=()=>no(new Error('missing picture '+k+'_'+s));i.src='tx/'+k+'_'+s+'.jpg'});
- const ks=['frame','belt','curve','port_in','port_out',...Object.keys(TXM)].filter((k,i,a)=>a.indexOf(k)===i);let at_=0;const next=async()=>{while(at_<ks.length){const k=ks[at_++];try{const[c,n,m]=await Promise.all(['c','n','m'].map(s=>load(k,s)));TXR.tex[k]=[c,n,m]}catch(e){console.warn(e.message)}}};for(let i=0;i<4;i++)next()}
+ const ks=['frame','belt','curve','port_in','port_out',...Object.keys(TXM)].filter((k,i,a)=>a.indexOf(k)===i);let at_=0;const next=async()=>{while(at_<ks.length){const k=ks[at_++];for(let t=0;t<4&&!TXR.tex[k];t++){try{const[c,n,m]=await Promise.all(['c','n','m'].map(s=>load(k,s)));TXR.tex[k]=[c,n,m]}catch(e){console.warn(e.message+(t<3?', retrying':''));await new Promise(r=>setTimeout(r,1500*(t+1)))}}}};for(let i=0;i<4;i++)next()}
 const txOK=k=>TXR.on&&TXR.tex[k];
 // queue one copy. A = three column vectors (slot x, y, up) + origin, all in world space
 function txPut(key,A,bright,glow,hit,lampS,clip,off){let q=TXR.q[key];if(!q)q=TXR.q[key]={a:new Float32Array(20*32),n:0};if((q.n+1)*20>q.a.length){const n=new Float32Array(q.a.length*2);n.set(q.a);q.a=n}const o=q.n++*20,a=q.a;
@@ -64,7 +68,9 @@ function txDraw(){let any=false;for(const k in TXR.q)if(TXR.q[k].n)any=true;if(!
  for(const key in TXR.q){const q=TXR.q[key];if(!q.n)continue;const v=TXR.vao[key],t=TXR.tex[key.slice(0,-1)];if(v&&t){t.forEach((x,i)=>{gl.activeTexture(gl.TEXTURE7+i);gl.bindTexture(gl.TEXTURE_2D,x)});gl.bindVertexArray(v[0]);gl.bindBuffer(gl.ARRAY_BUFFER,TXR.ib);gl.bufferData(gl.ARRAY_BUFFER,q.a.subarray(0,q.n*20),gl.DYNAMIC_DRAW);gl.drawArraysInstanced(gl.TRIANGLES,0,v[1],q.n)}q.n=0}
  gl.activeTexture(gl.TEXTURE0);gl.bindVertexArray(null);gl.useProgram(prog)}
 // frames and their modules
-const _txFrame3=frame3;frame3=function(b,T){if(GH||b.ghost||!txOK('frame')||(b.mods||[]).some(m=>!m.ghost&&(!txOK(txName(m.k))||!txR(b,m)))){_txFrame3(b,T);return}
+// a module whose model or pictures aren't ready draws as its old block on its own; the rest of the frame stays textured (was: the whole frame went old, v1.61)
+const _txFrame3=frame3;frame3=function(b,T){if(GH||b.ghost||!txOK('frame')){_txFrame3(b,T);return}const old=(b.mods||[]).filter(m=>!m.ghost&&(!txOK(txName(m.k))||!txR(b,m)));
+ if(old.length){const o=Object.create(b);o.mods=old;o._modsOnly=1;_txFrame3(o,T);b=Object.assign(Object.create(b),{mods:b.mods.filter(m=>!old.includes(m))})}
  const[nx,ny,nz]=fdim(b),x0=b.x*S,z0=b.y*S,hit=b.hit>0?.55:0;for(let h=0;h<nz;h+=2)for(let i=0;i<nx;i+=2)for(let j=0;j<ny;j+=2){const A=[1,0,0,0,0,1,0,1,0,x0+i,h,z0+j];txPut('frame0',A,1,0,hit,0);if(!h)txPut('frame1',A,1,0,hit,0)}
  const gh=(b.mods||[]).filter(m=>m.ghost);for(const m of gh){const ga=.15+.2*m.wp;for(const v of m.vx){const w=slotW(b,v);put('boxc',w[0],w[1],w[2],0,0,0,.9,.9,.9,[.45,.85,1],ga,true)}}
  for(const m of b.mods||[]){if(m.ghost)continue;const k=txName(m.k),{R,cb,cw}=txR(b,m),port=m.k==='in'||m.k==='out',out2=m.k==='out',n=[nx,ny,nz],sc=port?[1,1,1]:[1-.12/nx,1-.12/ny,1-.11/nz],A=new Array(12);

@@ -121,10 +121,10 @@ function modGrind(b,m){if(m.paid||!m.ghost){const c=MOD[m.k].cost;for(const k in
 const MC={};for(const k of MODS)MC[k]=hx(MOD[k].c);
 function slotW(b,v){return[b.x*S+v[0]+.5,v[2]+.5,b.y*S+v[1]+.5]} // world centre of a slot
 function frame3(b,T){const[nx,ny,nz]=fdim(b),x0=b.x*S,z0=b.y*S,hit=b.hit>0,st=hit?C.hit:C.steel,dk=C.dark;
- put('box',x0+nx/2,0,z0+ny/2,0,0,0,nx,.12,ny,C.slab||dk);
+ if(!b._modsOnly){put('box',x0+nx/2,0,z0+ny/2,0,0,0,nx,.12,ny,C.slab||dk);
  // posts at every cube corner, beams along the top of every layer
  for(let i=0;i<=nx;i+=2)for(let j=0;j<=ny;j+=2)put('box',x0+i,0,z0+j,0,0,0,.14,nz,.14,st);
- for(let h=2;h<=nz;h+=2){for(let i=0;i<=nx;i+=2)put('boxc',x0+i,h-.05,z0+ny/2,0,0,0,.1,.1,ny,st);for(let j=0;j<=ny;j+=2)put('boxc',x0+nx/2,h-.05,z0+j,0,0,0,nx,.1,.1,st)}
+ for(let h=2;h<=nz;h+=2){for(let i=0;i<=nx;i+=2)put('boxc',x0+i,h-.05,z0+ny/2,0,0,0,.1,.1,ny,st);for(let j=0;j<=ny;j+=2)put('boxc',x0+nx/2,h-.05,z0+j,0,0,0,nx,.1,.1,st)}}
  for(const m of b.mods||[]){const M=MOD[m.k],lo=[0,1,2].map(i=>Math.min(...m.vx.map(v=>v[i]))),hi=[0,1,2].map(i=>Math.max(...m.vx.map(v=>v[i]))),c=[x0+(lo[0]+hi[0]+1)/2,(lo[2]+hi[2]+1)/2,z0+(lo[1]+hi[1]+1)/2],sz=[hi[0]-lo[0]+1,hi[2]-lo[2]+1,hi[1]-lo[1]+1];
   const tr=m.ghost&&!GH,col=hit||m.hit>0?C.hit:m.ko?C.dark:M.rule==='port'?C.steel:MC[m.k],ga=m.ghost?.25+.5*m.wp:0;
   const box=(cx,cy,cz,sx,sy,sz_,cl,e)=>tr?put('boxc',cx,cy,cz,0,0,0,sx,sy,sz_,[.45,.85,1],ga,true):put('boxc',cx,cy,cz,0,0,0,sx,sy,sz_,cl,e||0);
