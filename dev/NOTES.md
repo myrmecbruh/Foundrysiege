@@ -346,3 +346,7 @@ Items carry iv (0-1): set in accept(), handed on by give(b,item,dir,iv) through 
 - Surfaces: 56-flora-patterns.js works out 22 procedural patterns once at start-up into a texture array on unit 15. No pictures, one plant shader for all kinds.
 - Feet: each plant stands on a low root mound and turns see-through towards the soil along a ragged line (`fade`), so the real ground shows. Harp strings are exempt (`threads`).
 - `node dev/flora-test.js [dir] [outdir] [name]` with GPU=d3d11: first load in a fresh profile, frame time and triangles at fixed spots, pictures; HOUR=11, CLOSE=1 for a close-up of every kind. On an RTX 2080 SUPER: first load 8.2 s before and after, frame time 7.9 ms before and 7.7 ms after, triangles about 1.3 M before and 0.4 M after.
+
+## v1.59 – loud bang at the start of every loop in Firefox, fixed (user: "there is a loud bang whenever you start moving")
+- Firefox ignores `gain.value=0` when a fade (setTargetAtTime) follows a cancelScheduledValues, and starts from 1. RULE: before fading a new gain in, call `gain.setValueAtTime(0,now)`. The other tests run in Chromium and cannot see this.
+- `node dev/firefox-sound.js` records the game in real Firefox and fails on any jump. Run it after every change to 48-sound.js.

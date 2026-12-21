@@ -47,7 +47,7 @@ function sndRoom(n,d){const S_=SFX[n],L=SND.voices.filter(v=>!v.dead),same=L.fil
 function sndMake(n,o,loop){const c=SND.ctx,S_=SFX[n],b=sndPick(n);if(!b)return null;const s=c.createBufferSource(),g=c.createGain();s.buffer=b;s.playbackRate.value=(o.rate||1)*(1+(Math.random()*2-1)*(loop?0:S_.pit||0));
  let e=g,p=null;if(o.at){p=c.createPanner();p.panningModel='equalpower';p.distanceModel='inverse';p.refDistance=S_.ref||4;p.rolloffFactor=1.1;p.maxDistance=S_.far||90;if(p.positionX){p.positionX.value=o.at[0];p.positionY.value=o.at[1];p.positionZ.value=o.at[2]}else p.setPosition(o.at[0],o.at[1],o.at[2]);g.connect(p);e=p}
  if(o.test){const q=c.createGain();q.gain.value=sndGain(SND.vol[S_.bus]);e.connect(q);q.connect(SND.bus.all);e=q}else e.connect(SND.bus[S_.in?'mi':S_.bus]);s.connect(g);const v={n,s,g,p,pri:S_.pri,loop:!!loop,t:c.currentTime,ov:o.vol??1};
- if(loop){s.loop=true;if(b._ls===undefined)sndSeam(b);s.loopStart=b._ls;s.loopEnd=b._le;g.gain.value=0;sndTo(g.gain,sndV(n)*(o.vol??1),o.fade||.025)}else g.gain.value=sndV(n)*(o.vol??1);
+ if(loop){s.loop=true;if(b._ls===undefined)sndSeam(b);s.loopStart=b._ls;s.loopEnd=b._le;g.gain.value=0;g.gain.setValueAtTime(0,c.currentTime);g.gain.setTargetAtTime(sndV(n)*(o.vol??1),c.currentTime,o.fade||.025)}else g.gain.value=sndV(n)*(o.vol??1);
  s.onended=()=>{v.dead=true;v.end=true;try{g.disconnect();if(p)p.disconnect()}catch(e){}const i=SND.voices.indexOf(v);if(i>=0)SND.voices.splice(i,1)};s.start(0,loop?s.loopStart:0);SND.voices.push(v);return v}
 // MP3 adds a little silence at the ends, so a loop file carries LAP extra seconds: its last LAP is the same sound as its first. The jump lands inside that overlap
 const SND_LAP=.25;
