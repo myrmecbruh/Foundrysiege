@@ -29,7 +29,6 @@ function fOcc(b){const o=new Map();for(const m of b.mods)for(const v of m.vx)o.s
 function modFit(b,k,vx,face){const[nx,ny,nz]=fdim(b),M=MOD[k],occ=fOcc(b),set=new Set(vx.map(v=>v.join()));
  for(const v of vx){if(v[0]<0||v[1]<0||v[2]<0||v[0]>=nx||v[1]>=ny||v[2]>=nz)return 'Does not fit inside the frame';if(occ.has(v.join()))return 'Slots taken'}
  if((M.tier||1)>tier)return 'Locked — reach tier '+M.tier;
- if(!vx.some(v=>v[2]===0||(!set.has([v[0],v[1],v[2]-1].join())&&occ.has([v[0],v[1],v[2]-1].join()))))return 'Needs support underneath'; // a module is rigid: one supported slot holds it up
  const outer=v=>v[0]===0||v[1]===0||v[0]===nx-1||v[1]===ny-1||v[2]===nz-1;
  if(M.rule==='bottom'){if(vx.some(v=>v[2]!==0))return 'Must be on the bottom layer';if(k==='drill'&&!vx.some(v=>ore[(b.y+(v[1]>>1))*W+b.x+(v[0]>>1)]))return 'Must sit over an ore node'}
  if(M.rule==='top'&&Math.max(...vx.map(v=>v[2]))!==nz-1)return 'Its top must be the frame\'s top layer';
