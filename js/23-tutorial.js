@@ -1,39 +1,91 @@
-// ---------- onboarding: step-by-step prompts to the first working miner ----------
-// Shown in the goal line. Steps only advance. Finished or skipped is remembered in localStorage 'fs-tut' (new key).
-let TUT={on:false,i:0,seed:null,mined:0,belted:0,shown:-1};
-// the first miner is built by hand: a 1×1×1 frame on an ore node, then a drill, a power hookup and an output port
+// ---------- tutorial: step by step from zapping ore by hand to an ammo production line (v1.50) ----------
+// RULE (user): the tutorial must reflect every new change. When a module, cost, recipe, tool or control changes, update these steps and dev/tutorial-test.js.
+// Shown under the HUD. Steps only advance, each one auto-skips when its result already exists. Finished or skipped is remembered in localStorage 'fs-tut'
+// ('done2' = this version finished, 'skip'); an old 'done' from the first-miner tutorial shows this one again.
+let TUT={on:false,i:0,seed:null,mined:0,belted:0,oreIn:{io:0,co:0},pl:{fe:0,cu:0},am:0,amIn:0,shown:-1};
 const TUT_MODS=['drill','power','out'];
 const TUT_NEED=()=>{const c={};for(const k in DEF.fr1.cost)c[k]=(c[k]||0)+DEF.fr1.cost[k];for(const m of TUT_MODS)for(const k in MOD[m].cost)c[k]=(c[k]||0)+MOD[m].cost[k];return c};
-const onOre=b=>{for(let j=b.y;j<b.y+b.fh;j++)for(let i=b.x;i<b.x+b.fw;i++)if(ore[j*W+i])return true;return false};
-const tutFrame=()=>{const c=blds.filter(b=>!b.dead&&FR[b.t]&&(b.preset==='miner'||!b.preset)&&onOre(b));return c.find(b=>!b.ghost)||c[0]};
-const tutHas=(f,k)=>f&&f.mods.some(m=>m.k===k);
-// what the miner still needs paid: whole cost before the frame is placed, else the unpaid frame plus modules not yet fitted or paid
+const tutOreAt=b=>{for(let j=b.y;j<b.y+b.fh;j++)for(let i=b.x;i<b.x+b.fw;i++){const o=ore[j*W+i];if(o)return o.t}return null};
+const onOre=b=>!!tutOreAt(b);
+// the ore a miner sits on, remembered so it still counts once the node runs dry
+const tutOre=b=>b.tOre||(b.tOre=tutOreAt(b));
+const tutLive=b=>!b.dead&&FR[b.t]&&b.mods;
+const tutHas=(f,k,built)=>!!f&&f.mods.some(m=>m.k===k&&(!built||!m.ghost));
+const tutFrame=()=>{const c=blds.filter(b=>tutLive(b)&&(b.preset==='miner'||!b.preset)&&!tutHas(b,'furnace')&&!tutHas(b,'arm')&&onOre(b));return c.find(b=>!b.ghost)||c[0]};
+const tutBuilt=f=>!!f&&!f.ghost&&TUT_MODS.every(k=>tutHas(f,k,1));
+const tutMiners=()=>blds.filter(b=>tutLive(b)&&tutHas(b,'drill')&&tutOre(b));
+const tutOresMined=()=>{const s=new Set();for(const b of tutMiners())if(tutBuilt(b))s.add(tutOre(b));return s};
+const tutTwoOres=()=>{const s=tutOresMined();return s.has('io')&&s.has('co')};
+// the smelter: a frame with a furnace, else an empty-ish tower frame; the ammo maker: a frame with an assembler arm, else a 1×2×2 frame
+const tutPick=c=>c.find(b=>!b.ghost)||c[0];
+const tutSmAll=()=>blds.filter(b=>tutLive(b)&&!tutHas(b,'drill')&&!tutHas(b,'arm')&&(tutHas(b,'furnace')||b.t==='fr5'));
+const tutSm=()=>tutPick(tutSmAll());
+const tutSms=()=>tutSmAll().filter(b=>tutDone(b,SM_MODS));
+const tutAsm=()=>tutPick(blds.filter(b=>tutLive(b)&&!tutHas(b,'drill')&&!tutHas(b,'furnace')&&(tutHas(b,'arm')||b.t==='fr4')));
+const SM_MODS=['furnace','fan','in','out','power'],ASM_MODS=['arm','in','out','power'];
+const tutAll=(f,ks,built)=>!!f&&ks.every(k=>tutHas(f,k,built));
+const tut2in=(f,built)=>!!f&&f.mods.filter(m=>m.k==='in'&&(!built||!m.ghost)).length>=2;
+const tutDone=(f,ks)=>!!f&&!f.ghost&&tutAll(f,ks,1);
+const tutPow=f=>!!f&&(f.npf||0)>0;
+// what the first miner still needs paid: whole cost before the frame is placed, else the unpaid frame plus modules not yet fitted or paid
 function tutOwed(){const f=tutFrame();if(!f)return TUT_NEED();const c={};const add=o=>{for(const k in o)c[k]=(c[k]||0)+o[k]};
  if(f.ghost&&!f.paid){const g=f.got||{};for(const k in f.cost){const n=f.cost[k]-(g[k]||0);if(n>0)c[k]=(c[k]||0)+n}}
  for(const k of TUT_MODS){const m=f.mods.find(m=>m.k===k);if(!m||(m.ghost&&!m.paid))add(MOD[k].cost)}return c}
-const tutBuilt=f=>f&&!f.ghost&&TUT_MODS.every(k=>f.mods.some(m=>m.k===k&&!m.ghost));
 const tutHave=(c,src)=>Object.keys(c).every(k=>(src(k))>=c[k]);
-const tK=(d,t)=>isTouch()?t:d;const tutKey=t=>{if(isTouch())return '';const i=['belt','fr1','module','bp','wall','split','junc'].indexOf(t);return i>=0?' ('+(i+1)+')':''};
+const tK=(d,t)=>isTouch()?t:d;
 const tutChk=ok=>ok?'<span style="color:#7dff9a">✓</span>':'<span style="color:#8a94a3">☐</span>';
+const tutChips=(f,ks)=>ks.map(k=>`<button class="tutmk" data-mk="${k}">${tutChk(tutHas(f,k))} ${MOD[k].n}</button>`).join(' ');
+const tutLayBtn=w=>`<button class="tutmk" data-lay="${w}">Lay them out for me</button>`;
+const oreN=t=>t==='io'?'iron':'copper';
+const tutCraft=()=>tK(' Short of parts? <b>Craft missing (C)</b> in the list on the right queues them at the HQ workbench.',' Short of parts? <b>Craft missing</b> in the list on the right queues them.');
+const tutWeldTxt=(f,ks)=>{const n=f?f.mods.filter(m=>!m.ghost).length:0,all=Math.max(ks.length,f?f.mods.length:0);return `${f&&f.ghost?'Weld the frame, then e':'E'}ach module: hold the Zapper on it until it is solid. <b>${n}/${all}</b>`};
 const TUT_STEPS=[
- {t:'mine',hl:'gun',txt:()=>`Zap ore: ${tK('pick the Zapper (F) and hold fire','pick the Zapper and hold the yellow button')} on an ore crystal — 3 zaps = 1 ore, and the HQ furnace smelts it. <b>${Math.min(TUT.mined,5)}/5</b>`,done:()=>TUT.mined>=5||!!tutFrame()},
- {t:'craft',hl:'gun',txt:()=>{const c=TUT_NEED();return `Craft parts for a miner: walk into the HQ and ${tK('click its workbench with the Zapper','tap FIRE on its workbench')}, then press <b>Queue miner parts</b> on its Workbench. Need ${Object.keys(c).map(k=>ic(k)+Math.min((inv[k]||0)+(pack[k]||0),c[k])+'/'+c[k]).join(' ')}`},done:()=>!!tutFrame()||tutHave(TUT_NEED(),k=>(inv[k]||0)+(pack[k]||0))},
- {t:'take',hl:null,txt:()=>`Pack them: in the HQ panel press <b>Take miner parts</b>. Away from the HQ you build from your backpack.`,done:()=>tutBuilt(tutFrame())||tutHave(tutOwed(),k=>pack[k]||0)},
- {t:'frame',hl:'frame',txt:()=>`Place a frame: pick <b>Frame</b>${tK(' (2)','')} (1×1×1) and put it over an ore node — the crystals. It goes down as a see-through ghost.`,done:()=>!!tutFrame()},
- {t:'weldf',hl:'gun',txt:()=>`Weld the frame: hold the Zapper on the ghost until it turns solid.`,done:()=>{const f=tutFrame();return f&&!f.ghost}},
- {t:'fit',hl:'module',txt:()=>{const f=tutFrame();return `Fit modules: pick one (or the Module tool${tK(', 3','')}), aim into the frame and ${tK('click','tap the yellow button')}. ${TUT_MODS.map(k=>`<button class="tutmk" data-mk="${k}">${tutChk(tutHas(f,k))} ${MOD[k].n}</button>`).join(' ')} — the drill fills the bottom; R turns a port to face where its belt will go.`},done:()=>{const f=tutFrame();return f&&TUT_MODS.every(k=>tutHas(f,k))}},
- {t:'weldm',hl:'gun',txt:()=>{const f=tutFrame(),n=f?TUT_MODS.filter(k=>f.mods.some(m=>m.k===k&&!m.ghost)).length:0;return `Weld the modules: zap each one until it is solid. <b>${n}/3</b>`},done:()=>tutBuilt(tutFrame())},
- {t:'power',hl:null,txt:()=>`Power it: the frame must be within 34 m of the HQ — or chain Power poles (12 m apart) out to it.`,done:()=>{const f=tutFrame();return f&&f.npf>0}},
- {t:'belt',hl:'belt',txt:()=>`Belt${tutKey('belt')} from the yellow output port to one of the HQ's six lit intakes (arrows mark them while you hold the Conveyor) — ${tK('hold and sweep','hold the yellow button and sweep')} to lay a line. First ore in finishes the tutorial.`,done:()=>TUT.belted>0},
+ // 1 · by hand
+ {c:'By hand',t:'mine',hl:'gun',txt:()=>`Zap ore: ${tK('pick the Zapper (F) and hold fire','pick the Zapper and hold the yellow button')} on an ore crystal. 3 zaps = 1 ore, and the HQ furnace smelts it into plates. <b>${Math.min(TUT.mined,5)}/5</b>`,done:()=>TUT.mined>=5||!!tutFrame()},
+ {c:'By hand',t:'craft',hl:'gun',txt:()=>{const c=TUT_NEED();return `Craft parts for a miner: walk into the HQ, ${tK('click its workbench with the Zapper','tap FIRE on its workbench')}, then press <b>Queue miner parts</b>. Need ${Object.keys(c).map(k=>ic(k)+Math.min((inv[k]||0)+(pack[k]||0),c[k])+'/'+c[k]).join(' ')}`},done:()=>!!tutFrame()||tutHave(TUT_NEED(),k=>(inv[k]||0)+(pack[k]||0))},
+ {c:'By hand',t:'take',hl:null,txt:()=>`Pack them: in the HQ panel press <b>Take miner parts</b>. Away from the HQ you build from your backpack (${tK('Tab','the Pack chip')} to look inside).`,done:()=>tutBuilt(tutFrame())||tutHave(tutOwed(),k=>pack[k]||0)},
+ // 2 · first miner
+ {c:'First miner',t:'frame',hl:'frame',txt:()=>`Place a frame: pick <b>Frame</b>${tK(' (2)','')} (1×1×1) and put it over an ore node, ideally ${ic('io')} iron. It goes down as a see-through ghost.`,done:()=>!!tutFrame()},
+ {c:'First miner',t:'weldf',hl:'gun',txt:()=>`Weld the frame: hold the Zapper on the ghost until it turns solid.`,done:()=>{const f=tutFrame();return f&&!f.ghost}},
+ {c:'First miner',t:'fit',hl:'module',txt:()=>{const f=tutFrame();return `Fit modules: pick one, aim into the frame and ${tK('click','tap the yellow button')}. ${tutChips(f,TUT_MODS)} The drill fills the bottom; R turns a port to face where its belt will go.`},done:()=>tutAll(tutFrame(),TUT_MODS)},
+ {c:'First miner',t:'weldm',hl:'gun',txt:()=>tutWeldTxt(tutFrame(),TUT_MODS),done:()=>tutBuilt(tutFrame())},
+ {c:'First miner',t:'power',hl:null,txt:()=>`Power it: the frame must be within 34 m of the HQ, or chain power relays (12 m apart) out to it.`,done:()=>tutPow(tutFrame())},
+ {c:'First miner',t:'belt',hl:'belt',txt:()=>`Belt${tK(' (1)','')} from the yellow output port to one of the HQ's six lit intakes (arrows mark them while you hold the Conveyor). ${tK('Hold and sweep','Hold the yellow button and sweep')} to lay a line.`,done:()=>TUT.belted>0||tutTwoOres()},
+ // 3 · second ore, also into the HQ for now: the HQ needs both plates to craft everything that follows
+ {c:'Second ore',t:'bp',hl:null,txt:()=>`Ammo needs ${ic('fe')} iron and ${ic('cu')} copper. Save your miner: ${tK('click it with the Zapper','tap FIRE on it')} and press <b>Save as blueprint</b>.`,done:()=>(typeof BPS!=='undefined'&&BPS.length>0)||tutTwoOres()},
+ {c:'Second ore',t:'miner2',hl:'bp',txt:()=>{const s=tutOresMined(),need=s.has('io')?'co':'io';return `Pick <b>Blueprint</b>${tK(' (4)','')} and place a copy over a ${ic(need)} ${oreN(need)} ore node, then weld the frame and its modules.${tutCraft()}`},done:tutTwoOres},
+ {c:'Second ore',t:'belt2',hl:'belt',txt:()=>`Belt it to an HQ intake too. For now both ores feed the HQ, which smelts them into the plates you craft with.`,done:()=>(TUT.oreIn.io>0&&TUT.oreIn.co>0)||TUT.pl.fe+TUT.pl.cu>0},
+ // 4 · smelters, one per ore, so each plate gets its own belt to the assembler
+ {c:'Smelter',t:'smf',hl:'frame',txt:()=>`A smelter turns ore into plates. Pick <b>Frame</b> and press it again (or E) until it reads <b>1×1×2</b>, a tower. Place it on open ground between your miners, within 34 m of the HQ, and weld it.${tutCraft()}`,done:()=>{const f=tutSm();return f&&!f.ghost}},
+ {c:'Smelter',t:'smfit',hl:'module',txt:()=>{const f=tutSm();return `Fit the smelter: ${tutChips(f,SM_MODS)} or ${tutLayBtn('smelter')}. The fan must touch the furnace or it runs at half speed.`},done:()=>tutAll(tutSm(),SM_MODS)},
+ {c:'Smelter',t:'smweld',hl:'gun',txt:()=>tutWeldTxt(tutSm(),SM_MODS)+tutCraft()+(tutPow(tutSm())||tutSm()&&tutSm().ghost?'':' Keep it within 34 m of the HQ for power.'),done:()=>tutDone(tutSm(),SM_MODS)},
+ {c:'Smelter',t:'sm2',hl:'bp',txt:()=>`One smelter per ore keeps iron and copper on separate belts. Save this smelter as a blueprint (${tK('click it','tap FIRE on it')}, <b>Save as blueprint</b>) and place a copy beside it, facing the same way. Weld it. <b>${Math.min(tutSms().length,2)}/2</b>${tutCraft()}`,done:()=>tutSms().length>=2},
+ // 5 · assembler
+ {c:'Assembler',t:'asf',hl:'frame',txt:()=>`An assembler turns 1 iron + 1 copper plate into 8 ${ic('am')} ammo. Pick <b>Frame</b> until it reads <b>1×2×2</b>, place it in front of the smelters' yellow outputs and weld it.${tutCraft()}`,done:()=>{const f=tutAsm();return f&&!f.ghost}},
+ {c:'Assembler',t:'asfit',hl:'module',txt:()=>{const f=tutAsm();return `Fit the assembler: ${tutChips(f,ASM_MODS)} or ${tutLayBtn('asm')}. Two input ports, one per plate. The arm needs the 2 slots beside its column clear to swing. Its recipe starts on Ammo (click it to change).`},done:()=>tutAll(tutAsm(),ASM_MODS)&&tut2in(tutAsm())},
+ {c:'Assembler',t:'asweld',hl:'gun',txt:()=>tutWeldTxt(tutAsm(),ASM_MODS)+' The arm takes a circuit and 2 motors.'+tutCraft(),done:()=>tutDone(tutAsm(),ASM_MODS)&&tut2in(tutAsm(),1)},
+ // 6 · the line
+ {c:'Ammo line',t:'smfeed',hl:'belt',txt:()=>`Now switch the ore over: take up the miners' belts to the HQ (${tK('Disassemble, X','Disassemble')}), then belt the iron miner into one smelter and the copper miner into the other. Plates made: ${ic('fe')}${TUT.pl.fe?'✓':'☐'} ${ic('cu')}${TUT.pl.cu?'✓':'☐'}`,done:()=>TUT.pl.fe>0&&TUT.pl.cu>0},
+ {c:'Ammo line',t:'asfeed',hl:'belt',txt:()=>{const f=tutAsm();return `Belt each smelter's yellow output into its own blue input on the assembler. First ammo: ${ic('am')} <b>${Math.min(TUT.am,8)}/8</b>`+(f&&f.ar?' <b>Its recipe is not Ammo: click it and pick Ammo.</b>':'')+(tutPow(f)?'':' <b>It has no power yet.</b>')},done:()=>TUT.am>=8},
+ {c:'Ammo line',t:'ammo',hl:'belt',txt:()=>`Belt the ammo from the assembler's yellow output to an HQ intake. The HQ's roof guns fire it at the drones. ${ic('am')} delivered <b>${Math.min(TUT.amIn,8)}/8</b>`,done:()=>TUT.amIn>=8},
 ];
-const tutBtns=()=>Object.assign({},tbs,{frame:frBtn,module:modBtn});
-const tutClear=()=>{const B=tutBtns();for(const k in B)B[k].classList.remove('tut')};
-function tutInit(){TUT={on:false,i:0,seed:hq,mined:0,belted:0,shown:-1};let s=null;try{s=localStorage.getItem('fs-tut')}catch(e){}TUT.on=!s;tutClear()}
-function tutEnd(how){TUT.on=false;try{localStorage.setItem('fs-tut',how)}catch(e){}tutClear();
- if(how==='done')toast('First miner online! Save it as a blueprint (click it) to place copies. Next, before the wave: a frame with a gun mount on top, armour on the side drones come from, an input port and power — then zap it to load ammo',1)}
-// count hand-mined ore and belt deliveries into the HQ
+const tutBtns=()=>Object.assign({},tbs,{frame:frBtn,module:modBtn,bp:typeof bpBtn!=='undefined'?bpBtn:null});
+const tutClear=()=>{const B=tutBtns();for(const k in B)if(B[k])B[k].classList.remove('tut')};
+const tutOff=s=>s==='skip'||s==='done2';
+function tutInit(){TUT={on:false,i:0,seed:hq,mined:0,belted:0,oreIn:{io:0,co:0},pl:{fe:0,cu:0},am:0,amIn:0,shown:-1};let s=null;try{s=localStorage.getItem('fs-tut')}catch(e){}TUT.on=!tutOff(s);tutClear()}
+function tutEnd(how){TUT.on=false;try{localStorage.setItem('fs-tut',how==='done'?'done2':how)}catch(e){}tutClear();
+ if(how==='done')toast('Ammo line online! Ore → smelter → assembler → HQ guns. Next: guard the side the drones come from with a gun frame (gun mount on top, armour, input port, power) fed by an ammo belt',1)}
+// counters: hand-mined ore, belt deliveries into the HQ, plates the smelter makes, ammo the arm makes
 const _tutFire=fire;fire=function(){const h=mineHits;_tutFire.apply(this,arguments);if(h===2&&mineHits===0)TUT.mined++};
-const _tutAccept=accept;accept=function(t,item,sx,sy){const r=_tutAccept(t,item,sx,sy);if(r&&t===hq){const s=laneAt(sx,sy);if(s&&s.t==='belt')TUT.belted++}return r};
+const _tutAccept=accept;accept=function(t,item,sx,sy){const r=_tutAccept(t,item,sx,sy);if(r&&t===hq){const s=laneAt(sx,sy);if(s&&s.t==='belt'){TUT.belted++;if(item==='am')TUT.amIn++;if(item in TUT.oreIn)TUT.oreIn[item]++}}return r};
+let tutIn=false;const _tutFA=frameAccept;frameAccept=function(){tutIn=true;try{return _tutFA.apply(this,arguments)}finally{tutIn=false}};
+const _tutSt=stAdd;stAdd=function(b,k,n){const r=_tutSt(b,k,n);if(r&&!tutIn&&TUT.on&&b.mods){if((k==='fe'||k==='cu')&&tutHas(b,'furnace',1))TUT.pl[k]+=n||1;if(k==='am'&&tutHas(b,'arm',1))TUT.am+=n||1}return r};
+// "Lay them out for me": ghosts the missing modules where the preset puts them (the player still pays and welds each one)
+function tutLay(w){const f=w==='smelter'?tutSm():tutAsm(),P_=PRESET[w];if(!f){toast('Place the frame first',1);return}if(f.t!==P_.fr){toast('That only works on a '+DEF[P_.fr].n+'; fit the modules by hand',1);return}if(f.ghost){toast('Weld the frame first',1);return}
+ const left={};for(const m of f.mods)left[m.k]=(left[m.k]||0)+1;let n=0,blocked=0;
+ for(const[k,cv,cd]of P_.m){if(left[k]>0){left[k]--;continue}const vx=cv.map(c=>canon(f,c[0],c[1],c[2])),face=MOD[k].rule==='port'?cdir(f,cd||'front'):k==='fan'?fanFace(f,vx):-1;
+  if(modFit(f,k,vx,face)){blocked++;continue}f.mods.push({k,vx,face,ghost:1,paid:0,wp:0,p:0});frameCalc(f);n++}
+ toast(n?'Laid out '+n+' module'+(n>1?'s':'')+' as ghosts: weld each one'+(blocked?' ('+blocked+' blocked by what is there)':''):blocked?'Something is in the way: remove it, or fit them by hand':'All there',1)}
 // workbench helper: queue everything a cost still needs, ingredients first (from HQ stock + backpack)
 function queueFor(c){const st={};for(const k in inv)st[k]=inv[k];for(const k in pack)st[k]=(st[k]||0)+pack[k];for(const k of wbQ)st[k]=(st[k]||0)+((WB[k]&&WB[k].k)||1);
  const q=[],short={};const need=(k,n,d)=>{const u=Math.min(st[k]||0,n);st[k]=(st[k]||0)-u;n-=u;if(n<=0)return;const r=WB[k];if(!r||d>6){short[k]=(short[k]||0)+n;return}
@@ -48,7 +100,7 @@ const _tutHqAction=hqAction;hqAction=function(a,k){if(a==='tutq'){queueFor(tutOw
   let got=0;for(const i in need){const n=Math.max(0,Math.min(need[i]-(pack[i]||0),inv[i]||0)),m=packAdd(i,n);inv[i]-=m;got+=m}toast(got?'Took '+got+' parts for your ghosts':'Nothing to take');lastInfo='';return}
  return _tutHqAction(a,k)};
 const tutEl=(()=>{const e=document.createElement('div');e.id='tut';$('goal').after(e);return e})();
-tutEl.addEventListener('click',e=>{const bt=e.target.closest('button[data-mk]');if(!bt)return;e.stopPropagation();modK=bt.dataset.mk;modRot=0;setTool('module')});
+tutEl.addEventListener('click',e=>{const bt=e.target.closest('button[data-mk],button[data-lay]');if(!bt)return;e.stopPropagation();if(bt.dataset.lay){tutLay(bt.dataset.lay);TUT.html='';return}modK=bt.dataset.mk;modRot=0;setTool('module')});
 $('info').addEventListener('click',e=>{const bt=e.target.closest('button');if(bt&&(bt.dataset.a==='tutq'||bt.dataset.a==='tutt')){hqAction(bt.dataset.a);lastInfo='';renderInfo()}});
 // push the panels under the HUD down while the tutorial line is showing
 let tutDy=-1;function tutShift(){const h=$('hud').getBoundingClientRect().bottom,dy=TUT.on?Math.max(0,Math.round(h-80)):0;if(dy===tutDy)return;tutDy=dy;
@@ -56,10 +108,10 @@ let tutDy=-1;function tutShift(){const h=$('hud').getBoundingClientRect().bottom
 const _tutHud=hud;hud=function(){_tutHud();if(TUT.seed!==hq)tutInit();
  if(TUT.on){while(TUT.i<TUT_STEPS.length&&TUT_STEPS[TUT.i].done())TUT.i++;if(TUT.i>=TUT_STEPS.length)tutEnd('done')}
  $('goal').style.display=TUT.on?'none':'';tutEl.style.display=TUT.on?'':'none';tutShift();if(!TUT.on){TUT.html='';return}
- const s=TUT_STEPS[TUT.i];if(TUT.shown!==TUT.i){TUT.shown=TUT.i;const B=tutBtns();for(const k in B)B[k].classList.toggle('tut',k===s.hl)}
- const html=`<span class="tutg"><b>Tutorial ${TUT.i+1}/${TUT_STEPS.length}</b> · ${s.txt()} <button id="tutX" title="Skip tutorial">Skip</button></span>`;
+ const s=TUT_STEPS[TUT.i];if(TUT.shown!==TUT.i){TUT.shown=TUT.i;const B=tutBtns();for(const k in B)if(B[k])B[k].classList.toggle('tut',k===s.hl)}
+ const html=`<span class="tutg"><b>Tutorial ${TUT.i+1}/${TUT_STEPS.length} · ${s.c}</b> · ${s.txt()} <button id="tutX" title="Skip tutorial">Skip</button></span>`;
  if(html!==TUT.html){TUT.html=html;tutEl.innerHTML=html;$('tutX').onclick=e=>{e.stopPropagation();tutEnd('skip')}}};
 // start card: "Show tutorial" toggle (re-enables after finishing or skipping)
 (function(){const go=$('go');if(!go)return;const l=document.createElement('label');l.className='tutopt';let s=null;try{s=localStorage.getItem('fs-tut')}catch(e){}
- l.innerHTML=`<input type="checkbox" id="tutOn"${s?'':' checked'}> Show tutorial`;go.parentNode.insertBefore(l,go);
+ l.innerHTML=`<input type="checkbox" id="tutOn"${tutOff(s)?'':' checked'}> Show tutorial`;go.parentNode.insertBefore(l,go);
  $('tutOn').onchange=e=>{try{if(e.target.checked)localStorage.removeItem('fs-tut');else localStorage.setItem('fs-tut','skip')}catch(_){}TUT.seed=null}})();

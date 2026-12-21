@@ -1,37 +1,84 @@
-// scripted playtest using player actions (aim + zapper + tools), no inventory cheats
+// scripted playtest of the whole tutorial (v1.50): zap ore → first miner → blueprint copy on the other ore → smelter → assembler → ammo into the HQ.
+// Uses player actions (aim + Zapper + tools + tutorial buttons), no inventory cheats. Waves are held off so drones don't wreck the run.
+// RULE: the tutorial must reflect every change to the game. If this test breaks after a change, update js/23-tutorial.js too.
+// usage: node dev/tutorial-test.js [game dir]
 const {chromium}=require('playwright'),fs=require('fs'),path=require('path'),http=require('http');
-const dir=require('path').resolve(process.argv[2]||'src'),T={'.html':'text/html','.js':'text/javascript','.css':'text/css','.webp':'image/webp'};
-const srv=http.createServer((q,r)=>{let u=q.url.split('?')[0];if(u==='/')u='/index.html';fs.readFile(path.join(dir,u),(e,d)=>{if(e){r.writeHead(404);r.end();return}r.writeHead(200,{'content-type':T[path.extname(u)]||'text/plain'});r.end(d)})}).listen(0,async()=>{
+const dir=path.resolve(process.argv[2]||'.'),T={'.html':'text/html','.js':'text/javascript','.css':'text/css','.webp':'image/webp','.png':'image/png','.glb':'model/gltf-binary'};
+const srv=http.createServer((q,r)=>{let u=decodeURIComponent(q.url.split('?')[0]);if(u==='/')u='/index.html';fs.readFile(path.join(dir,u),(e,d)=>{if(e){r.writeHead(404);r.end();return}r.writeHead(200,{'content-type':T[path.extname(u)]||'application/octet-stream'});r.end(d)})}).listen(0,async()=>{
  const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
  const pg=await b.newPage({viewport:{width:1100,height:700}});const errs=[];pg.on('pageerror',e=>errs.push(e.stack));pg.on('console',m=>{if(m.type()==='error')errs.push(m.text())});
- await pg.goto(`http://localhost:${srv.address().port}/`);await pg.waitForTimeout(500);await pg.click('#go');await pg.waitForTimeout(300);
- const r=await pg.evaluate(()=>{const L=[],log=s=>L.push(Math.round(time)+"s "+s);try{paused=true;
+ await pg.goto(`http://localhost:${srv.address().port}/`);await pg.waitForTimeout(500);await pg.evaluate(()=>{localStorage.removeItem('fs-tut');localStorage.removeItem('fs-bp')});await pg.reload();await pg.waitForTimeout(800);
+ await pg.click('#go');await pg.waitForTimeout(300);
+ const r=await pg.evaluate(()=>{const L=[],log=s=>L.push(Math.round(time)+'s '+s);let fail=0;try{paused=true;waveT=1e9;
   const look=(x,y,z)=>{const e=eye();P.yaw=Math.atan2(e[0]-x,e[2]-z);P.pitch=Math.atan2(y-e[1],Math.hypot(x-e[0],z-e[2]));doAim()};
-  const run=s=>{for(let i=0;i<s*30;i++){step(1/30);}};
-  const ironN=nodes.filter(n=>ore[n[1]*W+n[0]]&&ore[n[1]*W+n[0]].t==='io').sort((a,c)=>Math.hypot(a[0]-hq.cx,a[1]-hq.cy)-Math.hypot(c[0]-hq.cx,c[1]-hq.cy))[0];
-  const cuN=nodes.filter(n=>ore[n[1]*W+n[0]]&&ore[n[1]*W+n[0]].t==='co').sort((a,c)=>Math.hypot(a[0]-hq.cx,a[1]-hq.cy)-Math.hypot(c[0]-hq.cx,c[1]-hq.cy))[0];
-  log('start inv '+JSON.stringify({fe:inv.fe,cu:inv.cu})+' iron node '+Math.round(Math.hypot(ironN[0]-hq.cx,ironN[1]-hq.cy))+' tiles from HQ, copper '+Math.round(Math.hypot(cuN[0]-hq.cx,cuN[1]-hq.cy)));
-  const G=l=>{hud();const g=document.getElementById('goal').textContent;log(l+' | TUT '+(TUT.on?TUT.i+1:'off')+' | '+g.slice(0,160))};
-  const panelClick=(sel_)=>{sel=hq;infoB=hq;lastInfo='';renderInfo();const b=[...document.querySelectorAll('#info button')].find(x=>x.textContent.includes(sel_));if(!b){log('NO BUTTON '+sel_+' in '+[...document.querySelectorAll('#info button')].map(x=>x.textContent).join('|'));return}b.click()};
-  G('start');
-  P.x=(ironN[0]+.5)*S;P.z=(ironN[1]+3.5)*S;P.y=terrH(P.x,P.z);look((ironN[0]+.5)*S,.8,(ironN[1]+.5)*S);setTool('gun');
-  for(let i=0;i<18;i++){fire();run(.17)}G('after 18 zaps');
-  P.x=hq.cx*S;P.z=(hq.cy+4)*S;panelClick('Queue miner parts');log('queue '+wbQ.join(','));G('queued');run(60);G('after 60s crafting');
-  panelClick('Take miner parts');log('pack '+JSON.stringify(pack)+' inv kit '+inv.kit);G('took');
-  // frame over the iron node with the Frame tool
-  frBtn.click();log('tool '+tool+' frBtn glow was '+frBtn.className);P.x=(ironN[0]+.5)*S;P.z=(ironN[1]+4)*S;P.y=terrH(P.x,P.z);look((ironN[0]+.5)*S,0,(ironN[1]+.5)*S);const sp=spec();actDown();actUp();
-  const f=tutFrame();G('frame placed '+!!f+' spec '+JSON.stringify(sp)+' node '+ironN);
-  if(f){setTool('gun');look(f.cx*S,1,f.cy*S);let k=0;while(f.ghost&&k<300){fire();run(.17);k++}G('frame welded in '+(k*.17).toFixed(0)+'s');
-   // fit with the tutorial chips + a legal spot (out port faces the HQ side when possible)
-   for(const mk of ['drill','power','out']){const bt=document.querySelector('#tut button[data-mk="'+mk+'"]');if(!bt){log('NO CHIP '+mk);continue}bt.click();
-    const[nx,ny,nz]=fdim(f);let done=false;const want=Math.abs(hq.cx-f.cx)>Math.abs(hq.cy-f.cy)?(hq.cx>f.cx?0:2):(hq.cy>f.cy?1:3);
-    for(const pass of [0,1])for(const o of MOD[modK].or){if(done)break;for(let x=0;x<nx&&!done;x++)for(let y=0;y<ny&&!done;y++)for(let z=0;z<nz&&!done;z++){const vx=o.map(v=>[v[0]+x,v[1]+y,v[2]+z]);let faces=[-1];if(MOD[modK].rule==='port'){faces=portFaces(f,vx[0]);if(modK==='out'&&pass===0)faces=faces.filter(q=>q===want)}if(modK==='fan')faces=[fanFace(f,vx)];
-      for(const face of faces){if(!modFit(f,modK,vx,face)){f.mods.push({k:modK,vx,face,ghost:1,paid:0,wp:0,p:0});frameCalc(f);done=true;break}}}}
-    log('fit '+mk+' (modK '+modK+', tool '+tool+') '+done)}
-   G('fitted');setTool('gun');look(f.cx*S,1,f.cy*S);k=0;while(frameNeedsWork(f)&&k<400){fire();run(.17);k++}G('modules welded in '+(k*.17).toFixed(0)+'s pack '+JSON.stringify(pack));run(2);G('power npf '+f.npf);
-   const o=f.fx.outs[0];if(o){const[sx,sy]=portLane(f,o);const prev=new Map(),Q=[[sx,sy]];prev.set(sy*LW+sx,-1);let end=null;
-    while(Q.length){const[x,y]=Q.shift();for(let d=0;d<4;d++){const nx=x+DX[d],ny=y+DY[d];if(nx<0||ny<0||nx>=LW||ny>=LH)continue;const kk=ny*LW+nx,g=(ny>>1)*W+(nx>>1);if(prev.has(kk))continue;if(grid[g]===hq&&hqPort(x,y)>=0){end=[x,y,d];Q.length=0;break}if(grid[g]||rock[g]||ore[g])continue;prev.set(kk,y*LW+x);Q.push([nx,ny])}}
-    if(end){let cur=end[1]*LW+end[0];const path=[];while(cur!==-1){path.push([cur%LW,cur/LW|0]);cur=prev.get(cur)}path.reverse();for(let i=0;i<path.length;i++){const[x,y]=path[i],nxt=path[i+1],dd=nxt?[0,1,2,3].find(q=>x+DX[q]===nxt[0]&&y+DY[q]===nxt[1]):end[2];place('belt',x/2,y/2,dd,true)}}
-    G('belts laid '+!!end);for(let s=0;s<12&&TUT.on;s++)run(5);G('after belt run');log('fs-tut='+localStorage.getItem('fs-tut')+' toasts: '+[...document.querySelectorAll('.toast')].map(t=>t.textContent).slice(-2).join(' / '))}}
-  return L.join('\n')
-}catch(e){return L.join('\n')+'\nEXC '+e.stack}});console.log(r);console.log(errs.join('\n')||'no errors');await b.close();srv.close()});
+  const run=s=>{for(let i=0;i<s*30;i++)step(1/30)};
+  const tick=()=>{hud();return TUT.on?TUT_STEPS[TUT.i].t:'off'};
+  const G=l=>{const st=tick();log(l+' | step '+(TUT.on?(TUT.i+1)+' '+st:'off')+' | '+document.getElementById('tut').textContent.slice(0,150))};
+  const expect=(want,l)=>{const st=tick();if(st!==want){fail++;log('FAIL '+l+': expected step '+want+', at '+st)}};
+  const dist=(n)=>Math.hypot(n[0]-hq.cx,n[1]-hq.cy);
+  const nodeOf=t=>nodes.filter(n=>ore[n[1]*W+n[0]]&&ore[n[1]*W+n[0]].t===t).sort((a,c)=>dist(a)-dist(c))[0];
+  const ironN=nodeOf('io'),cuN=nodeOf('co');log('iron node '+Math.round(dist(ironN))+' tiles from HQ, copper '+Math.round(dist(cuN)));
+  const goHQ=()=>{P.x=hq.cx*S;P.z=(hq.cy+4)*S;P.y=terrH(P.x,P.z)};
+  const goTo=f=>{let best=null;for(let a=0;a<16;a++){const x=f.cx+Math.cos(a*PI/8)*4,y=f.cy+Math.sin(a*PI/8)*4,g=(y|0)*W+(x|0);if(x<1||y<1||x>=W-1||y>=H-1||grid[g]||rock[g])continue;const d=Math.hypot(x-hq.cx,y-hq.cy);if(!best||d<best[2])best=[x,y,d]}
+   P.x=best[0]*S;P.z=best[1]*S;P.y=terrH(P.x,P.z);look(f.cx*S,1,f.cy*S)};
+  // craft whatever the ghosts still need at the HQ workbench and pack it, then weld f with the Zapper
+  const build=(f,l)=>{setTool('gun');for(let tries=0;tries<12&&frameNeedsWork(f);tries++){const own=ghostOwed(f),miss=Object.keys(own).filter(k=>(pack[k]||0)<own[k]);
+    if(miss.length){goHQ();craftMissing();let w=0;while(wbQ.length&&w<900){run(5);w+=5}hqAction('tkg');log(l+': crafted '+w+'s, pack '+JSON.stringify(pack))}
+    goTo(f);let k=0;while(frameNeedsWork(f)&&k<500){fire();run(.17);k++}}
+   if(frameNeedsWork(f)){fail++;log('FAIL '+l+' not finished, owed '+JSON.stringify(ghostOwed(f)))}};
+  // belt routing over lanes: from a start lane to a goal(x,y) that returns the last belt's direction (or -1)
+  let RES=new Set();const free=(x,y)=>{if(RES.has(y*LW+x))return false;if(x<0||y<0||x>=LW||y>=LH)return false;const g=(y>>1)*W+(x>>1);return !(grid[g]&&!BELTY[grid[g].t])&&!rock[g]&&!ore[g]&&!LG[y*LW+x]};
+  const route=(s,goal,l)=>{const prev=new Map(),Q=[s];prev.set(s[1]*LW+s[0],-1);let end=null;if(!free(s[0],s[1])){fail++;log('FAIL '+l+': start lane blocked');return false}
+   while(Q.length&&!end){const[x,y]=Q.shift();const d=goal(x,y);if(d>=0){end=[x,y,d];break}for(let q=0;q<4;q++){const nx=x+DX[q],ny=y+DY[q],kk=ny*LW+nx;if(prev.has(kk)||!free(nx,ny))continue;prev.set(kk,y*LW+x);Q.push([nx,ny])}}
+   if(!end){fail++;log('FAIL '+l+': no route');return false}let cur=end[1]*LW+end[0];const p=[];while(cur!==-1){p.push([cur%LW,cur/LW|0]);cur=prev.get(cur)}p.reverse();
+   setTool('belt');for(let i=0;i<p.length;i++){const[x,y]=p[i],n=p[i+1],dd=n?[0,1,2,3].find(q=>x+DX[q]===n[0]&&y+DY[q]===n[1]):end[2];let w=0;while(!place('belt',x/2,y/2,dd,true)&&w<600){const e_=canPlace('belt',x/2,y/2,dd);if(e_&&!e_.startsWith('Need')){fail++;log('FAIL '+l+': belt blocked at '+x+','+y+': '+canPlace('belt',x/2,y/2,dd));break}run(5);w+=5}if(w)log(l+': waited '+w+'s for plates for belts')}setTool('gun');log(l+': '+p.length+' belts');return true};
+  const toHQ=(x,y)=>{const i=hqPort(x,y);if(i>=0)return hqLanes()[i][2];for(let d=0;d<4;d++){const nx=x+DX[d],ny=y+DY[d];if(grid[(ny>>1)*W+(nx>>1)]===hq&&hqPort(nx,ny)>=0)return d}return -1};
+  const toPort=(f,p)=>{const[px,py]=portLane(f,p),d=(p.face+2)%4;return(x,y)=>x===px&&y===py?d:-1};
+  const outLane=f=>portLane(f,f.fx.outs[0]);
+  const clickChip=sel=>{const bt=document.querySelector('#tut '+sel);if(!bt){fail++;log('FAIL no tutorial button '+sel);return}bt.click()};
+  const fitChips=(f,ks,want)=>{for(const mk of ks){clickChip('button[data-mk="'+mk+'"]');const[nx,ny,nz]=fdim(f);let done=false;
+    for(const pass of[0,1])for(const o of MOD[modK].or){if(done)break;for(let x=0;x<nx&&!done;x++)for(let y=0;y<ny&&!done;y++)for(let z=0;z<nz&&!done;z++){const vx=o.map(v=>[v[0]+x,v[1]+y,v[2]+z]);let faces=[-1];if(MOD[modK].rule==='port'){faces=portFaces(f,vx[0]);if(modK==='out'&&pass===0)faces=faces.filter(q=>q===want)}if(modK==='fan')faces=[fanFace(f,vx)];
+     for(const face of faces){if(!modFit(f,modK,vx,face)){f.mods.push({k:modK,vx,face,ghost:1,paid:0,wp:0,p:0});frameCalc(f);done=true;break}}}}
+    if(!done){fail++;log('FAIL fit '+mk)}}};
+  const panel=(b,txt)=>{sel=b;infoB=b;lastInfo='';renderInfo();const bt=[...document.querySelectorAll('#info button')].find(x=>x.textContent.includes(txt));if(!bt){fail++;log('FAIL no panel button '+txt);return}bt.click()};
+  const spot=(t,d,near,ok)=>{let best=null;for(let y=2;y<H-3;y++)for(let x=2;x<W-3;x++){if(canPlace(t,x,y,d))continue;const[fw,fh]=fpOf(t,d);let clear=true;for(let j=y-2;j<=y+fh+1&&clear;j++)for(let i=x-2;i<=x+fw+1&&clear;i++)if(grid[j*W+i]||ore[j*W+i]||rock[j*W+i])clear=false;if(!clear||!ok(x,y))continue;const s=Math.hypot(x-near[0],y-near[1]);if(!best||s<best[2])best=[x,y,s]}return best};
+  // ---- 1-3 by hand
+  expect('mine','start');
+  P.x=(ironN[0]+.5)*S;P.z=(ironN[1]+3.5)*S;P.y=terrH(P.x,P.z);look((ironN[0]+.5)*S,.8,(ironN[1]+.5)*S);setTool('gun');for(let i=0;i<18;i++){fire();run(.17)}G('18 zaps');
+  goHQ();panel(hq,'Queue miner parts');run(60);G('60 s crafting');expect('take','after crafting');panel(hq,'Take miner parts');G('took');
+  // ---- 4-9 first miner (iron)
+  frBtn.click();P.x=(ironN[0]+.5)*S;P.z=(ironN[1]+4)*S;P.y=terrH(P.x,P.z);look((ironN[0]+.5)*S,0,(ironN[1]+.5)*S);actDown();actUp();const m1=tutFrame();G('frame placed '+!!m1);
+  build(m1,'miner frame');G('frame welded');
+  const wantHQ=f=>Math.abs(hq.cx-f.cx)>Math.abs(hq.cy-f.cy)?(hq.cx>f.cx?0:2):(hq.cy>f.cy?1:3);
+  fitChips(m1,TUT_MODS,wantHQ(m1));G('fitted');build(m1,'miner modules');run(2);G('welded, npf '+m1.npf);
+  route(outLane(m1),toHQ,'iron belt to HQ');for(let s=0;s<90&&TUT_STEPS[TUT.i].t==='belt';s++)run(2);G('iron in HQ');expect('bp','after first belt');
+  // ---- 10-12 blueprint copy on copper, belted to the HQ
+  panel(m1,'Save as blueprint');G('saved, tool '+tool);
+  const bt=tool;let d2=wantHQ({cx:cuN[0]+.5,cy:cuN[1]+.5});const m2=place(bt,cuN[0],cuN[1],m1.d,true);if(!m2){fail++;log('FAIL blueprint copy not placed: '+canPlace(bt,cuN[0],cuN[1],m1.d))}
+  else{build(m2,'copper miner');run(2);G('copper miner npf '+m2.npf);route(outLane(m2),toHQ,'copper belt to HQ');for(let s=0;s<90&&TUT_STEPS[TUT.i].t==='belt2';s++)run(2)}expect('smf','after copper into HQ');
+  // ---- 13-15 smelter: tower between the miners, front toward the HQ
+  const mid=[(ironN[0]+cuN[0])/2,(ironN[1]+cuN[1])/2],dS=wantHQ({cx:mid[0],cy:mid[1]});
+  const sp=spot('fr5',dS,mid,(x,y)=>Math.hypot(x-hq.cx,y-hq.cy)<14&&Math.hypot(x-hq.cx,y-hq.cy)>8);const sm=place('fr5',sp[0],sp[1],dS,true);G('smelter frame at '+sp+' d'+dS);build(sm,'smelter frame');expect('smfit','smelter welded');
+  clickChip('button[data-lay="smelter"]');G('laid out '+sm.mods.map(m=>m.k).join(','));build(sm,'smelter modules');run(2);G('smelter npf '+sm.npf);expect('sm2','smelter built');
+  // second smelter: blueprint copy two tiles to the side
+  panel(sm,'Save as blueprint');const sbp=tool,side=(dS+1)%4;let sm2=null;for(const k of[2,-2,3,-3,4,-4]){sm2=place(sbp,sm.x+DX[side]*k,sm.y+DY[side]*k,sm.d,true);if(sm2)break}
+  if(!sm2){fail++;log('FAIL second smelter not placed')}else{build(sm2,'second smelter');run(2);G('second smelter npf '+sm2.npf)}expect('asf','two smelters');
+  // ---- assembler in front of the two smelters
+  const so=outLane(sm),so2=sm2?outLane(sm2):so,ap=spot('fr4',dS,[((so[0]+so2[0])>>2)+DX[dS]*3,((so[1]+so2[1])>>2)+DY[dS]*3],()=>true);const as=place('fr4',ap[0],ap[1],dS,true);G('assembler frame at '+ap);build(as,'assembler frame');expect('asfit','assembler welded');
+  clickChip('button[data-lay="asm"]');G('laid out '+as.mods.map(m=>m.k).join(','));build(as,'assembler modules');run(2);G('assembler npf '+as.npf+' recipe '+REC[as.ar].n);expect('smfeed','assembler built');
+  // ---- switch over: remove the belts to the HQ; output belts first (plates into the assembler, ammo to the HQ), then the ore belts
+  for(const b of blds.filter(b=>b.t==='belt'))remove(b);run(.5);log('HQ stock after removing belts '+JSON.stringify({fe:inv.fe,cu:inv.cu}));
+  const key=l=>l[1]*LW+l[0],out2=p=>[portLane(as,p)[0]+DX[p.face],portLane(as,p)[1]+DY[p.face]],I=as.fx.ins;
+  // which smelter feeds which input: try both pairings
+  let paired=false;for(const[a1,a2]of[[0,1],[1,0]]){const keep=blds.length;RES=new Set([key(portLane(as,I[a2])),key(out2(I[a2])),key(outLane(as))]);const ok1=route(outLane(sm),toPort(as,I[a1]),'plates smelter 1 → assembler');RES=new Set([key(outLane(as))]);const ok2=sm2&&route(outLane(sm2),toPort(as,I[a2]),'plates smelter 2 → assembler');RES=new Set();if(ok1&&ok2){paired=true;break}fail=Math.max(0,fail-(ok1?0:1)-(ok2?0:1));for(const b of blds.filter(b=>b.t==='belt'))remove(b)}
+  if(!paired){fail++;log('FAIL plates belts')}route(outLane(as),toHQ,'ammo belt to HQ');
+  // iron to the nearer smelter, copper to the other
+  const near=(m,a,c)=>Math.hypot(m.cx-a.cx,m.cy-a.cy)<=Math.hypot(m.cx-c.cx,m.cy-c.cy);const[si,sc]=sm2&&!near(m1,sm,sm2)?[sm2,sm]:[sm,sm2];
+  RES=new Set([key(portLane(sc,sc.fx.ins[0]))]);route(outLane(m1),toPort(si,si.fx.ins[0]),'iron belt to its smelter');RES=new Set();if(m2&&sc)route(outLane(m2),toPort(sc,sc.fx.ins[0]),'copper belt to its smelter');
+  for(let s=0;s<60&&TUT.on&&TUT_STEPS[TUT.i].t==='smfeed';s++)run(3);G('plates made '+JSON.stringify(TUT.pl));
+  for(let s=0;s<60&&TUT.on&&TUT_STEPS[TUT.i].t==='asfeed';s++)run(3);G('ammo made '+TUT.am+' asm st '+JSON.stringify(as.st)+' smelters '+JSON.stringify(sm.st)+' '+JSON.stringify(sm2&&sm2.st));if(tick()!=='off')expect('ammo','first ammo');
+  // ---- 21 ammo into the HQ
+  for(let s=0;s<60&&TUT.on;s++)run(3);G('ammo delivered '+TUT.amIn+', HQ ammo '+inv.am);
+  if(TUT.on){fail++;log('FAIL tutorial still on')}log('fs-tut='+localStorage.getItem('fs-tut')+' | last toast: '+[...document.querySelectorAll('.toast')].map(t=>t.textContent).slice(-1).join(''));
+  log(fail?fail+' FAILURES':'PASS: tutorial finished in '+Math.round(time)+' game seconds');return L.join('\n')
+ }catch(e){return L.join('\n')+'\nEXC '+e.stack}});console.log(r);console.log(errs.join('\n')||'no errors');await b.close();srv.close()});

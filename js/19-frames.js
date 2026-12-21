@@ -66,7 +66,10 @@ function stAdd(b,k,n){n=n||1;if(stN(b)+n>b.fx.cap)return false;b.st[k]=(b.st[k]|
 function stTake(b,k,n){n=n||1;if((b.st[k]||0)<n)return false;b.st[k]-=n;if(!b.st[k])delete b.st[k];return true}
 // item arriving from a belt in lane (sx,sy)
 function frameAccept(b,item,sx,sy){if(b.ghost||!b.fx)return false;if(b.fin!=='any'&&item!==b.fin)return false;
- for(const p of b.fx.ins){const l=portLane(b,p);if(l[0]===sx&&l[1]===sy){if(b.fx.prod.size&&!b.fx.prod.has(item)&&stN(b)>=b.fx.cap*.75)return false;return stAdd(b,item)}}return false} // inputs leave a quarter of storage free for products
+ for(const p of b.fx.ins){const l=portLane(b,p);if(l[0]===sx&&l[1]===sy){if(b.fx.prod.size&&!b.fx.prod.has(item)&&stN(b)>=b.fx.cap*.75)return false;
+  const ks=frameIns(b);if(ks.length>1&&ks.includes(item)&&(b.st[item]||0)>=b.fx.cap*.75/ks.length)return false;return stAdd(b,item)}}return false} // inputs leave a quarter of storage free for products
+// ingredients the work modules use; with two or more, each gets an equal share of the input room, so a pile of one (iron) can't lock out the other (copper)
+function frameIns(b){const s=new Set();for(const m of b.fx.work){if(m.k==='furnace'){s.add('io');s.add('co')}if(m.k==='press')for(const i in PRESS[b.pr].in)s.add(i);if(m.k==='drawer')s.add('cu');if(m.k==='gencore')s.add('coal');if(m.k==='arm'&&typeof REC!=='undefined')for(const i in REC[b.ar||0].in)s.add(i)}return[...s]}
 const PRESS={rod:{in:{fe:1},k:1,rate:30},gear:{in:{fe:2},k:1,rate:15},arm:{in:{fe:3},k:1,rate:10}};
 function frameUpd(b,dt){const F=b.fx;b.work=false;b.fpw=0;b.fsup=0;b.fpol=0;if(b.hit>0)b.hit-=dt;if(b.off)return;const pw=F.power?pf:0;
  for(const m of F.work){const M=MOD[m.k];let on=false;
@@ -74,7 +77,7 @@ function frameUpd(b,dt){const F=b.fx;b.work=false;b.fpw=0;b.fsup=0;b.fpol=0;if(b
   else if(m.k==='gun'){if(!F.power||!b.st.am)continue;const used=gun(b,12,b.st.am,dt,14*pw,BH[b.t]+.6,1.6);if(used>0){stTake(b,'am',Math.min(used,b.st.am));on=true}else on=!!b.tgt}
   else if(pw>0){const rate=m.mult*pw/60;
    if(m.k==='drill'){const v=m.vx.find(v=>ore[(b.y+(v[1]>>1))*W+b.x+(v[0]>>1)]),ni=v&&(b.y+(v[1]>>1))*W+b.x+(v[0]>>1),o=v&&ore[ni];if(o&&o.a>0&&stN(b)<F.cap){m.p+=dt*30*rate;on=true;while(m.p>=1&&stN(b)<F.cap){m.p--;o.a--;stAdd(b,o.t);if(o.a<=0){ore[ni]=null;groundDirty=true;break}}}}
-   if(m.k==='furnace'){const k=(b.st.io||0)>=(b.st.co||0)?'io':'co';if(b.st[k]){m.p+=dt*15*rate;on=true;if(m.p>=1){m.p=0;stTake(b,k);stAdd(b,k==='io'?'fe':'cu')}}}
+   if(m.k==='furnace'){const lim=F.cap*.125,ok=o=>(b.st[o]||0)>0&&(b.st[o==='io'?'fe':'cu']||0)<lim,k=ok('io')&&(!ok('co')||(b.st.io||0)>=(b.st.co||0))?'io':ok('co')?'co':null;if(k){/* a plate that can't leave pauses that ore, so the other ore still gets smelted */m.p+=dt*15*rate;on=true;if(m.p>=1){m.p=0;stTake(b,k);stAdd(b,k==='io'?'fe':'cu')}}}
    if(m.k==='press'){const r=PRESS[b.pr];if(Object.keys(r.in).every(i=>(b.st[i]||0)>=r.in[i])&&stN(b)<F.cap){m.p+=dt*r.rate*rate;on=true;if(m.p>=1){m.p=0;for(const i in r.in)stTake(b,i,r.in[i]);stAdd(b,b.pr,r.k)}}}
    if(m.k==='drawer'){if(b.st.cu&&stN(b)<F.cap){m.p+=dt*15*rate;on=true;if(m.p>=1){m.p=0;stTake(b,'cu');stAdd(b,'wire',2)}}}}
   m.on=on;if(on){b.work=true;b.fpw+=M.pow||0;b.fpol+=M.pol||0}}
