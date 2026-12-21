@@ -325,3 +325,6 @@ Items carry iv (0-1): set in accept(), handed on by give(b,item,dir,iv) through 
 - A toast plays u_msg or u_warn unless its event has a sound of its own: add new ones to the `own` pattern in 51.
 - New building, module or enemy kinds need: a line in WK_LOOP (loop), FG_KIND (enemy), files in snd/ and a line in the list.
 - Tests: `node dev/sound-world-test.js . actions|works|fight` triggers every sound in the real game; `node dev/sound-cost-test.js` measures time per frame (120 machines, 900 belts, 60 drones: about 0.1 ms). dev/sound-test.js `fabricator` can fail on a map where something stands in the line of fire: run it again.
+
+## v1.55 – unusable items leave through output ports
+- 19-frames.js frameUses(b): inputs the frame's built modules consume with current settings (press recipe, assembler recipe, etc.). Output ports now push products AND anything in storage that nothing uses (e.g. raw ore fed to a press/assembler frame), so a wrong item can't jam storage. Frames with no work modules still push everything.
