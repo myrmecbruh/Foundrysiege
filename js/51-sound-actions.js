@@ -45,13 +45,13 @@ const _acBp=bpAddFrom;bpAddFrom=function(){const n=BPS.length,r=_acBp.apply(this
  // messages: errors while building get the "can't" clunk, events with a sound of their own stay quiet here
  const own=/Brownout|Wave in|inbound|come online|drew a raid|Tier \d|went down|Fabricator destroyed|ran dry|repaired|fitted|built|welded|Queued|blueprint|recovered|Salvaged|First wave in/i,_m=toast;
  toast=function(m,r){_m.apply(this,arguments);if(!started)return;const n=acNow();if(AC.place&&r){ui('c_no');return}if(own.test(m)||n-AC.toastT<.3||n-AC.startT<1.5)return;AC.toastT=n;snd(r?'u_warn':'u_msg')}}
-const acMute=el=>!el||el.id==='act'||el.closest('#act,#jmp,#jump');
+const acMute=el=>!el||el.id==='act'||el.closest('#act,#jmp,#jump,#mix');
 addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.target.closest('button,.tb,label.ck');if(acMute(b))return;const n=acNow();
  // panels answer on press with a made-up click, the real one that follows is the same press
  if(!e.isTrusted){AC.syn=b.textContent;AC.synT=n}else if(AC.syn===b.textContent&&n-AC.synT<1.5){AC.syn=null;return}
  setTimeout(()=>{if(acNow()-AC.uiT>.12)ui('u_click')},0)},true);
 addEventListener('pointerover',e=>{if(e.pointerType!=='mouse'||!e.target.closest)return;const b=e.target.closest('button,.tb');if(b===AC.hov)return;AC.hov=b;if(b&&!b.disabled&&!acMute(b))snd('u_hover')},true);
-let acTick=0;addEventListener('input',e=>{if(e.target.type!=='range')return;const n=acNow();if(n-acTick>.05){acTick=n;ui('u_tick',{rate:.85+.4*((+e.target.value-(+e.target.min||0))/((+e.target.max||100)-(+e.target.min||0)||1))})}},true);
+let acTick=0;addEventListener('input',e=>{if(e.target.type!=='range'||e.target.closest('#mix'))return;const n=acNow();if(n-acTick>.05){acTick=n;ui('u_tick',{rate:.85+.4*((+e.target.value-(+e.target.min||0))/((+e.target.max||100)-(+e.target.min||0)||1))})}},true);
 $('bS').addEventListener('click',()=>ui('u_speed',{rate:.85+speed*.12}));
 // a new shift (15-loop.js starts it): everything watched begins afresh
 function acNew(){if(!started||AC.hq===hq)return;AC.hq=hq;AC.startT=AC.uiT=acNow();AC.px=P.x;AC.pz=P.z;AC.dead=false;AC.ground=true;AC.run=AC.air=0;AC.wasP=paused;AC.sel=null;AC.t=acNow();if(!snd('u_start'))SND.want='u_start'}

@@ -325,3 +325,8 @@ Items carry iv (0-1): set in accept(), handed on by give(b,item,dir,iv) through 
 - A toast plays u_msg or u_warn unless its event has a sound of its own: add new ones to the `own` pattern in 51.
 - New building, module or enemy kinds need: a line in WK_LOOP (loop), FG_KIND (enemy), files in snd/ and a line in the list.
 - Tests: `node dev/sound-world-test.js . actions|works|fight` triggers every sound in the real game; `node dev/sound-cost-test.js` measures time per frame (120 machines, 900 belts, 60 drones: about 0.1 ms). dev/sound-test.js `fabricator` can fail on a map where something stands in the line of fire: run it again.
+
+## v1.55 – sound mixer (user: "need a sound mixer")
+- 54-sound-mixer.js: 🔊 panel > Open mixer. Every sound has play, volume 0 to 200% (squared, like the group sliders), mute and solo; group sliders with meters on top; "Playing now" keeps a sound listed for ten seconds. Saved in localStorage 'fs-mix'. "Copy settings" gives text the user can paste to Claude: turn it into new defaults in the volumes of 48 and 50.
+- All volumes go through sndV(name) in 48. A new sound needs a plain name in MIX_L, or it lands in the group Other under its file name.
+- Test: `node dev/mixer-test.js`.
