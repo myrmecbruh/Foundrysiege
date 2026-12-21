@@ -306,3 +306,13 @@ Items carry iv (0-1): set in accept(), handed on by give(b,item,dir,iv) through 
 - Game fixes found by the playtest: frames whose work needs two ingredients (furnace io/co, arm fe+cu) give each ingredient an equal share of input room (frameIns), so a pile of one can't lock out the other; a furnace pauses an ore whose plate can't leave (>= cap/8 waiting) and smelts the other.
 - dev/tutorial-test.js plays the whole tutorial with player actions (waves held off): PASS in ~1000 game seconds (~17 min).
 - v1.52 (was v1.46 on the backpack branch; user: claw should hold the black handle, and keep holding: it can't float): handle rebuilt as a chunky bar (radius .44 pack dm, centre z 3.25) sized to the claw. New zapper pose 'carry' (SH.carry = weld-like pliers: two plate pairs). The zapper dips out of view, comes back up with the pack (.5 s) and keeps holding it while open; the pack hangs rigidly from the claw (BP.TOFF = pack->tool, grip at tool (3.4,0,0)), so it sways with the tool. The path pins ZP.pf to our point each frame. Test hook: override window.bpStep to freeze BP.v/o.
+
+## v1.53 – sound, batch 1: player, volume panel, zapper (user: "studio quality sounds" for "every conceivable thing in the game")
+- Plan: docs/superpowers/plans/2026-12-21-sound-batch-1.md. Order of batches: 1 player + zapper (this), 2 player/building/menus, 3 machines/belts/power, 4 enemies/guns/damage, 5 HQ/moments/world, 6 final balance.
+- 48-sound.js: `snd(name,{at,vol,rate})` one take, `sndLoop(id,name,on,{...})` a loop while on is true. Add a sound = one line in SFX + `snd/<name>_<take>.mp3`. Buses Zapper, Machines, Enemies, World, Menus; volumes in localStorage 'fs-snd'. Pause mutes the game buses, not Menus. 32 voices (16 on touch), lowest pri gives way. Any failure = silence.
+- Loop files carry .25 s of their own start at the end; sndSeam() finds the match and blends it, because MP3 adds silence at both ends.
+- 49-sound-zapper.js only wraps zapFire, hurt, fire, zapGo, setTool, render.
+- 45-/47-/48-/49- scripts all count in the loading bar: NS in index.html = number of game scripts.
+- Raw recordings are NOT in this repo (licence: Sonniss GDC bundle 2.0 forbids passing on the sounds as sounds). Only finished mixes in snd/.
+- Test: `node dev/sound-test.js . player` and `node dev/sound-test.js . zapper` (env GPU=d3d11 on Windows is much faster).
+- Live game = GitHub Pages from main: https://myrmecbruh.github.io/Foundrysiege/ (the claude.ai artifact is still v1.42).
