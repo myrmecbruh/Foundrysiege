@@ -20,8 +20,9 @@ const FG_KIND={crawl:'e_crawl',brute:'e_brute',fly:'e_fly'};
 function fgFoes(){const o={};for(const e of enemies){if(e.dead)continue;const p=fgE(e),d=Math.hypot(p[0]-P.x,p[2]-P.z);if(d<45)wkAdd(o,FG_KIND[e.t],p,.96+.08*((e.ph0??(e.ph0=Math.random()))));
   if(!e._no&&P.dead<=0&&d<(e.t==='fly'?3:5)*S){e._no=1;if(wkGap('no'+e.t,2.5))snd('e_note_'+e.t,{at:p})}else if(e._no&&d>20)e._no=0}
  wkLoops('e',o,['e_crawl','e_brute','e_fly'],3);
- const f={},w={};for(const n of nests)wkAdd(f,'e_fab',fgN(n),1);if(plan&&waveT<60)for(const n of plan)if(nests.includes(n))wkAdd(w,'e_warn',fgN(n),1);
- const nr=l=>l.e_fab||l.e_warn,close=l=>{const q=nr(l);return q&&Math.hypot(q.x/q.w-P.x,q.z/q.w-P.z)<190?l:{}};if(f.e_fab)f.e_fab.m=f.e_fab.w;wkLoops('f',close(f),['e_fab'],1);wkLoops('f',close(w),['e_warn'],1)}
+ // the hum is only heard within 60 m of a Fabricator and swells to full at 30 m, so it warns that a base is close
+ const f={},w={};let fd=60;for(const n of nests){const d=Math.hypot(n.cx*S-P.x,n.cy*S-P.z);if(d<60){fd=Math.min(fd,d);wkAdd(f,'e_fab',fgN(n),1)}}if(plan&&waveT<60)for(const n of plan)if(nests.includes(n))wkAdd(w,'e_warn',fgN(n),1);
+ const nr=l=>l.e_fab||l.e_warn,close=l=>{const q=nr(l);return q&&Math.hypot(q.x/q.w-P.x,q.z/q.w-P.z)<190?l:{}};if(f.e_fab)f.e_fab.m=f.e_fab.w/Math.max(.02,Math.min(1,(60-fd)/30))**2;wkLoops('f',f,['e_fab'],1);wkLoops('f',close(w),['e_warn'],1)}
 // ---------- big moments ----------
 // heard from the side they come from, always at the same strength
 const fgFrom=n=>{if(!n)return undefined;const x=n.cx*S-P.x,z=n.cy*S-P.z,l=Math.hypot(x,z)||1;return[P.x+x/l*24,P.y+5,P.z+z/l*24]};

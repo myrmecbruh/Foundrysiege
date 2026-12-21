@@ -353,3 +353,6 @@ Items carry iv (0-1): set in accept(), handed on by give(b,item,dir,iv) through 
 
 ## v1.60 – alien plants only swish (user: "just the swishing")
 - w_plant: the two bell layers are gone, only cloth, basket and air noise is left. No bells or chimes on plants.
+
+## v1.61 – the Fabricator hum only carries 60 m (user agreed)
+- It used to reach 190 m, so it was always on. Now silent beyond 60 m, full at 30 m (53). The one-minute raid throb (e_warn) still carries 190 m on purpose.
