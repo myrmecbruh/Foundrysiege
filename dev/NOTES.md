@@ -350,3 +350,6 @@ Items carry iv (0-1): set in accept(), handed on by give(b,item,dir,iv) through 
 ## v1.59 – loud bang at the start of every loop in Firefox, fixed (user: "there is a loud bang whenever you start moving")
 - Firefox ignores `gain.value=0` when a fade (setTargetAtTime) follows a cancelScheduledValues, and starts from 1. RULE: before fading a new gain in, call `gain.setValueAtTime(0,now)`. The other tests run in Chromium and cannot see this.
 - `node dev/firefox-sound.js` records the game in real Firefox and fails on any jump. Run it after every change to 48-sound.js.
+
+## v1.60 – alien plants only swish (user: "just the swishing")
+- w_plant: the two bell layers are gone, only cloth, basket and air noise is left. No bells or chimes on plants.

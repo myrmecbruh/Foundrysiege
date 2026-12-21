@@ -131,7 +131,7 @@ Object.assign(SFX,{
  w_step:{n:1,bus:'w',pri:4,vol:0.194,max:1},
  w_win:{n:1,bus:'u',pri:4,vol:0.674,max:1},
  w_lose:{n:1,bus:'u',pri:4,vol:0.722,max:1},
- w_plant:{n:4,bus:'w',pri:0,vol:0.0678,pit:.08,max:1},
+ w_plant:{n:4,bus:'w',pri:0,vol:0.084,pit:.08,max:1},
  w_day:{n:1,bus:'w',pri:1,vol:0.106,loop:1},
  w_night:{n:1,bus:'w',pri:1,vol:0.161,loop:1},
  w_smog:{n:1,bus:'w',pri:1,vol:0.177,loop:1},
