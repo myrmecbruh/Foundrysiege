@@ -64,6 +64,10 @@ function frameCalc(b){const built=b.mods.filter(m=>!m.ghost&&!m.ko),touch=(a,c)=
 const stN=b=>Object.values(b.st).reduce((a,v)=>a+v,0);
 function stAdd(b,k,n){n=n||1;if(stN(b)+n>b.fx.cap)return false;b.st[k]=(b.st[k]||0)+n;return true}
 function stTake(b,k,n){n=n||1;if((b.st[k]||0)<n)return false;b.st[k]-=n;if(!b.st[k])delete b.st[k];return true}
+// items the frame's built modules consume right now (with their current settings); anything else in storage is unusable and leaves through the output ports
+function frameUses(b){const u=new Set(),add=o=>{for(const i in o)u.add(i)};
+ for(const m of b.mods){if(m.ghost||m.ko)continue;switch(m.k){case 'furnace':u.add('io').add('co');break;case 'press':add(PRESS[b.pr].in);break;case 'drawer':u.add('cu');break;case 'arm':add(REC[b.ar||0].in);break;case 'gencore':u.add('coal');break;case 'gun':u.add('am');break;case 'repair':u.add('fe');break;case 'dish':u.add('ic');break}}
+ return u}
 // item arriving from a belt in lane (sx,sy)
 function frameAccept(b,item,sx,sy){if(b.ghost||!b.fx)return false;if(b.fin!=='any'&&item!==b.fin)return false;
  for(const p of b.fx.ins){const l=portLane(b,p);if(l[0]===sx&&l[1]===sy){if(b.fx.prod.size&&!b.fx.prod.has(item)&&stN(b)>=b.fx.cap*.75)return false;
@@ -83,7 +87,7 @@ function frameUpd(b,dt){const F=b.fx;b.work=false;b.fpw=0;b.fsup=0;b.fpol=0;if(b
   m.on=on;if(on){b.work=true;b.fpw+=M.pow||0;b.fpol+=M.pol||0}}
  // output ports push products (anything, if the frame makes nothing)
  for(const p of F.outs){p.cd=(p.cd||0)-dt;if(p.cd>0)continue;const l=portLane(b,p),t=laneAt(l[0],l[1]);if(!t||t===b)continue;
-  for(const k of Object.keys(b.st)){if(F.prod.size&&!F.prod.has(k))continue;if(b.fout!=='any'&&k!==b.fout)continue;if(accept(t,k,l[0]-DX[p.face],l[1]-DY[p.face])){stTake(b,k);p.cd=.25;break}}}}
+  const use=F.prod.size?frameUses(b):null;for(const k of Object.keys(b.st)){if(use&&!F.prod.has(k)&&use.has(k))continue;if(b.fout!=='any'&&k!==b.fout)continue;if(accept(t,k,l[0]-DX[p.face],l[1]-DY[p.face])){stTake(b,k);p.cd=.25;break}}}}
 // ---------- aiming into a frame's slots ----------
 function frameRay(){const o=eye(),f=fwd();let best=null;
  for(const b of blds){if(!FR[b.t]||b.dead)continue;const[nx,ny,nz]=fdim(b),x0=b.x*S,z0=b.y*S,mn=[x0,0,z0],mx=[x0+nx,nz,z0+ny];
