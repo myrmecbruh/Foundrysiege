@@ -29,7 +29,7 @@ const _lnCur=curCell;curCell=function(){if(!BELTY[tool])return _lnCur();if(!aim.
 const _lnGround=groundCell;groundCell=function(){if(!laneTool())return _lnGround();const o=eye(),f=fwd();if(f[1]>-.02)return null;const t=-o[1]/f[1];return t>60?null:[Math.floor(o[0]+f[0]*t)/2,Math.floor(o[2]+f[2]*t)/2]};
 // ---------- placing and sweeping, one lane at a time ----------
 const _lnAct=act;act=function(x,y,first,dir){if(!laneTool())return _lnAct(x,y,first,dir);if(over||!started)return;dir=dir??buildDir();const ex=laneB(x,y);
- if(tool==='del'){if(ex&&ex.mods&&first){const r=frameRay();if(r&&r.b===ex&&r.hit){modGrind(ex,r.hit.m);return}}if(ex)remove(ex);else salvage(x,y);return}
+ if(tool==='del'){if(first){const md=delMod(ex);if(md){modGrind(ex,md);return}}if(ex)remove(ex);else salvage(x,y);return}
  if(tool==='belt'&&ex&&ex.t==='junc')return ex;
  if(tool==='belt'&&ex&&ex.t==='belt'){if(!first&&G&&!G.mine.has(ex)){G.pend={b:ex,d:dir};return null}ex.d=dir;ex.straight=false;orderDirty=true;return ex}
  if(tool==='junc'&&ex&&ex.t==='belt')return toJunc(ex,first);const wk=wrecks.get(laneKey(x,y));if(wk&&wk.of===tool&&first)dir=wk.d;

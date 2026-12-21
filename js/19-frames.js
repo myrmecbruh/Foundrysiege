@@ -90,7 +90,10 @@ function frameRay(){const o=eye(),f=fwd();let best=null;
    if(v[0]>=0&&v[1]>=0&&v[2]>=0&&v[0]<nx&&v[1]<ny&&v[2]<nz){if(occ.has(v.join())){hit={v,m:occ.get(v.join())};break}last=v;prev=v}
    // step to next voxel boundary
    let dt_=1e9;for(const[i,c]of[[0,p[0]],[1,p[1]],[2,p[2]]]){const fi=ff[i];if(Math.abs(fi)<1e-9)continue;const nb=fi>0?Math.floor(c)+1:Math.ceil(c)-1;dt_=Math.min(dt_,(nb-c)/fi)}t+=Math.max(dt_,1e-4)+1e-4}
-  best={b,t:t0,hit,anchor:hit?prev:last}}
+  // entry point on a post or beam (frame edges) targets the whole machine, not the module behind it
+  let edge=false;if(t0>1e-3){const e=[oo[0]+ff[0]*t0-x0,oo[1]+ff[1]*t0,oo[2]+ff[2]*t0-z0],dm=[nx,nz,ny];let fa=0,fd=9;for(let i=0;i<3;i++){const d=Math.min(Math.abs(e[i]),Math.abs(e[i]-dm[i]));if(d<fd){fd=d;fa=i}}
+   for(let i=0;i<3;i++)if(i!==fa&&Math.abs(e[i]-2*Math.round(e[i]/2))<.2)edge=true}
+  best={b,t:t0,hit,edge,anchor:hit?prev:last}}
  return best}
 // ---------- Frame tool and Module tool ----------
 let frShape='fr1',modK='power',modRot=0,modAim=null;const FRS=Object.keys(FR);
@@ -104,6 +107,8 @@ function modPlace(){const c=modCandidate();if(!c||!c.vx||c.err){if(c&&c.err)toas
 function modWeld(b,dt){const m=b.mods.find(m=>m.ghost);if(!m)return false;
  if(!m.paid){const miss=payParts(MOD[m.k].cost,nearHQ());if(miss){if(time>weldMsgT){weldMsgT=time+2;toast('Need '+costStr(miss)+' for '+MOD[m.k].n+(nearHQ()?'':' (refill at the HQ)'),1)}return true}m.paid=1}
  m.wp=Math.min(1,m.wp+dt/(1+Object.values(MOD[m.k].cost).reduce((a,v)=>a+v,0)*.15));if(m.wp>=1){m.ghost=0;frameCalc(b);burst(b.cx,b.cy,1,10,'#9fe8ff',3);toast(MOD[m.k].n+' fitted')}return true}
+// Disassemble tool target: the module under the crosshair, or null for the whole machine (frame edges, empty slots)
+function delMod(b){if(!b||!b.mods)return null;const r=frameRay();return r&&r.b===b&&r.hit&&!r.edge?r.hit.m:null}
 function modGrind(b,m){if(m.paid||!m.ghost){const c=MOD[m.k].cost;for(const k in c){const put=packAdd(k,c[k]);if(c[k]>put)inv[k]=(inv[k]||0)+c[k]-put}}b.mods.splice(b.mods.indexOf(m),1);frameCalc(b)}
 // ---------- drawing ----------
 const MC={};for(const k of MODS)MC[k]=hx(MOD[k].c);
@@ -129,13 +134,13 @@ function modPreview(){if(!started)return;const c=modCandidate();modAim=c;if(!c||
 function mkTool(lbl,onclick,draw){const b=document.createElement('button');b.className='tb';b.innerHTML=`<canvas width="56" height="56"></canvas><div>${lbl}</div><div class="k"></div>`;draw(b.querySelector('canvas').getContext('2d'));b.onclick=onclick;bar.insertBefore(b,tbs.miner);return b}
 const frBtn=mkTool('Frame',()=>{if(FR[tool])frShape=FRS[(FRS.indexOf(frShape)+1)%FRS.length];setTool(frShape)},c=>{c.strokeStyle='#9aa8ba';c.lineWidth=3;c.strokeRect(14,14,28,28);c.beginPath();c.moveTo(14,14);c.lineTo(22,8);c.lineTo(50,8);c.lineTo(42,14);c.moveTo(50,8);c.lineTo(50,36);c.lineTo(42,42);c.stroke()});
 const modBtn=mkTool('Module',()=>{setTool('module');bmToggle()},c=>{c.fillStyle='#d9b23a';c.fillRect(12,26,16,16);c.fillStyle='#4f7fb0';c.fillRect(28,26,16,16);c.fillRect(28,10,16,16)});
-const _setTool=setTool;setTool=function(t){if(t==='module'){tool='module';actUp();for(const k in tbs)tbs[k].classList.remove('on');sel=null;$('act').textContent='FIT'}else _setTool(t);frBtn.classList.toggle('on',!!FR[t]);modBtn.classList.toggle('on',t==='module');
+const _setTool=setTool;setTool=function(t){if(t==='module'){tool='module';actUp();for(const k in tbs)tbs[k].classList.remove('on');sel=null;$('act').textContent='FIT';$('act').classList.remove('sm')}else _setTool(t);frBtn.classList.toggle('on',!!FR[t]);modBtn.classList.toggle('on',t==='module');
  frBtn.querySelector('.k').innerHTML=FR[t]||tool===frShape?DEF[frShape].n.replace('Frame ',''):'';modBtn.querySelector('.k').innerHTML=MOD[modK].n.split(' ')[0];
  if(FR[t])$('hint').innerHTML=`${DEF[t].n} — ${costStr(DEF[t].cost)} · tap Frame again (or E) for another shape. ${DEF[t].d}`;
  if(t==='module'){const M=MOD[modK];$('hint').innerHTML=`${M.n} — ${costStr(M.cost)} · ${M.d} Aim into a frame and click to place, then weld it with the Zapper. R turns · M tips over · ${isTouch()?'tap Module again':'3 or B'} opens the build menu · E next in its family.`}};
 addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;const k=e.key.toLowerCase();if(k==='e'&&FR[tool]){frShape=FRS[(FRS.indexOf(frShape)+1)%FRS.length];setTool(frShape)}if(k==='e'&&tool==='module')bmNext()});
 const _rotate=rotate;rotate=function(){if(tool==='module'){modTurn('yaw');return}_rotate()};
-const _rotBld=rotBld;rotBld=function(b){if(b&&b.mods&&b.mods.length){toast('Remove the modules before rotating a frame',1);return}_rotBld(b)};
+const _rotBld=rotBld;rotBld=function(b){if(b&&b.mods&&b.mods.length){toast('Disassemble the modules before rotating a frame',1);return}_rotBld(b)};
 // ---------- panel for frames ----------
 function framePanel(b){const F=b.fx,L=t=>`<div class="lbl">${t}</div>`;let h='';
  if(b.ghost)return L('Ghost frame: weld it with the Zapper, then fit and weld modules.');
@@ -146,7 +151,7 @@ function framePanel(b){const F=b.fx,L=t=>`<div class="lbl">${t}</div>`;let h='';
  const opts=[['any','Any']].concat(['io','co','coal','fe','cu','am','rod','gear','wire'].map(k=>[k,ic(k)]));
  if(F.ins.length)h+=L('Input ports accept')+seg('fin',opts,b.fin);if(F.outs.length)h+=L('Output ports send')+seg('fout',opts,b.fout);
  if(b.mods.some(m=>m.k==='gun'))h+=L('Target')+seg('pri',[['near','Nearest'],['tough','Toughest'],['fly','Flyers']],b.pri);
- return h+L('Delete tool on a module grinds just that module.')}
+ return h+L('Disassemble a module to take just that one apart; aim at the frame edges to take the whole machine apart.')}
 for(const k in FR)OFFABLE[k]=1;
 const prBtn=mkTool('Press',()=>setTool('press'),c=>{c.fillStyle='#5f7f9a';c.fillRect(10,30,36,14);c.fillStyle='#c9d1dc';c.fillRect(24,12,8,18);c.fillStyle='#b0703a';c.fillRect(12,20,10,8)});
 const _setTool2=setTool;setTool=function(t){_setTool2(t);prBtn.classList.toggle('on',t==='press');if(t==='press')$('hint').innerHTML=`${DEF.press.n} — ${costStr(DEF.press.cost)} · ${DEF.press.d}`};

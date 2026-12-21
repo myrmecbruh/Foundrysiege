@@ -1,7 +1,7 @@
 // ---------- UI ----------
 const bar=$('bar'),tbs={};
 const rotB=document.createElement('button');rotB.className='tb';rotB.innerHTML='<canvas width="56" height="56"></canvas><div>Rotate</div><div class="k">R</div>';bar.appendChild(rotB);rotB.onclick=rotate;
-TOOLS.forEach(t=>{const b=document.createElement('button');b.className='tb';const nm=t==='inspect'?'Inspect':t==='del'?'Delete':t==='gun'?'Zapper':DEF[t].n.split(' ').pop();
+TOOLS.forEach(t=>{const b=document.createElement('button');b.className='tb';const nm=t==='inspect'?'Inspect':t==='del'?'Disassemble':t==='gun'?'Zapper':DEF[t].n.split(' ').pop();
  b.innerHTML=`<canvas width="56" height="56"></canvas><div>${nm}</div><div class="k">${DEF[t]?costStr(DEF[t].cost):t==='del'?'75% back':t==='gun'?'F':'Q'}</div>`;
  const c=b.querySelector('canvas').getContext('2d');if(t==='gun'){c.fillStyle='#8fd8ff';c.fillRect(10,24,30,10);c.fillRect(38,26,10,6);c.fillStyle='#596170';c.fillRect(14,32,8,14)}else drawB(c,Object.assign(mk2(t),{d:0}),0,0,56,0);
  b.onclick=()=>setTool(t);bar.appendChild(b);tbs[t]=b});
@@ -9,8 +9,8 @@ function mk2(t){return DEF[t]?Object.assign(mk(t,0,0,0),{am:30,n:50}):{t,x:0,y:0
 function drawRot(){const c=rotB.querySelector('canvas').getContext('2d');c.clearRect(0,0,56,56);c.strokeStyle='#ddd';c.lineWidth=3;c.beginPath();c.arc(28,28,15,-1,4.2);c.stroke();arrow(c,56,rotOff,'#f2b33d')}
 const isTouch=()=>document.body.classList.contains('touch');
 function setTool(t){tool=t;actUp();for(const k in tbs)tbs[k].classList.toggle('on',k===t);
- $('act').textContent=t==='gun'?'FIRE':t==='del'?'REMOVE':'BUILD';
- const tc=isTouch();$('hint').textContent=t==='gun'?'Zapper — '+(tc?'hold the button':'click / hold')+' to shoot drones and fabricators, weld ghost frames, or zap an ore node to hand-mine it. '+(tc?'Tap':'Click')+' the HQ workbench or a ghost to open crafting, or one of your machines for its controls.':t==='del'?'Look at a building and remove it (75% refund).':DEF[t].n+' — '+DEF[t].d+(rotOff?' (rotated +'+rotOff*90+'°)':'')}
+ $('act').textContent=t==='gun'?'FIRE':t==='del'?'DISASSEMBLE':'BUILD';$('act').classList.toggle('sm',t==='del');
+ const tc=isTouch();$('hint').textContent=t==='gun'?'Zapper — '+(tc?'hold the button':'click / hold')+' to shoot drones and fabricators, weld ghost frames, or zap an ore node to hand-mine it. '+(tc?'Tap':'Click')+' the HQ workbench or a ghost to open crafting, or one of your machines for its controls.':t==='del'?'Disassemble — every part comes back. Aim at a module to take just that one apart, or at a frame edge to take the whole machine apart.':DEF[t].n+' — '+DEF[t].d+(rotOff?' (rotated +'+rotOff*90+'°)':'')}
 function rotBld(b){if(!b||b===hq)return;if(b.t==='belt'){b.straight=false;lastInfo=''}const f=FP[b.t];b.d=(b.d+(f&&f[0]!==f[1]?2:1))%4;orderDirty=true}
 function rotate(){const b=infoB;if(sel&&b===sel&&b!==hq&&tool==='gun'){rotBld(b);return}rotOff=(rotOff+1)%4;drawRot();setTool(tool)}
 const seg=(k,opts,cur)=>`<div class="seg">${opts.map(([v,l])=>`<button data-a="set" data-k="${k}" data-v="${v}" class="${String(cur)===String(v)?'on':''}">${l}</button>`).join('')}</div>`;
@@ -31,7 +31,7 @@ function renderInfo(){const b=infoB;$('info').style.display=b?'block':'none';if(
  case 'split':h+=`<div>${b.it?ic(b.it):'empty'}</div>`+L('Mode')+seg('mode',[['even','Round-robin'],['over','Straight first'],['sort','Sort']],b.mode)+(b.mode==='sort'?L('Matching item goes straight through, the rest to the sides')+seg('filt',['fe','cu','ic','am','io','co','coal'].map(k=>[k,ic(k)]),b.filt):'');break}
  if(b!==hq&&DEF[b.t].pow)h+=`<div class="lbl">${ic('pow')} ${DEF[b.t].pow} MW${pf<1&&!b.off?' · running at '+Math.round(pf*100)+'%':''}</div>`;
  if(OFFABLE[b.t])h+=L('Power')+seg('off',[[0,'On'],[1,'Off']],b.off?1:0);
- if(b!==hq)h+=`<div class="row"><button data-a="rot">Rotate</button><button data-a="del">Delete</button></div>`;
+ if(b!==hq)h+=`<div class="row"><button data-a="rot">Rotate</button><button data-a="del">Disassemble</button></div>`;
  if(!isTouch())h+=`<div class="lbl">E cycles the option · T on/off · Esc frees the mouse to click</div>`;
  if(typeof clickExtra==='function')h+=clickExtra(b);
  if(h!==lastInfo){$('info').innerHTML=h;lastInfo=h}}

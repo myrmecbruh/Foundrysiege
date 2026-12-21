@@ -24,7 +24,7 @@ let acting=false,G=null,fireCd=0;
 function actDown(){if(!started||over||P.dead>0)return;acting=true;if(tool==='gun')return;
  if(tool==='module'){modPlace();return}G={mine:new Set(),last:null,g0:groundCell()};doPaint(true)}
 function actUp(){acting=false;G=null}
-function act(x,y,first,dir){if(over||!started)return;dir=dir??buildDir();if(tool==='del'){const b=cellB(x,y);if(b&&b.mods&&first){const r=frameRay();if(r&&r.b===b&&r.hit){modGrind(b,r.hit.m);return}}if(b)remove(b);else salvage(x,y);return}
+function act(x,y,first,dir){if(over||!started)return;dir=dir??buildDir();if(tool==='del'){const b=cellB(x,y);if(first){const md=delMod(b);if(md){modGrind(b,md);return}}if(b)remove(b);else salvage(x,y);return}
  const ex=cellB(x,y);if(tool==='belt'&&ex&&ex.t==='junc')return ex;
  if(tool==='belt'&&ex&&ex.t==='belt'){if(!first&&G&&!G.mine.has(ex)){G.pend={b:ex,d:dir};return null}ex.d=dir;ex.straight=false;orderDirty=true;return ex}
  if(tool==='junc'&&ex&&ex.t==='belt')return toJunc(ex,first);const wk=wrecks.get(y*W+x);if(wk&&wk.of===tool)dir=wk.d;
