@@ -1,22 +1,29 @@
 // ---------- sounds of what you do: body, building, menus (sound batch 2) ----------
 // Only listens: wraps functions and watches state, never changes what they do. A sound that throws is swallowed by snd() and the frame guard.
-const AC={px:0,pz:0,run:0,air:0,ground:true,dead:false,uiT:-9,row:0,rowT:-9,place:0,grind:0,hov:null,bp:0,o:0,sel:null,paused:false,wb:0,startT:-9,toastT:-9,hq:null,err:'',frames:0,syn:null,synT:-9};
+const AC={go:0,gear:2,leaf:2,turn:-9,px:0,pz:0,run:0,air:0,ground:true,dead:false,uiT:-9,row:0,rowT:-9,place:0,grind:0,hov:null,bp:0,o:0,sel:null,paused:false,wb:0,startT:-9,toastT:-9,hq:null,err:'',frames:0,syn:null,synT:-9};
 const acNow=()=>performance.now()/1000,acAt=b=>[b.cx*S,1,b.cy*S];
 // a menu sound; marks the moment so the plain click stays silent when a button already has its own sound
 const ui=(n,o)=>{AC.uiT=acNow();return snd(n,o)};
 // ---------- your body ----------
-function acFloor(){if(hqFloor(P.x,P.z)>.05&&hqFloor(P.x,P.z)>=P.y-.1)return 'p_steel';const b=laneAt(Math.floor(P.x),Math.floor(P.z));if(b&&WALK[b.t])return 'p_belt';
- const x=Math.floor(P.x/S),y=Math.floor(P.z/S);for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++){const X=x+i,Y=y+j;if(X<0||Y<0||X>=W||Y>=H)continue;const k=Y*W+X;if((ore[k]||rock[k])&&Math.hypot((X+.5)*S-P.x,(Y+.5)*S-P.z)<1.7)return 'p_rock'}return 'p_soil'}
+function acFloor(){if(hqFloor(P.x,P.z)>.05&&hqFloor(P.x,P.z)>=P.y-.1)return 'p_go_steel';const b=laneAt(Math.floor(P.x),Math.floor(P.z));if(b&&WALK[b.t])return 'p_go_belt';
+ const x=Math.floor(P.x/S),y=Math.floor(P.z/S);for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++){const X=x+i,Y=y+j;if(X<0||Y<0||X>=W||Y>=H)continue;const k=Y*W+X;if((ore[k]||rock[k])&&Math.hypot((X+.5)*S-P.x,(Y+.5)*S-P.z)<1.7)return 'p_go_rock'}return 'p_go_soil'}
+const AC_GO=['p_go_soil','p_go_steel','p_go_belt','p_go_rock'];
+// moving loops: k = speed 0..1 (sprint), smoothed so starts and stops glide; the ground sound changes with the surface and stops in the air
+function acGo(on,g,v){const dt=Math.min(.1,acNow()-(AC.gt||0));AC.gt=acNow();AC.go+=((on?Math.min(1,v/12):0)-AC.go)*Math.min(1,dt*(on?7:5));const k=AC.go,run=k>.03;
+ for(const n of AC_GO)sndLoop('go'+n,n,run&&on&&g===n,{vol:Math.pow(k,.8)*1.25,rate:.82+.36*k,fade:.07});sndLoop('gowh','p_go_whirr',run,{vol:Math.pow(k,.7)*1.2,rate:.75+.5*k,fade:.07})}
 function acBody(){const d=Math.hypot(P.x-AC.px,P.z-AC.pz),dead=P.dead>0;AC.px=P.x;AC.pz=P.z;
  if(dead!==AC.dead){AC.dead=dead;snd(dead?'p_down':'p_up');AC.run=0}
- if(!dead&&d<3){const v=Math.hypot(mvx,mvz),fast=v>8;
+ if(!dead&&d<3){const v=Math.hypot(mvx,mvz),fast=v>8,s0=P.ground?acFloor():null;real=Math.min(v,d/Math.max(.004,acNow()-AC.t)*1.15);acGo(real>.5||!P.ground,s0,Math.max(real,P.ground?0:5));
   if(P.ground&&!AC.ground){if(AC.air>.28)snd('p_land',{vol:Math.min(1.3,.5+AC.air)});AC.run=0}
   if(!P.ground&&AC.ground&&P.vy>4)snd('p_jump');
   AC.air=P.ground?0:AC.air+(paused?0:acNow()-AC.t);AC.ground=P.ground;
-  // a step every 2.6 m walking, 3.5 m running; standing still on a moving belt makes none
-  if(P.ground&&v>.5){AC.run+=d;if(AC.run>(fast?3.5:2.6)){AC.run=0;const s=acFloor();snd(s,{vol:fast?1.25:1});
-   if(s==='p_soil'&&acPlant()&&Math.random()<.45)snd('w_plant',{vol:fast?1.2:1})}}else if(v<=.5)AC.run=1.6}
- AC.t=acNow();sndLoop('low','p_low',!dead&&P.hp>0&&P.hp<40&&!over,{vol:P.hp<20?1.3:1,fade:.1})}
+  // no steps: one unbroken sound of the ground being pressed, that swells with speed. Nothing here may repeat evenly, the body stays a mystery
+  if(P.ground&&v>.5){AC.run+=d;if(AC.run>AC.gear){AC.run=0;AC.gear=2.5-7*Math.log(1-Math.random()*.95);snd(Math.random()<.5?'p_creak':'p_clink',{vol:.5+Math.random()*.6+(fast?.2:0),rate:.9+Math.random()*.2})}
+   if(s0==='p_go_soil'){AC.leaf-=d;if(AC.leaf<=0){AC.leaf=1.5+Math.random()*5;if(acPlant())snd('w_plant',{vol:fast?1.2:1})}}}
+  // a sharp turn swings the load
+  const tu=Math.abs(P.yaw-(AC.yaw??P.yaw));AC.yaw=P.yaw;if(tu>.12&&tu<3&&acNow()-AC.turn>1.6+Math.random()*3){AC.turn=acNow();snd('p_creak',{vol:.7})}}
+ if(dead)acStill();AC.t=acNow();sndLoop('low','p_low',!dead&&P.hp>0&&P.hp<40&&!over,{vol:P.hp<20?1.3:1,fade:.1})}
+function acStill(){AC.go=0;for(const n of AC_GO)sndLoop('go'+n,n,false);sndLoop('gowh','p_go_whirr',false)}
 function acPlant(){const c=typeof floraCl!=='undefined'&&floraCl;if(!c)return false;for(const q of c)if(Math.abs(q.x-P.x)<q.rad+.4&&Math.abs(q.z-P.z)<q.rad+.4)return true;return false}
 // ---------- backpack ----------
 function acPack(){if(typeof BP==='undefined')return;const w=BP.want&&P.dead<=0?1:0;if(w!==AC.bp){AC.bp=w;if(w)snd('p_pack_out')}
@@ -57,4 +64,4 @@ $('bS').addEventListener('click',()=>ui('u_speed',{rate:.85+speed*.12}));
 function acNew(){if(!started||AC.hq===hq)return;AC.hq=hq;AC.startT=AC.uiT=acNow();AC.px=P.x;AC.pz=P.z;AC.dead=false;AC.ground=true;AC.run=AC.air=0;AC.wasP=paused;AC.sel=null;AC.t=acNow();if(!snd('u_start'))SND.want='u_start'}
 function acMenus(){acNew();if(started&&paused!==AC.wasP){if(AC.wasP!==undefined)ui(paused?'u_pause':'u_resume');AC.wasP=paused}
  const s=typeof sel!=='undefined'&&sel&&!sel.dead?sel:null;if(s!==AC.sel){if(started&&!over){if(s)ui('u_pan_open');else ui('u_pan_shut')}AC.sel=s}}
-const _acRender=render;render=function(T,rdt){_acRender(T,rdt);if(!SND.ctx||!grid)return;try{acMenus();if(started&&!over){acPack();if(!paused)acBody();else AC.t=acNow()}else sndLoop('low','p_low',false)}catch(e){AC.err=e.message}};
+const _acRender=render;render=function(T,rdt){_acRender(T,rdt);if(!SND.ctx||!grid)return;try{acMenus();if(started&&!over){acPack();if(!paused)acBody();else AC.t=acNow()}else{sndLoop('low','p_low',false);acStill()}}catch(e){AC.err=e.message}};

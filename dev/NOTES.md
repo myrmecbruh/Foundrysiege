@@ -334,7 +334,11 @@ Items carry iv (0-1): set in accept(), handed on by give(b,item,dir,iv) through 
 - All volumes go through sndV(name) in 48. A new sound needs a plain name in MIX_L, or it lands in the group Other under its file name.
 - Test: `node dev/mixer-test.js`.
 
-## Ground plants in habitats (v1.57) – user: "use all of them, but somewhat segregated (like real-world plant life concentrations) rather than everything everywhere all at once"
+## v1.57 – no footsteps: the player's body stays ambiguous (user: "footsteps are implying a bipedal anatomy of player character. I want PC to be ambiguous")
+- RULE: nothing about the player may suggest a body plan: no steps, no even beat while moving, no heartbeat, breath or voice, no walking bob.
+- 51: acGo() runs one ground loop (p_go_soil, _steel, _belt, _rock) plus p_go_whirr, louder and faster with the real speed; p_creak and p_clink (cable, backpack) come at random distances. Jump and landing are a spring, low health is a failing motor. The zapper drifts slowly instead of rocking in step (43, 11).
+
+## Ground plants in habitats (v1.58) – user: "use all of them, but somewhat segregated (like real-world plant life concentrations) rather than everything everywhere all at once"
 - 18 kinds: the six old ones remade in look D (lit tips) plus twelve new ones. Meshes and 3 detail levels come from Blender: `blender -b --factory-startup -P dev/flora/pack_game.py -- js/55-flora-data.js`. Lighter models take over at 13 m and 27 m (`FLOD`).
 - 16-grass.js: `FLORA` (one entry per kind), `HAB` (five communities with shares), `habAt()` picks the community: salt field near ore, rock garden near stone, the rest by slow noise. Clusters blur the borders; a second noise makes stands of one kind. Tune sizes with the noise scales in `habAt` and `floraClusters`.
 - `floraClusters()` entries keep x, z, rad, ty (ground, stain and sound code use them) and gained h (community).

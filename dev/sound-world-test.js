@@ -11,11 +11,11 @@ const H=()=>{window.out=[];window.ok=(n,c,x)=>out.push([n,!!c,x]);window.wait=t=
  window.go_=(x,y)=>{P.x=(x+.5)*S;P.z=(y+.5)*S;P.y=0;P.vy=0};window.H=undefined;window.H=H_;waveT=1e9;tier=3;for(const k of Object.keys(IT))inv[k]=9999;window.base=[P.x,P.z]};
 const J={
  actions:async()=>{tutEnd('skip');setTool('gun');await wait(300);ok('shift start sound',SND.log.includes('u_start'),SND.log.join(' '));
-  const[x,y]=free(4,3);go_(x+2,y+5);await wait(200);const walk=async(s,run)=>{keys.w=1;keys.shift=run;await wait(900);keys.w=0;keys.shift=0;await wait(60)};
-  P.yaw=0;await heard('walk on soil','p_soil',()=>walk());P.x=hq.cx*S;P.z=(hq.cy)*S;P.y=.2;P.yaw=0;await heard('walk on the deck','p_steel',async()=>{keys.w=1;await wait(500);keys.w=0});await loop('inside the ship','h_bay');
-  const[bx,by]=free(5,5);for(let i=0;i<8;i++)place('belt',bx+i/2,by,0,true);P.x=bx*S+.5;P.z=by*S+.5;P.y=.22;P.yaw=-Math.PI/2;await heard('walk on a belt','p_belt',async()=>{keys.w=1;await wait(520);keys.w=0});
-  const nd=nodes.find(n=>ore[n[1]*W+n[0]]);P.x=(nd[0]+.5)*S+1.5;P.z=(nd[1]+.5)*S;ok('stone near ore',acFloor()==='p_rock',acFloor());go_(x+2,y+5);await wait(100);
-  await heard('jump','p_jump',async()=>{P.vy=7.5;await wait(80)});await heard('land','p_land',()=>wait(900));
+  const[x,y]=free(4,3);go_(x+2,y+5);await wait(200);const goes=async(n,w,ms)=>{keys.w=1;await wait(ms);const l=Object.values(SND.loops).map(v=>v.n);keys.w=0;ok('moving '+n,l.includes(w)&&l.includes('p_go_whirr'),l.join(' '))};
+  P.yaw=0;await goes('over soil','p_go_soil',900);await wait(1100);ok('silent when still',!Object.keys(SND.loops).some(k=>k.startsWith('go')),Object.keys(SND.loops).join(' '));P.x=hq.cx*S;P.z=(hq.cy)*S;P.y=.2;P.yaw=0;await goes('over the deck','p_go_steel',450);await loop('inside the ship','h_bay');
+  const[bx,by]=free(5,5);for(let i=0;i<8;i++)place('belt',bx+i/2,by,0,true);P.x=bx*S+.5;P.z=by*S+.5;P.y=.22;P.yaw=-Math.PI/2;await goes('over a belt','p_go_belt',450);
+  const nd=nodes.find(n=>ore[n[1]*W+n[0]]);P.x=(nd[0]+.5)*S+1.5;P.z=(nd[1]+.5)*S;ok('stone near ore',acFloor()==='p_go_rock',acFloor());ok('stone sound loads',!!sndLoop('t','p_go_rock',true,{vol:.1}));sndLoop('t','p_go_rock',false);go_(x+2,y+5);await wait(100);
+  await heard('gear noises','p_creak',async()=>{for(let i=0;i<60&&!(SND.log.includes('p_creak')&&SND.log.includes('p_clink'));i++){AC.run=99;keys.w=1;await wait(60);if(i%8===7){go_(x+2,y+5)}}keys.w=0});ok('both kinds',SND.log.includes('p_clink'));go_(x+2,y+5);await wait(200);await heard('jump','p_jump',async()=>{P.vy=7.5;await wait(80)});await heard('land','p_land',()=>wait(900));
   await heard('hit','p_hit',()=>hurtPlayer(5));P.hp=30;P.hurtT=0;await loop('low health','p_low');P.hp=100;await wait(300);ok('low health ends',!SND.loops.low);
   await heard('down','p_down',()=>hurtPlayer(500));P.dead=.1;await heard('back up','p_up',()=>wait(300));
   if(BP.ok){await heard('backpack out','p_pack_out',()=>{bpToggle(1)},100);await heard('rack out','p_rack_open',()=>0,900);while(BP.o<1)await wait(50);await heard('rack in','p_rack_shut',()=>bpToggle(0),200);await heard('backpack away','p_pack_in',()=>0,900)}else ok('backpack model',false);

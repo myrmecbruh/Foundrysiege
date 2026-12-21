@@ -41,7 +41,7 @@ const WHITE=[1,1,1],near=(x,z,r)=>(x-P.x)**2+(z-P.z)**2<(r||190)**2;
  gl.enable(gl.BLEND);gl.depthMask(false);gl.uniform1f(U.uTr,1);flush('',true);gl.disable(gl.BLEND);gl.depthMask(true);gl.uniform1f(U.uTr,0);
  // viewmodel
  if(started&&P.dead<=0){gl.clear(gl.DEPTH_BUFFER_BIT);LAYER='vm';if(typeof zapDraw!=='function'||!zapDraw(T)){const e=eye(),ry=P.yaw+PI/2,rz=P.pitch,cy=Math.cos(ry),sy=Math.sin(ry),cz=Math.cos(rz),sz=Math.sin(rz);
-  const bobv=Math.sin(T*9)*.012*Math.min(1,Math.hypot(mvx,mvz)),kk=P.kick*.08;
+  const bobv=(Math.sin(T*1.9)+Math.sin(T*2.77+1))*.006*Math.min(1,Math.hypot(mvx,mvz)),kk=P.kick*.08;
   const vm=(m,lx,ly,lz,sx,sy_,sz_,col,a)=>{lx-=kk;ly+=bobv;put(m,e[0]+cy*cz*lx-cy*sz*ly+sy*lz,e[1]+sz*lx+cz*ly,e[2]-sy*cz*lx+sy*sz*ly+cy*lz,ry,rz,0,sx,sy_,sz_,col,a)};
   const tc=tool==='gun'?[.4,.85,1]:tool==='del'?[1,.35,.3]:tool==='inspect'?[.9,.9,.9]:C.yel;
   vm('boxc',.62,-.2,.2,.3,.07,.06,C.vm);vm('boxc',.8,-.19,.2,.12,.035,.035,C.vm2);vm('boxc',.57,-.25,.2,.05,.09,.04,C.vm);vm('boxc',.62,-.162,.2,.14,.015,.065,tc,.9);vm('boxc',.865,-.19,.2,.015,.045,.045,tc,1)}
