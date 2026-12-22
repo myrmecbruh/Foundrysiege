@@ -15,10 +15,10 @@ run(function () {
     l.applyMotionBlur(0, motion); l.applyGaussianBlur(blur);
     n = add(g, 0, BlendMode.MULTIPLY, cloud); bw(); n.applyClouds(); n.applyDifferenceClouds(); n.autoContrast(); n.applyMotionBlur(0, 70); n.invert();
     edgeGuard(g, 455, 26);
-    var m = mapEnd(g); m.adjustLevels(6, 225, 1, 0, 255); return m;
+    var m = mapEnd(g); m.adjustLevels(4, 235, 0.72, 0, 255); return m;
   }
-  var glow = flame("map glow", 1, 1.9, 60, 34, 25), body = flame("map body", 0.96, 1.05, 46, 9, 50), core = flame("map core", 0.68, 0.5, 40, 6, 10);
-  colourLayer("glow", col(190, 190, 190), glow).opacity = 42;
+  var glow = flame("map glow", 1, 1.9, 80, 40, 30), body = flame("map body", 0.96, 1.05, 70, 14, 65), core = flame("map core", 0.68, 0.5, 60, 10, 25);
+  colourLayer("glow", col(190, 190, 190), glow).opacity = 60;
   colourLayer("flame", col(228, 228, 228), body).opacity = 85;
   colourLayer("white-hot core", col(255, 255, 255), core);
   finish("fx_mz_jet");

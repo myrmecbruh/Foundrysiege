@@ -24,8 +24,6 @@ function zhPick(){const o=eye(),f=fwd();let t=aim.hit?aim.t:99,s=null,fake=null;
  return{s:t<40?s:null,fake,plant:pl&&pl.k}}
 const zhR=()=>Math.random(),zhV=s=>(zhR()-.5)*s,zhN=v=>{const l=Math.hypot(...v)||1;return v.map(c=>c/l)};
 // ---- assets: Blender debris meshes and Photoshop sprites ----
-// muzzle flashes borrow these two until their own pictures (models/flash) have been made in Photoshop
-const ZH_PIC={mz_jet:'spark',mz_star:'flash',mz_arc:'flash',mz_shot:'spark'};
 function zhMesh(b64,idx){const raw=atob(b64),u8=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)u8[i]=raw.charCodeAt(i);const dv=new DataView(u8.buffer);
  for(const k in idx){const[o,nv]=idx[k],g=Gm();for(let i=0;i<nv;i++){const a=o+i*9,x=dv.getInt16(a,true)/16000,y=dv.getInt16(a+2,true)/16000,z=dv.getInt16(a+4,true)/16000;g.p.push(x,y,z);g.n.push(dv.getInt8(a+6)/127,dv.getInt8(a+7)/127,dv.getInt8(a+8)/127);g.u.push(x+.5,z+.5)}
   mesh('hfx_'+k,g)}}
@@ -37,7 +35,7 @@ precision mediump float;in vec2 vU;in vec4 vC;uniform sampler2D uS;uniform float
  const sh=(ty,src)=>{const x=gl.createShader(ty);gl.shaderSource(x,src);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(x));return x};
  const P=gl.createProgram();gl.attachShader(P,sh(gl.VERTEX_SHADER,VS));gl.attachShader(P,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(P);ZH.P=P;ZH.u={vp:gl.getUniformLocation(P,'uVP'),s:gl.getUniformLocation(P,'uS'),add:gl.getUniformLocation(P,'uAdd')};
  ZH.vao=gl.createVertexArray();gl.bindVertexArray(ZH.vao);ZH.vb=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,ZH.vb);for(const[l,n,o]of[[0,3,0],[1,2,12],[2,4,20]]){gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,n,gl.FLOAT,false,36,o)}gl.bindVertexArray(null);
- for(const n of['spark','flash','dust','spore','scorch','mz_jet','mz_star','mz_arc','mz_shot']){const t=gl.createTexture(),i=new Image();i.onload=()=>{gl.activeTexture(gl.TEXTURE9);gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,i);gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);gl.activeTexture(gl.TEXTURE0);ZH.tex[n]=t};i.onerror=()=>console.warn('missing picture fx_'+n);i.src='tx/fx_'+(ZH_PIC[n]||n)+'.png'}
+ for(const n of['spark','flash','dust','spore','scorch','mz_jet','mz_star','mz_arc','mz_shot']){const t=gl.createTexture(),i=new Image();i.onload=()=>{gl.activeTexture(gl.TEXTURE9);gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,i);gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);gl.activeTexture(gl.TEXTURE0);ZH.tex[n]=t};i.onerror=()=>console.warn('missing picture fx_'+n);i.src='tx/fx_'+n+'.png'}
  ZH.ok=true}
 // ---- spawning ----
 // a debris piece: m mesh, p metres, v m/s, s size, c colour, g glow (hot metal cools from g to 0)

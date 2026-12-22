@@ -18,6 +18,9 @@ const srv=http.createServer((q,r)=>{let u=decodeURIComponent(q.url.split('?')[0]
  await pg.evaluate(()=>{setTool('gun');foe('crawl',4,.6);foe('crawl',5,-1.5);foe('brute',7,1);P.x=__g.cx*S-3.2;P.z=__g.cy*S+7;P.y=0;look(__g.cx*S+3,1.8,__g.cy*S);shot();tick(20);shot()});
  await save('gun',()=>{let i=0;__g.cd=0;do tick(1);while(!__g.fl&&++i<40);shot();const u=shot();ok('a shot makes light ('+DL.n+' lights)',DL.n>=3&&DL.fl.length>0);return u});
  await save('gun2',()=>{__now+=33;return shot()});
+ await save('close',()=>{const p=[P.x,P.z];P.x=__g.cx*S+1.2;P.z=__g.cy*S+3.6;look(__g.cx*S+1.4,1.9,__g.cy*S);let i=0;shot();__g.cd=0;do tick(1);while(!__g.fl&&++i<40);shot();__now+=12;return shot()});
+ await save('casing',()=>{for(let i=0;i<4;i++){tick(1);shot()}ok('a casing flies',ZH.bits.some(b=>b.m==='hfx_casing'));return shot()});
+ await pg.evaluate(()=>{P.x=__g.cx*S-3.2;P.z=__g.cy*S+7;look(__g.cx*S+3,1.8,__g.cy*S)});
  await save('swarm',()=>{enemies=[];__g.st.am=0;for(const[t,x,y]of[['crawl',4,2],['crawl',5,0],['crawl',5.5,3],['crawl',7,1],['brute',8,-2],['fly',6,-1],['crawl',3,-1],['crawl',7,4]])foe(t,x,y);shot();tick(3);shot();return shot()});
  await save('chrome',()=>{const e=enemies.find(e=>e.t==='brute');P.x=e.x*S-6;P.z=e.y*S+5;look(e.x*S,1.4,e.y*S);tick(2);shot();return shot()});
  for(const[n,k]of[['zap-shoot','shoot'],['zap-mine','mine'],['zap-weld','weld']])await save(n,`(()=>{enemies=[];const k='${k}';if(k==='mine'){const o=nodes[0];P.x=(o[0]+.5)*S-4;P.z=(o[1]+.5)*S+4;P.y=0;look((o[0]+.5)*S,1,(o[1]+.5)*S)}else{P.x=__g.cx*S-4;P.z=__g.cy*S+4.5;P.y=0;if(k==='weld'){__g.mods[2].hp=1;__g.hp=__g.mhp*.4;look(__g.cx*S,1,__g.cy*S)}else{foe('crawl',1.6,1.2);const e=enemies[0];look(e.x*S,.65,e.y*S)}}for(let i=0;i<40;i++){doAim();if(i%5===0)fire();__now+=33.3;if(i>17)shot()}fire();__now+=12;shot();return shot()})()`);
