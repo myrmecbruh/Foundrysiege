@@ -10,7 +10,7 @@ const MOD={
  out:{n:'Output port',v:[[0,0,0]],cost:{fe:2},rule:'port',c:'#e8a030',d:'Pushes products onto a belt on the side it faces. Above the bottom layer a chute drops them down.'},
  store:{n:'Storage bay',v:SLAB,cost:{fe:4},c:'#7a8494',d:'+200 item storage.'},
  armor:{n:'Armour',v:[[0,0,0],[1,0,0]],cost:{arm:2},rule:'outer',c:'#5c636d',d:'200 HP shield: absorbs hits from its side before they reach what is behind it. Must sit on an outer face.'},
- drill:{n:'Drill head',v:SLAB,cost:{motor:1,gear:2,fe:2},rule:'bottom',pow:8,pol:1,c:'#c48a3a',d:'Bottom layer, over an ore node: 30 ore/min. The frame stands on legs over the ore and the bit reaches down to it.'},
+ drill:{n:'Drill head',v:SLAB,cost:{motor:1,gear:2,fe:2},rule:'bottom',pow:8,pol:1,c:'#c48a3a',d:'Bottom layer, whole drill directly over an ore node: 30 ore/min. The frame stands on legs over the ore and the bit reaches down to it.'},
  furnace:{n:'Furnace',v:CUBE,cost:{fe:6,arm:2},pow:10,pol:2,c:'#8a4a2a',d:'Ore to plates, 15/min. Runs at half speed unless a fan touches it.'},
  press:{n:'Press',v:[[0,0,0],[1,0,0],[2,0,0],[1,1,0]],cost:{motor:1,fe:4},pow:6,pol:1,c:'#5f7f9a',d:'Iron plates to rods (30/min), gears (15/min) or armour (10/min); click it to pick.'},
  drawer:{n:'Drawer',v:[[0,0,0],[1,0,0]],cost:{motor:1,fe:2},pow:4,c:'#b0703a',d:'Copper plates to wire, 30 wire/min.'},
@@ -30,7 +30,7 @@ function modFit(b,k,vx,face){const[nx,ny,nz]=fdim(b),M=MOD[k],occ=fOcc(b),set=ne
  for(const v of vx){if(v[0]<0||v[1]<0||v[2]<0||v[0]>=nx||v[1]>=ny||v[2]>=nz)return 'Does not fit inside the frame';if(occ.has(v.join()))return 'Slots taken'}
  if((M.tier||1)>tier)return 'Locked — reach tier '+M.tier;
  const outer=v=>v[0]===0||v[1]===0||v[0]===nx-1||v[1]===ny-1||v[2]===nz-1;
- if(M.rule==='bottom'){if(vx.some(v=>v[2]!==0))return 'Must be on the bottom layer';if(k==='drill'&&!vx.some(v=>ore[(b.y+(v[1]>>1))*W+b.x+(v[0]>>1)]))return 'Must sit over an ore node'}
+ if(M.rule==='bottom'){if(vx.some(v=>v[2]!==0))return 'Must be on the bottom layer';if(k==='drill'&&!vx.every(v=>ore[(b.y+(v[1]>>1))*W+b.x+(v[0]>>1)]))return 'The whole drill must sit directly over an ore node'}
  if(M.rule==='top'&&Math.max(...vx.map(v=>v[2]))!==nz-1)return 'Its top must be the frame\'s top layer';
  if(M.rule==='outer'&&!vx.some(outer))return 'Must be on an outer face';
  if(M.rule==='port'){if(face<0)return 'No outer face here'}
@@ -111,7 +111,11 @@ function modCandidate(){const r=frameRay();if(!r||!r.anchor||r.b.ghost)return r?
   const e=modFit(r.b,modK,vx,face);if(!e)return{b:r.b,vx,face,hit:r.hit};if(!firstErr)firstErr={b:r.b,vx,face,err:e}}
  return firstErr}
 function modPlace(){const c=modCandidate();if(!c||!c.vx||c.err){if(c&&c.err)toast(c.err,1);return}c.b.mods.push({k:modK,vx:c.vx,face:c.face,ghost:1,paid:0,wp:0,p:0});frameCalc(c.b);P.kick=.5}
-function modWeld(b,dt){const m=b.mods.find(m=>m.ghost);if(!m)return false;
+// which ghost module the Zapper works on: the one you aim at if its parts are paid or in reach, else one already started, else any you have the parts for (v1.73: was strictly in order)
+function modNext(b){const g=b.mods.filter(m=>m.ghost);if(g.length<2)return g[0]||null;
+ const near=nearHQ(),ok=m=>{if(m.paid)return true;const c=MOD[m.k].cost;for(const k in c)if((pack[k]||0)+(near?inv[k]||0:0)<c[k])return false;return true};
+ const r=frameRay(),a=r&&r.b===b&&r.hit&&r.hit.m.ghost?r.hit.m:null;if(a&&ok(a))return a;return g.find(m=>m.paid)||g.find(ok)||a||g[0]}
+function modWeld(b,dt){const m=modNext(b);if(!m)return false;
  if(!m.paid){const miss=payParts(MOD[m.k].cost,nearHQ());if(miss){if(time>weldMsgT){weldMsgT=time+2;toast('Need '+costStr(miss)+' for '+MOD[m.k].n+(nearHQ()?'':' (refill at the HQ)'),1)}return true}m.paid=1}
  m.wp=Math.min(1,m.wp+dt/(1+Object.values(MOD[m.k].cost).reduce((a,v)=>a+v,0)*.15));if(m.wp>=1){m.ghost=0;frameCalc(b);burst(b.cx,b.cy,1,10,'#9fe8ff',3);toast(MOD[m.k].n+' fitted')}return true}
 // Disassemble tool target: the module under the crosshair, or null for the whole machine (frame edges, empty slots)

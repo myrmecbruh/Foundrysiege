@@ -45,8 +45,11 @@ function bpAddFrom(b){if(!b||!FR[b.t]||!b.mods.length){toast('Fit some modules f
  const bp={id,name:bpSuggest(d),fr:d.fr,m:d.m,set:d.set};BPS.push(bp);bpRegister(bp);bpSave();bpCur=id;toast('Saved blueprint “'+bp.name+'”',1);bpRefresh();return bp}
 function bpDelete(id){const i=BPS.findIndex(x=>x.id===id);if(i<0)return;for(const b of blds)if(b.preset===bpKey(id))b.preset=null;BPS.splice(i,1);if(tool===bpKey(id))setTool('gun');bpUnregister(id);bpSave();if(bpCur===id)bpCur=BPS.length?BPS[0].id:null;bpRefresh()}
 function bpRename(id,n){const bp=BPS.find(x=>x.id===id);if(!bp)return;n=String(n||'').trim().slice(0,24)||bpSuggest(bp,bp); /* cleared: back to the suggested name */bp.name=n;DEF[bpKey(id)].n=n;bpSave();if(tool===bpKey(id))setTool(tool);else bpRefresh()}
-// blueprints follow frame placement rules (ore is fine); parts are paid when welding
-const _bpCanPlace=canPlace;canPlace=function(t,x,y,d){if(PRESET[t]&&PRESET[t].bp){const e=_bpCanPlace(PRESET[t].fr,x,y,d);return e&&e.startsWith('Need ')?null:e}return _bpCanPlace(t,x,y,d)};
+// blueprints follow frame placement rules (ore is fine, and a drill needs it under all of it); parts are paid when welding
+// tiles under a blueprint's drills, relative to its corner; a drill lies on one tile (or straddles two, which never fits)
+function bpDrills(t,d){const p=PRESET[t];if(!p||!p.m.some(m=>m[0]==='drill'))return[];const b=mk(p.fr,0,0,d),s=new Set();for(const[k,cv]of p.m)if(k==='drill')for(const c of cv){const v=canon(b,c[0],c[1],c[2]);s.add((v[0]>>1)+','+(v[1]>>1))}return[...s].map(q=>q.split(',').map(Number))}
+const _bpCanPlace=canPlace;canPlace=function(t,x,y,d){if(PRESET[t]&&PRESET[t].bp){const e=_bpCanPlace(PRESET[t].fr,x,y,d);if(e&&!e.startsWith('Need '))return e;
+  return bpDrills(t,d).every(q=>ore[(y+q[1])*W+x+q[0]])?null:'The whole drill must sit directly over an ore node'}return _bpCanPlace(t,x,y,d)};
 // placing applies the saved settings (port filters, recipe, switch mode, targeting)
 const _bpPlace=place;place=function(t,x,y,d,quiet){const b=_bpPlace(t,x,y,d,quiet);if(b&&PRESET[t]&&PRESET[t].set){for(const k in PRESET[t].set)b[k]=PRESET[t].set[k];frameCalc(b)}return b};
 // ghost preview: presets and blueprints draw as their frame with modules (not the old building models)

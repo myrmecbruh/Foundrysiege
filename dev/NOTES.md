@@ -376,3 +376,8 @@ Sprites from Photoshop: tx/fx_spark|flash|spore (additive) and fx_dust|scorch (a
 - Ore crystals never shrink. The drill bit extends on three shaft sections to the crystal's top (drillDepth) and folds up when it stops.
 - gun(): barrels tilt (b.pit), shots leave the barrel tips, findTarget only returns targets sees() can see. Walls, modules, legs, rock, crystals and the HQ block; belts, ghosts and the gun's own machine don't. b.blk shows a hint in the panel. HQ guns ignore their own hull. Arc towers are unchanged.
 - Test: dev/stilts-test.js.
+
+## Power range, welding order, drill rule, invasion blinker (v1.73)
+js/69-power-range.js: yellow markers (Blender, models/range) outline powered ground while a frame, blueprint, relay or hookup is held; labels and a toast say how many metres an unpowered relay or hookup is short. Its reach maths must match buildNets (21-gaps.js).
+modNext (19-frames.js) picks the ghost module to weld: aimed at, then started, then any with parts. A drill needs ore under all of it (modFit, bpDrills). hotNests (11-render.js) returns one fabricator, the next to launch; startWave makes them launch in turn so that stays true.
+Check: `node dev/placement-test.js . [screenshot prefix]`.

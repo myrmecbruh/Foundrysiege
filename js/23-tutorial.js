@@ -38,7 +38,7 @@ const tutChips=(f,ks)=>ks.map(k=>`<button class="tutmk" data-mk="${k}">${tutChk(
 const tutLayBtn=w=>`<button class="tutmk" data-lay="${w}">Lay them out for me</button>`;
 const oreN=t=>t==='io'?'iron':'copper';
 const tutCraft=()=>tK(' Short of parts? <b>Craft missing (C)</b> queues them at the HQ workbench, <b>Pack them (G)</b> takes them from there.',' Short of parts? <b>Craft missing</b> in the list on the right queues them.');
-const tutWeldTxt=(f,ks)=>{const n=f?f.mods.filter(m=>!m.ghost).length:0,all=Math.max(ks.length,f?f.mods.length:0);return `${f&&f.ghost?'Weld the frame, then e':'E'}ach module: hold the Zapper on it until it is solid. <b>${n}/${all}</b>`};
+const tutWeldTxt=(f,ks)=>{const n=f?f.mods.filter(m=>!m.ghost).length:0,all=Math.max(ks.length,f?f.mods.length:0);return `${f&&f.ghost?'Weld the frame, then e':'E'}ach module: hold the Zapper on it until it is solid, in any order. <b>${n}/${all}</b>`};
 const TUT_STEPS=[
  // 1 · by hand
  {c:'By hand',t:'mine',hl:'gun',txt:()=>`Zap ore: ${tK('pick the Zapper (F) and hold fire','pick the Zapper and hold the yellow button')} on an ore crystal. 3 zaps = 1 ore, and the HQ furnace smelts it into plates. <b>${Math.min(TUT.mined,5)}/5</b>`,done:()=>TUT.mined>=5||!!tutFrame()},
@@ -47,16 +47,16 @@ const TUT_STEPS=[
  // 2 · first miner
  {c:'First miner',t:'frame',hl:'frame',txt:()=>`Place a frame: pick <b>Frame</b>${tK(' (2)','')} (1×1×1) and put it over an ore node, ideally ${ic('io')} iron. It goes down as a see-through ghost, standing on legs over the ore.`,done:()=>!!tutFrame()},
  {c:'First miner',t:'weldf',hl:'gun',txt:()=>`Weld the frame: hold the Zapper on the ghost, up above the ore, until it turns solid.`,done:()=>{const f=tutFrame();return f&&!f.ghost}},
- {c:'First miner',t:'fit',hl:'module',txt:()=>{const f=tutFrame();return `Fit modules: pick one, aim into the frame and ${tK('click','tap the yellow button')}. ${tutChips(f,TUT_MODS)} The drill fills the bottom and reaches down to the ore; R turns a port to face where its belt will go.`},done:()=>tutAll(tutFrame(),TUT_MODS)},
+ {c:'First miner',t:'fit',hl:'module',txt:()=>{const f=tutFrame();return `Fit modules: pick one, aim into the frame and ${tK('click','tap the yellow button')}. ${tutChips(f,TUT_MODS)} The drill goes on the bottom, all of it directly over the ore, and reaches down to it; R turns a port to face where its belt will go.`},done:()=>tutAll(tutFrame(),TUT_MODS)},
  {c:'First miner',t:'weldm',hl:'gun',txt:()=>tutWeldTxt(tutFrame(),TUT_MODS),done:()=>tutBuilt(tutFrame())},
- {c:'First miner',t:'power',hl:null,txt:()=>`Power it: the frame must be within 34 m of the HQ, or chain power relays (12 m apart) out to it.`,done:()=>tutPow(tutFrame())},
+ {c:'First miner',t:'power',hl:null,txt:()=>`Power it: the frame must be within 34 m of the HQ, or chain power relays (up to 12 m apart) out to it. Yellow markers on the ground show the range while you hold a frame; a red lamp on a relay or hookup means out of reach.`,done:()=>tutPow(tutFrame())},
  {c:'First miner',t:'belt',hl:'belt',txt:()=>`Belt${tK(' (1)','')} from the yellow output port to one of the HQ's six lit intakes (arrows mark them while you hold the Conveyor). ${tK('Hold and sweep','Hold the yellow button and sweep')} to lay a line.`,done:()=>TUT.belted>0||tutTwoOres()},
  // 3 · second ore, also into the HQ for now: the HQ needs both plates to craft everything that follows
  {c:'Second ore',t:'bp',hl:null,txt:()=>`Ammo needs ${ic('fe')} iron and ${ic('cu')} copper. Save your miner: ${tK('click it with the Zapper','tap FIRE on it')} and press <b>Save as blueprint</b>. It is named after what it does; type over the name to change it.`,done:()=>(typeof BPS!=='undefined'&&BPS.length>0)||tutTwoOres()},
  {c:'Second ore',t:'miner2',hl:'bp',txt:()=>{const s=tutOresMined(),need=s.has('io')?'co':'io';return `Pick <b>Blueprint</b>${tK(' (4)','')} and place a copy over a ${ic(need)} ${oreN(need)} ore node, then weld the frame and its modules.${tutCraft()}`},done:tutTwoOres},
  {c:'Second ore',t:'belt2',hl:'belt',txt:()=>`Belt it to an HQ intake too. For now both ores feed the HQ, which smelts them into the plates you craft with.`,done:()=>(TUT.oreIn.io>0&&TUT.oreIn.co>0)||TUT.pl.fe+TUT.pl.cu>0},
  // 4 · smelters, one per ore, so each plate gets its own belt to the assembler
- {c:'Smelter',t:'smf',hl:'frame',txt:()=>`A smelter turns ore into plates. Pick <b>Frame</b> and press it again (or E) until it reads <b>1×1×2</b>, a tower. Place it on open ground between your miners, within 34 m of the HQ, and weld it.${tutCraft()}`,done:()=>{const f=tutSm();return f&&!f.ghost}},
+ {c:'Smelter',t:'smf',hl:'frame',txt:()=>`A smelter turns ore into plates. Pick <b>Frame</b> and press it again (or E) until it reads <b>1×1×2</b>, a tower. Place it on open ground between your miners, inside the yellow power range markers, and weld it.${tutCraft()}`,done:()=>{const f=tutSm();return f&&!f.ghost}},
  {c:'Smelter',t:'smfit',hl:'module',txt:()=>{const f=tutSm();return `Fit the smelter: ${tutChips(f,SM_MODS)} or ${tutLayBtn('smelter')}. The fan must touch the furnace or it runs at half speed.`},done:()=>tutAll(tutSm(),SM_MODS)},
  {c:'Smelter',t:'smweld',hl:'gun',txt:()=>tutWeldTxt(tutSm(),SM_MODS)+tutCraft()+(tutPow(tutSm())||tutSm()&&tutSm().ghost?'':' Keep it within 34 m of the HQ for power.'),done:()=>tutDone(tutSm(),SM_MODS)},
  {c:'Smelter',t:'sm2',hl:'bp',txt:()=>`One smelter per ore keeps iron and copper on separate belts. Save this smelter as a blueprint (${tK('click it','tap FIRE on it')}, <b>Save as blueprint</b>) and place a copy beside it, facing the same way. Weld it. <b>${Math.min(tutSms().length,2)}/2</b>${tutCraft()}`,done:()=>tutSms().length>=2},

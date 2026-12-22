@@ -16,6 +16,6 @@ function updEnemy(e,dt){if(e.hit>0)e.hit-=dt;
  else moveTo(e,bx+e.ox,by+e.oy,dt)}
 function startWave(){waveN++;if(waveN%3===0||!nests.length){addNest();toast('A new fabricator has come online',1)}
  let budget=6+waveN*5+threat()*.5;const list=[];while(budget>0){const r=rnd();let t='crawl';if(waveN>=4&&r<.15)t='fly';else if(waveN>=2&&r<.35)t='brute';budget-=EN[t].cost;list.push(t)}
- const src=plan&&plan.filter(n=>nests.includes(n)).length?plan.filter(n=>nests.includes(n)):nests;plan=null;list.forEach((t,k)=>spawnQ.push({t,at:time+k*25/list.length,n:src[rnd()*src.length|0]}));
+ const src=plan&&plan.filter(n=>nests.includes(n)).length?plan.filter(n=>nests.includes(n)):nests;plan=null;list.forEach((t,k)=>spawnQ.push({t,at:time+k*25/list.length,n:src[Math.floor(k*src.length/list.length)]})); // fabricators launch one after another, so the single blinker always shows where drones come from
  waveT=Math.max(150,360-threat()*1.2-waveN*6);toast('Wave '+waveN+' — '+list.length+' drones inbound from the fabricators!',1)}
 

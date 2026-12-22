@@ -46,7 +46,7 @@ const WHITE=[1,1,1],near=(x,z,r)=>(x-P.x)**2+(z-P.z)**2<(r||190)**2;
 let flashT=0;
 function overlay(T){oc.setTransform(pr,0,0,pr,0,0);oc.clearRect(0,0,VW,VH);if(!grid)return;
  for(const b of blds)if(b.hp<b.mhp&&!b.dead){const d=Math.hypot(b.cx*S-P.x,b.cy*S-P.z);if(d>70)continue;const q=proj(b.cx*S,BH[b.t]+(b.up||0)+1,b.cy*S);if(q)bar2(q[0],q[1],Math.min(90,26+b.fw*12),b.hp/b.mhp)}
- for(const b of blds)if(b.mods&&!b.ghost&&!b.dead&&b.mods.some(m=>m.ghost)){const d=Math.hypot(b.cx*S-P.x,b.cy*S-P.z);if(d>40)continue;const q=proj(b.cx*S,BH[b.t]+(b.up||0)+1.6,b.cy*S),n=b.mods.filter(m=>m.ghost).length,m=b.mods.find(m=>m.ghost);if(q){oc.font='11px system-ui';oc.textAlign='center';oc.fillStyle='#e8f6ff';oc.fillText(n+' module'+(n>1?'s':'')+' to weld · '+MOD[m.k].n+' '+Math.round(m.wp*100)+'%',q[0],q[1]-8)}}
+ for(const b of blds)if(b.mods&&!b.ghost&&!b.dead&&b.mods.some(m=>m.ghost)){const d=Math.hypot(b.cx*S-P.x,b.cy*S-P.z);if(d>40)continue;const q=proj(b.cx*S,BH[b.t]+(b.up||0)+1.6,b.cy*S),n=b.mods.filter(m=>m.ghost).length,m=modNext(b);if(q){oc.font='11px system-ui';oc.textAlign='center';oc.fillStyle='#e8f6ff';oc.fillText(n+' module'+(n>1?'s':'')+' to weld · '+MOD[m.k].n+' '+Math.round(m.wp*100)+'%',q[0],q[1]-8)}}
  for(const b of blds)if(b.ghost&&!b.dead){const d=Math.hypot(b.cx*S-P.x,b.cy*S-P.z);if(d>60)continue;const q=proj(b.cx*S,BH[b.t]+(b.up||0)+1.6,b.cy*S);if(q){oc.fillStyle='#000a';oc.fillRect(q[0]-40,q[1]-4,80,8);oc.fillStyle=b.paid?'#5fd0ff':'#ffc24a';oc.fillRect(q[0]-40,q[1]-4,80*b.wp,8);oc.font='11px system-ui';oc.textAlign='center';oc.fillStyle='#e8f6ff';oc.fillText(b.paid?'Welding '+Math.round(b.wp*100)+'%':'Ghost: weld with the Zapper',q[0],q[1]-8)}}
  for(const e of enemies)if(e.hp<e.mhp){const q=proj(e.x*S,EH[e.t]+EN[e.t].k,e.y*S);if(q&&Math.hypot(e.x*S-P.x,e.y*S-P.z)<70)bar2(q[0],q[1],30,e.hp/e.mhp)}
  for(const n of nests){const q=proj(n.cx*S,4.5,n.cy*S);if(q&&Math.hypot(n.cx*S-P.x,n.cy*S-P.z)<100)bar2(q[0],q[1],60,n.hp/n.mhp)}
@@ -61,7 +61,9 @@ function overlay(T){oc.setTransform(pr,0,0,pr,0,0);oc.clearRect(0,0,VW,VH);if(!g
 function rich(parts,x,y,col){oc.font='12px system-ui';oc.textAlign='left';let w=0;for(const q of parts)w+=typeof q==='string'?oc.measureText(q).width:16;let px=x-w/2;oc.fillStyle='#000a';oc.fillRect(px-6,y-12,w+12,20);for(const q of parts){if(typeof q==='string'){oc.fillStyle=col||'#ffd9a0';oc.fillText(q,px,y+2);px+=oc.measureText(q).width}else{oc.drawImage(ICV[q.i],px,y-9,15,15);px+=16}}}
 function bar2(x,y,w,f){oc.fillStyle='#000b';oc.fillRect(x-w/2,y,w,5);oc.fillStyle=f>.5?'#5ad16b':f>.25?'#ffc24a':'#ff5a4a';oc.fillRect(x-w/2,y,w*f,5)}
 const mm=$('mm'),mc=mm.getContext('2d');
-function hotNests(){return new Set([...(plan||[]),...(raidNest?[raidNest]:[]),...spawnQ.map(q=>q.n)].filter(n=>n&&nests.includes(n)))}
+// only the fabricator that launches next blinks (v1.73): the one sending drones right now, else whichever comes first, the next raid or the next wave
+function hotNests(){const live=n=>n&&nests.includes(n);let q=null;for(const s of spawnQ)if(live(s.n)&&(!q||s.at<q.at))q=s;
+ const n=q?q.n:live(raidNest)&&threat()>40&&raidT<waveT?raidNest:(plan||[]).find(live);return new Set(n?[n]:[])}
 function minimap(){if(!grid)return;const k=2;mc.drawImage(ground,0,0,288,192);mc.fillStyle='#00000030';mc.fillRect(0,0,288,192);
  for(const b of blds){mc.fillStyle=b===hq?'#f2b33d':BELTY[b.t]?'#8b95a3':b.t==='wall'?'#c9c5bd':b.mods&&b.mods.some(m=>(m.k==='gun'||m.k==='arc')&&!m.ghost)?'#7fe07a':b.ghost?'#5fa8ff80':'#5fa8ff';mc.fillRect(b.x*k,b.y*k,b.fw*k,b.fh*k)}
  mc.fillStyle='#7a2a1a';for(const w of new Set(wrecks.values()))mc.fillRect(w.x*k,w.y*k,w.fw*k,w.fh*k);
