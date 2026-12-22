@@ -2,7 +2,7 @@
 let mvx=0,mvz=0;const keys={};
 function terrH(x,z){let h=0;const e=(cx,cz,cy,rx,ry,rz)=>{const dx=(x-cx)/rx,dz=(z-cz)/rz,q=1-dx*dx-dz*dz;if(q>0)h=Math.max(h,cy+ry*Math.sqrt(q))};
  for(const r of rocksL){if(Math.abs(r[0]-x)>r[2]||Math.abs(r[1]-z)>r[2])continue;e(r[0],r[1],0,r[2]*.48,r[3]*MESH['rock'+r[5]].top*.96,r[2]*.45)}
- for(const n of nodes){const i=n[1]*W+n[0],o=ore[i];if(!o||grid[i])continue;const nx=(n[0]+.5)*S,nz=(n[1]+.5)*S;if(Math.abs(nx-x)>6||Math.abs(nz-z)>6)continue;  for(let j=0;j<3;j++){const sc=(j?1.7:3.4)*(.85+hash(i*37+j)*.3),a=j/3*6.28+hash(i+j)*2,rr=j?1.6+hash(i*41+j)*.6:0;e(nx+Math.cos(a)*rr,nz+Math.sin(a)*rr,0,sc*.45,sc*MESH['m_'+o.t+((i+j)%3)].top*.95,sc*.45)}}return h}
+ for(const n of nodes){const i=n[1]*W+n[0],o=ore[i];if(!o)continue;const nx=(n[0]+.5)*S,nz=(n[1]+.5)*S;if(Math.abs(nx-x)>6||Math.abs(nz-z)>6)continue;  for(let j=0;j<3;j++){const sc=(j?1.7:3.4)*(.85+hash(i*37+j)*.3),a=j/3*6.28+hash(i+j)*2,rr=j?1.6+hash(i*41+j)*.6:0;e(nx+Math.cos(a)*rr,nz+Math.sin(a)*rr,0,sc*.45,sc*MESH['m_'+o.t+((i+j)%3)].top*.95,sc*.45)}}return h}
 function blocks(tx,ty){if(tx<0||ty<0||tx>=W||ty>=H)return true;const i=ty*W+tx;const b=grid[i];return !!b&&!WALK[b.t]}
 // how deep a body at (nx,nz) sits inside things (<=0 = free). Inside a box the depth keeps growing toward its middle, so stepping out always reads as shallower.
 function boxPen(x,z,x0,x1,z0,z1,r){const qx=Math.max(x0,Math.min(x1,x)),qz=Math.max(z0,Math.min(z1,z));if(qx!==x||qz!==z)return r-Math.hypot(x-qx,z-qz);return r+Math.min(x-x0,x1-x,z-z0,z1-z)}

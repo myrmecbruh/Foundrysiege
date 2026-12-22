@@ -371,9 +371,27 @@ js/64-zap-hits.js (was 57-zap-hits.js) wraps fire(): zhPick() picks what a shot 
 Debris meshes from Blender: models/hit_fx/debris.py (run headless) -> debris.json, packed into js/63-hit-fx-data.js (int16 pos /16000 + int8 normal), meshes hfx_soil0-2, hfx_stone0-2, hfx_shred0-2, hfx_sliver0-1, made on the first frame (zhReady: needs gl + IB). Ore hits throw the mineral chunk meshes m_<ore>k*.
 Sprites from Photoshop: tx/fx_spark|flash|spore (additive) and fx_dust|scorch (alpha), sources models/hit_fx/*.psd + scripts/*.jsx. Drawn by zhSprites() in 64-zap-hits.js after the see-through pass (flush hook), own small shader on texture unit 9; billboards, streaks along velocity (sparks), flat ground decals (scorch, 8 s).
 
-## vNEXT – enemy footprints, step dust, downwash and deaths (user: "enemy walking particles & footprints & dustoff", "enemy death animations")
-- Looks only: a killed enemy leaves `enemies`/`nests` at once, as before. js/66-enemy-fx.js keeps the body in EF.dead and draws the fall, the melt, a puddle (stays 9-34 s, then soaks in) and a stain. hurt() is wrapped; the old burst() cubes are muted there.
-- Deaths: models/enemy_fx/deathsim.py drops every bone chain as a soft rope (limbs let go one by one, KIND.go), death.py runs it headless in Blender, keys the rigs (deaths.blend), models puddles along the fallen body and the droplets, and exports; pack.py -> js/65-enemy-death-data.js. The frames sit in each kind's bone texture after the walk loop; instance value iC.y = progress 0..1 (below 0 = loose mesh without bones, size -iC.y, squash iB.x). `hits` in the data = when and where a body slaps the ground (dust, clods, droplets).
+## v1.72 – frames over ore on legs, tilting guns, blocked shots
+- js/68-stilts.js. A frame whose footprint covers an ore tile gets b.up (3 m) and b.hole in mk(); slot numbers still start at 0, so placement rules don't change. slotW, frameRay, txMod, wrModA and everything using BH add b.up. Ports use the lift belt down to the ground.
+- Ore crystals never shrink. The drill bit extends on three shaft sections to the crystal's top (drillDepth) and folds up when it stops.
+- gun(): barrels tilt (b.pit), shots leave the barrel tips, findTarget only returns targets sees() can see. Walls, modules, legs, rock, crystals and the HQ block; belts, ghosts and the gun's own machine don't. b.blk shows a hint in the panel. HQ guns ignore their own hull. Arc towers are unchanged.
+- Test: dev/stilts-test.js.
+
+## Power range, welding order, drill rule, invasion blinker (v1.73)
+js/69-power-range.js: yellow markers (Blender, models/range) outline powered ground while a frame, blueprint, relay or hookup is held; labels and a toast say how many metres an unpowered relay or hookup is short. Its reach maths must match buildNets (21-gaps.js).
+modNext (19-frames.js) picks the ghost module to weld: aimed at, then started, then any with parts. A drill needs ore under all of it (modFit, bpDrills). hotNests (11-render.js) returns one fabricator, the next to launch; startWave makes them launch in turn so that stays true.
+Check: `node dev/placement-test.js . [screenshot prefix]`.
+
+## v1.74 – workbench, storage and machine screens show the products (user: "workbench improved model and animation and show product", "storage module: show contents", "screens dynamically placed to show upcoming product")
+- js/70-fab.js, meshes js/69-fab-data.js + tx/fab_*, screen pictures tx/scr_*. The storage bay replaced the old one inside 31-textured-data.js (tx/store_*) and 59-wreck-data.js. Looks only, no rule changed. Sources: models/fab.
+- Workbench: benchDraw() is called by hqDraw. Bench space is decimetres (x along, y away, z up). Product grows by height (mode 4 in 32-textured.js); the last four made wait on the rollers until they leave the stock. The old bench is gone from 37-hq-data.js.
+- Storage: stoPlan() deals the frame's stock over all its bays, 4 cells of 50 each; stoShow() piles it up. Only the top layer beyond 18 m, nothing beyond 90 m.
+- Machine screens: scrSpot() picks a top corner clear of guns, relays, taller neighbours and other screens, near an output. The head swivels to the player and the picture fills from below with progress (mode 5). Two products (press + drawer) take turns every 3 s. Dark without power.
+- Picture sheet order: SCR_CELL. New item = new cell in models/fab/icons.py + screens.jsx.
+
+## v1.75 – enemy footprints, step dust, downwash and deaths (user: "enemy walking particles & footprints & dustoff", "enemy death animations")
+- Looks only: a killed enemy leaves `enemies`/`nests` at once, as before. js/72-enemy-fx.js keeps the body in EF.dead and draws the fall, the melt, a puddle (stays 9-34 s, then soaks in) and a stain. hurt() is wrapped; the old burst() cubes are muted there.
+- Deaths: models/enemy_fx/deathsim.py drops every bone chain as a soft rope (limbs let go one by one, KIND.go), death.py runs it headless in Blender, keys the rigs (deaths.blend), models puddles along the fallen body and the droplets, and exports; pack.py -> js/71-enemy-death-data.js. The frames sit in each kind's bone texture after the walk loop; instance value iC.y = progress 0..1 (below 0 = loose mesh without bones, size -iC.y, squash iB.x). `hits` in the data = when and where a body slaps the ground (dust, clods, droplets).
 - Footprints: prints.py presses the real foot into a soil mesh in Blender (normal, hollow, mask), fx_print.jsx packs them in Photoshop: tx/fx_print_* (RG normal, B hollow, A mask). Drawn before the enemies as multiply decals that re-light the ground; ring of 1600, fade after 16 s (Stalker) / 45 s (Colossus). EF_FEET = touchdown spots and phases, from the gait in bodies.py: change the gait and you must change them.
 - Wraiths blow dust outward from under them. No prints or dust on built tiles.
 - Test and stills: `node dev/enemyfx-test.js . /tmp/x crawl|fly|brute|nest|walk`. 40 walkers cost about 0.2 ms a frame, 40 deaths 0.1 ms.

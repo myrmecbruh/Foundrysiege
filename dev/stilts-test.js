@@ -1,0 +1,20 @@
+// frames over ore stand on legs, belts still connect, the ore can still be zapped, wrecks draw; guns tilt and are blocked by walls, machines and crystals. usage: node dev/stilts-test.js [game dir]
+const {chromium}=require('playwright'),fs=require('fs'),path=require('path'),http=require('http');const dir=path.resolve(process.argv[2]||'.');
+const T={'.html':'text/html','.js':'text/javascript','.css':'text/css','.webp':'image/webp','.png':'image/png','.jpg':'image/jpeg'};
+const srv=http.createServer((q,r)=>{let u=q.url.split('?')[0];if(u==='/')u='/index.html';fs.readFile(path.join(dir,u),(e,d)=>{if(e){r.writeHead(404);r.end();return}r.writeHead(200,{'content-type':T[path.extname(u)]||'application/octet-stream'});r.end(d)})}).listen(0,async()=>{
+ const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});const pg=await b.newPage({viewport:{width:300,height:200}});const errs=[];pg.on('pageerror',e=>errs.push(e.stack));pg.on('console',m=>{if(m.type()==='error')errs.push(m.text())});
+ await pg.addInitScript(()=>localStorage.setItem('fs-tut','skip'));await pg.goto(`http://localhost:${srv.address().port}/`);await pg.waitForFunction(()=>TXR.pend===0&&!document.getElementById('load'),{timeout:100000});await pg.click('#go');
+ const r=await pg.evaluate(()=>{window.requestAnimationFrame=()=>0;const L=[],ok=(n,v)=>L.push((v?'ok   ':'FAIL ')+n);tier=3;for(const k in IT)inv[k]=9999;waveT=raidT=1e9;
+  const fin=f=>{f.ghost=false;f.wp=f.paid=1;for(const m of f.mods){m.ghost=0;m.paid=m.wp=1}frameCalc(f)},run=s=>{for(let i=0;i<s*30;i++)step(1/30)},look=(x,y,z)=>{const e=eye();P.yaw=Math.atan2(e[0]-x,e[2]-z);P.pitch=Math.atan2(y-e[1],Math.hypot(x-e[0],z-e[2]));doAim()};
+  const n=nodes[0],ni=n[1]*W+n[0],F=place('miner',n[0],n[1],0);ok('frame over ore is raised',F&&F.up===3);fin(F);
+  const h0=terrH((n[0]+.5)*S,(n[1]+.5)*S);ok('crystal keeps its height under a frame ('+h0.toFixed(2)+' m)',h0>1.5&&h0<F.up);
+  const o=F.mods.find(m=>m.k==='out'),q=portLane(F,o);let bl=null;for(let i=0;i<4;i++)bl=place('belt',(q[0]+DX[o.face]*i)/2,(q[1]+DY[o.face]*i)/2,o.face,true)||bl;run(20);ok('ore comes out onto the belt',bl&&!!bl.it);
+  const a=ore[ni].a;P.x=F.cx*S-6;P.z=F.cy*S-1;P.y=0;setTool('gun');look(F.cx*S,1.2,F.cy*S);ok('aim passes between the legs',aim.hit&&aim.b!==F);look(F.cx*S,F.up+1,F.cy*S);ok('aim finds the raised frame',aim.b===F);ok('module aim finds the raised frame',(frameRay()||{}).b===F);
+  render(1,.016);destroy(F);const w=[...wrecks.values()].find(w=>w.x===F.x&&w.y===F.y);render(1.1,.016);ok('raised wreck draws',!!(w&&w.vis&&w.vis.P.length));
+  let s=null;for(let r=9;r<30&&!s;r++)for(let x=-r;x<r&&!s;x++){const X=hq.x+x|0,Y=hq.y+r|0;let k=true;for(let i=-7;i<=7;i++)for(let j=-7;j<=7;j++){const c=(Y+j)*W+X+i;if(grid[c]||rock[c]||ore[c])k=false}if(k)s=[X,Y]}
+  const g=place('turret',s[0],s[1],0);fin(g);ok('frame off the ore stays on the ground',!g.up);const mh=gunH(g,g.mods.find(m=>m.k==='gun')),foe=(t,dx,dy)=>({t,x:g.cx+dx,y:g.cy+dy,hp:99,mhp:99,ph:0,hd:0,hit:0,ox:0,oy:0,ac:0}),shoot=e=>{enemies.length=0;enemies.push(e);g.tc=g.cd=0;return gun(g,12,9,0,1,mh)};
+  ok('open ground: fires',shoot(foe('crawl',5,0))===1);ok('barrels tilt up at a flyer',shoot(foe('fly',3,0))===1&&g.pit>.3);
+  const wl=place('wall',g.x+2,g.y,0,true);ok('wall blocks a drone behind it',shoot(foe('crawl',5,0))===0&&g.blk);ok('flyer above the wall is still hit',shoot(foe('fly',3,0))===1);
+  enemies.push(foe('crawl',5,0));enemies.push(foe('crawl',0,5));g.pri='near';enemies.shift();g.tc=g.cd=0;gun(g,12,9,0,1,mh);ok('picks the drone it can see',g.tgt===enemies[1]);remove(wl);
+  const m2=place('miner',s[0]+2,s[1],0,true);if(m2)remove(m2);const st=place('smelter',g.x+2,g.y,0,true);if(st){fin(st);ok('a machine blocks shots',shoot(foe('crawl',6,0))===0)}enemies.length=0;return L});
+ console.log(r.join('\n'));console.log(errs.join('\n')||'no errors');await b.close();srv.close();process.exit(errs.length||r.some(l=>l.startsWith('FAIL'))?1:0)});

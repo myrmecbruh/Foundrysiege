@@ -23,7 +23,7 @@ const _lnSalvage=salvage;salvage=function(x,y){if(wrecks.delete(laneKey(x,y)))re
 doAim=function(){const o=eye(),f=fwd();let cur=-1,prev=-1,lc=-1,lp=-1;
  for(let t=.2;t<60;t+=.05+t*.002){const x=o[0]+f[0]*t,y=o[1]+f[1]*t,z=o[2]+f[2]*t;if(y<-.05)break;const tx=Math.floor(x/S),ty=Math.floor(z/S);
   if(tx<0||ty<0||tx>=W||ty>=H)continue;const i=ty*W+tx,li=Math.floor(z)*LW+Math.floor(x);if(i!==cur){prev=cur;cur=i}if(li!==lc){lp=lc;lc=li}let b=grid[i];if(b&&BELTY[b.t])b=LG[li];
-  if(b===hq&&!hqSolid(x,y,z))b=null;const wk=!b&&(wrecks.get('L'+li)||wrecks.get(i)),h=b?(b===hq?99:BH[b.t]):(rock[i]||nodes.some(n=>Math.abs(n[0]-tx)<=1&&Math.abs(n[1]-ty)<=1&&ore[n[1]*W+n[0]]&&!grid[n[1]*W+n[0]]))?terrH(x,z):wk?(BELTY[wk.of]?.2:.8):0;
+  if(b===hq&&!hqSolid(x,y,z))b=null;if(b&&b.up&&y<b.up&&tool==='gun'&&!legAt(b,x,z))b=null;const wk=!b&&(wrecks.get('L'+li)||wrecks.get(i)),h=b?(b===hq?99:BH[b.t]+(b.up||0)):(rock[i]||nodes.some(n=>Math.abs(n[0]-tx)<=1&&Math.abs(n[1]-ty)<=1&&ore[n[1]*W+n[0]]&&(tool==='gun'||!grid[n[1]*W+n[0]])))?terrH(x,z):wk?(BELTY[wk.of]?.2:.8):0;
   if(y<=h)return aim={hit:true,t,b,w:wk||null,rock:!b&&!!rock[i],cell:[tx,ty],prev:prev>=0?[prev%W,prev/W|0]:null,lane:[lc%LW/2,(lc/LW|0)/2],lprev:lp>=0?[lp%LW/2,(lp/LW|0)/2]:null,p:[x,y,z]}}return aim={hit:false}};
 const _lnCur=curCell;curCell=function(){if(!BELTY[tool])return _lnCur();if(!aim.hit)return null;if(aim.b)return aim.b.t==='belt'?[aim.b.x,aim.b.y]:aim.lprev;return aim.rock?aim.lprev:aim.lane};
 const _lnGround=groundCell;groundCell=function(){if(!laneTool())return _lnGround();const o=eye(),f=fwd();if(f[1]>-.02)return null;const t=-o[1]/f[1];return t>60?null:[Math.floor(o[0]+f[0]*t)/2,Math.floor(o[2]+f[2]*t)/2]};

@@ -27,16 +27,29 @@ function bpCanon(b){const[nx,ny,nz]=fdim(b),L=Math.max(nx,ny),map=new Map();for(
 function bpFromFrame(b){const map=bpCanon(b),dirs=['front','back','right','left'],m=[];
  for(const md of b.mods){const cv=md.vx.map(v=>map.get(v.join()));if(cv.some(x=>!x))return null;const cd=md.face>=0&&md.face<4&&MOD[md.k].rule==='port'?dirs.find(d=>cdir(b,d)===md.face):null;m.push([md.k,cv,cd||null])}
  const set={};for(const k of BP_SET)if(b[k]!==undefined)set[k]=b[k];return{fr:b.t,m,set}}
+// a name from what the frame does, e.g. "Ammo assembler", "Smelter", "Armoured gun turret"; numbered if it is taken (skip = the blueprint being renamed)
+function bpSuggest(d,skip){const n={},s=d.set||{};for(const[k]of d.m)n[k]=(n[k]||0)+1;const it=k=>IT[k]?IT[k].n.replace(/ (ingot|plate)$/i,''):k,R=[],pl={io:'Iron',co:'Copper',fe:'Iron',cu:'Copper'};
+ const tw=(k,t)=>n[k]>1?(n[k]===2?'Twin ':n[k]+'× ')+t.toLowerCase():t;
+ if(n.drill)R.push('Miner');if(n.furnace)R.push(tw('furnace',pl[s.fin]||pl[s.fout]?(pl[s.fin]||pl[s.fout])+' smelter':'Smelter'));if(n.arm)R.push(tw('arm',REC[s.ar||0].n+' assembler'));
+ if(n.press&&n.drawer)R.push('Parts press');else if(n.press)R.push(it(s.pr||'rod')+' press');else if(n.drawer)R.push('Wire drawer');
+ if(n.gun)R.push(tw('gun','Gun turret'));if(n.arc)R.push(tw('arc','Arc turret'));if(n.gencore)R.push(tw('gencore','Generator'));if(n.filter)R.push(tw('filter','Air scrubber'));if(n.dish)R.push('Uplink');
+ if(!R.length)for(const[k,t]of[['relay','Power pole'],['battery','Battery bank'],['repair','Repair post'],['store','Storage'],['beacon','Beacon'],['armor','Armour block']])if(n[k]){R.push(t);break}
+ let t=R.length?R[0]+(R[1]?' + '+R[1].toLowerCase():''):DEF[d.fr].n;const low=x=>x[0].toLowerCase()+x.slice(1);
+ for(const[on,w]of[[n.speed,'Fast '],[(n.gun||n.arc)&&n.armor,'Armoured ']])if(on&&(w+t).length<=21)t=w+low(t);
+ t=t.slice(0,21).trim();const taken=x=>BPS.some(q=>q!==skip&&q.name.toLowerCase()===x.toLowerCase());let r=t,i=2;while(taken(r))r=t+' '+i++;return r}
 function bpAddFrom(b){if(!b||!FR[b.t]||!b.mods.length){toast('Fit some modules first',1);return null}
  if(BPS.length>=BP_MAX){toast('Blueprint limit ('+BP_MAX+') — delete one first',1);return null}
  const d=bpFromFrame(b);if(!d){toast('Could not read this layout',1);return null}
  const sig=JSON.stringify([d.fr,d.m]),dup=BPS.find(x=>JSON.stringify([x.fr,x.m])===sig);if(dup){toast('Same as blueprint “'+dup.name+'”',1);return dup}
- const id=BPS.reduce((a,x)=>Math.max(a,x.id),0)+1,base=b.preset&&DEF[b.preset]&&!PRESET[b.preset].bp?DEF[b.preset].n:DEF[b.t].n.replace(' frame','');
- const bp={id,name:base+' '+id,fr:d.fr,m:d.m,set:d.set};BPS.push(bp);bpRegister(bp);bpSave();bpCur=id;toast('Saved blueprint “'+bp.name+'”',1);bpRefresh();return bp}
+ const id=BPS.reduce((a,x)=>Math.max(a,x.id),0)+1;
+ const bp={id,name:bpSuggest(d),fr:d.fr,m:d.m,set:d.set};BPS.push(bp);bpRegister(bp);bpSave();bpCur=id;toast('Saved blueprint “'+bp.name+'”',1);bpRefresh();return bp}
 function bpDelete(id){const i=BPS.findIndex(x=>x.id===id);if(i<0)return;for(const b of blds)if(b.preset===bpKey(id))b.preset=null;BPS.splice(i,1);if(tool===bpKey(id))setTool('gun');bpUnregister(id);bpSave();if(bpCur===id)bpCur=BPS.length?BPS[0].id:null;bpRefresh()}
-function bpRename(id,n){const bp=BPS.find(x=>x.id===id);n=String(n||'').trim().slice(0,24);if(!bp||!n)return;bp.name=n;DEF[bpKey(id)].n=n;bpSave();if(tool===bpKey(id))setTool(tool);else bpRefresh()}
-// blueprints follow frame placement rules (ore is fine); parts are paid when welding
-const _bpCanPlace=canPlace;canPlace=function(t,x,y,d){if(PRESET[t]&&PRESET[t].bp){const e=_bpCanPlace(PRESET[t].fr,x,y,d);return e&&e.startsWith('Need ')?null:e}return _bpCanPlace(t,x,y,d)};
+function bpRename(id,n){const bp=BPS.find(x=>x.id===id);if(!bp)return;n=String(n||'').trim().slice(0,24)||bpSuggest(bp,bp); /* cleared: back to the suggested name */bp.name=n;DEF[bpKey(id)].n=n;bpSave();if(tool===bpKey(id))setTool(tool);else bpRefresh()}
+// blueprints follow frame placement rules (ore is fine, and a drill needs it under all of it); parts are paid when welding
+// tiles under a blueprint's drills, relative to its corner; a drill lies on one tile (or straddles two, which never fits)
+function bpDrills(t,d){const p=PRESET[t];if(!p||!p.m.some(m=>m[0]==='drill'))return[];const b=mk(p.fr,0,0,d),s=new Set();for(const[k,cv]of p.m)if(k==='drill')for(const c of cv){const v=canon(b,c[0],c[1],c[2]);s.add((v[0]>>1)+','+(v[1]>>1))}return[...s].map(q=>q.split(',').map(Number))}
+const _bpCanPlace=canPlace;canPlace=function(t,x,y,d){if(PRESET[t]&&PRESET[t].bp){const e=_bpCanPlace(PRESET[t].fr,x,y,d);if(e&&!e.startsWith('Need '))return e;
+  return bpDrills(t,d).every(q=>ore[(y+q[1])*W+x+q[0]])?null:'The whole drill must sit directly over an ore node'}return _bpCanPlace(t,x,y,d)};
 // placing applies the saved settings (port filters, recipe, switch mode, targeting)
 const _bpPlace=place;place=function(t,x,y,d,quiet){const b=_bpPlace(t,x,y,d,quiet);if(b&&PRESET[t]&&PRESET[t].set){for(const k in PRESET[t].set)b[k]=PRESET[t].set[k];frameCalc(b)}return b};
 // ghost preview: presets and blueprints draw as their frame with modules (not the old building models)
@@ -48,7 +61,7 @@ const bpBtn=mkTool('Blueprint',()=>{if(!BPS.length){toast('No blueprints yet —
 const bpList=(()=>{const e=document.createElement('div');e.id='bpl';document.body.appendChild(e);return e})();
 function bpRefresh(){bpBtn.querySelector('.k').textContent=BPS.length?BPS.length+' saved':'none';
  const on=tool.startsWith('bp')&&!!PRESET[tool];bpBtn.classList.toggle('on',on);bpList.style.display=on?'block':'none';if(!on)return;
- bpList.innerHTML=`<div class="lbl">Blueprints · click the button again for the next · R rotates</div>`+BPS.map(x=>{const t=bpKey(x.id);return `<div class="bprow${t===tool?' on':''}" data-id="${x.id}"><button data-b="pick">${t===tool?'▶ ':''}</button><input data-b="name" value="${x.name.replace(/"/g,'&quot;')}" maxlength="24"><button data-b="q" title="Queue its parts on the HQ workbench">Queue</button><button data-b="del" title="Delete blueprint">✕</button><div class="bpc">${DEF[t]?costStr(DEF[t].cost):''}</div></div>`}).join('')}
+ bpList.innerHTML=`<div class="lbl">Blueprints · click the button again for the next · R rotates</div>`+BPS.map(x=>{const t=bpKey(x.id);return `<div class="bprow${t===tool?' on':''}" data-id="${x.id}"><button data-b="pick">${t===tool?'▶ ':''}</button><input data-b="name" value="${x.name.replace(/"/g,'&quot;')}" maxlength="24" placeholder="${bpSuggest(x,x)}" title="Clear it for a suggested name"><button data-b="q" title="Queue its parts on the HQ workbench">Queue</button><button data-b="del" title="Delete blueprint">✕</button><div class="bpc">${DEF[t]?costStr(DEF[t].cost):''}</div></div>`}).join('')}
 bpList.addEventListener('click',e=>{const bt=e.target.closest('button');if(!bt)return;const id=+bt.closest('.bprow').dataset.id,a=bt.dataset.b;
  if(a==='pick'){bpCur=id;setTool(bpKey(id))}if(a==='del')bpDelete(id);if(a==='q'&&DEF[bpKey(id)])queueFor(DEF[bpKey(id)].cost)});
 bpList.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')e.target.blur()});bpList.addEventListener('keyup',e=>e.stopPropagation());

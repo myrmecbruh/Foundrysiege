@@ -1,5 +1,5 @@
 // ---------- enemy footprints, step dust, Wraith downwash and deaths ----------
-// Assets: death movements, puddles and droplets from Blender (65-enemy-death-data.js), footprints pressed in Blender and finished
+// Assets: death movements, puddles and droplets from Blender (71-enemy-death-data.js), footprints pressed in Blender and finished
 // in Photoshop, kicked dust and stain from Photoshop (tx/fx_print_*, fx_kick, fx_stain). Sources: models/enemy_fx.
 // A killed enemy leaves the game at once, as before; what falls, melts and soaks into the soil here is only for the eye.
 const EF={dead:[],drops:[],sp:[],last:0,hq:null,day:1,P:null,n:0,ok:false,tex:{}};

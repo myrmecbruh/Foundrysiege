@@ -10,12 +10,12 @@ const MOD={
  out:{n:'Output port',v:[[0,0,0]],cost:{fe:2},rule:'port',c:'#e8a030',d:'Pushes products onto a belt on the side it faces. Above the bottom layer a chute drops them down.'},
  store:{n:'Storage bay',v:SLAB,cost:{fe:4},c:'#7a8494',d:'+200 item storage.'},
  armor:{n:'Armour',v:[[0,0,0],[1,0,0]],cost:{arm:2},rule:'outer',c:'#5c636d',d:'200 HP shield: absorbs hits from its side before they reach what is behind it. Must sit on an outer face.'},
- drill:{n:'Drill head',v:SLAB,cost:{motor:1,gear:2,fe:2},rule:'bottom',pow:8,pol:1,c:'#c48a3a',d:'Bottom layer, over an ore node: 30 ore/min.'},
+ drill:{n:'Drill head',v:SLAB,cost:{motor:1,gear:2,fe:2},rule:'bottom',pow:8,pol:1,c:'#c48a3a',d:'Bottom layer, whole drill directly over an ore node: 30 ore/min. The frame stands on legs over the ore and the bit reaches down to it.'},
  furnace:{n:'Furnace',v:CUBE,cost:{fe:6,arm:2},pow:10,pol:2,c:'#8a4a2a',d:'Ore to plates, 15/min. Runs at half speed unless a fan touches it.'},
  press:{n:'Press',v:[[0,0,0],[1,0,0],[2,0,0],[1,1,0]],cost:{motor:1,fe:4},pow:6,pol:1,c:'#5f7f9a',d:'Iron plates to rods (30/min), gears (15/min) or armour (10/min); click it to pick.'},
  drawer:{n:'Drawer',v:[[0,0,0],[1,0,0]],cost:{motor:1,fe:2},pow:4,c:'#b0703a',d:'Copper plates to wire, 30 wire/min.'},
  fan:{n:'Fan',v:[[0,0,0],[1,0,0],[0,0,1],[1,0,1]],cost:{motor:1,fe:2},rule:'fan',pow:2,c:'#9fb0c0',d:'Cools the furnace or generator it touches. Outer face, facing out sideways or up, never down.'},
- gun:{n:'Gun mount',v:SLAB,cost:{motor:1,gear:2,arm:2},rule:'top',pow:4,c:'#454a52',d:'Turret. Top layer with nothing above, so it can turn and aim up. Fires ammo from storage.'},
+ gun:{n:'Gun mount',v:SLAB,cost:{motor:1,gear:2,arm:2},rule:'top',pow:4,c:'#454a52',d:'Turret. Top layer with nothing above. Fires ammo from storage. Walls, machines and rock block its shots, so mount it high.'},
  gencore:{n:'Generator core',v:CUBE,cost:{motor:1,wire:4,arm:4},pol:5,c:'#6a5a4a',d:'Burns 15 coal/min for 40 MW (half without a fan). Needs a power hookup to export.'},
  speed:{n:'Speed motor',v:[[0,0,0],[0,1,0]],cost:{motor:1,wire:2},pow:5,tier:2,c:'#4f7fb0',d:'+50% speed for the work module it touches.'}};
 const MODS=Object.keys(MOD),WORK={drill:1,furnace:1,press:1,drawer:1,gencore:1,gun:1};
@@ -30,7 +30,7 @@ function modFit(b,k,vx,face){const[nx,ny,nz]=fdim(b),M=MOD[k],occ=fOcc(b),set=ne
  for(const v of vx){if(v[0]<0||v[1]<0||v[2]<0||v[0]>=nx||v[1]>=ny||v[2]>=nz)return 'Does not fit inside the frame';if(occ.has(v.join()))return 'Slots taken'}
  if((M.tier||1)>tier)return 'Locked — reach tier '+M.tier;
  const outer=v=>v[0]===0||v[1]===0||v[0]===nx-1||v[1]===ny-1||v[2]===nz-1;
- if(M.rule==='bottom'){if(vx.some(v=>v[2]!==0))return 'Must be on the bottom layer';if(k==='drill'&&!vx.some(v=>ore[(b.y+(v[1]>>1))*W+b.x+(v[0]>>1)]))return 'Must sit over an ore node'}
+ if(M.rule==='bottom'){if(vx.some(v=>v[2]!==0))return 'Must be on the bottom layer';if(k==='drill'&&!vx.every(v=>ore[(b.y+(v[1]>>1))*W+b.x+(v[0]>>1)]))return 'The whole drill must sit directly over an ore node'}
  if(M.rule==='top'&&Math.max(...vx.map(v=>v[2]))!==nz-1)return 'Its top must be the frame\'s top layer';
  if(M.rule==='outer'&&!vx.some(outer))return 'Must be on an outer face';
  if(M.rule==='port'){if(face<0)return 'No outer face here'}
@@ -78,7 +78,7 @@ const PRESS={rod:{in:{fe:1},k:1,rate:30},gear:{in:{fe:2},k:1,rate:15},arm:{in:{f
 function frameUpd(b,dt){const F=b.fx;b.work=false;b.fpw=0;b.fsup=0;b.fpol=0;if(b.hit>0)b.hit-=dt;if(b.off)return;const pw=F.power?pf:0;
  for(const m of F.work){const M=MOD[m.k];let on=false;
   if(m.k==='gencore'){if(!F.power)continue;if((m.fuel||0)<=0&&stTake(b,'coal'))m.fuel=4/m.mult;if(m.fuel>0){m.fuel-=dt;b.fsup+=40*m.mult;on=true}}
-  else if(m.k==='gun'){if(!F.power||!b.st.am)continue;const used=gun(b,12,b.st.am,dt,14*pw,BH[b.t]+.6,1.6);if(used>0){stTake(b,'am',Math.min(used,b.st.am));on=true}else on=!!b.tgt}
+  else if(m.k==='gun'){if(!F.power||!b.st.am)continue;const used=gun(b,12,b.st.am,dt,14*pw,gunH(b,m));if(used>0){stTake(b,'am',Math.min(used,b.st.am));on=true}else on=!!b.tgt}
   else if(pw>0){const rate=m.mult*pw/60;
    if(m.k==='drill'){const v=m.vx.find(v=>ore[(b.y+(v[1]>>1))*W+b.x+(v[0]>>1)]),ni=v&&(b.y+(v[1]>>1))*W+b.x+(v[0]>>1),o=v&&ore[ni];if(o&&o.a>0&&stN(b)<F.cap){m.p+=dt*30*rate;on=true;while(m.p>=1&&stN(b)<F.cap){m.p--;o.a--;stAdd(b,o.t);if(o.a<=0){ore[ni]=null;groundDirty=true;break}}}}
    if(m.k==='furnace'){const lim=F.cap*.125,ok=o=>(b.st[o]||0)>0&&(b.st[o==='io'?'fe':'cu']||0)<lim,k=ok('io')&&(!ok('co')||(b.st.io||0)>=(b.st.co||0))?'io':ok('co')?'co':null;if(k){/* a plate that can't leave pauses that ore, so the other ore still gets smelted */m.p+=dt*15*rate;on=true;if(m.p>=1){m.p=0;stTake(b,k);stAdd(b,k==='io'?'fe':'cu')}}}
@@ -91,7 +91,7 @@ function frameUpd(b,dt){const F=b.fx;b.work=false;b.fpw=0;b.fsup=0;b.fpol=0;if(b
 // ---------- aiming into a frame's slots ----------
 function frameRay(){const o=eye(),f=fwd();let best=null;
  for(const b of blds){if(!FR[b.t]||b.dead)continue;const[nx,ny,nz]=fdim(b),x0=b.x*S,z0=b.y*S,mn=[x0,0,z0],mx=[x0+nx,nz,z0+ny];
-  let t0=0,t1=30;const oo=[o[0],o[1],o[2]],ff=[f[0],f[1],f[2]];let ok=true;for(let i=0;i<3;i++){if(Math.abs(ff[i])<1e-9){if(oo[i]<mn[i]||oo[i]>mx[i]){ok=false;break}continue}let a=(mn[i]-oo[i])/ff[i],c=(mx[i]-oo[i])/ff[i];if(a>c)[a,c]=[c,a];t0=Math.max(t0,a);t1=Math.min(t1,c);if(t0>t1){ok=false;break}}
+  let t0=0,t1=30;const oo=[o[0],o[1]-(b.up||0),o[2]],ff=[f[0],f[1],f[2]];let ok=true;for(let i=0;i<3;i++){if(Math.abs(ff[i])<1e-9){if(oo[i]<mn[i]||oo[i]>mx[i]){ok=false;break}continue}let a=(mn[i]-oo[i])/ff[i],c=(mx[i]-oo[i])/ff[i];if(a>c)[a,c]=[c,a];t0=Math.max(t0,a);t1=Math.min(t1,c);if(t0>t1){ok=false;break}}
   if(!ok||(best&&t0>best.t))continue;
   const occ=fOcc(b);let t=t0+1e-4,prev=null,hit=null,last=null;for(let s=0;s<40&&t<t1;s++){const p=[oo[0]+ff[0]*t-x0,oo[1]+ff[1]*t,oo[2]+ff[2]*t-z0],v=[Math.floor(p[0]),Math.floor(p[2]),Math.floor(p[1])];
    if(v[0]>=0&&v[1]>=0&&v[2]>=0&&v[0]<nx&&v[1]<ny&&v[2]<nz){if(occ.has(v.join())){hit={v,m:occ.get(v.join())};break}last=v;prev=v}
@@ -111,7 +111,11 @@ function modCandidate(){const r=frameRay();if(!r||!r.anchor||r.b.ghost)return r?
   const e=modFit(r.b,modK,vx,face);if(!e)return{b:r.b,vx,face,hit:r.hit};if(!firstErr)firstErr={b:r.b,vx,face,err:e}}
  return firstErr}
 function modPlace(){const c=modCandidate();if(!c||!c.vx||c.err){if(c&&c.err)toast(c.err,1);return}c.b.mods.push({k:modK,vx:c.vx,face:c.face,ghost:1,paid:0,wp:0,p:0});frameCalc(c.b);P.kick=.5}
-function modWeld(b,dt){const m=b.mods.find(m=>m.ghost);if(!m)return false;
+// which ghost module the Zapper works on: the one you aim at if its parts are paid or in reach, else one already started, else any you have the parts for (v1.73: was strictly in order)
+function modNext(b){const g=b.mods.filter(m=>m.ghost);if(g.length<2)return g[0]||null;
+ const near=nearHQ(),ok=m=>{if(m.paid)return true;const c=MOD[m.k].cost;for(const k in c)if((pack[k]||0)+(near?inv[k]||0:0)<c[k])return false;return true};
+ const r=frameRay(),a=r&&r.b===b&&r.hit&&r.hit.m.ghost?r.hit.m:null;if(a&&ok(a))return a;return g.find(m=>m.paid)||g.find(ok)||a||g[0]}
+function modWeld(b,dt){const m=modNext(b);if(!m)return false;
  if(!m.paid){const miss=payParts(MOD[m.k].cost,nearHQ());if(miss){if(time>weldMsgT){weldMsgT=time+2;toast('Need '+costStr(miss)+' for '+MOD[m.k].n+(nearHQ()?'':' (refill at the HQ)'),1)}return true}m.paid=1}
  m.wp=Math.min(1,m.wp+dt/(1+Object.values(MOD[m.k].cost).reduce((a,v)=>a+v,0)*.15));if(m.wp>=1){m.ghost=0;frameCalc(b);burst(b.cx,b.cy,1,10,'#9fe8ff',3);toast(MOD[m.k].n+' fitted')}return true}
 // Disassemble tool target: the module under the crosshair, or null for the whole machine (frame edges, empty slots)
@@ -119,7 +123,7 @@ function delMod(b){if(!b||!b.mods)return null;const r=frameRay();return r&&r.b==
 function modGrind(b,m){if(m.paid||!m.ghost){const c=MOD[m.k].cost;for(const k in c){const put=packAdd(k,c[k]);if(c[k]>put)inv[k]=(inv[k]||0)+c[k]-put}}b.mods.splice(b.mods.indexOf(m),1);frameCalc(b)}
 // ---------- drawing ----------
 const MC={};for(const k of MODS)MC[k]=hx(MOD[k].c);
-function slotW(b,v){return[b.x*S+v[0]+.5,v[2]+.5,b.y*S+v[1]+.5]} // world centre of a slot
+function slotW(b,v){return[b.x*S+v[0]+.5,v[2]+.5+(b.up||0),b.y*S+v[1]+.5]} // world centre of a slot
 // frames and modules are drawn by 32-textured.js (the Blender models); the old block models are gone (v1.65)
 function frame3(b,T){}
 function modPreview(){if(!started)return;const c=modCandidate();modAim=c;if(!c||!c.vx)return;const ok=!c.err;GH=ok?[.35,1,.5,.45]:[1,.35,.3,.45];
@@ -145,7 +149,7 @@ function framePanel(b){const F=b.fx,L=t=>`<div class="lbl">${t}</div>`;let h='';
  if(b.mods.some(m=>m.k==='press'&&!m.ghost))h+=L('Press makes')+seg('pr',[['rod',ic('rod')+' Rods'],['gear',ic('gear')+' Gears'],['arm',ic('arm')+' Armour']],b.pr);
  const opts=[['any','Any']].concat(['io','co','coal','fe','cu','am','rod','gear','wire'].map(k=>[k,ic(k)]));
  if(F.ins.length)h+=L('Input ports accept')+seg('fin',opts,b.fin);if(F.outs.length)h+=L('Output ports send')+seg('fout',opts,b.fout);
- if(b.mods.some(m=>m.k==='gun'))h+=L('Target')+seg('pri',[['near','Nearest'],['tough','Toughest'],['fly','Flyers']],b.pri);
+ if(b.mods.some(m=>m.k==='gun'))h+=L('Target')+seg('pri',[['near','Nearest'],['tough','Toughest'],['fly','Flyers']],b.pri)+(b.blk?'<div style="color:#ffc24a">Drones in range, but something blocks the shot. Mount the gun higher or clear its view.</div>':'');
  return h+L('Disassemble a module to take just that one apart; aim at the frame edges to take the whole machine apart.')}
 for(const k in FR)OFFABLE[k]=1;
 const prBtn=mkTool('Press',()=>setTool('press'),c=>{c.fillStyle='#5f7f9a';c.fillRect(10,30,36,14);c.fillStyle='#c9d1dc';c.fillRect(24,12,8,18);c.fillStyle='#b0703a';c.fillRect(12,20,10,8)});

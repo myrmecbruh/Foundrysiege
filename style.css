@@ -106,3 +106,9 @@ body.touch #act{display:block}body.touch #hint{right:110px}
 #mix .row{display:flex;gap:6px;flex:none}#mix .row button{flex:1;height:30px;background:#232830;border:1px solid #3a414c;border-radius:6px}#mix .row button:disabled{opacity:.45}
 @media(max-width:600px){#mix{height:min(420px,56vh)}}
 #lchg{list-style:none;margin:22px auto 0;padding:0;text-align:left;font-size:12px;line-height:1.5;color:#8e96a3;max-height:40vh;overflow:hidden}#lchg b{color:#c9a24a;font-weight:600;display:inline-block;width:3.2em}
+
+/* progress bars, pause key, locked build branch (v1.71) */
+.pgb{display:inline-block;flex:1;min-width:70px;height:6px;background:#000a;border-radius:3px;overflow:hidden;vertical-align:middle}.pgb i{display:block;width:100%;height:100%;background:#f2b33d;transform:scaleX(0);transform-origin:0 50%}.pgb.off i{background:#8e96a3}
+.pgr{display:flex;align-items:center;gap:6px;margin-top:3px}.pgr span:last-child{color:#9aa2ae;font-size:11px}
+body:not(.touch) #bP::after{content:"P";font-size:9px;color:#8e96a3;margin-left:4px;vertical-align:1px}
+.bmf button.lk{background:#2a3038;border-color:var(--c);box-shadow:inset 0 0 0 1px var(--c)}

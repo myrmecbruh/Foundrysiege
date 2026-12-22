@@ -18,7 +18,7 @@ const srv=http.createServer((q,r)=>{let u=decodeURIComponent(q.url.split('?')[0]
    return{x,y}},kind);
  const draw=async(n,look)=>{const u=await pg.evaluate(([l])=>{__look(...l);const s=paused;render(time,.001);return cv3()},[look]).catch(e=>errs.push('draw '+e.message));if(u)fs.writeFileSync(`${out}-${kind}-${n}.jpg`,Buffer.from(u.split(',')[1],'base64'))};
  await pg.evaluate(()=>{zapDraw=()=>{};window.cv3=()=>{const c=gl.canvas;return c.toDataURL('image/jpeg',.9)}});
- const c=await pg.evaluate(()=>[__c[0]*S,__c[1]*S]),H={crawl:.4,fly:2.2,brute:1.3,nest:2.6,walk:.6,prints:0}[kind],ts={crawl:[-1,.1,.45,.8,1.4,2,2.6,5],fly:[-1,.3,.8,1.17,1.35,1.9,2.6,5],brute:[-1,.6,1.2,1.7,2.6,3.4,4.4,7],nest:[-1,1.2,1.9,2.7,3.4,4.5,5.6,9],walk:[1,2,3.2],prints:[2.6]}[kind];
+ const c=await pg.evaluate(()=>[__c[0]*S,__c[1]*S]),H={crawl:.4,fly:2.2,brute:1.3,nest:2.6,walk:.6,prints:0}[kind],ts={crawl:[-1,.1,.45,.8,1.4,2,5,13],fly:[-1,.3,.8,1.17,1.35,1.9,2.6,5],brute:[-1,.6,1.2,1.7,2.6,3.4,7,24],nest:[-1,1.2,1.9,2.7,3.4,4.5,5.6,9],walk:[1,2,3.2],prints:[2.6]}[kind];
  await pg.evaluate(()=>__sim(6));let t=0;const w0=Date.now();
  for(let i=0;i<ts.length;i++){if(/walk|prints/.test(kind)){await pg.evaluate(n=>__sim(n),Math.round((ts[i]-t)*30));t=ts[i]}else if(ts[i]>=0){if(!t&&!i||i===1)await pg.evaluate(()=>{hurt(__t,1e6);enemies=enemies.filter(e=>!e.dead)});await pg.evaluate(n=>__sim(n),Math.max(1,Math.round((ts[i]-t)*30)));t=ts[i]}
   await draw(i,[c[0]+(kind==='fly'?1.5:/walk|prints/.test(kind)?-1:0),H*(ts[i]>1.5&&!/walk|prints/.test(kind)?.6:1),c[1]])}

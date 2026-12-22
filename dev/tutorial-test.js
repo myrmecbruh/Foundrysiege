@@ -20,7 +20,7 @@ const srv=http.createServer((q,r)=>{let u=decodeURIComponent(q.url.split('?')[0]
   const ironN=nodeOf('io'),cuN=nodeOf('co');log('iron node '+Math.round(dist(ironN))+' tiles from HQ, copper '+Math.round(dist(cuN)));
   const goHQ=()=>{P.x=hq.cx*S;P.z=(hq.cy+4)*S;P.y=terrH(P.x,P.z)};
   const goTo=f=>{let best=null;for(let a=0;a<16;a++){const x=f.cx+Math.cos(a*PI/8)*4,y=f.cy+Math.sin(a*PI/8)*4,g=(y|0)*W+(x|0);if(x<1||y<1||x>=W-1||y>=H-1||grid[g]||rock[g])continue;const d=Math.hypot(x-hq.cx,y-hq.cy);if(!best||d<best[2])best=[x,y,d]}
-   P.x=best[0]*S;P.z=best[1]*S;P.y=terrH(P.x,P.z);look(f.cx*S,1,f.cy*S)};
+   P.x=best[0]*S;P.z=best[1]*S;P.y=terrH(P.x,P.z);look(f.cx*S,1+(f.up||0),f.cy*S)};
   // craft whatever the ghosts still need at the HQ workbench and pack it, then weld f with the Zapper
   const build=(f,l)=>{setTool('gun');for(let tries=0;tries<12&&frameNeedsWork(f);tries++){const own=ghostOwed(f),miss=Object.keys(own).filter(k=>(pack[k]||0)<own[k]);
     if(miss.length){goHQ();craftMissing();let w=0;while(wbQ.length&&w<900){run(5);w+=5}hqAction('tkg');log(l+': crafted '+w+'s, pack '+JSON.stringify(pack))}

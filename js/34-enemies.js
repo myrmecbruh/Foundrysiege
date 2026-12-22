@@ -19,7 +19,7 @@ layout(location=0)in vec4 aP;layout(location=1)in vec4 aN;layout(location=2)in u
 uniform mat4 uVP;uniform sampler2D uB;uniform float uS,uF,uD,uDB;out vec3 vN,vW;out float vM;flat out vec2 vI;
 mat3x4 bone(int i,int f){return mat3x4(texelFetch(uB,ivec2(i*3,f),0),texelFetch(uB,ivec2(i*3+1,f),0),texelFetch(uB,ivec2(i*3+2,f),0));}
 mat3x4 pose(int f){return bone(int(aJ.x),f)*aW.x+bone(int(aJ.y),f)*aW.y+bone(int(aJ.z),f)*aW.z+bone(int(aJ.w),f)*aW.w;}
-// iC.y: 0 alive, 0..1 = how far through dying (rows after the walk loop, see 66-enemy-fx.js), below 0 = a loose piece without bones, size -iC.y, squashed to iB.x
+// iC.y: 0 alive, 0..1 = how far through dying (rows after the walk loop, see 72-enemy-fx.js), below 0 = a loose piece without bones, size -iC.y, squashed to iB.x
 void main(){vec3 p,n;if(iC.y<0.){p=aP.xyz*uS*-iC.y;p.y*=iB.x;n=normalize(vec3(aN.x,aN.y/max(iB.x,.03),aN.z));}else{
  float ft=fract(iB.x)*uF;int f0=int(ft)%int(uF),f1=(f0+1)%int(uF);mat3x4 M=pose(f0)*(1.-fract(ft))+pose(f1)*fract(ft);
  if(iC.y>0.){float d=iC.y*(uD-1.);int g0=int(uF)+int(d),g1=min(g0+1,int(uF+uD)-1);float k=smoothstep(0.,uDB,d);M=M*(1.-k)+(pose(g0)*(1.-fract(d))+pose(g1)*fract(d))*k;

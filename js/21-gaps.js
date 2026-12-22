@@ -1,7 +1,7 @@
 // ---------- filling the design gaps: assembler arm, power networks + relays, battery, switch, repair kit, beacon ----------
 Object.assign(MOD,{
  arm:{n:'Assembler arm',v:[0,1].flatMap(x=>[0,1,2].flatMap(y=>[0,1].map(z=>[x,y,z]))).filter(v=>!(v[0]===1&&v[1]===2&&v[2]===1)),cost:{motor:2,ic:1},rule:'arm',pow:12,pol:3,c:'#6f8fb0',d:'Builds parts, ammo and circuits (click it to pick the recipe). Needs empty space directly above it for the arm to swing.'},
- relay:{n:'Power relay',v:[[0,0,0]],cost:{wire:3,rod:1},rule:'top',c:'#e6c84a',d:'Top layer. Carries power 12 m to other relays, frames and the HQ.'},
+ relay:{n:'Power relay',v:[[0,0,0]],cost:{wire:3,rod:1},rule:'top',c:'#e6c84a',d:'Top layer. Carries power to other relays and frames up to 12 m away. Green lamp: linked. Red lamp: out of reach.'},
  battery:{n:'Battery',v:[[0,0,0],[0,0,1]],cost:{wire:2,fe:4},tier:2,c:'#3fa86a',d:'Stores 400 MJ for its power network: about 30 s of ride-through.'},
  sw:{n:'Switch',v:[[0,0,0]],cost:{wire:2,fe:1},tier:2,c:'#8a7fd0',d:'Runs the frame only when its rule is true (click it to set it).'},
  repair:{n:'Repair kit',v:[[0,0,0],[1,0,0],[0,1,0]],cost:{motor:1,fe:2},pow:1,tier:2,c:'#c94a4a',d:'Heals the frame and its modules 5 HP/s, using 1 iron plate per 25 HP from storage.'},
@@ -69,7 +69,7 @@ const _setTool3=setTool;setTool=function(t){_setTool3(t);poBtn.classList.toggle(
 for(const t in tbs){const e=tbs[t].querySelector('.k');if(DEF[t])e.innerHTML=costStr(DEF[t].cost)}poBtn.querySelector('.k').innerHTML=costStr(DEF.pole.cost);
 {const nm=tbs.asm&&tbs.asm.querySelector('div');if(nm)nm.textContent='Assembler'}
 const _framePanel=framePanel;framePanel=function(b){let h=_framePanel(b);if(b.ghost)return h;const L=t=>`<div class="lbl">${t}</div>`,F=b.fx;
- const N=b.net;h=(F.power?(N&&b.npf>0?`<div>${ic('pow')} network ${Math.round(N.sup)}/${Math.round(N.dem)} MW${N.cap?' · battery '+Math.round(N.stored)+'/'+N.cap+' MJ':''}${b.npf<1?' · <span style="color:#ffc24a">'+Math.round(b.npf*100)+'%</span>':''}</div>`:'<div style="color:#ff6b5a">Not on a power network: get within '+HQ_R+' m of the HQ or link a power relay</div>'):'')+h;
+ const N=b.net;h=(F.power?(N&&b.npf>0?`<div>${ic('pow')} network ${Math.round(N.sup)}/${Math.round(N.dem)} MW${N.cap?' · battery '+Math.round(N.stored)+'/'+N.cap+' MJ':''}${b.npf<1?' · <span style="color:#ffc24a">'+Math.round(b.npf*100)+'%</span>':''}</div>`:'<div style="color:#ff6b5a">'+pwDead(b)+'. Get within '+HQ_R+' m of the HQ, or chain relays '+RELAY_R+' m apart</div>'):'')+h;
  if(b.mods.some(m=>m.k==='arm'&&!m.ghost))h+=L('Assembler makes')+`<div class="seg" style="flex-wrap:wrap">`+REC.map((x,i)=>`<button data-a="set" data-k="ar" data-v="${i}" class="${i===(b.ar||0)?'on':''}">${ic(x.out)} ${x.n}</button>`).join('')+`</div>`;
  if(F.sw)h+=L('Switch: run only when')+seg('sw',[['always','Always'],['notfull','Output not full'],['spare','Spare power'],['wave','During a wave']],b.sw);return h};
 const _setOpt=setOpt;setOpt=function(b,k,v){if(k==='ar'){b.ar=+v;for(const m of b.mods)m.p=0;frameCalc(b);return}_setOpt(b,k,v)};
