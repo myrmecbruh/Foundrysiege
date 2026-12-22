@@ -5,7 +5,7 @@ const srv=http.createServer((q,r)=>{let u=decodeURIComponent(q.url.split('?')[0]
  const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
  const pg=await b.newPage({viewport:{width:1280,height:700}});const errs=[];pg.on('pageerror',e=>errs.push(e.stack));pg.on('console',m=>{if(m.type()==='error')errs.push(m.text())});
  let bad=0;const ok=(c,l)=>{console.log((c?'ok   ':'FAIL ')+l);if(!c)bad++};
- await pg.goto(`http://localhost:${srv.address().port}/`);await pg.waitForFunction(()=>!document.getElementById('load'),null,{timeout:120000});
+ await pg.goto(`http://localhost:${srv.address().port}/`,{waitUntil:'commit'});await pg.waitForFunction(()=>!document.getElementById('load'),null,{timeout:120000});
  // drive frames by hand: stop the loop, draw only when asked
  await pg.evaluate(()=>{localStorage.setItem('fs-tut','skip');localStorage.removeItem('fs-bp');window.requestAnimationFrame=()=>0;document.exitPointerLock&&document.exitPointerLock()});
  await pg.evaluate(()=>{$('go').click();waveT=1e9;window.draw=()=>{doAim();hud();render(time,.016)}});
@@ -15,6 +15,7 @@ const srv=http.createServer((q,r)=>{let u=decodeURIComponent(q.url.split('?')[0]
  await pg.keyboard.press('p');ok(await pg.evaluate(()=>paused),'P pauses');await shot('pause');await pg.keyboard.press('p');ok(await pg.evaluate(()=>!paused),'P resumes');
  // compass in day and night, level / down / up
  await pg.evaluate(()=>{P.yaw=.6;P.pitch=0});await shot('comp_level');await pg.evaluate(()=>{P.pitch=-.9});await shot('comp_down');await pg.evaluate(()=>{P.pitch=.5;P.yaw=0});await shot('comp_up');
+ if(out){await pg.evaluate(()=>{localStorage.removeItem('fs-tut');TUT.seed=null;P.yaw=.1;P.pitch=0;document.querySelectorAll('.toast').forEach(t=>t.remove())});await shot('comp_tut');await pg.evaluate(()=>{localStorage.setItem('fs-tut','skip');TUT.seed=null})}
  // progress: a powered smelter next to the HQ with ore in it
  const r=await pg.evaluate(()=>{inv.kit=9;const at=(t,n)=>{for(let R=6;R<16;R++)for(let a=0;a<40;a++){const x=Math.round(hq.cx+Math.cos(a/40*6.283)*R),y=Math.round(hq.cy+Math.sin(a/40*6.283)*R);const p=place(t,x,y,0,true);if(p){p.ghost=0;p.paid=1;p.hp=p.mhp;for(const m of p.mods){m.ghost=0;m.paid=1;m.wp=1}frameCalc(p);return p}}};
   const sm=window.sm=at('smelter'),as=window.as=at('asm'),pr=(()=>{Object.assign(pack,{kit:9,motor:9,wire:9,fe:200});return at('press')})();sm.st={io:20};as.st={fe:10,cu:10};as.ar=1;frameCalc(as);as.mods.find(m=>m.k==='arm').p=.4;pr.pr='gear';wbQ=['kit','kit'];inv.rod=20;inv.fe=60;
