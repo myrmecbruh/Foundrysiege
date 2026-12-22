@@ -395,3 +395,8 @@ Check: `node dev/placement-test.js . [screenshot prefix]`.
 - Footprints: prints.py presses the real foot into a soil mesh in Blender (normal, hollow, mask), fx_print.jsx packs them in Photoshop: tx/fx_print_* (RG normal, B hollow, A mask). Drawn before the enemies as multiply decals that re-light the ground; ring of 1600, fade after 16 s (Stalker) / 45 s (Colossus). EF_FEET = touchdown spots and phases, from the gait in bodies.py: change the gait and you must change them.
 - Wraiths blow dust outward from under them. No prints or dust on built tiles.
 - Test and stills: `node dev/enemyfx-test.js . /tmp/x crawl|fly|brute|nest|walk`. 40 walkers cost about 0.2 ms a frame, 40 deaths 0.1 ms.
+
+## v1.76 – music (user: "just put in whatever you come up with and we'll rework later as needed. do a tense pre-raid track and a active raid track")
+- 73-music.js: calm (building), tense (wave under 1 minute) and raid (drones out or queued, plus 8 s) loops crossfade; own Music group in the mixer (48: SND_BUS.mu).
+- Files snd/mu_<name>_1.mp3 = loop + 2 s repeating the start; played from two <audio> elements per track that crossfade at `len` (streamed: no big decoded buffers on phones).
+- Made in REAPER with Surge XT from scripts in foundry-siege-audio/music (calm.py, tense.py, raid.py, song.py, rp.py). Drafts: the user will rework them later.
