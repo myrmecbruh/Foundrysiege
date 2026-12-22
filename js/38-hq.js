@@ -56,7 +56,7 @@ function hqDraw(b,T){const ox=b.cx*S,oz=b.cy*S,hit=b.hit>0?.08:0;hqDoors();
  for(const z of[1,-1])hqPut('hqhull0',[2,0,0,0,0,2*z,0,2,0,ox,0,oz],hit,1);
  for(const x of[1,-1])for(const z of[1,-1])hqPut('hqhull1',[2*x,0,0,0,0,2*z,0,2,0,ox,0,oz],hit,0);
  hqPut('hqbay0',[2,0,0,0,0,2,0,2,0,ox,0,oz],hit,2.1);
- const busy=wbP>=0&&!paused,hz=busy?.5*Math.sin(T*1.5):0;hqPut('hqbay1',[2,0,0,0,0,2,0,2,0,ox,0,oz+hz],hit,2.1);if(busy&&Math.random()<.12)fx.push({k:'p',x:(ox+2.6)/S,y:(oz-.1+hz)/S,h:1.25,vx:(Math.random()-.5)*.8,vy:(Math.random()-.5)*.8,vh:1.5,t:.35,t0:.35,c:hxC('#ffe0a0'),s:.03,g:1});
+ benchDraw(ox,oz,T,hit); // the workbench: 70-fab.js
  // doors: six panels a side, sliding down out of the roof lip one behind the other
  for(const i of[0,1]){const t=HQD.open[i],e=t*t*(3-2*t),s=i?-1:1;for(let k=0;k<6;k++)hqPut(k<4?'hqhull2':'hqhull3',[2,0,0,0,0,2*s,0,2,0,ox,4.24-.6667*k*(1-e)+.7*e-.02*k*e,oz+s*(3.53-.052*k)],hit,.5)}
  // belt intakes, each with a built-in metre of running belt

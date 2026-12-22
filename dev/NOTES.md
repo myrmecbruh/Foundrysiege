@@ -381,3 +381,10 @@ Sprites from Photoshop: tx/fx_spark|flash|spore (additive) and fx_dust|scorch (a
 js/69-power-range.js: yellow markers (Blender, models/range) outline powered ground while a frame, blueprint, relay or hookup is held; labels and a toast say how many metres an unpowered relay or hookup is short. Its reach maths must match buildNets (21-gaps.js).
 modNext (19-frames.js) picks the ghost module to weld: aimed at, then started, then any with parts. A drill needs ore under all of it (modFit, bpDrills). hotNests (11-render.js) returns one fabricator, the next to launch; startWave makes them launch in turn so that stays true.
 Check: `node dev/placement-test.js . [screenshot prefix]`.
+
+## v1.74 – workbench, storage and machine screens show the products (user: "workbench improved model and animation and show product", "storage module: show contents", "screens dynamically placed to show upcoming product")
+- js/70-fab.js, meshes js/69-fab-data.js + tx/fab_*, screen pictures tx/scr_*. The storage bay replaced the old one inside 31-textured-data.js (tx/store_*) and 59-wreck-data.js. Looks only, no rule changed. Sources: models/fab.
+- Workbench: benchDraw() is called by hqDraw. Bench space is decimetres (x along, y away, z up). Product grows by height (mode 4 in 32-textured.js); the last four made wait on the rollers until they leave the stock. The old bench is gone from 37-hq-data.js.
+- Storage: stoPlan() deals the frame's stock over all its bays, 4 cells of 50 each; stoShow() piles it up. Only the top layer beyond 18 m, nothing beyond 90 m.
+- Machine screens: scrSpot() picks a top corner clear of guns, relays, taller neighbours and other screens, near an output. The head swivels to the player and the picture fills from below with progress (mode 5). Two products (press + drawer) take turns every 3 s. Dark without power.
+- Picture sheet order: SCR_CELL. New item = new cell in models/fab/icons.py + screens.jsx.
