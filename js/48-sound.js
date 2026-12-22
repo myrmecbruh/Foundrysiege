@@ -64,7 +64,7 @@ function sndLoop(id,n,on,o){o=o||{};let v=SND.loops[id];if(!on||(v&&v.n!==n)){if
   else{if(o.vol!==undefined)v.g.gain.setTargetAtTime(sndV(n)*(v.ov=o.vol),SND.ctx.currentTime,v.q>SND.ctx.currentTime?.03:o.fade||.05);if(o.at&&v.p&&v.p.positionX){const t=SND.ctx.currentTime;v.p.positionX.setTargetAtTime(o.at[0],t,.12);v.p.positionY.setTargetAtTime(o.at[1],t,.12);v.p.positionZ.setTargetAtTime(o.at[2],t,.12)}
    if(o.rate)v.s.playbackRate.setTargetAtTime(o.rate,SND.ctx.currentTime,.08)}return v}catch(e){return null}}
 function sndFrame(){const c=SND.ctx;if(!c)return;const q=!!(paused||!started||over);if(q!==SND.pz){SND.pz=q;sndTo(SND.bus.game.gain,q?0:1,.04)}
- const L=c.listener,e=eye(),f=fwd();if(L.positionX){L.positionX.value=e[0];L.positionY.value=e[1];L.positionZ.value=e[2];L.forwardX.value=f[0];L.forwardY.value=f[1];L.forwardZ.value=f[2]}else{L.setPosition(e[0],e[1],e[2]);L.setOrientation(f[0],f[1],f[2],0,1,0)}}
+ const L=c.listener,e=[P.x,P.y+1.7,P.z],f=fwd();if(L.positionX){L.positionX.value=e[0];L.positionY.value=e[1];L.positionZ.value=e[2];L.forwardX.value=f[0];L.forwardY.value=f[1];L.forwardZ.value=f[2]}else{L.setPosition(e[0],e[1],e[2]);L.setOrientation(f[0],f[1],f[2],0,1,0)}}
 const _sndRender=render;render=function(T,rdt){_sndRender(T,rdt);try{sndFrame()}catch(e){}};
 // browsers only allow sound after a click or tap: every press makes sure it runs, a hidden page is silent
 function sndWake(){if(!SND.ctx)sndInit();const c=SND.ctx;if(c&&c.state!=='running'&&!document.hidden){const p=c.resume();if(p&&p.catch)p.catch(()=>{})}}

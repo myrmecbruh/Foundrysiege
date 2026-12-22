@@ -15,7 +15,8 @@ function movePlayer(dt){if(P.dead>0){P.dead-=dt;if(P.dead<=0)respawn();return}
  let f=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0),s=(keys.d?1:0)-(keys.a?1:0);for(const t of touches.values())if(t.kind==='joy'){const l=Math.max(50,Math.hypot(t.x-t.sx,t.y-t.sy));f=-(t.y-t.sy)/l;s=(t.x-t.sx)/l}
  if(keys.arrowleft)P.yaw+=2*dt;if(keys.arrowright)P.yaw-=2*dt;
  const sp=(keys.shift?12:7),c=Math.cos(P.yaw),sn=Math.sin(P.yaw),l=Math.max(1,Math.hypot(f,s));mvx=(-sn*f+c*s)/l*sp;mvz=(-c*f-sn*s)/l*sp;
- const nx=P.x+mvx*dt;if(canStep(nx,P.z,penAt(P.x,P.z)))P.x=nx;const nz=P.z+mvz*dt;if(canStep(P.x,nz,penAt(P.x,P.z)))P.z=nz;
+ const x0=P.x,z0=P.z,nx=P.x+mvx*dt;if(canStep(nx,P.z,penAt(P.x,P.z))&&plStep(P.x,P.z,nx,P.z))P.x=nx;const nz=P.z+mvz*dt;if(canStep(P.x,nz,penAt(P.x,P.z))&&plStep(P.x,P.z,P.x,nz))P.z=nz;
+ {const dg=gY(P.x,P.z)-gY(x0,z0);if(dg&&!(P.ground&&Math.abs(dg)<=Math.hypot(P.x-x0,P.z-z0)*.8))P.y=Math.max(0,P.y-dg)} // feet stay on a slope; over an edge you keep your height and fall
  chTick(); // the world grows with you (01-chunks.js)
  const tb=laneAt(Math.floor(P.x),Math.floor(P.z)),fl=Math.max(tb&&WALK[tb.t]?(tb.t==='belt'?.22:.45):0,terrH(P.x,P.z),hqFloor(P.x,P.z));
  P.vy-=22*dt;P.y+=P.vy*dt;P.ground=false;if(P.y<=fl+.02&&P.vy<=0){P.y=fl;P.vy=0;P.ground=true}
@@ -30,7 +31,7 @@ function act(x,y,first,dir){if(over||!started)return;dir=dir??buildDir();if(tool
  if(tool==='junc'&&ex&&ex.t==='belt')return toJunc(ex,first);const wk=wrecks.get(y*W+x);if(wk&&wk.of===tool)dir=wk.d;
  if(tool==='split'&&ex&&ex.t==='belt'){if(!affordP(DEF.split.cost)){if(first)toast('Need '+costStr(DEF.split.cost),1);return null}const it=ex.it,iv=ex.iv,d=ex.d;remove(ex);const b=place('split',x,y,d,!first);if(b){b.it=it;b.iv=iv;b.p=0}return b}return place(tool,x,y,dir,!first)}
 function toJunc(ex,first){if(!affordP(DEF.junc.cost)){if(first)toast('Need '+costStr(DEF.junc.cost),1);return null}const x=ex.x,y=ex.y;remove(ex);return place('junc',x,y,0,!first)}
-function groundCell(){const o=eye(),f=fwd();if(f[1]>-.02)return null;const t=-o[1]/f[1];if(t>60)return null;return[Math.floor((o[0]+f[0]*t)/S),Math.floor((o[2]+f[2]*t)/S)]}
+function groundCell(){const o=eye(),f=fwd();if(f[1]>-.02&&!PL.on)return null;const t=rayGround(o,f,60);if(t===null)return null;return[Math.floor((o[0]+f[0]*t)/S),Math.floor((o[2]+f[2]*t)/S)]}
 const PAINT={belt:1,wall:1,del:1};
 function doPaint(first){if(first&&big(tool)){const sp=spec();if(sp)place(tool,sp.x,sp.y,sp.d,false);return}
  let c;if(first)c=curCell();else{if(!PAINT[tool]||!G.last)return;c=groundCell();if(!c||(G.g0&&c[0]===G.g0[0]&&c[1]===G.g0[1]))return;G.g0=null;if(tool==='del'){const b=cellB(c[0],c[1]);if(b)remove(b);else salvage(c[0],c[1]);return}}if(!c)return;if(!G.last||Math.abs(c[0]-G.last[0])+Math.abs(c[1]-G.last[1])>6){G.last=c;const b=act(c[0],c[1],first);if(b)G.mine.add(b);return}if(c[0]!==G.last[0]||c[1]!==G.last[1])paintTo(c)}

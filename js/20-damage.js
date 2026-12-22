@@ -37,7 +37,7 @@ function prefTarget(e){let best=null,bs=0;const R=e.t==='fly'?60:14;
   if(e.t==='crawl'&&b.ghost)s=10;
   if(e.t==='brute'&&b.fx&&b.fx.power&&!b.ghost)s=b.mods.filter(m=>!m.ghost&&!m.ko).length;
   if(e.t==='fly'){if(b.mods&&b.mods.some(m=>m.k==='gencore'&&!m.ghost&&!m.ko))s=20;else if(b.mods&&b.mods.some(m=>(m.k==='gun'||m.k==='arc')&&!m.ghost&&!m.ko))s=10;else if(b.t==='tesla'||b.t==='turret')s=10}
-  if(s>0){s-=d*.01;if(s>bs){bs=s;best=b}}}return best}
+  if(s>0){s-=d*.01;if(s>bs&&(e.t==='fly'||!plCross(e.x,e.y,b.cx,b.cy))){bs=s;best=b}}}return best}
 const _updEnemy=updEnemy;updEnemy=function(e,dt){e.rt=(e.rt||0)-dt;if(e.rt<=0){e.rt=1+Math.random();e.pt=prefTarget(e)}
  const t=e.pt;if(t&&!t.dead&&P.dead<=0&&Math.hypot(P.x/S-e.x,P.z/S-e.y)>(e.t==='fly'?3:5)){if(e.hit>0)e.hit-=dt;
   if(e.t!=='fly'){const ci=Math.floor(e.y)*W+Math.floor(e.x),here=grid.get(ci);if(here&&here!==t)return bite(e,here,dt)}

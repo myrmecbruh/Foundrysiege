@@ -34,7 +34,7 @@ function wreckAt(t,x,y,d){const[fw,fh]=fpOf(t,d);let w0=null,bad=false;for(let j
  if(!w0)return null;if(bad||w0.of!==t||w0.x!==x||w0.y!==y||w0.d!==d)return 'bad';return w0}
 function costFor(t,x,y,d){const w=wreckAt(t,x,y,d),c=DEF[t].cost;if(w&&w!=='bad'){const h={};for(const k in c)h[k]=Math.ceil(c[k]/2);return h}return c}
 function canPlace(t,x,y,d){const[fw,fh]=fpOf(t,d);
- for(let j=y;j<y+fh;j++)for(let i=x;i<x+fw;i++){const k=j*W+i;if(rock.get(k))return 'Rock in the way';if(grid.get(k))return 'Occupied';if(ore.get(k)&&!(t==='miner'||FR[t]))return 'Ore node in the way'}
+ for(let j=y;j<y+fh;j++)for(let i=x;i<x+fw;i++){const k=j*W+i,st=plErr(t,i,j);if(st)return st;if(rock.get(k))return 'Rock in the way';if(grid.get(k))return 'Occupied';if(ore.get(k)&&!(t==='miner'||FR[t]))return 'Ore node in the way'}
  if(t==='miner'&&!ore.get(y*W+x))return 'Miners go on an ore node';
  if(wreckAt(t,x,y,d)==='bad')return 'Wreck in the way — salvage it first';
  for(const n of nests)if(n.x>=x-2&&n.x<x+fw+2&&n.y>=y-2&&n.y<y+fh+2)return 'Too close to a fabricator';
@@ -69,7 +69,7 @@ function hurt(t,d){t.hp-=d;t.hit=.1;if(t.hp>0)return;if(t.nest){const k=nests.in
 const tgtH=t=>t.nest?1.5:EH[t.t],tgtX=t=>t.nest?t.cx:t.x,tgtY=t=>t.nest?t.cy:t.y;
 // mh = height of the barrels' hinge. The barrels tilt up and down to the target (b.pit), and shots leave from their tips
 function gun(b,R,ammo,dt,dmg,mh){b.tc-=dt;b.cd-=dt;if(b.tc<=0||(b.tgt&&(b.tgt.dead||b.tgt.hp<=0))){b.tc=.2;b.tgt=findTarget(b,R,b.pri,mh)}const t=b.tgt;if(!t||t.hp<=0){b.pit=0;return 0}
- const tx=tgtX(t),ty=tgtY(t);b.ang=Math.atan2(ty-b.cy,tx-b.cx);b.pit=Math.atan2(tgtH(t)-mh,Math.max(.1,Math.hypot(tx-b.cx,ty-b.cy)*S-.22));if(b.cd<=0&&ammo>0){b.cd=TUR.gun.cd;hurt(t,dmg);b.tf=time;b.fl=[tx*S,tgtH(t),ty*S];/* 74-flashes.js draws the shot from the barrels */return 1}return 0}
+ const tx=tgtX(t),ty=tgtY(t);b.ang=Math.atan2(ty-b.cy,tx-b.cx);const hi=tgtH(t)+gY(tx*S,ty*S);b.pit=Math.atan2(hi-mh-gY(b.cx*S,b.cy*S),Math.max(.1,Math.hypot(tx-b.cx,ty-b.cy)*S-.22));if(b.cd<=0&&ammo>0){b.cd=TUR.gun.cd;hurt(t,dmg);b.tf=time;b.fl=[tx*S,hi,ty*S];/* 74-flashes.js draws the shot from the barrels */return 1}return 0}
 const OFFABLE={miner:1,smelter:1,asm:1,gen:1,turret:1,tesla:1,scrub:1};
 function upd(b,dt){if(b.ghost){b.work=false;b.fpw=b.fsup=b.fpol=0;if(b.hit>0)b.hit-=dt;return}if(FR[b.t]){frameUpd(b,dt);return}if(b.off&&OFFABLE[b.t]){b.work=false;if(b.out>0&&b.ot&&give(b,b.ot,b.d))b.out--;if(b.hit>0)b.hit-=dt;return}
  switch(b.t){

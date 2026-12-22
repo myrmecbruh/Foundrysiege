@@ -15,12 +15,12 @@ function newGame(){
 
  hq={t:'hq',x:hx,y:hy,d:0,fw:6,fh:6,hp:3000,mhp:3000,cx:hx+3,cy:hy+3,cd:0,ang:-1.57,tgt:null,tc:0};blds.push(hq);
  for(let y=hy;y<hy+6;y++)for(let x=hx;x<hx+6;x++)grid.set(y*W+x,hq);
- chReset();for(let k=0;k<4;k++)addNest(k);flowDirty=true;groundDirty=true;
+ plMake(true);chReset();for(let k=0;k<PL.ramps.length;k++)addNest(k);flowDirty=true;groundDirty=true;
  clutL=[]; // ground props removed in v0.79: the shell grass (16-grass.js) is the ground cover
  respawn();partsInit();chTick()}
 function respawn(){P.x=hq.cx*S;P.z=(hq.y+hq.fh+3)*S;P.y=0;P.vy=0;P.yaw=0;P.pitch=-.05;P.hp=100;P.dead=0;P.hurtT=9}
 function addNest(side){side=side??(rnd()*4|0);let x,y,tries=0;
- do{const s=(side+tries)%4;if(s===0){x=2;y=4+rnd()*(HH-8)|0}else if(s===1){x=HW-3;y=4+rnd()*(HH-8)|0}else if(s===2){y=2;x=4+rnd()*(HW-8)|0}else{y=HH-3;x=4+rnd()*(HW-8)|0}tries++}
+ if(PL.on){let k=0;while(k<PL.ramps.length*3-1&&nests.some(n=>n.x===plNest(k)[0]&&n.y===plNest(k)[1]))k++;[x,y]=plNest(k)}else do{const s=(side+tries)%4;if(s===0){x=2;y=4+rnd()*(HH-8)|0}else if(s===1){x=HW-3;y=4+rnd()*(HH-8)|0}else if(s===2){y=2;x=4+rnd()*(HW-8)|0}else{y=HH-3;x=4+rnd()*(HW-8)|0}tries++}
  while(tries<16&&(grid.get(y*W+x)||nests.some(n=>Math.hypot(n.x-x,n.y-y)<20)));
  for(let j=y-2;j<=y+2;j++)for(let i=x-2;i<=x+2;i++){rockClear(i,j);const b=grid.get(j*W+i);if(b&&b.t!=='hq')destroy(b,true)}
  nests.push({nest:1,x,y,cx:x+.5,cy:y+.5,hp:1200,mhp:1200});groundDirty=true;flowDirty=true}

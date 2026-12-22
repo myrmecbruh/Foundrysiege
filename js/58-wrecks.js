@@ -86,7 +86,7 @@ function wfxDraw(){const A=WFX.a;if(!A.length||!WFX.P)return;const e=eye(),cam=[
  gl.useProgram(WFX.P);gl.uniformMatrix4fv(WFX.u.uVP,false,VP);gl.uniform3fv(WFX.u.uR,R);gl.uniform3fv(WFX.u.uU,U);gl.uniform1i(WFX.u.uS,9);gl.activeTexture(gl.TEXTURE9);gl.bindVertexArray(WFX.vao);gl.bindBuffer(gl.ARRAY_BUFFER,WFX.buf);
  const day=.2+.8*(EF.day??1),pass=k=>{const tx=WFX.tex[k?'fire':'smoke'];if(!tx)return;let n=0,a=WFX.arr;const ps=A.filter(p=>p.k===k);if(!k)ps.sort((p,q)=>((q.x-e[0])**2+(q.z-e[2])**2)-((p.x-e[0])**2+(p.z-e[2])**2));
   if(ps.length*10>a.length)a=WFX.arr=new Float32Array(ps.length*20);
-  for(const p of ps){const l=p.t/p.t0,v=1-l,o=n++*10;a[o]=p.x;a[o+1]=p.y;a[o+2]=p.z;a[o+3]=p.s0+(p.s1-p.s0)*(k?v:Math.sqrt(v));
+  for(const p of ps){const l=p.t/p.t0,v=1-l,o=n++*10;a[o]=p.x;a[o+1]=p.y+gY(p.x,p.z);a[o+2]=p.z;a[o+3]=p.s0+(p.s1-p.s0)*(k?v:Math.sqrt(v));
    // smoke starts lit orange by the fire under it (dark smoke only), then takes the daylight; fire keeps its own colours
    if(!k){const u=p.c[0]<.2?Math.max(0,(l-.72)/.28):0;a[o+4]=p.c[0]*day+.42*u;a[o+5]=p.c[1]*day+.17*u;a[o+6]=p.c[2]*day+.04*u;a[o+7]=Math.min(1,v*7)*Math.min(1,l*2.2)*.92}else{a[o+4]=a[o+5]=a[o+6]=1;a[o+7]=.8*Math.min(1,v*9)*Math.min(1,l*5)}
    a[o+8]=(p.sd%1<.5?-1:1)*(1+(k?(p.sd-20)*.012:p.sd*.157));a[o+9]=v*(k?30:35)} // the flame has burnt out by frame 30

@@ -97,7 +97,7 @@ function frameUpd(b,dt){const F=b.fx;b.work=false;b.fpw=0;b.fsup=0;b.fpol=0;if(b
 // ---------- aiming into a frame's slots ----------
 function frameRay(){const o=eye(),f=fwd();let best=null;
  for(const b of blds){if(!FR[b.t]||b.dead)continue;const[nx,ny,nz]=fdim(b),x0=b.x*S,z0=b.y*S,mn=[x0,0,z0],mx=[x0+nx,nz,z0+ny];
-  let t0=0,t1=30;const oo=[o[0],o[1]-(b.up||0),o[2]],ff=[f[0],f[1],f[2]];let ok=true;for(let i=0;i<3;i++){if(Math.abs(ff[i])<1e-9){if(oo[i]<mn[i]||oo[i]>mx[i]){ok=false;break}continue}let a=(mn[i]-oo[i])/ff[i],c=(mx[i]-oo[i])/ff[i];if(a>c)[a,c]=[c,a];t0=Math.max(t0,a);t1=Math.min(t1,c);if(t0>t1){ok=false;break}}
+  let t0=0,t1=30;const oo=[o[0],o[1]-(b.up||0)-gY(b.cx*S,b.cy*S),o[2]],ff=[f[0],f[1],f[2]];let ok=true;for(let i=0;i<3;i++){if(Math.abs(ff[i])<1e-9){if(oo[i]<mn[i]||oo[i]>mx[i]){ok=false;break}continue}let a=(mn[i]-oo[i])/ff[i],c=(mx[i]-oo[i])/ff[i];if(a>c)[a,c]=[c,a];t0=Math.max(t0,a);t1=Math.min(t1,c);if(t0>t1){ok=false;break}}
   if(!ok||(best&&t0>best.t))continue;
   const occ=fOcc(b);let t=t0+1e-4,prev=null,hit=null,last=null;for(let s=0;s<40&&t<t1;s++){const p=[oo[0]+ff[0]*t-x0,oo[1]+ff[1]*t,oo[2]+ff[2]*t-z0],v=[Math.floor(p[0]),Math.floor(p[2]),Math.floor(p[1])];
    if(v[0]>=0&&v[1]>=0&&v[2]>=0&&v[0]<nx&&v[1]<ny&&v[2]<nz){if(occ.has(v.join())){hit={v,m:occ.get(v.join())};break}last=v;prev=v}

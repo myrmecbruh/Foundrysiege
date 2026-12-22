@@ -50,7 +50,7 @@ const _acBp=bpAddFrom;bpAddFrom=function(){const n=BPS.length,r=_acBp.apply(this
  const _q=wbEnqueue;wbEnqueue=function(){const n=wbQ.length;_q.apply(this,arguments);if(wbQ.length>n)ui('u_queue')};
  const _h=hqAction;hqAction=function(a){const n=wbQ.length,r=_h.apply(this,arguments);if(wbQ.length>n)ui('u_queue');return r};
  // messages: errors while building get the "can't" clunk, events with a sound of their own stay quiet here
- const own=/Brownout|Wave in|inbound|come online|drew a raid|Tier \d|went down|Fabricator destroyed|ran dry|repaired|fitted|built|welded|Queued|blueprint|recovered|Salvaged|First wave in/i,_m=toast;
+ const own=/Brownout|Raid in|Raid \d|inbound|come online|drew a raid|Tier \d|went down|Fabricator destroyed|ran dry|repaired|fitted|built|welded|Queued|blueprint|recovered|Salvaged|First raid in/i,_m=toast;
  toast=function(m,r){_m.apply(this,arguments);if(!started)return;const n=acNow();if(AC.place&&r){ui('c_no');return}if(own.test(m)||n-AC.toastT<.3||n-AC.startT<1.5)return;AC.toastT=n;snd(r?'u_warn':'u_msg')}}
 const acMute=el=>!el||el.id==='act'||el.closest('#act,#jmp,#jump,#mix');
 addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.target.closest('button,.tb,label.ck');if(acMute(b))return;const n=acNow();

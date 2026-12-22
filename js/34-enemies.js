@@ -20,6 +20,7 @@ function foeInit(){const bin=Uint8Array.from(atob(FOE_BIN),c=>c.charCodeAt(0));
 precision highp float;precision highp int;precision highp sampler2D;
 layout(location=0)in vec4 aP;layout(location=1)in vec4 aN;layout(location=2)in uvec4 aJ;layout(location=3)in vec4 aW;layout(location=4)in vec4 iA;layout(location=5)in vec4 iB;layout(location=6)in vec2 iC;
 uniform mat4 uVP;uniform sampler2D uB;uniform float uS,uF,uD,uDB,uSw;out vec3 vN,vW;out float vM,vE;flat out vec2 vI;
+${LIFT_GLSL}
 mat3x4 bone(int i,int f){return mat3x4(texelFetch(uB,ivec2(i*3,f),0),texelFetch(uB,ivec2(i*3+1,f),0),texelFetch(uB,ivec2(i*3+2,f),0));}
 mat3x4 pose(int f){return bone(int(aJ.x),f)*aW.x+bone(int(aJ.y),f)*aW.y+bone(int(aJ.z),f)*aW.z+bone(int(aJ.w),f)*aW.w;}
 // iC.y: 0 alive, 0..1 = how far through dying (rows after the walk loop, see 72-enemy-fx.js), below 0 = a loose piece without bones, size -iC.y, squashed to iB.x
@@ -34,7 +35,7 @@ void main(){vec3 p,n;vE=0.;if(iC.y<0.){p=aP.xyz*uS*-iC.y;p.y*=iB.x;n=normalize(v
  float c=cos(iB.z),s=sin(iB.z);p.yz=vec2(c*p.y-s*p.z,s*p.y+c*p.z);n.yz=vec2(c*n.y-s*n.z,s*n.y+c*n.z);
  c=cos(iB.y);s=sin(iB.y);p.xy=vec2(c*p.x-s*p.y,s*p.x+c*p.y);n.xy=vec2(c*n.x-s*n.y,s*n.x+c*n.y);
  c=cos(iA.w);s=sin(iA.w);p.xz=vec2(c*p.x-s*p.z,s*p.x+c*p.z);n.xz=vec2(c*n.x-s*n.z,s*n.x+c*n.z);
- vW=p+iA.xyz;vN=n;vM=aP.w*32767.;vI=vec2(iB.w,iC.x);gl_Position=uVP*vec4(vW,1.);}`;
+ vW=p+iA.xyz;vW.y+=gH(iA.xz);vN=n;vM=aP.w*32767.;vI=vec2(iB.w,iC.x);gl_Position=uVP*vec4(vW,1.);}`;
  const FS=`#version 300 es
 precision highp float;in vec3 vN,vW;in float vM,vE;flat in vec2 vI;out vec4 o;
 uniform vec3 uCam,uL,uLC,uHor,uZen,uFog,uGl;uniform float uFD,uDay,uLandOK;uniform sampler2D uLand;
@@ -60,9 +61,9 @@ void main(){vec3 V=normalize(uCam-vW),N=normalize(vN);if(dot(N,V)<0.)N=normalize
   FOE.K[k]={h,t,L:h.lods.map(l=>foeVao(bin,l)),seams:foeSeams(bin,h)}}
  gl.activeTexture(gl.TEXTURE0);FOE.coarse=matchMedia('(pointer:coarse)').matches?.6:1;FOE.ok=true}
 // queue one enemy for this frame: x,y,z, yaw, loop phase 0..1, pitch, roll, white flash 0..1, glow
-function foeAdd(k,x,y,z,yaw,ph,pitch,roll,flash,glow,dd=0){const s=FOE_SET[k],cy=y+(k==='fabricator'?3.4:k==='colossus'?1.8:.4),w=VP[3]*x+VP[7]*cy+VP[11]*z+VP[15];if(w<-s.r)return;
+function foeAdd(k,x,y,z,yaw,ph,pitch,roll,flash,glow,dd=0){const s=FOE_SET[k],ch=y+(k==='fabricator'?3.4:k==='colossus'?1.8:.4),cy=ch+gY(x,z),w=VP[3]*x+VP[7]*cy+VP[11]*z+VP[15];if(w<-s.r)return;
  if(w>s.r){const m=1.9*s.r;if(Math.abs(VP[0]*x+VP[4]*cy+VP[8]*z+VP[12])>w+m||Math.abs(VP[1]*x+VP[5]*cy+VP[9]*z+VP[13])>w+m)return}
- const d=Math.hypot(x-P.x,cy-P.y-1.7,z-P.z)/FOE.coarse;let L=0;while(L<3&&d>=s.lod[L])L++;(FOE.list[k+L]??=[]).push(x,y,z,yaw,ph,pitch,roll,flash,glow,dd)}
+ const d=Math.hypot(x-P.x,ch-P.y-1.7,z-P.z)/FOE.coarse;let L=0;while(L<3&&d>=s.lod[L])L++;(FOE.list[k+L]??=[]).push(x,y,z,yaw,ph,pitch,roll,flash,glow,dd)}
 const foeGlow=(f,T,s)=>f<.35?(Math.sin(T*31+s*9)*Math.sin(T*17+s*5)>-.1?1:.25):.88+.12*Math.sin(T*4+s); // lights stutter when badly hurt
 const _enemy3=enemy3;enemy3=function(e,T){if(!FOE.ok)return;const k=FOE_KIND[e.t],s=FOE_SET[k],x=e.x*S,z=e.y*S,TAU=PI*2;
  if(e.vT===undefined){e.vT=T;e.vx=x;e.vz=z;e.vh=e.hd;e.vp=e.ph/6;e.vb=0;e.vs=0}
@@ -71,7 +72,7 @@ const _enemy3=enemy3;enemy3=function(e,T){if(!FOE.ok)return;const k=FOE_KIND[e.t
  if(dt>0){e.vs+=((go>.002?0:1)-e.vs)*(1-Math.exp(-dt*8));e.vb+=((Math.max(-1,Math.min(1,turn/dt*.22)))-e.vb)*(1-Math.exp(-dt*5))} // vs 1 = standing still, vb = bank into turns
  e.vp+=s.walk?Math.min(go,1)/s.walk+dt*.22*e.vs:dt/s.loop;
  const b=Math.max(0,Math.min(1,(e.ac||0)/EN[e.t].rate))**2*e.vs,fx=Math.cos(e.vh),fz=Math.sin(e.vh);
- foeAdd(k,x+fx*s.reach*b,e.t==='fly'?EH.fly-.15-b*.5:0,z+fz*s.reach*b,e.vh,e.vp,-s.dip*b,e.t==='fly'?e.vb*.6:0,e.hit>0?.45:0,foeGlow(e.hp/e.mhp,T,e.ph));
+ foeAdd(k,x+fx*s.reach*b,e.t==='fly'?EH.fly-.15-b*.5:0,z+fz*s.reach*b,e.vh,e.vp,(e.t!=='fly'&&plK(Math.floor(e.x),Math.floor(e.y))===2?Math.atan((gY(x+fx*.8,z+fz*.8)-gY(x-fx*.8,z-fz*.8))/1.6):0)-s.dip*b,e.t==='fly'?e.vb*.6:0,e.hit>0?.45:0,foeGlow(e.hp/e.mhp,T,e.ph));
  const q=e.t==='brute'?2.5:e.t==='fly'?1:.95;for(const m of[1.08,.86,.6])put('cyl',x,.02+.004*(1-m),z,0,0,0,q*2*m,.01,q*2*m,C.black,e.t==='fly'?.09:.14,true)};
 const _fab3=fab3;fab3=function(n,T,rdt){if(!FOE.ok)return;const x=n.cx*S,z=n.cy*S;
  foeAdd('fabricator',x,0,z,-n.x*.7,T/FOE_SET.fabricator.loop+n.y*.13,0,0,n.hit>0?.35:0,hotNests().has(n)?.75+.35*Math.sin(T*9):foeGlow(n.hp/n.mhp,T,n.x));
@@ -86,7 +87,8 @@ function drawFoes(SKY,fog,fd){const l=FOE.list;FOE.stats.calls=FOE.stats.tris=0;
 const _foeGrass=drawGrass;drawGrass=function(SKY,fog,fd,T){drawFoes(SKY,fog,fd);_foeGrass(SKY,fog,fd,T)};
 // aim where the new bodies are: the Colossus is taller, and the Fabricator can be hit anywhere on its mound or spires
 EH.brute=1.9;EH.crawl=.65;
-const _raySph=raySph;raySph=function(o,f,c,r){if(!FOE.ok||FOE.off)return _raySph(o,f,c,r);
+const _raySph=raySph;raySph=function(o,f,c,r){o=[o[0],o[1]-gY(c[0],c[2]),o[2]]; // c is counted from the ground, o is true
+ if(!FOE.ok||FOE.off)return _raySph(o,f,c,r);
  if(r===1.5&&c[1]===.6){let b=-1;for(const[y,q]of[[.6,3],[3.2,2.3],[5.6,1.7]]){const t=_raySph(o,f,[c[0],y,c[2]],q);if(t>0&&(b<0||t<b))b=t}return b}
  return _raySph(o,f,c,c[1]===EH.brute?2.3:c[1]===EH.fly?1.25:.95)};
 try{foeInit()}catch(e){console.warn('new enemies off:',e);FOE.ok=false;try{gl.activeTexture(gl.TEXTURE0);gl.bindVertexArray(null)}catch(_){}}

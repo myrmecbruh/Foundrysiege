@@ -12,15 +12,15 @@ function zhPlant(o,f,tMax){if(!floraAll||!VIS.clut)return null;let best=null,bt=
  for(let k=0;k<floraAll.length;k++){const A=floraAll[k],sz=ZH_SZ[FLORA[k].k]||[.3,.1];for(let i=0;i<A.length;i+=4){const dx=A[i]-o[0],dz=A[i+1]-o[2];if(dx*dx+dz*dz>R2)continue;
   const sc=A[i+3],r=sz[1]*sc,h=sz[0]*sc,b=dx*f[0]+dz*f[2],c=dx*dx+dz*dz-r*r,d=b*b-a*c;if(d<0)continue;const q=Math.sqrt(d);let t0=(b-q)/a,t1=(b+q)/a;
   // clip to the plant's height: y = o.y + f.y t between 0 and h
-  if(Math.abs(f[1])>1e-6){let y0=(0-o[1])/f[1],y1=(h-o[1])/f[1];if(y0>y1)[y0,y1]=[y1,y0];t0=Math.max(t0,y0);t1=Math.min(t1,y1)}else if(o[1]<0||o[1]>h)continue;
+  if(Math.abs(f[1])>1e-6){const g=gY(A[i],A[i+1]);let y0=(g-o[1])/f[1],y1=(g+h-o[1])/f[1];if(y0>y1)[y0,y1]=[y1,y0];t0=Math.max(t0,y0);t1=Math.min(t1,y1)}else{const y=o[1]-gY(A[i],A[i+1]);if(y<0||y>h)continue}
   if(t0<=t1&&t0>.3&&t0<bt){bt=t0;best={t:t0,k}}}}return best}
 // what the bolt will stop on, decided before fire() runs so the bolt and the sound agree. May set a stand-in aim (restored after)
 function zhPick(){const o=eye(),f=fwd();let t=aim.hit?aim.t:99,s=null,fake=null;
  if(aim.hit){if(aim.b)s='steel';else if(aim.w)s='wreck';else if(aim.rock)s='rock';else if(nodes.some(n=>Math.abs(n[0]-aim.cell[0])<=1&&Math.abs(n[1]-aim.cell[1])<=1&&ore.get(n[1]*W+n[0])))s='ore';else s='soil'}
  // a machine, wreck or ore node close enough to press, weld or mine keeps the real aim: plants and ground don't block those
  if(aim.hit&&aim.t<20&&(aim.b||s==='ore'))return{s,fake:null,plant:null};
- if(f[1]<-1e-4){const g=-o[1]/f[1];if(g<40&&g<t-.05){t=g;s='soil';fake={hit:true,t:g,b:null,w:null,rock:false,cell:[-9,-9],p:[o[0]+f[0]*g,0,o[2]+f[2]*g]}}}
- const pl=zhPlant(o,f,Math.min(40,t));if(pl){t=pl.t;s='plant';fake={hit:true,t:pl.t,b:null,w:null,rock:false,cell:[-9,-9],plant:pl.k,p:[o[0]+f[0]*pl.t,o[1]+f[1]*pl.t,o[2]+f[2]*pl.t]}}
+ {const g=rayGround(o,f,40);if(g!==null&&g<40&&g<t-.05){t=g;s='soil';fake={hit:true,t:g,b:null,w:null,rock:false,cell:[-9,-9],p:[o[0]+f[0]*g,0,o[2]+f[2]*g]}}}
+ const pl=zhPlant(o,f,Math.min(40,t));if(pl){t=pl.t;s='plant';fake={hit:true,t:pl.t,b:null,w:null,rock:false,cell:[-9,-9],plant:pl.k,p:[o[0]+f[0]*pl.t,o[1]+f[1]*pl.t-gY(o[0]+f[0]*pl.t,o[2]+f[2]*pl.t),o[2]+f[2]*pl.t]}}
  return{s:t<40?s:null,fake,plant:pl&&pl.k}}
 const zhR=()=>Math.random(),zhV=s=>(zhR()-.5)*s,zhN=v=>{const l=Math.hypot(...v)||1;return v.map(c=>c/l)};
 // ---- assets: Blender debris meshes and Photoshop sprites ----
@@ -39,9 +39,9 @@ precision mediump float;in vec2 vU;in vec4 vC;uniform sampler2D uS;uniform float
  ZH.ok=true}
 // ---- spawning ----
 // a debris piece: m mesh, p metres, v m/s, s size, c colour, g glow (hot metal cools from g to 0)
-function zhBit(m,p,v,s,c,t,g){ZH.bits.push({m,p:p.slice(),v,r:[zhR()*6.3,zhR()*6.3,zhR()*6.3],w:[zhV(20),zhV(20),zhV(20)],s,c,t,t0:t,g:g||0});if(ZH.bits.length>200)ZH.bits.shift()}
+function zhBit(m,p,v,s,c,t,g){p=p.slice();if(SPT)p[1]-=gY(p[0],p[2]);ZH.bits.push({m,p,v,r:[zhR()*6.3,zhR()*6.3,zhR()*6.3],w:[zhV(20),zhV(20),zhV(20)],s,c,t,t0:t,g:g||0});if(ZH.bits.length>200)ZH.bits.shift()}
 // a sprite: k picture, mode 'b' billboard, 'st' streak along its velocity, 'fl' flat on the ground; add = additive light
-function zhSp(k,mode,p,v,s,c,a,t,add,grow,drag){ZH.sp.push({k,mode,p:p.slice(),v,s,c,a,t,t0:t,add,grow:grow||0,drag:drag||0,rot:zhR()*6.3});if(ZH.sp.length>520)ZH.sp.shift()}
+function zhSp(k,mode,p,v,s,c,a,t,add,grow,drag){ZH.sp.push({T:SPT,k,mode,p:p.slice(),v,s,c,a,t,t0:t,add,grow:grow||0,drag:drag||0,rot:zhR()*6.3});if(ZH.sp.length>520)ZH.sp.shift()}
 function zhSparks(p,n,bk,spd){for(let i=0;i<n;i++){const w=spd*(.4+zhR());zhSp('spark','st',p,[bk[0]*w+zhV(spd),Math.abs(bk[1])*w*.7+zhR()*spd*.8,bk[2]*w+zhV(spd)],.08+zhR()*.05,zhR()<.5?[1,.92,.7]:[1,.75,.4],1,.25+zhR()*.35,true,0,1)}}
 const ZH_SOIL=[.30,.24,.20],ZH_DUST=[.62,.55,.48],ZH_STONE=[.52,.5,.49];
 function zhHit(s,p,plant){const f=fwd(),bk=zhN([-f[0]*.7,.7,-f[2]*.7]),up=[p[0]+bk[0]*.03,p[1]+bk[1]*.03,p[2]+bk[2]*.03];
@@ -61,16 +61,16 @@ function zhDraw(T){if(!zhReady())return;const now=performance.now()/1000,dt=paus
   const k=Math.min(1,b.t/.35),sc=b.s*k,hot=b.g?Math.max(0,1-(b.t0-b.t)/.7):0,c=b.g?b.c.map((x,i)=>x+([1,.55,.18][i]-x)*hot*Math.min(1,b.g)):b.c;
   if(sc>.002&&MESH[b.m])put(b.m,p[0],p[1],p[2],b.r[0],b.r[1],b.r[2],sc,sc,sc,c,hot*1.6*Math.min(1,b.g))}
  ZH.bits=ZH.bits.filter(b=>b.t>0);
- for(const q of ZH.sp){q.t-=dt;for(let i=0;i<3;i++)q.p[i]+=q.v[i]*dt;if(q.mode==='st'){q.v[1]-=6*dt;if(q.p[1]<.02){q.p[1]=.02;q.v[1]*=-.35;q.v[0]*=.6;q.v[2]*=.6}}if(q.drag){const d=Math.exp(-q.drag*dt);for(let i=0;i<3;i++)q.v[i]*=d}}
+ for(const q of ZH.sp){q.t-=dt;for(let i=0;i<3;i++)q.p[i]+=q.v[i]*dt;if(q.mode==='st'){q.v[1]-=6*dt;const fl=.02+(q.T?gY(q.p[0],q.p[2]):0);if(q.p[1]<fl){q.p[1]=fl;q.v[1]*=-.35;q.v[0]*=.6;q.v[2]*=.6}}if(q.drag){const d=Math.exp(-q.drag*dt);for(let i=0;i<3;i++)q.v[i]*=d}}
  ZH.sp=ZH.sp.filter(q=>q.t>0)}
 // 'ab' sprites run from p to b, half width s0 at p and s at b; u0..u1 = part of a repeating picture. crk = [name, count]: lightning that jumps to another picture 25 times a second
 function zhCrackle(q){const n=performance.now()/40|0;if(q.cn===n)return;q.cn=n;q.k=q.crk[0]+(zhR()*q.crk[1]|0);if(zhR()<.5){q.s=-q.s;if(q.s0!==undefined)q.s0=-q.s0}}
 function zhSprites(){if(!ZH.ok||!ZH.sp.length)return;const e=eye(),f=fwd(),R=zhN([-f[2],0,f[0]]),Up=[R[1]*f[2]-R[2]*f[1],R[2]*f[0]-R[0]*f[2],R[0]*f[1]-R[1]*f[0]];
  const groups={};for(const q of ZH.sp){if(q.crk)zhCrackle(q);if(!ZH.tex[q.k])continue;const a0=q.t/q.t0,life=1-a0,s=q.s*(1+q.grow*life),fade=q.k==='scorch'?Math.min(1,q.t/3):q.k==='mz_shot'?1:q.k==='flash'?a0*a0:q.mode==='ab'?.4+.6*a0:q.k==='dust'?a0*Math.min(1,life*8):a0;
-  let A,B,p=q.p,w0=1,u0=0,u1=1;if(q.mode==='ab'){A=q.b.map((x,i)=>(x-p[i])/2);p=p.map((x,i)=>x+A[i]);const to=zhN(p.map((c,i)=>e[i]-c)),sd=zhN([A[1]*to[2]-A[2]*to[1],A[2]*to[0]-A[0]*to[2],A[0]*to[1]-A[1]*to[0]]);B=sd.map(x=>x*s);p=p.map((x,i)=>x+to[i]*(q.near||0));w0=(q.s0??q.s)/q.s;u0=q.u0||0;u1=q.u1??1} // stretched from p to b
+  const up=v=>q.T||!PL.on?v:[v[0],v[1]+gY(v[0],v[2]),v[2]];let A,B,p=up(q.p),w0=1,u0=0,u1=1;if(q.mode==='ab'){A=up(q.b).map((x,i)=>(x-p[i])/2);p=p.map((x,i)=>x+A[i]);const to=zhN(p.map((c,i)=>e[i]-c)),sd=zhN([A[1]*to[2]-A[2]*to[1],A[2]*to[0]-A[0]*to[2],A[0]*to[1]-A[1]*to[0]]);B=sd.map(x=>x*s);p=p.map((x,i)=>x+to[i]*(q.near||0));w0=(q.s0??q.s)/q.s;u0=q.u0||0;u1=q.u1??1} // stretched from p to b
   else if(q.mode==='fl'){const c=Math.cos(q.rot)*s,n=Math.sin(q.rot)*s;A=[c,0,n];B=[-n,0,c]}
   else if(q.mode==='jet'){const to=zhN(p.map((c,i)=>e[i]-c)),x=q.ax,sd=zhN([x[1]*to[2]-x[2]*to[1],x[2]*to[0]-x[0]*to[2],x[0]*to[1]-x[1]*to[0]]);A=x.map(v=>v*q.l*.5);B=sd.map(v=>v*s)} // a flame or bolt along its axis ax, length l
-  else if(q.mode==='st'){const sp=Math.hypot(...q.v),ax=sp>.05?q.v.map(x=>x/sp):R,to=zhN(q.p.map((c,i)=>e[i]-c)),sd=zhN([ax[1]*to[2]-ax[2]*to[1],ax[2]*to[0]-ax[0]*to[2],ax[0]*to[1]-ax[1]*to[0]]),L=s*(1.5+Math.min(4,sp*.5));A=ax.map(x=>x*L);B=sd.map(x=>x*s*.35)}
+  else if(q.mode==='st'){const sp=Math.hypot(...q.v),ax=sp>.05?q.v.map(x=>x/sp):R,to=zhN(p.map((c,i)=>e[i]-c)),sd=zhN([ax[1]*to[2]-ax[2]*to[1],ax[2]*to[0]-ax[0]*to[2],ax[0]*to[1]-ax[1]*to[0]]),L=s*(1.5+Math.min(4,sp*.5));A=ax.map(x=>x*L);B=sd.map(x=>x*s*.35)}
   else{const c=Math.cos(q.rot),n=Math.sin(q.rot);A=R.map((x,i)=>(x*c+Up[i]*n)*s);B=R.map((x,i)=>(-x*n+Up[i]*c)*s)}
   const key=(q.add?'a':'n')+(q.k==='scorch'?0:1)+q.k,g=groups[key]||(groups[key]=[]),col=[...q.c,q.a*fade],V=(su,sv_,u_,v)=>{const sv=su<0?sv_*w0:sv_,u=u_?u1:u0;g.push(p[0]+A[0]*su+B[0]*sv,p[1]+A[1]*su+B[1]*sv,p[2]+A[2]*su+B[2]*sv,u,v,...col)};
   V(-1,-1,0,1);V(1,-1,1,1);V(1,1,1,0);V(-1,-1,0,1);V(1,1,1,0);V(-1,1,0,0)}
@@ -85,4 +85,4 @@ function zhReady(){if(ZH.ok||ZH.bad)return ZH.ok;try{if(gl&&IB)zhInit()}catch(e)
  const real=aim;if(k&&k.fake)aim=k.fake;ZH.surf=k?k.s:null;let foe=null;const _h=hurt;hurt=function(t){foe=t;return _h.apply(this,arguments)};
  try{_f.apply(this,arguments)}finally{hurt=_h;if(k&&k.fake)aim=real}
  const kind=typeof ZS!=='undefined'?ZS.kind:'shoot',d=typeof ZS!=='undefined'?ZS.d:40,press=typeof ZS!=='undefined'&&ZS.press;
- if(!press&&!foe&&kind==='shoot'&&k&&k.s&&d<39.9){const o=eye(),f=fwd();zhHit(k.s,[o[0]+f[0]*d,o[1]+f[1]*d,o[2]+f[2]*d],k.plant)}ZH.surf=null}}
+ if(!press&&!foe&&kind==='shoot'&&k&&k.s&&d<39.9){const o=eye(),f=fwd();zhHit(k.s,[o[0]+f[0]*d,o[1]+f[1]*d-gY(o[0]+f[0]*d,o[2]+f[2]*d),o[2]+f[2]*d],k.plant)}ZH.surf=null}}

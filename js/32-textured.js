@@ -34,9 +34,9 @@ function txInit(){
   gl.bindBuffer(gl.ARRAY_BUFFER,TXR.ib);for(let j=0;j<5;j++){gl.enableVertexAttribArray(4+j);gl.vertexAttribPointer(4+j,4,gl.FLOAT,false,80,j*16);gl.vertexAttribDivisor(4+j,1)}gl.bindVertexArray(null);TXR.vao[k+i]=[a,n]});
  const VS=`#version 300 es
 layout(location=0)in vec3 aP;layout(location=1)in float aL;layout(location=2)in vec3 aN;layout(location=3)in vec2 aU;layout(location=4)in vec4 m0;layout(location=5)in vec4 m1;layout(location=6)in vec4 m2;layout(location=7)in vec4 m3;layout(location=8)in vec4 iA;
-uniform mat4 uVP;out vec3 vN,vW,vQ;out vec2 vU;flat out vec4 vA;flat out float vL,vC,vO,vP;flat out vec2 vDk;
+uniform mat4 uVP;${LIFT_GLSL}out vec3 vN,vW,vQ;out vec2 vU;flat out vec4 vA;flat out float vL,vC,vO,vP;flat out vec2 vDk;
 void main(){vDk=m3.w>2.5?vec2(m0.w,m1.w):vec2(0.);vec3 p=aP/8192.;vQ=p;vec3 q=p;float cl=m3.w>2.5?0.:m0.w;if(cl>.5&&cl<1.5)q.y=p.y-m1.w;else if(cl>1.5){float a=m1.w*1.5707963;vec2 c=vec2(1.,1.),d=p.xy-c;q.xy=c+vec2(cos(a)*d.x-sin(a)*d.y,sin(a)*d.x+cos(a)*d.y);}
- vQ=q;vC=cl;mat3 M=mat3(m0.xyz,m1.xyz,m2.xyz);vec3 w=M*q+m3.xyz;vW=w;mat3 I=mat3(m0.xyz/dot(m0.xyz,m0.xyz),m1.xyz/dot(m1.xyz,m1.xyz),m2.xyz/dot(m2.xyz,m2.xyz));vN=I*aN;vU=m3.w>4.5?(aU*.96+.02+vec2(m0.w,m1.w))*.25:aU;vA=iA;vL=aL;vO=m2.w;vP=m3.w;gl_Position=uVP*vec4(w,1.);}`;
+ vQ=q;vC=cl;mat3 M=mat3(m0.xyz,m1.xyz,m2.xyz);vec3 w=M*q+m3.xyz;float up=gH(w.xz);w.y+=up;if(m3.w>3.5&&m3.w<4.5)vDk.x+=up;vW=w;mat3 I=mat3(m0.xyz/dot(m0.xyz,m0.xyz),m1.xyz/dot(m1.xyz,m1.xyz),m2.xyz/dot(m2.xyz,m2.xyz));vN=I*aN;vU=m3.w>4.5?(aU*.96+.02+vec2(m0.w,m1.w))*.25:aU;vA=iA;vL=aL;vO=m2.w;vP=m3.w;gl_Position=uVP*vec4(w,1.);}`;
  const FS=`#version 300 es
 precision highp float;in vec3 vN,vW,vQ;in vec2 vU;flat in vec4 vA;flat in float vL,vC,vO,vP;flat in vec2 vDk;uniform vec3 uL,uLC,uCam,uFog,uSky,uGnd;uniform float uFD;uniform sampler2D uC,uNr,uM;out vec4 o;
 ${DL_GLSL}float h3(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}

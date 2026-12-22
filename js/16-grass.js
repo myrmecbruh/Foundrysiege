@@ -80,7 +80,7 @@ function floraTick(){const reach=GRS.dist+34,key=[VIS.clut,GRS.clusters,GRS.csiz
  for(const[c,k,d]of L){const now=!c.fl&&d<GRS.dist*.6;for(;;){if(!now&&performance.now()-t0>3)return;const s=c.fg.next();if(s.done){c.fl=s.value;c.fk=k;c.fg=null;floraAt=[1e9,1e9];break}}}}
 function initGrass(){FLP.make();const VS=`#version 300 es
 layout(location=0)in vec3 aP;layout(location=1)in vec2 aH;layout(location=2)in vec4 aN;layout(location=3)in vec4 iO;layout(location=4)in vec2 aU;
-uniform mat4 uVP;uniform float uT,uWind,uMode,uAmp,uDist,uGust;uniform vec2 uWDir;uniform vec3 uWk,uCam;uniform vec3 uTx;out vec3 vN,vW;out vec4 vH;out vec3 vU;flat out float vL2;
+uniform mat4 uVP;${LIFT_GLSL}uniform float uT,uWind,uMode,uAmp,uDist,uGust;uniform vec2 uWDir;uniform vec3 uWk,uCam;uniform vec3 uTx;out vec3 vN,vW;out vec4 vH;out vec3 vU;flat out float vL2;
 void main(){float rot=iO.z*6.2832,sc=iO.w,aH1=aH.x*1.275,part=aH.y*2.55;vec3 base=vec3(iO.x,0.,iO.y),P=aP*.6;float dc=length(base.xz-uCam.xz);sc*=smoothstep(uDist,uDist*.8,dc);
  mat2 R=mat2(cos(rot),-sin(rot),sin(rot),cos(rot));vec3 p=P*sc;p.xz=R*p.xz;vec3 n=aN.xyz;n.xz=R*n.xz;
  float h=clamp(aH1,0.,1.),dw=length(base.xz-uWk.xz),near=1.-smoothstep(.3,2.2,dw);
@@ -93,7 +93,7 @@ void main(){float rot=iO.z*6.2832,sc=iO.w,aH1=aH.x*1.275,part=aH.y*2.55;vec3 bas
  if(uMode==4.)bend+=vec2(sin(uT*40.+iO.z*90.),cos(uT*37.))*.01*nk*h;
  if(uMode==5.)p.xz*=1.-nk*smoothstep(.15,.9,h)*(.9+.1*sin(uT*5.+iO.z*30.));
  p.xz+=bend*p.y*3./max(sc,.3);p.y*=1.-.15*dot(bend,bend);
- vec3 w=base+p;vW=w;vN=n;vH=vec4(aH1,iO.z,near,P.y);vU=vec3(aU.x,aU.y*uTx.z,part);vL2=part>.5?uTx.y:uTx.x;gl_Position=uVP*vec4(w,1.);}`;
+ vec3 w=base+p;w.y+=gH(base.xz);vW=w;vN=n;vH=vec4(aH1,iO.z,near,P.y);vU=vec3(aU.x,aU.y*uTx.z,part);vL2=part>.5?uTx.y:uTx.x;gl_Position=uVP*vec4(w,1.);}`;
  const FS=`#version 300 es
 precision highp float;precision highp sampler2DArray;in vec3 vN,vW;in vec4 vH;in vec3 vU;flat in float vL2;out vec4 o;uniform sampler2DArray uPat;
 uniform vec3 uC[6],uBk[2],uGlow,uL,uLC,uAmb,uFog,uCam;uniform float uGA,uSpec,uMode,uT,uNight,uFD,uBright,uFade,uThr,uBack,uVal,uBump;
@@ -129,7 +129,7 @@ ${DL_GLSL}void main(){vec4 t=texture(uPat,vec3(vU.xy,vL2));float skin=smoothstep
 // sort the plants near the player into draw buffers, one per kind and detail level (only when the player has moved a few metres)
 function floraCull(){const rd=GRS.dist+4,R=rd**2,a=FLOD[0]**2,b=FLOD[1]**2,px=P.x,pz=P.z,no=new Set(),L=[];floraAt=[px,pz];floraN=0;for(const n of nests)for(let j=-3;j<=3;j++)for(let i=-3;i<=3;i++)no.add((n.y+j)*W+n.x+i);
  for(let v=Math.floor((pz-rd)/CM)-1;v*CM<pz+rd+CM;v++)for(let u=Math.floor((px-rd)/CM)-1;u*CM<px+rd+CM;u++){const c=chunks.get(chK(u,v));if(c&&c.fl&&u*CM-px<rd+9&&px-(u+1)*CM<rd+9&&v*CM-pz<rd+9&&pz-(v+1)*CM<rd+9)L.push(c.fl)} // plants reach a few metres over the edge of their chunk
- const free=new Map(),ok=(x,z)=>{const i=Math.floor(z/S)*W+Math.floor(x/S);let f=free.get(i);if(f===undefined)free.set(i,f=!grid.get(i)&&!wrecks.has(i)&&!no.has(i));return f};
+ const free=new Map(),ok=(x,z)=>{const i=Math.floor(z/S)*W+Math.floor(x/S);let f=free.get(i);if(f===undefined)free.set(i,f=!grid.get(i)&&!wrecks.has(i)&&!no.has(i)&&plK(Math.floor(x/S),Math.floor(z/S))!==1);return f};
  floraAll=FLORA.map((f,k)=>{let n=0;for(const c of L)n+=c[k].length;const o=[0,1,2].map(()=>new Float32Array(n)),m=[0,0,0];
   for(const c of L){const A=c[k];for(let i=0;i<A.length;i+=4){const dx=A[i]-px,dz=A[i+1]-pz,d=dx*dx+dz*dz;if(d>=R||!ok(A[i],A[i+1]))continue;const l=d<a?0:d<b?1:2,q=o[l];let j=m[l];q[j]=A[i];q[j+1]=A[i+1];q[j+2]=A[i+2];q[j+3]=A[i+3];m[l]=j+4}}
   const all=new Float32Array(m[0]+m[1]+m[2]);let at=0;f.lod.forEach((L,l)=>{const q=o[l].subarray(0,m[l]);all.set(q,at);at+=m[l];L.inst=m[l]/4;floraN+=L.inst;gl.bindBuffer(gl.ARRAY_BUFFER,L.ib);gl.bufferData(gl.ARRAY_BUFFER,q,gl.DYNAMIC_DRAW)});return all});

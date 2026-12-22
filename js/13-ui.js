@@ -41,7 +41,7 @@ $('info').addEventListener('click',e=>{const bt=e.target.closest('button');const
 function hud(){const st=(id,html,cls)=>{const e=$(id);e.innerHTML=html;e.className='chip '+(cls||'')};
  st('hFe',ic('fe')+' '+inv.fe);st('hCu',ic('cu')+' '+inv.cu);st('hIc',ic('ic')+' '+inv.ic);st('hPw',ic('pow')+' '+supply+'/'+demand+' MW',pf<1?'bad':'');
  const t=threat();st('hTh','Smog '+Math.round(t),t>60?'bad':t>25?'warn':'');
- st('hWv',enemies.length?'Wave '+waveN+' · '+enemies.length+' drones':'Wave '+(waveN+1)+' in '+Math.floor(waveT/60)+':'+String(Math.floor(waveT%60)).padStart(2,'0'),enemies.length?'bad':waveT<60?'warn':'');
+ st('hWv',enemies.length?'Raid '+waveN+' · '+enemies.length+' drones':'Raid '+(waveN+1)+' in '+Math.floor(waveT/60)+':'+String(Math.floor(waveT%60)).padStart(2,'0'),enemies.length?'bad':waveT<60?'warn':'');
  st('hPk','Pack '+packUsed()+'/'+PACK_STACKS);st('hHq','HQ '+Math.ceil(hq.hp),hq.hp<hq.mhp*.4?'bad':'');st('hYou','You '+Math.ceil(P.hp),P.hp<40?'bad':'');
  const g=TIERS[tier];$('goal').innerHTML=g?`Tier ${tier+1}: deliver ${Object.keys(g).map(k=>ic(k)+Math.min(deliv[k]||0,g[k])+'/'+g[k]).join(' · ')}`:'Final: build an Uplink and belt '+WIN+' '+ic('ic')+' into it';
  for(const k in tbs)if(DEF[k])tbs[k].classList.toggle('lock',(DEF[k].tier||1)>tier);

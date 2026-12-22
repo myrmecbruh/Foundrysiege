@@ -8,7 +8,7 @@ const _lnNewGame=newGame;newGame=function(){LG=new TileMap();beltHalf=false;_lnN
 // a new fabricator clears every lane around it, not just one per tile
 const _lnNest=addNest;addNest=function(s){_lnNest(s);const n=nests[nests.length-1];for(let y=n.y-2;y<=n.y+2;y++)for(let x=n.x-2;x<=n.x+2;x++)for(const b of tileLanes(x,y))destroy(b,true)};
 const laneCost=t=>t==='belt'&&beltHalf?{}:DEF[t].cost;
-function laneErr(t,x,y){const tx=Math.floor(x),ty=Math.floor(y);const i=ty*W+tx;if(rock.get(i))return 'Rock in the way';if(laneB(x,y))return 'Occupied';if(ore.get(i))return 'Ore node in the way';
+function laneErr(t,x,y){const tx=Math.floor(x),ty=Math.floor(y);const i=ty*W+tx,st=plErr(t,tx,ty);if(st)return st;if(rock.get(i))return 'Rock in the way';if(laneB(x,y))return 'Occupied';if(ore.get(i))return 'Ore node in the way';
  if(wrecks.has(i))return 'Wreck in the way — salvage it first';for(const n of nests)if(n.x>=tx-2&&n.x<tx+3&&n.y>=ty-2&&n.y<ty+3)return 'Too close to a fabricator';const c=laneCost(t);return affordP(c)?null:'Need '+costStr(c)}
 const _lnCan=canPlace;canPlace=function(t,x,y,d){return BELTY[t]?laneErr(t,x,y):_lnCan(t,x,y,d)};
 const _lnPlace=place;place=function(t,x,y,d,quiet){
@@ -21,12 +21,12 @@ const _lnDestroy=destroy;destroy=function(b,silent){if(!BELTY[b.t])return _lnDes
 const _lnSalvage=salvage;salvage=function(x,y){if(wrecks.delete(laneKey(x,y)))return;_lnSalvage(Math.floor(x),Math.floor(y))};
 // ---------- aiming: the ray reports the lane it is in, and belts are hit one lane at a time ----------
 doAim=function(){const o=eye(),f=fwd();let cur=null,prev=null,lc=null,lp=null,nd;
- for(let t=.2;t<60;t+=.05+t*.002){const x=o[0]+f[0]*t,y=o[1]+f[1]*t,z=o[2]+f[2]*t;if(y<-.05)break;const tx=Math.floor(x/S),ty=Math.floor(z/S);
+ for(let t=.2;t<60;t+=.05+t*.002){const x=o[0]+f[0]*t,z=o[2]+f[2]*t,y=o[1]+f[1]*t-gY(x,z);if(y<-.05&&!PL.on)break;const tx=Math.floor(x/S),ty=Math.floor(z/S);
   const i=ty*W+tx,li=Math.floor(z)*LW+Math.floor(x);if(i!==cur){prev=cur;cur=i}if(li!==lc){lp=lc;lc=li}let b=grid.get(i);if(b&&BELTY[b.t])b=LG.get(li);
   if(b===hq&&!hqSolid(x,y,z))b=null;if(b&&b.up&&y<b.up&&tool==='gun'&&!legAt(b,x,z))b=null;const wk=!b&&(wrecks.get('L'+li)||wrecks.get(i)),h=b?(b===hq?99:BH[b.t]+(b.up||0)):(rock.get(i)||(nd=nodeBy(tx,ty))&&(tool==='gun'||!grid.get(nd[1]*W+nd[0])))?terrH(x,z):wk?(BELTY[wk.of]?.2:.8):0;
   if(y<=h)return aim={hit:true,t,b,w:wk||null,rock:!b&&!!rock.get(i),cell:[tx,ty],prev:prev!==null?[tX(prev),tY(prev)]:null,lane:[lX(lc)/2,lY(lc)/2],lprev:lp!==null?[lX(lp)/2,lY(lp)/2]:null,p:[x,y,z]}}return aim={hit:false}};
 const _lnCur=curCell;curCell=function(){if(!BELTY[tool])return _lnCur();if(!aim.hit)return null;if(aim.b)return aim.b.t==='belt'?[aim.b.x,aim.b.y]:aim.lprev;return aim.rock?aim.lprev:aim.lane};
-const _lnGround=groundCell;groundCell=function(){if(!laneTool())return _lnGround();const o=eye(),f=fwd();if(f[1]>-.02)return null;const t=-o[1]/f[1];return t>60?null:[Math.floor(o[0]+f[0]*t)/2,Math.floor(o[2]+f[2]*t)/2]};
+const _lnGround=groundCell;groundCell=function(){if(!laneTool())return _lnGround();const o=eye(),f=fwd();if(f[1]>-.02&&!PL.on)return null;const t=rayGround(o,f,60);return t===null?null:[Math.floor(o[0]+f[0]*t)/2,Math.floor(o[2]+f[2]*t)/2]};
 // ---------- placing and sweeping, one lane at a time ----------
 const _lnAct=act;act=function(x,y,first,dir){if(!laneTool())return _lnAct(x,y,first,dir);if(over||!started)return;dir=dir??buildDir();const ex=laneB(x,y);
  if(tool==='del'){if(first){const md=delMod(ex);if(md){modGrind(ex,md);return}}if(ex)remove(ex);else salvage(x,y);return}

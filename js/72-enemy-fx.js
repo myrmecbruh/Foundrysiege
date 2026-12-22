@@ -20,8 +20,8 @@ const efFree=(x,z)=>{const i=Math.floor(x/S),j=Math.floor(z/S);return !grid.get(
 // ---- footprints: instanced squares on the ground that re-light the soil under them (they multiply it, so they fit any ground) ----
 const EF_MAX=1600;
 function efInit(){const VS=`#version 300 es
-precision highp float;layout(location=0)in vec2 aQ;layout(location=1)in vec4 iA;layout(location=2)in vec4 iB;uniform mat4 uVP;uniform float uT;uniform vec3 uCam;out vec2 vU;out float vF;flat out vec2 vR;flat out float vK;
-void main(){float c=cos(iA.z),s=sin(iA.z),a=(uT-iB.x)/iB.y;vec2 q=vec2(aQ.x,-aQ.y)*iA.w;vec3 w=vec3(iA.x+c*q.x-s*q.y,.014,iA.y+s*q.x+c*q.y);
+precision highp float;layout(location=0)in vec2 aQ;layout(location=1)in vec4 iA;layout(location=2)in vec4 iB;uniform mat4 uVP;${LIFT_GLSL}uniform float uT;uniform vec3 uCam;out vec2 vU;out float vF;flat out vec2 vR;flat out float vK;
+void main(){float c=cos(iA.z),s=sin(iA.z),a=(uT-iB.x)/iB.y;vec2 q=vec2(aQ.x,-aQ.y)*iA.w;vec3 w=vec3(iA.x+c*q.x-s*q.y,.014,iA.y+s*q.x+c*q.y);w.y+=gH(w.xz);
  vU=aQ*.5+.5;vR=vec2(c,s);vK=iB.z;vF=a<0.||a>1.?0.:iB.w*smoothstep(1.,.45,a)*smoothstep(75.,45.,distance(uCam,w));gl_Position=vF<=0.?vec4(2.,2.,2.,1.):uVP*vec4(w,1.);}`;
  const FS=`#version 300 es
 precision highp float;in vec2 vU;in float vF;flat in vec2 vR;flat in float vK;uniform sampler2D uS0,uS1;uniform vec3 uL;out vec4 o;
@@ -39,7 +39,7 @@ void main(){vec4 t=vK<.5?texture(uS0,vU):texture(uS1,vU);t.rgb/=max(t.a,.004);ve
  for(const k in FXD_HEAD.mesh){const m=FXD_HEAD.mesh[k],v=foeVao(FXD_BIN,m);FOE.K[k]={h:{scale:m.scale,F:1},t:FOE.K.stalker.t,L:[v,v,v,v]};FOE_SET[k]={lod:[1e9,1e9,1e9],r:k.startsWith('drop')?1:m.scale*1.3}}
  EF.P=p;EF.ok=true}
 function efPrint(kind,x,z,h){const s=EF_SET[kind],a=new Float32Array([x,z,h+efR(-.12,.12),s.half*efR(.92,1.08),time,s.life,kind==='colossus'?1:0,efR(.8,1)]);gl.bindBuffer(gl.ARRAY_BUFFER,EF.vb);gl.bufferSubData(gl.ARRAY_BUFFER,(EF.n++%EF_MAX)*32,a)}
-function efPrints(SKY){if(!EF.n||!EF.tex.print_stalker||!EF.tex.print_colossus)return;gl.useProgram(EF.P);gl.uniformMatrix4fv(EF.u.uVP,false,VP);gl.uniform1f(EF.u.uT,time);gl.uniform3fv(EF.u.uCam,eye());gl.uniform3f(EF.u.uL,SKY.L[0],Math.max(.05,SKY.L[1]),SKY.L[2]);gl.uniform1i(EF.u.uS0,8);gl.uniform1i(EF.u.uS1,9);
+function efPrints(SKY){if(!EF.n||!EF.tex.print_stalker||!EF.tex.print_colossus)return;gl.useProgram(EF.P);plSet(EF.u);gl.uniformMatrix4fv(EF.u.uVP,false,VP);gl.uniform1f(EF.u.uT,time);gl.uniform3fv(EF.u.uCam,eye());gl.uniform3f(EF.u.uL,SKY.L[0],Math.max(.05,SKY.L[1]),SKY.L[2]);gl.uniform1i(EF.u.uS0,8);gl.uniform1i(EF.u.uS1,9);
  const u8=gl.getParameter(gl.ACTIVE_TEXTURE);gl.activeTexture(gl.TEXTURE8);const o8=gl.getParameter(gl.TEXTURE_BINDING_2D);gl.bindTexture(gl.TEXTURE_2D,EF.tex.print_stalker);gl.activeTexture(gl.TEXTURE9);gl.bindTexture(gl.TEXTURE_2D,EF.tex.print_colossus);
  const cull=gl.isEnabled(gl.CULL_FACE);gl.disable(gl.CULL_FACE);gl.enable(gl.BLEND);gl.depthMask(false);gl.blendFunc(gl.DST_COLOR,gl.SRC_COLOR);gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(-2,-2);gl.bindVertexArray(EF.vao);gl.drawArraysInstanced(gl.TRIANGLES,0,6,Math.min(EF.n,EF_MAX));gl.bindVertexArray(null);
  gl.disable(gl.POLYGON_OFFSET_FILL);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.disable(gl.BLEND);gl.depthMask(true);if(cull)gl.enable(gl.CULL_FACE);gl.activeTexture(gl.TEXTURE8);gl.bindTexture(gl.TEXTURE_2D,o8);gl.activeTexture(u8);gl.useProgram(prog)}
