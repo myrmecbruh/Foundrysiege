@@ -34,7 +34,7 @@ void main(){vec4 t=vK<.5?texture(uS0,vU):texture(uS1,vU);t.rgb/=max(t.a,.004);ve
  EF.vb=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,EF.vb);gl.bufferData(gl.ARRAY_BUFFER,EF_MAX*32,gl.DYNAMIC_DRAW);for(const[l,o]of[[1,0],[2,16]]){gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,4,gl.FLOAT,false,32,o);gl.vertexAttribDivisor(l,1)}gl.bindVertexArray(null);
  const load=(n,put_)=>txWait(txRetry(()=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>{const t=gl.createTexture();gl.activeTexture(gl.TEXTURE9);gl.bindTexture(gl.TEXTURE_2D,t);const fl=gl.getParameter(gl.UNPACK_FLIP_Y_WEBGL);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,n.startsWith('print'));gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL,gl.NONE);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,n.startsWith('print'));
    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,i);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,fl);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL,gl.BROWSER_DEFAULT_WEBGL);gl.generateMipmap(gl.TEXTURE_2D);for(const[a,b]of[[gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,a,b);gl.activeTexture(gl.TEXTURE0);put_(t);ok(t)};i.onerror=no;i.src='tx/fx_'+n+'.png'}),'fx_'+n));
- for(const n of['print_stalker','print_colossus'])load(n,t=>EF.tex[n]=t);for(const n of['kick','stain'])load(n,t=>ZH.tex[n]=t);
+ for(const n of['print_stalker','print_colossus'])load(n,t=>EF.tex[n]=t);for(const n of['kick','stain','arc0','arc1','arc2','arc3','flare'])load(n,t=>ZH.tex[n]=t);
  // puddles and droplets go through the enemies' own mirror shader
  for(const k in FXD_HEAD.mesh){const m=FXD_HEAD.mesh[k],v=foeVao(FXD_BIN,m);FOE.K[k]={h:{scale:m.scale,F:1},t:FOE.K.stalker.t,L:[v,v,v,v]};FOE_SET[k]={lod:[1e9,1e9,1e9],r:k.startsWith('drop')?1:m.scale*1.3}}
  EF.P=p;EF.ok=true}
@@ -58,21 +58,51 @@ function efDie(t){const k=t.nest?'fabricator':FOE_KIND[t.t],x=(t.nest?t.cx:t.x)*
  const s=EF_SET[k].sz,y=k==='fabricator'?3.4:k==='colossus'?1.9:k==='wraith'?EH.fly:.65;efDrops(x,y,z,Math.round(5+7*s),.06+.05*s,2.5+1.5*s);
  efSp('flash','b',[x,y,z],[0,0,0],.8*s+.3,[1,.55,.95],1,.2,true,1.6);for(let i=0;i<8+8*s;i++)efSp('spark','st',[x,y,z],[efR(-1,1)*5,efR(-.2,1)*5,efR(-1,1)*5],efR(.06,.12)*(1+s*.3),Math.random()<.4?[1,.9,1]:[1,.35,.9],1,efR(.3,.7),true,0,1)}
 {const _h=hurt;hurt=function(t){const was=t.dead||(t.nest&&!nests.includes(t));if(!EF.ok||was)return _h.apply(this,arguments);const b=burst;burst=()=>{};try{_h.apply(this,arguments)}finally{burst=b}if(t.dead||(t.nest&&!nests.includes(t)))efDie(t)}}
+// ---- the glowing nerves short out: arcs jump between them, to the ground and into the air while the body falls and melts ----
+// Arcs and flares are Photoshop pictures (fx_arc0-3, fx_flare). Their ends are real corners of the nerves, moved by the same baked
+// bones as the body on screen, so they stay attached while it collapses.
+const efHalf=h=>{const e=h>>10&31,m=h&1023;return(h&32768?-1:1)*(e?2**(e-15)*(1+m/1024):m*2**-24)};
+const efSurge=(c,t)=>Math.max(0,Math.sin(t*5.3+c.sd*2))**4; // 0..1, a few times a second at most
+// where nerve corner i of corpse c is now (world metres, lifted l off the skin)
+function efSeam(c,i,l){const K=FOE.K[c.k],h=K.h,q=K.seams[i],B=h.B,d=Math.max(1e-4,Math.min(1,c.t/FXD_HEAD.anim[c.k].T))*(h.D-1),k=efS(d/5),w0=((c.ph%1+1)%1*h.F|0)%h.F,g0=h.F+Math.min(h.D-1,Math.round(d)),p=[0,0,0],n=[0,0,0];
+ for(const[f,wf]of k<1?[[w0,1-k],[g0,k]]:[[g0,1]])for(let b=0;b<4;b++){const w=q[10+b]*wf;if(!w)continue;const o=(f*h.nb+q[6+b])*12;for(let r=0;r<3;r++){const m=o+r*4,x=efHalf(B[m]),y=efHalf(B[m+1]),z=efHalf(B[m+2]);p[r]+=w*(x*q[0]+y*q[1]+z*q[2]+efHalf(B[m+3]));n[r]+=w*(x*q[3]+y*q[4]+z*q[5])}}
+ const nl=Math.hypot(...n)||1;for(let r=0;r<3;r++)p[r]+=n[r]/nl*l;const a=c.roll*Math.max(0,1-c.t*4),ca=Math.cos(a),sa=Math.sin(a),y=ca*p[1]-sa*p[2],z=sa*p[1]+ca*p[2],s=EF_SET[c.k],m1=FXD_HEAD.anim[c.k].melt[1];
+ const[X,Z]=efAt(c.x,c.z,c.h,p[0],z);return{p:[X,Math.max(.03,c.y-s.sink*efS((c.t-m1+.35)/1.05)+y),Z],n:n.map(x=>x/nl)}}
+function efArcMove(q,dt){const a=q.at;q.p=efSeam(a.c,a.i,a.l).p;q.b=a.j>=0?efSeam(a.c,a.j,a.l).p:a.g?a.g:q.p.map((x,i)=>x+a.o[i]);if((a.f-=dt)<0){a.f=efR(.025,.06);q.k='arc'+(Math.random()*4|0);q.a=efR(.55,1.15)}}
+// one arc from nerve i: kind 0 to another nerve, 1 to the ground, 2 out into the air
+function efArc(c,kind,big){const S_=FOE.K[c.k].seams,z=EF_SET[c.k].sz,l=.03*z,e=eye();let i=0,A=null,bs=-9;
+ for(let n=0;n<4;n++){const j=Math.random()*S_.length|0,q=efSeam(c,j,l),v=zhN(e.map((x,r)=>x-q.p[r])),s=v[0]*q.n[0]+v[1]*q.n[1]+v[2]*q.n[2]+efR(0,.5);if(s>bs){bs=s;i=j;A=q}} // mostly on the side that can be seen
+ const at={c,i,j:-1,l,f:efR(.03,.06)};let b;
+ if(kind===0){let bd=1e9;const want=z*efR(.5,big?2.4:1.4);for(let n=0;n<7;n++){const j=Math.random()*S_.length|0,p=efSeam(c,j,l).p,e=Math.abs(Math.hypot(p[0]-A.p[0],p[1]-A.p[1],p[2]-A.p[2])-want);if(j!==i&&e<bd){bd=e;b=p;at.j=j}}}
+ else if(kind===1){const q=Math.random()*6.283,r=efR(.3,1.3)*z+A.p[1]*.25;b=at.g=[A.p[0]+Math.cos(q)*r,.03,A.p[2]+Math.sin(q)*r]}
+ else{const L=z*efR(.5,big?1.7:1.1);at.o=[A.n[0]*L+efR(-.5,.5)*L,Math.abs(A.n[1])*L+efR(.1,.7)*L,A.n[2]*L+efR(-.5,.5)*L];b=A.p.map((x,k)=>x+at.o[k])}
+ const len=Math.hypot(b[0]-A.p[0],b[1]-A.p[1],b[2]-A.p[2]);if(len<.12)return;efSp('arc'+(Math.random()*4|0),'ab',A.p,[0,0,0],Math.min(len*.32,.55*z)*(Math.random()<.5?-1:1),[1,1,1],1,efR(.09,.24),true);
+ const s=EF.sp[EF.sp.length-1];s.b=b;s.at=at;s.near=.3*z;
+ efSp('flare','b',A.p,[0,0,0],z*efR(.22,.45)*(big?1.5:1),[1,1,1],1,efR(.07,.16),true,.5);
+ if(kind===1){efSp('flare','b',[b[0],.06,b[2]],[0,0,0],z*.16,[1,1,1],.9,.1,true,.6);if(Math.random()<.4)efSp('dust','b',[b[0],.1,b[2]],[0,.3,0],.16*z,EF_DUST,.35,.6,false,1.5,1)}
+ if(Math.random()<.6)for(let n=0;n<3;n++)efSp('spark','st',kind===1?b.slice():A.p.slice(),[A.n[0]*2+efR(-2,2),efR(.4,3),A.n[2]*2+efR(-2,2)],efR(.03,.06)*(1+z*.4),Math.random()<.5?[1,.9,1]:[1,.4,.92],1,efR(.25,.6),true,0,1)}
+function efNerves(c,t,dt,m0,m1){if(!EF.tex_||dt<=0||t>m1+1.1)return;const D=Math.hypot(c.x-P.x,c.z-P.z);if(D>95)return;const z=EF_SET[c.k].sz,sg=efSurge(c,t),fade=t<m1-.2?1:Math.max(0,1-(t-m1+.2)/1.3);
+ c.nv=(c.nv||0)+dt*(t<.3?80:(24+44*sg)*fade)*(.8+.45*z)/Math.max(1,EF.dead.length/5)*(D>45?.5:1);
+ while(c.nv>1){c.nv--;const r=Math.random();efArc(c,r<.55?0:r<.78&&(EF.sp.length%3||c.k!=="wraith")?1:2,t<.3||sg>.6)}
+ // the light it throws on the soil
+ if((c.nl=(c.nl||0)-dt)<0){c.nl=efR(.05,.11);const a=(t<.3?1:.45+.55*sg)*fade;if(a>.05)efSp('flash','fl',[c.x,.05,c.z],[0,0,0],z*efR(2,2.8),[1,.25,.85],a*.7*(1-.35*EF.day),.14,true)}}
 // one frame: queue bodies, puddles and droplets for the mirror shader, move the sprites. Runs with zhDraw inside render()
 function efStep(T){EF.T=T;if(!EF.ok){if(!EF.bad&&FOE.ok&&ZH.ok&&typeof FXD_HEAD!=='undefined')try{efInit()}catch(e){EF.bad=1;console.error('enemy effects off:',e)}return}
+ EF.tex_=ZH.tex.arc0&&ZH.tex.arc1&&ZH.tex.arc2&&ZH.tex.arc3&&ZH.tex.flare;
  if(EF.hq!==hq){EF.hq=hq;EF.dead=[];EF.drops=[];EF.sp=[];EF.n=0;gl.bindBuffer(gl.ARRAY_BUFFER,EF.vb);gl.bufferData(gl.ARRAY_BUFFER,EF_MAX*32,gl.DYNAMIC_DRAW)}
  const now=performance.now()/1000,dt=(paused?0:Math.min(.05,now-(EF.last||now)))*(typeof speed==='number'?Math.max(1,speed):1);EF.last=now;EF.day=skyState(T).day;
  for(const c of EF.dead){const A=FXD_HEAD.anim[c.k],s=EF_SET[c.k],[m0,m1]=A.melt;c.t+=dt;const t=c.t;
   while(c.i<A.hits.length&&A.hits[c.i][0]<=t){const[,f,l,p]=A.hits[c.i++],[hx_,hz]=efAt(c.x,c.z,c.h,f,-l),q=Math.min(1.6,.35+p*.45);if(!efFree(hx_,hz))continue;efDust(hx_,hz,Math.round(3+q*4),.35+q*.75,1.2+q*1.6,.5);efClods(hx_,hz,Math.round(1+q*3),q*.5,1.5+q*1.4);efDrops(hx_,.15+q*.2,hz,Math.round(2+q*4),.04+q*.06,1.4+q*1.6)}
-  const under=m1+.7;if(t<under){const off=Math.max(0,1-t/(m0+.6*(m1-m0))),g=t<.12?2.4:off*(Math.sin(t*37+c.sd)*Math.sin(t*23+c.sd*3)>-.25*off?1:.12);
+  const under=m1+.7;if(t<under){const off=Math.min(1,1.6*Math.max(0,1-t/(m0+.8*(m1-m0)))),g=t<.12?2.4:off*(Math.sin(t*37+c.sd)*Math.sin(t*23+c.sd*3)>-.25*off?1.05+1.1*efSurge(c,t):.3);
    foeAdd(c.k,c.x,c.y-s.sink*efS((t-m1+.35)/1.05),c.z,c.h,c.ph,0,c.roll*Math.max(0,1-t*4),t<.1?.6:0,g,Math.max(1e-4,Math.min(1,t/A.T)))}
+  efNerves(c,t,dt,m0,m1);
   const a=m0+.45*(m1-m0),end=m1+s.stay,up=efS((t-a)/(m1-a+.4)),dry=efS((end-t)/4);if(up>0&&dry>0)foeAdd('puddle_'+c.k,c.x,.012,c.z,c.h,Math.max(.02,up*dry),0,0,0,0,-(.72+.28*up)*(.86+.14*dry));
   if(t>m1&&!c.st){c.st=1;const B=EF_STAIN[c.k],[px,pz]=efAt(c.x,c.z,c.h,B[0],B[1]);efSp('stain','fl',[px,.016,pz],[0,0,0],B[2],[1,1,1],.8,s.stay+22,false)}
   if(t>end)c.gone=1}
  EF.dead=EF.dead.filter(c=>!c.gone);
  for(const d of EF.drops){d.t-=dt;if(!d.g){d.v[1]-=9.8*dt;for(let i=0;i<3;i++)d.p[i]+=d.v[i]*dt;d.b+=d.w*dt;if(d.p[1]<=.01){d.p[1]=.01;d.g=1e-3}}else d.g+=dt;const f=d.g?1-.82*efS(d.g/.16):1,s=d.s*(d.g?1+.5*efS(d.g/.16):1)*efS(d.t/.7);if(s>.004)foeAdd(d.k,d.p[0],d.p[1],d.p[2],d.a,f,d.g?0:d.b,0,0,0,-s)}
  EF.drops=EF.drops.filter(d=>d.t>0);
- for(const q of EF.sp){q.t-=dt;for(let i=0;i<3;i++)q.p[i]+=q.v[i]*dt;if(q.mode==='st'){q.v[1]-=7*dt;if(q.p[1]<.02){q.p[1]=.02;q.v[1]*=-.35}}if(q.drag){const f=Math.exp(-q.drag*dt);for(let i=0;i<3;i++)q.v[i]*=f}}EF.sp=EF.sp.filter(q=>q.t>0)}
+ for(const q of EF.sp){q.t-=dt;if(q.at)efArcMove(q,dt);for(let i=0;i<3;i++)q.p[i]+=q.v[i]*dt;if(q.mode==='st'){q.v[1]-=7*dt;if(q.p[1]<.02){q.p[1]=.02;q.v[1]*=-.35}}if(q.drag){const f=Math.exp(-q.drag*dt);for(let i=0;i<3;i++)q.v[i]*=f}}EF.sp=EF.sp.filter(q=>q.t>0)}
 // middle of each puddle (forward, right) and its reach, metres
 const EF_STAIN={stalker:[1.5,-.2,1.9],wraith:[4.1,-.1,2.4],colossus:[.85,.2,3.7],fabricator:[.5,-.4,5.4]};
 {const _z=zhDraw;zhDraw=function(T){_z(T);efStep(T)};const _d=drawFoes;drawFoes=function(SKY,fog,fd){if(EF.ok)efPrints(SKY);_d(SKY,fog,fd)};

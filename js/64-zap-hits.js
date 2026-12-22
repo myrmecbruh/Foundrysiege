@@ -63,11 +63,12 @@ function zhDraw(T){if(!zhReady())return;const now=performance.now()/1000,dt=paus
  for(const q of ZH.sp){q.t-=dt;for(let i=0;i<3;i++)q.p[i]+=q.v[i]*dt;if(q.mode==='st'){q.v[1]-=6*dt;if(q.p[1]<.02){q.p[1]=.02;q.v[1]*=-.35;q.v[0]*=.6;q.v[2]*=.6}}if(q.drag){const d=Math.exp(-q.drag*dt);for(let i=0;i<3;i++)q.v[i]*=d}}
  ZH.sp=ZH.sp.filter(q=>q.t>0)}
 function zhSprites(){if(!ZH.ok||!ZH.sp.length)return;const e=eye(),f=fwd(),R=zhN([-f[2],0,f[0]]),Up=[R[1]*f[2]-R[2]*f[1],R[2]*f[0]-R[0]*f[2],R[0]*f[1]-R[1]*f[0]];
- const groups={};for(const q of ZH.sp){if(!ZH.tex[q.k])continue;const a0=q.t/q.t0,life=1-a0,s=q.s*(1+q.grow*life),fade=q.k==='scorch'?Math.min(1,q.t/3):q.k==='flash'?a0*a0:q.k==='dust'?a0*Math.min(1,life*8):a0;
-  let A,B;if(q.mode==='fl'){const c=Math.cos(q.rot)*s,n=Math.sin(q.rot)*s;A=[c,0,n];B=[-n,0,c]}
+ const groups={};for(const q of ZH.sp){if(!ZH.tex[q.k])continue;const a0=q.t/q.t0,life=1-a0,s=q.s*(1+q.grow*life),fade=q.k==='scorch'?Math.min(1,q.t/3):q.k==='flash'?a0*a0:q.mode==='ab'?.4+.6*a0:q.k==='dust'?a0*Math.min(1,life*8):a0;
+  let A,B,p=q.p;if(q.mode==='ab'){A=q.b.map((x,i)=>(x-p[i])/2);p=p.map((x,i)=>x+A[i]);const to=zhN(p.map((c,i)=>e[i]-c)),sd=zhN([A[1]*to[2]-A[2]*to[1],A[2]*to[0]-A[0]*to[2],A[0]*to[1]-A[1]*to[0]]);B=sd.map(x=>x*s);p=p.map((x,i)=>x+to[i]*(q.near||0))} // stretched from p to b
+  else if(q.mode==='fl'){const c=Math.cos(q.rot)*s,n=Math.sin(q.rot)*s;A=[c,0,n];B=[-n,0,c]}
   else if(q.mode==='st'){const sp=Math.hypot(...q.v),ax=sp>.05?q.v.map(x=>x/sp):R,to=zhN(q.p.map((c,i)=>e[i]-c)),sd=zhN([ax[1]*to[2]-ax[2]*to[1],ax[2]*to[0]-ax[0]*to[2],ax[0]*to[1]-ax[1]*to[0]]),L=s*(1.5+Math.min(4,sp*.5));A=ax.map(x=>x*L);B=sd.map(x=>x*s*.35)}
   else{const c=Math.cos(q.rot),n=Math.sin(q.rot);A=R.map((x,i)=>(x*c+Up[i]*n)*s);B=R.map((x,i)=>(-x*n+Up[i]*c)*s)}
-  const key=(q.add?'a':'n')+(q.k==='scorch'?0:1)+q.k,g=groups[key]||(groups[key]=[]),p=q.p,col=[...q.c,q.a*fade],V=(su,sv,u,v)=>g.push(p[0]+A[0]*su+B[0]*sv,p[1]+A[1]*su+B[1]*sv,p[2]+A[2]*su+B[2]*sv,u,v,...col);
+  const key=(q.add?'a':'n')+(q.k==='scorch'?0:1)+q.k,g=groups[key]||(groups[key]=[]),col=[...q.c,q.a*fade],V=(su,sv,u,v)=>g.push(p[0]+A[0]*su+B[0]*sv,p[1]+A[1]*su+B[1]*sv,p[2]+A[2]*su+B[2]*sv,u,v,...col);
   V(-1,-1,0,1);V(1,-1,1,1);V(1,1,1,0);V(-1,-1,0,1);V(1,1,1,0);V(-1,1,0,0)}
  gl.useProgram(ZH.P);gl.uniformMatrix4fv(ZH.u.vp,false,VP);gl.uniform1i(ZH.u.s,9);gl.bindVertexArray(ZH.vao);gl.bindBuffer(gl.ARRAY_BUFFER,ZH.vb);gl.enable(gl.BLEND);gl.depthMask(false);gl.disable(gl.CULL_FACE);gl.activeTexture(gl.TEXTURE9);
  const ord=k=>(k[0]==='a'?2:0)+(k[1]==='0'?0:1),cull=gl.isEnabled(gl.CULL_FACE);for(const key of Object.keys(groups).sort((x,y)=>ord(x)-ord(y))){const g=groups[key],add=key[0]==='a';gl.uniform1f(ZH.u.add,add?1:0);gl.blendFunc(add?gl.ONE:gl.SRC_ALPHA,add?gl.ONE:gl.ONE_MINUS_SRC_ALPHA);gl.bindTexture(gl.TEXTURE_2D,ZH.tex[key.slice(2)]);
