@@ -58,11 +58,12 @@ def bake(nm, ty, spp, ms, **kw):
 
 
 bake('normal', 'NORMAL', 8, used)
-for what, spp in (('col', 16), ('rough', 8), ('metal', 8), ('glow', 4)):
+for what, spp in (('col', 16), ('rough', 8), ('metal', 8), ('glow', 4), ('edge', 8)):      # edge = the cut corners, for the burnishing in Photoshop
     for m in used:
         nt = m.node_tree; o = next(n for n in nt.nodes if n.type == 'OUTPUT_MATERIAL'); q = nt.nodes['Principled BSDF']; e = nt.nodes.get('EM') or nt.nodes.new('ShaderNodeEmission'); e.name = 'EM'
         for l in list(e.inputs[0].links): nt.links.remove(l)
         if what == 'glow': v = float(m.name in ('cool', 'hot')); e.inputs[0].default_value = (v, v, v, 1)
+        elif what == 'edge': v = float(m.name.endswith('_e')); e.inputs[0].default_value = (v, v, v, 1)
         else:
             s = q.inputs[dict(col='Base Color', rough='Roughness', metal='Metallic')[what]]
             if s.links: nt.links.new(s.links[0].from_socket, e.inputs[0])
