@@ -359,3 +359,6 @@ Items carry iv (0-1): set in accept(), handed on by give(b,item,dir,iv) through 
 
 ## v1.63 – Zapper bolts hit the ground and props (user: "let zapper hit ground and other props, with appropriate hit effects")
 js/57-zap-hits.js wraps fire(): zhPick() picks what a shot stops on (soil, rock, ore, plant, steel = machine/HQ, wreck). Plants are ray-tested against floraAll (cylinders, sizes ZH_SZ from the LOD 0 meshes); the ground is caught at y=0 even when doAim steps past it. A stand-in aim is set only for the plant/ground case and restored after fire(); machines, wrecks or ore within 20 m keep the real aim (press, weld, mine unchanged). zhHit() spawns debris/sparks/puffs into fx plus its own glows and 8 s ground scorch marks, drawn by zhDraw() from 11-render.js. Nothing is damaged. Sounds z_hit_soil/rock/plant (made with ffmpeg from z_hit_hard + z_chip_coal / w_plant), mixer rows in the Zapper group; z_hit_hard is now steel only.
+
+## v1.66 – last leftovers of the old models gone (user: "we do not need to bloat load with old assets as backups")
+- 08-geom.js no longer builds the old creature, grass, belt-curve and screen shapes at load; bld3() in 09-models.js draws only the wall. RULE: no old model stays in the game as a backup.

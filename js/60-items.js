@@ -1,7 +1,7 @@
-// ---------- crafted belt items (v1.66) ----------
+// ---------- crafted belt items (v1.67) ----------
 // Plates, rods, gears, wire, ammo, circuits, kits and motors as steel models instead of flat blocks. Meshes: 59-items-data.js, pictures: tx/items_*
 // (one set for all ten), made in Blender by models/belt_items. Drawn with the shader of 32-textured.js; ores stay with 41-minerals.js.
-// Mesh space: decimetres, x along the belt, z up, base at 0. Until the pictures load (or with the L key) the old blocks show.
+// Mesh space: decimetres, x along the belt, z up, base at 0.
 const ITK={}; // item -> drawing key
 function itInit(){const raw=atob(ITB64),u8=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)u8[i]=raw.charCodeAt(i);const vb=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,vb);gl.bufferData(gl.ARRAY_BUFFER,u8,gl.STATIC_DRAW);
  Object.keys(ITM).forEach((k,i)=>{const[off,n]=ITM[k],a=gl.createVertexArray();gl.bindVertexArray(a);gl.bindBuffer(gl.ARRAY_BUFFER,vb);for(const[l,c,t,nr,o]of[[0,3,gl.SHORT,false,0],[1,1,gl.UNSIGNED_BYTE,false,6],[2,3,gl.BYTE,true,8],[3,2,gl.UNSIGNED_SHORT,true,12]]){gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,c,t,nr,16,off+o)}
@@ -13,9 +13,9 @@ function itInit(){const raw=atob(ITB64),u8=new Uint8Array(raw.length);for(let i=
  txWait(txRetry(()=>Promise.all(['c','n','m'].map(load)),'belt items').then(t=>{if(t)TXR.tex.items=t}))}
 // which way a belt or router item is heading: along the belt, turning with it through a corner
 function itDir(b){if(b.t!=='belt'||!b.cv)return[DX[b.d],DY[b.d]];const p=Math.min(b.p,.96),q=beltPtV(b,p),r=beltPtV(b,p+.03),x=r[0]-q[0],y=r[1]-q[1],l=Math.hypot(x,y);return l>1e-6?[x/l,y/l]:[DX[b.d],DY[b.d]]}
-const _itItem3=item3;item3=function(it,x,z,y,iv,dir){const key=ITK[it];if(!key||!txOK('items')){_itItem3(it,x,z,y,iv);return}
+function itPut(it,x,z,y,iv,dir){const key=ITK[it];if(!key||!txOK('items'))return;
  // each one lies a little askew (its own number iv decides how much), as if dropped on the belt
  const a=Math.atan2(dir?dir[1]:0,dir?dir[0]:1)+((iv??.5)*7919%1-.5)*.3,k=.1,c=Math.cos(a)*k,s=Math.sin(a)*k;
  txPut(key,[c,0,s,s,0,-c,0,k,0,x,y+.005,z],1,1,0,0);
- const q=TXR.q[key],o=(q.n-1)*20;q.a[o+15]=3;q.a[o+3]=DK?DK[0]:0;q.a[o+7]=DK?DK[1]:0}; // 3 = belt item: the two spare numbers say where a port's dark starts
+ const q=TXR.q[key],o=(q.n-1)*20;q.a[o+15]=3;q.a[o+3]=DK?DK[0]:0;q.a[o+7]=DK?DK[1]:0} // 3 = belt item: the two spare numbers say where a port's dark starts
 try{if(gl&&TXR.P)itInit()}catch(e){console.error('belt item models off:',e)}

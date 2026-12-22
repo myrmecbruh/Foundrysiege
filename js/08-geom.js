@@ -5,32 +5,20 @@ function tri(g,a,b,c,ctr,ua,ub,uc){const ux=b[0]-a[0],uy=b[1]-a[1],uz=b[2]-a[2],
 function prism(g,polys,y0,y1){for(const Q of polys){let cx=0,cz=0;Q.forEach(q=>{cx+=q[0];cz+=q[1]});cx/=Q.length;cz/=Q.length;const ctr=[cx,(y0+y1)/2,cz];
  for(let i=1;i<Q.length-1;i++){tri(g,[Q[0][0],y1,Q[0][1]],[Q[i][0],y1,Q[i][1]],[Q[i+1][0],y1,Q[i+1][1]],ctr);tri(g,[Q[0][0],y0,Q[0][1]],[Q[i][0],y0,Q[i][1]],[Q[i+1][0],y0,Q[i+1][1]],ctr)}
  for(let i=0;i<Q.length;i++){const a=Q[i],b=Q[(i+1)%Q.length];tri(g,[a[0],y0,a[1]],[b[0],y0,b[1]],[b[0],y1,b[1]],ctr);tri(g,[a[0],y0,a[1]],[b[0],y1,b[1]],[a[0],y1,a[1]],ctr)}}return g}
-const circ=(n,r)=>Array.from({length:n},(_,i)=>[Math.cos(i/n*2*PI)*r,Math.sin(i/n*2*PI)*r]);
-function arcSegs(cx,cz,r0,r1,a0,a1,n){const out=[];for(let i=0;i<n;i++){const t0=a0+(a1-a0)*i/n,t1=a0+(a1-a0)*(i+1)/n;out.push([[cx+Math.cos(t0)*r0,cz+Math.sin(t0)*r0],[cx+Math.cos(t0)*r1,cz+Math.sin(t0)*r1],[cx+Math.cos(t1)*r1,cz+Math.sin(t1)*r1],[cx+Math.cos(t1)*r0,cz+Math.sin(t1)*r0]])}return out}
 function buildMeshes(){
- creatureMeshes();floraMeshes();
+ // rodx: closed cylinder along x 0..1, radius .5 (power cables)
+ {const g=Gm(),n=16;for(let i=0;i<n;i++){const a0=i/n*2*PI,a1=(i+1)/n*2*PI,P_=(x,a)=>[x,Math.cos(a)*.5,Math.sin(a)*.5],N_=a=>[0,Math.cos(a),Math.sin(a)];
+  g.p.push(...P_(0,a0),...P_(1,a0),...P_(1,a1),...P_(0,a0),...P_(1,a1),...P_(0,a1));g.n.push(...N_(a0),...N_(a0),...N_(a1),...N_(a0),...N_(a1),...N_(a1));
+  g.p.push(0,0,0,...P_(0,a1),...P_(0,a0),1,0,0,...P_(1,a0),...P_(1,a1));for(let k=0;k<3;k++)g.n.push(-1,0,0);for(let k=0;k<3;k++)g.n.push(1,0,0);for(let k=0;k<24;k++)g.u.push(0)}mesh('rodx',g)}
  const sq=[[-.5,-.5],[.5,-.5],[.5,.5],[-.5,.5]];
- mesh('box',prism(Gm(),[sq],0,1));mesh('plate',prism(Gm(),[sq],0,1));mesh('boxc',prism(Gm(),[sq],-.5,.5));{const g=Gm(),n=24,P_=(i,y)=>[Math.cos(i/n*2*PI)*.5,y,Math.sin(i/n*2*PI)*.5],Nn=i=>[Math.cos(i/n*2*PI),0,Math.sin(i/n*2*PI)];
+ mesh('box',prism(Gm(),[sq],0,1));mesh('boxc',prism(Gm(),[sq],-.5,.5));{const g=Gm(),n=24,P_=(i,y)=>[Math.cos(i/n*2*PI)*.5,y,Math.sin(i/n*2*PI)*.5],Nn=i=>[Math.cos(i/n*2*PI),0,Math.sin(i/n*2*PI)];
   for(let i=0;i<n;i++){const a0=P_(i,0),a1=P_(i+1,0),b1=P_(i+1,1),b0=P_(i,1);g.p.push(...a0,...a1,...b1,...a0,...b1,...b0);g.n.push(...Nn(i),...Nn(i+1),...Nn(i+1),...Nn(i),...Nn(i+1),...Nn(i));
    g.p.push(0,1,0,...b0,...b1,0,0,0,...a0,...a1);g.n.push(0,1,0,0,1,0,0,1,0,0,-1,0,0,-1,0,0,-1,0);for(let k=0;k<24;k++)g.u.push(0)}mesh('cyl',g)}
- {const g=Gm(),n=24,k_=.5/Math.hypot(.5,1),ny=.5*k_*2/1,Nc=t=>{const l=Math.hypot(1,.5);return[Math.cos(t)/l,.5/l,Math.sin(t)/l]};
-  for(let i=0;i<n;i++){const t0=i/n*2*PI,t1=(i+1)/n*2*PI,tm=(t0+t1)/2,a=[Math.cos(t0)*.5,0,Math.sin(t0)*.5],b=[Math.cos(t1)*.5,0,Math.sin(t1)*.5];
-   g.p.push(...a,...b,0,1,0,...a,...b,0,0,0);g.n.push(...Nc(t0),...Nc(t1),...Nc(tm),0,-1,0,0,-1,0,0,-1,0);for(let k=0;k<12;k++)g.u.push(0)}mesh('cone',g)}
- {const g=Gm(),la=6,lo=10,Pt=(i,j)=>{const t=i/la*PI,f=j/lo*2*PI;return[.5*Math.sin(t)*Math.cos(f),.5*Math.cos(t),.5*Math.sin(t)*Math.sin(f)]};
-  for(let i=0;i<la;i++)for(let j=0;j<lo;j++){const a=Pt(i,j),b=Pt(i+1,j),c=Pt(i+1,j+1),d=Pt(i,j+1);if(i<la-1)tri(g,a,b,c,[0,0,0]);if(i>0)tri(g,a,c,d,[0,0,0])}mesh('rock',g)}
  {const g=Gm(),la=10,lo=18,Pt=(i,j)=>{const t=i/la*PI,f=j/lo*2*PI;return[Math.sin(t)*Math.cos(f),Math.cos(t),Math.sin(t)*Math.sin(f)]},h=v=>v.map(x=>x*.5);
   for(let i=0;i<la;i++)for(let j=0;j<lo;j++){const A=Pt(i,j),B=Pt(i+1,j),Cc=Pt(i+1,j+1),D=Pt(i,j+1);g.p.push(...h(A),...h(B),...h(Cc),...h(A),...h(Cc),...h(D));g.n.push(...A,...B,...Cc,...A,...Cc,...D);for(let k=0;k<12;k++)g.u.push(0)}mesh('sph',g)}
  mesh('chev',prism(Gm(),[[[-.2,-.35],[-.05,-.35],[.2,0],[.05,0]],[[.05,0],[.2,0],[-.05,.35],[-.2,.35]]],0,1));
- {const g=Gm();smoothRail(g,S/2,-S/2,S*.14,S*.86,PI/2,PI,24);mesh('curve',g)}
- {const g=Gm(),n=24,cx=S/2,cz=-S/2,r0=S/2-S*.31,r1=S/2+S*.31;for(let i=0;i<n;i++){const t0=PI/2+PI/2*i/n,t1=PI/2+PI/2*(i+1)/n,V=(r,t)=>[cx+Math.cos(t)*r,1,cz+Math.sin(t)*r],a=V(r0,t0),b=V(r1,t0),c=V(r1,t1),d=V(r0,t1);g.p.push(...a,...b,...c,...a,...c,...d);for(let k=0;k<6;k++)g.n.push(0,1,0);for(let k=0;k<12;k++)g.u.push(0);for(const[r,sg]of[[r0,-1],[r1,1]]){const y0=.2/.24,P_=(t,y)=>[cx+Math.cos(t)*r,y,cz+Math.sin(t)*r],N_=t=>[Math.cos(t)*sg,0,Math.sin(t)*sg];g.p.push(...P_(t0,y0),...P_(t1,y0),...P_(t1,1),...P_(t0,y0),...P_(t1,1),...P_(t0,1));g.n.push(...N_(t0),...N_(t1),...N_(t1),...N_(t0),...N_(t1),...N_(t0));for(let k=0;k<12;k++)g.u.push(0)}}mesh('curvetop',g)}
- {const g=Gm();smoothRail(g,S/2,-S/2,.16,.28,PI/2,PI,24);smoothRail(g,S/2,-S/2,1.72,1.84,PI/2,PI,24);mesh('curverail',g)}
- mesh('wedge',prism(Gm(),arcSegs(0,0,S*.19,S*.81,0,PI/48,1),0,1));
  {const g=Gm();smoothRail(g,0,0,.93,1,0,2*PI,64);mineralMeshes();
  mesh('ring',g)}
- mesh('tri',prism(Gm(),[[[.5,0],[-.3,-.35],[-.3,.35]]],0,1));
- SK.forEach((k,i)=>{const g=Gm(),u0=i/SK.length,u1=(i+1)/SK.length;tri(g,[-.45,0,0],[.45,0,0],[.45,.9,0],null,[u0,1],[u1,1],[u1,0]);tri(g,[-.45,0,0],[.45,.9,0],[-.45,.9,0],null,[u0,1],[u1,0],[u0,0]);mesh('scr_'+k,g)});
- const ac=document.createElement('canvas');ac.width=64*SK.length;ac.height=64;const x=ac.getContext('2d');SK.forEach((k,i)=>{x.fillStyle='#0b1511';x.fillRect(i*64,0,64,64);x.strokeStyle='#2fbf71';x.lineWidth=3;x.strokeRect(i*64+2,2,60,60);x.fillStyle='#ffffff08';for(let y=4;y<60;y+=4)x.fillRect(i*64+3,y,58,1);drawIcon(x,k,i*64+32,32,40)});
- atlas=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,atlas);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,ac);
  {const g=Gm(),X=W*S,Z=H*S;tri(g,[0,0,0],[X,0,0],[X,0,Z],[X/2,-1,Z/2],[0,0],[1,0],[1,1]);tri(g,[0,0,0],[X,0,Z],[0,0,Z],[X/2,-1,Z/2],[0,0],[1,1],[0,1]);mesh('ground',g)}}
 function smoothRail(g,cx,cz,r0,r1,a0,a1,n){const V=(r,t,y)=>[cx+Math.cos(t)*r,y,cz+Math.sin(t)*r],N=(t,sg)=>[Math.cos(t)*sg,0,Math.sin(t)*sg],
  q=(A,B,C,D,nA,nB,nC,nD)=>{g.p.push(...A,...B,...C,...A,...C,...D);g.n.push(...nA,...nB,...nC,...nA,...nC,...nD);for(let k=0;k<12;k++)g.u.push(0)};const up=[0,1,0];
@@ -59,76 +47,3 @@ function kf(t){if(BELTY[t])return[.5,.5];const f=FP[t]||[1,1];if(f[0]<2&&f[1]<2)
 function at(x,z,yaw){PB.x=x;PB.z=z;PB.c=Math.cos(yaw);PB.s=Math.sin(yaw);PB.yaw=yaw;PB.kx=PB.kz=1}
 function pt(m,lx,ly,lz,sx,sy,sz,col,a,ry,rz,rx,tr){const kx=PB.kx,kz=PB.kz;if(kx!==1||kz!==1){lx*=kx;lz*=kz;if(ry){const k=Math.min(kx,kz);sx*=k;sz*=k}else{sx*=kx;sz*=kz}}put(m,PB.x+PB.c*lx+PB.s*lz,ly,PB.z-PB.s*lx+PB.c*lz,PB.yaw+(ry||0),rz||0,rx||0,sx,sy,sz,col,a,tr)}
 function flush(L,tr,scr=false){for(const k in BT){const b=BT[k];if(b.L!==L||b.tr!==tr||!b.n||b.m==='ground'||(scr!==b.m.startsWith('scr_')))continue;const M=MESH[b.m],mt=matOf(b.m);gl.uniform1f(U.uPl,b.m==='plate'?1:b.m==='curvetop'?2:0);gl.uniform1f(U.uMoss,mt?1:0);if(mt){gl.uniform1f(U.uRB,mt.rb);gl.uniform1f(U.uRS,mt.rs);gl.uniform1f(U.uMA,mt.ma);gl.uniform1f(U.uMF,mt.mf);gl.uniform1f(U.uSpS,mt.sp);gl.uniform1f(U.uSpH,mt.sh);gl.uniform3fv(U.uPC,mt.pc);gl.uniform1f(U.uMS,mt.ms);gl.uniform3fv(U.uPD,mt.pd);gl.uniform3fv(U.uPE,mt.pl);gl.uniform1f(U.uCv,mt.cv);gl.uniform1f(U.uMt,mt.mt);gl.uniform1f(U.uEW,mt.ew);gl.uniform1f(U.uES,mt.es);gl.uniform3fv(U.uEC,mt.ec);gl.uniform2fv(U.uDt,mt.dt);minTex(mt.tx)}else{gl.uniform1f(U.uEW,DBG.ew);gl.uniform1f(U.uES,DBG.es)}gl.uniform1f(U.uVM,L==='vm'?1:0);gl.bindVertexArray(M.vao);gl.bindBuffer(gl.ARRAY_BUFFER,IB);gl.bufferData(gl.ARRAY_BUFFER,b.arr.subarray(0,b.n*20),gl.DYNAMIC_DRAW);gl.drawArraysInstanced(gl.TRIANGLES,0,M.count,b.n)}}
-
-// ---------- organic primitives (creatures) ----------
-// lathe(): sweep a circle of radius rf(t,f) along centreline cf(t) (t 0..1, in the xy plane), f from f0 to f1; smooth normals.
-// f=0 points up (+y), f=PI/2 points +z. close: fill the open side (half shells) with a flat underside.
-function lathe(cf,rf,m,n,f0=0,f1=2*PI,close=false){const g=Gm(),G=[];
- for(let i=0;i<=m;i++){const t=i/m,c=cf(t),a=cf(Math.max(0,t-.002)),b=cf(Math.min(1,t+.002));let tx=b[0]-a[0],ty=b[1]-a[1];const l=Math.hypot(tx,ty)||1;tx/=l;ty/=l;const row=[];
-  for(let j=0;j<=n;j++){const f=f0+(f1-f0)*j/n,r=rf(t,f),cs=Math.cos(f),sn=Math.sin(f);row.push([c[0]-ty*cs*r,c[1]+tx*cs*r,sn*r])}G.push(row)}
- const P=(i,j)=>G[Math.max(0,Math.min(m,i))][Math.max(0,Math.min(n,j))],full=f1-f0>6.2;
- const N=(i,j)=>{const a=P(i+1,j),b=P(i-1,j),jn=full?(j+1)%n:j+1,jp=full?(j-1+n)%n:j-1,c=P(i,jn),d=P(i,jp);let u=[a[0]-b[0],a[1]-b[1],a[2]-b[2]],v=[c[0]-d[0],c[1]-d[1],c[2]-d[2]];
-  let x=u[1]*v[2]-u[2]*v[1],y=u[2]*v[0]-u[0]*v[2],z=u[0]*v[1]-u[1]*v[0],L=Math.hypot(x,y,z);
-  if(L<1e-9){const e=i===0?-1:1,tt=cf(i/m),t2=cf(Math.max(0,Math.min(1,i/m+e*.01)));x=t2[0]-tt[0];y=t2[1]-tt[1];z=0;L=Math.hypot(x,y)||1}
-  const p=P(i,j),cc=cf(i/m);if((p[0]-cc[0])*x+(p[1]-cc[1])*y+p[2]*z<0){x=-x;y=-y;z=-z}return[x/L,y/L,z/L]};
- const NN=G.map((r,i)=>r.map((_,j)=>N(i,j)));
- const q=(a,b,c)=>{for(const[i,j]of[a,b,c]){g.p.push(...G[i][j]);g.n.push(...NN[i][j]);g.u.push(0,0)}};
- for(let i=0;i<m;i++)for(let j=0;j<n;j++){q([i,j],[i+1,j],[i+1,j+1]);q([i,j],[i+1,j+1],[i,j+1])}
- if(close)for(let i=0;i<m;i++){const A=G[i][0],B=G[i+1][0],C_=G[i+1][n],D=G[i][n];g.p.push(...A,...C_,...B,...A,...D,...C_);for(let k=0;k<6;k++){g.n.push(0,-1,0);g.u.push(0,0)}}
- return g}
-function creatureMeshes(){const sm=x=>x<0?0:x>1?1:x*x*(3-2*x),line=t=>[t,0];
- // seg: limb segment x 0..1, rounded ends, gentle taper
- mesh('seg',lathe(line,t=>.5*(1-.35*t)*Math.pow(Math.sin(PI*(.03+.94*t)),.3),12,10));
- // spike: straight-ish horn/stinger, curling up a little at the tip
- mesh('spike',lathe(t=>[t,.18*t*t],t=>.5*Math.pow(1-t,.85)*Math.min(1,.35+t*6),12,10));
- // hook: claw/mandible, a 100-degree arc curving toward +y
- {const A=1.75;mesh('hook',lathe(t=>[Math.sin(A*t)/A*1.15,(1-Math.cos(A*t))/A*1.15],t=>.5*Math.pow(1-t,.8)*Math.min(1,.4+t*5),14,10))}
- // shell: carapace dome (upper half), plated bands and a keel ridge, flat underside
- mesh('shell',lathe(line,(t,f)=>{const e=Math.sqrt(Math.max(0,1-(2*t-1)**2));const band=Math.exp(-(Math.sin(PI*t*4)**2)*40)*(t>.1&&t<.9?1:0);return .5*Math.pow(e,.7)*(1-.07*band)*(1+.07*Math.exp(-f*f*18))},20,16,-PI/2,PI/2,true));
- // abd: segmented abdomen (full ellipsoid with ring grooves)
- mesh('abd',lathe(line,t=>{const e=Math.sqrt(Math.max(0,1-(2*t-1)**2));return .5*Math.pow(e,.8)*(1-.09*Math.exp(-(Math.sin(PI*t*6)**2)*25))},24,14));
- // pod: smooth egg, fatter at the back (heads, thoraxes)
- mesh('pod',lathe(line,t=>.5*Math.pow(Math.sqrt(Math.max(0,1-(2*t-1)**2)),.85)*(1.08-.16*t),14,14));
- // band: open tube ring (stripes, collars), x 0..1, radius .5
- mesh('band',lathe(line,t=>.5*(1+.06*Math.sin(PI*t)),4,18));
- // ---- hard-surface (robots) ----
- // beam: box along x 0..1, cross-section 1x1 centred
- mesh('beam',prism(Gm(),[[[0,-.5],[1,-.5],[1,.5],[0,.5]]],-.5,.5));
- // rodx: closed cylinder along x 0..1, radius .5
- {const g=Gm(),n=16;for(let i=0;i<n;i++){const a0=i/n*2*PI,a1=(i+1)/n*2*PI,P_=(x,a)=>[x,Math.cos(a)*.5,Math.sin(a)*.5],N_=a=>[0,Math.cos(a),Math.sin(a)];
-  g.p.push(...P_(0,a0),...P_(1,a0),...P_(1,a1),...P_(0,a0),...P_(1,a1),...P_(0,a1));g.n.push(...N_(a0),...N_(a0),...N_(a1),...N_(a0),...N_(a1),...N_(a1));
-  g.p.push(0,0,0,...P_(0,a1),...P_(0,a0),1,0,0,...P_(1,a0),...P_(1,a1));for(let k=0;k<3;k++)g.n.push(-1,0,0);for(let k=0;k<3;k++)g.n.push(1,0,0);for(let k=0;k<24;k++)g.u.push(0)}mesh('rodx',g)}
- // hexp: hexagonal plate, radius .5, y -.5..5
- mesh('hexp',prism(Gm(),[circ(6,.5)],-.5,.5));
- // tbox: armour block, y 0..1, top face 70% of the base, front (+x) sloped more
- {const g=Gm(),b=[[-.5,0,-.5],[.5,0,-.5],[.5,0,.5],[-.5,0,.5]],t=[[-.4,1,-.35],[.25,1,-.35],[.25,1,.35],[-.4,1,.35]],c=[0,.5,0],F=(a,b_,c_,d)=>{tri(g,a,b_,c_,c);tri(g,a,c_,d,c)};
-  F(b[0],b[1],b[2],b[3]);F(t[0],t[1],t[2],t[3]);for(let i=0;i<4;i++){const j=(i+1)%4;F(b[i],b[j],t[j],t[i])}mesh('tbox',g)}
- // blade: thin rotor blade along x 0..1, twisted look via taper
- mesh('blade',prism(Gm(),[[[0,-.5],[1,-.25],[1,.25],[0,.5]]],-.5,.5));
- // wingm: flat wing membrane along x with a rounded tip, xz plane
- {const g=Gm(),n=14,w=t=>.26*Math.pow(Math.sin(PI*Math.min(t,.999)),.6)*(.75+.5*t);for(let i=0;i<n;i++){const t0=i/n,t1=(i+1)/n;const a=[t0,0,-w(t0)*.35],b=[t1,0,-w(t1)*.35],c=[t1,0,w(t1)],d=[t0,0,w(t0)];tri(g,a,b,c);tri(g,a,c,d)}mesh('wingm',g)}}
-// ---------- alien ground clutter (soft, Ico-like meadow) ----------
-// addG: append geometry src into g, scaled by s, tilted by tl (about z) then turned by ry, then moved by off
-function addG(g,src,s,ry,tl,off){const cy=Math.cos(ry),sy=Math.sin(ry),ct=Math.cos(tl),st=Math.sin(tl);
- const R=v=>{let x=v[0]*ct-v[1]*st,y=v[0]*st+v[1]*ct,z=v[2];return[x*cy+z*sy,y,-x*sy+z*cy]};
- for(let i=0;i<src.p.length;i+=3){const p=R([src.p[i]*s[0],src.p[i+1]*s[1],src.p[i+2]*s[2]]),n=R([src.n[i]/s[0],src.n[i+1]/s[1],src.n[i+2]/s[2]]),l=Math.hypot(...n)||1;
-  g.p.push(p[0]+off[0],p[1]+off[1],p[2]+off[2]);g.n.push(n[0]/l,n[1]/l,n[2]/l)}for(let i=0;i<src.u.length;i++)g.u.push(src.u[i]);return g}
-function floraMeshes(){let sd=7;const r=()=>{sd=(sd*16807)%2147483647;return sd/2147483647};
- // tuft: ~16 tapered curved blades leaning out; normals lean up for soft lighting
- const tuft=(nb,hMin,hMax,bend)=>{const g=Gm();for(let b=0;b<nb;b++){const a=r()*2*PI,r0=r()*.22,h=hMin+r()*(hMax-hMin),w=.05+r()*.04,lean=.25+r()*bend,ca=Math.cos(a),sa=Math.sin(a),px=-sa,pz=ca,m=5;
-   const P=t=>{const o=r0+lean*h*t*t;return[ca*o,h*t*(1-.15*t*lean),sa*o]};
-   for(let i=0;i<m;i++){const t0=i/m,t1=(i+1)/m,A=P(t0),B=P(t1),w0=w*(1-t0),w1=w*(1-t1)*.9,n0=[ca*.35,1,sa*.35];
-    const q=[[A[0]-px*w0,A[1],A[2]-pz*w0],[A[0]+px*w0,A[1],A[2]+pz*w0],[B[0]+px*w1,B[1],B[2]+pz*w1],[B[0]-px*w1,B[1],B[2]-pz*w1]];
-    for(const v of[q[0],q[1],q[2],q[0],q[2],q[3]]){g.p.push(...v);g.n.push(...n0);g.u.push(0,0)}}}return g};
- mesh('tuft',tuft(26,.3,.8,.55));mesh('tuftT',tuft(16,.7,1.35,.4));
- // curl: fiddlehead stalk that rises then rolls into a spiral, as a polyline lathe
- const pts=[[0,0]];let ang=PI/2,x=0,y=0;for(let i=1;i<=60;i++){const t=i/60,step=.018*(1-t*.6);ang-=t>.4?(t-.4)*.55:0;x+=Math.cos(ang)*step;y+=Math.sin(ang)*step;pts.push([x,y])}
- const cf=t=>{const f=t*60,i=Math.min(59,f|0),u=f-i;return[pts[i][0]+(pts[i+1][0]-pts[i][0])*u,pts[i][1]+(pts[i+1][1]-pts[i][1])*u]};
- const curl=lathe(cf,t=>.022*(1-t*.6),40,6);{const g=Gm();for(let k=0;k<3;k++)addG(g,curl,[1.1,1.1,1.1],k*2.1+r(),(r()-.5)*.3,[(r()-.5)*.15,0,(r()-.5)*.15]);mesh('curl',g)}
- // bloom: cluster of thin stems with round glowing bulbs (bulbs separate mesh so they can glow)
- {const st=lathe(t=>[t,0],t=>.5,3,5),bu=lathe(t=>[t,0],t=>.5*Math.sqrt(Math.max(0,1-(2*t-1)**2)),8,8),g=Gm(),gb=Gm();
-  for(let k=0;k<6;k++){const a=r()*2*PI,tl=PI/2-.15-r()*.35,h=.35+r()*.45,dx=Math.cos(tl)*h,dy=Math.sin(tl)*h;addG(g,st,[h,.025,.025],a,tl,[0,0,0]);
-   const c=[Math.cos(-a)*dx,dy,Math.sin(-a)*dx];addG(gb,bu,[.14,.11,.11],a,tl,[c[0]-Math.cos(-a)*Math.cos(tl)*.05,c[1]-Math.sin(tl)*.05,c[2]-Math.sin(-a)*Math.cos(tl)*.05])}
-  mesh('bloomS',g);mesh('bloomB',gb)}
- // mound: soft moss hump
- mesh('mound',lathe(t=>[t,0],(t,f)=>.5*Math.pow(Math.sqrt(Math.max(0,1-(2*t-1)**2)),.6)*(1+.08*Math.sin(f*5+t*7)),12,14,-PI/2,PI/2,true))}
