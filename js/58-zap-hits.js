@@ -26,7 +26,7 @@ const zhR=()=>Math.random(),zhV=s=>(zhR()-.5)*s,zhN=v=>{const l=Math.hypot(...v)
 // ---- assets: Blender debris meshes and Photoshop sprites ----
 function zhInit(){const raw=atob(HFXB64),u8=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)u8[i]=raw.charCodeAt(i);const dv=new DataView(u8.buffer);
  for(const k in HFXIDX){const[o,nv]=HFXIDX[k],g=Gm();for(let i=0;i<nv;i++){const a=o+i*9,x=dv.getInt16(a,true)/16000,y=dv.getInt16(a+2,true)/16000,z=dv.getInt16(a+4,true)/16000;g.p.push(x,y,z);g.n.push(dv.getInt8(a+6)/127,dv.getInt8(a+7)/127,dv.getInt8(a+8)/127);g.u.push(x+.5,z+.5)}
-  mesh(k.startsWith('stone')?'rockchip'+k.slice(5):'hfx_'+k,g)} // stone chips are named rock* so they get the stone material of the rocks (41-minerals.js matOf)
+  mesh('hfx_'+k,g)}
  const VS=`#version 300 es
 layout(location=0)in vec3 aP;layout(location=1)in vec2 aU;layout(location=2)in vec4 aC;uniform mat4 uVP;out vec2 vU;out vec4 vC;void main(){vU=aU;vC=aC;gl_Position=uVP*vec4(aP,1.);}`;
  const FS=`#version 300 es
@@ -41,21 +41,21 @@ precision mediump float;in vec2 vU;in vec4 vC;uniform sampler2D uS;uniform float
 function zhBit(m,p,v,s,c,t,g){ZH.bits.push({m,p:p.slice(),v,r:[zhR()*6.3,zhR()*6.3,zhR()*6.3],w:[zhV(20),zhV(20),zhV(20)],s,c,t,t0:t,g:g||0});if(ZH.bits.length>160)ZH.bits.shift()}
 // a sprite: k picture, mode 'b' billboard, 'st' streak along its velocity, 'fl' flat on the ground; add = additive light
 function zhSp(k,mode,p,v,s,c,a,t,add,grow,drag){ZH.sp.push({k,mode,p:p.slice(),v,s,c,a,t,t0:t,add,grow:grow||0,drag:drag||0,rot:zhR()*6.3});if(ZH.sp.length>260)ZH.sp.shift()}
-function zhSparks(p,n,bk,spd){for(let i=0;i<n;i++){const w=spd*(.4+zhR());zhSp('spark','st',p,[bk[0]*w+zhV(spd),Math.abs(bk[1])*w*.7+zhR()*spd*.8,bk[2]*w+zhV(spd)],.05+zhR()*.04,zhR()<.5?[1,.92,.7]:[1,.75,.4],1,.25+zhR()*.35,true,0,1)}}
-const ZH_SOIL=[.30,.24,.20],ZH_DUST=[.62,.55,.48],ZH_STONE=[.9,.88,.86];
+function zhSparks(p,n,bk,spd){for(let i=0;i<n;i++){const w=spd*(.4+zhR());zhSp('spark','st',p,[bk[0]*w+zhV(spd),Math.abs(bk[1])*w*.7+zhR()*spd*.8,bk[2]*w+zhV(spd)],.08+zhR()*.05,zhR()<.5?[1,.92,.7]:[1,.75,.4],1,.25+zhR()*.35,true,0,1)}}
+const ZH_SOIL=[.30,.24,.20],ZH_DUST=[.62,.55,.48],ZH_STONE=[.52,.5,.49];
 function zhHit(s,p,plant){const f=fwd(),bk=zhN([-f[0]*.7,.7,-f[2]*.7]),up=[p[0]+bk[0]*.03,p[1]+bk[1]*.03,p[2]+bk[2]*.03];
  const metal=s==='steel'||s==='wreck',fc=s==='plant'?FLORA[plant].glowC:[1,.92,.75];
- zhSp('flash','b',up,[0,0,0],metal?.5:.65,fc,1,.12,true,2.2);
+ zhSp('flash','b',up,[0,0,0],metal?.55:.7,fc,1,.16,true,2.2);
  if(s==='soil'){for(let i=0;i<6;i++)zhBit('hfx_soil'+(i%3),up,[bk[0]*2+zhV(3),2+zhR()*3,bk[2]*2+zhV(3)],.06+zhR()*.09,ZH_SOIL.map(c=>c*(.75+zhR()*.5)),1.4+zhR());
   for(let i=0;i<2;i++)zhSp('dust','b',up,[zhV(.5),.5+zhR()*.4,zhV(.5)],.5+zhR()*.3,ZH_DUST,.55,1.1+zhR()*.5,false,1.8,1.5);zhSparks(up,4,bk,2.5);zhSp('scorch','fl',[p[0],.02,p[2]],[0,0,0],.55+zhR()*.3,[1,1,1],.9,8,false)}
- else if(s==='rock'||s==='ore'){let m='rockchip',col=ZH_STONE,n=3;if(s==='ore'){const nd=nodes.find(q=>Math.abs((q[0]+.5)*S-p[0])<=S*1.6&&Math.abs((q[1]+.5)*S-p[2])<=S*1.6&&ore[q[1]*W+q[0]]);if(nd&&MESH['m_'+ore[nd[1]*W+nd[0]].t+'k0']){m='m_'+ore[nd[1]*W+nd[0]].t+'k';col=ONE3;n=typeof CHUNKS!=='undefined'?CHUNKS:3}}
+ else if(s==='rock'||s==='ore'){let m='hfx_stone',col=ZH_STONE,n=3;if(s==='ore'){const nd=nodes.find(q=>Math.abs((q[0]+.5)*S-p[0])<=S*1.6&&Math.abs((q[1]+.5)*S-p[2])<=S*1.6&&ore[q[1]*W+q[0]]);if(nd&&MESH['m_'+ore[nd[1]*W+nd[0]].t+'k0']){m='m_'+ore[nd[1]*W+nd[0]].t+'k';col=ONE3;n=typeof CHUNKS!=='undefined'?CHUNKS:3}}
   for(let i=0;i<7;i++)zhBit(m+(i%n),up,[bk[0]*3+zhV(4),1.5+zhR()*3.5,bk[2]*3+zhV(4)],.05+zhR()*.07,col,1.4+zhR());zhSparks(up,8,bk,3.5);zhSp('dust','b',up,[zhV(.3),.4,zhV(.3)],.4,[.6,.58,.56],.45,.8,false,1.6,1.5);if(p[1]<.4)zhSp('scorch','fl',[p[0],.02,p[2]],[0,0,0],.4,[1,1,1],.8,8,false)}
  else if(s==='plant'){const F=FLORA[plant],cs=[F.c[1],F.c[3],F.c[4],F.c[5]];for(let i=0;i<7;i++)zhBit('hfx_shred'+(i%3),up,[bk[0]*1.5+zhV(2.5),1+zhR()*2.2,bk[2]*1.5+zhV(2.5)],.07+zhR()*.07,cs[i%4],1.3+zhR()*.6);
   for(let i=0;i<5;i++)zhSp('spore','b',up.map((c,j)=>c+zhV(.15)),[zhV(.6),.3+zhR()*.5,zhV(.6)],.06+zhR()*.06,F.glowC,1,1.2+zhR(),true,0,1.2);zhSparks(up,2,bk,2)}
  else{zhSparks(up,14,bk,4.5);for(let i=0;i<3;i++)zhBit('hfx_sliver'+(i%2),up,[bk[0]*3+zhV(4),1+zhR()*3,bk[2]*3+zhV(4)],.04+zhR()*.04,[.3,.28,.26],1+zhR()*.6,1);
   zhSp('dust','b',up,[0,.6,0],s==='wreck'?.6:.3,s==='wreck'?[.18,.16,.15]:[.55,.55,.58],s==='wreck'?.7:.35,s==='wreck'?1.8:.6,false,1.8,1)}}
 // ---- update and draw: debris through put() during render (zhDraw), sprites after the see-through pass (flush hook below) ----
-function zhDraw(T){const now=performance.now()/1000,dt=paused?0:Math.min(.05,now-(ZH.last||now));ZH.last=now;
+function zhDraw(T){if(!zhReady())return;const now=performance.now()/1000,dt=paused?0:Math.min(.05,now-(ZH.last||now));ZH.last=now;
  for(const b of ZH.bits){b.t-=dt;const p=b.p,v=b.v,rest=p[1]<=b.s*.35&&Math.abs(v[1])<.4;if(!rest){v[1]-=9.8*dt;for(let i=0;i<3;i++){p[i]+=v[i]*dt;b.r[i]+=b.w[i]*dt}if(p[1]<b.s*.35){p[1]=b.s*.35;v[1]*=-.3;v[0]*=.5;v[2]*=.5;for(let i=0;i<3;i++)b.w[i]*=.4}}
   const k=Math.min(1,b.t/.35),sc=b.s*k,hot=b.g?Math.max(0,1-(b.t0-b.t)/.7):0,c=b.g?b.c.map((x,i)=>x+([1,.55,.18][i]-x)*hot):b.c;
   if(sc>.002&&MESH[b.m])put(b.m,p[0],p[1],p[2],b.r[0],b.r[1],b.r[2],sc,sc,sc,c,hot*1.6)}
@@ -74,7 +74,8 @@ function zhSprites(){if(!ZH.ok||!ZH.sp.length)return;const e=eye(),f=fwd(),R=zhN
   if(key[1]==='0'){gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(-2,-2)}gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(g),gl.STREAM_DRAW);gl.drawArrays(gl.TRIANGLES,0,g.length/9);gl.disable(gl.POLYGON_OFFSET_FILL)}
  gl.activeTexture(gl.TEXTURE0);if(cull)gl.enable(gl.CULL_FACE);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.bindVertexArray(null);gl.useProgram(prog)}
 {const _fl=flush;flush=function(L,tr,scr=false){_fl(L,tr,scr);if(L===''&&tr&&!scr)try{zhSprites()}catch(e){if(!ZH.err)console.warn('hit sprites:',ZH.err=e.message)}}}
-try{if(gl)zhInit()}catch(e){console.error('hit effects off:',e)}
+// made on the first frame drawn, once the GL context, its shared instance buffer (IB) and the other meshes exist
+function zhReady(){if(ZH.ok||ZH.bad)return ZH.ok;try{if(gl&&IB)zhInit()}catch(e){ZH.bad=1;console.error('hit effects off:',e)}return ZH.ok}
 {const _f=fire;fire=function(){if(!started||P.dead>0)return _f.apply(this,arguments);let k=null;try{k=zhPick()}catch(e){}
  const real=aim;if(k&&k.fake)aim=k.fake;ZH.surf=k?k.s:null;let foe=null;const _h=hurt;hurt=function(t){foe=t;return _h.apply(this,arguments)};
  try{_f.apply(this,arguments)}finally{hurt=_h;if(k&&k.fake)aim=real}
