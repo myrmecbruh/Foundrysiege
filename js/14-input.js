@@ -20,7 +20,7 @@ const ab=$('act');ab.addEventListener('pointerdown',e=>{e.preventDefault();ab.se
 const abUp=()=>actUp();ab.addEventListener('pointerup',abUp);ab.addEventListener('pointercancel',abUp);
 addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(k==='`'){dbgToggle();return}keys[k]=1;if(e.shiftKey)keys.shift=1;if(!started)return;
  if(k===' '){e.preventDefault();if(P.ground)P.vy=7.5}else if(k==='r')rotate();else if(k==='x')setTool('del');else if(k==='f')setTool('gun');
- else if(k==='p')$('bP').click();else if(k==='e'){cycleOpt(infoB||aim.b);lastInfo=''}else if(k==='t'){const b=infoB||aim.b;if(b&&OFFABLE[b.t]){b.off=!b.off;lastInfo=''}}/*}}*/
+ else if(k==='p'||k==='pause'){if(!e.repeat)$('bP').click()}else if(k==='e'){cycleOpt(infoB||aim.b);lastInfo=''}else if(k==='t'){const b=infoB||aim.b;if(b&&OFFABLE[b.t]){b.off=!b.off;lastInfo=''}}/*}}*/
  else if(/^[1-9]$/.test(k))setTool(TOOLS[+k+1]);else if(k==='0')setTool('tesla');else if(k==='-')setTool('scrub');else if(k==='=')setTool('uplink')});
 addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=0;if(!e.shiftKey)keys.shift=0});
 addEventListener('blur',()=>{for(const k in keys)keys[k]=0;actUp()});

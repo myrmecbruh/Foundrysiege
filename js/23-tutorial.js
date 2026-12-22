@@ -37,13 +37,13 @@ const tutChk=ok=>ok?'<span style="color:#7dff9a">✓</span>':'<span style="color
 const tutChips=(f,ks)=>ks.map(k=>`<button class="tutmk" data-mk="${k}">${tutChk(tutHas(f,k))} ${MOD[k].n}</button>`).join(' ');
 const tutLayBtn=w=>`<button class="tutmk" data-lay="${w}">Lay them out for me</button>`;
 const oreN=t=>t==='io'?'iron':'copper';
-const tutCraft=()=>tK(' Short of parts? <b>Craft missing (C)</b> in the list on the right queues them at the HQ workbench.',' Short of parts? <b>Craft missing</b> in the list on the right queues them.');
+const tutCraft=()=>tK(' Short of parts? <b>Craft missing (C)</b> queues them at the HQ workbench, <b>Pack them (G)</b> takes them from there.',' Short of parts? <b>Craft missing</b> in the list on the right queues them.');
 const tutWeldTxt=(f,ks)=>{const n=f?f.mods.filter(m=>!m.ghost).length:0,all=Math.max(ks.length,f?f.mods.length:0);return `${f&&f.ghost?'Weld the frame, then e':'E'}ach module: hold the Zapper on it until it is solid. <b>${n}/${all}</b>`};
 const TUT_STEPS=[
  // 1 · by hand
  {c:'By hand',t:'mine',hl:'gun',txt:()=>`Zap ore: ${tK('pick the Zapper (F) and hold fire','pick the Zapper and hold the yellow button')} on an ore crystal. 3 zaps = 1 ore, and the HQ furnace smelts it into plates. <b>${Math.min(TUT.mined,5)}/5</b>`,done:()=>TUT.mined>=5||!!tutFrame()},
- {c:'By hand',t:'craft',hl:'gun',txt:()=>{const c=TUT_NEED();return `Craft parts for a miner: walk into the HQ, ${tK('click its workbench with the Zapper','tap FIRE on its workbench')}, then press <b>Queue miner parts</b>. Need ${Object.keys(c).map(k=>ic(k)+Math.min((inv[k]||0)+(pack[k]||0),c[k])+'/'+c[k]).join(' ')}`},done:()=>!!tutFrame()||tutHave(TUT_NEED(),k=>(inv[k]||0)+(pack[k]||0))},
- {c:'By hand',t:'take',hl:null,txt:()=>`Pack them: in the HQ panel press <b>Take miner parts</b>. Away from the HQ you build from your backpack (${tK('Tab','the Pack chip')} to look inside).`,done:()=>tutBuilt(tutFrame())||tutHave(tutOwed(),k=>pack[k]||0)},
+ {c:'By hand',t:'craft',hl:'gun',txt:()=>{const c=TUT_NEED();return `Craft parts for a miner: walk into the HQ, ${tK('click its workbench with the Zapper','tap FIRE on its workbench')}, then press <b>Queue miner parts</b>. The amber mark on the compass points to the HQ. Need ${Object.keys(c).map(k=>ic(k)+Math.min((inv[k]||0)+(pack[k]||0),c[k])+'/'+c[k]).join(' ')}`},done:()=>!!tutFrame()||tutHave(TUT_NEED(),k=>(inv[k]||0)+(pack[k]||0))},
+ {c:'By hand',t:'take',hl:null,txt:()=>`Pack them: ${tK('press <b>G</b> at the HQ, or','')} press <b>Take miner parts</b> in the HQ panel. Away from the HQ you build from your backpack (${tK('Tab','the Pack chip')} to look inside).`,done:()=>tutBuilt(tutFrame())||tutHave(tutOwed(),k=>pack[k]||0)},
  // 2 · first miner
  {c:'First miner',t:'frame',hl:'frame',txt:()=>`Place a frame: pick <b>Frame</b>${tK(' (2)','')} (1×1×1) and put it over an ore node, ideally ${ic('io')} iron. It goes down as a see-through ghost.`,done:()=>!!tutFrame()},
  {c:'First miner',t:'weldf',hl:'gun',txt:()=>`Weld the frame: hold the Zapper on the ghost until it turns solid.`,done:()=>{const f=tutFrame();return f&&!f.ghost}},
@@ -52,7 +52,7 @@ const TUT_STEPS=[
  {c:'First miner',t:'power',hl:null,txt:()=>`Power it: the frame must be within 34 m of the HQ, or chain power relays (12 m apart) out to it.`,done:()=>tutPow(tutFrame())},
  {c:'First miner',t:'belt',hl:'belt',txt:()=>`Belt${tK(' (1)','')} from the yellow output port to one of the HQ's six lit intakes (arrows mark them while you hold the Conveyor). ${tK('Hold and sweep','Hold the yellow button and sweep')} to lay a line.`,done:()=>TUT.belted>0||tutTwoOres()},
  // 3 · second ore, also into the HQ for now: the HQ needs both plates to craft everything that follows
- {c:'Second ore',t:'bp',hl:null,txt:()=>`Ammo needs ${ic('fe')} iron and ${ic('cu')} copper. Save your miner: ${tK('click it with the Zapper','tap FIRE on it')} and press <b>Save as blueprint</b>.`,done:()=>(typeof BPS!=='undefined'&&BPS.length>0)||tutTwoOres()},
+ {c:'Second ore',t:'bp',hl:null,txt:()=>`Ammo needs ${ic('fe')} iron and ${ic('cu')} copper. Save your miner: ${tK('click it with the Zapper','tap FIRE on it')} and press <b>Save as blueprint</b>. It is named after what it does; type over the name to change it.`,done:()=>(typeof BPS!=='undefined'&&BPS.length>0)||tutTwoOres()},
  {c:'Second ore',t:'miner2',hl:'bp',txt:()=>{const s=tutOresMined(),need=s.has('io')?'co':'io';return `Pick <b>Blueprint</b>${tK(' (4)','')} and place a copy over a ${ic(need)} ${oreN(need)} ore node, then weld the frame and its modules.${tutCraft()}`},done:tutTwoOres},
  {c:'Second ore',t:'belt2',hl:'belt',txt:()=>`Belt it to an HQ intake too. For now both ores feed the HQ, which smelts them into the plates you craft with.`,done:()=>(TUT.oreIn.io>0&&TUT.oreIn.co>0)||TUT.pl.fe+TUT.pl.cu>0},
  // 4 · smelters, one per ore, so each plate gets its own belt to the assembler
@@ -66,7 +66,7 @@ const TUT_STEPS=[
  {c:'Assembler',t:'asweld',hl:'gun',txt:()=>tutWeldTxt(tutAsm(),ASM_MODS)+' The arm takes a circuit and 2 motors.'+tutCraft(),done:()=>tutDone(tutAsm(),ASM_MODS)&&tut2in(tutAsm(),1)},
  // 6 · the line
  {c:'Ammo line',t:'smfeed',hl:'belt',txt:()=>`Now switch the ore over: take up the miners' belts to the HQ (${tK('Disassemble, X','Disassemble')}), then belt the iron miner into one smelter and the copper miner into the other. Plates made: ${ic('fe')}${TUT.pl.fe?'✓':'☐'} ${ic('cu')}${TUT.pl.cu?'✓':'☐'}`,done:()=>TUT.pl.fe>0&&TUT.pl.cu>0},
- {c:'Ammo line',t:'asfeed',hl:'belt',txt:()=>{const f=tutAsm();return `Belt each smelter's yellow output into its own blue input on the assembler. First ammo: ${ic('am')} <b>${Math.min(TUT.am,8)}/8</b>`+(f&&f.ar?' <b>Its recipe is not Ammo: click it and pick Ammo.</b>':'')+(tutPow(f)?'':' <b>It has no power yet.</b>')},done:()=>TUT.am>=8},
+ {c:'Ammo line',t:'asfeed',hl:'belt',txt:()=>{const f=tutAsm();return `Belt each smelter's yellow output into its own blue input on the assembler. Look at a machine to see its progress bar. First ammo: ${ic('am')} <b>${Math.min(TUT.am,8)}/8</b>`+(f&&f.ar?' <b>Its recipe is not Ammo: click it and pick Ammo.</b>':'')+(tutPow(f)?'':' <b>It has no power yet.</b>')},done:()=>TUT.am>=8},
  {c:'Ammo line',t:'ammo',hl:'belt',txt:()=>`Belt the ammo from the assembler's yellow output to an HQ intake. The HQ's roof guns fire it at the drones. ${ic('am')} delivered <b>${Math.min(TUT.amIn,8)}/8</b>`,done:()=>TUT.amIn>=8},
 ];
 const tutBtns=()=>Object.assign({},tbs,{frame:frBtn,module:modBtn,bp:typeof bpBtn!=='undefined'?bpBtn:null});

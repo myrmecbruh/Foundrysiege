@@ -7,19 +7,22 @@ function ghostNeeds(){const need={};let n=0;for(const b of blds){if(b.dead)conti
 const needsEl=(()=>{const e=document.createElement('div');e.id='needs';document.body.appendChild(e);return e})();
 let needsHTML='',needsMin=false,wasNear=null;try{needsMin=localStorage.getItem('fs-needs')==='min'}catch(e){}
 function craftMissing(){const{need,n}=ghostNeeds();if(!n){toast('No ghosts waiting for parts',1);return}queueFor(need);needsHTML=''}
+// G: take what the ghosts still need from HQ stock into the backpack (in the tutorial's first steps, the first miner's parts)
+function packThem(){if(!nearHQ()){toast('Get within '+HQ_REACH+' m of the HQ to pack parts',1);return}
+ if(ghostNeeds().n)hqAction('tkg');else if(TUT.on&&TUT.i<=2)hqAction('tutt');else toast('No ghosts waiting for parts',1);needsHTML=''}
 function needsUpdate(){const{need,n}=ghostNeeds(),keys=Object.keys(need),bp=document.getElementById('bpl'),hide=!started||over||!n||(bp&&bp.style.display==='block');
  needsEl.style.display=hide?'none':'block';if(hide){needsHTML='';return}
  const mm=$('mm').getBoundingClientRect();needsEl.style.top=Math.round(mm.bottom+30)+'px';
  const near=nearHQ();let short=0;const rows=keys.map(k=>{const p=pack[k]||0,h=inv[k]||0,v=need[k],st=p>=v?'ok':(near?p+h:p+h)>=v?'hq':'no';if(st==='no')short++;
   return `<tr class="${st}"><td>${ic(k)} ${escN(IT[k]?IT[k].n:k)}</td><td>${v}</td><td>${p}</td><td>${h}</td></tr>`}).join('');
- const wb=wbQ.length?`Workbench: ${wbQ.length} queued`+(wbP>=0?` · ${Math.round(wbP*100)}%`:(()=>{const m=wbMissing();return m?' · waiting for '+costStr(m):''})()):'Workbench idle';
+ const wb=wbQ.length?`Workbench: ${wbQ.length} queued`+(wbP>=0?' '+pgBar('wb'):(()=>{const m=wbMissing();return m?' · waiting for '+costStr(m):''})()):'Workbench idle';
  const html=`<div class="nh"><b>Needed for ${n} ghost${n>1?'s':''}</b><button data-n="min" title="${needsMin?'Show':'Hide'} the list">${needsMin?'+':'–'}</button></div>`+(needsMin?'':
-  `<table><tr><th></th><th>Need</th><th>Pack</th><th>HQ</th></tr>${rows}</table><div class="nf">${wb}</div><div class="nb"><button data-n="craft"${short?'':' disabled'}>Craft missing${isTouch()?'':' (C)'}</button>${near?'<button data-n="take">Pack them</button>':''}</div>`
+  `<table><tr><th></th><th>Need</th><th>Pack</th><th>HQ</th></tr>${rows}</table><div class="nf">${wb}</div><div class="nb"><button data-n="craft"${short?'':' disabled'}>Craft missing${isTouch()?'':' (C)'}</button>${near?'<button data-n="take">Pack them'+(isTouch()?'':' (G)')+'</button>':''}</div>`
   +`<div class="nf">${near?'At the HQ: welding uses HQ stock.':'Away from the HQ you weld from your pack.'}</div>`);
  if(html!==needsHTML){needsHTML=html;needsEl.innerHTML=html}}
 const escN=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 needsEl.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;e.stopPropagation();const a=b.dataset.n;
- if(a==='min'){needsMin=!needsMin;try{localStorage.setItem('fs-needs',needsMin?'min':'')}catch(_){}}if(a==='craft')craftMissing();if(a==='take')hqAction('tkg');needsHTML='';needsUpdate()});
+ if(a==='min'){needsMin=!needsMin;try{localStorage.setItem('fs-needs',needsMin?'min':'')}catch(_){}}if(a==='craft')craftMissing();if(a==='take')packThem();needsHTML='';needsUpdate()});
 // auto-pack on arrival at the HQ
 const _ndHud=hud;hud=function(){_ndHud();if(!started)return;const near=nearHQ();if(near&&wasNear===false&&ghostNeeds().n){const before=JSON.stringify(pack);hqAction('tkg');if(JSON.stringify(pack)===before)toast('At the HQ: welding near here uses HQ stock')}wasNear=near;needsUpdate()};
 // ---------- toolbar: tools only; presets stay in the game for blueprints and tests but leave the bar ----------
@@ -32,6 +35,6 @@ const HOTKEY_LBL=['1','2','3','4','5','6','7'];
 [tbs.belt,frBtn,modBtn,bpBtn,tbs.wall,tbs.split,tbs.junc].forEach((b,i)=>{if(!b)return;const k=document.createElement('div');k.className='hk';k.textContent=HOTKEY_LBL[i];b.appendChild(k)});
 addEventListener('keydown',e=>{if(!started||e.target&&e.target.tagName==='INPUT')return;const k=e.key.toLowerCase();if(bmKey(k)){e.stopImmediatePropagation();e.preventDefault();return}
  if(/^[0-9=\-]$/.test(k)){e.stopImmediatePropagation();const i=+k-1;if(i>=0&&HOTBAR[i])HOTBAR[i]()}
- if(k==='c'&&!e.repeat)craftMissing()},true);
+ if(k==='c'&&!e.repeat)craftMissing();if(k==='g'&&!e.repeat&&!over)packThem()},true);
 // mouse wheel cycles the visible tools only
 {const order=()=>['gun','belt',frShape,'module'].concat(BPS.length?[bpKey(bpCur||BPS[0].id)]:[]).concat(['wall','split','junc','del']);gc.addEventListener('wheel',e=>{e.stopImmediatePropagation();e.preventDefault();const o=order(),i=o.indexOf(FR[tool]?frShape:tool),n=o[(Math.max(0,i)+(e.deltaY>0?1:o.length-1))%o.length];setTool(n)},{capture:true,passive:false})}
