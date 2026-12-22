@@ -81,6 +81,7 @@ function zapDraw(T){if(!ZP.ok||!TXR.on||!TXR.P)return false;const now=performanc
   const th=Math.tan(35*D)*W_;let j=0;for(let i=0;i<40;i++){const w=(.12+i*.42)*k;if(w>L[N])break;while(j<N-1&&L[j+1]<w)j++;const u=(w-L[j])/Math.max(1e-6,L[j+1]-L[j]),p=[0,1,2].map(c=>Q[j][c]+(Q[j+1][c]-Q[j][c])*u);if(p[0]<.1||(-p[1]-.09)/p[0]>th)continue;zPut(i&&i%4?'cable_0':'cable_1',zM(E,zLook(p,sub(Q[j+1],Q[Math.max(0,j-1)]),tz,k)))}}
  // ---- beams
  const hit=[e[0]+f[0]*ZP.d,e[1]+f[1]*ZP.d,e[2]+f[2]*ZP.d],mz=zAp(R,[ready?ZP.MZ[pose]:1.2,0,0]),near=Math.max(.35,Math.min(1,ZP.d/4)),J3=s=>[0,1,2].map(()=>(Math.random()-.5)*s);
+ if(typeof mfZap==='function'&&!paused)mfZap(firing,ready,mz,hit,f,tips,now); // flashes and their light: 75-flashes.js
  if(firing){if(ZP.kind==='weld'&&ready){const z=Math.max(.012,ZP.d*.005);for(const q of tips)zLine(q,hit,.0032,[1,.42,.12]);put('boxc',...hit,T*9,T*7,0,z,z,z,[1,.97,.85],1);for(let i=0;i<5;i++){const v=J3(.16),w=.6+Math.random()*.5,A=hit.map((c,n)=>c+v[n]*w),B_=hit.map((c,n)=>c+v[n]*(w+.2));zLine(A,B_,.004,[1,.75,.35])}
    const lt=ZP.trail[ZP.trail.length-1];if(!lt||Math.hypot(...sub(lt.p,hit))>.02)ZP.trail.push({p:hit,t:now})}
   else if(ZP.kind==='mine'&&ready){const w=.032+.01*Math.random();zLine(mz,hit,w*near,[.85,.96,1]);for(let i=0;i<4;i++){const v=J3(.5);zLine(hit.map((c,n)=>c+v[n]*.4),hit.map((c,n)=>c+v[n]*.62),.008,[1,.78,.36])}}

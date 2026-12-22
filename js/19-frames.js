@@ -15,7 +15,7 @@ const MOD={
  press:{n:'Press',v:[[0,0,0],[1,0,0],[2,0,0],[1,1,0]],cost:{motor:1,fe:4},pow:6,pol:1,c:'#5f7f9a',d:'Iron plates to rods (30/min), gears (15/min) or armour (10/min); click it to pick.'},
  drawer:{n:'Drawer',v:[[0,0,0],[1,0,0]],cost:{motor:1,fe:2},pow:4,c:'#b0703a',d:'Copper plates to wire, 30 wire/min.'},
  fan:{n:'Fan',v:[[0,0,0],[1,0,0],[0,0,1],[1,0,1]],cost:{motor:1,fe:2},rule:'fan',pow:2,c:'#9fb0c0',d:'Cools the furnace or generator it touches. Outer face, facing out sideways or up, never down.'},
- gun:{n:'Gun mount',v:SLAB,cost:{motor:1,gear:2,arm:2},rule:'top',pow:4,c:'#454a52',d:'Turret. Top layer with nothing above. Fires ammo from storage. Walls, machines and rock block its shots, so mount it high.'},
+ gun:{n:'Gun mount',v:SLAB,cost:{motor:1,gear:2,arm:2},rule:'top',pow:4,c:'#454a52',d:'Turret. Top layer with nothing above. Fires ammo from storage: 45 damage a shot, 150 shots a minute, 30 m reach. Walls, machines and rock block its shots, so mount it high.'},
  gencore:{n:'Generator core',v:CUBE,cost:{motor:1,wire:4,arm:4},pol:5,c:'#6a5a4a',d:'Burns 15 coal/min for 40 MW (half without a fan). Needs a power hookup to export.'},
  speed:{n:'Speed motor',v:[[0,0,0],[0,1,0]],cost:{motor:1,wire:2},pow:5,tier:2,c:'#4f7fb0',d:'+50% speed for the work module it touches.'}};
 const MODS=Object.keys(MOD),WORK={drill:1,furnace:1,press:1,drawer:1,gencore:1,gun:1};
@@ -78,7 +78,7 @@ const PRESS={rod:{in:{fe:1},k:1,rate:30},gear:{in:{fe:2},k:1,rate:15},arm:{in:{f
 function frameUpd(b,dt){const F=b.fx;b.work=false;b.fpw=0;b.fsup=0;b.fpol=0;if(b.hit>0)b.hit-=dt;if(b.off)return;const pw=F.power?pf:0;
  for(const m of F.work){const M=MOD[m.k];let on=false;
   if(m.k==='gencore'){if(!F.power)continue;if((m.fuel||0)<=0&&stTake(b,'coal'))m.fuel=4/m.mult;if(m.fuel>0){m.fuel-=dt;b.fsup+=40*m.mult;on=true}}
-  else if(m.k==='gun'){if(!F.power||!b.st.am)continue;const used=gun(b,12,b.st.am,dt,14*pw,gunH(b,m));if(used>0){stTake(b,'am',Math.min(used,b.st.am));on=true}else on=!!b.tgt}
+  else if(m.k==='gun'){if(!F.power||!b.st.am)continue;const used=gun(b,TUR.gun.R,b.st.am,dt,TUR.gun.dmg*pw,gunH(b,m));if(used>0){stTake(b,'am',Math.min(used,b.st.am));on=true}else on=!!b.tgt}
   else if(pw>0){const rate=m.mult*pw/60;
    if(m.k==='drill'){const v=m.vx.find(v=>ore[(b.y+(v[1]>>1))*W+b.x+(v[0]>>1)]),ni=v&&(b.y+(v[1]>>1))*W+b.x+(v[0]>>1),o=v&&ore[ni];if(o&&o.a>0&&stN(b)<F.cap){m.p+=dt*30*rate;on=true;while(m.p>=1&&stN(b)<F.cap){m.p--;o.a--;stAdd(b,o.t);if(o.a<=0){ore[ni]=null;groundDirty=true;break}}}}
    if(m.k==='furnace'){const lim=F.cap*.125,ok=o=>(b.st[o]||0)>0&&(b.st[o==='io'?'fe':'cu']||0)<lim,k=ok('io')&&(!ok('co')||(b.st.io||0)>=(b.st.co||0))?'io':ok('co')?'co':null;if(k){/* a plate that can't leave pauses that ore, so the other ore still gets smelted */m.p+=dt*15*rate;on=true;if(m.p>=1){m.p=0;stTake(b,k);stAdd(b,k==='io'?'fe':'cu')}}}

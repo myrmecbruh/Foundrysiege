@@ -39,7 +39,7 @@ void main(){vDk=m3.w>2.5?vec2(m0.w,m1.w):vec2(0.);vec3 p=aP/8192.;vQ=p;vec3 q=p;
  vQ=q;vC=cl;mat3 M=mat3(m0.xyz,m1.xyz,m2.xyz);vec3 w=M*q+m3.xyz;vW=w;mat3 I=mat3(m0.xyz/dot(m0.xyz,m0.xyz),m1.xyz/dot(m1.xyz,m1.xyz),m2.xyz/dot(m2.xyz,m2.xyz));vN=I*aN;vU=m3.w>4.5?(aU*.96+.02+vec2(m0.w,m1.w))*.25:aU;vA=iA;vL=aL;vO=m2.w;vP=m3.w;gl_Position=uVP*vec4(w,1.);}`;
  const FS=`#version 300 es
 precision highp float;in vec3 vN,vW,vQ;in vec2 vU;flat in vec4 vA;flat in float vL,vC,vO,vP;flat in vec2 vDk;uniform vec3 uL,uLC,uCam,uFog,uSky,uGnd;uniform float uFD;uniform sampler2D uC,uNr,uM;out vec4 o;
-float h3(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
+${DL_GLSL}float h3(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
 float vn(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}
 float fb(vec3 p){return vn(p)*.5+vn(p*2.03)*.3+vn(p*4.1)*.2;}
 void main(){if(vP>3.5&&vP<4.5&&vW.y>vDk.x)discard;if(vC>.5&&vC<1.5&&(vQ.y<0.||vQ.y>1.))discard;if(vC>1.5){vec2 d=vec2(1.)-vQ.xy;if(d.x<0.||d.y<0.)discard;}
@@ -50,7 +50,7 @@ void main(){if(vP>3.5&&vP<4.5&&vW.y>vDk.x)discard;if(vC>.5&&vC<1.5&&(vQ.y<0.||vQ
  vec3 hemi=mix(uGnd,uSky,n.y*.5+.5);vec3 c=b*(hemi*.8+d*uLC*.85)*mix(1.,.68,me);
  float hz=exp(-abs(r.y)*mix(6.,2.5,ro));vec3 env=mix(uGnd*.7,uSky*1.25,smoothstep(-.35*ro-.05,.35*ro+.1,r.y))+uFog*hz*.2;float fr=pow(1.-max(dot(n,V),0.),5.);vec3 f0=mix(vec3(.05),min(b*1.35,vec3(1.)),me);
  c+=env*(f0+(1.-ro)*fr*.4)*(1.-ro*.55)*.48;float pw=2./(ro*ro*ro*ro+.0015);pw=min(pw,260.);c+=uLC*d*pow(max(dot(n,H),0.),pw)*(f0+.04)*min((pw+8.)*.03,1.5);
- if(vO>1.2)c*=.55;c+=b*(vO*min(mm.z*mm.z,.55))*vec3(1.,.82,.58); /* baked lamp light, only the HQ sets vO; above 1.2 = indoors, half the sky */
+ if(vO>1.2)c*=.55;if(uPn>0){vec3 ps;vec3 pd=ptL(vW,n,V,min(pw,90.),ps);c+=b*pd*mix(1.,.6,me)+ps*(f0+.04)*min((min(pw,90.)+8.)*.035,1.4);}c+=b*(vO*min(mm.z*mm.z,.55))*vec3(1.,.82,.58); /* baked lamp light, only the HQ sets vO; above 1.2 = indoors, half the sky */
  float e=dm>0.?0.:smoothstep(.12,.5,mm.y);if(vL>.5){vec3 lc=vA.w<.5?vec3(.15,.16,.18):vA.w<1.5?vec3(1.,.7,.2):vA.w<2.5?vec3(.3,1.,.45):vec3(1.,.2,.15);c=mix(lc*(.35+.5*hemi),lc*1.2,step(.5,vA.w)*.9);}else c=mix(c,mix(b*.28,b*1.35+.08,clamp(vA.y,0.,1.)),e);
  if(vP>3.5&&vP<4.5)c+=vec3(1.,.62,.22)*1.6*smoothstep(.028,0.,vDk.x-vW.y); // 70-fab.js: hot edge of an item being built up
  if(vP>4.5){vec2 q=vQ.xz+.5;float on=step(.01,vA.x),l=dot(b,vec3(.33))/max(vA.x,.01),lit=step(q.y,vA.y),ed=smoothstep(.0,.05,min(min(q.x,1.-q.x),min(q.y,1.-q.y)));vec3 s=mix(vec3(l)*vec3(.28,.42,.46),texture(uC,vU).rgb*.95,lit)*vA.x;
@@ -62,7 +62,7 @@ void main(){if(vP>3.5&&vP<4.5&&vW.y>vDk.x)discard;if(vC>.5&&vC<1.5&&(vQ.y<0.||vQ
  o=vec4(mix(c,uFog,clamp(f,0.,1.)),al);}`;
  const sh=(t,s)=>{const x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(x));return x};
  const p=gl.createProgram();gl.attachShader(p,sh(gl.VERTEX_SHADER,VS));gl.attachShader(p,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(p));
- TXR.u={};for(const n of['uVP','uL','uLC','uCam','uFog','uSky','uGnd','uFD','uC','uNr','uM'])TXR.u[n]=gl.getUniformLocation(p,n);TXR.P=p;
+ TXR.u={};for(const n of['uVP','uL','uLC','uCam','uFog','uSky','uGnd','uFD','uC','uNr','uM','uPn','uPp','uPc'])TXR.u[n]=gl.getUniformLocation(p,n);TXR.P=p;
  const an=gl.getExtension('EXT_texture_filter_anisotropic'),small=matchMedia('(pointer:coarse)').matches;
  const load=(k,s)=>new Promise((ok,no)=>{const i=new Image();i.crossOrigin='anonymous';i.onload=()=>{const t=gl.createTexture();let src=i;if(small&&s!=='m'){src=document.createElement('canvas');src.width=src.height=512;src.getContext('2d').drawImage(i,0,0,512,512)}
   gl.activeTexture(gl.TEXTURE7);gl.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,src);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);if(an)gl.texParameteri(gl.TEXTURE_2D,an.TEXTURE_MAX_ANISOTROPY_EXT,8);gl.activeTexture(gl.TEXTURE0);ok(t)};i.onerror=()=>no(new Error('missing picture '+k+'_'+s));i.src='tx/'+k+'_'+s+'.jpg'});
@@ -79,7 +79,7 @@ function txSpin(A,ax,c,a){const i=(ax+1)%3,j=(ax+2)%3,s=Math.sin(a),k=Math.cos(a
 const _txFlush=flush;flush=function(L,tr,scr=false){_txFlush(L,tr,scr);if(L!==''||tr||scr||!TXR.P)return;txDraw()};
 // draws everything queued with txPut; also used for the zapper in your view (43-zapper.js)
 function txDraw(){let any=false;for(const k in TXR.q)if(TXR.q[k].n)any=true;for(const k in TXR.qg)if(TXR.qg[k].n)any=true;if(!any)return;
- const th=threat(),k=Math.min(1,th/80),SKY=skyState(time),u=TXR.u,fog=lerp3(SKY.hor,[SKY.hor[0]*.7+.08,SKY.hor[1]*.75+.1,SKY.hor[2]*.4+.02],k),amb=.35+.65*SKY.day;gl.useProgram(TXR.P);gl.uniformMatrix4fv(u.uVP,false,VP);gl.uniform3f(u.uL,SKY.L[0],Math.max(.05,SKY.L[1]),SKY.L[2]);gl.uniform3fv(u.uLC,SKY.LC.map(x=>x*(1-k*.3)));gl.uniform3fv(u.uCam,eye());gl.uniform3fv(u.uFog,fog);
+ const th=threat(),k=Math.min(1,th/80),SKY=skyState(time),u=TXR.u,fog=lerp3(SKY.hor,[SKY.hor[0]*.7+.08,SKY.hor[1]*.75+.1,SKY.hor[2]*.4+.02],k),amb=.35+.65*SKY.day;gl.useProgram(TXR.P);dlSet(u);gl.uniformMatrix4fv(u.uVP,false,VP);gl.uniform3f(u.uL,SKY.L[0],Math.max(.05,SKY.L[1]),SKY.L[2]);gl.uniform3fv(u.uLC,SKY.LC.map(x=>x*(1-k*.3)));gl.uniform3fv(u.uCam,eye());gl.uniform3fv(u.uFog,fog);
  gl.uniform3f(u.uSky,Math.max(.12,SKY.zen[0]*1.4+.1*amb),Math.max(.14,SKY.zen[1]*1.3+.1*amb),Math.max(.2,SKY.zen[2]*1.2+.1*amb));gl.uniform3f(u.uGnd,.3*amb+.06,.27*amb+.06,.24*amb+.08);gl.uniform1f(u.uFD,VIS.fog?.0055+Math.min(th,150)*.00012:0);gl.uniform1i(u.uC,7);gl.uniform1i(u.uNr,8);gl.uniform1i(u.uM,9);
  const pass=Q=>{for(const key in Q){const q=Q[key];if(!q.n)continue;const v=TXR.vao[key],t=TXR.tex[key.slice(0,-1)];if(v&&t){t.forEach((x,i)=>{gl.activeTexture(gl.TEXTURE7+i);gl.bindTexture(gl.TEXTURE_2D,x)});gl.bindVertexArray(v[0]);gl.bindBuffer(gl.ARRAY_BUFFER,TXR.ib);gl.bufferData(gl.ARRAY_BUFFER,q.a.subarray(0,q.n*20),gl.DYNAMIC_DRAW);gl.drawArraysInstanced(gl.TRIANGLES,0,v[1],q.n)}q.n=0}};
  pass(TXR.q);let g=false;for(const k in TXR.qg)if(TXR.qg[k].n)g=true;

@@ -88,7 +88,7 @@ void main(){float rot=iO.z*6.2832,sc=iO.w,aH1=aH.x*1.275,part=aH.y*2.55;vec3 bas
  const FS=`#version 300 es
 precision highp float;precision highp sampler2DArray;in vec3 vN,vW;in vec4 vH;in vec3 vU;flat in float vL2;out vec4 o;uniform sampler2DArray uPat;
 uniform vec3 uC[6],uBk[2],uGlow,uL,uLC,uAmb,uFog,uCam;uniform float uGA,uSpec,uMode,uT,uNight,uFD,uBright,uFade,uThr,uBack,uVal,uBump;
-void main(){vec4 t=texture(uPat,vec3(vU.xy,vL2));float skin=smoothstep(.35,.65,vU.z)*(1.-smoothstep(1.35,1.65,vU.z)),heart=smoothstep(1.1,1.5,vU.z),y=vH.w,h=clamp(vH.x,0.,1.),lit=vH.x;
+${DL_GLSL}void main(){vec4 t=texture(uPat,vec3(vU.xy,vL2));float skin=smoothstep(.35,.65,vU.z)*(1.-smoothstep(1.35,1.65,vU.z)),heart=smoothstep(1.1,1.5,vU.z),y=vH.w,h=clamp(vH.x,0.,1.),lit=vH.x;
  /* foot: see-through towards the soil, along a ragged line that follows the ground, not the plant */
  float nz=texture(uPat,vec3(vW.xz*.9+vW.y*.7,1.)).r*.5+texture(uPat,vec3(vW.zx*2.3,4.)).r*.5;float fd=mix(uFade,.012,uThr*skin);
  float al=smoothstep(fd*.10,fd*1.05,y+(nz-.5)*fd*.8);if(al<.03)discard;
@@ -100,6 +100,7 @@ void main(){vec4 t=texture(uPat,vec3(vU.xy,vL2));float skin=smoothstep(.35,.65,v
  if(uMode==4.)col=mix(col,col*.65,vH.z);
  float ao=mix(.55,1.,smoothstep(0.,.16,y)),dif=max(dot(n,uL),0.)*.8+.2;vec3 Hh=normalize(uL+V);float gs=uSpec*(.3+.7*t.a),sp=pow(max(dot(n,Hh),0.),mix(14.,70.,t.a))*gs,rim=pow(1.-max(dot(n,V),0.),3.)*gs*.6;
  vec3 c=(col*(uAmb*.7+uLC*(.2+.5*dif))*ao+uLC*sp*.45+rim*mix(uC[1],uAmb,.5)*.25)*uBright;
+ if(uPn>0){vec3 ps;vec3 pd=ptL(vW,n,V,24.,ps);c+=(col*pd*ao+ps*gs*.4)*uBright;}
  float gl=uGA*max(smoothstep(.72,1.15,lit)*(1.-heart),heart*(.25+.75*t.b));gl+=uGA*t.b*.35*smoothstep(.15,.6,h)*(1.-heart)*step(.3,uGA);
  if(uMode==3.)gl*=(.6+.4*sin(uT*2.+vH.y*30.))*(1.+1.6*vH.z);
  if(uMode==1.)gl*=1.+vH.z;
@@ -134,7 +135,7 @@ function drawGrass(SKY,fog,fd,T){if(!VIS.clut)return;if(!grassP)initGrass();
  if(--grassSigT<=0){grassSigT=15;let sg=nests.length*7919+wrecks.size*31+nodes.filter(n=>ore[n[1]*W+n[0]]).length*104729;for(let i=0;i<W*H;i++)if(grid[i])sg=(sg+i*(grid[i].t.length+1))%1000000007;if(sg!==grassSig){grassSig=sg;grassDirty=true}}
  floraClusters();if(grassDirty||!floraAll)grassMask();
  if(Math.hypot(P.x-floraAt[0],P.z-floraAt[1])>3)floraCull();
- gl.useProgram(grassP);const u=grassU;gl.uniformMatrix4fv(u.uVP,false,VP);gl.uniform1f(u.uT,T);gl.uniform1f(u.uDist,GRS.dist);gl.uniform1f(u.uGust,GRS.gust);
+ gl.useProgram(grassP);const u=grassU;dlSet(u);gl.uniformMatrix4fv(u.uVP,false,VP);gl.uniform1f(u.uT,T);gl.uniform1f(u.uDist,GRS.dist);gl.uniform1f(u.uGust,GRS.gust);
  {const a=GRS.wdir*PI/180;gl.uniform2f(u.uWDir,Math.cos(a),Math.sin(a))}const e=eye();gl.uniform3fv(u.uCam,e);gl.uniform3f(u.uWk,P.x,0,P.z);
  gl.uniform3fv(u.uFog,fog);gl.uniform3fv(u.uLC,SKY.LC);const L=SKY.L,ll=Math.hypot(L[0],Math.max(.05,L[1]),L[2]);gl.uniform3f(u.uL,L[0]/ll,Math.max(.05,L[1])/ll,L[2]/ll);
  const amb=.25+.5*SKY.day;gl.uniform3f(u.uAmb,amb*.8,amb*.85,amb);gl.uniform1f(u.uNight,1-SKY.day);gl.uniform1f(u.uFD,fd);gl.uniform1f(u.uBright,GRS.bright/100);

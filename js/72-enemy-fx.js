@@ -94,6 +94,7 @@ function efStep(T){EF.T=T;if(!EF.ok){if(!EF.bad&&FOE.ok&&ZH.ok&&typeof FXD_HEAD!
  for(const c of EF.dead){const A=FXD_HEAD.anim[c.k],s=EF_SET[c.k],[m0,m1]=A.melt;c.t+=dt;const t=c.t;
   while(c.i<A.hits.length&&A.hits[c.i][0]<=t){const[,f,l,p]=A.hits[c.i++],[hx_,hz]=efAt(c.x,c.z,c.h,f,-l),q=Math.min(1.6,.35+p*.45);if(!efFree(hx_,hz))continue;efDust(hx_,hz,Math.round(3+q*4),.35+q*.75,1.2+q*1.6,.5);efClods(hx_,hz,Math.round(1+q*3),q*.5,1.5+q*1.4);efDrops(hx_,.15+q*.2,hz,Math.round(2+q*4),.04+q*.06,1.4+q*1.6)}
   const under=m1+.7;if(t<under){const off=Math.min(1,1.6*Math.max(0,1-t/(m0+.8*(m1-m0)))),g=t<.12?2.4:off*(Math.sin(t*37+c.sd)*Math.sin(t*23+c.sd*3)>-.25*off?1.05+1.1*efSurge(c,t):.3);
+   {const f=DL_FOE[{stalker:'crawl',wraith:'fly',colossus:'brute',fabricator:'nest'}[c.k]];dlHold([c.x,c.y+Math.max(.35,f[0]*Math.max(.2,off)),c.z],f[1],DL_MAG,f[2]*Math.min(1.8,g)*.8*Math.min(1,(under-t)*2))} // real light that follows its glow (06-lights.js)
    foeAdd(c.k,c.x,c.y-s.sink*efS((t-m1+.35)/1.05),c.z,c.h,c.ph,0,c.roll*Math.max(0,1-t*4),t<.1?.6:0,g,Math.max(1e-4,Math.min(1,t/A.T)))}
   efNerves(c,t,dt,m0,m1);
   const a=m0+.45*(m1-m0),end=m1+s.stay,up=efS((t-a)/(m1-a+.4)),dry=efS((end-t)/4);if(up>0&&dry>0)foeAdd('puddle_'+c.k,c.x,.012,c.z,c.h,Math.max(.02,up*dry),0,0,0,0,-(.72+.28*up)*(.86+.14*dry));

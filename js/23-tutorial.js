@@ -74,7 +74,7 @@ const tutClear=()=>{const B=tutBtns();for(const k in B)if(B[k])B[k].classList.re
 const tutOff=s=>s==='skip'||s==='done2';
 function tutInit(){TUT={on:false,i:0,seed:hq,mined:0,belted:0,oreIn:{io:0,co:0},pl:{fe:0,cu:0},am:0,amIn:0,shown:-1};let s=null;try{s=localStorage.getItem('fs-tut')}catch(e){}TUT.on=!tutOff(s);tutClear()}
 function tutEnd(how){TUT.on=false;try{localStorage.setItem('fs-tut',how==='done'?'done2':how)}catch(e){}tutClear();
- if(how==='done')toast('Ammo line online! Ore → smelter → assembler → HQ guns. Next: guard the side the drones come from with a gun frame (gun mount on top, armour, input port, power) fed by an ammo belt. Walls and machines block its shots, so give it a clear view or mount it high',1)}
+ if(how==='done')toast('Ammo line online! Ore → smelter → assembler → HQ guns. Next: guard the side the drones come from with a gun frame (gun mount on top, armour, input port, power) fed by an ammo belt. It reaches 30 m and drops an early Stalker with one shot. Walls and machines block its shots, so give it a clear view or mount it high',1)}
 // counters: hand-mined ore, belt deliveries into the HQ, plates the smelter makes, ammo the arm makes
 const _tutFire=fire;fire=function(){const h=mineHits;_tutFire.apply(this,arguments);if(h===2&&mineHits===0)TUT.mined++};
 const _tutAccept=accept;accept=function(t,item,sx,sy){const r=_tutAccept(t,item,sx,sy);if(r&&t===hq){const s=laneAt(sx,sy);if(s&&s.t==='belt'){TUT.belted++;if(item==='am')TUT.amIn++;if(item in TUT.oreIn)TUT.oreIn[item]++}}return r};

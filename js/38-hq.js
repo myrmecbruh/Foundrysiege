@@ -34,7 +34,7 @@ const _hqCur=curCell;curCell=function(){const c=_hqCur();if(!hq||tool==='del'||t
  t-=.02;const x=o[0]+f[0]*t,z=o[2]+f[2]*t;return BELTY[tool]?[Math.floor(x)/2,Math.floor(z)/2]:[Math.floor(x/S),Math.floor(z/S)]};
 // ---------- two turrets on the spine: each finds its own target and fires at half the old gun's rate ----------
 function hqGuns(b,dt){const tl=b.tl||(b.tl=[-1,1].map(s=>({cx:b.cx+s*2.35/S,cy:b.cy,cd:s>0?.25:0,tc:s>0?.1:0,tgt:null,ang:s>0?0:PI,va:s>0?0:PI})));
- for(const t of tl)if(gun(t,14,inv.am,dt,7,7.18)){inv.am--;t.cd=.5}b.ang=tl[0].ang}
+ for(const t of tl)if(gun(t,TUR.hq.R,inv.am,dt,TUR.hq.dmg,7.18)){inv.am--;t.cd=TUR.hq.cd}b.ang=tl[0].ang}
 // drones only follow you into the bay through an open side; the others go for the hull instead of walking through it
 const _hqUpd=updEnemy;updEnemy=function(e,dt){if(P.dead<=0&&hqBay()&&(e.t!=='crawl'||Math.abs(e.x*S-hq.cx*S)>3.2)){const d=P.dead;P.dead=1;try{_hqUpd(e,dt)}finally{P.dead=d}}else _hqUpd(e,dt)};
 // ---------- drawing ----------

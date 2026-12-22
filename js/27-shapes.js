@@ -2,7 +2,7 @@
 // Coordinates are canonical: x across the frame (0-1), y along it, z up. Shapes keep their slot costs and stats.
 (function(){
  const box=(x0,x1,y0,y1,z0,z1)=>{const o=[];for(let z=z0;z<=z1;z++)for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)o.push([x,y,z]);return o};
- Object.assign(MOD.arc,{v:box(0,1,0,2,0,0).concat([[1,0,1],[0,2,1]]),d:'Top of the frame: a slab with two posts, chain lightning arcs across the gap between them (keep it clear). 30 damage to up to 5 drones, 16 m, every 1.2 s.'});
+ Object.assign(MOD.arc,{v:box(0,1,0,2,0,0).concat([[1,0,1],[0,2,1]]),d:'Top of the frame: a slab with two posts, chain lightning arcs across the gap between them (keep it clear). 60 damage to up to 5 drones, 20 m, every 1.2 s.'});
  Object.assign(MOD.arm,{v:box(0,1,0,1,0,1).concat([[0,0,2],[0,1,2]]),d:'Builds parts, ammo and circuits (click it to pick the recipe). A base block with the arm column on one side; the 2 slots beside the column must stay clear for it to swing.'});
  Object.assign(MOD.beacon,{rule:'outer',d:'Any outer face. Light at night and a marker on the minimap.'});
  Object.assign(MOD.dish,{v:box(0,1,1,1,0,1).concat(box(0,1,0,2,2,3)),d:'A pedestal with a big dish head; its top must be the frame\'s top layer. Sends circuits from storage, 120/min: 500 sent wins.'});

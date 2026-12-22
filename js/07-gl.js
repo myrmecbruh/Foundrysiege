@@ -17,6 +17,7 @@ precision highp float;in vec3 vL;flat in vec3 vD;flat in vec3 vE;in vec3 vN;in v
 uniform float uPl,uTex,uTr,uMoss,uVM;
 #endif
 uniform vec3 uPC,uPD,uPE;uniform float uCv,uMt;uniform vec3 uEC;uniform sampler2D uS,uXC,uXN,uXM,uXD;uniform vec2 uDt;uniform sampler2D uSp;uniform vec4 uG0,uG1,uG2,uG3;uniform int uN;out vec4 o;
+${DL_GLSL}
 float h3(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
 float vn(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}
 float fb(vec3 p){return vn(p)*.55+vn(p*2.3)*.3+vn(p*5.7)*.15;}
@@ -66,12 +67,13 @@ void main(){vec3 Vv=normalize(uCam-vW),fn=normalize(cross(dFdx(vW),dFdy(vW)));if
  b*=uMoss>.5||uTex>.5||uPl>.5?.9+bh*.2:.97+bh*.06;
  float d=max(dot(n,uL),0.);vec3 V=normalize(uCam-vW),Hh=normalize(uL+V);float spS=(uGS>.5&&uTex>.5?gSp.x*uG3.z:uTex>.5?.08:uMoss>.5?uSpS*(.3+1.2*xm.b):.35)*(1.-moss*.8),sp=pow(max(dot(n,Hh),0.),uGS>.5&&uTex>.5?max(1.,gSp.y*uG3.w):uTex>.5?12.:uMoss>.5?uSpH:40.)*spS*d;
  vec3 c=b*(mix(uGnd,uSky,n.y*.5+.5)*.8+d*uLC)+sp*uLC+gE;if(uMoss>.5&&uMt>0.){vec3 rf=reflect(-V,n);c+=(b*.9+.012)*uMt*(.3+xm.b)*(1.-moss)*(1.-cav*.8)*mix(uGnd*.5,uSky*1.4+uFog*.5,smoothstep(-.15,.5,rf.y));}
+ if(uPn>0&&uVM<.5){vec3 ps;c+=b*ptL(vW,n,V,uTex>.5?14.:36.,ps);c+=ps*spS;} /* flashes and glowing enemies: 06-lights.js */
  float e=uTr>.5?.35:vC.a;c=mix(c,b*1.25,e);if(vDk.x!=0.){float q=(abs(vDk.x)<1.5?vW.x:vW.z)-vDk.y;c*=1.-smoothstep(.06,.42,q*sign(vDk.x));} /* inside a port: see 39-dark.js */ float f=1.-exp(-pow(uFD*length(uCam-vW),2.));vec3 oc_=mix(c,uFog,clamp(f,0.,1.));if(uWire>.5){float e_=min(vB.x,min(vB.y,vB.z)),w_=1.-smoothstep(0.,fwidth(e_)*1.5,e_);oc_=mix(oc_*.35,vec3(.4,1.,.6),w_);}o=vec4(oc_,uTr>.5?vC.a:1.);}`;
  const sh=(t,src)=>{const s=gl.createShader(t);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(s));return s};
  const vs=sh(gl.VERTEX_SHADER,VS),mk=g=>{const p=gl.createProgram(),f=gl.createShader(gl.FRAGMENT_SHADER);gl.shaderSource(f,FSof(g));gl.compileShader(f);gl.attachShader(p,vs);gl.attachShader(p,f);gl.linkProgram(p);return[p,f]};
  const ok=([p,f])=>{if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error(gl.getShaderInfoLog(f)||gl.getProgramInfoLog(p));return p};
  const pm=mk(0),pg=mk(1);prog=ok(pm);progG=ok(pg); /* both start compiling before either is waited for */
- for(const[p,T]of[[prog,U],[progG,UG]]){gl.useProgram(p);for(const u of['uVP','uL','uCam','uFog','uSky','uGnd','uFD','uTex','uTr','uS','uMoss','uVM','uRB','uRS','uMA','uMS','uMF','uEW','uES','uWA','uWL','uPl','uTm','uWire','uBump','uLC','uSpS','uSpH','uPC','uPD','uPE','uCv','uMt','uEC','uXC','uXN','uXM','uXD','uDt','uSp','uG0','uG1','uG2','uG3','uN'])T[u]=gl.getUniformLocation(p,u)}gl.uniform1i(UG.uN,3);gl.useProgram(prog);
+ for(const[p,T]of[[prog,U],[progG,UG]]){gl.useProgram(p);for(const u of['uVP','uL','uCam','uFog','uSky','uGnd','uFD','uTex','uTr','uS','uMoss','uVM','uRB','uRS','uMA','uMS','uMF','uEW','uES','uWA','uWL','uPl','uTm','uWire','uBump','uLC','uSpS','uSpH','uPC','uPD','uPE','uCv','uMt','uEC','uXC','uXN','uXM','uXD','uDt','uSp','uG0','uG1','uG2','uG3','uN','uPn','uPp','uPc'])T[u]=gl.getUniformLocation(p,u)}gl.uniform1i(UG.uN,3);gl.useProgram(prog);
  IB=gl.createBuffer();
  tex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tex);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
  buildMeshes();initSky();gl.enable(gl.DEPTH_TEST);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);return true}
