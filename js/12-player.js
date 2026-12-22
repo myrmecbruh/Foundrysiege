@@ -42,8 +42,8 @@ function raySph(o,f,c,r){const lx=c[0]-o[0],ly=c[1]-o[1],lz=c[2]-o[2],t=lx*f[0]+
 let mineHits=0;function fire(){const o=eye(),f=fwd();let best=null,bt=40,zk='shoot';
  for(const e of enemies){const t=raySph(o,f,[e.x*S,EH[e.t],e.y*S],EN[e.t].r*S*1.4);if(t>0&&t<bt){bt=t;best=e}}
  for(const n of nests){const t=raySph(o,f,[n.cx*S,.6,n.cy*S],1.5);if(t>0&&t<bt){bt=t;best=n}}
- if(aim.hit&&aim.t<bt&&aim.b&&frameNeedsWork(aim.b)&&aim.t<16){zk='weld';if(aim.b.ghost)weld(aim.b,.17);else modWeld(aim.b,.17);if(typeof ZP==='undefined'||!ZP.ok||!TXR.on)burst(aim.p[0]/S,aim.p[2]/S,aim.p[1],4,'#9fe8ff',4);bt=aim.t;best=null}else if(aim.hit&&aim.t<bt){best=null;bt=aim.t;const nd=!aim.b&&nodes.find(n=>Math.abs(n[0]-aim.cell[0])<=1&&Math.abs(n[1]-aim.cell[1])<=1&&ore.get(n[1]*W+n[0])),i=nd?nd[1]*W+nd[0]:-1,o=nd&&ore.get(i);if(o&&bt<20){zk='mine';burst(aim.p[0]/S,aim.p[2]/S,.2,3,IT[o.t].c,3);if(++mineHits>=3){mineHits=0;o.a--;const g=o.t;inv[g]=(inv[g]||0)+1;pops.push({x:aim.p[0],y:.8,z:aim.p[2],t:1,i:g});if(o.a<=0){ore.set(i,null);groundDirty=true}}}}
+ if(aim.hit&&aim.t<bt&&aim.b&&frameNeedsWork(aim.b)&&aim.t<16){zk='weld';if(aim.b.ghost)weld(aim.b,.17);else modWeld(aim.b,.17);bt=aim.t;best=null}else if(aim.hit&&aim.t<bt){best=null;bt=aim.t;const nd=!aim.b&&nodes.find(n=>Math.abs(n[0]-aim.cell[0])<=1&&Math.abs(n[1]-aim.cell[1])<=1&&ore.get(n[1]*W+n[0])),i=nd?nd[1]*W+nd[0]:-1,o=nd&&ore.get(i);if(o&&bt<20){zk='mine';burst(aim.p[0]/S,aim.p[2]/S,aim.p[1],2,'ore:'+o.t,3);if(++mineHits>=3){mineHits=0;o.a--;const g=o.t;inv[g]=(inv[g]||0)+1;pops.push({x:aim.p[0],y:.8,z:aim.p[2],t:1,i:g});if(o.a<=0){ore.set(i,null);groundDirty=true}}}}
  const cy=Math.cos(P.yaw+PI/2),sy=Math.sin(P.yaw+PI/2),cz=Math.cos(P.pitch),sz=Math.sin(P.pitch),lx=.87,ly=-.19,lz=.2;
  const m=[o[0]+cy*cz*lx-cy*sz*ly+sy*lz,o[1]+sz*lx+cz*ly,o[2]-sy*cz*lx+sy*sz*ly+cy*lz];
- if(typeof zapFire!=='function'||!zapFire(zk,bt))tracer(m,[o[0]+f[0]*bt,o[1]+f[1]*bt,o[2]+f[2]*bt],'#8fd8ff');P.kick=1;if(best){hurt(best,8);flashT=.12}}
+ zapFire(zk,bt);P.kick=1;if(best){hurt(best,8);flashT=.12}}
 

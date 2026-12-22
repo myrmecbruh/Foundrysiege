@@ -14,8 +14,7 @@ function step(dt){time+=dt;partsStep(dt);flowT-=dt;if(flowDirty&&flowT<=0){build
  if(waveT<60&&!warned){warned=true;toast('Wave in 1 minute from the blinking fabricator',1)}if(waveT<=0)startWave();
  if(threat()>40&&nests.length){raidT-=dt;if(!raidNest||!nests.includes(raidNest))raidNest=nests[rnd()*nests.length|0];if(raidT<=0){raidT=Math.max(60,240-threat()*.8)*(0.7+rnd()*.6);const n=raidNest&&nests.includes(raidNest)?raidNest:nests[rnd()*nests.length|0],c=3+threat()/15|0;raidNest=null;for(let k=0;k<c;k++)spawn('crawl',n);toast('Smog drew a raid',1)}}
  if(!enemies.length)for(const b of blds)if(b.hp<b.mhp)b.hp=Math.min(b.mhp,b.hp+b.mhp*.02*dt);
- const g=TIERS[tier];if(g&&Object.keys(g).every(k=>(deliv[k]||0)>=g[k])){tier++;toast(tier===2?'Tier 2: Tesla Coil + Scrubber unlocked':'Tier 3: Uplink unlocked — finish this')}
- for(const f of fx){f.t-=dt;if(f.k==='p'){f.x+=f.vx*dt;f.y+=f.vy*dt;f.h+=f.vh*dt;if(f.g){f.vh-=12*dt;if(f.h<.05){f.h=.05;f.vh*=-.3;f.vx*=.6;f.vy*=.6}}}}fx=fx.filter(f=>f.t>0);if(fx.length>700)fx.splice(0,fx.length-700)}
+ const g=TIERS[tier];if(g&&Object.keys(g).every(k=>(deliv[k]||0)>=g[k])){tier++;toast(tier===2?'Tier 2: Tesla Coil + Scrubber unlocked':'Tier 3: Uplink unlocked — finish this')}}
 function lose(){if(over)return;over=true;showOv('The foundry fell','You held out '+waveN+' waves and killed '+kills+' drones.','Try again')}
 function win(){if(over)return;over=true;showOv('Uplink online','Signal sent after '+waveN+' waves. The plant survives.','Play again')}
 function showOv(h,p,b){try{document.exitPointerLock&&document.exitPointerLock()}catch(e){}$('ov').innerHTML=`<div class="card"><h1>${h}</h1><p>${p}</p><button id="go">${b}</button></div>`;$('ov').style.display='flex';$('go').onclick=()=>begin()}

@@ -42,10 +42,10 @@ function canPlace(t,x,y,d){const[fw,fh]=fpOf(t,d);
 function place(t,x,y,d,quiet){const e=canPlace(t,x,y,d);if(e){if(!quiet)toast(e,1);return null}const cc=costFor(t,x,y,d),w=wreckAt(t,x,y,d);if(!BIG[t])payParts(cc,true);if(w)clearWreck(w);
  const ft=PRESET[t]?PRESET[t].fr:t,b=mk(ft,x,y,d);if(FR[ft])frameInit(b,PRESET[t]?t:null);if(BIG[ft]){const fc=PRESET[t]?DEF[ft].cost:cc;b.ghost=1;b.wp=0;b.paid=0;b.cost=Object.assign({},fc);b.wt=1.5+Object.values(fc).reduce((a,v)=>a+v,0)*.12;b.hp=b.mhp*.15;b.work=false}for(let j=y;j<y+b.fh;j++)for(let i=x;i<x+b.fw;i++)grid.set(j*W+i,b);blds.push(b);flowDirty=true;orderDirty=true;P.kick=.6;return b}
 function destroy(b,silent){if(b.t==='hq'){b.hp=0;return lose()}for(let j=b.y;j<b.y+b.fh;j++)for(let i=b.x;i<b.x+b.fw;i++)if(grid.get(j*W+i)===b)grid.set(j*W+i,null);const k=blds.indexOf(b);if(k>=0)blds.splice(k,1);b.dead=true;flowDirty=true;orderDirty=true;if(sel===b)sel=null;
- if(!silent){burst(b.cx,b.cy,1,10+b.fw*b.fh*2,'#ff9a3c',6);const w={of:b.t,x:b.x,y:b.y,d:b.d,fw:b.fw,fh:b.fh,t0:time};for(let j=b.y;j<b.y+b.fh;j++)for(let i=b.x;i<b.x+b.fw;i++)wrecks.set(j*W+i,w)}}
+ if(!silent){burst(b.cx,b.cy,1,10+b.fw*b.fh*2,'blast',6);const w={of:b.t,x:b.x,y:b.y,d:b.d,fw:b.fw,fh:b.fh,t0:time};for(let j=b.y;j<b.y+b.fh;j++)for(let i=b.x;i<b.x+b.fw;i++)wrecks.set(j*W+i,w)}}
 function clearWreck(w){for(let j=w.y;j<w.y+w.fh;j++)for(let i=w.x;i<w.x+w.fw;i++)wrecks.delete(j*W+i)}
-function salvage(x,y){const w=wrecks.get(y*W+x);if(!w)return;const c=DEF[w.of].cost;for(const k in c)inv[k]+=Math.floor(c[k]*.4);clearWreck(w);burst(w.x+w.fw/2,w.y+w.fh/2,.3,8,'#6a5a4a',3)}
-function remove(b){if(!b||b.t==='hq')return;refundParts(b);destroy(b,true);burst(b.cx,b.cy,.5,8,'#9aa4b2',3)}
+function salvage(x,y){const w=wrecks.get(y*W+x);if(!w)return;const c=DEF[w.of].cost;for(const k in c)inv[k]+=Math.floor(c[k]*.4);clearWreck(w);burst(w.x+w.fw/2,w.y+w.fh/2,.3,8,'rubble',3)}
+function remove(b){if(!b||b.t==='hq')return;refundParts(b);destroy(b,true);burst(b.cx,b.cy,.5,8,'scrap',3)}
 function damage(b,d){if(b.ghost)d*=2;b.hp-=d;b.hit=.15;if(b.hp<=0)destroy(b)}
 // sx,sy = the lane the item comes from
 function accept(t,item,sx,sy){if(t.ghost)return ghostAccept(t,item);if(FR[t.t])return frameAccept(t,item,sx,sy);if(INS[t.t]&&!inCells(t).some(c=>c[0]===sx&&c[1]===sy))return false;switch(t.t){
@@ -64,8 +64,8 @@ let IVC=null;function give(b,item,dir,iv){if(!BELTY[b.t])return false;const t=la
 function findTarget(b,R,pri,mh){const c=[];for(const e of enemies){const d=(e.x-b.cx)**2+(e.y-b.cy)**2;if(d<=R*R)c.push([pri==='tough'?e.hp:pri==='fly'?(e.t==='fly'?1e6:0)-d:-d,e])}
  c.sort((p,q)=>q[0]-p[0]);const n=[];for(const t of nests){const d=(t.cx-b.cx)**2+(t.cy-b.cy)**2;if(d<R*R)n.push([-d,t])}n.sort((p,q)=>q[0]-p[0]);
  b.blk=false;for(const[,t]of c.concat(n)){if(sees(b,mh,t))return t;b.blk=true}return null}
-function hurt(t,d){t.hp-=d;t.hit=.1;if(t.hp>0)return;if(t.nest){const k=nests.indexOf(t);if(k>=0){nests.splice(k,1);inv.kit+=2;inv.motor+=2;inv.gear+=6;inv.fe+=40;inv.cu+=40;toast('Fabricator destroyed! +2'+ic('kit')+' +2'+ic('motor')+' +6'+ic('gear')+' +40'+ic('fe')+' +40'+ic('cu'));groundDirty=true;burst(t.cx,t.cy,.8,24,'#a24fdc',7)}}
- else if(!t.dead){t.dead=true;kills++;burst(t.x,t.y,EH[t.t],8,EN[t.t].c,4)}}
+function hurt(t,d){t.hp-=d;t.hit=.1;if(t.hp>0)return;if(t.nest){const k=nests.indexOf(t);if(k>=0){nests.splice(k,1);inv.kit+=2;inv.motor+=2;inv.gear+=6;inv.fe+=40;inv.cu+=40;toast('Fabricator destroyed! +2'+ic('kit')+' +2'+ic('motor')+' +6'+ic('gear')+' +40'+ic('fe')+' +40'+ic('cu'));groundDirty=true}}
+ else if(!t.dead){t.dead=true;kills++}}
 const tgtH=t=>t.nest?1.5:EH[t.t],tgtX=t=>t.nest?t.cx:t.x,tgtY=t=>t.nest?t.cy:t.y;
 // mh = height of the barrels' hinge. The barrels tilt up and down to the target (b.pit), and shots leave from their tips
 function gun(b,R,ammo,dt,dmg,mh){b.tc-=dt;b.cd-=dt;if(b.tc<=0||(b.tgt&&(b.tgt.dead||b.tgt.hp<=0))){b.tc=.2;b.tgt=findTarget(b,R,b.pri,mh)}const t=b.tgt;if(!t||t.hp<=0){b.pit=0;return 0}
@@ -88,12 +88,10 @@ function upd(b,dt){if(b.ghost){b.work=false;b.fpw=b.fsup=b.fpol=0;if(b.hit>0)b.h
  case 'tesla':{b.work=true;b.cd-=dt*pf;if(b.cd<=0&&pf>.2){let first=null,bd=64;for(const e of enemies){const d=(e.x-b.cx)**2+(e.y-b.cy)**2;if(d<bd){bd=d;first=e}}
   if(first){b.cd=1.2;const pts=[[b.cx*S,5.6,b.cy*S]],hit=[first];let cur=first;pts.push([cur.x*S,EH[cur.t],cur.y*S]);
    while(hit.length<5){let nx=null,nd=16;for(const e of enemies){if(hit.includes(e))continue;const d=(e.x-cur.x)**2+(e.y-cur.y)**2;if(d<nd){nd=d;nx=e}}if(!nx)break;hit.push(nx);pts.push([nx.x*S,EH[nx.t],nx.y*S]);cur=nx}
-   hit.forEach(e=>hurt(e,30));for(let k=1;k<pts.length;k++)fx.push({k:'tr',a:pts[k-1],b:pts[k],t:.18,c:hx('#d9c2ff'),w:.14})}else b.cd=0}break}
+   hit.forEach(e=>hurt(e,30));}else b.cd=0}break}
  case 'scrub':b.work=pf>.3;b.anim+=dt*pf*6;break;
  case 'uplink':b.work=true;b.anim+=dt;if(b.n>=WIN)win();break}
- if((b.t==='smelter'||b.t==='asm'||b.t==='gen')&&b.work&&rnd()<dt*2){const K=kf(b.t),sx=(b.t==='smelter'?-2.4:b.t==='gen'?-2:-.3)*K[0],sz=(b.t==='smelter'?1.4:b.t==='gen'?(rnd()<.5?1.6:-1.6):0)*K[1],c=Math.cos(-b.d*PI/2),s_=Math.sin(-b.d*PI/2);
-  fx.push({k:'p',x:b.cx+(c*sx+s_*sz)/S,y:b.cy+(-s_*sx+c*sz)/S,h:BH[b.t]+(b.up||0)+1.6,vx:(rnd()-.5)*.3,vy:(rnd()-.5)*.3,vh:1.6,t:4,t0:4,c:hx('#6f725e'),s:1,g:0,sm:1})}
  if(b.hit>0)b.hit-=dt}
-function burst(x,y,h,n,col,spd){const c=hx(col);for(let k=0;k<n;k++)fx.push({k:'p',x,y,h,vx:(rnd()-.5)*spd/S,vy:(rnd()-.5)*spd/S,vh:1+rnd()*spd,t:.7,t0:.7,c,s:.18,g:1})}
-function tracer(a,b,col){fx.push({k:'tr',a,b,t:.06,c:hx(col),w:.05})}
+// a burst of sparks, scraps and dust, by kind: 80-bursts.js
+function burst(x,y,h,n,kind,spd){}
 

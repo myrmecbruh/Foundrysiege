@@ -27,7 +27,7 @@ const zhR=()=>Math.random(),zhV=s=>(zhR()-.5)*s,zhN=v=>{const l=Math.hypot(...v)
 function zhMesh(b64,idx){const raw=atob(b64),u8=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)u8[i]=raw.charCodeAt(i);const dv=new DataView(u8.buffer);
  for(const k in idx){const[o,nv]=idx[k],g=Gm();for(let i=0;i<nv;i++){const a=o+i*9,x=dv.getInt16(a,true)/16000,y=dv.getInt16(a+2,true)/16000,z=dv.getInt16(a+4,true)/16000;g.p.push(x,y,z);g.n.push(dv.getInt8(a+6)/127,dv.getInt8(a+7)/127,dv.getInt8(a+8)/127);g.u.push(x+.5,z+.5)}
   mesh('hfx_'+k,g)}}
-function zhInit(){zhMesh(HFXB64,HFXIDX);if(typeof FLSIDX!=='undefined')zhMesh(FLSB64,FLSIDX);
+function zhInit(){zhMesh(HFXB64,HFXIDX);zhMesh(FLSB64,FLSIDX);zhMesh(SCPB64,SCPIDX);
  const VS=`#version 300 es
 layout(location=0)in vec3 aP;layout(location=1)in vec2 aU;layout(location=2)in vec4 aC;uniform mat4 uVP;out vec2 vU;out vec4 vC;void main(){vU=aU;vC=aC;gl_Position=uVP*vec4(aP,1.);}`;
  const FS=`#version 300 es
@@ -35,13 +35,13 @@ precision mediump float;in vec2 vU;in vec4 vC;uniform sampler2D uS;uniform float
  const sh=(ty,src)=>{const x=gl.createShader(ty);gl.shaderSource(x,src);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(x));return x};
  const P=gl.createProgram();gl.attachShader(P,sh(gl.VERTEX_SHADER,VS));gl.attachShader(P,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(P);ZH.P=P;ZH.u={vp:gl.getUniformLocation(P,'uVP'),s:gl.getUniformLocation(P,'uS'),add:gl.getUniformLocation(P,'uAdd')};
  ZH.vao=gl.createVertexArray();gl.bindVertexArray(ZH.vao);ZH.vb=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,ZH.vb);for(const[l,n,o]of[[0,3,0],[1,2,12],[2,4,20]]){gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,n,gl.FLOAT,false,36,o)}gl.bindVertexArray(null);
- for(const n of['spark','flash','dust','spore','scorch','mz_jet','mz_star','mz_arc','mz_shot']){const t=gl.createTexture(),i=new Image();i.onload=()=>{gl.activeTexture(gl.TEXTURE9);gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,i);gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);gl.activeTexture(gl.TEXTURE0);ZH.tex[n]=t};i.onerror=()=>console.warn('missing picture fx_'+n);i.src='tx/fx_'+n+'.png'}
+ for(const n of['spark','flash','dust','spore','scorch','mz_jet','mz_star','mz_arc','mz_shot','beam_mine','beam_weld','bead','bolt0','bolt1','bolt2','arcv0','arcv1','arcv2']){const t=gl.createTexture(),i=new Image();i.onload=()=>{gl.activeTexture(gl.TEXTURE9);gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,i);gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,/^bea/.test(n)?gl.REPEAT:gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);gl.activeTexture(gl.TEXTURE0);ZH.tex[n]=t};i.onerror=()=>console.warn('missing picture fx_'+n);i.src='tx/fx_'+n+'.png'}
  ZH.ok=true}
 // ---- spawning ----
 // a debris piece: m mesh, p metres, v m/s, s size, c colour, g glow (hot metal cools from g to 0)
-function zhBit(m,p,v,s,c,t,g){ZH.bits.push({m,p:p.slice(),v,r:[zhR()*6.3,zhR()*6.3,zhR()*6.3],w:[zhV(20),zhV(20),zhV(20)],s,c,t,t0:t,g:g||0});if(ZH.bits.length>160)ZH.bits.shift()}
+function zhBit(m,p,v,s,c,t,g){ZH.bits.push({m,p:p.slice(),v,r:[zhR()*6.3,zhR()*6.3,zhR()*6.3],w:[zhV(20),zhV(20),zhV(20)],s,c,t,t0:t,g:g||0});if(ZH.bits.length>200)ZH.bits.shift()}
 // a sprite: k picture, mode 'b' billboard, 'st' streak along its velocity, 'fl' flat on the ground; add = additive light
-function zhSp(k,mode,p,v,s,c,a,t,add,grow,drag){ZH.sp.push({k,mode,p:p.slice(),v,s,c,a,t,t0:t,add,grow:grow||0,drag:drag||0,rot:zhR()*6.3});if(ZH.sp.length>260)ZH.sp.shift()}
+function zhSp(k,mode,p,v,s,c,a,t,add,grow,drag){ZH.sp.push({k,mode,p:p.slice(),v,s,c,a,t,t0:t,add,grow:grow||0,drag:drag||0,rot:zhR()*6.3});if(ZH.sp.length>520)ZH.sp.shift()}
 function zhSparks(p,n,bk,spd){for(let i=0;i<n;i++){const w=spd*(.4+zhR());zhSp('spark','st',p,[bk[0]*w+zhV(spd),Math.abs(bk[1])*w*.7+zhR()*spd*.8,bk[2]*w+zhV(spd)],.08+zhR()*.05,zhR()<.5?[1,.92,.7]:[1,.75,.4],1,.25+zhR()*.35,true,0,1)}}
 const ZH_SOIL=[.30,.24,.20],ZH_DUST=[.62,.55,.48],ZH_STONE=[.52,.5,.49];
 function zhHit(s,p,plant){const f=fwd(),bk=zhN([-f[0]*.7,.7,-f[2]*.7]),up=[p[0]+bk[0]*.03,p[1]+bk[1]*.03,p[2]+bk[2]*.03];
@@ -58,19 +58,21 @@ function zhHit(s,p,plant){const f=fwd(),bk=zhN([-f[0]*.7,.7,-f[2]*.7]),up=[p[0]+
 // ---- update and draw: debris through put() during render (zhDraw), sprites after the see-through pass (flush hook below) ----
 function zhDraw(T){if(!zhReady())return;const now=performance.now()/1000,dt=paused?0:Math.min(.05,now-(ZH.last||now));ZH.last=now;
  for(const b of ZH.bits){b.t-=dt;const p=b.p,v=b.v,rest=p[1]<=b.s*.35&&Math.abs(v[1])<.4;if(!rest){v[1]-=9.8*dt;for(let i=0;i<3;i++){p[i]+=v[i]*dt;b.r[i]+=b.w[i]*dt}if(p[1]<b.s*.35){p[1]=b.s*.35;v[1]*=-.3;v[0]*=.5;v[2]*=.5;for(let i=0;i<3;i++)b.w[i]*=.4}}
-  const k=Math.min(1,b.t/.35),sc=b.s*k,hot=b.g?Math.max(0,1-(b.t0-b.t)/.7):0,c=b.g?b.c.map((x,i)=>x+([1,.55,.18][i]-x)*hot):b.c;
-  if(sc>.002&&MESH[b.m])put(b.m,p[0],p[1],p[2],b.r[0],b.r[1],b.r[2],sc,sc,sc,c,hot*1.6)}
+  const k=Math.min(1,b.t/.35),sc=b.s*k,hot=b.g?Math.max(0,1-(b.t0-b.t)/.7):0,c=b.g?b.c.map((x,i)=>x+([1,.55,.18][i]-x)*hot*Math.min(1,b.g)):b.c;
+  if(sc>.002&&MESH[b.m])put(b.m,p[0],p[1],p[2],b.r[0],b.r[1],b.r[2],sc,sc,sc,c,hot*1.6*Math.min(1,b.g))}
  ZH.bits=ZH.bits.filter(b=>b.t>0);
  for(const q of ZH.sp){q.t-=dt;for(let i=0;i<3;i++)q.p[i]+=q.v[i]*dt;if(q.mode==='st'){q.v[1]-=6*dt;if(q.p[1]<.02){q.p[1]=.02;q.v[1]*=-.35;q.v[0]*=.6;q.v[2]*=.6}}if(q.drag){const d=Math.exp(-q.drag*dt);for(let i=0;i<3;i++)q.v[i]*=d}}
  ZH.sp=ZH.sp.filter(q=>q.t>0)}
+// 'ab' sprites run from p to b, half width s0 at p and s at b; u0..u1 = part of a repeating picture. crk = [name, count]: lightning that jumps to another picture 25 times a second
+function zhCrackle(q){const n=performance.now()/40|0;if(q.cn===n)return;q.cn=n;q.k=q.crk[0]+(zhR()*q.crk[1]|0);if(zhR()<.5){q.s=-q.s;if(q.s0!==undefined)q.s0=-q.s0}}
 function zhSprites(){if(!ZH.ok||!ZH.sp.length)return;const e=eye(),f=fwd(),R=zhN([-f[2],0,f[0]]),Up=[R[1]*f[2]-R[2]*f[1],R[2]*f[0]-R[0]*f[2],R[0]*f[1]-R[1]*f[0]];
- const groups={};for(const q of ZH.sp){if(!ZH.tex[q.k])continue;const a0=q.t/q.t0,life=1-a0,s=q.s*(1+q.grow*life),fade=q.k==='scorch'?Math.min(1,q.t/3):q.k==='mz_shot'?1:q.k==='flash'?a0*a0:q.mode==='ab'?.4+.6*a0:q.k==='dust'?a0*Math.min(1,life*8):a0;
-  let A,B,p=q.p;if(q.mode==='ab'){A=q.b.map((x,i)=>(x-p[i])/2);p=p.map((x,i)=>x+A[i]);const to=zhN(p.map((c,i)=>e[i]-c)),sd=zhN([A[1]*to[2]-A[2]*to[1],A[2]*to[0]-A[0]*to[2],A[0]*to[1]-A[1]*to[0]]);B=sd.map(x=>x*s);p=p.map((x,i)=>x+to[i]*(q.near||0))} // stretched from p to b
+ const groups={};for(const q of ZH.sp){if(q.crk)zhCrackle(q);if(!ZH.tex[q.k])continue;const a0=q.t/q.t0,life=1-a0,s=q.s*(1+q.grow*life),fade=q.k==='scorch'?Math.min(1,q.t/3):q.k==='mz_shot'?1:q.k==='flash'?a0*a0:q.mode==='ab'?.4+.6*a0:q.k==='dust'?a0*Math.min(1,life*8):a0;
+  let A,B,p=q.p,w0=1,u0=0,u1=1;if(q.mode==='ab'){A=q.b.map((x,i)=>(x-p[i])/2);p=p.map((x,i)=>x+A[i]);const to=zhN(p.map((c,i)=>e[i]-c)),sd=zhN([A[1]*to[2]-A[2]*to[1],A[2]*to[0]-A[0]*to[2],A[0]*to[1]-A[1]*to[0]]);B=sd.map(x=>x*s);p=p.map((x,i)=>x+to[i]*(q.near||0));w0=(q.s0??q.s)/q.s;u0=q.u0||0;u1=q.u1??1} // stretched from p to b
   else if(q.mode==='fl'){const c=Math.cos(q.rot)*s,n=Math.sin(q.rot)*s;A=[c,0,n];B=[-n,0,c]}
   else if(q.mode==='jet'){const to=zhN(p.map((c,i)=>e[i]-c)),x=q.ax,sd=zhN([x[1]*to[2]-x[2]*to[1],x[2]*to[0]-x[0]*to[2],x[0]*to[1]-x[1]*to[0]]);A=x.map(v=>v*q.l*.5);B=sd.map(v=>v*s)} // a flame or bolt along its axis ax, length l
   else if(q.mode==='st'){const sp=Math.hypot(...q.v),ax=sp>.05?q.v.map(x=>x/sp):R,to=zhN(q.p.map((c,i)=>e[i]-c)),sd=zhN([ax[1]*to[2]-ax[2]*to[1],ax[2]*to[0]-ax[0]*to[2],ax[0]*to[1]-ax[1]*to[0]]),L=s*(1.5+Math.min(4,sp*.5));A=ax.map(x=>x*L);B=sd.map(x=>x*s*.35)}
   else{const c=Math.cos(q.rot),n=Math.sin(q.rot);A=R.map((x,i)=>(x*c+Up[i]*n)*s);B=R.map((x,i)=>(-x*n+Up[i]*c)*s)}
-  const key=(q.add?'a':'n')+(q.k==='scorch'?0:1)+q.k,g=groups[key]||(groups[key]=[]),col=[...q.c,q.a*fade],V=(su,sv,u,v)=>g.push(p[0]+A[0]*su+B[0]*sv,p[1]+A[1]*su+B[1]*sv,p[2]+A[2]*su+B[2]*sv,u,v,...col);
+  const key=(q.add?'a':'n')+(q.k==='scorch'?0:1)+q.k,g=groups[key]||(groups[key]=[]),col=[...q.c,q.a*fade],V=(su,sv_,u_,v)=>{const sv=su<0?sv_*w0:sv_,u=u_?u1:u0;g.push(p[0]+A[0]*su+B[0]*sv,p[1]+A[1]*su+B[1]*sv,p[2]+A[2]*su+B[2]*sv,u,v,...col)};
   V(-1,-1,0,1);V(1,-1,1,1);V(1,1,1,0);V(-1,-1,0,1);V(1,1,1,0);V(-1,1,0,0)}
  gl.useProgram(ZH.P);gl.uniformMatrix4fv(ZH.u.vp,false,VP);gl.uniform1i(ZH.u.s,9);gl.bindVertexArray(ZH.vao);gl.bindBuffer(gl.ARRAY_BUFFER,ZH.vb);gl.enable(gl.BLEND);gl.depthMask(false);gl.disable(gl.CULL_FACE);gl.activeTexture(gl.TEXTURE9);
  const ord=k=>(k[0]==='a'?2:0)+(k[1]==='0'?0:1),cull=gl.isEnabled(gl.CULL_FACE);for(const key of Object.keys(groups).sort((x,y)=>ord(x)-ord(y))){const g=groups[key],add=key[0]==='a';gl.uniform1f(ZH.u.add,add?1:0);gl.blendFunc(add?gl.ONE:gl.SRC_ALPHA,add?gl.ONE:gl.ONE_MINUS_SRC_ALPHA);gl.bindTexture(gl.TEXTURE_2D,ZH.tex[key.slice(2)]);

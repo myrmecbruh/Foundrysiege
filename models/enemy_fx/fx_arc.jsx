@@ -2,11 +2,13 @@
 // Added to the scene as rgb * alpha, so transparency = brightness. KIND (arc0..arc3, flare) is set by make_arcs.ps1.
 // Method: jagged midpoint-displacement lines are filled as white tapering strokes on a map at 4x size; the halo and glows are
 // spread and blurred copies of that map, each used as the mask of a coloured layer. Seeded, so every run gives the same picture.
-DIR = "Z:/Claude_playground/foundry-siege-models/enemy_fx/";
+// models/beams/make_beams.ps1 reuses this for the arc tower and the Zapper's bolt: it sets OUT_NAME, OUT_DIR, SEED and TONE (four colours, wide glow to core) first.
+var OWN = typeof OUT_NAME == "undefined", NAME = OWN ? "fx_" + KIND : OUT_NAME, TN = OWN ? [[255, 58, 228], [255, 84, 238], [255, 186, 248], [255, 252, 255]] : TONE;
+DIR = OWN ? "Z:/Claude_playground/foundry-siege-models/enemy_fx/" : OUT_DIR;
 run(function () {
   var Z = 4, FLARE = KIND == "flare", W = FLARE ? 1024 : 2048, H = FLARE ? 1024 : 512, MY = H / 2;
-  doc = app.documents.add(W, H, 72, "fx_" + KIND, NewDocumentMode.RGB, DocumentFill.TRANSPARENT); bw();
-  seed({ arc0: 7103, arc1: 2851, arc2: 9377, arc3: 6151, flare: 4729 }[KIND]);
+  doc = app.documents.add(W, H, 72, NAME, NewDocumentMode.RGB, DocumentFill.TRANSPARENT); bw();
+  seed(OWN ? { arc0: 7103, arc1: 2851, arc2: 9377, arc3: 6151, flare: 4729 }[KIND] : SEED);
 
   // jagged line from a to b: every halving pushes the middle sideways, less each time
   function jag(a, b, amp, rough, step) {
@@ -115,15 +117,15 @@ run(function () {
   var tight = guard(spread("map tight glow", 4, 11, 150, 185));
   var halo = guard(spread("map halo", 2, 3.6, 190, 225));
   core = guard(core);
-  colourLayer("wide magenta glow", col(255, 58, 228), wide);
-  colourLayer("tight magenta glow", col(255, 84, 238), tight);
-  colourLayer("pale pink halo", col(255, 186, 248), halo);
-  colourLayer("white core", col(255, 252, 255), core);
+  colourLayer("wide glow", col(TN[0][0], TN[0][1], TN[0][2]), wide);
+  colourLayer("tight glow", col(TN[1][0], TN[1][1], TN[1][2]), tight);
+  colourLayer("pale halo", col(TN[2][0], TN[2][1], TN[2][2]), halo);
+  colourLayer("white core", col(TN[3][0], TN[3][1], TN[3][2]), core);
 
   var o2 = new PhotoshopSaveOptions(); o2.layers = true; o2.embedColorProfile = true;
-  doc.saveAs(new File(DIR + "fx_" + KIND + ".psd"), o2, false, Extension.LOWERCASE);
-  var d2 = doc.duplicate("fx_" + KIND + "_flat", true);
+  doc.saveAs(new File(DIR + NAME + ".psd"), o2, false, Extension.LOWERCASE);
+  var d2 = doc.duplicate(NAME + "_flat", true);
   d2.resizeImage(W / Z, H / Z, 72, ResampleMethod.BICUBIC);
-  d2.saveAs(new File(DIR + "fx_" + KIND + ".png"), new PNGSaveOptions(), true, Extension.LOWERCASE);
+  d2.saveAs(new File(DIR + NAME + ".png"), new PNGSaveOptions(), true, Extension.LOWERCASE);
   d2.close(SaveOptions.DONOTSAVECHANGES); doc.close(SaveOptions.DONOTSAVECHANGES);
 });

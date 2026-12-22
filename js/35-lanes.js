@@ -17,7 +17,7 @@ const _lnPlace=place;place=function(t,x,y,d,quiet){
  const b=mk(t,x,y,d),i=Math.floor(y)*W+Math.floor(x);b.cost=Object.assign({},c);wrecks.delete(laneKey(x,y));LG.set(b.ly*LW+b.lx,b);if(!grid.get(i))grid.set(i,b);blds.push(b);flowDirty=true;orderDirty=true;P.kick=.6;return b};
 const _lnDestroy=destroy;destroy=function(b,silent){if(!BELTY[b.t])return _lnDestroy(b,silent);if(b.dead)return;
  LG.set(b.ly*LW+b.lx,null);const tx=b.lx>>1,ty=b.ly>>1,i=ty*W+tx;if(grid.get(i)===b)grid.set(i,tileLanes(tx,ty)[0]||null);const k=blds.indexOf(b);if(k>=0)blds.splice(k,1);b.dead=true;flowDirty=true;orderDirty=true;if(sel===b)sel=null;
- if(!silent){burst(b.cx,b.cy,.5,8,'#ff9a3c',5);wrecks.set(laneKey(b.x,b.y),{of:b.t,x:b.x,y:b.y,d:b.d,fw:b.fw,fh:b.fh,t0:time})}}; // belt rubble only marks the spot: anything can be built over it
+ if(!silent){burst(b.cx,b.cy,.5,8,'blast',5);wrecks.set(laneKey(b.x,b.y),{of:b.t,x:b.x,y:b.y,d:b.d,fw:b.fw,fh:b.fh,t0:time})}}; // belt rubble only marks the spot: anything can be built over it
 const _lnSalvage=salvage;salvage=function(x,y){if(wrecks.delete(laneKey(x,y)))return;_lnSalvage(Math.floor(x),Math.floor(y))};
 // ---------- aiming: the ray reports the lane it is in, and belts are hit one lane at a time ----------
 doAim=function(){const o=eye(),f=fwd();let cur=null,prev=null,lc=null,lp=null,nd;

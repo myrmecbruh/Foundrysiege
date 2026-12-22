@@ -438,3 +438,12 @@ Nothing new lives out there yet: the same stone, plants and three ores as at hom
 Drawing: groundTick() (06) keeps a wrapping 7x7-chunk texture, one chunk redrawn a frame; floraTick() (16) grows plants a few ms a frame. Rocks near you are in rocksL, all loaded ones in rockB (rocksBy()). Minimap follows the player.
 Saves: terrain holds the starting area plus `wild` = ore amounts that differ from the seed, and `gen` = GEN_V. If chunk generation changes, raise GEN_V and keep the old generator for older saves, or buildings end up in rock. v1.84 saves load. Far beyond about 30 km drawing may start to shake (32-bit floats in the shaders): then shift the drawing origin.
 Test: node dev/world-test.js [dir] [screenshot prefix].
+
+## v1.86 – beams, lightning, wall wreck, bursts, fire and smoke are real assets (user: "find remaining non-blender/PS assets including particle effects", "Proceed" on items 1 to 5)
+- No effect is drawn with boxes or spheres any more: the `fx` list, `tracer()`, `zLine()` and the box rubble are gone.
+- Beams (75-flashes.js mfB, mfTrail): Photoshop strips fx_beam_mine, fx_beam_weld and fx_bead (weld seam) repeat along the beam and slide; white, tinted in the game. fx_bolt0-2 = Zapper shot (blue), fx_arcv0-2 = arc tower (violet), same painter as the enemy arcs (enemy_fx/fx_arc.jsx). Sprites with crk jump to another picture 25 times a second. Sources and make_beams.ps1: models/beams (layered PSDs on Gladiator, Z:\Claude_playground\foundry-siege-models\effects\beams).
+- The Zapper's barrel points at the spot under the crosshair in the mine, weld and shoot poses (43-zapper.js, ZP.al, ZP.ad), so beams leave straight along it; within 2.6 m the tool pulls back. effects-test.js prints the angle between barrel and beam.
+- Destroyed wall: 78-wall-wreck-data.js, made by models/wall/scripts/wall_wreck.py from the wall's own meshes; it keeps the shape the tile had when it fell (b.wlf). Drawn in 62-wall.js / 58-wrecks.js with lighter soot (10.3) and little fire.
+- burst(x, y, h, n, kind, speed) in 80-bursts.js: kinds blast, ko, hit, armor, spark, scrap, rubble, built, drill, ember. Scraps from models/bursts/scraps.py.
+- Fire and smoke: tx/fx_fire.webp and fx_smoke.webp, 6 x 6 frames of a Blender gas simulation (models/fire/fire_sim.py, then fire_pack.py). Needs a full Blender: pip's bpy crashes on gas. A particle plays the strip once. Working generators smoke again (wfxChimney).
+- Test and stills: `node dev/effects-test.js . /tmp/x day|night [names]`.

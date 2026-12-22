@@ -7,7 +7,7 @@ const dir=path.resolve(process.argv[2]||'.'),T={'.html':'text/html','.js':'text/
 const srv=http.createServer((q,r)=>{let u=decodeURIComponent(q.url.split('?')[0]);if(u==='/')u='/index.html';fs.readFile(path.join(dir,u),(e,d)=>{if(e){r.writeHead(404);r.end();return}r.writeHead(200,{'content-type':T[path.extname(u)]||'application/octet-stream'});r.end(d)})}).listen(0,async()=>{
  const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
  const pg=await b.newPage({viewport:{width:1100,height:700}});const errs=[];pg.on('pageerror',e=>errs.push(e.stack));pg.on('console',m=>{if(m.type()==='error')errs.push(m.text())});
- await pg.goto(`http://localhost:${srv.address().port}/`);await pg.waitForTimeout(500);await pg.evaluate(()=>{localStorage.removeItem('fs-tut');localStorage.removeItem('fs-bp')});await pg.reload();await pg.waitForTimeout(800);
+ await pg.goto(`http://localhost:${srv.address().port}/`,{waitUntil:'domcontentloaded',timeout:90000});await pg.waitForTimeout(500);await pg.evaluate(()=>{localStorage.removeItem('fs-tut');localStorage.removeItem('fs-bp')});await pg.reload({waitUntil:'domcontentloaded',timeout:90000});await pg.waitForTimeout(800);
  await pg.click('#go');await pg.waitForTimeout(300);
  const r=await pg.evaluate(()=>{const L=[],log=s=>L.push(Math.round(time)+'s '+s);let fail=0;try{paused=true;waveT=1e9;
   const look=(x,y,z)=>{const e=eye();P.yaw=Math.atan2(e[0]-x,e[2]-z);P.pitch=Math.atan2(y-e[1],Math.hypot(x-e[0],z-e[2]));doAim()};

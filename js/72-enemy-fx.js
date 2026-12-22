@@ -57,7 +57,7 @@ function efDie(t){const k=t.nest?'fabricator':FOE_KIND[t.t],x=(t.nest?t.cx:t.x)*
  if(EF.dead.length>45)EF.dead.shift();EF.dead.push({k,x,z,y:k==='wraith'?EH.fly-.15:0,h:t.nest?-t.x*.7:t.vh??t.hd,ph:t.nest?EF.T/FOE_SET.fabricator.loop+t.y*.13:t.vp??0,roll:k==='wraith'?(t.vb||0)*.6:0,t:0,i:0,sd:Math.random()*9});
  const s=EF_SET[k].sz,y=k==='fabricator'?3.4:k==='colossus'?1.9:k==='wraith'?EH.fly:.65;efDrops(x,y,z,Math.round(5+7*s),.06+.05*s,2.5+1.5*s);
  efSp('flash','b',[x,y,z],[0,0,0],.8*s+.3,[1,.55,.95],1,.2,true,1.6);for(let i=0;i<8+8*s;i++)efSp('spark','st',[x,y,z],[efR(-1,1)*5,efR(-.2,1)*5,efR(-1,1)*5],efR(.06,.12)*(1+s*.3),Math.random()<.4?[1,.9,1]:[1,.35,.9],1,efR(.3,.7),true,0,1)}
-{const _h=hurt;hurt=function(t){const was=t.dead||(t.nest&&!nests.includes(t));if(!EF.ok||was)return _h.apply(this,arguments);const b=burst;burst=()=>{};try{_h.apply(this,arguments)}finally{burst=b}if(t.dead||(t.nest&&!nests.includes(t)))efDie(t)}}
+{const _h=hurt;hurt=function(t){const was=t.dead||(t.nest&&!nests.includes(t));if(!EF.ok||was)return _h.apply(this,arguments);_h.apply(this,arguments);if(t.dead||(t.nest&&!nests.includes(t)))efDie(t)}}
 // ---- the glowing nerves short out: arcs jump between them, to the ground and into the air while the body falls and melts ----
 // Arcs and flares are Photoshop pictures (fx_arc0-3, fx_flare). Their ends are real corners of the nerves, moved by the same baked
 // bones as the body on screen, so they stay attached while it collapses.

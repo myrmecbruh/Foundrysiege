@@ -2,7 +2,7 @@
 // Meshes: 42-zapper-data.js, pictures: tx/zapper_*. Drawn with the shader of 32-textured.js after the world, like the old five boxes.
 // Purely mechanical: a geared ring turns on the core, four arms hinge on the ring, pistons drive every hinge, nothing floats.
 // Tool space: decimetres, x away from the player, y left, z up. Eye space: metres, same directions, origin at the eye.
-const ZP={ok:false,pose:'idle',from:null,J:null,B:null,t:1,at:null,pf:null,spin:0,w:0,last:0,kind:'shoot',ft:-9,d:5,see:null,seeT:0,trail:[],lag:0,yaw:null,land:9,sway:0,tab:0,tabOf:null,lit:.5,
+const ZP={ok:false,pose:'idle',from:null,J:null,B:null,t:1,at:null,pf:null,spin:0,w:0,last:0,kind:'shoot',ft:-9,d:5,see:null,seeT:0,trail:[],lag:0,yaw:null,land:9,sway:0,tab:0,tabOf:null,lit:.5,al:0,ad:.1,
  AX:-.1,AZ:1.9,LA:2.2,PX:1,PZ:1.12,K:.092,DUR:.55,
  // ring turn, arm angle up from forward, plate pitch, turntable, nozzle travel, slide of the arms into two pairs
  SH:{idle:[45,11.8,26,0,-1.55,0],mine:[0,-4.2,0,0,-1.55,0],weld:[0,14.2,12.5,0,-1.55,20],shoot:[45,40,-62,0,.75,0],build:[0,32,0,90,-1.55,0]},
@@ -61,7 +61,6 @@ function zapParts(J,spin,hot,dr){const r=J.r+spin,nz=J.nz,I=zT(0,0,0),D=PI/180,q
   dr('lug0',H,undefined,i);dr('arm'+i%2,Ar,undefined,i);dr('yoke0',Y,undefined,i);dr('p'+i%2,Pl,undefined,i);dr('cyA0',zM(H,zLook(s1,sub(e1,s1),up)),undefined,i);dr('rdA0',zM(H,zLook(e1,sub(s1,e1),up)),undefined,i);dr('cyB0',zM(Ar,zLook(s2,sub(e2,s2),up)),undefined,i);dr('rdB0',zM(Ar,zLook(e2,sub(s2,e2),up)),undefined,i);out.push(Pl)}return out}
 // ---------- drawing ----------
 const zPut=(k,A,g)=>txPut(ZP.key[k],A,.74,g===undefined?ZP.lit:g,0,0);
-function zLine(a,b,w,col){const dx=b[0]-a[0],dy=b[1]-a[1],dz=b[2]-a[2],h=Math.hypot(dx,dz),l=Math.hypot(h,dy);if(l>1e-4)put('boxc',(a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2,Math.atan2(-dz,dx),Math.atan2(dy,h),0,l,w,w,col,1)}
 function zapDraw(T){if(!ZP.ok||!TXR.on||!TXR.P)return false;const now=performance.now()/1000,dt=paused?0:Math.min(.05,now-ZP.last);ZP.last=now;
  if(!ZP.J){ZP.J=zHold('idle',45);ZP.B=ZP.from=zHold('idle',45);ZP.at=ZP.AT.idle.slice();ZP.pf=ZP.at.slice()}
  if(!paused){const p=zapWant(now);if(p!==ZP.pose)zapGo(p)}
@@ -71,21 +70,19 @@ function zapDraw(T){if(!ZP.ok||!TXR.on||!TXR.P)return false;const now=performanc
  // ---- the cable carries the tool: pull back during a change, bob, sway, lag behind quick turns
  if(ZP.yaw===null)ZP.yaw=P.yaw;let dy=P.yaw-ZP.yaw;ZP.yaw=P.yaw;dy=Math.atan2(Math.sin(dy),Math.cos(dy));if(dt>0)ZP.lag+=(Math.max(-1,Math.min(1,-dy/dt*.22))-ZP.lag)*Math.min(1,dt*9);
  const b=t<1?zBump(t):0,walk=P.ground===false?0:Math.min(1,Math.hypot(mvx,mvz)/7),thud=Math.exp(-ZP.land*22)*Math.sin(ZP.land*70)*.18,rec=P.kick*(pose==='shoot'?.55:pose==='mine'?.18:pose==='weld'?.03:.1),W_=VW/VH,side=Math.max(.42,Math.min(1,W_/1.5)),a=ZP.at;
- const px=a[0]-b*1.15-rec+thud+(pose==='hand'?1.1*zBump((now-ZP.tap)/.34):0),py=a[1]*side+ZP.lag*.5-.08*Math.sin(T*1.1),pz=a[2]+.08*Math.sin(T*1.7)+.35*b+(Math.sin(T*1.9)+Math.sin(T*2.77+1))*.06*walk,k=ZP.K*(.5+.5*Math.min(1,W_/1.3));ZP.sway=.04*Math.sin(T*1.3)+.10*b+.03*Math.sin(T*9+1)*walk;
- let M=zM(zT(px*.1,py*.1,pz*.1),zM(zR(2,a[5]*side+ZP.lag*7),zM(zR(1,a[4]+3*b+rec*3),zR(0,a[3]+14*b+ZP.lag*6))));for(let i=0;i<9;i++)M[i]*=k; // tool -> eye space
+ // in the working poses the barrel points exactly at the spot under the crosshair, so beams leave straight along it (al = how far it has turned there, ad = 1 / distance)
+ ZP.al+=((pose==='mine'||pose==='weld'||pose==='shoot'?1:0)-ZP.al)*Math.min(1,dt*10);const al=ZP.al>.995?1:ZP.al,far=firing?ZP.d:aim.hit?Math.min(39,aim.t):39;ZP.ad+=(1/Math.max(.6,far)-ZP.ad)*Math.min(1,dt*(firing?40:12));const dA=1/ZP.ad;
+ const px=a[0]-b*1.15-al*Math.min(4,Math.max(0,2.6-dA)*10)-rec+thud+(pose==='hand'?1.1*zBump((now-ZP.tap)/.34):0),py=a[1]*side+ZP.lag*.5-.08*Math.sin(T*1.1),pz=a[2]+.08*Math.sin(T*1.7)+.35*b+(Math.sin(T*1.9)+Math.sin(T*2.77+1))*.06*walk,k=ZP.K*(.5+.5*Math.min(1,W_/1.3));ZP.sway=.04*Math.sin(T*1.3)+.10*b+.03*Math.sin(T*9+1)*walk;
+ const tx=Math.max(dA,px*.1+.9)-px*.1,tr=Math.hypot(tx,py*.1),mix=(p,q)=>p+(q-p)*al,yw=mix(a[5]*side+ZP.lag*7,Math.atan2(-py*.1,tx)*180/PI),pt=mix(a[4]+3*b+rec*3,Math.atan2(pz*.1,tr)*180/PI);
+ let M=zM(zT(px*.1,py*.1,pz*.1),zM(zR(2,yw),zM(zR(1,pt),zR(0,a[3]+14*b+ZP.lag*6))));for(let i=0;i<9;i++)M[i]*=k; // tool -> eye space
  const e=eye(),f=fwd(),cy=Math.cos(P.yaw),sy=Math.sin(P.yaw),cp=Math.cos(P.pitch),sp=Math.sin(P.pitch),E=[...f,-cy,0,sy,sy*sp,cp,cy*sp,...e],R=zM(E,M),dr=(n,A,gl_)=>zPut(n,zM(R,A),gl_);ZP.R=R;
  const D=PI/180,sub=(p,q)=>[p[0]-q[0],p[1]-q[1],p[2]-q[2]],tips=zapParts(J,ZP.spin,pose==='shoot'?1:.2,dr).map(A=>zAp(R,zAp(A,[3.58,0,.1])));
  if(t>.5||ZP.tabOf===null)ZP.tabOf=pose;ZP.tab=t>.5?zW(t,.75,1):ZP.tabOf===pose?1:1-zW(t,0,.25);const hub=zM(zT(-1.3,-.48,1.16),zR(0,22.5));for(const m of['mine','weld','shoot','build'])dr('flag_'+m,zM(hub,zT(0,0,-.22+(m===ZP.tabOf?.34*ZP.tab:0))));
  // ---- tentacle: rings strung along a curve from the swivel to a point off screen; only the ones in view are drawn
  {const p0=zAp(M,[-2.5,0,0]),p1=zAp(M,[-2.5-.36/k,0,0]),p2=[.62,-.8,.26+ZP.sway],p3=[.42,-1.02,-.62],N=90,Q=[],L=[0],tz=[M[6],M[7],M[8]];for(let i=0;i<=N;i++){const u=i/N,v=1-u;Q.push([0,1,2].map(c=>p0[c]*v*v*v+3*p1[c]*u*v*v+3*p2[c]*u*u*v+p3[c]*u*u*u));if(i)L.push(L[i-1]+Math.hypot(...sub(Q[i],Q[i-1])))}
   const th=Math.tan(35*D)*W_;let j=0;for(let i=0;i<40;i++){const w=(.12+i*.42)*k;if(w>L[N])break;while(j<N-1&&L[j+1]<w)j++;const u=(w-L[j])/Math.max(1e-6,L[j+1]-L[j]),p=[0,1,2].map(c=>Q[j][c]+(Q[j+1][c]-Q[j][c])*u);if(p[0]<.1||(-p[1]-.09)/p[0]>th)continue;zPut(i&&i%4?'cable_0':'cable_1',zM(E,zLook(p,sub(Q[j+1],Q[Math.max(0,j-1)]),tz,k)))}}
- // ---- beams
- const hit=[e[0]+f[0]*ZP.d,e[1]+f[1]*ZP.d,e[2]+f[2]*ZP.d],mz=zAp(R,[ready?ZP.MZ[pose]:1.2,0,0]),near=Math.max(.35,Math.min(1,ZP.d/4)),J3=s=>[0,1,2].map(()=>(Math.random()-.5)*s);
- if(typeof mfZap==='function'&&!paused)mfZap(firing,ready,mz,hit,f,tips,now); // flashes and their light: 75-flashes.js
- if(firing){if(ZP.kind==='weld'&&ready){const z=Math.max(.012,ZP.d*.005);for(const q of tips)zLine(q,hit,.0032,[1,.42,.12]);put('boxc',...hit,T*9,T*7,0,z,z,z,[1,.97,.85],1);for(let i=0;i<5;i++){const v=J3(.16),w=.6+Math.random()*.5,A=hit.map((c,n)=>c+v[n]*w),B_=hit.map((c,n)=>c+v[n]*(w+.2));zLine(A,B_,.004,[1,.75,.35])}
-   const lt=ZP.trail[ZP.trail.length-1];if(!lt||Math.hypot(...sub(lt.p,hit))>.02)ZP.trail.push({p:hit,t:now})}
-  else if(ZP.kind==='mine'&&ready){const w=.032+.01*Math.random();zLine(mz,hit,w*near,[.85,.96,1]);for(let i=0;i<4;i++){const v=J3(.5);zLine(hit.map((c,n)=>c+v[n]*.4),hit.map((c,n)=>c+v[n]*.62),.008,[1,.78,.36])}}
-  else if(now-ZP.ft<.13){let a_=mz;const n=Math.max(5,Math.min(16,Math.round(ZP.d*1.4)));for(let i=1;i<=n;i++){const u=i/n,q=J3(i<n?.16*near:0),b_=[0,1,2].map(c=>mz[c]+(hit[c]-mz[c])*u+q[c]);zLine(a_,b_,ready?.018:.01,[.78,.92,1]);a_=b_}}}
- ZP.trail=ZP.trail.filter(q=>now-q.t<.9).slice(-60);for(let i=1;i<ZP.trail.length;i++){const a_=ZP.trail[i-1],b_=ZP.trail[i],h=1-(now-b_.t)/.9;if(b_.t-a_.t<.2&&Math.hypot(...sub(a_.p,b_.p))<.5)zLine(a_.p,b_.p,.012,[1,.25+.45*h,.08+.2*h*h])}
+ // ---- beams, flashes and their light: 75-flashes.js
+ const hit=[e[0]+f[0]*ZP.d,e[1]+f[1]*ZP.d,e[2]+f[2]*ZP.d],mz=zAp(R,[ready?ZP.MZ[pose]:1.2,0,0]);
+ if(!paused)mfZap(firing,ready,mz,hit,f,tips,now);
  txDraw();return true}
 try{if(gl&&TXR.P)zapInit()}catch(e){console.error('zapper model off:',e)}

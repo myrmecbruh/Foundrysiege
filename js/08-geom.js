@@ -14,8 +14,6 @@ function buildMeshes(){
  mesh('box',prism(Gm(),[sq],0,1));mesh('boxc',prism(Gm(),[sq],-.5,.5));{const g=Gm(),n=24,P_=(i,y)=>[Math.cos(i/n*2*PI)*.5,y,Math.sin(i/n*2*PI)*.5],Nn=i=>[Math.cos(i/n*2*PI),0,Math.sin(i/n*2*PI)];
   for(let i=0;i<n;i++){const a0=P_(i,0),a1=P_(i+1,0),b1=P_(i+1,1),b0=P_(i,1);g.p.push(...a0,...a1,...b1,...a0,...b1,...b0);g.n.push(...Nn(i),...Nn(i+1),...Nn(i+1),...Nn(i),...Nn(i+1),...Nn(i));
    g.p.push(0,1,0,...b0,...b1,0,0,0,...a0,...a1);g.n.push(0,1,0,0,1,0,0,1,0,0,-1,0,0,-1,0,0,-1,0);for(let k=0;k<24;k++)g.u.push(0)}mesh('cyl',g)}
- {const g=Gm(),la=10,lo=18,Pt=(i,j)=>{const t=i/la*PI,f=j/lo*2*PI;return[Math.sin(t)*Math.cos(f),Math.cos(t),Math.sin(t)*Math.sin(f)]},h=v=>v.map(x=>x*.5);
-  for(let i=0;i<la;i++)for(let j=0;j<lo;j++){const A=Pt(i,j),B=Pt(i+1,j),Cc=Pt(i+1,j+1),D=Pt(i,j+1);g.p.push(...h(A),...h(B),...h(Cc),...h(A),...h(Cc),...h(D));g.n.push(...A,...B,...Cc,...A,...Cc,...D);for(let k=0;k<12;k++)g.u.push(0)}mesh('sph',g)}
  mesh('chev',prism(Gm(),[[[-.2,-.35],[-.05,-.35],[.2,0],[.05,0]],[[.05,0],[.2,0],[-.05,.35],[-.2,.35]]],0,1));
  {const g=Gm();smoothRail(g,0,0,.93,1,0,2*PI,64);mineralMeshes();
  mesh('ring',g)}

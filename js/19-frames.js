@@ -123,7 +123,7 @@ function modNext(b){const g=b.mods.filter(m=>m.ghost);if(g.length<2)return g[0]|
  const r=frameRay(),a=r&&r.b===b&&r.hit&&r.hit.m.ghost?r.hit.m:null;if(a&&ok(a))return a;return g.find(m=>m.paid)||g.find(ok)||a||g[0]}
 function modWeld(b,dt){const m=modNext(b);if(!m)return false;
  if(!m.paid){const miss=payParts(MOD[m.k].cost,nearHQ());if(miss){if(time>weldMsgT){weldMsgT=time+2;toast('Need '+costStr(miss)+' for '+MOD[m.k].n+(nearHQ()?'':' (refill at the HQ)'),1)}return true}m.paid=1}
- m.wp=Math.min(1,m.wp+dt/(1+Object.values(MOD[m.k].cost).reduce((a,v)=>a+v,0)*.15));if(m.wp>=1){m.ghost=0;frameCalc(b);burst(b.cx,b.cy,1,10,'#9fe8ff',3);toast(MOD[m.k].n+' fitted')}return true}
+ m.wp=Math.min(1,m.wp+dt/(1+Object.values(MOD[m.k].cost).reduce((a,v)=>a+v,0)*.15));if(m.wp>=1){m.ghost=0;frameCalc(b);burst(b.cx,b.cy,1,10,'built',3);toast(MOD[m.k].n+' fitted')}return true}
 // Disassemble tool target: the module under the crosshair, or null for the whole machine (frame edges, empty slots)
 function delMod(b){if(!b||!b.mods)return null;const r=frameRay();return r&&r.b===b&&r.hit&&!r.edge?r.hit.m:null}
 function modGrind(b,m){if(m.paid||!m.ghost){const c=MOD[m.k].cost;for(const k in c){const put=packAdd(k,c[k]);if(c[k]>put)inv[k]=(inv[k]||0)+c[k]-put}}b.mods.splice(b.mods.indexOf(m),1);frameCalc(b)}

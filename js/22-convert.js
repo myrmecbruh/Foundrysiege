@@ -18,7 +18,7 @@ const _frameUpd2=frameUpd;frameUpd=function(b,dt){_frameUpd2(b,dt);const F=b.fx;
   if(m.k==='arc'){m.cd=(m.cd||0)-dt*pw;m.on=true;b.work=true;b.fpw+=20;if(m.cd>0)continue;let first=null,bd=TUR.arc.R**2;for(const e of enemies){const d=(e.x-b.cx)**2+(e.y-b.cy)**2;if(d<bd){bd=d;first=e}}
    if(!first){m.cd=0;continue}m.cd=TUR.arc.cd;const top=slotW(b,m.vx[0]),pts=[[b.cx*S,top[1]+1.4,b.cy*S]],hit=[first];let cur=first;pts.push([cur.x*S,EH[cur.t],cur.y*S]);
    while(hit.length<5){let nx=null,nd=16;for(const e of enemies){if(hit.includes(e))continue;const d=(e.x-cur.x)**2+(e.y-cur.y)**2;if(d<nd){nd=d;nx=e}}if(!nx)break;hit.push(nx);pts.push([nx.x*S,EH[nx.t],nx.y*S]);cur=nx}
-   hit.forEach(e=>hurt(e,TUR.arc.dmg));for(let k=1;k<pts.length;k++)fx.push({k:'tr',a:pts[k-1],b:pts[k],t:.18,c:hx('#d9c2ff'),w:.14});if(typeof mfArc==='function')mfArc(pts)}
+   hit.forEach(e=>hurt(e,TUR.arc.dmg));if(typeof mfArc==='function')mfArc(pts)}
   if(m.k==='filter'){m.on=true;b.work=true;b.fpw+=10;b.fpol-=8*m.mult*pw}
   if(m.k==='dish'){let on=false;if(b.st.ic){m.p+=dt*2*pw;on=true;while(m.p>=1&&b.st.ic){m.p--;stTake(b,'ic');b.n=(b.n||0)+1}if(b.n>=WIN)win()}m.on=on;if(on){b.work=true;b.fpw+=50}}}};
 // circuits are the dish's input, not a product: let them fill storage

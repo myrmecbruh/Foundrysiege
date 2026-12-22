@@ -103,9 +103,10 @@ function txMod(b,m,T){const k=txName(m.k);if(!txOK(k)||!txR(b,m))return;const[nx
    else if(m.k==='press')B=txAdd(A,[0,on?-.12-.12*Math.sin(T*6):-.2,0]);else if(m.k==='arm')B=txAdd(A,[on?.34*Math.sin(T*1.7):0,0,0]);
    else if(m.k==='gun'){const p=fr([cw[0],cw[1],cw[2]]),c=Math.cos(b.ang||0),s=Math.sin(b.ang||0),e=.94;B=[-s*e,0,c*e,c*e,0,s*e,0,e,0,0,0,0];const y=fr([cw[0],cw[1],cw[2]-.5])[1];B[9]=p[0]-B[0]-B[3];B[10]=y;B[11]=p[2]-B[2]-B[5];gunTilt(B,b,[br,g,h,ls])}
    txPut(k+'1',B,br,g,h,ls)}
-  if(live&&m.ko&&Math.random()<.04)burst(A[9]/S,A[11]/S,A[10]+.5,2,'#ffd060',3);
-  if(on&&m.k==='drill'&&(!b.up||m.ext>.9*m.dep)&&Math.random()<.06)burst((x0+cw[0])/S,(z0+cw[1])/S,b.up?b.up-m.ext:.2,2,'#9a8a74',3);if(on&&m.k==='furnace'&&Math.random()<.05)burst((x0+cw[0])/S,(z0+cw[1])/S,cw[2]+1.4+(b.up||0),1,'#ff9a40',2);
-  if(on&&m.k==='arc'&&m.vx.length){const at2=p=>[0,1,2].map(i=>A[9+i]+A[i]*p[0]+A[3+i]*p[1]+A[6+i]*p[2]),a=at2([1.5,.5,1.85]),c=at2([.5,2.5,1.85]);let pv=a;for(let i=1;i<=6;i++){const t=i/6,j=i<6?.25:0,q=a.map((v,r)=>v+(c[r]-v)*t+(Math.random()-.5)*j),dx=q[0]-pv[0],dy=q[1]-pv[1],dz=q[2]-pv[2];put('boxc',(q[0]+pv[0])/2,(q[1]+pv[1])/2,(q[2]+pv[2])/2,Math.atan2(-dz,dx),Math.atan2(dy,Math.hypot(dx,dz)),0,Math.hypot(dx,dy,dz),.05,.05,[.8,.7,1],1);pv=q}}
+  if(live&&m.ko&&Math.random()<.04)burst(A[9]/S,A[11]/S,A[10]+.5,2,'spark',3);
+  if(on&&m.k==='drill'&&(!b.up||m.ext>.9*m.dep)&&Math.random()<.06)burst((x0+cw[0])/S,(z0+cw[1])/S,b.up?b.up-m.ext:.2,2,'drill',3);if(on&&m.k==='furnace'&&Math.random()<.05)burst((x0+cw[0])/S,(z0+cw[1])/S,cw[2]+1.4+(b.up||0),1,'ember',2);
+  if(on&&m.k==='gencore'&&!b.ghost)wfxChimney(m,[(x0+cw[0]),cw[2]+.9+(b.up||0),(z0+cw[1])]); // coal smoke: 58-wrecks.js
+  if(on&&m.k==='arc'&&m.vx.length){const at2=p=>[0,1,2].map(i=>A[9+i]+A[i]*p[0]+A[3+i]*p[1]+A[6+i]*p[2]),a=at2([1.5,.5,1.85]),c=at2([.5,2.5,1.85]);buIdle(m,a,c)}
   if(port&&(m.vx[0][2]>0||b.up)&&m.face>=0&&m.face<4)lfDraw(b,m,h)}}; // the conveyor lift: 77-lift.js
 let liftLane=b=>false;
 // belts, corners, routers and junctions: one 1 m lane each, the size they were modelled at
