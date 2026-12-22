@@ -400,3 +400,6 @@ Check: `node dev/placement-test.js . [screenshot prefix]`.
 - 73-music.js: calm (building), tense (wave under 1 minute) and raid (drones out or queued, plus 8 s) loops crossfade; own Music group in the mixer (48: SND_BUS.mu).
 - Files snd/mu_<name>_1.mp3 = loop + 2 s repeating the start; played from two <audio> elements per track that crossfade at `len` (streamed: no big decoded buffers on phones).
 - Made in REAPER with Surge XT from scripts in foundry-siege-audio/music (calm.py, tense.py, raid.py, song.py, rp.py). Drafts: the user will rework them later.
+
+## v1.77 – turrets sound powerful (user: "I want turrets to be more powerful and SOUND like it too")
+- g_shot and g_hq remade (make/r_fight.py): deep thump, harder crack, mid bark, recording pitched lower, longer room tail (.9 s); louder (-15/-17) and carry further (ref 9). Kept mid-heavy so small speakers still hear the punch.
