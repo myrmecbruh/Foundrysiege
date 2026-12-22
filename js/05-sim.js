@@ -18,5 +18,5 @@ function step(dt){time+=dt;partsStep(dt);flowT-=dt;if(flowDirty&&flowT<=0){build
  for(const f of fx){f.t-=dt;if(f.k==='p'){f.x+=f.vx*dt;f.y+=f.vy*dt;f.h+=f.vh*dt;if(f.g){f.vh-=12*dt;if(f.h<.05){f.h=.05;f.vh*=-.3;f.vx*=.6;f.vy*=.6}}}}fx=fx.filter(f=>f.t>0);if(fx.length>700)fx.splice(0,fx.length-700)}
 function lose(){if(over)return;over=true;showOv('The foundry fell','You held out '+waveN+' waves and killed '+kills+' drones.','Try again')}
 function win(){if(over)return;over=true;showOv('Uplink online','Signal sent after '+waveN+' waves. The plant survives.','Play again')}
-function showOv(h,p,b){try{document.exitPointerLock&&document.exitPointerLock()}catch(e){}$('ov').innerHTML=`<div class="card"><h1>${h}</h1><p>${p}</p><button id="go">${b}</button></div>`;$('ov').style.display='flex';$('go').onclick=begin}
+function showOv(h,p,b){try{document.exitPointerLock&&document.exitPointerLock()}catch(e){}$('ov').innerHTML=`<div class="card"><h1>${h}</h1><p>${p}</p><button id="go">${b}</button></div>`;$('ov').style.display='flex';$('go').onclick=()=>begin()}
 

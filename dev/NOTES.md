@@ -425,3 +425,8 @@ Check: `node dev/placement-test.js . [screenshot prefix]`.
 - Items really travel now (before, they jumped between port and belt): m.lf.q holds them, each tied to one blade. Items on the way up count as stored (frameTakes, lfTransit). If the first one can't get off, the whole lift stops. Taking the port apart puts them back in the machine. Throughput is still a full belt, 120 a minute.
 - A port facing straight into another machine still hands over directly, without a lift.
 - Test and stills: `node dev/lift-test.js . [picture prefix] [names]`.
+
+## v1.84 – saving and loading (roadmap phase 1)
+js/78-save.js, localStorage 'fs-save1', one saved game. Format and the rules for new fields are in the comment on top of that file: live objects are written generically, so new fields on machines, modules, enemies are saved by themselves; name a field with a leading '_' (or add it to SV_SKIP) when it must not be saved. New game-wide `let`s that matter have to be added to SV_W (world) or svPlayer (player). World and players are kept apart for multiplayer later (co-op first, versus as an option; user, Dec 22).
+Autosaves each minute while no drones are about (after 5 min regardless), on pause, on leaving the page; not after the HQ fell, so Continue goes back to before the last wave. Unreadable saves are kept under 'fs-save1-bad'. #go is still 'new game' and asks twice when a save exists; #cont continues.
+Test: node dev/save-test.js (saves a mixed factory, reloads, compares every field, runs both 30 s on).

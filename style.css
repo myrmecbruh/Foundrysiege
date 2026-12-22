@@ -112,3 +112,4 @@ body.touch #act{display:block}body.touch #hint{right:110px}
 .pgr{display:flex;align-items:center;gap:6px;margin-top:3px}.pgr span:last-child{color:#9aa2ae;font-size:11px}
 body:not(.touch) #bP::after{content:"P";font-size:9px;color:#8e96a3;margin-left:4px;vertical-align:1px}
 .bmf button.lk{background:#2a3038;border-color:var(--c);box-shadow:inset 0 0 0 1px var(--c)}
+#ov button.alt{background:#1a1d22;color:#e8e6df;border:1px solid #3a414c}#cont small{display:block;font-weight:400;font-size:12px;opacity:.75}

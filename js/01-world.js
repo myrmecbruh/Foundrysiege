@@ -4,6 +4,10 @@ function vnoise(x,y,s){const gx=Math.floor(x/s),gy=Math.floor(y/s),fx=x/s-gx,fy=
 const nodes=[];
 function node(t,d0,d1){for(let k=0;k<300;k++){const a=rnd()*6.28,d=d0+rnd()*(d1-d0),x=Math.round(W/2+Math.cos(a)*d),y=Math.round(H/2+Math.sin(a)*d*.66);if(x<5||y<5||x>=W-5||y>=H-5)continue;if(nodes.some(n=>Math.hypot(n[0]-x,n[1]-y)<14))continue;
  for(let j=y-2;j<=y+2;j++)for(let i=x-2;i<=x+2;i++)rock[j*W+i]=0;nodes.push([x,y]);ore[y*W+x]={t,a:(3000+rnd()*2000)|0};return}}
+// the stone models standing on the rock tiles
+function rocksBuild(){rocksL=[];const rk=(x,y)=>x>=0&&y>=0&&x<W&&y<H&&rock[y*W+x];for(let i=0;i<W*H;i++)if(rock[i]){const x=i%W,y=i/W|0;let ox=0,oz=0,nb=0;for(let d=0;d<4;d++)if(rk(x+DX[d],y+DY[d])){ox+=DX[d];oz+=DY[d];nb++}
+  const n=nb>=2&&hash(i*3)<.4?2:1;for(let k=0;k<n;k++){const h=hash(i*3+k*17),sz=S*(n>1?.8:1)*(.95+nb*.09+h*.12),sh=.82+hash(i*13+k)*.3,jx=(hash(i*5+k)-.5)*.25+ox*.18+(n>1?(k?.22:-.22):0),jz=(hash(i*7+k)-.5)*.25+oz*.18+(n>1?(k?-.12:.12):0);
+   rocksL.push([(x+.5+jx)*S,(y+.5+jz)*S,sz,sz*(.6+nb*.12+hash(i*11+k)*.45),hash(i*19+k)*6.283,((nb>=3&&hash(i*41+k)<.42||hash(i*41+k)<.06?ROCKLOW:0)+hash(i*23+k)*ROCKLOW)|0,(hash(i*29+k)-.5)*.16,(hash(i*31+k)-.5)*.16,[sh,sh,sh*(.97+hash(i*37+k)*.06)]])}}}
 function newGame(){
  seed=(Math.random()*1e9)|0;mapSeed=seed;gBase=null;grid=new Array(W*H).fill(null);rock=new Uint8Array(W*H);ore=new Array(W*H).fill(null);
  blds=[];enemies=[];nests=[];fx=[];wrecks=new Map();order=[];orderDirty=true;flowT=0;inv={fe:180,cu:180,ic:0,am:80,io:0,co:0,coal:0};deliv={fe:0,cu:0,ic:0};tier=1;pollution=0;waveN=0;waveT=600;spawnQ=[];plan=null;raidNest=null;time=0;pf=1;raidT=200;over=false;sel=null;kills=0;hqBurn=0;
@@ -17,9 +21,7 @@ function newGame(){
  for(let y=hy;y<hy+6;y++)for(let x=hx;x<hx+6;x++)grid[y*W+x]=hq;
  for(let k=0;k<4;k++)addNest(k);flowDirty=true;groundDirty=true;
  clutL=[]; // ground props removed in v0.79: the shell grass (16-grass.js) is the ground cover
- rocksL=[];const rk=(x,y)=>x>=0&&y>=0&&x<W&&y<H&&rock[y*W+x];for(let i=0;i<W*H;i++)if(rock[i]){const x=i%W,y=i/W|0;let ox=0,oz=0,nb=0;for(let d=0;d<4;d++)if(rk(x+DX[d],y+DY[d])){ox+=DX[d];oz+=DY[d];nb++}
-  const n=nb>=2&&hash(i*3)<.4?2:1;for(let k=0;k<n;k++){const h=hash(i*3+k*17),sz=S*(n>1?.8:1)*(.95+nb*.09+h*.12),sh=.82+hash(i*13+k)*.3,jx=(hash(i*5+k)-.5)*.25+ox*.18+(n>1?(k?.22:-.22):0),jz=(hash(i*7+k)-.5)*.25+oz*.18+(n>1?(k?-.12:.12):0);
-   rocksL.push([(x+.5+jx)*S,(y+.5+jz)*S,sz,sz*(.6+nb*.12+hash(i*11+k)*.45),hash(i*19+k)*6.283,((nb>=3&&hash(i*41+k)<.42||hash(i*41+k)<.06?ROCKLOW:0)+hash(i*23+k)*ROCKLOW)|0,(hash(i*29+k)-.5)*.16,(hash(i*31+k)-.5)*.16,[sh,sh,sh*(.97+hash(i*37+k)*.06)]])}}
+ rocksBuild();
  respawn();partsInit()}
 function respawn(){P.x=hq.cx*S;P.z=(hq.y+hq.fh+3)*S;P.y=0;P.vy=0;P.yaw=0;P.pitch=-.05;P.hp=100;P.dead=0;P.hurtT=9}
 function addNest(side){side=side??(rnd()*4|0);let x,y,tries=0;
