@@ -370,3 +370,9 @@ js/64-zap-hits.js (was 57-zap-hits.js) wraps fire(): zhPick() picks what a shot 
 ## v1.70 – hit effects remade as real assets (user: "use blender and PS for this", standing rule: new visual assets come from Blender + Photoshop)
 Debris meshes from Blender: models/hit_fx/debris.py (run headless) -> debris.json, packed into js/63-hit-fx-data.js (int16 pos /16000 + int8 normal), meshes hfx_soil0-2, hfx_stone0-2, hfx_shred0-2, hfx_sliver0-1, made on the first frame (zhReady: needs gl + IB). Ore hits throw the mineral chunk meshes m_<ore>k*.
 Sprites from Photoshop: tx/fx_spark|flash|spore (additive) and fx_dust|scorch (alpha), sources models/hit_fx/*.psd + scripts/*.jsx. Drawn by zhSprites() in 64-zap-hits.js after the see-through pass (flush hook), own small shader on texture unit 9; billboards, streaks along velocity (sparks), flat ground decals (scorch, 8 s).
+
+## v1.72 – frames over ore on legs, tilting guns, blocked shots
+- js/68-stilts.js. A frame whose footprint covers an ore tile gets b.up (3 m) and b.hole in mk(); slot numbers still start at 0, so placement rules don't change. slotW, frameRay, txMod, wrModA and everything using BH add b.up. Ports use the lift belt down to the ground.
+- Ore crystals never shrink. The drill bit extends on three shaft sections to the crystal's top (drillDepth) and folds up when it stops.
+- gun(): barrels tilt (b.pit), shots leave the barrel tips, findTarget only returns targets sees() can see. Walls, modules, legs, rock, crystals and the HQ block; belts, ghosts and the gun's own machine don't. b.blk shows a hint in the panel. HQ guns ignore their own hull. Arc towers are unchanged.
+- Test: dev/stilts-test.js.
