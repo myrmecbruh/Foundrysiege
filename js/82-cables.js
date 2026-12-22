@@ -31,7 +31,8 @@ function cbStep(c,push){const{n,p,o}=c,h=CB_STEP,wd=GRS.wdir*PI/180,wx=Math.cos(
  // a hose does not fold: points two apart keep some distance
  if(loose)for(let i=0;i<n-1;i++){const a=p[i],b=p[i+2],dx=b[0]-a[0],dy=b[1]-a[1],dz=b[2]-a[2],d=Math.hypot(dx,dy,dz)||1e-6;if(d<c.l*1.7){const wa=!i&&!c.fa?0:.5,wb=i+2===n&&!c.fb?0:.5,k=(d-c.l*1.7)/d*.35;for(let q=0;q<3;q++){const v=[dx,dy,dz][q]*k;a[q]+=v*wa;b[q]-=v*wb}}}}
 // a knock at one end (0 = A, 1 = B): runs along the cable as a wave
-function cbKick(c,e,k){const n=c.n;for(let i=1;i<Math.min(n,7);i++){const o=c.o[e?n-i:i],f=k*(1-i/7)*.06;o[0]+=zhV(2)*f;o[1]-=(.5+zhR())*f;o[2]+=zhV(2)*f}if(e)c.jb=Math.max(c.jb,k);else c.ja=Math.max(c.ja,k)}
+function cbKick(c,e,k){const n=c.n,m=Math.min(n,8),a=c.p[0],b=c.p[n],l=Math.hypot(b[0]-a[0],b[2]-a[2])||1,s=zhV(1.6),d=[-(b[2]-a[2])/l*s,.8,(b[0]-a[0])/l*s];
+ for(let i=1;i<m;i++){const o=c.o[e?n-i:i],f=k*.075*Math.sin(PI*i/m);for(let q=0;q<3;q++)o[q]-=d[q]*f}if(e)c.jb=Math.max(c.jb,k);else c.ja=Math.max(c.ja,k)}
 function cbSpark(p,k){if(!wrNear(p[0],p[2],90)||!zhReady())return;const c=[.62,.85,1];zhSparks(p,Math.round(6+10*k),[0,1,0],2+2.5*k);zhSp('mz_star','b',p,[0,0,0],.35+.4*k,c,1,.1,true,1);dlFlash(p,5+4*k,c,1.6+1.4*k,.16);
  for(let i=0;i<1+2*k;i++){const g=[p[0]+zhV(1.3),0,p[2]+zhV(1.3)];g[1]=p[1]<1.4&&zhR()<.7?terrH(g[0],g[2])+.03:p[1]+zhV(1.2);zhSp('bolt0','ab',p,[0,0,0],.12+.1*k,c,.95,.09+zhR()*.09,true);const q=ZH.sp[ZH.sp.length-1];q.b=g;q.crk=['bolt',3]}
  if(typeof snd==='function'&&time-CB.snap>.12){CB.snap=time;snd('d_spark',{at:p,vol:.7+.5*k})}}
