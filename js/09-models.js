@@ -66,52 +66,7 @@ function legB(hip,foot,l1,l2,th,A,B,G){let dx=foot[0]-hip[0],dy=foot[1]-hip[1],d
  lim('seg',hip,kn,th,A);lim('spike',kn,[ft[0]+(ft[0]-kn[0])*.08,ft[1]-th*.3,ft[2]+(ft[2]-kn[2])*.08],th*.95,B);
  const t=[kn[0]-ux*.0,kn[1],kn[2]];lim('band',[kn[0]+(hip[0]-kn[0])*.06,kn[1]+(hip[1]-kn[1])*.06,kn[2]+(hip[2]-kn[2])*.06],[kn[0]+(hip[0]-kn[0])*.14,kn[1]+(hip[1]-kn[1])*.14,kn[2]+(hip[2]-kn[2])*.14],th*1.05,G,.9);
  pt('sph',kn[0],kn[1],kn[2],th*.95,th*.95,th*.95,B)}
-// faction look: pearl ceramic + graphite, glowing seams
-const BUGC={crawl:{a:'#dfe3ea',b:'#1b1e25',g:'#ff2fd0'},brute:{a:'#24272f',b:'#d6dbe3',g:'#ff5a1f'},fly:{a:'#e6eaf0',b:'#1b1e25',g:'#2ee6ff'}};
-function enemy3(e,T){const x=e.x*S,z=e.y*S,s=EN[e.t],hit=e.hit>0,k=s.k,P_=BUGC[e.t],W_=C.white,
- A=hit?W_:hx(P_.a),B=hit?W_:hx(P_.b),G=hx(P_.g),ph=e.ph,bite=Math.max(0,(e.ac||0)/s.rate),pulse=.65+.35*Math.sin(T*5+ph);at(x,z,-e.hd);
- if(e.t==='fly'){// wraith: dart hull, swept blade wings, glowing engine ring
-  const y0=5+Math.sin(ph*.5)*.3,Y=y=>y0+y*k,v=(a,b,c)=>[a*k,y0+b*k,c*k],fl=Math.sin(T*3+ph)*.14,bank=Math.sin(ph*.21)*.12;
-  pt('pod',-.62*k,Y(0),0,1.15*k,.22*k,.3*k,A,0,0,0,bank);pt('pod',-.05*k,Y(.07),0,.42*k,.1*k,.16*k,B,0,0,-.05);
-  pt('beam',.3*k,Y(.06),0,.12*k,.025*k,.12*k,G,1);
-  for(const sd of[-1,1]){pt('wingm',-.18*k,Y(.02),sd*.08*k,1.05*k,1,.75*k,A,0,sd*(PI/2+.75),fl+bank*sd,0);
-   pt('wingm',-.2*k,Y(.025),sd*.1*k,.85*k,1,.25*k,G,.8,sd*(PI/2+.85),fl+bank*sd,0);
-   lim('spike',v(-.5,.06,sd*.05),v(-.95,.32,sd*.16),.07*k,A)}
-  lim('band',v(-.6,0,0),v(-.66,0,0),.2*k,G,pulse);pt('sph',-.66*k,Y(0),0,.12*k,.12*k,.12*k,G,1);
-  lim('spike',v(-.2,-.09,0),v(.25,-.16,0),.05*k,B);
-  put('cyl',x,.02,z,0,0,0,.9*k,.01,.9*k,C.black,.3,true);return}
- const br=e.t==='brute',bob=Math.abs(Math.sin(ph))*(br?.035:.025)*k,H=br?.6:.36,Y=y=>(y+H)*k+bob,v=(a,b,c)=>[a*k,(b+H)*k+bob,c*k],vg=(a,b,c)=>[a*k,b*k,c*k];
- if(!br){// stalker: ceramic body, slit visor, dorsal fins, segmented scorpion tail, six blade legs
-  const hips=[[.22,.1],[.05,.12],[-.12,.1]],feet=[[.62,.6],[.08,.72],[-.5,.6]];
-  for(let i=0;i<3;i++)for(const sd of[-1,1]){const g=(i%2===0)===(sd>0),q=ph*.9+(g?PI:0);
-   legB(v(hips[i][0],-.04,sd*hips[i][1]),vg(feet[i][0]+Math.sin(q)*.2,Math.max(0,Math.cos(q))*.18,sd*feet[i][1]),.42*k,.5*k,.06*k,A,B,G)}
-  pt('pod',-.3*k,Y(0),0,.66*k,.26*k,.3*k,A,0,0,.05);pt('pod',.3*k,Y(.03),0,.34*k,.2*k,.22*k,A,0,0,-.12);
-  lim('band',v(.28,.03,0),v(.33,.03,0),.2*k,G,pulse);pt('beam',.55*k,Y(.06),0,.1*k,.03*k,.16*k,G,1);
-  for(const sd of[-1,1]){const op=.1+bite*.4;lim('hook',v(.58,-.04,sd*.06),v(.82,-.08,sd*(.08+op*.2)),.05*k,B,0,sd*PI/2)}
-  for(let i=0;i<3;i++)lim('spike',v(.12-i*.17,.1,0),v(-.02-i*.17,.28-i*.03,0),.05*k,B);
-  let p=v(-.62,.02,0),ang=.3;const sw=Math.sin(ph*.45)*.25;
-  for(let i=0;i<5;i++){ang+=.32;const l=(.17-i*.015)*k,q=[p[0]-Math.cos(ang)*l,p[1]+Math.sin(ang)*l,p[2]+Math.sin(sw+i*.4)*.03*k];
-   lim('seg',p,q,(.13-i*.018)*k,i%2?B:A);pt('sph',q[0],q[1],q[2],.05*k,.05*k,.05*k,G,pulse);p=q}
-  lim('spike',p,[p[0]+.08*k,p[1]+.2*k,p[2]],.07*k,G,.9)}
- else{// colossus: graphite carapace, pearl armour, exposed glowing core in a rib cage, plasma prongs, four legs
-  const hips=[[.32,.34],[-.36,.34]],feet=[[.72,.78],[-.7,.78]];
-  for(let i=0;i<2;i++)for(const sd of[-1,1]){const g=(i===0)===(sd>0),q=ph*.7+(g?PI:0);
-   legB(v(hips[i][0],-.06,sd*hips[i][1]),vg(feet[i][0]+Math.sin(q)*.16,Math.max(0,Math.cos(q))*.1,sd*feet[i][1]),.52*k,.62*k,.16*k,A,B,G)}
-  pt('shell',-.72*k,Y(-.14),0,1.25*k,.74*k,.8*k,A);
-  for(const sd of[-1,1])pt('shell',-.62*k,Y(-.06),sd*.2*k,.95*k,.5*k,.34*k,B,0,0,.05,sd*.22);
-  pt('sph',.38*k,Y(.02),0,.2*k,.2*k,.2*k,G,pulse);
-  for(const sd of[-1,1])for(let i=0;i<3;i++)lim('hook',v(.2+i*.09,.24,sd*.04),v(.32+i*.09,-.14,sd*.24),.05*k,B,0,sd*PI/2);
-  pt('pod',.52*k,Y(.2),0,.38*k,.22*k,.26*k,A,0,0,-.25);pt('beam',.84*k,Y(.14),0,.06*k,.03*k,.2*k,G,1);
-  const rc=bite*.1;for(const sd of[-1,1]){lim('spike',v(.42-rc,.0,sd*.3),v(1.15-rc,.08,sd*.36),.12*k,B);pt('sph',(1.1-rc)*k,Y(.075),sd*.355*k,.05*k,.05*k,.05*k,G,1)}
-  for(let i=0;i<4;i++)lim('spike',v(-.05-i*.2,.32-i*.03,0),v(-.22-i*.2,.52-i*.04,0),.07*k,B)}
- put('cyl',x,.02,z,0,0,0,(br?1.3:.95)*k,.01,(br?1.3:.95)*k,C.black,.28,true)}
-// fabricator (enemy spawner): hex foundation, three converging pearl spires, glowing core, hovering halo
-function fab3(n,T,rdt){const hit=n.hit>0,A=hit?C.white:hx('#24272f'),B=hit?C.white:hx('#d6dbe3'),G=hx('#ff2fd0'),p=.6+.4*Math.sin(T*3+n.x),hot=hotNests().has(n);at(n.cx*S,n.cy*S,n.x*.7);
- pt('hexp',0,.3,0,7,.6,7,A);pt('hexp',0,.62,0,6.2,.06,6.2,G,.8*p);pt('hexp',0,.9,0,5.2,.5,5.2,B);pt('hexp',0,1.3,0,3.2,.4,3.2,A);
- for(let i=0;i<3;i++){const a=i*2*PI/3,c=Math.cos(a),s_=Math.sin(a),b0=[c*2.7,.9,s_*2.7],tp=[c*.5,7.2,s_*.5];lim('spike',b0,tp,1.1,B);
-  const m=[c*1.9,3.4,s_*1.9],m2=[c*1.75,3.75,s_*1.75];lim('band',m,m2,.85,G,p);
-  pt('beam',c*3.05,.95,s_*3.05,.12,1.1,1.2,G,hot?1:.5*p,-a)}
- pt('cyl',0,1.4,0,1.5,3.2,1.5,A);pt('sph',0,3.6,0,1.25+p*.15,1.25+p*.15,1.25+p*.15,G,1);
- lim('band',[0,5.4,0],[Math.sin(T*.7)*.25,5.55,Math.cos(T*.7)*.25],3.4,G,.6+.4*p);
- if(n.hit>0)n.hit-=rdt}
+// enemies and fabricators are drawn by 34-enemies.js (the Blender models); the old block models are gone (v1.65)
+function enemy3(e,T){}
+function fab3(n,T,rdt){}
 

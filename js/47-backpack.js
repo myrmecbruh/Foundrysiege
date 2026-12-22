@@ -13,7 +13,7 @@ function bpInit(){const raw=atob(BPB64),u8=new Uint8Array(raw.length);for(let i=
  const an=gl.getExtension('EXT_texture_filter_anisotropic'),small=matchMedia('(pointer:coarse)').matches;
  const load=s=>new Promise((ok,no)=>{const i=new Image();i.crossOrigin='anonymous';i.onload=()=>{const t=gl.createTexture();let src=i;if(small){const q=s==='m'?512:1024;src=document.createElement('canvas');src.width=src.height=q;src.getContext('2d').drawImage(i,0,0,q,q)}
   gl.activeTexture(gl.TEXTURE7);gl.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,src);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);if(an)gl.texParameteri(gl.TEXTURE_2D,an.TEXTURE_MAX_ANISOTROPY_EXT,8);gl.activeTexture(gl.TEXTURE0);ok(t)};i.onerror=()=>no(new Error('missing picture pack_'+s));i.src='tx/pack_'+s+'.jpg'});
- Promise.all(['c','n','m'].map(load)).then(t=>{TXR.tex.bpack=t;BP.ok=true}).catch(e=>console.warn(e.message))}
+ txWait(txRetry(()=>Promise.all(['c','n','m'].map(load)),'backpack').then(t=>{TXR.tex.bpack=t;BP.ok=true}))}
 // overlay with the item pictures, one cell per bay
 function bpEl(){if(BP.el)return BP.el;const d=document.createElement('div');d.id='bpk';d.innerHTML='<div class="bpt"></div>'+Array.from({length:BP.COLS*BP.ROWS},()=>'<div class="bpc"><span></span><b></b></div>').join('');document.body.appendChild(d);BP.el=d;BP.cells=[...d.querySelectorAll('.bpc')];return d}
 function bpToggle(on){BP.want=on===undefined?(BP.want?0:1):on?1:0;if(BP.want)bpEl()}

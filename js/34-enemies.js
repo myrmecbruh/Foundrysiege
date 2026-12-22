@@ -51,7 +51,7 @@ function foeAdd(k,x,y,z,yaw,ph,pitch,roll,flash,glow){const s=FOE_SET[k],cy=y+(k
  if(w>s.r){const m=1.9*s.r;if(Math.abs(VP[0]*x+VP[4]*cy+VP[8]*z+VP[12])>w+m||Math.abs(VP[1]*x+VP[5]*cy+VP[9]*z+VP[13])>w+m)return}
  const d=Math.hypot(x-P.x,cy-P.y-1.7,z-P.z)/FOE.coarse;let L=0;while(L<3&&d>=s.lod[L])L++;(FOE.list[k+L]??=[]).push(x,y,z,yaw,ph,pitch,roll,flash,glow,0)}
 const foeGlow=(f,T,s)=>f<.35?(Math.sin(T*31+s*9)*Math.sin(T*17+s*5)>-.1?1:.25):.88+.12*Math.sin(T*4+s); // lights stutter when badly hurt
-const _enemy3=enemy3;enemy3=function(e,T){if(!FOE.ok||FOE.off)return _enemy3(e,T);const k=FOE_KIND[e.t],s=FOE_SET[k],x=e.x*S,z=e.y*S,TAU=PI*2;
+const _enemy3=enemy3;enemy3=function(e,T){if(!FOE.ok)return;const k=FOE_KIND[e.t],s=FOE_SET[k],x=e.x*S,z=e.y*S,TAU=PI*2;
  if(e.vT===undefined){e.vT=T;e.vx=x;e.vz=z;e.vh=e.hd;e.vp=e.ph/6;e.vb=0;e.vs=0}
  const dt=Math.max(0,Math.min(.1,T-e.vT)),go=Math.hypot(x-e.vx,z-e.vz);e.vT=T;e.vx=x;e.vz=z;
  let dh=((e.hd-e.vh)%TAU+TAU*1.5)%TAU-PI;const turn=dh*(1-Math.exp(-dt*9));e.vh+=turn;
@@ -60,7 +60,7 @@ const _enemy3=enemy3;enemy3=function(e,T){if(!FOE.ok||FOE.off)return _enemy3(e,T
  const b=Math.max(0,Math.min(1,(e.ac||0)/EN[e.t].rate))**2*e.vs,fx=Math.cos(e.vh),fz=Math.sin(e.vh);
  foeAdd(k,x+fx*s.reach*b,e.t==='fly'?EH.fly-.15-b*.5:0,z+fz*s.reach*b,e.vh,e.vp,-s.dip*b,e.t==='fly'?e.vb*.6:0,e.hit>0?.45:0,foeGlow(e.hp/e.mhp,T,e.ph));
  const q=e.t==='brute'?2.5:e.t==='fly'?1:.95;for(const m of[1.08,.86,.6])put('cyl',x,.02+.004*(1-m),z,0,0,0,q*2*m,.01,q*2*m,C.black,e.t==='fly'?.09:.14,true)};
-const _fab3=fab3;fab3=function(n,T,rdt){if(!FOE.ok||FOE.off)return _fab3(n,T,rdt);const x=n.cx*S,z=n.cy*S;
+const _fab3=fab3;fab3=function(n,T,rdt){if(!FOE.ok)return;const x=n.cx*S,z=n.cy*S;
  foeAdd('fabricator',x,0,z,-n.x*.7,T/FOE_SET.fabricator.loop+n.y*.13,0,0,n.hit>0?.35:0,hotNests().has(n)?.75+.35*Math.sin(T*9):foeGlow(n.hp/n.mhp,T,n.x));
  for(const m of[9.6,8.4,7.4])put('cyl',x,.02+.004*(9.6-m),z,0,0,0,m,.01,m,C.black,.14,true);if(n.hit>0)n.hit-=rdt};
 // all queued enemies, one draw per kind and level; runs with the other solid things, just before the plants

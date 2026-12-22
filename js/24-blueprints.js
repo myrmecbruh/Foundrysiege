@@ -11,6 +11,17 @@ function bpUnregister(id){const t=bpKey(id);delete PRESET[t];delete DEF[t];delet
 function bpSave(){try{localStorage.setItem('fs-bp',JSON.stringify(BPS))}catch(e){}}
 function bpLoad(){let a=[];try{a=JSON.parse(localStorage.getItem('fs-bp')||'[]')}catch(e){}
  BPS=(Array.isArray(a)?a:[]).filter(b=>b&&FR[b.fr]&&Array.isArray(b.m)&&b.m.every(m=>MOD[m[0]]&&Array.isArray(m[1])));for(const b of BPS)bpRegister(b);bpCur=BPS.length?BPS[0].id:null}
+// blueprints saved before a module changed shape (e.g. the assembler's old block-and-column arm) get that module refitted in its new shape,
+// as close to where it was as the frame allows, so every module can show its Blender model (v1.65). Returns true if anything changed.
+// runs once every script has loaded, because module shapes are finalised in later files
+addEventListener('load',()=>{let up=0;for(const b of BPS)if(bpUpgrade(b)){up++;bpRegister(b)}if(up)bpSave()});
+function bpUpgrade(bp){const key=v=>JSON.stringify(MODNORM(v)),stale=([k,cv])=>!MOD[k].or.some(o=>key(o)===key(cv));if(!bp.m.some(stale))return false;
+ const b=mk(bp.fr,0,0,0);frameInit(b,bpKey(bp.id));const[nx,ny,nz]=fdim(b);
+ for(const m of b.mods.slice()){if(!stale([m.k,m.vx]))continue;b.mods=b.mods.filter(x=>x!==m);const was=new Set(m.vx.map(v=>v.join()));let best=null,bs=-1;
+  for(const o of MOD[m.k].or)for(let x=0;x<nx;x++)for(let y=0;y<ny;y++)for(let z=0;z<nz;z++){const vx=o.map(v=>[v[0]+x,v[1]+y,v[2]+z]);let faces=[-1];if(MOD[m.k].rule==='port')faces=portFaces(b,vx[0]);if(m.k==='fan')faces=[fanFace(b,vx)];
+   for(const f of faces){if(modFit(b,m.k,vx,f))continue;const sc=vx.filter(v=>was.has(v.join())).length*10-z;if(sc>bs){bs=sc;best={vx,f}}}}
+  if(best){m.vx=best.vx;m.face=best.f;b.mods.push(m);frameCalc(b)}}
+ const d=bpFromFrame(b);if(!d)return false;bp.m=d.m;return true}
 // world-aligned slot → canonical (u across, v toward the front, z up), by inverting canon()
 function bpCanon(b){const[nx,ny,nz]=fdim(b),L=Math.max(nx,ny),map=new Map();for(let u=0;u<2;u++)for(let v=0;v<L;v++)for(let z=0;z<nz;z++){const w=canon(b,u,v,z);if(w[0]>=0&&w[1]>=0&&w[0]<nx&&w[1]<ny)map.set(w.join(),[u,v,z])}return map}
 function bpFromFrame(b){const map=bpCanon(b),dirs=['front','back','right','left'],m=[];
