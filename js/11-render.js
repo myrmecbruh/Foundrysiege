@@ -28,6 +28,7 @@ const WHITE=[1,1,1],near=(x,z,r)=>(x-P.x)**2+(z-P.z)**2<(r||190)**2;
  for(const e of enemies)if(near(e.x*S,e.y*S))enemy3(e,T);
  for(const f of fx){if(f.k==='p'){const a=f.t/f.t0;if(f.sm){const s=f.s*(1+(1-a)*3);put('sph',f.x*S,f.h,f.y*S,0,0,0,s,s,s,f.c,a*.35,true)}else put('boxc',f.x*S,f.h,f.y*S,f.t*9,f.t*7,0,f.s,f.s,f.s,f.c,.8)}
   else{const a=f.a,b=f.b,dx=b[0]-a[0],dy=b[1]-a[1],dz=b[2]-a[2],h=Math.hypot(dx,dz),l=Math.hypot(h,dy);put('boxc',(a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2,Math.atan2(-dz,dx),Math.atan2(dy,h),0,l,f.w,f.w,f.c,1)}}
+ if(typeof zhDraw==='function')zhDraw(T);
  if(started&&!over&&P.dead<=0){
   portPreviewAll(T);if(tool==='module')modPreview();
   if(DEF[tool]){const sp=spec();if(sp){const c=curCell()||[sp.x,sp.y],ex=BELTY[tool]?laneAt(c[0]*2,c[1]*2):cellB(c[0],c[1]),swap=(tool==='split'||tool==='junc')&&ex&&ex.t==='belt',bad=swap?null:canPlace(tool,sp.x,sp.y,sp.d),ok=!bad||(tool==='belt'&&ex&&ex.t==='belt')||(swap&&afford(DEF[tool].cost));

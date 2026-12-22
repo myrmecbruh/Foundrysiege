@@ -5,7 +5,7 @@
 // SFX: n takes, bus (z zapper, m machines, e enemies, w world, u menus), pri 0 belts .. 4 danger, vol, pit = random pitch spread, max = same sound at once, loop
 const SFX={
  z_shot:{n:4,bus:'z',pri:3,vol:.62,pit:.03,max:5},
- z_hit_drone:{n:4,bus:'z',pri:3,vol:.7,pit:.05,max:4},z_hit_fab:{n:3,bus:'z',pri:3,vol:.8,pit:.04,max:4},z_hit_hard:{n:4,bus:'z',pri:2,vol:.6,pit:.06,max:4},
+ z_hit_drone:{n:4,bus:'z',pri:3,vol:.7,pit:.05,max:4},z_hit_fab:{n:3,bus:'z',pri:3,vol:.8,pit:.04,max:4},z_hit_hard:{n:4,bus:'z',pri:2,vol:.6,pit:.06,max:4},z_hit_soil:{n:3,bus:'z',pri:2,vol:.6,pit:.07,max:4},z_hit_rock:{n:3,bus:'z',pri:2,vol:.6,pit:.07,max:4},z_hit_plant:{n:3,bus:'z',pri:2,vol:.55,pit:.08,max:4},
  z_weld:{n:1,bus:'z',pri:3,vol:.5,loop:1},z_weld_on:{n:1,bus:'z',pri:3,vol:.55,pit:.03,max:2},z_weld_off:{n:1,bus:'z',pri:3,vol:.5,pit:.03,max:2},
  z_mine:{n:1,bus:'z',pri:3,vol:.5,loop:1},
  z_chip_io:{n:3,bus:'z',pri:2,vol:.6,pit:.07,max:3},z_chip_co:{n:3,bus:'z',pri:2,vol:.6,pit:.07,max:3},z_chip_coal:{n:3,bus:'z',pri:2,vol:.6,pit:.07,max:3},
