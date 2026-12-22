@@ -68,6 +68,5 @@ function hqDraw(b,T){const ox=b.cx*S,oz=b.cy*S,hit=b.hit>0?.08:0;hqDoors();
  if(TXR.tex.gun)tl.concat(tl.length?[]:[{va:PI},{va:0}]).forEach((t,i)=>{const c=Math.cos(t.va),s=Math.sin(t.va),e=1.1,x=ox+(i?2.35:-2.35),G=(c,s)=>[-s*e,0,c*e,c*e,0,s*e,0,e,0,x-(-s+c)*e,6.55,oz-(c+s)*e];txPut('gun0',G(1,0),1,1,hit,0);const B=G(c,s),L=[inv.am>0?1:.6,1,hit,inv.am>0?2:3];txPut('gun1',B,...L);gunTilt(B,t,L)})}
 const _hqBld=bld3;bld3=function(b,T){if(b.t!=='hq')return _hqBld(b,T);hqDraw(b,T)};
 // with the Conveyor tool in hand the six intakes show where a belt has to end
-const _hqPrev=portPreviewAll;portPreviewAll=function(T){_hqPrev(T);if(tool!=='belt'||!hq)return;const ph=(T*1.2)%1;for(const[lx,ly,d]of hqLanes()){const o=laneAt(lx,ly),good=o&&o.t==='belt'&&o.d===d,col=!o?C.inport:good?[.35,1,.45]:[1,.3,.25],cx=lx+.5,cz=ly+.5;
- put('boxc',cx,.05,cz,0,0,0,.88,.04,.88,col,.35,true);for(let k=0;k<2;k++){const q=((k*.5+ph)%1-.5)*.9;put('chev',cx+DX[d]*q,1.5,cz+DY[d]*q,-d*PI/2,0,0,.85,.1,.85,col,.95,true)}put('boxc',cx,.75,cz,0,0,0,.06,1.5,.06,col,.5,true)}};
+const _hqPrev=portPreviewAll;portPreviewAll=function(T){_hqPrev(T);if(tool!=='belt'||!hq)return;for(const[lx,ly,d]of hqLanes()){const o=laneAt(lx,ly),good=o&&o.t==='belt'&&o.d===d,col=!o?C.inport:good?[.35,1,.45]:[1,.3,.25];portSign(lx+.5,ly+.5,d,col,T,!!o)}};
 try{if(gl&&TXR.P)hqInit()}catch(e){console.error('dropship model off:',e)}

@@ -6,25 +6,9 @@ function prism(g,polys,y0,y1){for(const Q of polys){let cx=0,cz=0;Q.forEach(q=>{
  for(let i=1;i<Q.length-1;i++){tri(g,[Q[0][0],y1,Q[0][1]],[Q[i][0],y1,Q[i][1]],[Q[i+1][0],y1,Q[i+1][1]],ctr);tri(g,[Q[0][0],y0,Q[0][1]],[Q[i][0],y0,Q[i][1]],[Q[i+1][0],y0,Q[i+1][1]],ctr)}
  for(let i=0;i<Q.length;i++){const a=Q[i],b=Q[(i+1)%Q.length];tri(g,[a[0],y0,a[1]],[b[0],y0,b[1]],[b[0],y1,b[1]],ctr);tri(g,[a[0],y0,a[1]],[b[0],y1,b[1]],[a[0],y1,a[1]],ctr)}}return g}
 function buildMeshes(){
- // rodx: closed cylinder along x 0..1, radius .5 (power cables)
- {const g=Gm(),n=16;for(let i=0;i<n;i++){const a0=i/n*2*PI,a1=(i+1)/n*2*PI,P_=(x,a)=>[x,Math.cos(a)*.5,Math.sin(a)*.5],N_=a=>[0,Math.cos(a),Math.sin(a)];
-  g.p.push(...P_(0,a0),...P_(1,a0),...P_(1,a1),...P_(0,a0),...P_(1,a1),...P_(0,a1));g.n.push(...N_(a0),...N_(a0),...N_(a1),...N_(a0),...N_(a1),...N_(a1));
-  g.p.push(0,0,0,...P_(0,a1),...P_(0,a0),1,0,0,...P_(1,a0),...P_(1,a1));for(let k=0;k<3;k++)g.n.push(-1,0,0);for(let k=0;k<3;k++)g.n.push(1,0,0);for(let k=0;k<24;k++)g.u.push(0)}mesh('rodx',g)}
  const sq=[[-.5,-.5],[.5,-.5],[.5,.5],[-.5,.5]];
- mesh('box',prism(Gm(),[sq],0,1));mesh('boxc',prism(Gm(),[sq],-.5,.5));{const g=Gm(),n=24,P_=(i,y)=>[Math.cos(i/n*2*PI)*.5,y,Math.sin(i/n*2*PI)*.5],Nn=i=>[Math.cos(i/n*2*PI),0,Math.sin(i/n*2*PI)];
-  for(let i=0;i<n;i++){const a0=P_(i,0),a1=P_(i+1,0),b1=P_(i+1,1),b0=P_(i,1);g.p.push(...a0,...a1,...b1,...a0,...b1,...b0);g.n.push(...Nn(i),...Nn(i+1),...Nn(i+1),...Nn(i),...Nn(i+1),...Nn(i));
-   g.p.push(0,1,0,...b0,...b1,0,0,0,...a0,...a1);g.n.push(0,1,0,0,1,0,0,1,0,0,-1,0,0,-1,0,0,-1,0);for(let k=0;k<24;k++)g.u.push(0)}mesh('cyl',g)}
- mesh('chev',prism(Gm(),[[[-.2,-.35],[-.05,-.35],[.2,0],[.05,0]],[[.05,0],[.2,0],[-.05,.35],[-.2,.35]]],0,1));
- {const g=Gm();smoothRail(g,0,0,.93,1,0,2*PI,64);mineralMeshes();
- mesh('ring',g)}
+ mesh('box',prism(Gm(),[sq],0,1));mineralMeshes();
  {const g=Gm(),X=CH_N*CM/2;tri(g,[-X,0,-X],[X,0,-X],[X,0,X],[0,-1,0],[0,0],[1,0],[1,1]);tri(g,[-X,0,-X],[X,0,X],[-X,0,X],[0,-1,0],[0,0],[1,1],[0,1]);mesh('ground',g)}}
-function smoothRail(g,cx,cz,r0,r1,a0,a1,n){const V=(r,t,y)=>[cx+Math.cos(t)*r,y,cz+Math.sin(t)*r],N=(t,sg)=>[Math.cos(t)*sg,0,Math.sin(t)*sg],
- q=(A,B,C,D,nA,nB,nC,nD)=>{g.p.push(...A,...B,...C,...A,...C,...D);g.n.push(...nA,...nB,...nC,...nA,...nC,...nD);for(let k=0;k<12;k++)g.u.push(0)};const up=[0,1,0];
- for(let i=0;i<n;i++){const t0=a0+(a1-a0)*i/n,t1=a0+(a1-a0)*(i+1)/n;
-  q(V(r1,t0,0),V(r1,t1,0),V(r1,t1,1),V(r1,t0,1),N(t0,1),N(t1,1),N(t1,1),N(t0,1));
-  q(V(r0,t0,0),V(r0,t1,0),V(r0,t1,1),V(r0,t0,1),N(t0,-1),N(t1,-1),N(t1,-1),N(t0,-1));
-  q(V(r0,t0,1),V(r1,t0,1),V(r1,t1,1),V(r0,t1,1),up,up,up,up)}
- for(const t of[a0,a1]){const nn=[-Math.sin(t)*(t===a0?-1:1),0,Math.cos(t)*(t===a0?-1:1)];q(V(r0,t,0),V(r1,t,0),V(r1,t,1),V(r0,t,1),nn,nn,nn,nn)}}
 const DBGDEF={rb:1.1,rs:1.1,ma:.55,ms:.6,mf:-.05,ew:.22,es:.7,wa:.45,wl:.45};let DBG=Object.assign({},DBGDEF);try{Object.assign(DBG,JSON.parse(localStorage.getItem('fs-dbg')||'{}'))}catch(e){}
 const DBGS=[['rb','Rock bump strength',0,3,.05],['rs','Rock bump scale',.2,4,.05],['ma','Moss amount',0,1,.01],['ms','Moss patch size',.1,2,.01],['mf','Moss facing (down ↔ up)',-.8,.8,.01],['ew','Edge burnish width (m)',0,.8,.01],['es','Edge burnish strength',0,1,.01],['wa','Burnish wobble amount',0,1,.01],['wl','Burnish wobble length (m)',.05,3,.01]];
 function mesh(name,g){const vao=gl.createVertexArray();gl.bindVertexArray(vao);
