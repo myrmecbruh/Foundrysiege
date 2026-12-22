@@ -134,7 +134,7 @@ function slotW(b,v){return[b.x*S+v[0]+.5,v[2]+.5+(b.up||0),b.y*S+v[1]+.5]} // wo
 function frame3(b,T){}
 function modPreview(){if(!started)return;const c=modCandidate();modAim=c;if(!c||!c.vx)return;const ok=!c.err;GH=ok?[.35,1,.5,.45]:[1,.35,.3,.45];
  // the module's own model, tinted green or red (v1.63: was plain blocks)
- const m={k:modK,vx:c.vx,face:c.face};if(typeof txMod==='function'&&txR(c.b,m)){TXG=txTint(GH,.55);txMod(c.b,m,0);TXG=0}else for(const v of c.vx){const w=slotW(c.b,v);put('boxc',w[0],w[1],w[2],0,0,0,.96,.96,.96,GH)}GH=null}
+ const m={k:modK,vx:c.vx,face:c.face};if(typeof txMod==='function'&&txR(c.b,m)){TXG=txTint(GH,.55);txMod(c.b,m,0);TXG=0}GH=null}
 // ---------- toolbar: Frame and Module tools ----------
 function mkTool(lbl,onclick,draw){const b=document.createElement('button');b.className='tb';b.innerHTML=`<canvas width="56" height="56"></canvas><div>${lbl}</div><div class="k"></div>`;draw(b.querySelector('canvas').getContext('2d'));b.onclick=onclick;bar.insertBefore(b,tbs.miner);return b}
 const frBtn=mkTool('Frame',()=>{if(FR[tool])frShape=FRS[(FRS.indexOf(frShape)+1)%FRS.length];setTool(frShape)},c=>{c.strokeStyle='#9aa8ba';c.lineWidth=3;c.strokeRect(14,14,28,28);c.beginPath();c.moveTo(14,14);c.lineTo(22,8);c.lineTo(50,8);c.lineTo(42,14);c.moveTo(50,8);c.lineTo(50,36);c.lineTo(42,42);c.stroke()});
