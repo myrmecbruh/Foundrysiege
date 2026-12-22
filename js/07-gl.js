@@ -3,7 +3,7 @@ const gc=$('gl'),gl=gc.getContext('webgl2',{antialias:true,powerPreference:'high
 function hx(h){return[parseInt(h.slice(1,3),16)/255,parseInt(h.slice(3,5),16)/255,parseInt(h.slice(5,7),16)/255]}
 const C={};Object.entries({beltD:'#2a2e35',belt:'#454c57',rail:'#7b8594',chev:'#c3cbd6',steel:'#6b7584',light:'#c9d1dc',dark:'#2b2f36',yel:'#f2b33d',minerC:'#7d8796',brick:'#8a5038',roof:'#3a2a24',glow:'#ff8a2a',blue:'#44698f',gear:'#a9bfd8',olive:'#55553e',fire:'#ffb02e',tgreen:'#4e5e43',tgun:'#93a37f',barrel:'#2b2f36',concrete:'#8d8a83',copper:'#d08040',purple:'#c9a2ff',scrubC:'#3f7a62',fan:'#bfe8d4',white:'#dfe3e8',hq:'#5c636e',hq2:'#7a838f',red:'#d84040',brute:'#9a2a66',fly:'#ff9a2e',eye:'#ffe36b',nest:'#4d1c66',nestIn:'#140419',rock:'#6a6660',hit:'#ff5040',black:'#000000',out:'#24221f',vm:'#3b414b',flora1:'#2f5b4a',flora2:'#7af0ff',flora3:'#6b3fa0',flora4:'#4a6a3a',flora5:'#c04a8a',flora6:'#9ad04a',plate:'#aab2bc',plate2:'#9ba3ae',slab:'#57534b',inport:'#3a8fd8',win:'#cfe6ff',rust:'#6b3d24',char:'#2a2623',vm2:'#596170'}).forEach(([k,v])=>C[k]=hx(v));
 const COL={};for(const k in IT)COL[k]=hx(IT[k].c);COL.io=hx('#4a515c');COL.co=hx('#98502c');COL.coal=hx('#1c1c20');
-const SK=['fe','cu','ic','am','io','co','coal','pow','off'];let atlas,MESH={},BT={},IB,prog,progG,U={},UG={},tex,LAYER='',GH=null;
+let MESH={},BT={},IB,prog,progG,U={},UG={},tex,LAYER='',GH=null;
 function initGL(){if(!gl)return false;
  const VS=`#version 300 es
 layout(location=0)in vec3 aP;layout(location=1)in vec3 aN;layout(location=2)in vec2 aU;layout(location=3)in vec4 m0;layout(location=4)in vec4 m1;layout(location=5)in vec4 m2;layout(location=6)in vec4 m3;layout(location=7)in vec4 iC;layout(location=8)in vec3 aB;layout(location=9)in vec3 aH;layout(location=10)in vec3 aK;
