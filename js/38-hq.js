@@ -63,7 +63,7 @@ function hqDraw(b,T){const ox=b.cx*S,oz=b.cy*S,hit=b.hit>0?.08:0;hqDoors();
  const ph=paused?0:(T*BS)%1;for(const[px,pz,dx,dz]of HQP){const X=[dz,-dx],cx=ox+px,cz=oz+pz;hqPut('hqhull4',[2*X[0],0,2*X[1],2*dx,0,2*dz,0,2,0,cx,0,cz],hit,0);
   const A=[X[0],0,X[1],dx,0,dz,0,1,0,cx-X[0]*.5,0,cz-X[1]*.5];if(txOK('port_in'))txPut('port_in0',A,1,1,hit,2);
   if(txOK('belt')){const B=txAdd(A,[0,1,0]);txPut('belt0',B,1,1,hit,2);txPut('belt1',B,1,1,hit,2,1,ph);txPut('belt1',B,1,1,hit,2,1,ph-1)}}
- for(const f of HQD.feed){const p=HQP[f.i],d=2-f.t;DK=p[2]?[-p[2],ox+p[0]+p[2]]:[-2*p[3],oz+p[1]+p[3]];item3(f.it,ox+p[0]+p[2]*d,oz+p[1]+p[3]*d,.25);DK=null}
+ for(const f of HQD.feed){const p=HQP[f.i],d=2-f.t;DK=p[2]?[-p[2],ox+p[0]+p[2]]:[-2*p[3],oz+p[1]+p[3]];item3(f.it,ox+p[0]+p[2]*d,oz+p[1]+p[3]*d,.25,undefined,[-p[2],-p[3]]);DK=null}
  if(TXR.tex.furnace)txPut('furnace0',[.95,0,0,0,0,.95,0,.95,0,ox-3.3,.16,oz-2.2],1,hqBurn>0?.85+.15*Math.sin(T*7):.35,hit,0);
  if(TXR.tex.gun)tl.concat(tl.length?[]:[{va:PI},{va:0}]).forEach((t,i)=>{const c=Math.cos(t.va),s=Math.sin(t.va),e=1.1,x=ox+(i?2.35:-2.35),G=(c,s)=>[-s*e,0,c*e,c*e,0,s*e,0,e,0,x-(-s+c)*e,6.55,oz-(c+s)*e];txPut('gun0',G(1,0),1,1,hit,0);txPut('gun1',G(c,s),inv.am>0?1:.6,1,hit,inv.am>0?2:3)})}
 const _hqBld=bld3;bld3=function(b,T){if(b.t!=='hq')return _hqBld(b,T);hqDraw(b,T)};

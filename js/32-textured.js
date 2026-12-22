@@ -34,11 +34,11 @@ function txInit(){
   gl.bindBuffer(gl.ARRAY_BUFFER,TXR.ib);for(let j=0;j<5;j++){gl.enableVertexAttribArray(4+j);gl.vertexAttribPointer(4+j,4,gl.FLOAT,false,80,j*16);gl.vertexAttribDivisor(4+j,1)}gl.bindVertexArray(null);TXR.vao[k+i]=[a,n]});
  const VS=`#version 300 es
 layout(location=0)in vec3 aP;layout(location=1)in float aL;layout(location=2)in vec3 aN;layout(location=3)in vec2 aU;layout(location=4)in vec4 m0;layout(location=5)in vec4 m1;layout(location=6)in vec4 m2;layout(location=7)in vec4 m3;layout(location=8)in vec4 iA;
-uniform mat4 uVP;out vec3 vN,vW,vQ;out vec2 vU;flat out vec4 vA;flat out float vL,vC,vO,vP;
-void main(){vec3 p=aP/8192.;vQ=p;vec3 q=p;float cl=m0.w;if(cl>.5&&cl<1.5)q.y=p.y-m1.w;else if(cl>1.5){float a=m1.w*1.5707963;vec2 c=vec2(1.,1.),d=p.xy-c;q.xy=c+vec2(cos(a)*d.x-sin(a)*d.y,sin(a)*d.x+cos(a)*d.y);}
+uniform mat4 uVP;out vec3 vN,vW,vQ;out vec2 vU;flat out vec4 vA;flat out float vL,vC,vO,vP;flat out vec2 vDk;
+void main(){vDk=m3.w>2.5?vec2(m0.w,m1.w):vec2(0.);vec3 p=aP/8192.;vQ=p;vec3 q=p;float cl=m3.w>2.5?0.:m0.w;if(cl>.5&&cl<1.5)q.y=p.y-m1.w;else if(cl>1.5){float a=m1.w*1.5707963;vec2 c=vec2(1.,1.),d=p.xy-c;q.xy=c+vec2(cos(a)*d.x-sin(a)*d.y,sin(a)*d.x+cos(a)*d.y);}
  vQ=q;vC=cl;mat3 M=mat3(m0.xyz,m1.xyz,m2.xyz);vec3 w=M*q+m3.xyz;vW=w;mat3 I=mat3(m0.xyz/dot(m0.xyz,m0.xyz),m1.xyz/dot(m1.xyz,m1.xyz),m2.xyz/dot(m2.xyz,m2.xyz));vN=I*aN;vU=aU;vA=iA;vL=aL;vO=m2.w;vP=m3.w;gl_Position=uVP*vec4(w,1.);}`;
  const FS=`#version 300 es
-precision highp float;in vec3 vN,vW,vQ;in vec2 vU;flat in vec4 vA;flat in float vL,vC,vO,vP;uniform vec3 uL,uLC,uCam,uFog,uSky,uGnd;uniform float uFD;uniform sampler2D uC,uNr,uM;out vec4 o;
+precision highp float;in vec3 vN,vW,vQ;in vec2 vU;flat in vec4 vA;flat in float vL,vC,vO,vP;flat in vec2 vDk;uniform vec3 uL,uLC,uCam,uFog,uSky,uGnd;uniform float uFD;uniform sampler2D uC,uNr,uM;out vec4 o;
 void main(){if(vC>.5&&vC<1.5&&(vQ.y<0.||vQ.y>1.))discard;if(vC>1.5){vec2 d=vec2(1.)-vQ.xy;if(d.x<0.||d.y<0.)discard;}
  vec3 b=texture(uC,vU).rgb,nr=texture(uNr,vU).rgb,mm=texture(uM,vU).rgb;vec3 V=normalize(uCam-vW),dx=dFdx(vW),dy=dFdy(vW),fn=normalize(cross(dx,dy));if(dot(fn,V)<0.)fn=-fn;vec3 n=normalize(vN);if(dot(n,fn)<0.)n=-n;
  vec2 ux=dFdx(vU),uy=dFdy(vU);vec3 py=cross(dy,n),px=cross(n,dx),T=py*ux.x+px*uy.x,B=py*ux.y+px*uy.y;float im=inversesqrt(max(max(dot(T,T),dot(B,B)),1e-20));vec3 t;t.xy=(nr.xy*2.-1.)*1.25;t.z=sqrt(max(.05,1.-dot(t.xy,t.xy)));n=normalize(T*im*t.x+B*im*t.y+n*t.z);
@@ -48,7 +48,8 @@ void main(){if(vC>.5&&vC<1.5&&(vQ.y<0.||vQ.y>1.))discard;if(vC>1.5){vec2 d=vec2(
  c+=env*(f0+(1.-ro)*fr*.4)*(1.-ro*.55)*.48;float pw=2./(ro*ro*ro*ro+.0015);pw=min(pw,260.);c+=uLC*d*pow(max(dot(n,H),0.),pw)*(f0+.04)*min((pw+8.)*.03,1.5);
  if(vO>1.2)c*=.55;c+=b*(vO*min(mm.z*mm.z,.55))*vec3(1.,.82,.58); /* baked lamp light, only the HQ sets vO; above 1.2 = indoors, half the sky */
  float e=smoothstep(.12,.5,mm.y);if(vL>.5){vec3 lc=vA.w<.5?vec3(.15,.16,.18):vA.w<1.5?vec3(1.,.7,.2):vA.w<2.5?vec3(.3,1.,.45):vec3(1.,.2,.15);c=mix(lc*(.35+.5*hemi),lc*1.2,step(.5,vA.w)*.9);}else c=mix(c,mix(b*.28,b*1.35+.08,clamp(vA.y,0.,1.)),e);
- if(vP>1.5&&vQ.x>.1&&vQ.x<.9&&vQ.z>.16&&vQ.z<.8&&vQ.y>.38)c*=1.-smoothstep(.06,.42,1.-vQ.y); // the tunnel of a port fades to black
+ if(vDk.x!=0.){float q=(abs(vDk.x)<1.5?vW.x:vW.z)-vDk.y;c*=1.-smoothstep(.06,.42,q*sign(vDk.x));} // a belt item inside a port, as in 07-gl.js
+ if(vP>1.5&&vP<2.5&&vQ.x>.1&&vQ.x<.9&&vQ.z>.16&&vQ.z<.8&&vQ.y>.38)c*=1.-smoothstep(.06,.42,1.-vQ.y); // the tunnel of a port fades to black
  c=mix(c,vec3(1.,.31,.25)*(.4+.6*dot(c,vec3(.33))+.2),max(vA.z,0.));float f=1.-exp(-pow(uFD*length(uCam-vW),2.)),al=1.;
  if(vA.z<-.5){float g=-vA.z,id=floor(g);al=fract(g);vec3 tc=id<1.5?vec3(.45,.85,1.):id<2.5?vec3(.4,1.,.5):vec3(1.,.3,.25);c=mix(c,tc*(.5+.8*dot(c,vec3(.33))),.6)+tc*.12;} // ghost / preview tint
  o=vec4(mix(c,uFog,clamp(f,0.,1.)),al);}`;

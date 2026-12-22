@@ -157,8 +157,8 @@ def wireB():    # drum lying in a cradle with the free end out
 
 
 def wireC():    # bare coil bound with clamps
-    b = B(); K = 10; R = []; mt = []
-    for j in range(K): a = j*math.tau/K; r = .78 if j % 2 else .64; R.append(circ(1.45+r*C_(a), 14, .78+r*S1(a))); mt.append('copper' if j % 2 else 'copper_e')
+    b = B(); K = 11; R = []; mt = []      # K strands round the coil, each a ridge with a groove after it
+    for j in range(2*K): a = j*math.pi/K; r = .80 if j % 2 else .66; R.append(circ(1.45+r*C_(a), 15, .80+r*S1(a))); mt.append('copper_e' if j % 2 else 'copper')
     loft(b, R, mt, True)
     for i in range(3):
         a = i*math.tau/3+.4; u = V((C_(a), S1(a), 0)); w = V((-u.y, u.x, 0)); b.hull([u*(1.45+x)+w*s*.24+V((0, 0, z)) for s in (-1, 1) for x, z in ((-.62, .0), (.62, 0), (.88, .3), (.88, 1.26), (.62, 1.6), (-.62, 1.6), (-.88, 1.26), (-.88, .3))], 'gun', .06)
