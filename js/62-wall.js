@@ -1,4 +1,4 @@
-// ---------- the wall (v1.67) ----------
+// ---------- the wall (v1.69) ----------
 // Sloped steel wall clad in big overlapping plates, red defence panels in the trim (user's mix of options A and C). Meshes: 61-wall-data.js, pictures: tx/wall_*,
 // made in Blender by models/wall. A tile's shape follows the walls next to it, so runs, corners and crossings close up. Looks only: size, health and cost are unchanged.
 const WLK={},WLT=[]; // shape -> drawing key; neighbour pattern (bit d = a wall in direction d) -> every [shape, quarter turns] that fits it

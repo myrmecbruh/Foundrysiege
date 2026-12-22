@@ -1,4 +1,4 @@
-// ---------- crafted belt items (v1.67) ----------
+// ---------- crafted belt items (v1.69) ----------
 // Plates, rods, gears, wire, ammo, circuits, kits and motors as steel models instead of flat blocks. Meshes: 59-items-data.js, pictures: tx/items_*
 // (one set for all ten), made in Blender by models/belt_items. Drawn with the shader of 32-textured.js; ores stay with 41-minerals.js.
 // Mesh space: decimetres, x along the belt, z up, base at 0.

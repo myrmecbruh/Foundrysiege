@@ -105,3 +105,4 @@ body.touch #act{display:block}body.touch #hint{right:110px}
 #mix .ml{display:inline-block;width:7px;height:7px;border-radius:50%;background:#39404b;margin-right:6px}#mix .live .ml{background:#5ec27a}
 #mix .row{display:flex;gap:6px;flex:none}#mix .row button{flex:1;height:30px;background:#232830;border:1px solid #3a414c;border-radius:6px}#mix .row button:disabled{opacity:.45}
 @media(max-width:600px){#mix{height:min(420px,56vh)}}
+#lchg{list-style:none;margin:22px auto 0;padding:0;text-align:left;font-size:12px;line-height:1.5;color:#8e96a3;max-height:40vh;overflow:hidden}#lchg b{color:#c9a24a;font-weight:600;display:inline-block;width:3.2em}
