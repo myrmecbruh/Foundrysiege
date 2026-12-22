@@ -6,7 +6,7 @@ const acNow=()=>performance.now()/1000,acAt=b=>[b.cx*S,1,b.cy*S];
 const ui=(n,o)=>{AC.uiT=acNow();return snd(n,o)};
 // ---------- your body ----------
 function acFloor(){if(hqFloor(P.x,P.z)>.05&&hqFloor(P.x,P.z)>=P.y-.1)return 'p_go_steel';const b=laneAt(Math.floor(P.x),Math.floor(P.z));if(b&&WALK[b.t])return 'p_go_belt';
- const x=Math.floor(P.x/S),y=Math.floor(P.z/S);for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++){const X=x+i,Y=y+j;if(X<0||Y<0||X>=W||Y>=H)continue;const k=Y*W+X;if((ore[k]||rock[k])&&Math.hypot((X+.5)*S-P.x,(Y+.5)*S-P.z)<1.7)return 'p_go_rock'}return 'p_go_soil'}
+ const x=Math.floor(P.x/S),y=Math.floor(P.z/S);for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++){const X=x+i,Y=y+j;const k=Y*W+X;if((ore.get(k)||rock.get(k))&&Math.hypot((X+.5)*S-P.x,(Y+.5)*S-P.z)<1.7)return 'p_go_rock'}return 'p_go_soil'}
 const AC_GO=['p_go_soil','p_go_steel','p_go_belt','p_go_rock'];
 // moving loops: k = speed 0..1 (sprint), smoothed so starts and stops glide; the ground sound changes with the surface and stops in the air
 function acGo(on,g,v){const dt=Math.min(.1,acNow()-(AC.gt||0));AC.gt=acNow();AC.go+=((on?Math.min(1,v/12):0)-AC.go)*Math.min(1,dt*(on?7:5));const k=AC.go,run=k>.03;

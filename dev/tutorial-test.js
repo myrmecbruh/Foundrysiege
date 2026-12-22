@@ -16,10 +16,10 @@ const srv=http.createServer((q,r)=>{let u=decodeURIComponent(q.url.split('?')[0]
   const G=l=>{const st=tick();log(l+' | step '+(TUT.on?(TUT.i+1)+' '+st:'off')+' | '+document.getElementById('tut').textContent.slice(0,150))};
   const expect=(want,l)=>{const st=tick();if(st!==want){fail++;log('FAIL '+l+': expected step '+want+', at '+st)}};
   const dist=(n)=>Math.hypot(n[0]-hq.cx,n[1]-hq.cy);
-  const nodeOf=t=>nodes.filter(n=>ore[n[1]*W+n[0]]&&ore[n[1]*W+n[0]].t===t).sort((a,c)=>dist(a)-dist(c))[0];
+  const nodeOf=t=>nodes.filter(n=>ore.get(n[1]*W+n[0])&&ore.get(n[1]*W+n[0]).t===t).sort((a,c)=>dist(a)-dist(c))[0];
   const ironN=nodeOf('io'),cuN=nodeOf('co');log('iron node '+Math.round(dist(ironN))+' tiles from HQ, copper '+Math.round(dist(cuN)));
   const goHQ=()=>{P.x=hq.cx*S;P.z=(hq.cy+4)*S;P.y=terrH(P.x,P.z)};
-  const goTo=f=>{let best=null;for(let a=0;a<16;a++){const x=f.cx+Math.cos(a*PI/8)*4,y=f.cy+Math.sin(a*PI/8)*4,g=(y|0)*W+(x|0);if(x<1||y<1||x>=W-1||y>=H-1||grid[g]||rock[g])continue;const d=Math.hypot(x-hq.cx,y-hq.cy);if(!best||d<best[2])best=[x,y,d]}
+  const goTo=f=>{let best=null;for(let a=0;a<16;a++){const x=f.cx+Math.cos(a*PI/8)*4,y=f.cy+Math.sin(a*PI/8)*4,g=(y|0)*W+(x|0);if(x<1||y<1||x>=HW-1||y>=HH-1||grid.get(g)||rock.get(g))continue;const d=Math.hypot(x-hq.cx,y-hq.cy);if(!best||d<best[2])best=[x,y,d]}
    P.x=best[0]*S;P.z=best[1]*S;P.y=terrH(P.x,P.z);look(f.cx*S,1+(f.up||0),f.cy*S)};
   // craft whatever the ghosts still need at the HQ workbench and pack it, then weld f with the Zapper
   const build=(f,l)=>{setTool('gun');for(let tries=0;tries<12&&frameNeedsWork(f);tries++){const own=ghostOwed(f),miss=Object.keys(own).filter(k=>(pack[k]||0)<own[k]);
@@ -27,12 +27,12 @@ const srv=http.createServer((q,r)=>{let u=decodeURIComponent(q.url.split('?')[0]
     goTo(f);let k=0;while(frameNeedsWork(f)&&k<500){fire();run(.17);k++}}
    if(frameNeedsWork(f)){fail++;log('FAIL '+l+' not finished, owed '+JSON.stringify(ghostOwed(f)))}};
   // belt routing over lanes: from a start lane to a goal(x,y) that returns the last belt's direction (or -1)
-  let RES=new Set();const free=(x,y)=>{if(RES.has(y*LW+x))return false;if(x<0||y<0||x>=LW||y>=LH)return false;const g=(y>>1)*W+(x>>1);return !(grid[g]&&!BELTY[grid[g].t])&&!rock[g]&&!ore[g]&&!LG[y*LW+x]};
+  let RES=new Set();const free=(x,y)=>{if(RES.has(y*LW+x))return false;if(x<0||y<0||x>=LW||y>=LH)return false;const g=(y>>1)*W+(x>>1);return !(grid.get(g)&&!BELTY[grid.get(g).t])&&!rock.get(g)&&!ore.get(g)&&!LG.get(y*LW+x)};
   const route=(s,goal,l)=>{const prev=new Map(),Q=[s];prev.set(s[1]*LW+s[0],-1);let end=null;if(!free(s[0],s[1])){fail++;log('FAIL '+l+': start lane blocked');return false}
    while(Q.length&&!end){const[x,y]=Q.shift();const d=goal(x,y);if(d>=0){end=[x,y,d];break}for(let q=0;q<4;q++){const nx=x+DX[q],ny=y+DY[q],kk=ny*LW+nx;if(prev.has(kk)||!free(nx,ny))continue;prev.set(kk,y*LW+x);Q.push([nx,ny])}}
    if(!end){fail++;log('FAIL '+l+': no route');return false}let cur=end[1]*LW+end[0];const p=[];while(cur!==-1){p.push([cur%LW,cur/LW|0]);cur=prev.get(cur)}p.reverse();
    setTool('belt');for(let i=0;i<p.length;i++){const[x,y]=p[i],n=p[i+1],dd=n?[0,1,2,3].find(q=>x+DX[q]===n[0]&&y+DY[q]===n[1]):end[2];let w=0;while(!place('belt',x/2,y/2,dd,true)&&w<600){const e_=canPlace('belt',x/2,y/2,dd);if(e_&&!e_.startsWith('Need')){fail++;log('FAIL '+l+': belt blocked at '+x+','+y+': '+canPlace('belt',x/2,y/2,dd));break}run(5);w+=5}if(w)log(l+': waited '+w+'s for plates for belts')}setTool('gun');log(l+': '+p.length+' belts');return true};
-  const toHQ=(x,y)=>{const i=hqPort(x,y);if(i>=0)return hqLanes()[i][2];for(let d=0;d<4;d++){const nx=x+DX[d],ny=y+DY[d];if(grid[(ny>>1)*W+(nx>>1)]===hq&&hqPort(nx,ny)>=0)return d}return -1};
+  const toHQ=(x,y)=>{const i=hqPort(x,y);if(i>=0)return hqLanes()[i][2];for(let d=0;d<4;d++){const nx=x+DX[d],ny=y+DY[d];if(grid.get((ny>>1)*W+(nx>>1))===hq&&hqPort(nx,ny)>=0)return d}return -1};
   const toPort=(f,p)=>{const[px,py]=portLane(f,p),d=(p.face+2)%4;return(x,y)=>x===px&&y===py?d:-1};
   const outLane=f=>portLane(f,f.fx.outs[0]);
   const clickChip=sel=>{const bt=document.querySelector('#tut '+sel);if(!bt){fail++;log('FAIL no tutorial button '+sel);return}bt.click()};
@@ -41,7 +41,7 @@ const srv=http.createServer((q,r)=>{let u=decodeURIComponent(q.url.split('?')[0]
      for(const face of faces){if(!modFit(f,modK,vx,face)){f.mods.push({k:modK,vx,face,ghost:1,paid:0,wp:0,p:0});frameCalc(f);done=true;break}}}}
     if(!done){fail++;log('FAIL fit '+mk)}}};
   const panel=(b,txt)=>{sel=b;infoB=b;lastInfo='';renderInfo();const bt=[...document.querySelectorAll('#info button')].find(x=>x.textContent.includes(txt));if(!bt){fail++;log('FAIL no panel button '+txt);return}bt.click()};
-  const spot=(t,d,near,ok)=>{let best=null;for(let y=2;y<H-3;y++)for(let x=2;x<W-3;x++){if(canPlace(t,x,y,d))continue;const[fw,fh]=fpOf(t,d);let clear=true;for(let j=y-2;j<=y+fh+1&&clear;j++)for(let i=x-2;i<=x+fw+1&&clear;i++)if(grid[j*W+i]||ore[j*W+i]||rock[j*W+i])clear=false;if(!clear||!ok(x,y))continue;const s=Math.hypot(x-near[0],y-near[1]);if(!best||s<best[2])best=[x,y,s]}return best};
+  const spot=(t,d,near,ok)=>{let best=null;for(let y=2;y<HH-3;y++)for(let x=2;x<HW-3;x++){if(canPlace(t,x,y,d))continue;const[fw,fh]=fpOf(t,d);let clear=true;for(let j=y-2;j<=y+fh+1&&clear;j++)for(let i=x-2;i<=x+fw+1&&clear;i++)if(grid.get(j*W+i)||ore.get(j*W+i)||rock.get(j*W+i))clear=false;if(!clear||!ok(x,y))continue;const s=Math.hypot(x-near[0],y-near[1]);if(!best||s<best[2])best=[x,y,s]}return best};
   // ---- 1-3 by hand
   expect('mine','start');
   P.x=(ironN[0]+.5)*S;P.z=(ironN[1]+3.5)*S;P.y=terrH(P.x,P.z);look((ironN[0]+.5)*S,.8,(ironN[1]+.5)*S);setTool('gun');for(let i=0;i<18;i++){fire();run(.17)}G('18 zaps');

@@ -11,7 +11,7 @@ const srv=http.createServer((q,r)=>{let u=q.url.split('?')[0];if(u==='/')u='/ind
   const stand=(x,z)=>{P.x=x;P.z=z;P.y=terrH(x,z)};
   const weldAll=(f,lim=600)=>{setTool('gun');for(const k of ['kit','motor','gear','wire','fe','cu','arm','rod','am','ic'])pack[k]=Math.max(pack[k]||0,50);let k=0;while(f&&!f.dead&&frameNeedsWork(f)&&k<lim){look(f.cx*S,1,f.cy*S);fire();run(.17);k++}return k};
   const toasts=()=>[...document.querySelectorAll('.toast')].map(t=>t.textContent).slice(-1)[0];
-  const node=nodes.filter(n=>ore[n[1]*W+n[0]]&&ore[n[1]*W+n[0]].t==='io').sort((a,c)=>Math.hypot(a[0]-hq.cx,a[1]-hq.cy)-Math.hypot(c[0]-hq.cx,c[1]-hq.cy))[0];
+  const node=nodes.filter(n=>ore.get(n[1]*W+n[0])&&ore.get(n[1]*W+n[0]).t==='io').sort((a,c)=>Math.hypot(a[0]-hq.cx,a[1]-hq.cy)-Math.hypot(c[0]-hq.cx,c[1]-hq.cy))[0];
   log('iron node '+node+' dist '+Math.round(Math.hypot(node[0]-hq.cx,node[1]-hq.cy)));
   // 1 miner by aiming at the node
   setTool('miner');stand((node[0]+.5)*S,(node[1]+4)*S);look((node[0]+.5)*S,0,(node[1]+.5)*S);let sp=spec();actDown();actUp();
@@ -23,11 +23,11 @@ const srv=http.createServer((q,r)=>{let u=q.url.split('?')[0];if(u==='/')u='/ind
   log('smelter placed '+!!sm+(sm?' at '+sm.x+','+sm.y+' d'+sm.d:' '+toasts()));
   if(sm)log('smelter welded after '+weldAll(sm)+' zaps, mods '+sm.mods.map(m=>m.k+(m.ghost?'(g)':'')).join(','));
   // 3 belts: miner out -> smelter in, smelter out -> HQ (BFS over free tiles, then placed)
-  const path=(sx,sy,goal)=>{const prev=new Map(),Q=[[sx,sy]];prev.set(sy*W+sx,-1);let end=null;while(Q.length){const[x,y]=Q.shift();for(let d=0;d<4;d++){const nx=x+DX[d],ny=y+DY[d];if(nx<0||ny<0||nx>=W||ny>=H)continue;const k=ny*W+nx;if(prev.has(k))continue;if(goal(nx,ny)){end=[x,y,d];Q.length=0;break}if(grid[k]||rock[k]||ore[k])continue;prev.set(k,y*W+x);Q.push([nx,ny])}}
-   if(!end)return 0;let cur=end[1]*W+end[0];const p=[];while(cur!==-1){p.push([cur%W,cur/W|0]);cur=prev.get(cur)}p.reverse();let n=0;for(let i=0;i<p.length;i++){const[x,y]=p[i],nx=p[i+1],dd=nx?[0,1,2,3].find(q=>x+DX[q]===nx[0]&&y+DY[q]===nx[1]):end[2];if(place('belt',x,y,dd,true))n++}return n};
+  const path=(sx,sy,goal)=>{const prev=new Map(),Q=[[sx,sy]];prev.set(sy*W+sx,-1);let end=null;while(Q.length){const[x,y]=Q.shift();for(let d=0;d<4;d++){const nx=x+DX[d],ny=y+DY[d];if(nx<0||ny<0||nx>=W||ny>=H)continue;const k=ny*W+nx;if(prev.has(k))continue;if(goal(nx,ny)){end=[x,y,d];Q.length=0;break}if(grid.get(k)||rock.get(k)||ore.get(k))continue;prev.set(k,y*W+x);Q.push([nx,ny])}}
+   if(!end)return 0;let cur=end[1]*W+end[0];const p=[];while(cur!==-1){p.push([tX(cur),tY(cur)]);cur=prev.get(cur)}p.reverse();let n=0;for(let i=0;i<p.length;i++){const[x,y]=p[i],nx=p[i+1],dd=nx?[0,1,2,3].find(q=>x+DX[q]===nx[0]&&y+DY[q]===nx[1]):end[2];if(place('belt',x,y,dd,true))n++}return n};
   const portTile=(f,k)=>{const m=f.mods.find(m=>m.k===k);const v=m.vx[0];return[f.x+(v[0]>>1)+DX[m.face],f.y+(v[1]>>1)+DY[m.face],m]};
   if(mi&&sm){const[ox,oy]=portTile(mi,'out'),[ix,iy,im]=portTile(sm,'in');const n1=path(ox,oy,(x,y)=>x===ix&&y===iy)+ (place('belt',ix,iy,(im.face+2)%4,true)?1:0);
-   const[sx,sy]=portTile(sm,'out');const n2=path(sx,sy,(x,y)=>grid[y*W+x]===hq);log('belts: miner->smelter '+n1+' tiles, smelter->HQ '+n2+' tiles');}
+   const[sx,sy]=portTile(sm,'out');const n2=path(sx,sy,(x,y)=>grid.get(y*W+x)===hq);log('belts: miner->smelter '+n1+' tiles, smelter->HQ '+n2+' tiles');}
   const fe0=inv.fe,io0=inv.io||0;run(120);
   if(sm){const fur=sm.mods.find(m=>m.k==='furnace');log('after 120 s: smelter npf '+sm.npf+' st '+JSON.stringify(sm.st)+' furnace on '+fur.on+' fan mult '+fur.mult+' | HQ fe +'+(inv.fe-fe0)+' io +'+((inv.io||0)-io0)+' miner st '+JSON.stringify(mi.st))}
   // 4 hand-fit a frame: 1x2x1, press + L drawer by aiming with the Module tool, R and M

@@ -7,7 +7,7 @@ const srv=http.createServer((q,r)=>{let u=q.url.split('?')[0];if(u==='/')u='/ind
   const feed={turret:'am',smelter:'io',gen:'coal',press:'fe',asm:'fe',uplink:'ic'},prodOf={miner:'io',smelter:'fe',press:'rod',asm:'am'};
   const clear=()=>{for(const x of blds.slice())if(x!==hq)destroy(x,true);enemies.length=0;waveT=9999};
   for(const pk of Object.keys(PRESET))for(let rot=0;rot<4;rot++){clear();P.x=-50*S;P.z=-50*S;let f=null;
-   if(pk==='miner'){let bd=1e9,bi=-1;for(let i=0;i<W*H;i++)if(ore[i]&&!grid[i]){const d=Math.hypot(i%W-hq.cx,(i/W|0)-hq.cy);if(d<bd&&d>6){bd=d;bi=i}}f=place('miner',bi%W,bi/W|0,rot,true)}
+   if(pk==='miner'){let bd=1e9,bi=-1;for(const i of ore.m.keys())if(ore.get(i)&&!grid.get(i)){const d=Math.hypot(tX(i)-hq.cx,tY(i)-hq.cy);if(d<bd&&d>6){bd=d;bi=i}}f=place('miner',bi%W,bi/HW|0,rot,true)}
    else for(let a=0;a<600&&!f;a++){const rr=9+(a/30|0),x=hq.cx+Math.round(Math.cos(a*.9)*rr),y=hq.cy+Math.round(Math.sin(a*.9)*rr);f=place(pk,x,y,rot,true)}
    if(!f){out.push(pk+' r'+rot+' NOT PLACED');continue}
    f.ghost=0;f.paid=1;f.hp=f.mhp;for(const m of f.mods){m.ghost=0;m.paid=1;m.hp=modMax(m)}frameCalc(f);

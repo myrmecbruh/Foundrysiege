@@ -50,7 +50,7 @@ const wkTh={};function wkGap(k,g){const n=acNow();if(n-(wkTh[k]||-9)<g)return fa
 // ---------- power, ore, the ship ----------
 function wkOther(){const near=pf<.75?false:pf>.95?true:WK.pw;if(near!==WK.pw){WK.pw=near;snd(near?'n_back':'n_brown')}
  // nodes that ran out since the last look (a new map has a new node list)
- let left=0;const gone=WK.nodes===nodes&&WK.live;const live=[];nodes.forEach((n,i)=>{const a=!!ore[n[1]*W+n[0]];live[i]=a;if(gone&&gone[i]&&!a)snd('b_dry',{at:[(n[0]+.5)*S,.5,(n[1]+.5)*S]})});WK.nodes=nodes;WK.live=live;
+ let left=0;const gone=WK.nodes===homeN&&WK.live;const live=new Set();nodes.forEach(n=>{const i=n[1]*W+n[0],a=!!ore.get(i);if(a)live.add(i);if(gone&&gone.has(i)&&!a)snd('b_dry',{at:[(n[0]+.5)*S,.5,(n[1]+.5)*S]})});WK.nodes=homeN;WK.live=live;
  const d=Math.hypot(P.x-hq.cx*S,P.z-hq.cy*S),c=[hq.cx*S,1.5,hq.cy*S],shut=1-(HQD.open[0]+HQD.open[1])/2,inn=hqBay();sndMuffle(inn?shut:0);
  sndLoop('bay','h_bay',inn,{vol:.8+.4*shut,fade:.25});sndLoop('bench','h_bench',wbP>=0&&d<30,{at:[c[0]+2.6,1.2,c[2]],fade:.1});sndLoop('hqf','h_furn',hqBurn>0&&d<26,{at:[c[0]-2.7,1.3,c[2]+1.3],fade:.2});
  // the alarm calls loudly for ten seconds, then sinks to a reminder

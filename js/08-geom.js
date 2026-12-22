@@ -19,7 +19,7 @@ function buildMeshes(){
  mesh('chev',prism(Gm(),[[[-.2,-.35],[-.05,-.35],[.2,0],[.05,0]],[[.05,0],[.2,0],[-.05,.35],[-.2,.35]]],0,1));
  {const g=Gm();smoothRail(g,0,0,.93,1,0,2*PI,64);mineralMeshes();
  mesh('ring',g)}
- {const g=Gm(),X=W*S,Z=H*S;tri(g,[0,0,0],[X,0,0],[X,0,Z],[X/2,-1,Z/2],[0,0],[1,0],[1,1]);tri(g,[0,0,0],[X,0,Z],[0,0,Z],[X/2,-1,Z/2],[0,0],[1,1],[0,1]);mesh('ground',g)}}
+ {const g=Gm(),X=CH_N*CM/2;tri(g,[-X,0,-X],[X,0,-X],[X,0,X],[0,-1,0],[0,0],[1,0],[1,1]);tri(g,[-X,0,-X],[X,0,X],[-X,0,X],[0,-1,0],[0,0],[1,1],[0,1]);mesh('ground',g)}}
 function smoothRail(g,cx,cz,r0,r1,a0,a1,n){const V=(r,t,y)=>[cx+Math.cos(t)*r,y,cz+Math.sin(t)*r],N=(t,sg)=>[Math.cos(t)*sg,0,Math.sin(t)*sg],
  q=(A,B,C,D,nA,nB,nC,nD)=>{g.p.push(...A,...B,...C,...A,...C,...D);g.n.push(...nA,...nB,...nC,...nA,...nC,...nD);for(let k=0;k<12;k++)g.u.push(0)};const up=[0,1,0];
  for(let i=0;i<n;i++){const t0=a0+(a1-a0)*i/n,t1=a0+(a1-a0)*(i+1)/n;

@@ -8,8 +8,8 @@ const srv=http.createServer((q,r)=>{let u=q.url.split('?')[0];if(u==='/')u='/ind
  const r=await pg.evaluate(()=>{const L=[],log=s=>L.push(Math.round(time)+"s "+s);try{paused=true;
   const look=(x,y,z)=>{const e=eye();P.yaw=Math.atan2(e[0]-x,e[2]-z);P.pitch=Math.atan2(y-e[1],Math.hypot(x-e[0],z-e[2]));doAim()};
   const run=s=>{for(let i=0;i<s*30;i++){step(1/30);}};
-  const ironN=nodes.filter(n=>ore[n[1]*W+n[0]]&&ore[n[1]*W+n[0]].t==='io').sort((a,c)=>Math.hypot(a[0]-hq.cx,a[1]-hq.cy)-Math.hypot(c[0]-hq.cx,c[1]-hq.cy))[0];
-  const cuN=nodes.filter(n=>ore[n[1]*W+n[0]]&&ore[n[1]*W+n[0]].t==='co').sort((a,c)=>Math.hypot(a[0]-hq.cx,a[1]-hq.cy)-Math.hypot(c[0]-hq.cx,c[1]-hq.cy))[0];
+  const ironN=nodes.filter(n=>ore.get(n[1]*W+n[0])&&ore.get(n[1]*W+n[0]).t==='io').sort((a,c)=>Math.hypot(a[0]-hq.cx,a[1]-hq.cy)-Math.hypot(c[0]-hq.cx,c[1]-hq.cy))[0];
+  const cuN=nodes.filter(n=>ore.get(n[1]*W+n[0])&&ore.get(n[1]*W+n[0]).t==='co').sort((a,c)=>Math.hypot(a[0]-hq.cx,a[1]-hq.cy)-Math.hypot(c[0]-hq.cx,c[1]-hq.cy))[0];
   log('start inv '+JSON.stringify({fe:inv.fe,cu:inv.cu})+' iron node '+Math.round(Math.hypot(ironN[0]-hq.cx,ironN[1]-hq.cy))+' tiles from HQ, copper '+Math.round(Math.hypot(cuN[0]-hq.cx,cuN[1]-hq.cy)));
   // 1) hand-mine iron: stand 6 m away, zap 60 times
   P.x=(ironN[0]+.5)*S;P.z=(ironN[1]+3.5)*S;P.y=terrH(P.x,P.z);look((ironN[0]+.5)*S,.8,(ironN[1]+.5)*S);
@@ -28,7 +28,7 @@ const srv=http.createServer((q,r)=>{let u=q.url.split('?')[0];if(u==='/')u='/ind
   if(mi&&mi.fx.outs[0]){const o=mi.fx.outs[0];const v=o.vx[0],tx=mi.x+(v[0]>>1)+DX[o.face],ty=mi.y+(v[1]>>1)+DY[o.face];log('output port faces dir '+o.face+' → belt start '+tx+','+ty)}
   // 4b) belt the miner output to the HQ (BFS over free tiles), paid from backpack / HQ stock
   if(mi&&mi.fx.outs[0]){const[sx,sy]=portLane(mi,mi.fx.outs[0]);const prev=new Map(),Q=[[sx,sy]];prev.set(sy*LW+sx,-1);let end=null;
-   while(Q.length){const[x,y]=Q.shift();for(let d=0;d<4;d++){const nx=x+DX[d],ny=y+DY[d];if(nx<0||ny<0||nx>=LW||ny>=LH)continue;const k=ny*LW+nx,g=(ny>>1)*W+(nx>>1);if(prev.has(k))continue;if(grid[g]===hq&&hqPort(x,y)>=0){end=[x,y,d];Q.length=0;break}if(grid[g]||rock[g]||ore[g])continue;prev.set(k,y*LW+x);Q.push([nx,ny])}}
+   while(Q.length){const[x,y]=Q.shift();for(let d=0;d<4;d++){const nx=x+DX[d],ny=y+DY[d];if(nx<0||ny<0||nx>=LW||ny>=LH)continue;const k=ny*LW+nx,g=(ny>>1)*W+(nx>>1);if(prev.has(k))continue;if(grid.get(g)===hq&&hqPort(x,y)>=0){end=[x,y,d];Q.length=0;break}if(grid.get(g)||rock.get(g)||ore.get(g))continue;prev.set(k,y*LW+x);Q.push([nx,ny])}}
    let placed=0,fail='';if(end){let cur=end[1]*LW+end[0],d=end[2];const path=[];while(cur!==-1){path.push([cur%LW,cur/LW|0]);cur=prev.get(cur)}path.reverse();for(let i=0;i<path.length;i++){const[x,y]=path[i],nxt=path[i+1],dd=nxt?[0,1,2,3].find(q=>x+DX[q]===nxt[0]&&y+DY[q]===nxt[1]):end[2];const bb=place('belt',x/2,y/2,dd,true);if(bb)placed++;else fail=canPlace('belt',x/2,y/2,dd)}}
    log('belt to HQ: '+placed+' lanes'+(fail?' (failed: '+fail+')':'')+' HQ stock fe '+inv.fe);
    const io0=inv.io+inv.fe;run(40);log('after 40 s: HQ ore+plates gained '+(inv.io+inv.fe-io0)+', miner st '+JSON.stringify(mi.st)+' npf '+mi.npf)}

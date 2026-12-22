@@ -1,4 +1,5 @@
-const W=144,H=96,TS=12,S=2,BS=2,DX=[1,0,-1,0],DY=[0,1,0,-1],N8x=[1,0,-1,0,1,-1,-1,1],N8y=[0,1,0,-1,1,1,-1,-1],PI=Math.PI;
+// W, H: the stride of tile numbers, not the size of the map: the world has no edge (01-chunks.js). HW, HH: the starting area
+const W=1<<20,H=W,HW=144,HH=96,TS=12,S=2,BS=2,DX=[1,0,-1,0],DY=[0,1,0,-1],N8x=[1,0,-1,0,1,-1,-1,1],N8y=[0,1,0,-1,1,1,-1,-1],PI=Math.PI;
 const $=id=>document.getElementById(id);
 const IT={io:{n:'Iron ore',c:'#8f9fb4'},co:{n:'Copper ore',c:'#c77a3e'},coal:{n:'Coal',c:'#1e1e1e'},fe:{n:'Iron plate',c:'#e2e8ef'},cu:{n:'Copper plate',c:'#f09a58'},am:{n:'Ammo',c:'#f4d03f'},ic:{n:'Circuit',c:'#3ee08f'}};
 const DEF={

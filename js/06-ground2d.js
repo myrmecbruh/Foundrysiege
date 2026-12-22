@@ -1,30 +1,43 @@
 // ---------- 2D ground texture + icons ----------
-const ground=document.createElement('canvas');ground.width=W*TS;ground.height=H*TS;
-let gBase=null;const BAY=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5].map(v=>(v+.5)/16);
+let gBase=null; // set to null to have every ground picture drawn again
+const BAY=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5].map(v=>(v+.5)/16);
 const GPAL=[[98,82,60],[110,94,67],[118,106,72],[106,106,66],[92,100,60]].map(c=>c.map(x=>x/255));
-function buildGroundBase(){const w=W*TS,h=H*TS,cv=document.createElement('canvas');cv.width=w;cv.height=h;const cx=cv.getContext('2d'),im=cx.createImageData(w,h),D=im.data;
- for(let py=0;py<h;py++)for(let px=0;px<w;px++){const fx=px/TS,fy=py/TS,n=vnoise(fx,fy,9),m=vnoise(fx+500,fy,23),q=vnoise(fx+90,fy+40,3.5);
-  let t=Math.min(.999,Math.max(0,(n*.65+m*.55+q*.25-.35)*1.35))*(GPAL.length-1);const i=Math.floor(t),f=t-i,c0=GPAL[i],c1=GPAL[Math.min(GPAL.length-1,i+1)],c=GSTYLE?c0.map((x,q)=>x+(c1[q]-x)*f):GPAL[Math.min(GPAL.length-1,f>hash(py*w+px+911)?i+1:i)];
-  const j=GSTYLE?1:(hash(py*w+px)-.5)*.06+1,o=(py*w+px)*4;D[o]=Math.min(255,c[0]*j*255);D[o+1]=Math.min(255,c[1]*j*255);D[o+2]=Math.min(255,c[2]*j*255);D[o+3]=255}
- cx.putImageData(im,0,0);gBase=cv}
-function renderGround(){grassDirty=true;const g=ground.getContext('2d');if(!gBase)buildGroundBase();g.drawImage(gBase,0,0);
- const im=g.getImageData(0,0,W*TS,H*TS),D=im.data,w=W*TS;for(let y=0;y<H;y++)for(let x=0;x<W;x++){if(!rock[y*W+x]||GSTYLE)continue; /* procedural ground draws rock as scree instead of square grey tiles */
-  for(let py=y*TS-2;py<(y+1)*TS+2;py++)for(let px=x*TS-2;px<(x+1)*TS+2;px++){if(px<0||py<0||px>=w||py>=H*TS)continue;const edge=(px<x*TS||px>=(x+1)*TS||py<y*TS||py>=(y+1)*TS);if(edge&&hash(py*w+px+433)>.45)continue;const o=(py*w+px)*4,sh=.82+hash(py*w+px+7)*.12;D[o]=66*sh;D[o+1]=62*sh;D[o+2]=56*sh}}
- g.putImageData(im,0,0);
- if(VIS.clut)floraStain(g); // soil stained under flora clusters (16-grass.js)
- for(const nd of nodes){const o=ore[nd[1]*W+nd[0]];if(!o)continue;const c=o.t==='coal'?'#111111':IT[o.t].c,px=(nd[0]+.5)*TS,py=(nd[1]+.5)*TS,gr=g.createRadialGradient(px,py,1,px,py,TS*2.5);gr.addColorStop(0,c);gr.addColorStop(1,c+'00');g.fillStyle=gr;g.fillRect(px-TS*3,py-TS*3,TS*6,TS*6)}
- for(const n of nests){const px=n.cx*TS,py=n.cy*TS,gr=g.createRadialGradient(px,py,2,px,py,TS*5);gr.addColorStop(0,'#2a0d3a');gr.addColorStop(1,'#2a0d3a00');g.fillStyle=gr;g.fillRect(px-TS*5,py-TS*5,TS*10,TS*10)}}
+// the soil colours of a chunk with stains and ore glow, for the minimap and the plain ground (Ground tab off): c.cv, 2 or 4 pixels a tile
+function chColour(c){const K=GSTYLE?2:4,B=GSTYLE?1:K,w=CS*B,x0=c.cx*CS,y0=c.cy*CS;
+ if(!c.base||c.base.width!==w){const cv=c.base=document.createElement('canvas');cv.width=cv.height=w;const cx=cv.getContext('2d'),im=cx.createImageData(w,w),D=im.data;
+  for(let py=0;py<w;py++)for(let px=0;px<w;px++){const fx=x0+px/B,fy=y0+py/B,n=vnoise(fx,fy,9),m=vnoise(fx+500,fy,23),q=vnoise(fx+90,fy+40,3.5),t=Math.min(.999,Math.max(0,(n*.65+m*.55+q*.25-.35)*1.35))*(GPAL.length-1),i=Math.floor(t),f=t-i,c0=GPAL[i],c1=GPAL[Math.min(GPAL.length-1,i+1)],h=(y0*B+py)*7919+(x0*B+px)*31,
+   k=GSTYLE?c0.map((x,q)=>x+(c1[q]-x)*f):GPAL[Math.min(GPAL.length-1,f>hash(h+911)?i+1:i)],st=!GSTYLE&&rock.get((y0+Math.floor(py/B))*W+x0+Math.floor(px/B)),j=GSTYLE?1:(hash(h)-.5)*.06+1,o=(py*w+px)*4;D[o]=(st?66:k[0]*255)*j;D[o+1]=(st?62:k[1]*255)*j;D[o+2]=(st?56:k[2]*255)*j;D[o+3]=255}
+  cx.putImageData(im,0,0)}
+ const cv=c.cv||document.createElement('canvas');cv.width=cv.height=CS*K;const g=cv.getContext('2d');g.drawImage(c.base,0,0,CS*K,CS*K);g.translate(-x0*K,-y0*K);
+ const dot=(x,y,r0,R,a,b)=>{const px=x*K,py=y*K,gr=g.createRadialGradient(px,py,r0*K,px,py,R*K);gr.addColorStop(0,a);gr.addColorStop(1,b);g.fillStyle=gr;g.fillRect(px-R*K,py-R*K,2*R*K,2*R*K)};
+ if(VIS.clut)chAround(c,q=>floraStain(g,floraClusters(q),K,c)); // soil stained under flora clusters (16-grass.js)
+ chAround(c,q=>{for(const n of q.nodes){const o=ore.get(n[1]*W+n[0]);if(!o)continue;const l=o.t==='coal'?'#111111':IT[o.t].c;dot(n[0]+.5,n[1]+.5,.08,2.5,l,l+'00')}});
+ for(const n of nests)if(chNear(c,n.cx,n.cy,5))dot(n.cx,n.cy,.16,5,'#2a0d3a','#2a0d3a00');c.cv=cv}
+const chAround=(c,f)=>{for(let y=-1;y<=1;y++)for(let x=-1;x<=1;x++){const q=chunks.get(chK(c.cx+x,c.cy+y));if(q)f(q)}};
+// is a tile place within m tiles of a chunk?
+const chNear=(c,x,y,m)=>x>c.cx*CS-m&&y>c.cy*CS-m&&x<(c.cx+1)*CS+m&&y<(c.cy+1)*CS+m;
 // ground debug settings (Ground tab, 45-ground-dbg.js)
 const GRDDEF={v:2,on:1,solo:0,cell:1.1,bump:100,patch:1,soft:150,rock:50,flora:50,ore:50,floraM:.3,oreM:4.5,myc:100,nod:23,bright:100,sat:67,warm:0,tint:0,spec:100,gloss:100}; // absolute units: metres and percent
 let GRD=Object.assign({},GRDDEF);try{const sv=JSON.parse(localStorage.getItem('fs-ground2')||'{}');if(sv.soft!=null&&!sv.v)sv.soft=Math.round(sv.soft*1.5);Object.assign(GRD,sv,{v:2})}catch(e){} // v2: blend softness in cm
-// splat map for the procedural ground (07-gl.js gnd()): r = rock, g = flora clusters, b = ore. 2 texels per tile, blurred.
-const gSplat=document.createElement('canvas');gSplat.width=W*4;gSplat.height=H*4;
-function renderSplat(){const K=4,g=gSplat.getContext('2d'),t=document.createElement('canvas');t.width=W*K;t.height=H*K;const c=t.getContext('2d');c.fillStyle='#000';c.fillRect(0,0,W*K,H*K);c.globalCompositeOperation='lighter';
- const blob=(px,py,R,col)=>{const gr=c.createRadialGradient(px,py,0,px,py,R);gr.addColorStop(0,col+'ff');gr.addColorStop(.5,col+'99');gr.addColorStop(1,col+'00');c.fillStyle=gr;c.fillRect(px-R,py-R,2*R,2*R)};
- for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(rock[y*W+x])blob((x+.5)*K,(y+.5)*K,K*1.5,'#ff0000'); // round, overlapping blobs: no square tile edges
- if(VIS.clut&&typeof floraClusters==='function')for(const cl of floraClusters())blob(cl.x/S*K,cl.z/S*K,Math.max(.2,cl.rad+GRD.floraM)/S*K,'#00ff00');
- for(const nd of nodes)if(ore[nd[1]*W+nd[0]])blob((nd[0]+.5)*K,(nd[1]+.5)*K,GRD.oreM/S*K,'#0000ff');
- g.clearRect(0,0,W*K,H*K);g.filter='blur(3px)';g.drawImage(t,0,0);g.filter='none'}
+// splat map for the procedural ground (07-gl.js gnd()): r = rock, g = flora clusters, b = ore. 4 texels a tile, blurred, one square per chunk.
+// The texture holds the CH_N x CH_N chunks round you and wraps: chunk cx,cy lives in square cx mod CH_N, cy mod CH_N, so walking only draws the chunks that come into view.
+const SPK=4,SPM=4,gSplat=document.createElement('canvas'),gSpRaw=document.createElement('canvas');gSplat.width=gSplat.height=CS*SPK;gSpRaw.width=gSpRaw.height=(CS+2*SPM)*SPK;
+function chSplat(ch){const K=SPK,w=gSpRaw.width,c=gSpRaw.getContext('2d'),g=gSplat.getContext('2d');c.setTransform(1,0,0,1,0,0);c.globalCompositeOperation='source-over';c.fillStyle='#000';c.fillRect(0,0,w,w);c.globalCompositeOperation='lighter';c.translate((SPM-ch.cx*CS)*K,(SPM-ch.cy*CS)*K);
+ const blob=(x,y,R,col)=>{if(!chNear(ch,x,y,SPM+R))return;const px=x*K,py=y*K;R*=K;const gr=c.createRadialGradient(px,py,0,px,py,R);gr.addColorStop(0,col+'ff');gr.addColorStop(.5,col+'99');gr.addColorStop(1,col+'00');c.fillStyle=gr;c.fillRect(px-R,py-R,2*R,2*R)};
+ chAround(ch,q=>{for(const i of q.tiles)blob(tX(i)+.5,tY(i)+.5,1.5,'#ff0000')}); // round, overlapping blobs: no square tile edges
+ if(VIS.clut)chAround(ch,q=>{for(const cl of floraClusters(q))blob(cl.x/S,cl.z/S,Math.max(.2,cl.rad+GRD.floraM)/S,'#00ff00')});
+ chAround(ch,q=>{for(const n of q.nodes)if(ore.get(n[1]*W+n[0]))blob(n[0]+.5,n[1]+.5,GRD.oreM/S,'#0000ff')});
+ g.clearRect(0,0,CS*K,CS*K);g.filter='blur(3px)';g.drawImage(gSpRaw,-SPM*K,-SPM*K);g.filter='none'}
+// ---- keeps the ground pictures up to date: all of them for a new map, later one chunk a frame, nearest first ----
+let gvSlots=[],gvKey='',gvDirty=true; // gvSlots: which chunk each square of the textures shows, and what it looked like when it was drawn
+function chSig(c){let s=c.tiles.length+'';chAround(c,q=>{for(const n of q.nodes)if(chNear(c,n[0],n[1],10)&&ore.get(n[1]*W+n[0]))s+=','+n[0]+'.'+n[1]});return s}
+function groundTick(){if(!splatTex){splatTex=gl.createTexture();for(const[u,t,f]of[[gl.TEXTURE14,splatTex,gl.LINEAR],[gl.TEXTURE0,tex,gl.LINEAR]]){gl.activeTexture(u);gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,CH_N*CS*SPK,CH_N*CS*SPK,0,gl.RGBA,gl.UNSIGNED_BYTE,null);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,f);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,f);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.REPEAT);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.REPEAT)}}
+ if(!gBase){gBase=1;groundDirty=true;for(const c of chunks.values())c.base=null}
+ if(groundDirty||gvDirty){gvDirty=false;gvKey=[GSTYLE,VIS.clut,GRD.floraM,GRD.oreM,GRS.clusters,GRS.csize,GRS.colA,GRS.colB].join();if(groundDirty)for(const c of chunks.values())c.sig=null;groundDirty=false;
+  const a=Math.floor(P.x/CM),b=Math.floor(P.z/CM);gvTodo=[];for(let y=b-CH_SEEN;y<=b+CH_SEEN;y++)for(let x=a-CH_SEEN;x<=a+CH_SEEN;x++){const c=chunks.get(chK(x,y));if(!c)continue;c.sig=c.sig||chSig(c);const k=gvKey+'|'+c.sig+'|'+nests.filter(n=>chNear(c,n.cx,n.cy,5)).length,q=gvSlots[mod(y,CH_N)*CH_N+mod(x,CH_N)];if(!q||q[0]!==c||q[1]!==k)gvTodo.push([c,k,Math.hypot(x-a,y-b)])}gvTodo.sort((p,q)=>p[2]-q[2])}
+ for(let n=gvSlots.length?1:99;n>0&&gvTodo.length;n--){const[c,k]=gvTodo.shift();chSplat(c);chColour(c);const x=mod(c.cx,CH_N),y=mod(c.cy,CH_N),put=(u,t,cv)=>{gl.activeTexture(u);gl.bindTexture(gl.TEXTURE_2D,t);gl.texSubImage2D(gl.TEXTURE_2D,0,x*CS*SPK,y*CS*SPK,gl.RGBA,gl.UNSIGNED_BYTE,cv)};put(gl.TEXTURE14,splatTex,gSplat);if(!GSTYLE)put(gl.TEXTURE0,tex,c.cv);gvSlots[y*CH_N+x]=[c,k]}
+ gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,tex)}
+let gvTodo=[];
 // does n push items into belt b? A frame does through an output port that faces b's lane.
 function feeds(n,b,dp){if(!n||n.dead)return false;if(n.t==='belt')return n.lx+DX[n.d]===b.lx&&n.ly+DY[n.d]===b.ly;
  if(FR[n.t])return !n.ghost&&n.mods.some(m=>m.k==='out'&&!m.ghost&&portLane(n,m).join()===b.lx+','+b.ly);

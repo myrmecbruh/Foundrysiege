@@ -5,8 +5,8 @@ const zsNow=()=>performance.now()/1000;
 // what fire() used the zapper for, told by its own call to zapFire(kind, distance). A finger press on a machine is a tap, not a shot
 const _zsZap=zapFire;zapFire=function(kind,dist){const f0=ZP.ft;ZP.ft=null;const r=_zsZap(kind,dist),press=ZP.ft===null;if(press)ZP.ft=f0;if(r&&press){if(typeof CLK!=='undefined'&&CLK.t0!==ZS.clk){ZS.clk=CLK.t0;snd('z_tap',{vol:1.6})}ZS.press=true}else{ZS.kind=kind;ZS.d=dist;ZS.t=zsNow()}return r};
 const _zsHurt=hurt;hurt=function(t,d){if(ZS.firing)ZS.foe=t;return _zsHurt.apply(this,arguments)};
-const _zsFire=fire;fire=function(){ZS.firing=true;ZS.foe=null;ZS.press=false;ZS.d=40;const h0=mineHits;let nd=null;if(aim.hit&&!aim.b)nd=nodes.find(n=>Math.abs(n[0]-aim.cell[0])<=1&&Math.abs(n[1]-aim.cell[1])<=1&&ore[n[1]*W+n[0]]);
- const o=nd?ore[nd[1]*W+nd[0]].t:null,p=aim.hit?aim.p.slice():null;try{_zsFire.apply(this,arguments)}finally{ZS.firing=false}
+const _zsFire=fire;fire=function(){ZS.firing=true;ZS.foe=null;ZS.press=false;ZS.d=40;const h0=mineHits;let nd=null;if(aim.hit&&!aim.b)nd=nodes.find(n=>Math.abs(n[0]-aim.cell[0])<=1&&Math.abs(n[1]-aim.cell[1])<=1&&ore.get(n[1]*W+n[0]));
+ const o=nd?ore.get(nd[1]*W+nd[0]).t:null,p=aim.hit?aim.p.slice():null;try{_zsFire.apply(this,arguments)}finally{ZS.firing=false}
  if(ZS.press)return;const f=fwd(),e=eye(),at=[e[0]+f[0]*ZS.d,e[1]+f[1]*ZS.d,e[2]+f[2]*ZS.d];
  if(ZS.kind==='shoot'){snd('z_shot');if(ZS.foe)snd(ZS.foe.nest?'z_hit_fab':'z_hit_drone',{at});else if(ZS.d<39.9){const q=typeof ZH!=='undefined'&&ZH.surf,n=q==='soil'?'z_hit_soil':q==='rock'||q==='ore'?'z_hit_rock':q==='plant'?'z_hit_plant':'z_hit_hard';snd(SFX[n]?n:'z_hit_hard',{at})}}
  else if(ZS.kind==='mine'&&o){if(SFX['z_chip_'+o])snd('z_chip_'+o,{at:p});if(h0===2&&mineHits===0)snd('z_ore')}};

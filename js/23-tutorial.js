@@ -5,7 +5,7 @@
 let TUT={on:false,i:0,seed:null,mined:0,belted:0,oreIn:{io:0,co:0},pl:{fe:0,cu:0},am:0,amIn:0,shown:-1};
 const TUT_MODS=['drill','power','out'];
 const TUT_NEED=()=>{const c={};for(const k in DEF.fr1.cost)c[k]=(c[k]||0)+DEF.fr1.cost[k];for(const m of TUT_MODS)for(const k in MOD[m].cost)c[k]=(c[k]||0)+MOD[m].cost[k];return c};
-const tutOreAt=b=>{for(let j=b.y;j<b.y+b.fh;j++)for(let i=b.x;i<b.x+b.fw;i++){const o=ore[j*W+i];if(o)return o.t}return null};
+const tutOreAt=b=>{for(let j=b.y;j<b.y+b.fh;j++)for(let i=b.x;i<b.x+b.fw;i++){const o=ore.get(j*W+i);if(o)return o.t}return null};
 const onOre=b=>!!tutOreAt(b);
 // the ore a miner sits on, remembered so it still counts once the node runs dry
 const tutOre=b=>b.tOre||(b.tOre=tutOreAt(b));

@@ -28,24 +28,26 @@ const SV_W={mapSeed:[()=>mapSeed,v=>mapSeed=v],seed:[()=>seed,v=>seed=v],time:[(
  spawnQ:[()=>spawnQ,v=>spawnQ=v],plan:[()=>plan,v=>plan=v&&v.filter(Boolean)],raidNest:[()=>raidNest,v=>raidNest=v]}; // the last three point at fabricators
 // what one player has: place, health, backpack, tutorial progress
 const svPlayer=()=>{const t=svEnc(TUT);delete t.seed;delete t.html;delete t.shown;return{id:'p1',P:svEnc(P),pack:svEnc(pack),tut:t}};
-function svTerrain(){const o=[];for(const n of nodes){const q=ore[n[1]*W+n[0]];o.push(q?[n[0],n[1],q.t,q.a]:[n[0],n[1]])}return{w:W,h:H,rock:svBits(rock),nodes:o}}
-function svSetTerrain(t){if(t.w!==W||t.h!==H)throw new Error('map size');svUnbits(t.rock,rock);nodes.length=0;ore=new Array(W*H).fill(null);for(const[x,y,k,a]of t.nodes){nodes.push([x,y]);if(k)ore[y*W+x]={t:k,a}}rocksBuild()}
+// the starting area is saved whole. Further out only what differs from what the seed makes: ore that was mined there, [x, y, left]
+function svTerrain(){const o=[],a=new Uint8Array(HW*HH);for(let i=0;i<a.length;i++)a[i]=rock.get((i/HW|0)*W+i%HW)?1:0;const od=new Map(oreD);for(const c of chunks.values())chOre(c,od);for(const n of homeN){const q=ore.get(n[1]*W+n[0]);o.push(q?[n[0],n[1],q.t,q.a]:[n[0],n[1]])}return{w:HW,h:HH,rock:svBits(a),nodes:o,gen:GEN_V,wild:[...od].map(([i,a])=>[tX(i),tY(i),a])}}
+function svSetTerrain(t){if(t.w!==HW||t.h!==HH||t.gen>GEN_V)throw new Error('map size');const a=svUnbits(t.rock,new Uint8Array(HW*HH));rock=new TileMap();for(let i=0;i<a.length;i++)if(a[i])rock.set((i/HW|0)*W+i%HW,1);nodes.length=0;ore=new TileMap();for(const[x,y,k,a]of t.nodes){nodes.push([x,y]);if(k)ore.set(y*W+x,{t:k,a})}chReset(new Map((t.wild||[]).map(([x,y,a])=>[y*W+x,a])))}
 function svMake(){svRefs();const w={};for(const k in SV_W)w[k]=svEnc(SV_W[k][0](),1);w.terrain=svTerrain();w.hq=svEnc(hq);w.blds=blds.map(b=>b===hq?0:svB(b));w.nests=nests.map(n=>svEnc(n));w.enemies=enemies.map(e=>svEnc(e));
- const at=new Map();for(const[k,q]of wrecks){if(!at.has(q))at.set(q,[]);if(typeof k==='number')at.get(q).push([((k%W)+W)%W,Math.floor(k/W)])}
+ const at=new Map();for(const[k,q]of wrecks){if(!at.has(q))at.set(q,[]);if(typeof k==='number')at.get(q).push([tX(k),tY(k)])}
  w.wrecks=[...at].map(([q,c])=>{const o=svEnc(q);if(q.src)o.src=svB(q.src);return[o,c]});
  return{v:SV_V,at:Date.now(),meta:{wave:waveN,time:Math.round(time),blds:blds.length-1},world:w,players:[svPlayer()]}}
 const svUpgrade=s=>s; // old formats become the current one here
-function svApply(s){s=svUpgrade(s);const w=s.world;svSetTerrain(w.terrain);wrecks=new Map();
+function svApply(s){s=svUpgrade(s);const w=s.world;mapSeed=w.mapSeed;svSetTerrain(w.terrain);for(const d of[...w.blds,...w.wrecks.flatMap(q=>q[1].map(([x,y])=>({x,y})))])if(d)for(const k of[0,5])chLoad(Math.floor((d.x+k)/CS),Math.floor((d.y+k)/CS)); // land first: buildings look at the ore under them
+ wrecks=new Map();
  nests=w.nests.map(svDec);const q=w.hq;delete q.t;blds=[hq];
  // two passes, so that things may point at each other
  const L=w.blds.map(d=>d===0?hq:svNewB(d));Object.assign(hq,svDec(q));enemies=w.enemies.map(e=>EN[e.t]?svDec(e):null).filter(Boolean);
- grid=new Array(W*H).fill(null);LG=new Array(LW*LH).fill(null);for(let y=hq.y;y<hq.y+hq.fh;y++)for(let x=hq.x;x<hq.x+hq.fw;x++)grid[y*W+x]=hq;
+ grid=new TileMap();LG=new TileMap();for(let y=hq.y;y<hq.y+hq.fh;y++)for(let x=hq.x;x<hq.x+hq.fw;x++)grid.set(y*W+x,hq);
  blds=L.filter(Boolean);for(const b of blds){if(b===hq)continue;svMods(b);
-  if(BELTY[b.t]){LG[b.ly*LW+b.lx]=b;const i=Math.floor(b.y)*W+Math.floor(b.x);if(!grid[i])grid[i]=b}else for(let j=b.y;j<b.y+b.fh;j++)for(let i=b.x;i<b.x+b.fw;i++)grid[j*W+i]=b}
+  if(BELTY[b.t]){LG.set(b.ly*LW+b.lx,b);const i=Math.floor(b.y)*W+Math.floor(b.x);if(!grid.get(i))grid.set(i,b)}else for(let j=b.y;j<b.y+b.fh;j++)for(let i=b.x;i<b.x+b.fw;i++)grid.set(j*W+i,b)}
  for(const[o,c]of w.wrecks){if(!DEF[o.of])continue;const src=o.src&&svNewB(o.src);delete o.src;const k=svDec(o);if(src){src.dead=true;k.src=svMods(src)}if(k.mods)k.mods=k.mods.filter(m=>MOD[m.k]);if(BELTY[k.of])wrecks.set(laneKey(k.x,k.y),k);for(const[x,y]of c)wrecks.set(y*W+x,k)}
  for(const k in SV_W)if(k in w)SV_W[k][1](svDec(w[k]));for(const k in WB)inv[k]=inv[k]||0;spawnQ=spawnQ.filter(q=>EN[q.t]);if(plan&&!plan.length)plan=null;
  const p=s.players[0];Object.assign(P,svDec(p.P));pack=svDec(p.pack);tutInit();Object.assign(TUT,svDec(p.tut),{on:TUT.on,shown:-1});
- pnets=[];pnLinks=[];pnetT=0;sel=null;orderDirty=flowDirty=groundDirty=true;flowT=0;lfScan()}
+ pnets=[];pnLinks=[];pnetT=0;sel=null;orderDirty=flowDirty=groundDirty=true;flowT=0;chLast='';chTick();lfScan()}
 // ---- storage ----
 function svRead(){try{const s=JSON.parse(localStorage.getItem(SV_KEY)||'null');return s&&s.v>=1&&s.v<=SV_V&&s.world&&s.players?s:null}catch(e){return null}}
 function saveGame(say){if(!started||over||SV.busy)return false;try{localStorage.setItem(SV_KEY,JSON.stringify(svMake()));SV.last=performance.now();SV.full=false;if(say)toast('Game saved');return true}

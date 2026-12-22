@@ -13,13 +13,13 @@ const srv=http.createServer((q,r)=>{let u=q.url.split('?')[0];if(u==='/')u='/ind
    for(const[k,v]of Object.entries(inv))if(!Number.isFinite(v)||v<0)bad('inv '+k,act+' → '+v);
    for(const[k,v]of Object.entries(pack))if(!Number.isFinite(v)||v<=0)bad('pack '+k,act+' → '+v);
    for(const bb of blds){if(!Number.isFinite(bb.hp))bad('hp NaN '+bb.t,act);
-    if(BELTY[bb.t]){if(LG[bb.ly*LW+bb.lx]!==bb)bad('lane mismatch '+bb.t,act);const g=grid[(bb.ly>>1)*W+(bb.lx>>1)];if(!g||!BELTY[g.t])bad('lane tile not held',act)}else for(let j=bb.y;j<bb.y+bb.fh;j++)for(let i=bb.x;i<bb.x+bb.fw;i++)if(grid[j*W+i]!==bb)bad('grid mismatch '+bb.t,act);
+    if(BELTY[bb.t]){if(LG.get(bb.ly*LW+bb.lx)!==bb)bad('lane mismatch '+bb.t,act);const g=grid.get((bb.ly>>1)*W+(bb.lx>>1));if(!g||!BELTY[g.t])bad('lane tile not held',act)}else for(let j=bb.y;j<bb.y+bb.fh;j++)for(let i=bb.x;i<bb.x+bb.fw;i++)if(grid.get(j*W+i)!==bb)bad('grid mismatch '+bb.t,act);
     if(bb.mods){const[nx,ny,nz]=fdim(bb),seen=new Set();for(const m of bb.mods)for(const v of m.vx){const k=v.join();if(seen.has(k))bad('overlapping modules '+bb.t,act+' '+m.k);seen.add(k);if(v[0]<0||v[1]<0||v[2]<0||v[0]>=nx||v[1]>=ny||v[2]>=nz)bad('module out of frame',act+' '+m.k)}
      if(bb.fx){const n=stN(bb);if(n>bb.fx.cap+0.001)bad('storage over cap',act+' '+n+'/'+bb.fx.cap);for(const[k,v]of Object.entries(bb.st))if(!(v>0))bad('storage bad '+k,act+' '+v)}}}
-   for(let i=0;i<W*H;i++){const g=grid[i];if(g&&g.dead)bad('dead building in grid',act+' '+g.t)}
+   for(let i=0;i<W*H;i++){const g=grid.get(i);if(g&&g.dead)bad('dead building in grid',act+' '+g.t)}
    if(!Number.isFinite(pf)||!Number.isFinite(supply))bad('power NaN',act)};
   const log=[];for(let it=0;it<N;it++){const a=R();let act='';try{
-   if(a<.35){const t=pick(tools.concat(BPS.map(b=>'bp'+b.id))),x=R()*W|0,y=R()*H|0,d=R()*4|0;P.x=(x+.5)*S;P.z=(y+4)*S;act='place '+t;let bb;if(BELTY[t])for(let q=0;q<12;q++)bb=place(pick(['belt','belt',t]),Math.min(W-.5,x+(R()*4|0)/2),Math.min(H-.5,y+(R()*4|0)/2),R()*4|0,true);else bb=place(t,x,y,d,true);if(bb)act+=' ok'}
+   if(a<.35){const t=pick(tools.concat(BPS.map(b=>'bp'+b.id))),x=R()*HW|0,y=R()*HH|0,d=R()*4|0;P.x=(x+.5)*S;P.z=(y+4)*S;act='place '+t;let bb;if(BELTY[t])for(let q=0;q<12;q++)bb=place(pick(['belt','belt',t]),Math.min(W-.5,x+(R()*4|0)/2),Math.min(H-.5,y+(R()*4|0)/2),R()*4|0,true);else bb=place(t,x,y,d,true);if(bb)act+=' ok'}
    else if(a<.55){const bb=pick(blds.filter(x=>x!==hq)||[]);if(bb){P.x=bb.cx*S;P.z=(bb.cy+3)*S;act='weld '+bb.t;for(let k=0;k<40;k++){if(bb.dead)break;if(bb.ghost)weld(bb,.17);else if(bb.mods)modWeld(bb,.17)}}}
    else if(a<.65){const fr=pick(blds.filter(x=>x.mods&&!x.ghost));if(fr){act='fit';const[nx,ny,nz]=fdim(fr);modK=pick(MODS);modRot=R()*30|0;const o=MOD[modK].or[modRot%MOD[modK].or.length],an=[R()*nx|0,R()*ny|0,R()*nz|0];
      for(const av of o){const vx=o.map(v=>[v[0]-av[0]+an[0],v[1]-av[1]+an[1],v[2]-av[2]+an[2]]);let face=-1;if(MOD[modK].rule==='port'){const fs=portFaces(fr,vx[0]);face=fs.length?pick(fs):-1}if(modK==='fan')face=fanFace(fr,vx);if(!modFit(fr,modK,vx,face)){fr.mods.push({k:modK,vx,face,ghost:1,paid:0,wp:0,p:0});frameCalc(fr);act+=' '+modK;break}}}}

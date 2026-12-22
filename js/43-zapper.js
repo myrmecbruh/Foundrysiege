@@ -30,7 +30,7 @@ function zapInit(){const raw=atob(ZPB64),u8=new Uint8Array(raw.length);for(let i
 // what the Zapper would do to the thing under the crosshair; same order as fire()
 // (_fnw: unfinished or damaged; a built turret that is only short of ammo still gets the hand)
 function zapSee(){const o=eye(),f=fwd();let t=40,k=null;for(const e of enemies){const q=raySph(o,f,[e.x*S,EH[e.t],e.y*S],EN[e.t].r*S*1.4);if(q>0&&q<t){t=q;k='shoot'}}for(const n of nests){const q=raySph(o,f,[n.cx*S,.6,n.cy*S],1.5);if(q>0&&q<t){t=q;k='shoot'}}
- if(aim.hit&&aim.t<t){k=null;if(typeof clickTarget==='function'&&clickTarget()&&!_fnw(aim.b))return'hand';if(aim.b&&frameNeedsWork(aim.b)&&aim.t<16)k='weld';else if(!aim.b&&aim.t<20&&nodes.some(n=>Math.abs(n[0]-aim.cell[0])<=1&&Math.abs(n[1]-aim.cell[1])<=1&&ore[n[1]*W+n[0]]))k='mine'}return k}
+ if(aim.hit&&aim.t<t){k=null;if(typeof clickTarget==='function'&&clickTarget()&&!_fnw(aim.b))return'hand';if(aim.b&&frameNeedsWork(aim.b)&&aim.t<16)k='weld';else if(!aim.b&&aim.t<20&&nodes.some(n=>Math.abs(n[0]-aim.cell[0])<=1&&Math.abs(n[1]-aim.cell[1])<=1&&ore.get(n[1]*W+n[0])))k='mine'}return k}
 function zapWant(now){if(tool==='inspect')return'idle';if(tool!=='gun')return'build';if(ZP.pose==='hand'&&typeof CLK!=='undefined'&&CLK.b&&!CLK.foe&&CLK.t0!==ZP.tk){ZP.tk=CLK.t0;if(now-CLK.t0/1000<.2)ZP.tap=now}if(now-ZP.ft<.5)return ZP.kind;const k=zapSee();if(k!==ZP.see){ZP.see=k;ZP.seeT=now}return now-ZP.seeT>(k==='hand'&&aim.b&&/^(belt|wall)$/.test(aim.b.t)?.4:k?.12:.2)?k||'idle':ZP.pose==='build'?'idle':ZP.pose}
 // called by fire() instead of the old tracer
 // the first moment of a click on something you can open is a press with a finger, not a shot; holding goes on to zap

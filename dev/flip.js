@@ -7,7 +7,7 @@ const srv=http.createServer((q,r)=>{let u=q.url.split('?')[0];if(u==='/')u='/ind
  const r=await pg.evaluate(()=>{paused=true;const out=[];tier=3;waveT=9999;for(const k of PARTS.concat(['am','fe','cu','ic']))inv[k]=9000;
   const sig=f=>JSON.stringify(f.mods.map(m=>[m.k,m.vx,m.face]).sort());
   const clear=()=>{for(const x of blds.slice())if(x!==hq)destroy(x,true)};
-  const spot=(t,d)=>{if(t==='miner'){let bd=1e9,bi=-1;for(let i=0;i<W*H;i++)if(ore[i]&&!grid[i]){const dd=Math.hypot(i%W-hq.cx,(i/W|0)-hq.cy);if(dd<bd&&dd>6){bd=dd;bi=i}}P.x=-50*S;return place('miner',bi%W,bi/W|0,d,true)}
+  const spot=(t,d)=>{if(t==='miner'){let bd=1e9,bi=-1;for(const i of ore.m.keys())if(ore.get(i)&&!grid.get(i)){const dd=Math.hypot(tX(i)-hq.cx,tY(i)-hq.cy);if(dd<bd&&dd>6){bd=dd;bi=i}}P.x=-50*S;return place('miner',bi%W,bi/HW|0,d,true)}
    for(let a=0;a<900;a++){const rr=9+(a/30|0),x=hq.cx+Math.round(Math.cos(a*.9)*rr),y=hq.cy+Math.round(Math.sin(a*.9)*rr);P.x=-50*S;const f=place(t,x,y,d,true);if(f)return f}return null};
   const build=f=>{f.ghost=0;f.paid=1;f.hp=f.mhp;for(const m of f.mods){m.ghost=0;m.paid=1;m.hp=modMax(m)}frameCalc(f)};
   const feed={turret:'am',smelter:'io',gen:'coal',press:'fe',asm:'fe',uplink:'ic'},prodOf={miner:'io',smelter:'fe',press:'rod',asm:'am'};

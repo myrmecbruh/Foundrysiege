@@ -33,6 +33,6 @@ $('info').addEventListener('click',e=>{const bt=e.target.closest('button');if(bt
 const _snapSpec=spec;spec=function(){const s=_snapSpec();if(!s)return s;const p=PRESET[tool],drillBp=p&&p.bp&&p.m.some(m=>m[0]==='drill');if(!(FR[tool]||drillBp))return s;
  const[fw,fh]=fpOf(tool,s.d);let best=null,bd=9;
  // a blueprint with a drill lines the drill itself up with the nearest ore node its outline touches
- if(drillBp){const q=bpDrills(tool,s.d)[0];bd=99;for(const n of nodes){const i=n[1]*W+n[0];if(!ore[i]||grid[i]||n[0]<s.x-1||n[0]>s.x+fw||n[1]<s.y-1||n[1]>s.y+fh)continue;const e=Math.hypot(n[0]-s.x-q[0],n[1]-s.y-q[1]);if(e<bd){bd=e;best=n}}return best?Object.assign({},s,{x:best[0]-q[0],y:best[1]-q[1]}):s}for(const n of nodes){const i=n[1]*W+n[0];if(!ore[i]||grid[i])continue;
+ if(drillBp){const q=bpDrills(tool,s.d)[0];bd=99;for(const n of nodes){const i=n[1]*W+n[0];if(!ore.get(i)||grid.get(i)||n[0]<s.x-1||n[0]>s.x+fw||n[1]<s.y-1||n[1]>s.y+fh)continue;const e=Math.hypot(n[0]-s.x-q[0],n[1]-s.y-q[1]);if(e<bd){bd=e;best=n}}return best?Object.assign({},s,{x:best[0]-q[0],y:best[1]-q[1]}):s}for(const n of nodes){const i=n[1]*W+n[0];if(!ore.get(i)||grid.get(i))continue;
   const dx=n[0]<s.x?s.x-n[0]:n[0]>=s.x+fw?n[0]-(s.x+fw-1):0,dy=n[1]<s.y?s.y-n[1]:n[1]>=s.y+fh?n[1]-(s.y+fh-1):0,d=Math.max(dx,dy);if(d===0)return s;if(d<=1&&dx+dy<bd){bd=dx+dy;best=n}}
  if(!best)return s;return Object.assign({},s,{x:Math.min(Math.max(s.x,best[0]-fw+1),best[0]),y:Math.min(Math.max(s.y,best[1]-fh+1),best[1])})};

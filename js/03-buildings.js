@@ -3,11 +3,11 @@ function fpOf(t,d){const f=FP[t]||[1,1];return d%2===0?[f[1],f[0]]:[f[0],f[1]]}
 function mk(t,x,y,d){const[fw,fh]=fpOf(t,d);const b={t,x,y,d,fw,fh,hp:DEF[t].hp,mhp:DEF[t].hp,cx:x+fw/2,cy:y+fh/2,work:false,cd:0,out:0,ot:null,prog:0,hit:0,anim:0,cv:0};
  if(t==='belt'||t==='split'){b.it=null;b.p=0;b.k=0}if(t==='junc')b.ln=[null,null];if(t==='smelter'){b.n=0;b.in=null}if(t==='asm'){b.r=0;b.inv={fe:0,cu:0}}if(t==='miner')b.ni=(y+1)*W+x+1;
  if(t==='gen'){b.coal=0;b.burn=0}if(t==='turret'){b.am=0;b.ang=-1.57;b.tc=0;b.tgt=null;b.pri='near'}if(BELTY[t]){b.lx=Math.round(x*2);b.ly=Math.round(y*2)}b.off=false;if(t==='smelter')b.sel='auto';if(t==='gen')b.mode='always';if(t==='split'){b.mode='even';b.filt='fe'}if(t==='uplink')b.n=0;return b}
-const cellB=(x,y)=>(x<0||y<0||x>=W||y>=H)?null:grid[y*W+x];
+const cellB=(x,y)=>grid.get(y*W+x);
 // belts, routers and junctions live on their own 1 m lane grid, two lanes to a 2 m tile each way (see 35-lanes.js).
-// grid[] still holds one of a tile's lanes, so walking, enemies, plants and placement see the tile as taken.
-const LW=W*2,LH=H*2;let LG=new Array(LW*LH).fill(null);
-const laneAt=(lx,ly)=>{if(lx<0||ly<0||lx>=LW||ly>=LH)return null;const l=LG[ly*LW+lx];if(l)return l;const b=grid[(ly>>1)*W+(lx>>1)];return b&&!BELTY[b.t]?b:null};
+// grid.get() still holds one of a tile's lanes, so walking, enemies, plants and placement see the tile as taken.
+const LW=W*2,LH=H*2;let LG=new TileMap();
+const laneAt=(lx,ly)=>{const l=LG.get(ly*LW+lx);if(l)return l;const b=grid.get((ly>>1)*W+(lx>>1));return b&&!BELTY[b.t]?b:null};
 const OUTS={miner:1,smelter:1,asm:1},INS={smelter:[1],asm:[1,3],gen:[1]};
 function inCells(b){const sl=INS[b.t];if(!sl)return[];return sl.map(i=>b.d===0?[b.x-1,b.y+i]:b.d===2?[b.x+b.fw,b.y+i]:b.d===1?[b.x+i,b.y-1]:[b.x+i,b.y+b.fh])}
 function outCell(b){const d=b.d;return d===0?[b.x+b.fw,b.y+(b.fh>>1)]:d===2?[b.x-1,b.y+(b.fh>>1)]:d===1?[b.x+(b.fw>>1),b.y+b.fh]:[b.x+(b.fw>>1),b.y-1]}
@@ -33,15 +33,15 @@ function onPlayer(x,y,fw,fh){const r=.4;return P.x+r>x*S&&P.x-r<(x+fw)*S&&P.z+r>
 function wreckAt(t,x,y,d){const[fw,fh]=fpOf(t,d);let w0=null,bad=false;for(let j=y;j<y+fh;j++)for(let i=x;i<x+fw;i++){const w=wrecks.get(j*W+i);if(w){if(w0&&w0!==w)bad=true;w0=w}}
  if(!w0)return null;if(bad||w0.of!==t||w0.x!==x||w0.y!==y||w0.d!==d)return 'bad';return w0}
 function costFor(t,x,y,d){const w=wreckAt(t,x,y,d),c=DEF[t].cost;if(w&&w!=='bad'){const h={};for(const k in c)h[k]=Math.ceil(c[k]/2);return h}return c}
-function canPlace(t,x,y,d){const[fw,fh]=fpOf(t,d);if(x<0||y<0||x+fw>W||y+fh>H)return 'Out of bounds';
- for(let j=y;j<y+fh;j++)for(let i=x;i<x+fw;i++){const k=j*W+i;if(rock[k])return 'Rock in the way';if(grid[k])return 'Occupied';if(ore[k]&&!(t==='miner'||FR[t]))return 'Ore node in the way'}
- if(t==='miner'&&!ore[y*W+x])return 'Miners go on an ore node';
+function canPlace(t,x,y,d){const[fw,fh]=fpOf(t,d);
+ for(let j=y;j<y+fh;j++)for(let i=x;i<x+fw;i++){const k=j*W+i;if(rock.get(k))return 'Rock in the way';if(grid.get(k))return 'Occupied';if(ore.get(k)&&!(t==='miner'||FR[t]))return 'Ore node in the way'}
+ if(t==='miner'&&!ore.get(y*W+x))return 'Miners go on an ore node';
  if(wreckAt(t,x,y,d)==='bad')return 'Wreck in the way — salvage it first';
  for(const n of nests)if(n.x>=x-2&&n.x<x+fw+2&&n.y>=y-2&&n.y<y+fh+2)return 'Too close to a fabricator';
  if((DEF[t].tier||1)>tier)return 'Locked — reach tier '+DEF[t].tier;if(!WALK[t]&&onPlayer(x,y,fw,fh))return "You're standing there";const cc=costFor(t,x,y,d);if(!BIG[t]&&!affordP(cc))return 'Need '+costStr(cc);return null}
 function place(t,x,y,d,quiet){const e=canPlace(t,x,y,d);if(e){if(!quiet)toast(e,1);return null}const cc=costFor(t,x,y,d),w=wreckAt(t,x,y,d);if(!BIG[t])payParts(cc,true);if(w)clearWreck(w);
- const ft=PRESET[t]?PRESET[t].fr:t,b=mk(ft,x,y,d);if(FR[ft])frameInit(b,PRESET[t]?t:null);if(BIG[ft]){const fc=PRESET[t]?DEF[ft].cost:cc;b.ghost=1;b.wp=0;b.paid=0;b.cost=Object.assign({},fc);b.wt=1.5+Object.values(fc).reduce((a,v)=>a+v,0)*.12;b.hp=b.mhp*.15;b.work=false}for(let j=y;j<y+b.fh;j++)for(let i=x;i<x+b.fw;i++)grid[j*W+i]=b;blds.push(b);flowDirty=true;orderDirty=true;P.kick=.6;return b}
-function destroy(b,silent){if(b.t==='hq'){b.hp=0;return lose()}for(let j=b.y;j<b.y+b.fh;j++)for(let i=b.x;i<b.x+b.fw;i++)if(grid[j*W+i]===b)grid[j*W+i]=null;const k=blds.indexOf(b);if(k>=0)blds.splice(k,1);b.dead=true;flowDirty=true;orderDirty=true;if(sel===b)sel=null;
+ const ft=PRESET[t]?PRESET[t].fr:t,b=mk(ft,x,y,d);if(FR[ft])frameInit(b,PRESET[t]?t:null);if(BIG[ft]){const fc=PRESET[t]?DEF[ft].cost:cc;b.ghost=1;b.wp=0;b.paid=0;b.cost=Object.assign({},fc);b.wt=1.5+Object.values(fc).reduce((a,v)=>a+v,0)*.12;b.hp=b.mhp*.15;b.work=false}for(let j=y;j<y+b.fh;j++)for(let i=x;i<x+b.fw;i++)grid.set(j*W+i,b);blds.push(b);flowDirty=true;orderDirty=true;P.kick=.6;return b}
+function destroy(b,silent){if(b.t==='hq'){b.hp=0;return lose()}for(let j=b.y;j<b.y+b.fh;j++)for(let i=b.x;i<b.x+b.fw;i++)if(grid.get(j*W+i)===b)grid.set(j*W+i,null);const k=blds.indexOf(b);if(k>=0)blds.splice(k,1);b.dead=true;flowDirty=true;orderDirty=true;if(sel===b)sel=null;
  if(!silent){burst(b.cx,b.cy,1,10+b.fw*b.fh*2,'#ff9a3c',6);const w={of:b.t,x:b.x,y:b.y,d:b.d,fw:b.fw,fh:b.fh,t0:time};for(let j=b.y;j<b.y+b.fh;j++)for(let i=b.x;i<b.x+b.fw;i++)wrecks.set(j*W+i,w)}}
 function clearWreck(w){for(let j=w.y;j<w.y+w.fh;j++)for(let i=w.x;i<w.x+w.fw;i++)wrecks.delete(j*W+i)}
 function salvage(x,y){const w=wrecks.get(y*W+x);if(!w)return;const c=DEF[w.of].cost;for(const k in c)inv[k]+=Math.floor(c[k]*.4);clearWreck(w);burst(w.x+w.fw/2,w.y+w.fh/2,.3,8,'#6a5a4a',3)}
@@ -77,7 +77,7 @@ function upd(b,dt){if(b.ghost){b.work=false;b.fpw=b.fsup=b.fpol=0;if(b.hit>0)b.h
  case 'junc':for(let a=0;a<2;a++){const l=b.ln[a];if(!l)continue;l.p+=dt*BS*1.5;if(l.p>=1){l.p=1;if(give(b,l.it,l.d,l.iv))b.ln[a]=null}}break;
  case 'split':if(b.it){const td=b.td??b.d;b.p+=dt*BS*1.5;if(b.p>=1){b.p=1;if(b.mode==='even'){for(let k=0;k<3;k++){const dir=(td+[0,1,3][(b.k+k)%3])%4;if(give(b,b.it,dir,b.iv)){b.it=null;b.p=0;b.k=(b.k+k+1)%3;break}}}
   else{const o=b.mode==='over'?[0,3,1]:b.it===b.filt?[0]:(b.k%2?[1,3]:[3,1]);for(const k of o)if(give(b,b.it,(td+k)%4,b.iv)){b.it=null;b.p=0;b.k++;break}}}}break;
- case 'miner':{const o=ore[b.ni];b.work=false;if(o&&o.a>0&&b.out<10){b.work=true;b.anim+=dt*pf*4;b.cd-=dt*pf;if(b.cd<=0){b.cd=1;b.out++;b.ot=o.t;o.a--;if(o.a<=0){ore[b.ni]=null;groundDirty=true;toast(ic(o.t)+' node ran dry — expand!',1)}}}
+ case 'miner':{const o=ore.get(b.ni);b.work=false;if(o&&o.a>0&&b.out<10){b.work=true;b.anim+=dt*pf*4;b.cd-=dt*pf;if(b.cd<=0){b.cd=1;b.out++;b.ot=o.t;o.a--;if(o.a<=0){ore.set(b.ni,null);groundDirty=true;toast(ic(o.t)+' node ran dry — expand!',1)}}}
   if(b.out>0&&give(b,b.ot,b.d))b.out--;break}
  case 'smelter':{b.work=false;if(b.n>0){const p=b.in==='io'?'fe':'cu';if(b.out<20&&(b.out===0||b.ot===p)){b.work=true;b.prog+=dt*pf/2;if(b.prog>=1){b.prog=0;b.n--;b.out++;b.ot=p}}}if(b.out>0&&give(b,b.ot,b.d))b.out--;break}
  case 'asm':{const r=REC[b.r];b.work=false;if(b.out+r.k<=40&&(b.out===0||b.ot===r.out)&&Object.keys(r.in).every(k=>b.inv[k]>=r.in[k])){b.work=true;b.anim+=dt*pf*1.5;b.prog+=dt*pf/r.tm;if(b.prog>=1){b.prog=0;for(const k in r.in)b.inv[k]-=r.in[k];b.out+=r.k;b.ot=r.out}}

@@ -16,7 +16,7 @@ function efDust(x,z,n,s,v,a=.5){for(let i=0;i<n;i++){const q=Math.random()*6.283
  else efSp('kick','b',[x+Math.cos(q)*s*.3,s*.34,z+Math.sin(q)*s*.3],[Math.cos(q)*w*.6,.12*s,Math.sin(q)*w*.6],s*efR(.7,1.05),EF_DUST,a,efR(.6,1.1)*Math.sqrt(1+s),false,.9,2,0)}}
 function efClods(x,z,n,s,v){for(let i=0;i<n;i++)zhBit('hfx_soil'+(i%3),[x+efR(-s,s),.08,z+efR(-s,s)],[efR(-v,v)*.6,efR(.4,1)*v,efR(-v,v)*.6],efR(.05,.12)*(1+s*.4),EF_SOIL.map(c=>c*efR(.7,1.2)*(.3+.7*EF.day)),efR(1,1.9))}
 function efDrops(x,y,z,n,s,v){for(let i=0;i<n;i++){const q=Math.random()*6.283,w=efR(.2,1)*v;if(EF.drops.length>220)EF.drops.shift();EF.drops.push({k:'drop'+(i%3),p:[x,y,z],v:[Math.cos(q)*w,efR(.3,1)*v,Math.sin(q)*w],s:s*efR(.4,1.2),a:q,b:efR(0,6),w:efR(-9,9),t:efR(2.2,4),g:0})}}
-const efFree=(x,z)=>{const i=x/S|0,j=z/S|0;return x>0&&z>0&&i<W&&j<H&&!grid[j*W+i]};
+const efFree=(x,z)=>{const i=Math.floor(x/S),j=Math.floor(z/S);return !grid.get(j*W+i)};
 // ---- footprints: instanced squares on the ground that re-light the soil under them (they multiply it, so they fit any ground) ----
 const EF_MAX=1600;
 function efInit(){const VS=`#version 300 es

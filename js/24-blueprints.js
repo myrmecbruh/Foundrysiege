@@ -49,7 +49,7 @@ function bpRename(id,n){const bp=BPS.find(x=>x.id===id);if(!bp)return;n=String(n
 // tiles under a blueprint's drills, relative to its corner; a drill lies on one tile (or straddles two, which never fits)
 function bpDrills(t,d){const p=PRESET[t];if(!p||!p.m.some(m=>m[0]==='drill'))return[];const b=mk(p.fr,0,0,d),s=new Set();for(const[k,cv]of p.m)if(k==='drill')for(const c of cv){const v=canon(b,c[0],c[1],c[2]);s.add((v[0]>>1)+','+(v[1]>>1))}return[...s].map(q=>q.split(',').map(Number))}
 const _bpCanPlace=canPlace;canPlace=function(t,x,y,d){if(PRESET[t]&&PRESET[t].bp){const e=_bpCanPlace(PRESET[t].fr,x,y,d);if(e&&!e.startsWith('Need '))return e;
-  return bpDrills(t,d).every(q=>ore[(y+q[1])*W+x+q[0]])?null:'The whole drill must sit directly over an ore node'}return _bpCanPlace(t,x,y,d)};
+  return bpDrills(t,d).every(q=>ore.get((y+q[1])*W+x+q[0]))?null:'The whole drill must sit directly over an ore node'}return _bpCanPlace(t,x,y,d)};
 // placing applies the saved settings (port filters, recipe, switch mode, targeting)
 const _bpPlace=place;place=function(t,x,y,d,quiet){const b=_bpPlace(t,x,y,d,quiet);if(b&&PRESET[t]&&PRESET[t].set){for(const k in PRESET[t].set)b[k]=PRESET[t].set[k];frameCalc(b)}return b};
 // ghost preview: presets and blueprints draw as their frame with modules (not the old building models)

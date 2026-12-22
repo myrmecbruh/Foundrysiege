@@ -9,9 +9,9 @@ function updEnemy(e,dt){if(e.hit>0)e.hit-=dt;
  if(pd<(e.t==='fly'?3:5)){if(pd<.45+EN[e.t].r){e.ac-=dt;e.hd=Math.atan2(py-e.y,px-e.x);if(e.ac<=0){e.ac=EN[e.t].rate;hurtPlayer(EN[e.t].dmg*.6)}}else moveTo(e,px,py,dt);return}
  if(e.t==='fly'){if(!e.tg||e.tg.dead){let best=hq,bd=1e9;for(const b of blds)if(b.t==='turret'||b.t==='tesla'){const d=(b.cx-e.x)**2+(b.cy-e.y)**2;if(d<bd){bd=d;best=b}}e.tg=best}
   if(rectD(e,e.tg)[2]<.6)bite(e,e.tg,dt);else moveTo(e,e.tg.cx,e.tg.cy,dt);return}
- const cx=Math.max(0,Math.min(W-1,e.x|0)),cy=Math.max(0,Math.min(H-1,e.y|0)),ci=cy*W+cx,here=grid[ci];if(here)return bite(e,here,dt);
- let best=-1,bd=dist[ci];for(let k=0;k<8;k++){const nx=cx+N8x[k],ny=cy+N8y[k];if(nx<0||ny<0||nx>=W||ny>=H)continue;const ni=ny*W+nx;if(rock[ni])continue;if(k>=4&&(solid(nx,cy)||solid(cx,ny)))continue;if(dist[ni]<bd){bd=dist[ni];best=ni}}
- if(best<0)return moveTo(e,hq.cx,hq.cy,dt);const b=grid[best],bx=best%W+.5,by=(best/W|0)+.5;
+ const cx=Math.floor(e.x),cy=Math.floor(e.y),ci=cy*W+cx,here=grid.get(ci);if(here)return bite(e,here,dt);
+ let best=null,bd=distAt(cx,cy);for(let k=0;k<8;k++){const nx=cx+N8x[k],ny=cy+N8y[k];const ni=ny*W+nx;if(rock.get(ni))continue;if(k>=4&&(solid(nx,cy)||solid(cx,ny)))continue;const dn=distAt(nx,ny);if(dn<bd){bd=dn;best=ni}}
+ if(best===null)return moveTo(e,hq.cx,hq.cy,dt);const b=grid.get(best),bx=tX(best)+.5,by=tY(best)+.5;
  if(b){const q=rectD(e,b);if(q[2]<.4+EN[e.t].r)return bite(e,b,dt);moveTo(e,q[0],q[1],dt)}
  else moveTo(e,bx+e.ox,by+e.oy,dt)}
 function startWave(){waveN++;if(waveN%3===0||!nests.length){addNest();toast('A new fabricator has come online',1)}

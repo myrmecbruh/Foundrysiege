@@ -72,7 +72,7 @@ function stoShow(b,m,A){const L=stoPlan(b).get(m);if(!L||!L.length)return;const 
 // A machine that makes something carries a screen on a swivel, clamped to the top of one of its corner posts. It picks the corner itself: clear of what sits
 // on top, of taller neighbours and of other screens, and close to an output. It turns to face you, shows the next product and lights up as that gets done.
 function scrGoods(b){const out=[],W=b.fx.work;for(const m of W){let k=null,p=m.p||0;
-  if(m.k==='drill'){const v=m.vx.find(v=>ore[(b.y+(v[1]>>1))*W_+b.x+(v[0]>>1)]),o=v&&ore[(b.y+(v[1]>>1))*W_+b.x+(v[0]>>1)];k=o?o.t:null}
+  if(m.k==='drill'){const v=m.vx.find(v=>ore.get((b.y+(v[1]>>1))*W_+b.x+(v[0]>>1))),o=v&&ore.get((b.y+(v[1]>>1))*W_+b.x+(v[0]>>1));k=o?o.t:null}
   else if(m.k==='furnace'){const s=b.st,i=s.io||0,c=s.co||0;k=i||c?(i>=c?'fe':'cu'):m._lk||null;m._lk=k}
   else if(m.k==='press')k=b.pr;else if(m.k==='drawer')k='wire';else if(m.k==='arm')k=REC[b.ar||0].out;else continue;
   out.push({k,p:Math.min(1,p),on:!!m.on})}

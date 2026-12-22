@@ -30,7 +30,7 @@ function modFit(b,k,vx,face){const[nx,ny,nz]=fdim(b),M=MOD[k],occ=fOcc(b),set=ne
  for(const v of vx){if(v[0]<0||v[1]<0||v[2]<0||v[0]>=nx||v[1]>=ny||v[2]>=nz)return 'Does not fit inside the frame';if(occ.has(v.join()))return 'Slots taken'}
  if((M.tier||1)>tier)return 'Locked — reach tier '+M.tier;
  const outer=v=>v[0]===0||v[1]===0||v[0]===nx-1||v[1]===ny-1||v[2]===nz-1;
- if(M.rule==='bottom'){if(vx.some(v=>v[2]!==0))return 'Must be on the bottom layer';if(k==='drill'&&!vx.every(v=>ore[(b.y+(v[1]>>1))*W+b.x+(v[0]>>1)]))return 'The whole drill must sit directly over an ore node'}
+ if(M.rule==='bottom'){if(vx.some(v=>v[2]!==0))return 'Must be on the bottom layer';if(k==='drill'&&!vx.every(v=>ore.get((b.y+(v[1]>>1))*W+b.x+(v[0]>>1))))return 'The whole drill must sit directly over an ore node'}
  if(M.rule==='top'&&Math.max(...vx.map(v=>v[2]))!==nz-1)return 'Its top must be the frame\'s top layer';
  if(M.rule==='outer'&&!vx.some(outer))return 'Must be on an outer face';
  if(M.rule==='port'){if(face<0)return 'No outer face here'}
@@ -86,7 +86,7 @@ function frameUpd(b,dt){const F=b.fx;b.work=false;b.fpw=0;b.fsup=0;b.fpol=0;if(b
   if(m.k==='gencore'){if(!F.power)continue;if((m.fuel||0)<=0&&stTake(b,'coal'))m.fuel=4/m.mult;if(m.fuel>0){m.fuel-=dt;b.fsup+=40*m.mult;on=true}}
   else if(m.k==='gun'){if(!F.power||!b.st.am)continue;const used=gun(b,TUR.gun.R,b.st.am,dt,TUR.gun.dmg*pw,gunH(b,m));if(used>0){stTake(b,'am',Math.min(used,b.st.am));on=true}else on=!!b.tgt}
   else if(pw>0){const rate=m.mult*pw/60;
-   if(m.k==='drill'){const v=m.vx.find(v=>ore[(b.y+(v[1]>>1))*W+b.x+(v[0]>>1)]),ni=v&&(b.y+(v[1]>>1))*W+b.x+(v[0]>>1),o=v&&ore[ni];if(o&&o.a>0&&stN(b)<F.cap){m.p+=dt*30*rate;on=true;while(m.p>=1&&stN(b)<F.cap){m.p--;o.a--;stAdd(b,o.t);if(o.a<=0){ore[ni]=null;groundDirty=true;break}}}}
+   if(m.k==='drill'){const v=m.vx.find(v=>ore.get((b.y+(v[1]>>1))*W+b.x+(v[0]>>1))),ni=v&&(b.y+(v[1]>>1))*W+b.x+(v[0]>>1),o=v&&ore.get(ni);if(o&&o.a>0&&stN(b)<F.cap){m.p+=dt*30*rate;on=true;while(m.p>=1&&stN(b)<F.cap){m.p--;o.a--;stAdd(b,o.t);if(o.a<=0){ore.set(ni,null);groundDirty=true;break}}}}
    if(m.k==='furnace'){const lim=F.cap*.125,ok=o=>(b.st[o]||0)>0&&(b.st[o==='io'?'fe':'cu']||0)<lim,k=ok('io')&&(!ok('co')||(b.st.io||0)>=(b.st.co||0))?'io':ok('co')?'co':null;if(k){/* a plate that can't leave pauses that ore, so the other ore still gets smelted */m.p+=dt*15*rate;on=true;if(m.p>=1){m.p=0;stTake(b,k);stAdd(b,k==='io'?'fe':'cu')}}}
    if(m.k==='press'){const r=PRESS[b.pr];if(Object.keys(r.in).every(i=>(b.st[i]||0)>=r.in[i])&&stN(b)<F.cap){m.p+=dt*r.rate*rate;on=true;if(m.p>=1){m.p=0;for(const i in r.in)stTake(b,i,r.in[i]);stAdd(b,b.pr,r.k)}}}
    if(m.k==='drawer'){if(b.st.cu&&stN(b)<F.cap){m.p+=dt*15*rate;on=true;if(m.p>=1){m.p=0;stTake(b,'cu');stAdd(b,'wire',2)}}}}

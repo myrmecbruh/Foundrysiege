@@ -40,7 +40,7 @@ function prefTarget(e){let best=null,bs=0;const R=e.t==='fly'?60:14;
   if(s>0){s-=d*.01;if(s>bs){bs=s;best=b}}}return best}
 const _updEnemy=updEnemy;updEnemy=function(e,dt){e.rt=(e.rt||0)-dt;if(e.rt<=0){e.rt=1+Math.random();e.pt=prefTarget(e)}
  const t=e.pt;if(t&&!t.dead&&P.dead<=0&&Math.hypot(P.x/S-e.x,P.z/S-e.y)>(e.t==='fly'?3:5)){if(e.hit>0)e.hit-=dt;
-  if(e.t!=='fly'){const ci=(Math.max(0,Math.min(H-1,e.y|0)))*W+Math.max(0,Math.min(W-1,e.x|0)),here=grid[ci];if(here&&here!==t)return bite(e,here,dt)}
+  if(e.t!=='fly'){const ci=Math.floor(e.y)*W+Math.floor(e.x),here=grid.get(ci);if(here&&here!==t)return bite(e,here,dt)}
   const q=rectD(e,t);if(q[2]<(e.t==='fly'?.6:.4+EN[e.t].r))return bite(e,t,dt);return moveTo(e,q[0],q[1],dt)}
  _updEnemy(e,dt)};
 // tiers are earned by delivering parts to the HQ by belt (design doc): rods, gears, motors, then motors and circuits

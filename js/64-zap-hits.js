@@ -16,7 +16,7 @@ function zhPlant(o,f,tMax){if(!floraAll||!VIS.clut)return null;let best=null,bt=
   if(t0<=t1&&t0>.3&&t0<bt){bt=t0;best={t:t0,k}}}}return best}
 // what the bolt will stop on, decided before fire() runs so the bolt and the sound agree. May set a stand-in aim (restored after)
 function zhPick(){const o=eye(),f=fwd();let t=aim.hit?aim.t:99,s=null,fake=null;
- if(aim.hit){if(aim.b)s='steel';else if(aim.w)s='wreck';else if(aim.rock)s='rock';else if(nodes.some(n=>Math.abs(n[0]-aim.cell[0])<=1&&Math.abs(n[1]-aim.cell[1])<=1&&ore[n[1]*W+n[0]]))s='ore';else s='soil'}
+ if(aim.hit){if(aim.b)s='steel';else if(aim.w)s='wreck';else if(aim.rock)s='rock';else if(nodes.some(n=>Math.abs(n[0]-aim.cell[0])<=1&&Math.abs(n[1]-aim.cell[1])<=1&&ore.get(n[1]*W+n[0])))s='ore';else s='soil'}
  // a machine, wreck or ore node close enough to press, weld or mine keeps the real aim: plants and ground don't block those
  if(aim.hit&&aim.t<20&&(aim.b||s==='ore'))return{s,fake:null,plant:null};
  if(f[1]<-1e-4){const g=-o[1]/f[1];if(g<40&&g<t-.05){t=g;s='soil';fake={hit:true,t:g,b:null,w:null,rock:false,cell:[-9,-9],p:[o[0]+f[0]*g,0,o[2]+f[2]*g]}}}
@@ -49,7 +49,7 @@ function zhHit(s,p,plant){const f=fwd(),bk=zhN([-f[0]*.7,.7,-f[2]*.7]),up=[p[0]+
  zhSp('flash','b',up,[0,0,0],metal?.55:.7,fc,1,.16,true,2.2);
  if(s==='soil'){for(let i=0;i<6;i++)zhBit('hfx_soil'+(i%3),up,[bk[0]*2+zhV(3),2+zhR()*3,bk[2]*2+zhV(3)],.06+zhR()*.09,ZH_SOIL.map(c=>c*(.75+zhR()*.5)),1.4+zhR());
   for(let i=0;i<2;i++)zhSp('dust','b',up,[zhV(.5),.5+zhR()*.4,zhV(.5)],.5+zhR()*.3,ZH_DUST,.55,1.1+zhR()*.5,false,1.8,1.5);zhSparks(up,4,bk,2.5);zhSp('scorch','fl',[p[0],.02,p[2]],[0,0,0],.55+zhR()*.3,[1,1,1],.9,8,false)}
- else if(s==='rock'||s==='ore'){let m='hfx_stone',col=ZH_STONE,n=3;if(s==='ore'){const nd=nodes.find(q=>Math.abs((q[0]+.5)*S-p[0])<=S*1.6&&Math.abs((q[1]+.5)*S-p[2])<=S*1.6&&ore[q[1]*W+q[0]]);if(nd&&MESH['m_'+ore[nd[1]*W+nd[0]].t+'k0']){m='m_'+ore[nd[1]*W+nd[0]].t+'k';col=ONE3;n=typeof CHUNKS!=='undefined'?CHUNKS:3}}
+ else if(s==='rock'||s==='ore'){let m='hfx_stone',col=ZH_STONE,n=3;if(s==='ore'){const nd=nodes.find(q=>Math.abs((q[0]+.5)*S-p[0])<=S*1.6&&Math.abs((q[1]+.5)*S-p[2])<=S*1.6&&ore.get(q[1]*W+q[0]));if(nd&&MESH['m_'+ore.get(nd[1]*W+nd[0]).t+'k0']){m='m_'+ore.get(nd[1]*W+nd[0]).t+'k';col=ONE3;n=typeof CHUNKS!=='undefined'?CHUNKS:3}}
   for(let i=0;i<7;i++)zhBit(m+(i%n),up,[bk[0]*3+zhV(4),1.5+zhR()*3.5,bk[2]*3+zhV(4)],.05+zhR()*.07,col,1.4+zhR());zhSparks(up,8,bk,3.5);zhSp('dust','b',up,[zhV(.3),.4,zhV(.3)],.4,[.6,.58,.56],.45,.8,false,1.6,1.5);if(p[1]<.4)zhSp('scorch','fl',[p[0],.02,p[2]],[0,0,0],.4,[1,1,1],.8,8,false)}
  else if(s==='plant'){const F=FLORA[plant],cs=[F.c[1],F.c[3],F.c[4],F.c[5]];for(let i=0;i<7;i++)zhBit('hfx_shred'+(i%3),up,[bk[0]*1.5+zhV(2.5),1+zhR()*2.2,bk[2]*1.5+zhV(2.5)],.07+zhR()*.07,cs[i%4],1.3+zhR()*.6);
   for(let i=0;i<5;i++)zhSp('spore','b',up.map((c,j)=>c+zhV(.15)),[zhV(.6),.3+zhR()*.5,zhV(.6)],.06+zhR()*.06,F.glowC,1,1.2+zhR(),true,0,1.2);zhSparks(up,2,bk,2)}

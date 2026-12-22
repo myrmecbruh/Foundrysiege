@@ -2,8 +2,8 @@
 // Eighteen kinds of ground plant from Blender (55-flora-data.js, 3 detail levels), with patterns from 56-flora-patterns.js. They live in five
 // communities (HAB) placed by the land and by slow noise, so no spot has everything at once; at the borders two communities mix.
 // Each cluster is mostly one kind. Each kind and detail level is one drawArraysInstanced-style draw call; wind, the player's push and glow run in the shader.
-// Instances are placed once per map from cluster centres and kept only where grassMaskData() allows growth (no buildings, wrecks, fabricator
-// surroundings) and off mineral/rock footprints (grassFootData()). Every few metres the player moves, those in range are sorted into draw buffers.
+// Instances are placed chunk by chunk from cluster centres, off mineral and stone footprints (floraGrow()). Every few metres the player moves, those in range and not
+// under a building, wreck or fabricator are sorted into draw buffers (floraCull()).
 // Feet: every plant stands on a low root mound and turns see-through towards the soil with a ragged edge, so the real ground shows and there is no seam.
 // mode: 0 tilts away, 1 retracts, 2 bounces, 3 glows up near you, 4 shivers, 5 closes up. amp = how strongly.
 // c0/c1 = body root/tip, s0/s1 = skin root/tip (part 1), hc = heart (part 2), ac = accent, tx = [body, skin or heart pattern, repeats along v], fade = how high the soil climbs (model metres),
@@ -37,38 +37,47 @@ const HAB=[
  {n:'Salt field',sp:{coil:36,cells:30,bellows:22,cage:12}}];             // round ore
 for(const h of HAB){h.l=Object.entries(h.sp).map(([k,w])=>[FK[k],w]);h.t=h.l.reduce((a,q)=>a+q[1],0)}
 const habPick=(h,r)=>{let q=r*HAB[h].t;for(const[i,w]of HAB[h].l)if((q-=w)<0)return i;return HAB[h].l[0][0]};
-let habO=[0,0],habRock=null,habKey='';
-function habInit(){habKey=mapSeed;const s=Math.abs(mapSeed|0);habO=[s%977+.5,(s>>9)%983+.5]; // distance (m) to the nearest blocking stone, on tiles
- habRock=new Float32Array(W*H).fill(99);const A=[];for(let i=0;i<W*H;i++)if(rock[i])A.push(i);for(const i of A){const x=i%W,y=i/W|0;for(let j=-5;j<=5;j++)for(let k=-5;k<=5;k++){const u=x+k,v=y+j;if(u<0||v<0||u>=W||v>=H)continue;const d=Math.hypot(k,j)*S;if(d<habRock[v*W+u])habRock[v*W+u]=d}}}
+let habO=[0,0],habKey='';
+function habInit(){habKey=mapSeed;const s=Math.abs(mapSeed|0);habO=[s%977+.5,(s>>9)%983+.5]}
 // the community at a spot; j (0-1, one roll per cluster) blurs the borders so neighbours overlap over a few metres
-function habAt(x,z,j){if(habKey!==mapSeed)habInit();const w=(vnoise(x+habO[0],z+habO[1],11)-.5)*7+(j-.5)*5,i=Math.min(H-1,Math.max(0,z/S|0))*W+Math.min(W-1,Math.max(0,x/S|0));
- let o=99;for(const n of nodes)o=Math.min(o,Math.hypot((n[0]+.5)*S-x,(n[1]+.5)*S-z));if(o+w<13)return 4;if(habRock[i]+w<5)return 3;
+function habAt(x,z,j){if(habKey!==mapSeed)habInit();const w=(vnoise(x+habO[0],z+habO[1],11)-.5)*7+(j-.5)*5,tx=Math.floor(x/S),tz=Math.floor(z/S),cx=Math.floor((tx-10)/CS),cz=Math.floor((tz-10)/CS);
+ let o=99;for(let v=cz;v*CS<=tz+10;v++)for(let u=cx;u*CS<=tx+10;u++){const c=chunks.get(chK(u,v));if(c)for(const n of c.nodes)o=Math.min(o,Math.hypot((n[0]+.5)*S-x,(n[1]+.5)*S-z))}if(o+w<13)return 4;
+ const R=Math.min(5,Math.ceil((5-w)/S));for(let v=-R;v<=R;v++)for(let u=-R;u<=R;u++)if(Math.hypot(u,v)*S+w<5&&rock.get((tz+v)*W+tx+u))return 3; // stone close by
  const a=vnoise(x+habO[0]+300,z+habO[1],62)+(vnoise(x+habO[0],z+habO[1]+90,17)-.5)*.22+(j-.5)*.05,b=vnoise(x+habO[0],z+habO[1]+700,70)+(vnoise(x+habO[0]+50,z+habO[1],17)-.5)*.22+(j-.5)*.05;return a>.56?0:b>.5?1:2}
-let grassP=null,grassU={},grassDirty=true,floraAll=null,floraCl=null,floraKey='',floraAt=[1e9,1e9],floraN=0;
+// c.cl: the clusters of a chunk, c.fl: its plants, one array per kind [x, z, roll, size, ...]. floraAll and floraCl hold only what is near you
+let grassP=null,grassU={},grassDirty=true,floraAll=null,floraCl=null,floraAt=[1e9,1e9],floraN=0;
 const FLOD=[13,27]; // metres where the lighter models take over
 // ---- cluster centres: fixed per map + density; each cluster is mostly one kind ----
-function floraClusters(){const key=mapSeed+':'+VIS.clut+':'+GRS.clusters+':'+GRS.csize;if(floraCl&&floraKey===key)return floraCl;floraKey=key;
- let sd=(Math.abs(mapSeed|0)%2147483646)+1;const r=()=>(sd=(sd*16807)%2147483647)/2147483647;
- const area=W*S*H*S/10000,n=Math.round(area*GRS.clusters*Math.min(VIS.clut,3)),cl=[];
- for(let k=0;k<n;k++){const x=r()*W*S,z=r()*H*S,j=r(),h=habAt(x,z,j),
+function floraClusters(c){const key=VIS.clut+':'+GRS.clusters+':'+GRS.csize;if(c.cl&&c.ck===key)return c.cl;c.ck=key;
+ const r=chRand(c.cx,c.cy,3),n=Math.round(CM*CM/10000*GRS.clusters*Math.min(VIS.clut,3)),cl=[];
+ for(let k=0;k<n;k++){const x=(c.cx+r())*CM,z=(c.cy+r())*CM,j=r(),h=habAt(x,z,j),
   // kinds also gather: a slow noise per community steers the choice, so neighbours are often the same kind
   q0=Math.abs(((vnoise(x+h*131+habO[1],z+habO[0],13)-.5)*1.7+.5)*.78+r()*.22),q=Math.min(.9999,q0>1?2-q0:q0),ty=habPick(h,q),rad=GRS.csize*(.45+r()*.9);cl.push({x,z,ty,rad,h})}
- floraAll=null;return floraCl=cl}
-// soil stain under each cluster: soft radial gradient on the ground canvas (renderGround, 06-ground2d.js)
-function floraStain(g){const ga=hx(GRS.colA),gb=hx(GRS.colB);for(const c of floraClusters()){const so=FLORA[c.ty].soil,m=(c.x*7.3+c.z)%1,col=[0,1,2].map(k=>Math.round(so[k]*.5+(ga[k]*(1-m)+gb[k]*m)*255*.5)),
-  px=c.x/S*TS,py=c.z/S*TS,R=c.rad*1.5/S*TS,gr=g.createRadialGradient(px,py,0,px,py,R);gr.addColorStop(0,`rgba(${col},.8)`);gr.addColorStop(.6,`rgba(${col},.45)`);gr.addColorStop(1,`rgba(${col},0)`);g.fillStyle=gr;g.fillRect(px-R,py-R,2*R,2*R)}}
-function floraBuild(){const cl=floraClusters(),M=grassMaskData(),F=grassFootData(),fw=W*GF,per=FLORA.map(()=>[]),big=new Map(); // big: 1 m grid of the large plants placed so far, so they don't grow through each other
- // each plant gets its own random stream (map seed, cluster, plant), so a plant skipped near a crystal or building doesn't shift every plant after it
- let sd=1;const r=()=>(sd=(sd*16807)%2147483647)/2147483647,sz=GRS.size,s0=Math.abs(mapSeed|0);
- for(let ci=0;ci<cl.length;ci++){const c=cl[ci],n=Math.round(FLORA[c.ty].den*PI*c.rad*c.rad*GRS.dens/100);
+ return c.cl=cl}
+// soil stain under each cluster: soft radial gradient on a chunk's colour picture (06-ground2d.js), K pixels a tile
+function floraStain(g,cl,K,ch){const ga=hx(GRS.colA),gb=hx(GRS.colB);for(const c of cl){if(!chNear(ch,c.x/S,c.z/S,c.rad*1.5/S))continue;const so=FLORA[c.ty].soil,m=mod(c.x*7.3+c.z,1),col=[0,1,2].map(k=>Math.round(so[k]*.5+(ga[k]*(1-m)+gb[k]*m)*255*.5)),
+  px=c.x/S*K,py=c.z/S*K,R=c.rad*1.5/S*K,gr=g.createRadialGradient(px,py,0,px,py,R);gr.addColorStop(0,`rgba(${col},.8)`);gr.addColorStop(.6,`rgba(${col},.45)`);gr.addColorStop(1,`rgba(${col},0)`);g.fillStyle=gr;g.fillRect(px-R,py-R,2*R,2*R)}}
+// ---- the plants of one chunk. A generator, so the work can be spread over frames; buildings and wrecks are left out later, in floraCull() ----
+const GE=.68; // metres kept clear round stones and crystals
+function*floraGrow(ch){const cl=floraClusters(ch),per=FLORA.map(()=>[]),big=new Map(),foot=[]; // big: 1 m grid of the large plants placed so far, so they don't grow through each other
+ chAround(ch,q=>{for(const n of q.nodes){const o=ore.get(n[1]*W+n[0]);if(!o||!chNear(ch,n[0],n[1],8))continue;const i=nI(n),x=(n[0]+.5)*S,z=(n[1]+.5)*S; // where the crystals stand (same placement as render)
+  for(let j=0;j<3;j++){const sc=(j?1.7:3.4)*(.85+hash(i*37+j)*.3),a=j/3*6.28+hash(i+j)*2,rr=j?1.6+hash(i*41+j)*.6:0,M_=MESH['m_'+o.t+((i+j)%3)];foot.push([x+Math.cos(a)*rr,z+Math.sin(a)*rr,(M_&&M_.fr||.45)*sc+GE])}}});
+ // each plant gets its own random stream (map seed, chunk, cluster, plant), so a plant skipped near a crystal doesn't shift every plant after it
+ let sd=1,hit=0,X=0,Z=0;const r=()=>(sd=(sd*16807)%2147483647)/2147483647,sz=GRS.size,s0=Math.floor(chRand(ch.cx,ch.cy,4)()*4294967296)|0,stone=q=>{const M_=MESH['rock'+q[5]],R=(M_&&M_.fr||.45)*q[2]*.95+GE;if((q[0]-X)**2+(q[1]-Z)**2<R*R)hit=1};
+ for(let ci=0;ci<cl.length;ci++){if(ci%4===3)yield;const c=cl[ci],n=Math.round(FLORA[c.ty].den*PI*c.rad*c.rad*GRS.dens/100);
   for(let j=0;j<n;j++){sd=(Math.imul(s0^Math.imul(ci+1,0x9E3779B1)^Math.imul(j+1,0x85EBCA77),0x27D4EB2F)>>>0)%2147483646+1;r();let t2=c.ty;if(r()<.10){t2=habPick(c.h,r());if(r()<.6*Math.min(1,FLORA[c.ty].den/FLORA[t2].den/3+.3))continue}const f=FLORA[t2];
-   const g=Math.sqrt(-2*Math.log(r()+1e-6))*c.rad*.55,b=r()*2*PI,x=c.x+Math.cos(b)*g,z=c.z+Math.sin(b)*g,tx=Math.floor(x/S),tz=Math.floor(z/S),ro=r(),q=r();
-   if(tx<0||tz<0||tx>=W||tz>=H)continue;const edge=Math.exp(-g*g/(c.rad*c.rad)),sc=(f.r0[0]+(f.r0[1]-f.r0[0])*q)*(.6+.4*edge)*sz;
-   if(f.gap){const R=f.gap*sc,gx=Math.floor(x),gz=Math.floor(z);let hit=0;for(let v=-1;v<=1&&!hit;v++)for(let u=-1;u<=1&&!hit;u++){const l=big.get((gz+v)*4096+gx+u);if(l)for(let k=0;k<l.length;k+=3)if((l[k]-x)**2+(l[k+1]-z)**2<(l[k+2]+R)**2){hit=1;break}}
-    if(hit)continue;const key=gz*4096+gx,l=big.get(key);if(l)l.push(x,z,R);else big.set(key,[x,z,R])} // claimed before the building check, so building never shifts plants
-   if(!M[tz*W+tx])continue;const u=Math.floor(x/S*GF),v=Math.floor(z/S*GF);if(F[v*fw+u]>8)continue;
+   const g=Math.sqrt(-2*Math.log(r()+1e-6))*c.rad*.55,b=r()*2*PI,x=X=c.x+Math.cos(b)*g,z=Z=c.z+Math.sin(b)*g,ro=r(),q=r(),edge=Math.exp(-g*g/(c.rad*c.rad)),sc=(f.r0[0]+(f.r0[1]-f.r0[0])*q)*(.6+.4*edge)*sz;hit=0;
+   if(f.gap){const R=f.gap*sc,gx=Math.floor(x),gz=Math.floor(z);for(let v=-1;v<=1&&!hit;v++)for(let u=-1;u<=1&&!hit;u++){const l=big.get((gz+v)*W+gx+u);if(l)for(let k=0;k<l.length;k+=3)if((l[k]-x)**2+(l[k+1]-z)**2<(l[k+2]+R)**2){hit=1;break}}
+    if(hit)continue;const key=gz*W+gx,l=big.get(key);if(l)l.push(x,z,R);else big.set(key,[x,z,R])}
+   for(const o of foot)if((o[0]-x)**2+(o[1]-z)**2<o[2]*o[2]){hit=1;break}if(!hit)rocksBy(x,z,3.6,stone);if(hit)continue;
    per[t2].push(x,z,ro,sc)}}
- floraAll=per.map(a=>new Float32Array(a));floraAt=[1e9,1e9]}
+ return per.map(a=>new Float32Array(a))}
+// grows the chunks in reach, a few milliseconds a frame (all at once on a new map), and keeps the old plants until the new ones are ready
+function floraTick(){const reach=GRS.dist+34,key=[VIS.clut,GRS.clusters,GRS.csize,GRS.dens,GRS.size].join(),L=[];
+ for(let v=Math.floor((P.z-reach)/CM);v*CM<P.z+reach;v++)for(let u=Math.floor((P.x-reach)/CM);u*CM<P.x+reach;u++){const c=chunks.get(chK(u,v));if(!c)continue;const k=key+'|'+(c.sig=c.sig||chSig(c));
+  if(c.fk===k&&!grassDirty)continue;if(c.fj!==k||grassDirty){c.fj=k;c.fg=floraGrow(c)}L.push([c,k,Math.max(u*CM-P.x,P.x-(u+1)*CM,v*CM-P.z,P.z-(v+1)*CM)])}
+ grassDirty=false;if(!L.length)return;L.sort((a,b)=>a[2]-b[2]);const t0=performance.now();
+ for(const[c,k,d]of L){const now=!c.fl&&d<GRS.dist*.6;for(;;){if(!now&&performance.now()-t0>3)return;const s=c.fg.next();if(s.done){c.fl=s.value;c.fk=k;c.fg=null;floraAt=[1e9,1e9];break}}}}
 function initGrass(){FLP.make();const VS=`#version 300 es
 layout(location=0)in vec3 aP;layout(location=1)in vec2 aH;layout(location=2)in vec4 aN;layout(location=3)in vec4 iO;layout(location=4)in vec2 aU;
 uniform mat4 uVP;uniform float uT,uWind,uMode,uAmp,uDist,uGust;uniform vec2 uWDir;uniform vec3 uWk,uCam;uniform vec3 uTx;out vec3 vN,vW;out vec4 vH;out vec3 vU;flat out float vL2;
@@ -117,23 +126,18 @@ ${DL_GLSL}void main(){vec4 t=texture(uPat,vec3(vU.xy,vL2));float skin=smoothstep
    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,ix,gl.STATIC_DRAW);
    o.ib=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,o.ib);gl.enableVertexAttribArray(3);gl.vertexAttribPointer(3,4,gl.FLOAT,false,0,0);gl.vertexAttribDivisor(3,1);return o})}
  for(const f of FLORA)delete FLD[f.k];gl.bindVertexArray(null)}
-function grassMaskData(){const M=new Uint8Array(W*H),near=new Set();for(const n of nests)for(let j=-3;j<=3;j++)for(let i=-3;i<=3;i++)near.add((n.y+j)*W+n.x+i);
- for(let i=0;i<W*H;i++){const x=i%W,y=i/W|0;if(grid[i]||wrecks.has(i)||near.has(i))continue;M[i]=Math.round(255*Math.min(1,.3+vnoise(x+300,y+77,7)*.9))}return M}
-// footprint: 4 texels per tile, set where a mineral crystal stands (same placement as render), so grass stops right at the crystals
-const GF=8,GE=.7;function grassFootData(){const F=new Uint8Array(W*GF*H*GF),fw=W*GF,disc=(cx,cz,R)=>{for(let v=Math.floor((cz-R-GE)/S*GF);v<=Math.ceil((cz+R+GE)/S*GF);v++)for(let u=Math.floor((cx-R-GE)/S*GF);u<=Math.ceil((cx+R+GE)/S*GF);u++){if(u<0||v<0||u>=fw||v>=H*GF)continue;const d=Math.hypot((u+.5)*S/GF-cx,(v+.5)*S/GF-cz),q=Math.round(255*Math.min(1,Math.max(0,(R+GE-d)/GE)));if(q>F[v*fw+u])F[v*fw+u]=q}};
- for(const r of rocksL){const M_=MESH['rock'+r[5]];disc(r[0],r[1],(M_&&M_.fr||.45)*r[2]*.95)}
- for(const n of nodes){const i=n[1]*W+n[0],o=ore[i];if(!o)continue;const x=(n[0]+.5)*S,z=(n[1]+.5)*S;
-  for(let j=0;j<3;j++){const sc=(j?1.7:3.4)*(.85+hash(i*37+j)*.3),a=j/3*6.28+hash(i+j)*2,rr=j?1.6+hash(i*41+j)*.6:0,M_=MESH['m_'+o.t+((i+j)%3)],R=(M_&&M_.fr||.45)*sc,cx=x+Math.cos(a)*rr,cz=z+Math.sin(a)*rr;
-   disc(cx,cz,R)}}return F}
 // sort the plants near the player into draw buffers, one per kind and detail level (only when the player has moved a few metres)
-function floraCull(){const R=(GRS.dist+4)**2,a=FLOD[0]**2,b=FLOD[1]**2,px=P.x,pz=P.z;floraAt=[px,pz];floraN=0;
- FLORA.forEach((f,k)=>{const A=floraAll[k],o=[0,1,2].map(()=>new Float32Array(A.length)),m=[0,0,0];for(let i=0;i<A.length;i+=4){const dx=A[i]-px,dz=A[i+1]-pz,d=dx*dx+dz*dz;if(d>=R)continue;const l=d<a?0:d<b?1:2,q=o[l];let j=m[l];q[j]=A[i];q[j+1]=A[i+1];q[j+2]=A[i+2];q[j+3]=A[i+3];m[l]=j+4}
-  f.lod.forEach((L,l)=>{L.inst=m[l]/4;floraN+=L.inst;gl.bindBuffer(gl.ARRAY_BUFFER,L.ib);gl.bufferData(gl.ARRAY_BUFFER,o[l].subarray(0,m[l]),gl.DYNAMIC_DRAW)})})}
-function grassMask(){floraBuild();grassDirty=false}
+function floraCull(){const rd=GRS.dist+4,R=rd**2,a=FLOD[0]**2,b=FLOD[1]**2,px=P.x,pz=P.z,no=new Set(),L=[];floraAt=[px,pz];floraN=0;for(const n of nests)for(let j=-3;j<=3;j++)for(let i=-3;i<=3;i++)no.add((n.y+j)*W+n.x+i);
+ for(let v=Math.floor((pz-rd)/CM)-1;v*CM<pz+rd+CM;v++)for(let u=Math.floor((px-rd)/CM)-1;u*CM<px+rd+CM;u++){const c=chunks.get(chK(u,v));if(c&&c.fl&&u*CM-px<rd+9&&px-(u+1)*CM<rd+9&&v*CM-pz<rd+9&&pz-(v+1)*CM<rd+9)L.push(c.fl)} // plants reach a few metres over the edge of their chunk
+ const free=new Map(),ok=(x,z)=>{const i=Math.floor(z/S)*W+Math.floor(x/S);let f=free.get(i);if(f===undefined)free.set(i,f=!grid.get(i)&&!wrecks.has(i)&&!no.has(i));return f};
+ floraAll=FLORA.map((f,k)=>{let n=0;for(const c of L)n+=c[k].length;const o=[0,1,2].map(()=>new Float32Array(n)),m=[0,0,0];
+  for(const c of L){const A=c[k];for(let i=0;i<A.length;i+=4){const dx=A[i]-px,dz=A[i+1]-pz,d=dx*dx+dz*dz;if(d>=R||!ok(A[i],A[i+1]))continue;const l=d<a?0:d<b?1:2,q=o[l];let j=m[l];q[j]=A[i];q[j+1]=A[i+1];q[j+2]=A[i+2];q[j+3]=A[i+3];m[l]=j+4}}
+  const all=new Float32Array(m[0]+m[1]+m[2]);let at=0;f.lod.forEach((L,l)=>{const q=o[l].subarray(0,m[l]);all.set(q,at);at+=m[l];L.inst=m[l]/4;floraN+=L.inst;gl.bindBuffer(gl.ARRAY_BUFFER,L.ib);gl.bufferData(gl.ARRAY_BUFFER,q,gl.DYNAMIC_DRAW)});return all});
+ floraCl=[];const c=chAt(Math.floor(px/S),Math.floor(pz/S));if(c)chAround(c,q=>{for(const l of floraClusters(q))if(Math.abs(l.x-px)<12&&Math.abs(l.z-pz)<12)floraCl.push(l)})}
 let grassSig=-1,grassSigT=0;
 function drawGrass(SKY,fog,fd,T){if(!VIS.clut)return;if(!grassP)initGrass();
- if(--grassSigT<=0){grassSigT=15;let sg=nests.length*7919+wrecks.size*31+nodes.filter(n=>ore[n[1]*W+n[0]]).length*104729;for(let i=0;i<W*H;i++)if(grid[i])sg=(sg+i*(grid[i].t.length+1))%1000000007;if(sg!==grassSig){grassSig=sg;grassDirty=true}}
- floraClusters();if(grassDirty||!floraAll)grassMask();
+ if(--grassSigT<=0){grassSigT=15;let sg=nests.length*7919+wrecks.size*31;for(const b of blds)sg=(sg*31+b.x*2+b.y*262146)%1000000007;if(sg!==grassSig){grassSig=sg;floraAt=[1e9,1e9]}} // something was built or broken: sort again
+ floraTick();
  if(Math.hypot(P.x-floraAt[0],P.z-floraAt[1])>3)floraCull();
  gl.useProgram(grassP);const u=grassU;dlSet(u);gl.uniformMatrix4fv(u.uVP,false,VP);gl.uniform1f(u.uT,T);gl.uniform1f(u.uDist,GRS.dist);gl.uniform1f(u.uGust,GRS.gust);
  {const a=GRS.wdir*PI/180;gl.uniform2f(u.uWDir,Math.cos(a),Math.sin(a))}const e=eye();gl.uniform3fv(u.uCam,e);gl.uniform3f(u.uWk,P.x,0,P.z);

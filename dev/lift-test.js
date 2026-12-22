@@ -7,7 +7,7 @@ const srv=http.createServer((q,r)=>{let u=q.url.split('?')[0];if(u==='/')u='/ind
  const r=await pg.evaluate(()=>{window.requestAnimationFrame=()=>0;const L=[],ok=(n,v)=>L.push((v?'ok   ':'FAIL ')+n);window.L_=L;{let t=0;while(t<3000&&skyState(t).day<.95)t+=5;window.SKY0=skyState(t)}tier=3;for(const k in IT)inv[k]=9999;waveT=raidT=1e9;time+=.5;
   window.run=s=>{for(let i=0;i<s*60;i++)step(1/60)};const run=window.run;
   // open ground, 11 x 11 tiles
-  let s=null;for(let r=9;r<34&&!s;r++)for(let x=-r;x<r&&!s;x++)for(const sg of[1,-1]){const X=hq.x+x|0,Y=hq.y+r*sg|0;let k=Y>7&&Y<H-8&&X>7&&X<W-8;for(let i=-6;i<=6&&k;i++)for(let j=-6;j<=6;j++){const c=(Y+j)*W+X+i;if(grid[c]||rock[c]||ore[c])k=false}if(k){s=[X,Y];break}}
+  let s=null;for(let r=9;r<34&&!s;r++)for(let x=-r;x<r&&!s;x++)for(const sg of[1,-1]){const X=hq.x+x|0,Y=hq.y+r*sg|0;let k=Y>7&&Y<HH-8&&X>7&&X<HW-8;for(let i=-6;i<=6&&k;i++)for(let j=-6;j<=6;j++){const c=(Y+j)*W+X+i;if(grid.get(c)||rock.get(c)||ore.get(c))k=false}if(k){s=[X,Y];break}}
   const fr=(t,x,y,mods)=>{const f=place(t,x,y,0,true);f.ghost=false;f.wp=f.paid=1;for(const[k,vx,face]of mods)f.mods.push({k,vx,face,ghost:0,paid:1,wp:1,p:0});frameCalc(f);return f};
   const belt=(lx,ly,d)=>place('belt',lx/2,ly/2,d,true),bay=[[0,0,2],[1,0,2],[0,1,2],[1,1,2]];
   // A: sends plates from 3 m up, east along a straight belt, up into B; second port turns off south through a corner; third drops onto a passing belt
