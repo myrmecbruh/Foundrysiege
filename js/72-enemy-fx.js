@@ -85,7 +85,7 @@ function efNerves(c,t,dt,m0,m1){if(!EF.tex_||dt<=0||t>m1+1.1)return;const D=Math
  c.nv=(c.nv||0)+dt*(t<.3?80:(24+44*sg)*fade)*(.8+.45*z)/Math.max(1,EF.dead.length/5)*(D>45?.5:1);
  while(c.nv>1){c.nv--;const r=Math.random();efArc(c,r<.55?0:r<.78&&(EF.sp.length%3||c.k!=="wraith")?1:2,t<.3||sg>.6)}
  // the light it throws on the soil
- if((c.nl=(c.nl||0)-dt)<0){c.nl=efR(.05,.11);const a=(t<.3?1:.45+.55*sg)*fade;if(a>.05)efSp('flash','fl',[c.x,.05,c.z],[0,0,0],z*efR(2,2.8),[1,.25,.85],a*.7*(1-.35*EF.day),.14,true)}}
+ if((c.nl=(c.nl||0)-dt)<0){c.nl=efR(.05,.11);const a=(t<.3?1:.45+.55*sg)*fade;if(a>.05)dlFlash([c.x+efR(-.5,.5)*z,.5+.6*z,c.z+efR(-.5,.5)*z],3+4*z,DL_MAG,a*.9,.14)}}
 // one frame: queue bodies, puddles and droplets for the mirror shader, move the sprites. Runs with zhDraw inside render()
 function efStep(T){EF.T=T;if(!EF.ok){if(!EF.bad&&FOE.ok&&ZH.ok&&typeof FXD_HEAD!=='undefined')try{efInit()}catch(e){EF.bad=1;console.error('enemy effects off:',e)}return}
  EF.tex_=ZH.tex.arc0&&ZH.tex.arc1&&ZH.tex.arc2&&ZH.tex.arc3&&ZH.tex.flare;
@@ -94,7 +94,7 @@ function efStep(T){EF.T=T;if(!EF.ok){if(!EF.bad&&FOE.ok&&ZH.ok&&typeof FXD_HEAD!
  for(const c of EF.dead){const A=FXD_HEAD.anim[c.k],s=EF_SET[c.k],[m0,m1]=A.melt;c.t+=dt;const t=c.t;
   while(c.i<A.hits.length&&A.hits[c.i][0]<=t){const[,f,l,p]=A.hits[c.i++],[hx_,hz]=efAt(c.x,c.z,c.h,f,-l),q=Math.min(1.6,.35+p*.45);if(!efFree(hx_,hz))continue;efDust(hx_,hz,Math.round(3+q*4),.35+q*.75,1.2+q*1.6,.5);efClods(hx_,hz,Math.round(1+q*3),q*.5,1.5+q*1.4);efDrops(hx_,.15+q*.2,hz,Math.round(2+q*4),.04+q*.06,1.4+q*1.6)}
   const under=m1+.7;if(t<under){const off=Math.min(1,1.6*Math.max(0,1-t/(m0+.8*(m1-m0)))),g=t<.12?2.4:off*(Math.sin(t*37+c.sd)*Math.sin(t*23+c.sd*3)>-.25*off?1.05+1.1*efSurge(c,t):.3);
-   {const f=DL_FOE[{stalker:'crawl',wraith:'fly',colossus:'brute',fabricator:'nest'}[c.k]];dlHold([c.x,c.y+Math.max(.35,f[0]*Math.max(.2,off)),c.z],f[1],DL_MAG,f[2]*Math.min(1.8,g)*.8*Math.min(1,(under-t)*2))} // real light that follows its glow (06-lights.js)
+   {const f=DL_FOE[{stalker:'crawl',wraith:'fly',colossus:'brute',fabricator:'nest'}[c.k]];dlHold([c.x,c.y+Math.max(.35,f[0]*Math.max(.2,off)),c.z],f[1],DL_MAG,f[2]*Math.min(1.8,g)*.4*Math.min(1,(under-t)*2))} // real light that follows its glow (06-lights.js)
    foeAdd(c.k,c.x,c.y-s.sink*efS((t-m1+.35)/1.05),c.z,c.h,c.ph,0,c.roll*Math.max(0,1-t*4),t<.1?.6:0,g,Math.max(1e-4,Math.min(1,t/A.T)))}
   efNerves(c,t,dt,m0,m1);
   const a=m0+.45*(m1-m0),end=m1+s.stay,up=efS((t-a)/(m1-a+.4)),dry=efS((end-t)/4);if(up>0&&dry>0)foeAdd('puddle_'+c.k,c.x,.012,c.z,c.h,Math.max(.02,up*dry),0,0,0,0,-(.72+.28*up)*(.86+.14*dry));

@@ -1,4 +1,4 @@
-// ---------- muzzle flashes: gun turrets, ship guns, lightning and the Zapper (v1.77) ----------
+// ---------- muzzle flashes: gun turrets, ship guns, lightning and the Zapper (v1.79) ----------
 // Pictures from Photoshop (tx/fx_mz_*: jet = flame along the barrel, star = seen from the front, arc = electric burst, shot = glowing round), shell casing from
 // Blender (74-flash-data.js). Sources: models/flash. All four pictures are white and take their colour here. The light itself is in 06-lights.js.
 const MF={vm:[],act:-9,actC:null,col:{gun:[1,.62,.24],arc:[.6,.42,1],shoot:[.36,.68,1],mine:[.42,.9,1],mineHit:[1,.66,.26],weld:[1,.5,.14],build:[.4,1,.72],del:[1,.3,.14]}};

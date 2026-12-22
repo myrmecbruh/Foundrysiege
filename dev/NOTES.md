@@ -409,3 +409,11 @@ Check: `node dev/placement-test.js . [screenshot prefix]`.
 
 ## v1.77 – turrets sound powerful (user: "I want turrets to be more powerful and SOUND like it too")
 - g_shot and g_hq remade (make/r_fight.py): deep thump, harder crack, mid bark, recording pitched lower, longer room tail (.9 s); louder (-15/-17) and carry further (ref 9). Kept mid-heavy so small speakers still hear the punch.
+
+## v1.79 – light from flashes and enemies, muzzle flashes, stronger turrets (user: "muzzle flashes with real colored lighting for multitool functions and turrets. have enemies cast light from their magenta things. I want turrets to be more powerful")
+- 06-lights.js: up to 10 point lights a frame (5 on touch screens), added in every world shader through DL_GLSL (ptL) and dlSet(uniforms): 07 main + ground, 16 plants, 32 textured, 34 enemies. No shadows. dlFlash(p, r, colour, strength, seconds) for a flash, dlHold(...) each frame for a steady glow. Lights are ranked by strength and distance and fade out by rank. A new world shader needs DL_GLSL, the three uniforms and dlSet too.
+- Enemy glow: DL_FOE (height, reach, strength), in step with foeGlow, so it stutters when badly hurt; a dying body's light follows its glow, and its shorting nerves flash real light too, in 72-enemy-fx.js.
+- 75-flashes.js: gun() only sets b.tf / b.fl; the shot is drawn from the barrels in the gunTilt wrapper (left and right pair take turns, recoil .2 m). mfArc = lightning, mfZap = Zapper (weld amber, mine cyan with amber at the ore, shoot blue, build green, disassemble red), drawn after the tool through MF.vm.
+- Turret numbers live in TUR (00-core.js). Gun 14 dmg x 4/s, 24 m -> 45 x 2.5/s, 30 m (56 -> 112 a second, 240 -> 150 ammo a minute). Ship guns 7 -> 14 a shot. Arc 30 -> 60, 16 -> 20 m.
+- Pictures: models/flash has the Photoshop scripts for fx_mz_jet/star/arc/shot and the Blender casing. Until they are made on the PC, ZH_PIC in 64 borrows fx_flash and fx_spark, and no casings fly. To finish: run casing.py and make_flash.ps1, copy the PNGs to tx/, run pack.py, empty ZH_PIC, add 74-flash-data.js to index.html (NS + 1).
+- Test and stills: node dev/flash-test.js . /tmp/x night|day.
