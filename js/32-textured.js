@@ -106,15 +106,14 @@ function txMod(b,m,T){const k=txName(m.k);if(!txOK(k)||!txR(b,m))return;const[nx
   if(live&&m.ko&&Math.random()<.04)burst(A[9]/S,A[11]/S,A[10]+.5,2,'#ffd060',3);
   if(on&&m.k==='drill'&&(!b.up||m.ext>.9*m.dep)&&Math.random()<.06)burst((x0+cw[0])/S,(z0+cw[1])/S,b.up?b.up-m.ext:.2,2,'#9a8a74',3);if(on&&m.k==='furnace'&&Math.random()<.05)burst((x0+cw[0])/S,(z0+cw[1])/S,cw[2]+1.4+(b.up||0),1,'#ff9a40',2);
   if(on&&m.k==='arc'&&m.vx.length){const at2=p=>[0,1,2].map(i=>A[9+i]+A[i]*p[0]+A[3+i]*p[1]+A[6+i]*p[2]),a=at2([1.5,.5,1.85]),c=at2([.5,2.5,1.85]);let pv=a;for(let i=1;i<=6;i++){const t=i/6,j=i<6?.25:0,q=a.map((v,r)=>v+(c[r]-v)*t+(Math.random()-.5)*j),dx=q[0]-pv[0],dy=q[1]-pv[1],dz=q[2]-pv[2];put('boxc',(q[0]+pv[0])/2,(q[1]+pv[1])/2,(q[2]+pv[2])/2,Math.atan2(-dz,dx),Math.atan2(dy,Math.hypot(dx,dz)),0,Math.hypot(dx,dy,dz),.05,.05,[.8,.7,1],1);pv=q}}
-  // lift belt on upper ports: plates move toward -Y (shader q.y=p.y-off), and Y points down for outputs, up for inputs, so offset by -ph to run outputs down, inputs up
-  if(port&&(m.vx[0][2]>0||b.up)&&m.face>=0&&m.face<4){const w=slotW(b,m.vx[0]),dx=DX[m.face],dz=DY[m.face];{const H_=w[1]-.42,n_=Math.max(1,Math.round(H_/1.1)),hh=H_/n_,q=out2?1:-1,tx=-dz,tz=dx,ph=paused?0:(T*BS/hh)%1;
-   for(let s_=0;s_<n_;s_++){const L=[tx*.9,0,tz*.9,0,hh*-q,0,dx,0,dz,w[0]+dx*.52-tx*.45,s_*hh+(q>0?hh:0),w[2]+dz*.52-tz*.45];txPut('belt0',L,1,1,h,2);txPut('belt1',L,1,1,h,2,1,-ph);txPut('belt1',L,1,1,h,2,1,1-ph)}}}}};
+  if(port&&(m.vx[0][2]>0||b.up)&&m.face>=0&&m.face<4)lfDraw(b,m,h)}}; // the conveyor lift: 77-lift.js
+let liftLane=b=>false;
 // belts, corners, routers and junctions: one 1 m lane each, the size they were modelled at
 const _txBld3=bld3;bld3=function(b,T){const k=b.t==='belt'?(b.cv?'curve':'belt'):b.t==='split'?'router':b.t==='junc'?'junc':'';if(!k){_txBld3(b,T);return}if(!txOK(k))return;TXG=GH?txTint(GH,GH[3]+.2):b.ghost?txTint([.45,.85,1],.25+.35*(b.wp||0)):0;
  const hit=b.hit>0?.55:0,cx=b.cx*S,cz=b.cy*S,dx=DX[b.d],dz=DY[b.d];let X,Y; // X = model's right, Y = slot y (opposite to the belt's flow for straights)
  if(k==='curve'){X=[dx,dz];const q=b.cv>0?1:-1;Y=[-dz*q,dx*q]}else{X=[-dz,dx];Y=[-dx,-dz]}
  const A=[X[0],0,X[1],Y[0],0,Y[1],0,1,0,cx-(X[0]+Y[0])/2,0,cz-(X[1]+Y[1])/2];txPut(k+'0',A,1,1,hit,2);
- if(k==='belt'||k==='curve'){const ph=paused?0:(T*BS)%1,c=k==='belt'?1:2;txPut(k+'1',A,1,1,hit,2,c,ph);txPut(k+'1',A,1,1,hit,2,c,ph-1)
+ if(k==='belt'||k==='curve'){const ph=paused?0:(T*BS)%1,c=k==='belt'?1:2;if(!liftLane(b)){txPut(k+'1',A,1,1,hit,2,c,ph);txPut(k+'1',A,1,1,hit,2,c,ph-1)}
   // something feeding this belt from the side gets a short bridge over the side rail
-  if(k==='belt')for(const sd of[1,3]){const d=(b.d+sd)%4,ux=DX[d],uz=DY[d],n=laneNb(b,d);if(!feeds(n,b))continue;const w=.85,l=.21,tx=-uz,tz=ux;txPut('belt0',[tx*w,0,tz*w,ux*l,0,uz*l,0,.55,0,cx+ux*.31-tx*w/2,.2,cz+uz*.31-tz*w/2],1,1,hit,2);txPut('belt1',[tx*w,0,tz*w,ux*l,0,uz*l,0,.55,0,cx+ux*.31-tx*w/2,.2,cz+uz*.31-tz*w/2],1,1,hit,2,1,0)}}TXG=0};
+  if(k==='belt')for(const sd of[1,3]){const d=(b.d+sd)%4,ux=DX[d],uz=DY[d],n=laneNb(b,d);if(!feeds(n,b)||FR[n.t]&&(n.up||!n.mods.some(m=>m.k==='out'&&!m.vx[0][2]&&portLane(n,m).join()===b.lx+','+b.ly)))continue;const w=.85,l=.21,tx=-uz,tz=ux;txPut('belt0',[tx*w,0,tz*w,ux*l,0,uz*l,0,.55,0,cx+ux*.31-tx*w/2,.2,cz+uz*.31-tz*w/2],1,1,hit,2);txPut('belt1',[tx*w,0,tz*w,ux*l,0,uz*l,0,.55,0,cx+ux*.31-tx*w/2,.2,cz+uz*.31-tz*w/2],1,1,hit,2,1,0)}}TXG=0};
 try{if(gl)txInit()}catch(e){console.error('textured models failed:',e);TXR.P=null;TXR.done=true;if(window.__ldCheck)window.__ldCheck()}

@@ -7,7 +7,7 @@ const SLAB=[[0,0,0],[1,0,0],[0,1,0],[1,1,0]],CUBE=SLAB.concat(SLAB.map(v=>[v[0],
 const MOD={
  power:{n:'Power hookup',v:[[0,0,0]],cost:{wire:2,fe:1},rule:'port',c:'#d9b23a',d:'Connects the frame to the power grid. Needed by every powered module.'},
  in:{n:'Input port',v:[[0,0,0]],cost:{fe:2},rule:'port',c:'#3f7fd0',d:'Accepts items from a belt on the side it faces.'},
- out:{n:'Output port',v:[[0,0,0]],cost:{fe:2},rule:'port',c:'#e8a030',d:'Pushes products onto a belt on the side it faces. Above the bottom layer a chute drops them down.'},
+ out:{n:'Output port',v:[[0,0,0]],cost:{fe:2},rule:'port',c:'#e8a030',d:'Pushes products onto a belt on the side it faces. Above the bottom layer a conveyor lift carries them down.'},
  store:{n:'Storage bay',v:SLAB,cost:{fe:4},c:'#7a8494',d:'+200 item storage.'},
  armor:{n:'Armour',v:[[0,0,0],[1,0,0]],cost:{arm:2},rule:'outer',c:'#5c636d',d:'200 HP shield: absorbs hits from its side before they reach what is behind it. Must sit on an outer face.'},
  drill:{n:'Drill head',v:SLAB,cost:{motor:1,gear:2,fe:2},rule:'bottom',pow:8,pol:1,c:'#c48a3a',d:'Bottom layer, whole drill directly over an ore node: 30 ore/min. The frame stands on legs over the ore and the bit reaches down to it.'},
@@ -69,9 +69,15 @@ function frameUses(b){const u=new Set(),add=o=>{for(const i in o)u.add(i)};
  for(const m of b.mods){if(m.ghost||m.ko)continue;switch(m.k){case 'furnace':u.add('io').add('co');break;case 'press':add(PRESS[b.pr].in);break;case 'drawer':u.add('cu');break;case 'arm':add(REC[b.ar||0].in);break;case 'gencore':u.add('coal');break;case 'gun':u.add('am');break;case 'repair':u.add('fe');break;case 'dish':u.add('ic');break}}
  return u}
 // item arriving from a belt in lane (sx,sy)
-function frameAccept(b,item,sx,sy){if(b.ghost||!b.fx)return false;if(b.fin!=='any'&&item!==b.fin)return false;
- for(const p of b.fx.ins){const l=portLane(b,p);if(l[0]===sx&&l[1]===sy){if(b.fx.prod.size&&!b.fx.prod.has(item)&&stN(b)>=b.fx.cap*.75)return false;
-  const ks=frameIns(b);if(ks.length>1&&ks.includes(item)&&(b.st[item]||0)>=b.fx.cap*.75/ks.length)return false;return stAdd(b,item)}}return false} // inputs leave a quarter of storage free for products
+function frameAccept(b,item,sx,sy){if(b.ghost||!b.fx)return false;
+ for(const p of b.fx.ins){const l=portLane(b,p);if(l[0]===sx&&l[1]===sy)return frameTakes(b,item)&&stAdd(b,item)}return false}
+// is there room for one more of item? Inputs leave a quarter of storage free for products. Items still on a lift to this machine count as stored (77-lift.js)
+let lfTransit=b=>null;
+function frameTakes(b,item){if(b.ghost||!b.fx||(b.fin!=='any'&&item!==b.fin))return false;const tr=lfTransit(b),n=stN(b)+(tr?Object.values(tr).reduce((a,v)=>a+v,0):0);if(n+1>b.fx.cap)return false;
+ if(b.fx.prod.size&&!b.fx.prod.has(item)&&n>=b.fx.cap*.75)return false;
+ const ks=frameIns(b);return!(ks.length>1&&ks.includes(item)&&(b.st[item]||0)+(tr&&tr[item]||0)>=b.fx.cap*.75/ks.length)}
+// an output port hands one item to t, the belt or machine in its lane; ports with a lift: 77-lift.js
+let outPut=(b,p,t,k,l)=>accept(t,k,l[0]-DX[p.face],l[1]-DY[p.face]);
 // ingredients the work modules use; with two or more, each gets an equal share of the input room, so a pile of one (iron) can't lock out the other (copper)
 function frameIns(b){const s=new Set();for(const m of b.fx.work){if(m.k==='furnace'){s.add('io');s.add('co')}if(m.k==='press')for(const i in PRESS[b.pr].in)s.add(i);if(m.k==='drawer')s.add('cu');if(m.k==='gencore')s.add('coal');if(m.k==='arm'&&typeof REC!=='undefined')for(const i in REC[b.ar||0].in)s.add(i)}return[...s]}
 const PRESS={rod:{in:{fe:1},k:1,rate:30},gear:{in:{fe:2},k:1,rate:15},arm:{in:{fe:3},k:1,rate:10}};
@@ -87,7 +93,7 @@ function frameUpd(b,dt){const F=b.fx;b.work=false;b.fpw=0;b.fsup=0;b.fpol=0;if(b
   m.on=on;if(on){b.work=true;b.fpw+=M.pow||0;b.fpol+=M.pol||0}}
  // output ports push products (anything, if the frame makes nothing)
  for(const p of F.outs){p.cd=(p.cd||0)-dt;if(p.cd>0)continue;const l=portLane(b,p),t=laneAt(l[0],l[1]);if(!t||t===b)continue;
-  const use=F.prod.size?frameUses(b):null;for(const k of Object.keys(b.st)){if(use&&!F.prod.has(k)&&use.has(k))continue;if(b.fout!=='any'&&k!==b.fout)continue;if(accept(t,k,l[0]-DX[p.face],l[1]-DY[p.face])){stTake(b,k);p.cd=.25;break}}}}
+  const use=F.prod.size?frameUses(b):null;for(const k of Object.keys(b.st)){if(use&&!F.prod.has(k)&&use.has(k))continue;if(b.fout!=='any'&&k!==b.fout)continue;if(outPut(b,p,t,k,l)){stTake(b,k);p.cd=.25;break}}}}
 // ---------- aiming into a frame's slots ----------
 function frameRay(){const o=eye(),f=fwd();let best=null;
  for(const b of blds){if(!FR[b.t]||b.dead)continue;const[nx,ny,nz]=fdim(b),x0=b.x*S,z0=b.y*S,mn=[x0,0,z0],mx=[x0+nx,nz,z0+ny];

@@ -417,3 +417,11 @@ Check: `node dev/placement-test.js . [screenshot prefix]`.
 - Turret numbers live in TUR (00-core.js). Gun 14 dmg x 4/s, 24 m -> 45 x 2.5/s, 30 m (56 -> 112 a second, 240 -> 150 ammo a minute). Ship guns 7 -> 14 a shot. Arc 30 -> 60, 16 -> 20 m.
 - Pictures (since v1.81): white fx_mz_jet/star/arc/shot from Photoshop (models/flash/*.jsx, make_flash.ps1), tinted in the game; shell casing from Blender (casing.py -> casing.json, pack.py -> js/74-flash-data.js).
 - Test and stills: node dev/flash-test.js . /tmp/x night|day.
+
+## v1.82 – conveyor lifts on raised ports (user: "make belts that run vertically into conveyor lifts that use the same blades as the belts almost like elevators, and merge into them seamlessly; make sure each item sits on one blade elevator")
+- js/77-lift.js, parts js/76-lift-data.js + tx/lift_* (models/lift, Blender). Every raised port (upper slot or a frame on legs) gets one; it replaces the vertical belt strip in txMod.
+- One number line u per lift: blades sit every .25, pass at belt speed and stay in step with `time*BS`, so the lift's blades are the belt's blades where they meet. lfPath() turns u into a place; the column runs at twice belt speed, which spreads the blades to .5 m. In a lane with a lift the belt leaves its own blades out (liftLane) and lfDraw draws them all.
+- Lane shapes (lfShape): straight belt, turning belt, or 'drop' = hopper over a passing belt, router, junction or bare ground.
+- Items really travel now (before, they jumped between port and belt): m.lf.q holds them, each tied to one blade. Items on the way up count as stored (frameTakes, lfTransit). If the first one can't get off, the whole lift stops. Taking the port apart puts them back in the machine. Throughput is still a full belt, 120 a minute.
+- A port facing straight into another machine still hands over directly, without a lift.
+- Test and stills: `node dev/lift-test.js . [picture prefix] [names]`.
