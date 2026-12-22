@@ -5,11 +5,19 @@
 <meta name="claude:search" content="A first-person 3D factory-building survival game. Walk the floor, place miners, conveyor belts, smelters, assemblers and generators, and defend the plant with turrets against waves of biomechanical drones from enemy fabricators. Smog from your machines turns the air green and makes waves bigger. Similar to factory-automation and tower-defense games.">
 <link rel="stylesheet" href="style.css">
 </head><body>
-<div id="load"><div class="lc"><h1>Foundry Siege</h1><div class="lbar"><i id="lfill"></i></div><div id="lmsg">Loading game code…</div></div></div>
+<div id="load"><div class="lc"><h1>Foundry Siege</h1><div class="lbar"><i id="lfill"></i></div><div id="lmsg">Loading game code…</div>
+<!-- CHANGELOG: newest first, keep exactly 5, one short line each. Each new version adds its line on top and drops the bottom one. -->
+<ul id="lchg">
+<li><b>v1.67</b> Latest changes shown while loading</li>
+<li><b>v1.66</b> Faster start: old shapes no longer built</li>
+<li><b>v1.65</b> Old blueprints get the new assembler arm</li>
+<li><b>v1.64</b> Dramatic wrecks: fire, sparks, smoke</li>
+<li><b>v1.63</b> Zapper hits have their own effects and sounds</li>
+</ul></div></div>
 <script>/* loading screen: counts the game's scripts, then the textures each module asks for (every new Image), then hides once the world is built and drawn */
 (function(){const NS=60,L={s:0,i:0,id:0,ready:false},f=document.getElementById('lfill'),m=document.getElementById('lmsg');
  const show=()=>{const p=L.ready?1:Math.min(.98,.55*L.s/NS+(L.i?.43*L.id/L.i:0));f.style.width=(p*100).toFixed(1)+'%';m.textContent=L.s<NS?'Loading game code… '+L.s+'/'+NS:L.id<L.i||typeof TXR==='undefined'||TXR.pend>0?'Loading textures… '+L.id+'/'+L.i:'Building the world…'};
- addEventListener('load',e=>{if(e.target&&e.target.tagName==='SCRIPT'){L.s++;show()}},true);
+ document.addEventListener('load',e=>{if(e.target&&e.target.tagName==='SCRIPT'){L.s++;show()}},true);
  const I=window.Image;window.Image=function(w,h){const i=new I(w,h);L.i++;let d=false;const ok=()=>{if(d)return;d=true;L.id++;show();check()};i.addEventListener('load',ok);i.addEventListener('error',ok);show();return i};window.Image.prototype=I.prototype;
  let win=false;const check=()=>{if(!win||L.id<L.i||L.ready||typeof TXR==='undefined'||TXR.pend>0)return;L.ready=true;show();requestAnimationFrame(()=>requestAnimationFrame(()=>{const e=document.getElementById('load');e.classList.add('out');setTimeout(()=>e.remove(),450)}))};
  window.__ldCheck=check;addEventListener('load',e=>{if(e.target===document||e.target===window){win=true;L.s=NS;show();setTimeout(check,50)}});show()})();</script>
