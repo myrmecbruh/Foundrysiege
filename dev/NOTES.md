@@ -362,3 +362,8 @@ js/57-zap-hits.js wraps fire(): zhPick() picks what a shot stops on (soil, rock,
 
 ## v1.66 – last leftovers of the old models gone (user: "we do not need to bloat load with old assets as backups")
 - 08-geom.js no longer builds the old creature, grass, belt-curve and screen shapes at load; bld3() in 09-models.js draws only the wall. RULE: no old model stays in the game as a backup.
+
+## v1.67 – belt items and wall remade in Blender (user's picks)
+- 10 crafted items: 59-items-data.js + tx/items_*, drawn by 60-items.js (itPut). They point along the belt (itDir) and fade in port darkness (mode 3 in 32-textured.js). Sources: models/belt_items.
+- Wall = mix of options A and C (sloped body, big overlapping plates, red panels in the trim): 61-wall-data.js + tx/wall_*, drawn by 62-wall.js. The shape follows the walls next to it (WLT: neighbour pattern -> shape + quarter turns). Looks only: size, health, cost unchanged. Sources: models/wall (wall.py, wall_bake.py, wall_pack.py).
+- The old item and wall blocks are gone; no fallback. The toolbar and pack icons are still the old drawings.
