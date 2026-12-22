@@ -1,0 +1,82 @@
+// ---------- zapper bolts hit the ground and props (v1.63, real assets v1.64) ----------
+// v1.64: every piece is a made asset. Debris meshes come from Blender (models/hit_fx/debris.py, packed in 57-hit-fx-data.js),
+// the spark, flash, dust, spore and scorch pictures from Photoshop (tx/fx_*.png, sources models/hit_fx/*.psd).
+// A shot that hits no drone now stops on whatever it meets first: soil, stone, ore, a plant, a machine or a wreck, with its own
+// hit effect and sound. Plants are found here (they live only on the GPU, 16-grass.js) and the ground is caught even when the aim
+// ray steps past it at a steep angle. Nothing is damaged: only the look and sound change.
+// Plant sizes per kind, from the LOD 0 meshes of 55-flora-data.js: [height, radius] at scale 1.
+const ZH_SZ={needle:[.35,.07],tube:[.35,.08],coil:[.19,.08],ribbon:[.47,.05],bulb:[.31,.16],coral:[.21,.1],tent:[.34,.11],scroll:[.32,.13],harp:[.36,.14],hoops:[.28,.12],plates:[.32,.12],bellows:[.32,.13],cage:[.25,.13],cells:[.27,.14],updrip:[.33,.14],knot:[.23,.11],hand:[.24,.13],maze:[.15,.15]};
+const ZH={surf:null,bits:[],sp:[],ok:false,tex:{},P:null,last:0};
+// nearest plant along the ray within tMax: {t,k} or null
+function zhPlant(o,f,tMax){if(!floraAll||!VIS.clut)return null;let best=null,bt=tMax;const R2=(tMax+2)**2,a=f[0]*f[0]+f[2]*f[2];if(a<1e-6)return null;
+ for(let k=0;k<floraAll.length;k++){const A=floraAll[k],sz=ZH_SZ[FLORA[k].k]||[.3,.1];for(let i=0;i<A.length;i+=4){const dx=A[i]-o[0],dz=A[i+1]-o[2];if(dx*dx+dz*dz>R2)continue;
+  const sc=A[i+3],r=sz[1]*sc,h=sz[0]*sc,b=dx*f[0]+dz*f[2],c=dx*dx+dz*dz-r*r,d=b*b-a*c;if(d<0)continue;const q=Math.sqrt(d);let t0=(b-q)/a,t1=(b+q)/a;
+  // clip to the plant's height: y = o.y + f.y t between 0 and h
+  if(Math.abs(f[1])>1e-6){let y0=(0-o[1])/f[1],y1=(h-o[1])/f[1];if(y0>y1)[y0,y1]=[y1,y0];t0=Math.max(t0,y0);t1=Math.min(t1,y1)}else if(o[1]<0||o[1]>h)continue;
+  if(t0<=t1&&t0>.3&&t0<bt){bt=t0;best={t:t0,k}}}}return best}
+// what the bolt will stop on, decided before fire() runs so the bolt and the sound agree. May set a stand-in aim (restored after)
+function zhPick(){const o=eye(),f=fwd();let t=aim.hit?aim.t:99,s=null,fake=null;
+ if(aim.hit){if(aim.b)s='steel';else if(aim.w)s='wreck';else if(aim.rock)s='rock';else if(nodes.some(n=>Math.abs(n[0]-aim.cell[0])<=1&&Math.abs(n[1]-aim.cell[1])<=1&&ore[n[1]*W+n[0]]))s='ore';else s='soil'}
+ // a machine, wreck or ore node close enough to press, weld or mine keeps the real aim: plants and ground don't block those
+ if(aim.hit&&aim.t<20&&(aim.b||s==='ore'))return{s,fake:null,plant:null};
+ if(f[1]<-1e-4){const g=-o[1]/f[1];if(g<40&&g<t-.05){t=g;s='soil';fake={hit:true,t:g,b:null,w:null,rock:false,cell:[-9,-9],p:[o[0]+f[0]*g,0,o[2]+f[2]*g]}}}
+ const pl=zhPlant(o,f,Math.min(40,t));if(pl){t=pl.t;s='plant';fake={hit:true,t:pl.t,b:null,w:null,rock:false,cell:[-9,-9],plant:pl.k,p:[o[0]+f[0]*pl.t,o[1]+f[1]*pl.t,o[2]+f[2]*pl.t]}}
+ return{s:t<40?s:null,fake,plant:pl&&pl.k}}
+const zhR=()=>Math.random(),zhV=s=>(zhR()-.5)*s,zhN=v=>{const l=Math.hypot(...v)||1;return v.map(c=>c/l)};
+// ---- assets: Blender debris meshes and Photoshop sprites ----
+function zhInit(){const raw=atob(HFXB64),u8=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)u8[i]=raw.charCodeAt(i);const dv=new DataView(u8.buffer);
+ for(const k in HFXIDX){const[o,nv]=HFXIDX[k],g=Gm();for(let i=0;i<nv;i++){const a=o+i*9,x=dv.getInt16(a,true)/16000,y=dv.getInt16(a+2,true)/16000,z=dv.getInt16(a+4,true)/16000;g.p.push(x,y,z);g.n.push(dv.getInt8(a+6)/127,dv.getInt8(a+7)/127,dv.getInt8(a+8)/127);g.u.push(x+.5,z+.5)}
+  mesh(k.startsWith('stone')?'rockchip'+k.slice(5):'hfx_'+k,g)} // stone chips are named rock* so they get the stone material of the rocks (41-minerals.js matOf)
+ const VS=`#version 300 es
+layout(location=0)in vec3 aP;layout(location=1)in vec2 aU;layout(location=2)in vec4 aC;uniform mat4 uVP;out vec2 vU;out vec4 vC;void main(){vU=aU;vC=aC;gl_Position=uVP*vec4(aP,1.);}`;
+ const FS=`#version 300 es
+precision mediump float;in vec2 vU;in vec4 vC;uniform sampler2D uS;uniform float uAdd;out vec4 o;void main(){vec4 t=texture(uS,vU);o=uAdd>.5?vec4(t.rgb*t.a*vC.rgb*vC.a,1.):vec4(t.rgb*vC.rgb,t.a*vC.a);}`;
+ const sh=(ty,src)=>{const x=gl.createShader(ty);gl.shaderSource(x,src);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(x));return x};
+ const P=gl.createProgram();gl.attachShader(P,sh(gl.VERTEX_SHADER,VS));gl.attachShader(P,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(P);ZH.P=P;ZH.u={vp:gl.getUniformLocation(P,'uVP'),s:gl.getUniformLocation(P,'uS'),add:gl.getUniformLocation(P,'uAdd')};
+ ZH.vao=gl.createVertexArray();gl.bindVertexArray(ZH.vao);ZH.vb=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,ZH.vb);for(const[l,n,o]of[[0,3,0],[1,2,12],[2,4,20]]){gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,n,gl.FLOAT,false,36,o)}gl.bindVertexArray(null);
+ for(const n of['spark','flash','dust','spore','scorch']){const t=gl.createTexture(),i=new Image();i.onload=()=>{gl.activeTexture(gl.TEXTURE9);gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,i);gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);gl.activeTexture(gl.TEXTURE0);ZH.tex[n]=t};i.onerror=()=>console.warn('missing picture fx_'+n);i.src='tx/fx_'+n+'.png'}
+ ZH.ok=true}
+// ---- spawning ----
+// a debris piece: m mesh, p metres, v m/s, s size, c colour, g glow (hot metal cools from g to 0)
+function zhBit(m,p,v,s,c,t,g){ZH.bits.push({m,p:p.slice(),v,r:[zhR()*6.3,zhR()*6.3,zhR()*6.3],w:[zhV(20),zhV(20),zhV(20)],s,c,t,t0:t,g:g||0});if(ZH.bits.length>160)ZH.bits.shift()}
+// a sprite: k picture, mode 'b' billboard, 'st' streak along its velocity, 'fl' flat on the ground; add = additive light
+function zhSp(k,mode,p,v,s,c,a,t,add,grow,drag){ZH.sp.push({k,mode,p:p.slice(),v,s,c,a,t,t0:t,add,grow:grow||0,drag:drag||0,rot:zhR()*6.3});if(ZH.sp.length>260)ZH.sp.shift()}
+function zhSparks(p,n,bk,spd){for(let i=0;i<n;i++){const w=spd*(.4+zhR());zhSp('spark','st',p,[bk[0]*w+zhV(spd),Math.abs(bk[1])*w*.7+zhR()*spd*.8,bk[2]*w+zhV(spd)],.05+zhR()*.04,zhR()<.5?[1,.92,.7]:[1,.75,.4],1,.25+zhR()*.35,true,0,1)}}
+const ZH_SOIL=[.30,.24,.20],ZH_DUST=[.62,.55,.48],ZH_STONE=[.9,.88,.86];
+function zhHit(s,p,plant){const f=fwd(),bk=zhN([-f[0]*.7,.7,-f[2]*.7]),up=[p[0]+bk[0]*.03,p[1]+bk[1]*.03,p[2]+bk[2]*.03];
+ const metal=s==='steel'||s==='wreck',fc=s==='plant'?FLORA[plant].glowC:[1,.92,.75];
+ zhSp('flash','b',up,[0,0,0],metal?.5:.65,fc,1,.12,true,2.2);
+ if(s==='soil'){for(let i=0;i<6;i++)zhBit('hfx_soil'+(i%3),up,[bk[0]*2+zhV(3),2+zhR()*3,bk[2]*2+zhV(3)],.06+zhR()*.09,ZH_SOIL.map(c=>c*(.75+zhR()*.5)),1.4+zhR());
+  for(let i=0;i<2;i++)zhSp('dust','b',up,[zhV(.5),.5+zhR()*.4,zhV(.5)],.5+zhR()*.3,ZH_DUST,.55,1.1+zhR()*.5,false,1.8,1.5);zhSparks(up,4,bk,2.5);zhSp('scorch','fl',[p[0],.02,p[2]],[0,0,0],.55+zhR()*.3,[1,1,1],.9,8,false)}
+ else if(s==='rock'||s==='ore'){let m='rockchip',col=ZH_STONE,n=3;if(s==='ore'){const nd=nodes.find(q=>Math.abs((q[0]+.5)*S-p[0])<=S*1.6&&Math.abs((q[1]+.5)*S-p[2])<=S*1.6&&ore[q[1]*W+q[0]]);if(nd&&MESH['m_'+ore[nd[1]*W+nd[0]].t+'k0']){m='m_'+ore[nd[1]*W+nd[0]].t+'k';col=ONE3;n=typeof CHUNKS!=='undefined'?CHUNKS:3}}
+  for(let i=0;i<7;i++)zhBit(m+(i%n),up,[bk[0]*3+zhV(4),1.5+zhR()*3.5,bk[2]*3+zhV(4)],.05+zhR()*.07,col,1.4+zhR());zhSparks(up,8,bk,3.5);zhSp('dust','b',up,[zhV(.3),.4,zhV(.3)],.4,[.6,.58,.56],.45,.8,false,1.6,1.5);if(p[1]<.4)zhSp('scorch','fl',[p[0],.02,p[2]],[0,0,0],.4,[1,1,1],.8,8,false)}
+ else if(s==='plant'){const F=FLORA[plant],cs=[F.c[1],F.c[3],F.c[4],F.c[5]];for(let i=0;i<7;i++)zhBit('hfx_shred'+(i%3),up,[bk[0]*1.5+zhV(2.5),1+zhR()*2.2,bk[2]*1.5+zhV(2.5)],.07+zhR()*.07,cs[i%4],1.3+zhR()*.6);
+  for(let i=0;i<5;i++)zhSp('spore','b',up.map((c,j)=>c+zhV(.15)),[zhV(.6),.3+zhR()*.5,zhV(.6)],.06+zhR()*.06,F.glowC,1,1.2+zhR(),true,0,1.2);zhSparks(up,2,bk,2)}
+ else{zhSparks(up,14,bk,4.5);for(let i=0;i<3;i++)zhBit('hfx_sliver'+(i%2),up,[bk[0]*3+zhV(4),1+zhR()*3,bk[2]*3+zhV(4)],.04+zhR()*.04,[.3,.28,.26],1+zhR()*.6,1);
+  zhSp('dust','b',up,[0,.6,0],s==='wreck'?.6:.3,s==='wreck'?[.18,.16,.15]:[.55,.55,.58],s==='wreck'?.7:.35,s==='wreck'?1.8:.6,false,1.8,1)}}
+// ---- update and draw: debris through put() during render (zhDraw), sprites after the see-through pass (flush hook below) ----
+function zhDraw(T){const now=performance.now()/1000,dt=paused?0:Math.min(.05,now-(ZH.last||now));ZH.last=now;
+ for(const b of ZH.bits){b.t-=dt;const p=b.p,v=b.v,rest=p[1]<=b.s*.35&&Math.abs(v[1])<.4;if(!rest){v[1]-=9.8*dt;for(let i=0;i<3;i++){p[i]+=v[i]*dt;b.r[i]+=b.w[i]*dt}if(p[1]<b.s*.35){p[1]=b.s*.35;v[1]*=-.3;v[0]*=.5;v[2]*=.5;for(let i=0;i<3;i++)b.w[i]*=.4}}
+  const k=Math.min(1,b.t/.35),sc=b.s*k,hot=b.g?Math.max(0,1-(b.t0-b.t)/.7):0,c=b.g?b.c.map((x,i)=>x+([1,.55,.18][i]-x)*hot):b.c;
+  if(sc>.002&&MESH[b.m])put(b.m,p[0],p[1],p[2],b.r[0],b.r[1],b.r[2],sc,sc,sc,c,hot*1.6)}
+ ZH.bits=ZH.bits.filter(b=>b.t>0);
+ for(const q of ZH.sp){q.t-=dt;for(let i=0;i<3;i++)q.p[i]+=q.v[i]*dt;if(q.mode==='st'){q.v[1]-=6*dt;if(q.p[1]<.02){q.p[1]=.02;q.v[1]*=-.35;q.v[0]*=.6;q.v[2]*=.6}}if(q.drag){const d=Math.exp(-q.drag*dt);for(let i=0;i<3;i++)q.v[i]*=d}}
+ ZH.sp=ZH.sp.filter(q=>q.t>0)}
+function zhSprites(){if(!ZH.ok||!ZH.sp.length)return;const e=eye(),f=fwd(),R=zhN([-f[2],0,f[0]]),Up=[R[1]*f[2]-R[2]*f[1],R[2]*f[0]-R[0]*f[2],R[0]*f[1]-R[1]*f[0]];
+ const groups={};for(const q of ZH.sp){if(!ZH.tex[q.k])continue;const a0=q.t/q.t0,life=1-a0,s=q.s*(1+q.grow*life),fade=q.k==='scorch'?Math.min(1,q.t/3):q.k==='flash'?a0*a0:q.k==='dust'?a0*Math.min(1,life*8):a0;
+  let A,B;if(q.mode==='fl'){const c=Math.cos(q.rot)*s,n=Math.sin(q.rot)*s;A=[c,0,n];B=[-n,0,c]}
+  else if(q.mode==='st'){const sp=Math.hypot(...q.v),ax=sp>.05?q.v.map(x=>x/sp):R,to=zhN(q.p.map((c,i)=>e[i]-c)),sd=zhN([ax[1]*to[2]-ax[2]*to[1],ax[2]*to[0]-ax[0]*to[2],ax[0]*to[1]-ax[1]*to[0]]),L=s*(1.5+Math.min(4,sp*.5));A=ax.map(x=>x*L);B=sd.map(x=>x*s*.35)}
+  else{const c=Math.cos(q.rot),n=Math.sin(q.rot);A=R.map((x,i)=>(x*c+Up[i]*n)*s);B=R.map((x,i)=>(-x*n+Up[i]*c)*s)}
+  const key=(q.add?'a':'n')+(q.k==='scorch'?0:1)+q.k,g=groups[key]||(groups[key]=[]),p=q.p,col=[...q.c,q.a*fade],V=(su,sv,u,v)=>g.push(p[0]+A[0]*su+B[0]*sv,p[1]+A[1]*su+B[1]*sv,p[2]+A[2]*su+B[2]*sv,u,v,...col);
+  V(-1,-1,0,1);V(1,-1,1,1);V(1,1,1,0);V(-1,-1,0,1);V(1,1,1,0);V(-1,1,0,0)}
+ gl.useProgram(ZH.P);gl.uniformMatrix4fv(ZH.u.vp,false,VP);gl.uniform1i(ZH.u.s,9);gl.bindVertexArray(ZH.vao);gl.bindBuffer(gl.ARRAY_BUFFER,ZH.vb);gl.enable(gl.BLEND);gl.depthMask(false);gl.disable(gl.CULL_FACE);gl.activeTexture(gl.TEXTURE9);
+ const ord=k=>(k[0]==='a'?2:0)+(k[1]==='0'?0:1),cull=gl.isEnabled(gl.CULL_FACE);for(const key of Object.keys(groups).sort((x,y)=>ord(x)-ord(y))){const g=groups[key],add=key[0]==='a';gl.uniform1f(ZH.u.add,add?1:0);gl.blendFunc(add?gl.ONE:gl.SRC_ALPHA,add?gl.ONE:gl.ONE_MINUS_SRC_ALPHA);gl.bindTexture(gl.TEXTURE_2D,ZH.tex[key.slice(2)]);
+  if(key[1]==='0'){gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(-2,-2)}gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(g),gl.STREAM_DRAW);gl.drawArrays(gl.TRIANGLES,0,g.length/9);gl.disable(gl.POLYGON_OFFSET_FILL)}
+ gl.activeTexture(gl.TEXTURE0);if(cull)gl.enable(gl.CULL_FACE);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.bindVertexArray(null);gl.useProgram(prog)}
+{const _fl=flush;flush=function(L,tr,scr=false){_fl(L,tr,scr);if(L===''&&tr&&!scr)try{zhSprites()}catch(e){if(!ZH.err)console.warn('hit sprites:',ZH.err=e.message)}}}
+try{if(gl)zhInit()}catch(e){console.error('hit effects off:',e)}
+{const _f=fire;fire=function(){if(!started||P.dead>0)return _f.apply(this,arguments);let k=null;try{k=zhPick()}catch(e){}
+ const real=aim;if(k&&k.fake)aim=k.fake;ZH.surf=k?k.s:null;let foe=null;const _h=hurt;hurt=function(t){foe=t;return _h.apply(this,arguments)};
+ try{_f.apply(this,arguments)}finally{hurt=_h;if(k&&k.fake)aim=real}
+ const kind=typeof ZS!=='undefined'?ZS.kind:'shoot',d=typeof ZS!=='undefined'?ZS.d:40,press=typeof ZS!=='undefined'&&ZS.press;
+ if(!press&&!foe&&kind==='shoot'&&k&&k.s&&d<39.9){const o=eye(),f=fwd();zhHit(k.s,[o[0]+f[0]*d,o[1]+f[1]*d,o[2]+f[2]*d],k.plant)}ZH.surf=null}}
