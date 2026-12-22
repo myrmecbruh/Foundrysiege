@@ -12,7 +12,7 @@ const pgBar=id=>`<span class="pgb" data-pg="${id}"><i></i></span>`;
 function pgFill(){for(const e of document.querySelectorAll('.pgb')){const id=e.dataset.pg,m=id==='wb'?null:infoB&&infoB.mods&&infoB.mods[+id],p=id==='wb'?Math.max(0,wbP):m?m.p||0:0;e.firstChild.style.transform=`scaleX(${Math.min(1,p).toFixed(3)})`;e.classList.toggle('off',!!m&&!m.on)}}
 {const _pgF=framePanel;framePanel=function(b){const l=pgList(b);return(l.length?'<div class="lbl">Making</div>'+l.map(q=>`<div class="pgr">${ic(q.k)}${pgBar(q.i)}<span>${q.m.on?'':'waiting'}</span></div>`).join(''):'')+_pgF(b)}}
 // over the machine under the crosshair
-function pgOver(){const b=aim.hit&&aim.t<18?aim.b:null;if(!b||P.dead>0||b.dead)return;const l=pgList(b);if(!l.length)return;const q=proj(b.cx*S,BH[b.t]+.6,b.cy*S);if(!q)return;
+function pgOver(){const b=aim.hit&&aim.t<18?aim.b:null;if(!b||P.dead>0||b.dead)return;const l=pgList(b);if(!l.length)return;const q=proj(b.cx*S,BH[b.t]+(b.up||0)+.6,b.cy*S);if(!q)return;
  const w=96,n=l.length,x=Math.max(70,Math.min(VW-70,q[0])),y0=Math.max(150+n*20,Math.min(VH*.46,q[1]))-(b.mods.some(m=>m.ghost)?44:14);
  l.forEach((r,i)=>{const y=y0-(n-1-i)*20;oc.globalAlpha=r.m.on?1:.55;oc.fillStyle='#0d1014c8';oc.fillRect(x-w/2-22,y-9,w+28,18);oc.drawImage(ICV[r.k],x-w/2-19,y-7,14,14);oc.fillStyle='#000a';oc.fillRect(x-w/2,y-3,w,6);oc.fillStyle=r.m.on?'#f2b33d':'#8e96a3';oc.fillRect(x-w/2,y-3,w*Math.min(1,r.m.p||0),6)});oc.globalAlpha=1}
 {const _pgO=overlay;overlay=function(T){_pgO(T);if(started&&!over&&grid){pgOver();pgFill()}

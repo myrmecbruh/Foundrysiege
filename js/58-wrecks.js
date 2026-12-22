@@ -32,7 +32,7 @@ function wrPose(A,M,p,d){const B=A.slice();for(let c=0;c<3;c++){const v=wrMul(M,
 function wrTurn(seed,lo,hi){const a=hash(seed)*6.283;return wrRot([Math.cos(a),(hash(seed+7)-.5)*.6,Math.sin(a)],(lo+(hi-lo)*hash(seed+3))*(hash(seed+5)<.5?-1:1))}
 // a module's placement, the same sum as frame3 in 32-textured.js
 function wrModA(b,m){const r=txR(b,m);if(!r)return null;const{R,cb,cw}=r,[nx,ny,nz]=fdim(b),x0=b.x*S,z0=b.y*S,port=m.k==='in'||m.k==='out',sc=port?[1,1,1]:[1-.12/nx,1-.12/ny,1-.11/nz],A=new Array(12);
- const fr=q=>[x0+nx/2+(q[0]-nx/2)*sc[0],(port?0:.05)+q[2]*sc[2],z0+ny/2+(q[1]-ny/2)*sc[1]],O=rv(R,[-cb[0],-cb[1],-cb[2]]).map((v,i)=>v+cw[i]),o=fr(O);
+ const fr=q=>[x0+nx/2+(q[0]-nx/2)*sc[0],(port?0:.05)+(b.up||0)+q[2]*sc[2],z0+ny/2+(q[1]-ny/2)*sc[1]],O=rv(R,[-cb[0],-cb[1],-cb[2]]).map((v,i)=>v+cw[i]),o=fr(O);
  for(let a=0;a<3;a++){const e=fr([0,1,2].map(i=>O[i]+R[i][a]));for(let i=0;i<3;i++)A[a*3+i]=e[i]-o[i]}for(let i=0;i<3;i++)A[9+i]=o[i];return A}
 // build the frozen pose once per wreck: list of [key, A, burnt?] plus burning spots
 function wrBuild(w){const b=w.src,P=[],E=[],sd=w.x*977+w.y*131;
@@ -40,13 +40,14 @@ function wrBuild(w){const b=w.src,P=[],E=[],sd=w.x*977+w.y*131;
   if(k==='curve'){X=[dx,dz];const q=b.cv>0?1:-1;Y=[-dz*q,dx*q]}else{X=[-dz,dx];Y=[-dx,-dz]}
   const A=[X[0],0,X[1],Y[0],0,Y[1],0,1,0,cx-(X[0]+Y[0])/2,0,cz-(X[1]+Y[1])/2];if(TXR.vao[k+'B'])P.push([k+'B',wrPose(A,wrTurn(sd,.04,.12),[cx,0,cz],[0,-.04,0]),2]);else{P.push([k+'0',wrPose(A,wrTurn(sd,.12,.3),[cx,0,cz],[0,-.06,0]),1]);if(k==='belt'||k==='curve')P.push([k+'1',wrPose(A,wrTurn(sd,.12,.3),[cx,0,cz],[0,-.06,0]),1])}
   E.push([cx,.25,cz,.25]);return{P,E,small:1}}
- if(!FR[b.t]||!txOK('frame'))return null;const[nx,ny,nz]=fdim(b),x0=b.x*S,z0=b.y*S,cx=x0+nx/2,cz=z0+ny/2,V=hash(sd+99)<.5?'B':'C',FV=TXR.vao['frame'+V];
+ if(!FR[b.t]||!txOK('frame'))return null;const[nx,ny,nz]=fdim(b),x0=b.x*S,z0=b.y*S,cx=x0+nx/2,cz=z0+ny/2,U=b.up||0,V=hash(sd+99)<.5?'B':'C',FV=TXR.vao['frame'+V];
  // frame cells: the ground row leans, upper rows fall most of the way down and lie at steep angles
- for(let h=0;h<nz;h+=2)for(let i=0;i<nx;i+=2)for(let j=0;j<ny;j+=2){const s=sd+h*31+i*7+j*3;if(h&&hash(s+11)<.35)continue;const A=[1,0,0,0,0,1,0,1,0,x0+i,h,z0+j],p=[x0+i+1,h,z0+j+1];
-  const M=h?wrTurn(s,.35,.9):wrTurn(s,.03,.1),d=h?[(p[0]-cx)*.35,-h*.7,(p[2]-cz)*.35]:[0,-.04,0];if(FV)P.push(['frame'+V,wrPose(A,M,p,d),2]);else{P.push(['frame0',wrPose(A,M,p,d),1]);if(!h)P.push(['frame1',wrPose(A,M,p,d),1])}}
+ for(let h=0;h<nz;h+=2)for(let i=0;i<nx;i+=2)for(let j=0;j<ny;j+=2){const s=sd+h*31+i*7+j*3;if(h&&hash(s+11)<.35)continue;const A=[1,0,0,0,0,1,0,1,0,x0+i,h+U,z0+j],p=[x0+i+1,h+U,z0+j+1];
+  const M=h?wrTurn(s,.35,.9):wrTurn(s,.03,.1),d=h?[(p[0]-cx)*.35,-h*.7-U,(p[2]-cz)*.35]:[0,-.04-U,0];if(FV)P.push(['frame'+V,wrPose(A,M,p,d),2]);else{P.push(['frame0',wrPose(A,M,p,d),1]);if(!h)P.push(['frame1',wrPose(A,M,p,d),1])}}
+ if(U)stiltsWreck(b,P,sd);
  // modules: knocked loose, tumbled and dropped toward the ground; survivors (salvageable) less so
  (b.mods||[]).forEach((m,n)=>{if(m.ghost)return;const k=txName(m.k);if(!txOK(k))return;const A=wrModA(b,m);if(!A)return;const s=sd+n*131+17,c=m.vx.reduce((a,v)=>{const q=slotW(b,v);return a.map((t,i)=>t+q[i]/m.vx.length)},[0,0,0]),lo=Math.min(...m.vx.map(v=>v[2]));
-  const DV=TXR.vao[k+V]?k+V:null,M=DV?wrTurn(s,.04,.2):m.ko?wrTurn(s,.2,.65):wrTurn(s,.08,.3),drop=lo*(m.ko?.75:.6)+.08,d=[(c[0]-cx)*(.15+.1*lo)+(hash(s+9)-.5)*.6,-drop,(c[2]-cz)*(.15+.1*lo)+(hash(s+13)-.5)*.6];
+  const DV=TXR.vao[k+V]?k+V:null,M=DV?wrTurn(s,.04,.2):m.ko?wrTurn(s,.2,.65):wrTurn(s,.08,.3),drop=lo*(m.ko?.75:.6)+.08+U,d=[(c[0]-cx)*(.15+.1*lo)+(hash(s+9)-.5)*.6,-drop,(c[2]-cz)*(.15+.1*lo)+(hash(s+13)-.5)*.6];
   if(DV)P.push([DV,wrPose(A,M,c,d),2]);else{P.push([k+'0',wrPose(A,M,c,d),m.ko?1:.7]);if(TXM[k].m[1][1])P.push([k+'1',wrPose(A,M,c,d),m.ko?1:.7])}
   if(m.ko||hash(s+21)<.5)E.push([c[0]+d[0],Math.max(.3,c[1]+d[1]+.4),c[2]+d[2],.45])});
  if(!E.length)E.push([cx,.5,cz,.6]);E.sort((a,c)=>hash(a[0]*13+a[2])-hash(c[0]*13+c[2]));E.length=Math.min(E.length,2+Math.min(4,nx*ny/8|0));return{P,E}}

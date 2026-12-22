@@ -45,9 +45,9 @@ const TUT_STEPS=[
  {c:'By hand',t:'craft',hl:'gun',txt:()=>{const c=TUT_NEED();return `Craft parts for a miner: walk into the HQ, ${tK('click its workbench with the Zapper','tap FIRE on its workbench')}, then press <b>Queue miner parts</b>. The amber mark on the compass points to the HQ. Need ${Object.keys(c).map(k=>ic(k)+Math.min((inv[k]||0)+(pack[k]||0),c[k])+'/'+c[k]).join(' ')}`},done:()=>!!tutFrame()||tutHave(TUT_NEED(),k=>(inv[k]||0)+(pack[k]||0))},
  {c:'By hand',t:'take',hl:null,txt:()=>`Pack them: ${tK('press <b>G</b> at the HQ, or','')} press <b>Take miner parts</b> in the HQ panel. Away from the HQ you build from your backpack (${tK('Tab','the Pack chip')} to look inside).`,done:()=>tutBuilt(tutFrame())||tutHave(tutOwed(),k=>pack[k]||0)},
  // 2 · first miner
- {c:'First miner',t:'frame',hl:'frame',txt:()=>`Place a frame: pick <b>Frame</b>${tK(' (2)','')} (1×1×1) and put it over an ore node, ideally ${ic('io')} iron. It goes down as a see-through ghost.`,done:()=>!!tutFrame()},
- {c:'First miner',t:'weldf',hl:'gun',txt:()=>`Weld the frame: hold the Zapper on the ghost until it turns solid.`,done:()=>{const f=tutFrame();return f&&!f.ghost}},
- {c:'First miner',t:'fit',hl:'module',txt:()=>{const f=tutFrame();return `Fit modules: pick one, aim into the frame and ${tK('click','tap the yellow button')}. ${tutChips(f,TUT_MODS)} The drill fills the bottom; R turns a port to face where its belt will go.`},done:()=>tutAll(tutFrame(),TUT_MODS)},
+ {c:'First miner',t:'frame',hl:'frame',txt:()=>`Place a frame: pick <b>Frame</b>${tK(' (2)','')} (1×1×1) and put it over an ore node, ideally ${ic('io')} iron. It goes down as a see-through ghost, standing on legs over the ore.`,done:()=>!!tutFrame()},
+ {c:'First miner',t:'weldf',hl:'gun',txt:()=>`Weld the frame: hold the Zapper on the ghost, up above the ore, until it turns solid.`,done:()=>{const f=tutFrame();return f&&!f.ghost}},
+ {c:'First miner',t:'fit',hl:'module',txt:()=>{const f=tutFrame();return `Fit modules: pick one, aim into the frame and ${tK('click','tap the yellow button')}. ${tutChips(f,TUT_MODS)} The drill fills the bottom and reaches down to the ore; R turns a port to face where its belt will go.`},done:()=>tutAll(tutFrame(),TUT_MODS)},
  {c:'First miner',t:'weldm',hl:'gun',txt:()=>tutWeldTxt(tutFrame(),TUT_MODS),done:()=>tutBuilt(tutFrame())},
  {c:'First miner',t:'power',hl:null,txt:()=>`Power it: the frame must be within 34 m of the HQ, or chain power relays (12 m apart) out to it.`,done:()=>tutPow(tutFrame())},
  {c:'First miner',t:'belt',hl:'belt',txt:()=>`Belt${tK(' (1)','')} from the yellow output port to one of the HQ's six lit intakes (arrows mark them while you hold the Conveyor). ${tK('Hold and sweep','Hold the yellow button and sweep')} to lay a line.`,done:()=>TUT.belted>0||tutTwoOres()},
@@ -74,7 +74,7 @@ const tutClear=()=>{const B=tutBtns();for(const k in B)if(B[k])B[k].classList.re
 const tutOff=s=>s==='skip'||s==='done2';
 function tutInit(){TUT={on:false,i:0,seed:hq,mined:0,belted:0,oreIn:{io:0,co:0},pl:{fe:0,cu:0},am:0,amIn:0,shown:-1};let s=null;try{s=localStorage.getItem('fs-tut')}catch(e){}TUT.on=!tutOff(s);tutClear()}
 function tutEnd(how){TUT.on=false;try{localStorage.setItem('fs-tut',how==='done'?'done2':how)}catch(e){}tutClear();
- if(how==='done')toast('Ammo line online! Ore → smelter → assembler → HQ guns. Next: guard the side the drones come from with a gun frame (gun mount on top, armour, input port, power) fed by an ammo belt',1)}
+ if(how==='done')toast('Ammo line online! Ore → smelter → assembler → HQ guns. Next: guard the side the drones come from with a gun frame (gun mount on top, armour, input port, power) fed by an ammo belt. Walls and machines block its shots, so give it a clear view or mount it high',1)}
 // counters: hand-mined ore, belt deliveries into the HQ, plates the smelter makes, ammo the arm makes
 const _tutFire=fire;fire=function(){const h=mineHits;_tutFire.apply(this,arguments);if(h===2&&mineHits===0)TUT.mined++};
 const _tutAccept=accept;accept=function(t,item,sx,sy){const r=_tutAccept(t,item,sx,sy);if(r&&t===hq){const s=laneAt(sx,sy);if(s&&s.t==='belt'){TUT.belted++;if(item==='am')TUT.amIn++;if(item in TUT.oreIn)TUT.oreIn[item]++}}return r};

@@ -60,14 +60,17 @@ function accept(t,item,sx,sy){if(t.ghost)return ghostAccept(t,item);if(FR[t.t])r
  case 'hq':if(!hqTake(item,sx,sy))return false;inv[item]=(inv[item]||0)+1;deliv[item]=(deliv[item]||0)+1;return true}return false}
 // iv: the item's own number, handed on so an ore chunk keeps its shape belt to belt (see item3)
 let IVC=null;function give(b,item,dir,iv){if(!BELTY[b.t])return false;const t=laneAt(b.lx+DX[dir],b.ly+DY[dir]);IVC=iv??null;const ok=!!t&&t!==b&&accept(t,item,b.lx,b.ly);IVC=null;return ok}
-function findTarget(b,R,pri){let best=null,bs=-1e9,bd=R*R;for(const e of enemies){const d=(e.x-b.cx)**2+(e.y-b.cy)**2;if(d>R*R)continue;const sc=pri==='tough'?e.hp:pri==='fly'?(e.t==='fly'?1e6:0)-d:-d;if(sc>bs){bs=sc;best=e}}
- if(!best)for(const n of nests){const d=(n.cx-b.cx)**2+(n.cy-b.cy)**2;if(d<bd){bd=d;best=n}}return best}
+// the best target the barrels can see: walls, machines, rock and ore crystals block shots (sees() in 68-stilts.js). b.blk = something is in range but nothing is in view
+function findTarget(b,R,pri,mh){const c=[];for(const e of enemies){const d=(e.x-b.cx)**2+(e.y-b.cy)**2;if(d<=R*R)c.push([pri==='tough'?e.hp:pri==='fly'?(e.t==='fly'?1e6:0)-d:-d,e])}
+ c.sort((p,q)=>q[0]-p[0]);const n=[];for(const t of nests){const d=(t.cx-b.cx)**2+(t.cy-b.cy)**2;if(d<R*R)n.push([-d,t])}n.sort((p,q)=>q[0]-p[0]);
+ b.blk=false;for(const[,t]of c.concat(n)){if(sees(b,mh,t))return t;b.blk=true}return null}
 function hurt(t,d){t.hp-=d;t.hit=.1;if(t.hp>0)return;if(t.nest){const k=nests.indexOf(t);if(k>=0){nests.splice(k,1);inv.kit+=2;inv.motor+=2;inv.gear+=6;inv.fe+=40;inv.cu+=40;toast('Fabricator destroyed! +2'+ic('kit')+' +2'+ic('motor')+' +6'+ic('gear')+' +40'+ic('fe')+' +40'+ic('cu'));groundDirty=true;burst(t.cx,t.cy,.8,24,'#a24fdc',7)}}
  else if(!t.dead){t.dead=true;kills++;burst(t.x,t.y,EH[t.t],8,EN[t.t].c,4)}}
 const tgtH=t=>t.nest?1.5:EH[t.t],tgtX=t=>t.nest?t.cx:t.x,tgtY=t=>t.nest?t.cy:t.y;
-function gun(b,R,ammo,dt,dmg,mh,ml){b.tc-=dt;b.cd-=dt;if(b.tc<=0||(b.tgt&&(b.tgt.dead||b.tgt.hp<=0))){b.tc=.2;b.tgt=findTarget(b,R,b.pri)}const t=b.tgt;if(!t||t.hp<=0)return 0;
- const tx=tgtX(t),ty=tgtY(t);b.ang=Math.atan2(ty-b.cy,tx-b.cx);if(b.cd<=0&&ammo>0){b.cd=.25;hurt(t,dmg);const ca=Math.cos(b.ang),sa=Math.sin(b.ang);
-  tracer([(b.cx+ca*ml)*S,mh,(b.cy+sa*ml)*S],[tx*S,tgtH(t),ty*S],'#ffe9a0');return 1}return 0}
+// mh = height of the barrels' hinge. The barrels tilt up and down to the target (b.pit), and shots leave from their tips
+function gun(b,R,ammo,dt,dmg,mh){b.tc-=dt;b.cd-=dt;if(b.tc<=0||(b.tgt&&(b.tgt.dead||b.tgt.hp<=0))){b.tc=.2;b.tgt=findTarget(b,R,b.pri,mh)}const t=b.tgt;if(!t||t.hp<=0){b.pit=0;return 0}
+ const tx=tgtX(t),ty=tgtY(t);b.ang=Math.atan2(ty-b.cy,tx-b.cx);b.pit=Math.atan2(tgtH(t)-mh,Math.max(.1,Math.hypot(tx-b.cx,ty-b.cy)*S-.22));if(b.cd<=0&&ammo>0){b.cd=.25;hurt(t,dmg);const l=.22+.75*Math.cos(b.pit);
+  tracer([b.cx*S+Math.cos(b.ang)*l,mh+.75*Math.sin(b.pit),b.cy*S+Math.sin(b.ang)*l],[tx*S,tgtH(t),ty*S],'#ffe9a0');return 1}return 0}
 const OFFABLE={miner:1,smelter:1,asm:1,gen:1,turret:1,tesla:1,scrub:1};
 function upd(b,dt){if(b.ghost){b.work=false;b.fpw=b.fsup=b.fpol=0;if(b.hit>0)b.hit-=dt;return}if(FR[b.t]){frameUpd(b,dt);return}if(b.off&&OFFABLE[b.t]){b.work=false;if(b.out>0&&b.ot&&give(b,b.ot,b.d))b.out--;if(b.hit>0)b.hit-=dt;return}
  switch(b.t){
@@ -81,7 +84,7 @@ function upd(b,dt){if(b.ghost){b.work=false;b.fpw=b.fsup=b.fpol=0;if(b.hit>0)b.h
  case 'asm':{const r=REC[b.r];b.work=false;if(b.out+r.k<=40&&(b.out===0||b.ot===r.out)&&Object.keys(r.in).every(k=>b.inv[k]>=r.in[k])){b.work=true;b.anim+=dt*pf*1.5;b.prog+=dt*pf/r.tm;if(b.prog>=1){b.prog=0;for(const k in r.in)b.inv[k]-=r.in[k];b.out+=r.k;b.ot=r.out}}
   if(b.out>0&&give(b,b.ot,b.d))b.out--;break}
  case 'gen':if(b.burn>0)b.burn-=dt;if(b.burn<=0&&b.coal>0&&(b.mode!=='demand'||demand>supply)){b.coal--;b.burn=4}b.work=b.burn>0;break;
- case 'turret':b.am-=gun(b,12,b.am,dt,14,2.1,1.6);break;
+ case 'turret':b.am-=gun(b,12,b.am,dt,14,2.1);break;
  case 'hq':hqGuns(b,dt);break;
  case 'tesla':{b.work=true;b.cd-=dt*pf;if(b.cd<=0&&pf>.2){let first=null,bd=64;for(const e of enemies){const d=(e.x-b.cx)**2+(e.y-b.cy)**2;if(d<bd){bd=d;first=e}}
   if(first){b.cd=1.2;const pts=[[b.cx*S,5.6,b.cy*S]],hit=[first];let cur=first;pts.push([cur.x*S,EH[cur.t],cur.y*S]);
@@ -90,7 +93,7 @@ function upd(b,dt){if(b.ghost){b.work=false;b.fpw=b.fsup=b.fpol=0;if(b.hit>0)b.h
  case 'scrub':b.work=pf>.3;b.anim+=dt*pf*6;break;
  case 'uplink':b.work=true;b.anim+=dt;if(b.n>=WIN)win();break}
  if((b.t==='smelter'||b.t==='asm'||b.t==='gen')&&b.work&&rnd()<dt*2){const K=kf(b.t),sx=(b.t==='smelter'?-2.4:b.t==='gen'?-2:-.3)*K[0],sz=(b.t==='smelter'?1.4:b.t==='gen'?(rnd()<.5?1.6:-1.6):0)*K[1],c=Math.cos(-b.d*PI/2),s_=Math.sin(-b.d*PI/2);
-  fx.push({k:'p',x:b.cx+(c*sx+s_*sz)/S,y:b.cy+(-s_*sx+c*sz)/S,h:BH[b.t]+1.6,vx:(rnd()-.5)*.3,vy:(rnd()-.5)*.3,vh:1.6,t:4,t0:4,c:hx('#6f725e'),s:1,g:0,sm:1})}
+  fx.push({k:'p',x:b.cx+(c*sx+s_*sz)/S,y:b.cy+(-s_*sx+c*sz)/S,h:BH[b.t]+(b.up||0)+1.6,vx:(rnd()-.5)*.3,vy:(rnd()-.5)*.3,vh:1.6,t:4,t0:4,c:hx('#6f725e'),s:1,g:0,sm:1})}
  if(b.hit>0)b.hit-=dt}
 function burst(x,y,h,n,col,spd){const c=hx(col);for(let k=0;k<n;k++)fx.push({k:'p',x,y,h,vx:(rnd()-.5)*spd/S,vy:(rnd()-.5)*spd/S,vh:1+rnd()*spd,t:.7,t0:.7,c,s:.18,g:1})}
 function tracer(a,b,col){fx.push({k:'tr',a,b,t:.06,c:hx(col),w:.05})}

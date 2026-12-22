@@ -85,25 +85,26 @@ function txDraw(){let any=false;for(const k in TXR.q)if(TXR.q[k].n)any=true;for(
 // frames and their modules
 // ghost frames and placement previews (GH set) draw tinted and see-through; ghost modules in a built frame draw cyan, fuller as they are welded
 frame3=function(b,T){if(!txOK('frame'))return;const G0=GH?txTint(GH,GH[3]+.2):b.ghost?txTint([.45,.85,1],.25+.35*(b.wp||0)):0;TXG=G0;
- const[nx,ny,nz]=fdim(b),x0=b.x*S,z0=b.y*S,hit=b.hit>0?.55:0;for(let h=0;h<nz;h+=2)for(let i=0;i<nx;i+=2)for(let j=0;j<ny;j+=2){const A=[1,0,0,0,0,1,0,1,0,x0+i,h,z0+j];txPut('frame0',A,1,0,hit,0);if(!h)txPut('frame1',A,1,0,hit,0)}
+ const[nx,ny,nz]=fdim(b),x0=b.x*S,z0=b.y*S,hit=b.hit>0?.55:0;for(let h=0;h<nz;h+=2)for(let i=0;i<nx;i+=2)for(let j=0;j<ny;j+=2){const A=[1,0,0,0,0,1,0,1,0,x0+i,h+(b.up||0),z0+j];txPut('frame0',A,1,0,hit,0);if(!h)txPut(b.up&&b.hole.has((i>>1)+','+(j>>1))&&txOK('stilts')?STK.hatch:'frame1',A,1,0,hit,0)}if(b.up)stiltsDraw(b,hit);
  for(const m of b.mods||[]){TXG=G0||(m.ghost?txTint([.45,.85,1],.3+.5*(m.wp||0)):0);txMod(b,m,T)}TXG=0};
 // one module, drawn with its Blender model (nothing if its outline can't hold the model; blueprints are brought up to date when loaded)
 function txMod(b,m,T){const k=txName(m.k);if(!txOK(k)||!txR(b,m))return;const[nx,ny,nz]=fdim(b),x0=b.x*S,z0=b.y*S,hit=b.hit>0?.55:0;
  {const{R,cb,cw}=txR(b,m),port=m.k==='in'||m.k==='out',out2=m.k==='out',n=[nx,ny,nz],sc=port?[1,1,1]:[1-.12/nx,1-.12/ny,1-.11/nz],A=new Array(12);
   // slot point p -> frame point q = R(p-cb)+cw, squeezed 6 cm in from the frame's outer bars; world = (q.x, q.z, q.y)
-  const fr=q=>[x0+nx/2+(q[0]-nx/2)*sc[0],(port?0:.05)+q[2]*sc[2],z0+ny/2+(q[1]-ny/2)*sc[1]],O=rv(R,[-cb[0],-cb[1],-cb[2]]).map((v,i)=>v+cw[i]),o=fr(O);for(let a=0;a<3;a++){const e=fr([0,1,2].map(i=>O[i]+R[i][a]));for(let i=0;i<3;i++)A[a*3+i]=e[i]-o[i]}for(let i=0;i<3;i++)A[9+i]=o[i];
+  const fr=q=>[x0+nx/2+(q[0]-nx/2)*sc[0],(port?0:.05)+(b.up||0)+q[2]*sc[2],z0+ny/2+(q[1]-ny/2)*sc[1]],O=rv(R,[-cb[0],-cb[1],-cb[2]]).map((v,i)=>v+cw[i]),o=fr(O);for(let a=0;a<3;a++){const e=fr([0,1,2].map(i=>O[i]+R[i][a]));for(let i=0;i<3;i++)A[a*3+i]=e[i]-o[i]}for(let i=0;i<3;i++)A[9+i]=o[i];
   const live=!TXG,on=live&&!!m.on&&!m.ko,pw=live&&b.npf>0&&!m.ko,h=m.hit>0?.55:hit;if(m.hit>0)m.hit-=.016;let br=m.ko?.35:m.k==='armor'&&m.hp!==undefined?.55+.45*m.hp/modMax(m):1,g=m.ko?0:pw?1:.12;
   if(m.k==='furnace'||m.k==='gencore')g=on?.85+.15*Math.sin(T*7):.1;else if(m.k==='battery')g=m.ko?0:b.fx&&b.fx.bat?Math.min(1,.1+(b.batE||0)/(400*b.fx.bat)):.1;else if(m.k==='beacon')g=m.ko?0:.75+.25*Math.sin(T*3);else if(m.k==='store'||m.k==='repair')g=m.ko?0:1;else if(m.k==='arc'&&on)g=.5+.5*Math.random();
   const ls=m.ko?3:on?2:WORK[m.k]?(pw?1:0):(m.k==='sw'?(swOK(b)?2:3):(pw||m.k==='store'||m.k==='armor')?2:0);const KA=m.ko&&TXR.vao[k+'A'];if(KA)txPut(k+'A',A,.85,.35+.25*Math.sin(T*6+m.vx[0][0]*3)*Math.sin(T*3.7+m.vx[0][1]),h,10.55);else txPut(k+'0',A,br,g,h,ls);
-  if(!KA&&TXM[k].m[1][1]){let B=A;if(m.k==='fan')B=txSpin(A,1,[1,.67,1],m.ko?0:T*(pw?12:0));else if(m.k==='drill')B=txSpin(A,2,[1,1,0],m.ko?0:T*(on?7:0));
+  if(!KA&&TXM[k].m[1][1]){let B=A;if(m.k==='fan')B=txSpin(A,1,[1,.67,1],m.ko?0:T*(pw?12:0));else if(m.k==='drill')B=drillPose(b,m,A,T,on,pw,[br,g,h,ls]);
    else if(m.k==='press')B=txAdd(A,[0,on?-.12-.12*Math.sin(T*6):-.2,0]);else if(m.k==='arm')B=txAdd(A,[on?.34*Math.sin(T*1.7):0,0,0]);
-   else if(m.k==='gun'){const p=fr([cw[0],cw[1],cw[2]]),c=Math.cos(b.ang||0),s=Math.sin(b.ang||0),e=.94;B=[-s*e,0,c*e,c*e,0,s*e,0,e,0,0,0,0];const y=fr([cw[0],cw[1],cw[2]-.5])[1];B[9]=p[0]-B[0]-B[3];B[10]=y;B[11]=p[2]-B[2]-B[5]}
+   else if(m.k==='gun'){const p=fr([cw[0],cw[1],cw[2]]),c=Math.cos(b.ang||0),s=Math.sin(b.ang||0),e=.94;B=[-s*e,0,c*e,c*e,0,s*e,0,e,0,0,0,0];const y=fr([cw[0],cw[1],cw[2]-.5])[1];B[9]=p[0]-B[0]-B[3];B[10]=y;B[11]=p[2]-B[2]-B[5];gunTilt(B,b,[br,g,h,ls])}
    txPut(k+'1',B,br,g,h,ls)}
   if(live&&m.ko&&Math.random()<.04)burst(A[9]/S,A[11]/S,A[10]+.5,2,'#ffd060',3);
-  if(on&&m.k==='drill'&&Math.random()<.06)burst((x0+cw[0])/S,(z0+cw[1])/S,.2,2,'#9a8a74',3);if(on&&m.k==='furnace'&&Math.random()<.05)burst((x0+cw[0])/S,(z0+cw[1])/S,cw[2]+1.4,1,'#ff9a40',2);
+  if(on&&m.k==='drill'&&(!b.up||m.ext>.9*m.dep)&&Math.random()<.06)burst((x0+cw[0])/S,(z0+cw[1])/S,b.up?b.up-m.ext:.2,2,'#9a8a74',3);if(on&&m.k==='furnace'&&Math.random()<.05)burst((x0+cw[0])/S,(z0+cw[1])/S,cw[2]+1.4+(b.up||0),1,'#ff9a40',2);
   if(on&&m.k==='arc'&&m.vx.length){const at2=p=>[0,1,2].map(i=>A[9+i]+A[i]*p[0]+A[3+i]*p[1]+A[6+i]*p[2]),a=at2([1.5,.5,1.85]),c=at2([.5,2.5,1.85]);let pv=a;for(let i=1;i<=6;i++){const t=i/6,j=i<6?.25:0,q=a.map((v,r)=>v+(c[r]-v)*t+(Math.random()-.5)*j),dx=q[0]-pv[0],dy=q[1]-pv[1],dz=q[2]-pv[2];put('boxc',(q[0]+pv[0])/2,(q[1]+pv[1])/2,(q[2]+pv[2])/2,Math.atan2(-dz,dx),Math.atan2(dy,Math.hypot(dx,dz)),0,Math.hypot(dx,dy,dz),.05,.05,[.8,.7,1],1);pv=q}}
   // lift belt on upper ports: plates move toward -Y (shader q.y=p.y-off), and Y points down for outputs, up for inputs, so offset by -ph to run outputs down, inputs up
-  if(port&&m.vx[0][2]>0&&m.face>=0&&m.face<4){const w=slotW(b,m.vx[0]),dx=DX[m.face],dz=DY[m.face];{const hh=w[1]-.42,q=out2?1:-1,tx=-dz,tz=dx,L=[tx*.9,0,tz*.9,0,hh*-q,0,dx,0,dz,w[0]+dx*.52-tx*.45,q>0?hh:0,w[2]+dz*.52-tz*.45],ph=paused?0:(T*BS/hh)%1;txPut('belt0',L,1,1,h,2);txPut('belt1',L,1,1,h,2,1,-ph);txPut('belt1',L,1,1,h,2,1,1-ph)}}}};
+  if(port&&(m.vx[0][2]>0||b.up)&&m.face>=0&&m.face<4){const w=slotW(b,m.vx[0]),dx=DX[m.face],dz=DY[m.face];{const H_=w[1]-.42,n_=Math.max(1,Math.round(H_/1.1)),hh=H_/n_,q=out2?1:-1,tx=-dz,tz=dx,ph=paused?0:(T*BS/hh)%1;
+   for(let s_=0;s_<n_;s_++){const L=[tx*.9,0,tz*.9,0,hh*-q,0,dx,0,dz,w[0]+dx*.52-tx*.45,s_*hh+(q>0?hh:0),w[2]+dz*.52-tz*.45];txPut('belt0',L,1,1,h,2);txPut('belt1',L,1,1,h,2,1,-ph);txPut('belt1',L,1,1,h,2,1,1-ph)}}}}};
 // belts, corners, routers and junctions: one 1 m lane each, the size they were modelled at
 const _txBld3=bld3;bld3=function(b,T){const k=b.t==='belt'?(b.cv?'curve':'belt'):b.t==='split'?'router':b.t==='junc'?'junc':'';if(!k){_txBld3(b,T);return}if(!txOK(k))return;TXG=GH?txTint(GH,GH[3]+.2):b.ghost?txTint([.45,.85,1],.25+.35*(b.wp||0)):0;
  const hit=b.hit>0?.55:0,cx=b.cx*S,cz=b.cy*S,dx=DX[b.d],dz=DY[b.d];let X,Y; // X = model's right, Y = slot y (opposite to the belt's flow for straights)

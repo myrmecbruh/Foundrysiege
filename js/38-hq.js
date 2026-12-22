@@ -34,7 +34,7 @@ const _hqCur=curCell;curCell=function(){const c=_hqCur();if(!hq||tool==='del'||t
  t-=.02;const x=o[0]+f[0]*t,z=o[2]+f[2]*t;return BELTY[tool]?[Math.floor(x)/2,Math.floor(z)/2]:[Math.floor(x/S),Math.floor(z/S)]};
 // ---------- two turrets on the spine: each finds its own target and fires at half the old gun's rate ----------
 function hqGuns(b,dt){const tl=b.tl||(b.tl=[-1,1].map(s=>({cx:b.cx+s*2.35/S,cy:b.cy,cd:s>0?.25:0,tc:s>0?.1:0,tgt:null,ang:s>0?0:PI,va:s>0?0:PI})));
- for(const t of tl)if(gun(t,14,inv.am,dt,7,7.2,.5)){inv.am--;t.cd=.5}b.ang=tl[0].ang}
+ for(const t of tl)if(gun(t,14,inv.am,dt,7,7.18)){inv.am--;t.cd=.5}b.ang=tl[0].ang}
 // drones only follow you into the bay through an open side; the others go for the hull instead of walking through it
 const _hqUpd=updEnemy;updEnemy=function(e,dt){if(P.dead<=0&&hqBay()&&(e.t!=='crawl'||Math.abs(e.x*S-hq.cx*S)>3.2)){const d=P.dead;P.dead=1;try{_hqUpd(e,dt)}finally{P.dead=d}}else _hqUpd(e,dt)};
 // ---------- drawing ----------
@@ -65,7 +65,7 @@ function hqDraw(b,T){const ox=b.cx*S,oz=b.cy*S,hit=b.hit>0?.08:0;hqDoors();
   if(txOK('belt')){const B=txAdd(A,[0,1,0]);txPut('belt0',B,1,1,hit,2);txPut('belt1',B,1,1,hit,2,1,ph);txPut('belt1',B,1,1,hit,2,1,ph-1)}}
  for(const f of HQD.feed){const p=HQP[f.i],d=2-f.t;DK=p[2]?[-p[2],ox+p[0]+p[2]]:[-2*p[3],oz+p[1]+p[3]];item3(f.it,ox+p[0]+p[2]*d,oz+p[1]+p[3]*d,.25,undefined,[-p[2],-p[3]]);DK=null}
  if(TXR.tex.furnace)txPut('furnace0',[.95,0,0,0,0,.95,0,.95,0,ox-3.3,.16,oz-2.2],1,hqBurn>0?.85+.15*Math.sin(T*7):.35,hit,0);
- if(TXR.tex.gun)tl.concat(tl.length?[]:[{va:PI},{va:0}]).forEach((t,i)=>{const c=Math.cos(t.va),s=Math.sin(t.va),e=1.1,x=ox+(i?2.35:-2.35),G=(c,s)=>[-s*e,0,c*e,c*e,0,s*e,0,e,0,x-(-s+c)*e,6.55,oz-(c+s)*e];txPut('gun0',G(1,0),1,1,hit,0);txPut('gun1',G(c,s),inv.am>0?1:.6,1,hit,inv.am>0?2:3)})}
+ if(TXR.tex.gun)tl.concat(tl.length?[]:[{va:PI},{va:0}]).forEach((t,i)=>{const c=Math.cos(t.va),s=Math.sin(t.va),e=1.1,x=ox+(i?2.35:-2.35),G=(c,s)=>[-s*e,0,c*e,c*e,0,s*e,0,e,0,x-(-s+c)*e,6.55,oz-(c+s)*e];txPut('gun0',G(1,0),1,1,hit,0);const B=G(c,s),L=[inv.am>0?1:.6,1,hit,inv.am>0?2:3];txPut('gun1',B,...L);gunTilt(B,t,L)})}
 const _hqBld=bld3;bld3=function(b,T){if(b.t!=='hq')return _hqBld(b,T);hqDraw(b,T)};
 // with the Conveyor tool in hand the six intakes show where a belt has to end
 const _hqPrev=portPreviewAll;portPreviewAll=function(T){_hqPrev(T);if(tool!=='belt'||!hq)return;const ph=(T*1.2)%1;for(const[lx,ly,d]of hqLanes()){const o=laneAt(lx,ly),good=o&&o.t==='belt'&&o.d===d,col=!o?C.inport:good?[.35,1,.45]:[1,.3,.25],cx=lx+.5,cz=ly+.5;
