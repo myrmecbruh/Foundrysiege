@@ -1,5 +1,5 @@
-// ---------- zapper bolts hit the ground and props (v1.63, real assets v1.64) ----------
-// v1.64: every piece is a made asset. Debris meshes come from Blender (models/hit_fx/debris.py, packed in 57-hit-fx-data.js),
+// ---------- zapper bolts hit the ground and props (v1.63, real assets v1.70) ----------
+// v1.64: every piece is a made asset. Debris meshes come from Blender (models/hit_fx/debris.py, packed in 63-hit-fx-data.js),
 // the spark, flash, dust, spore and scorch pictures from Photoshop (tx/fx_*.png, sources models/hit_fx/*.psd).
 // A shot that hits no drone now stops on whatever it meets first: soil, stone, ore, a plant, a machine or a wreck, with its own
 // hit effect and sound. Plants are found here (they live only on the GPU, 16-grass.js) and the ground is caught even when the aim

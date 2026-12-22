@@ -120,23 +120,11 @@ function modGrind(b,m){if(m.paid||!m.ghost){const c=MOD[m.k].cost;for(const k in
 // ---------- drawing ----------
 const MC={};for(const k of MODS)MC[k]=hx(MOD[k].c);
 function slotW(b,v){return[b.x*S+v[0]+.5,v[2]+.5,b.y*S+v[1]+.5]} // world centre of a slot
-function frame3(b,T){const[nx,ny,nz]=fdim(b),x0=b.x*S,z0=b.y*S,hit=b.hit>0,st=hit?C.hit:C.steel,dk=C.dark;
- if(!b._modsOnly){put('box',x0+nx/2,0,z0+ny/2,0,0,0,nx,.12,ny,C.slab||dk);
- // posts at every cube corner, beams along the top of every layer
- for(let i=0;i<=nx;i+=2)for(let j=0;j<=ny;j+=2)put('box',x0+i,0,z0+j,0,0,0,.14,nz,.14,st);
- for(let h=2;h<=nz;h+=2){for(let i=0;i<=nx;i+=2)put('boxc',x0+i,h-.05,z0+ny/2,0,0,0,.1,.1,ny,st);for(let j=0;j<=ny;j+=2)put('boxc',x0+nx/2,h-.05,z0+j,0,0,0,nx,.1,.1,st)}}
- for(const m of b.mods||[]){const M=MOD[m.k],lo=[0,1,2].map(i=>Math.min(...m.vx.map(v=>v[i]))),hi=[0,1,2].map(i=>Math.max(...m.vx.map(v=>v[i]))),c=[x0+(lo[0]+hi[0]+1)/2,(lo[2]+hi[2]+1)/2,z0+(lo[1]+hi[1]+1)/2],sz=[hi[0]-lo[0]+1,hi[2]-lo[2]+1,hi[1]-lo[1]+1];
-  const tr=m.ghost&&!GH,col=hit||m.hit>0?C.hit:m.ko?C.dark:M.rule==='port'?C.steel:MC[m.k],ga=m.ghost?.25+.5*m.wp:0;
-  const box=(cx,cy,cz,sx,sy,sz_,cl,e)=>tr?put('boxc',cx,cy,cz,0,0,0,sx,sy,sz_,[.45,.85,1],ga,true):put('boxc',cx,cy,cz,0,0,0,sx,sy,sz_,cl,e||0);
-  if(tr||!MODEL[m.k]||!modDraw(b,m,T,col)){if(m.vx.length===sz[0]*sz[1]*sz[2])box(c[0],c[1],c[2],sz[0]*.9,sz[1]*.9,sz[2]*.9,col);else for(const v of m.vx){const w=slotW(b,v);box(w[0],w[1],w[2],.9,.9,.9,col)}}
-  if(m.hit>0)m.hit-=.016;if(m.ghost)continue;if(m.ko){if(Math.random()<.04)burst(c[0]/S,c[2]/S,c[1],2,'#ffd060',3);continue}const on=m.on;
-  if(m.k==='drill'&&!MODEL.drill){const a=T*(on?8:0);for(let i=0;i<3;i++)put('cone',c[0]+Math.cos(a+i*2.1)*.5,-.05,c[2]+Math.sin(a+i*2.1)*.5,0,0,PI,.35,.5,.35,C.light)}
-  if((m.k==='furnace'||m.k==='gencore')&&!MODEL.furnace)box(c[0],c[1]+.2,c[2],sz[0]*.92,.25,sz[2]*.92,on?C.glow:C.dark,on?.9:0);
-  if(m.k==='fan'&&m.face>=0){const n=m.face<4?[DX[m.face],0,DY[m.face]]:[0,1,0],p=[c[0]+n[0]*.48,c[1]+n[1]*.48,c[2]+n[2]*.48],a=T*(on?12:1);
-   for(let i=0;i<4;i++){const r=a+i*PI/2;if(m.face===4)put('boxc',p[0],p[1],p[2],0,r,0,1.6,.04,.25,C.light);else put('boxc',p[0],p[1],p[2],m.face%2?PI/2:0,0,r,.04,1.6,.25,C.light)}}
-  if(M.rule==='port'&&m.face>=0)portModel(b,m,T);
-  if(m.k==='gun'){at(c[0],c[2],-(b.ang||0));pt('cyl',0,c[1]+.3,0,1.6,.2,1.6,C.dark);pt('boxc',.2,c[1]+.7,0,1.1,.5,.8,col);pt('rodx',.6,c[1]+.75,.18,1.4,.16,.16,C.dark);pt('rodx',.6,c[1]+.75,-.18,1.4,.16,.16,C.dark)}}}
-function modPreview(){if(!started)return;const c=modCandidate();modAim=c;if(!c||!c.vx)return;const ok=!c.err;GH=ok?[.35,1,.5,.45]:[1,.35,.3,.45];for(const v of c.vx){const w=slotW(c.b,v);put('boxc',w[0],w[1],w[2],0,0,0,.96,.96,.96,GH)}GH=null}
+// frames and modules are drawn by 32-textured.js (the Blender models); the old block models are gone (v1.65)
+function frame3(b,T){}
+function modPreview(){if(!started)return;const c=modCandidate();modAim=c;if(!c||!c.vx)return;const ok=!c.err;GH=ok?[.35,1,.5,.45]:[1,.35,.3,.45];
+ // the module's own model, tinted green or red (v1.63: was plain blocks)
+ const m={k:modK,vx:c.vx,face:c.face};if(typeof txMod==='function'&&txR(c.b,m)){TXG=txTint(GH,.55);txMod(c.b,m,0);TXG=0}else for(const v of c.vx){const w=slotW(c.b,v);put('boxc',w[0],w[1],w[2],0,0,0,.96,.96,.96,GH)}GH=null}
 // ---------- toolbar: Frame and Module tools ----------
 function mkTool(lbl,onclick,draw){const b=document.createElement('button');b.className='tb';b.innerHTML=`<canvas width="56" height="56"></canvas><div>${lbl}</div><div class="k"></div>`;draw(b.querySelector('canvas').getContext('2d'));b.onclick=onclick;bar.insertBefore(b,tbs.miner);return b}
 const frBtn=mkTool('Frame',()=>{if(FR[tool])frShape=FRS[(FRS.indexOf(frShape)+1)%FRS.length];setTool(frShape)},c=>{c.strokeStyle='#9aa8ba';c.lineWidth=3;c.strokeRect(14,14,28,28);c.beginPath();c.moveTo(14,14);c.lineTo(22,8);c.lineTo(50,8);c.lineTo(42,14);c.moveTo(50,8);c.lineTo(50,36);c.lineTo(42,42);c.stroke()});

@@ -46,15 +46,5 @@ const _shFlip=flip;flip=function(){if(tool==='module'){modTurn('tip');return}_sh
  for(const t in PRESET){const p=PRESET[t];if(p.bp)continue;FP[t]=FP[p.fr];BH[t]=BH[p.fr];const c=Object.assign({},DEF[p.fr].cost);for(const[k]of p.m)for(const i in MOD[k].cost)c[i]=(c[i]||0)+MOD[k].cost[i];DEF[t].cost=c;
   DEF[t].d=`Preset: ${DEF[p.fr].n} frame with `+p.m.map(m=>MOD[m[0]].n.toLowerCase()).join(', ')+'. Place it, then weld the frame and each module with the Zapper.'}
  for(const t in tbs){const e=tbs[t].querySelector('.k');if(e&&DEF[t])e.innerHTML=costStr(DEF[t].cost)}if(typeof prBtn!=='undefined')prBtn.querySelector('.k').innerHTML=costStr(DEF.press.cost)}
-// ports: one roll-up door housing for both; input = blue markings, belt running in; output = yellow markings, belt running out
-function portModel(b,m,T){const w=slotW(b,m.vx[0]),f=m.face,dx=DX[f],dz=DY[f],out=m.k==='out',mk=out?C.yel:C.inport,yaw=-(out?f:(f+2)%4)*PI/2,on=!m.ghost&&!m.ko;
- const B=(a,h,o,dep,hh,wid,col,e)=>{const x=w[0]+dx*a-dz*o,z=w[2]+dz*a+dx*o;if(dx)put('boxc',x,w[1]+h,z,0,0,0,dep,hh,wid,col,e||0);else put('boxc',x,w[1]+h,z,0,0,0,wid,hh,dep,col,e||0)};
- B(.47,0,-.41,.1,.9,.1,C.dark);B(.47,0,.41,.1,.9,.1,C.dark);B(.47,.41,0,.1,.1,.92,C.dark); // door frame
- B(.5,.33,0,.04,.08,.8,mk,.6);                                                                // marking stripe on the lintel
- B(.45,.17,0,.04,.34,.74,C.steel);                                                            // roll-up door, half open
- for(const s of[-.42,.42])B(.52,-.2,s,.04,.36,.06,mk,.4);                                    // hazard posts each side
- B(.72,-.4,0,.5,.06,.62,C.beltD);                                                            // belt tongue
- const ph=on?(T*(out?1:-1)*.8)%1:0;for(let i=0;i<2;i++){const t=((i*.5+ph)%1+1)%1,a=.5+t*.45;put('chev',w[0]+dx*a,w[1]-.36,w[2]+dz*a,yaw,0,0,.42,.03,.42,mk,.7)}
- if(m.vx[0][2]>0)put('box',w[0]+dx*.8,0,w[2]+dz*.8,0,0,0,.32,w[1]-.42,.32,C.dark)}            // chute / lift down to the belt
 // buttons call the current rotate/flip (they were bound to the first versions, so the Rotate button could not turn modules)
 rotB.onclick=()=>rotate();flipB.onclick=()=>flip();

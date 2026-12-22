@@ -1,7 +1,8 @@
 // ---------- textured steel modules ----------
-// Draws the Blender-made pieces in place of the block models. Until a piece's pictures have loaded (or with the L key) the old model shows.
+// Draws the Blender-made pieces for frames, modules, belts, routers and junctions. There are no old block models any more (v1.65):
+// the loading screen waits for every picture, and ghosts and placement previews are the same models, tinted and see-through.
 // Mesh space = slot space: x across, y along (front is the far y end), z up, 1 unit = one slot. Belts fill one 1 m lane.
-const TXR={on:true,q:{},P:null,vao:{},tex:{},ib:null,flat:null};
+const TXR={on:true,done:false,pend:0,q:{},qg:{},P:null,vao:{},tex:{},ib:null,flat:null};
 const TXV={power:[[0,0,0]],relay:[[0,0,0]],battery:[[0,0,0],[0,0,1]],in:[[0,0,0]],out:[[0,0,0]],beacon:[[0,0,0]],sw:[[0,0,0]],repair:[[0,0,0],[0,0,1],[0,0,2]],speed:[[0,0,0],[0,1,0]],armor:[[0,0,0],[1,0,0]],
  press:[[0,0,0],[0,1,0],[0,2,0],[1,1,0]],drawer:[[0,0,0],[1,0,0],[0,0,1]]};
 {const bx=(a,b,c,d,e,f)=>{const o=[];for(let z=e;z<f;z++)for(let y=c;y<d;y++)for(let x=a;x<b;x++)o.push([x,y,z]);return o};
@@ -22,6 +23,9 @@ function txFit(b,m,arm){const base=TXV[m.k];if(!arm&&base.length!==m.vx.length)r
  for(const R of TXROT){if(!base.every(v=>{const p=rv(R,[v[0]+.5-cb[0],v[1]+.5-cb[1],v[2]+.5-cb[2]]);return set.has([p[0]+cw[0]-.5,p[1]+cw[1]-.5,p[2]+cw[2]-.5].map(Math.round).join())}))continue;
   const up=R[2][2],fr=n?R[0][1]*n[0]+R[1][1]*n[1]+R[2][1]*n[2]:0,det=R[0][0]*(R[1][1]*R[2][2]-R[1][2]*R[2][1])-R[0][1]*(R[1][0]*R[2][2]-R[1][2]*R[2][0])+R[0][2]*(R[1][0]*R[2][1]-R[1][1]*R[2][0]);
   const s=fr*(m.face===4?9:3)+up*4+det*.5;if(s>bs+1e-6){bs=s;m._T={R,cb,cw}}}}
+// every set of model pictures goes through these: up to 4 tries, and the loading screen stays up until all have settled (v1.65)
+async function txRetry(f,name){for(let t=0;;t++){try{return await f()}catch(e){if(t>=3){console.error('model pictures failed: '+name,e);return undefined}console.warn(e.message+', retrying');await new Promise(r=>setTimeout(r,1500*(t+1)))}}}
+function txWait(p){TXR.pend++;Promise.resolve(p).catch(()=>{}).then(()=>{TXR.pend--;if(!TXR.pend)TXR.done=true;if(window.__ldCheck)window.__ldCheck()})}
 function txInit(){
  const raw=atob(TXB64),u8=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)u8[i]=raw.charCodeAt(i);
  const vb=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,vb);gl.bufferData(gl.ARRAY_BUFFER,u8,gl.STATIC_DRAW);TXR.ib=gl.createBuffer();
@@ -30,71 +34,82 @@ function txInit(){
   gl.bindBuffer(gl.ARRAY_BUFFER,TXR.ib);for(let j=0;j<5;j++){gl.enableVertexAttribArray(4+j);gl.vertexAttribPointer(4+j,4,gl.FLOAT,false,80,j*16);gl.vertexAttribDivisor(4+j,1)}gl.bindVertexArray(null);TXR.vao[k+i]=[a,n]});
  const VS=`#version 300 es
 layout(location=0)in vec3 aP;layout(location=1)in float aL;layout(location=2)in vec3 aN;layout(location=3)in vec2 aU;layout(location=4)in vec4 m0;layout(location=5)in vec4 m1;layout(location=6)in vec4 m2;layout(location=7)in vec4 m3;layout(location=8)in vec4 iA;
-uniform mat4 uVP;out vec3 vN,vW,vQ;out vec2 vU;flat out vec4 vA;flat out float vL,vC,vO,vP;
-void main(){vec3 p=aP/8192.;vQ=p;vec3 q=p;float cl=m0.w;if(cl>.5&&cl<1.5)q.y=p.y-m1.w;else if(cl>1.5){float a=m1.w*1.5707963;vec2 c=vec2(1.,1.),d=p.xy-c;q.xy=c+vec2(cos(a)*d.x-sin(a)*d.y,sin(a)*d.x+cos(a)*d.y);}
+uniform mat4 uVP;out vec3 vN,vW,vQ;out vec2 vU;flat out vec4 vA;flat out float vL,vC,vO,vP;flat out vec2 vDk;
+void main(){vDk=m3.w>2.5?vec2(m0.w,m1.w):vec2(0.);vec3 p=aP/8192.;vQ=p;vec3 q=p;float cl=m3.w>2.5?0.:m0.w;if(cl>.5&&cl<1.5)q.y=p.y-m1.w;else if(cl>1.5){float a=m1.w*1.5707963;vec2 c=vec2(1.,1.),d=p.xy-c;q.xy=c+vec2(cos(a)*d.x-sin(a)*d.y,sin(a)*d.x+cos(a)*d.y);}
  vQ=q;vC=cl;mat3 M=mat3(m0.xyz,m1.xyz,m2.xyz);vec3 w=M*q+m3.xyz;vW=w;mat3 I=mat3(m0.xyz/dot(m0.xyz,m0.xyz),m1.xyz/dot(m1.xyz,m1.xyz),m2.xyz/dot(m2.xyz,m2.xyz));vN=I*aN;vU=aU;vA=iA;vL=aL;vO=m2.w;vP=m3.w;gl_Position=uVP*vec4(w,1.);}`;
  const FS=`#version 300 es
-precision highp float;in vec3 vN,vW,vQ;in vec2 vU;flat in vec4 vA;flat in float vL,vC,vO,vP;uniform vec3 uL,uLC,uCam,uFog,uSky,uGnd;uniform float uFD;uniform sampler2D uC,uNr,uM;out vec4 o;
+precision highp float;in vec3 vN,vW,vQ;in vec2 vU;flat in vec4 vA;flat in float vL,vC,vO,vP;flat in vec2 vDk;uniform vec3 uL,uLC,uCam,uFog,uSky,uGnd;uniform float uFD;uniform sampler2D uC,uNr,uM;out vec4 o;
+float h3(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
+float vn(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}
+float fb(vec3 p){return vn(p)*.5+vn(p*2.03)*.3+vn(p*4.1)*.2;}
 void main(){if(vC>.5&&vC<1.5&&(vQ.y<0.||vQ.y>1.))discard;if(vC>1.5){vec2 d=vec2(1.)-vQ.xy;if(d.x<0.||d.y<0.)discard;}
  vec3 b=texture(uC,vU).rgb,nr=texture(uNr,vU).rgb,mm=texture(uM,vU).rgb;vec3 V=normalize(uCam-vW),dx=dFdx(vW),dy=dFdy(vW),fn=normalize(cross(dx,dy));if(dot(fn,V)<0.)fn=-fn;vec3 n=normalize(vN);if(dot(n,fn)<0.)n=-n;
  vec2 ux=dFdx(vU),uy=dFdy(vU);vec3 py=cross(dy,n),px=cross(n,dx),T=py*ux.x+px*uy.x,B=py*ux.y+px*uy.y;float im=inversesqrt(max(max(dot(T,T),dot(B,B)),1e-20));vec3 t;t.xy=(nr.xy*2.-1.)*1.25;t.z=sqrt(max(.05,1.-dot(t.xy,t.xy)));n=normalize(T*im*t.x+B*im*t.y+n*t.z);
- float ro=clamp(nr.z,.12,1.),me=mm.x,d=max(dot(n,uL),0.);vec3 H=normalize(uL+V),r=reflect(-V,n);b*=vA.x;
+ float dm=vA.w>9.5?clamp(vA.w-10.,0.,1.):0.,so=0.,em=0.;if(dm>0.){so=smoothstep(.62-dm*.42,.72-dm*.42,fb(vW*1.6));vec3 ht=mix(vec3(.55,.4,.2),vec3(.22,.27,.55),fb(vW*.8+7.));b=mix(b*mix(vec3(1.),ht*1.7,.4*dm),vec3(.02,.018,.016),so);em=max(smoothstep(.66,.72,fb(vW*2.6+3.))*so,smoothstep(.12,.5,mm.y)*.8);}
+ float ro=mix(clamp(nr.z,.12,1.),1.,so*.7),me=mm.x*(1.-so),d=max(dot(n,uL),0.);vec3 H=normalize(uL+V),r=reflect(-V,n);b*=vA.x;
  vec3 hemi=mix(uGnd,uSky,n.y*.5+.5);vec3 c=b*(hemi*.8+d*uLC*.85)*mix(1.,.68,me);
  float hz=exp(-abs(r.y)*mix(6.,2.5,ro));vec3 env=mix(uGnd*.7,uSky*1.25,smoothstep(-.35*ro-.05,.35*ro+.1,r.y))+uFog*hz*.2;float fr=pow(1.-max(dot(n,V),0.),5.);vec3 f0=mix(vec3(.05),min(b*1.35,vec3(1.)),me);
  c+=env*(f0+(1.-ro)*fr*.4)*(1.-ro*.55)*.48;float pw=2./(ro*ro*ro*ro+.0015);pw=min(pw,260.);c+=uLC*d*pow(max(dot(n,H),0.),pw)*(f0+.04)*min((pw+8.)*.03,1.5);
  if(vO>1.2)c*=.55;c+=b*(vO*min(mm.z*mm.z,.55))*vec3(1.,.82,.58); /* baked lamp light, only the HQ sets vO; above 1.2 = indoors, half the sky */
- float e=smoothstep(.12,.5,mm.y);if(vL>.5){vec3 lc=vA.w<.5?vec3(.15,.16,.18):vA.w<1.5?vec3(1.,.7,.2):vA.w<2.5?vec3(.3,1.,.45):vec3(1.,.2,.15);c=mix(lc*(.35+.5*hemi),lc*1.2,step(.5,vA.w)*.9);}else c=mix(c,mix(b*.28,b*1.35+.08,clamp(vA.y,0.,1.)),e);
- if(vP>1.5&&vQ.x>.1&&vQ.x<.9&&vQ.z>.16&&vQ.z<.8&&vQ.y>.38)c*=1.-smoothstep(.06,.42,1.-vQ.y); // the tunnel of a port fades to black
- c=mix(c,vec3(1.,.31,.25)*(.4+.6*dot(c,vec3(.33))+.2),vA.z);float f=1.-exp(-pow(uFD*length(uCam-vW),2.));o=vec4(mix(c,uFog,clamp(f,0.,1.)),1.);}`;
+ float e=dm>0.?0.:smoothstep(.12,.5,mm.y);if(vL>.5){vec3 lc=vA.w<.5?vec3(.15,.16,.18):vA.w<1.5?vec3(1.,.7,.2):vA.w<2.5?vec3(.3,1.,.45):vec3(1.,.2,.15);c=mix(lc*(.35+.5*hemi),lc*1.2,step(.5,vA.w)*.9);}else c=mix(c,mix(b*.28,b*1.35+.08,clamp(vA.y,0.,1.)),e);
+ if(vDk.x!=0.){float q=(abs(vDk.x)<1.5?vW.x:vW.z)-vDk.y;c*=1.-smoothstep(.06,.42,q*sign(vDk.x));} // a belt item inside a port, as in 07-gl.js
+ if(vP>1.5&&vP<2.5&&vQ.x>.1&&vQ.x<.9&&vQ.z>.16&&vQ.z<.8&&vQ.y>.38)c*=1.-smoothstep(.06,.42,1.-vQ.y); // the tunnel of a port fades to black
+ c=mix(c,vec3(1.,.31,.25)*(.4+.6*dot(c,vec3(.33))+.2),max(vA.z,0.));if(dm>0.)c+=vec3(1.,.3,.05)*em*vA.y*2.2;float f=1.-exp(-pow(uFD*length(uCam-vW),2.)),al=1.;
+ if(vA.z<-.5){float g=-vA.z,id=floor(g);al=fract(g);vec3 tc=id<1.5?vec3(.45,.85,1.):id<2.5?vec3(.4,1.,.5):vec3(1.,.3,.25);c=mix(c,tc*(.5+.8*dot(c,vec3(.33))),.6)+tc*.12;} // ghost / preview tint
+ o=vec4(mix(c,uFog,clamp(f,0.,1.)),al);}`;
  const sh=(t,s)=>{const x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(x));return x};
  const p=gl.createProgram();gl.attachShader(p,sh(gl.VERTEX_SHADER,VS));gl.attachShader(p,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(p));
  TXR.u={};for(const n of['uVP','uL','uLC','uCam','uFog','uSky','uGnd','uFD','uC','uNr','uM'])TXR.u[n]=gl.getUniformLocation(p,n);TXR.P=p;
  const an=gl.getExtension('EXT_texture_filter_anisotropic'),small=matchMedia('(pointer:coarse)').matches;
  const load=(k,s)=>new Promise((ok,no)=>{const i=new Image();i.crossOrigin='anonymous';i.onload=()=>{const t=gl.createTexture();let src=i;if(small&&s!=='m'){src=document.createElement('canvas');src.width=src.height=512;src.getContext('2d').drawImage(i,0,0,512,512)}
   gl.activeTexture(gl.TEXTURE7);gl.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,src);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);if(an)gl.texParameteri(gl.TEXTURE_2D,an.TEXTURE_MAX_ANISOTROPY_EXT,8);gl.activeTexture(gl.TEXTURE0);ok(t)};i.onerror=()=>no(new Error('missing picture '+k+'_'+s));i.src='tx/'+k+'_'+s+'.jpg'});
- const ks=['frame','belt','curve','port_in','port_out',...Object.keys(TXM)].filter((k,i,a)=>a.indexOf(k)===i);let at_=0;const next=async()=>{while(at_<ks.length){const k=ks[at_++];for(let t=0;t<4&&!TXR.tex[k];t++){try{const[c,n,m]=await Promise.all(['c','n','m'].map(s=>load(k,s)));TXR.tex[k]=[c,n,m]}catch(e){console.warn(e.message+(t<3?', retrying':''));await new Promise(r=>setTimeout(r,1500*(t+1)))}}}};for(let i=0;i<4;i++)next()}
-const txOK=k=>TXR.on&&TXR.tex[k];
+ const ks=['frame','belt','curve','port_in','port_out',...Object.keys(TXM)].filter((k,i,a)=>a.indexOf(k)===i);let at_=0;const next=async()=>{while(at_<ks.length){const k=ks[at_++];TXR.tex[k]=await txRetry(()=>Promise.all(['c','n','m'].map(s=>load(k,s))),k)}};txWait(Promise.all([0,1,2,3].map(()=>next())))}
+const txOK=k=>!!TXR.tex[k];
+// ghost tint for txPut: 0 = solid; else -(colour + alpha): colour 1 cyan (ghost), 2 green (preview fits), 3 red (preview doesn't fit)
+let TXG=0;const txTint=(G,a)=>-((G[0]>.8?3:G[2]>.8&&G[1]<.95?1:2)+Math.min(.95,Math.max(.05,a)));
 // queue one copy. A = three column vectors (slot x, y, up) + origin, all in world space
-function txPut(key,A,bright,glow,hit,lampS,clip,off){let q=TXR.q[key];if(!q)q=TXR.q[key]={a:new Float32Array(20*32),n:0};if((q.n+1)*20>q.a.length){const n=new Float32Array(q.a.length*2);n.set(q.a);q.a=n}const o=q.n++*20,a=q.a;
+function txPut(key,A,bright,glow,hit,lampS,clip,off){const Q=TXG?TXR.qg:TXR.q;if(TXG){hit=TXG;lampS=0}let q=Q[key];if(!q)q=Q[key]={a:new Float32Array(20*32),n:0};if((q.n+1)*20>q.a.length){const n=new Float32Array(q.a.length*2);n.set(q.a);q.a=n}const o=q.n++*20,a=q.a;
  a[o]=A[0];a[o+1]=A[1];a[o+2]=A[2];a[o+3]=clip||0;a[o+4]=A[3];a[o+5]=A[4];a[o+6]=A[5];a[o+7]=off||0;a[o+8]=A[6];a[o+9]=A[7];a[o+10]=A[8];a[o+11]=0;a[o+12]=A[9];a[o+13]=A[10];a[o+14]=A[11];a[o+15]=key==='port_in0'||key==='port_out0'?2:1;a[o+16]=bright;a[o+17]=glow;a[o+18]=hit;a[o+19]=lampS}
 const txAdd=(A,v)=>{const B=A.slice();for(let i=0;i<3;i++)B[9+i]+=A[i]*v[0]+A[3+i]*v[1]+A[6+i]*v[2];return B};
 // turn about the slot axis ax through point c by angle a
 function txSpin(A,ax,c,a){const i=(ax+1)%3,j=(ax+2)%3,s=Math.sin(a),k=Math.cos(a),B=A.slice();for(let r=0;r<3;r++){B[i*3+r]=A[i*3+r]*k+A[j*3+r]*s;B[j*3+r]=A[j*3+r]*k-A[i*3+r]*s}for(let r=0;r<3;r++)B[9+r]=A[9+r]+[0,1,2].reduce((t,q)=>t+(A[q*3+r]-B[q*3+r])*c[q],0);return B}
 const _txFlush=flush;flush=function(L,tr,scr=false){_txFlush(L,tr,scr);if(L!==''||tr||scr||!TXR.P)return;txDraw()};
 // draws everything queued with txPut; also used for the zapper in your view (43-zapper.js)
-function txDraw(){let any=false;for(const k in TXR.q)if(TXR.q[k].n)any=true;if(!any)return;
+function txDraw(){let any=false;for(const k in TXR.q)if(TXR.q[k].n)any=true;for(const k in TXR.qg)if(TXR.qg[k].n)any=true;if(!any)return;
  const th=threat(),k=Math.min(1,th/80),SKY=skyState(time),u=TXR.u,fog=lerp3(SKY.hor,[SKY.hor[0]*.7+.08,SKY.hor[1]*.75+.1,SKY.hor[2]*.4+.02],k),amb=.35+.65*SKY.day;gl.useProgram(TXR.P);gl.uniformMatrix4fv(u.uVP,false,VP);gl.uniform3f(u.uL,SKY.L[0],Math.max(.05,SKY.L[1]),SKY.L[2]);gl.uniform3fv(u.uLC,SKY.LC.map(x=>x*(1-k*.3)));gl.uniform3fv(u.uCam,eye());gl.uniform3fv(u.uFog,fog);
  gl.uniform3f(u.uSky,Math.max(.12,SKY.zen[0]*1.4+.1*amb),Math.max(.14,SKY.zen[1]*1.3+.1*amb),Math.max(.2,SKY.zen[2]*1.2+.1*amb));gl.uniform3f(u.uGnd,.3*amb+.06,.27*amb+.06,.24*amb+.08);gl.uniform1f(u.uFD,VIS.fog?.0055+Math.min(th,150)*.00012:0);gl.uniform1i(u.uC,7);gl.uniform1i(u.uNr,8);gl.uniform1i(u.uM,9);
- for(const key in TXR.q){const q=TXR.q[key];if(!q.n)continue;const v=TXR.vao[key],t=TXR.tex[key.slice(0,-1)];if(v&&t){t.forEach((x,i)=>{gl.activeTexture(gl.TEXTURE7+i);gl.bindTexture(gl.TEXTURE_2D,x)});gl.bindVertexArray(v[0]);gl.bindBuffer(gl.ARRAY_BUFFER,TXR.ib);gl.bufferData(gl.ARRAY_BUFFER,q.a.subarray(0,q.n*20),gl.DYNAMIC_DRAW);gl.drawArraysInstanced(gl.TRIANGLES,0,v[1],q.n)}q.n=0}
+ const pass=Q=>{for(const key in Q){const q=Q[key];if(!q.n)continue;const v=TXR.vao[key],t=TXR.tex[key.slice(0,-1)];if(v&&t){t.forEach((x,i)=>{gl.activeTexture(gl.TEXTURE7+i);gl.bindTexture(gl.TEXTURE_2D,x)});gl.bindVertexArray(v[0]);gl.bindBuffer(gl.ARRAY_BUFFER,TXR.ib);gl.bufferData(gl.ARRAY_BUFFER,q.a.subarray(0,q.n*20),gl.DYNAMIC_DRAW);gl.drawArraysInstanced(gl.TRIANGLES,0,v[1],q.n)}q.n=0}};
+ pass(TXR.q);let g=false;for(const k in TXR.qg)if(TXR.qg[k].n)g=true;
+ if(g){const bl=gl.isEnabled(gl.BLEND);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);pass(TXR.qg);gl.depthMask(true);if(!bl)gl.disable(gl.BLEND)}
  gl.activeTexture(gl.TEXTURE0);gl.bindVertexArray(null);gl.useProgram(prog)}
 // frames and their modules
-// a module whose model or pictures aren't ready draws as its old block on its own; the rest of the frame stays textured (was: the whole frame went old, v1.62)
-const _txFrame3=frame3;frame3=function(b,T){if(GH||b.ghost||!txOK('frame')){_txFrame3(b,T);return}const old=(b.mods||[]).filter(m=>!m.ghost&&(!txOK(txName(m.k))||!txR(b,m)));
- if(old.length){const o=Object.create(b);o.mods=old;o._modsOnly=1;_txFrame3(o,T);b=Object.assign(Object.create(b),{mods:b.mods.filter(m=>!old.includes(m))})}
+// ghost frames and placement previews (GH set) draw tinted and see-through; ghost modules in a built frame draw cyan, fuller as they are welded
+frame3=function(b,T){if(!txOK('frame'))return;const G0=GH?txTint(GH,GH[3]+.2):b.ghost?txTint([.45,.85,1],.25+.35*(b.wp||0)):0;TXG=G0;
  const[nx,ny,nz]=fdim(b),x0=b.x*S,z0=b.y*S,hit=b.hit>0?.55:0;for(let h=0;h<nz;h+=2)for(let i=0;i<nx;i+=2)for(let j=0;j<ny;j+=2){const A=[1,0,0,0,0,1,0,1,0,x0+i,h,z0+j];txPut('frame0',A,1,0,hit,0);if(!h)txPut('frame1',A,1,0,hit,0)}
- const gh=(b.mods||[]).filter(m=>m.ghost);for(const m of gh){const ga=.15+.2*m.wp;for(const v of m.vx){const w=slotW(b,v);put('boxc',w[0],w[1],w[2],0,0,0,.9,.9,.9,[.45,.85,1],ga,true)}}
- for(const m of b.mods||[]){if(m.ghost)continue;const k=txName(m.k),{R,cb,cw}=txR(b,m),port=m.k==='in'||m.k==='out',out2=m.k==='out',n=[nx,ny,nz],sc=port?[1,1,1]:[1-.12/nx,1-.12/ny,1-.11/nz],A=new Array(12);
+ for(const m of b.mods||[]){TXG=G0||(m.ghost?txTint([.45,.85,1],.3+.5*(m.wp||0)):0);txMod(b,m,T)}TXG=0};
+// one module, drawn with its Blender model (nothing if its outline can't hold the model; blueprints are brought up to date when loaded)
+function txMod(b,m,T){const k=txName(m.k);if(!txOK(k)||!txR(b,m))return;const[nx,ny,nz]=fdim(b),x0=b.x*S,z0=b.y*S,hit=b.hit>0?.55:0;
+ {const{R,cb,cw}=txR(b,m),port=m.k==='in'||m.k==='out',out2=m.k==='out',n=[nx,ny,nz],sc=port?[1,1,1]:[1-.12/nx,1-.12/ny,1-.11/nz],A=new Array(12);
   // slot point p -> frame point q = R(p-cb)+cw, squeezed 6 cm in from the frame's outer bars; world = (q.x, q.z, q.y)
   const fr=q=>[x0+nx/2+(q[0]-nx/2)*sc[0],(port?0:.05)+q[2]*sc[2],z0+ny/2+(q[1]-ny/2)*sc[1]],O=rv(R,[-cb[0],-cb[1],-cb[2]]).map((v,i)=>v+cw[i]),o=fr(O);for(let a=0;a<3;a++){const e=fr([0,1,2].map(i=>O[i]+R[i][a]));for(let i=0;i<3;i++)A[a*3+i]=e[i]-o[i]}for(let i=0;i<3;i++)A[9+i]=o[i];
-  const on=!!m.on&&!m.ko,pw=b.npf>0&&!m.ko,h=m.hit>0?.55:hit;if(m.hit>0)m.hit-=.016;let br=m.ko?.35:m.k==='armor'&&m.hp!==undefined?.55+.45*m.hp/modMax(m):1,g=m.ko?0:pw?1:.12;
+  const live=!TXG,on=live&&!!m.on&&!m.ko,pw=live&&b.npf>0&&!m.ko,h=m.hit>0?.55:hit;if(m.hit>0)m.hit-=.016;let br=m.ko?.35:m.k==='armor'&&m.hp!==undefined?.55+.45*m.hp/modMax(m):1,g=m.ko?0:pw?1:.12;
   if(m.k==='furnace'||m.k==='gencore')g=on?.85+.15*Math.sin(T*7):.1;else if(m.k==='battery')g=m.ko?0:b.fx&&b.fx.bat?Math.min(1,.1+(b.batE||0)/(400*b.fx.bat)):.1;else if(m.k==='beacon')g=m.ko?0:.75+.25*Math.sin(T*3);else if(m.k==='store'||m.k==='repair')g=m.ko?0:1;else if(m.k==='arc'&&on)g=.5+.5*Math.random();
-  const ls=m.ko?3:on?2:WORK[m.k]?(pw?1:0):(m.k==='sw'?(swOK(b)?2:3):(pw||m.k==='store'||m.k==='armor')?2:0);txPut(k+'0',A,br,g,h,ls);
-  if(TXM[k].m[1][1]){let B=A;if(m.k==='fan')B=txSpin(A,1,[1,.67,1],m.ko?0:T*(pw?12:0));else if(m.k==='drill')B=txSpin(A,2,[1,1,0],m.ko?0:T*(on?7:0));
+  const ls=m.ko?3:on?2:WORK[m.k]?(pw?1:0):(m.k==='sw'?(swOK(b)?2:3):(pw||m.k==='store'||m.k==='armor')?2:0);const KA=m.ko&&TXR.vao[k+'A'];if(KA)txPut(k+'A',A,.85,.35+.25*Math.sin(T*6+m.vx[0][0]*3)*Math.sin(T*3.7+m.vx[0][1]),h,10.55);else txPut(k+'0',A,br,g,h,ls);
+  if(!KA&&TXM[k].m[1][1]){let B=A;if(m.k==='fan')B=txSpin(A,1,[1,.67,1],m.ko?0:T*(pw?12:0));else if(m.k==='drill')B=txSpin(A,2,[1,1,0],m.ko?0:T*(on?7:0));
    else if(m.k==='press')B=txAdd(A,[0,on?-.12-.12*Math.sin(T*6):-.2,0]);else if(m.k==='arm')B=txAdd(A,[on?.34*Math.sin(T*1.7):0,0,0]);
    else if(m.k==='gun'){const p=fr([cw[0],cw[1],cw[2]]),c=Math.cos(b.ang||0),s=Math.sin(b.ang||0),e=.94;B=[-s*e,0,c*e,c*e,0,s*e,0,e,0,0,0,0];const y=fr([cw[0],cw[1],cw[2]-.5])[1];B[9]=p[0]-B[0]-B[3];B[10]=y;B[11]=p[2]-B[2]-B[5]}
    txPut(k+'1',B,br,g,h,ls)}
-  if(m.ko&&Math.random()<.04)burst(A[9]/S,A[11]/S,A[10]+.5,2,'#ffd060',3);
+  if(live&&m.ko&&Math.random()<.04)burst(A[9]/S,A[11]/S,A[10]+.5,2,'#ffd060',3);
   if(on&&m.k==='drill'&&Math.random()<.06)burst((x0+cw[0])/S,(z0+cw[1])/S,.2,2,'#9a8a74',3);if(on&&m.k==='furnace'&&Math.random()<.05)burst((x0+cw[0])/S,(z0+cw[1])/S,cw[2]+1.4,1,'#ff9a40',2);
   if(on&&m.k==='arc'&&m.vx.length){const at2=p=>[0,1,2].map(i=>A[9+i]+A[i]*p[0]+A[3+i]*p[1]+A[6+i]*p[2]),a=at2([1.5,.5,1.85]),c=at2([.5,2.5,1.85]);let pv=a;for(let i=1;i<=6;i++){const t=i/6,j=i<6?.25:0,q=a.map((v,r)=>v+(c[r]-v)*t+(Math.random()-.5)*j),dx=q[0]-pv[0],dy=q[1]-pv[1],dz=q[2]-pv[2];put('boxc',(q[0]+pv[0])/2,(q[1]+pv[1])/2,(q[2]+pv[2])/2,Math.atan2(-dz,dx),Math.atan2(dy,Math.hypot(dx,dz)),0,Math.hypot(dx,dy,dz),.05,.05,[.8,.7,1],1);pv=q}}
   // lift belt on upper ports: plates move toward -Y (shader q.y=p.y-off), and Y points down for outputs, up for inputs, so offset by -ph to run outputs down, inputs up
   if(port&&m.vx[0][2]>0&&m.face>=0&&m.face<4){const w=slotW(b,m.vx[0]),dx=DX[m.face],dz=DY[m.face];{const hh=w[1]-.42,q=out2?1:-1,tx=-dz,tz=dx,L=[tx*.9,0,tz*.9,0,hh*-q,0,dx,0,dz,w[0]+dx*.52-tx*.45,q>0?hh:0,w[2]+dz*.52-tz*.45],ph=paused?0:(T*BS/hh)%1;txPut('belt0',L,1,1,h,2);txPut('belt1',L,1,1,h,2,1,-ph);txPut('belt1',L,1,1,h,2,1,1-ph)}}}};
 // belts, corners, routers and junctions: one 1 m lane each, the size they were modelled at
-const _txBld3=bld3;bld3=function(b,T){const k=b.t==='belt'?(b.cv?'curve':'belt'):b.t==='split'?'router':b.t==='junc'?'junc':'';if(!k||GH||b.ghost||!txOK(k)){_txBld3(b,T);return}
+const _txBld3=bld3;bld3=function(b,T){const k=b.t==='belt'?(b.cv?'curve':'belt'):b.t==='split'?'router':b.t==='junc'?'junc':'';if(!k){_txBld3(b,T);return}if(!txOK(k))return;TXG=GH?txTint(GH,GH[3]+.2):b.ghost?txTint([.45,.85,1],.25+.35*(b.wp||0)):0;
  const hit=b.hit>0?.55:0,cx=b.cx*S,cz=b.cy*S,dx=DX[b.d],dz=DY[b.d];let X,Y; // X = model's right, Y = slot y (opposite to the belt's flow for straights)
  if(k==='curve'){X=[dx,dz];const q=b.cv>0?1:-1;Y=[-dz*q,dx*q]}else{X=[-dz,dx];Y=[-dx,-dz]}
  const A=[X[0],0,X[1],Y[0],0,Y[1],0,1,0,cx-(X[0]+Y[0])/2,0,cz-(X[1]+Y[1])/2];txPut(k+'0',A,1,1,hit,2);
  if(k==='belt'||k==='curve'){const ph=paused?0:(T*BS)%1,c=k==='belt'?1:2;txPut(k+'1',A,1,1,hit,2,c,ph);txPut(k+'1',A,1,1,hit,2,c,ph-1)
   // something feeding this belt from the side gets a short bridge over the side rail
-  if(k==='belt')for(const sd of[1,3]){const d=(b.d+sd)%4,ux=DX[d],uz=DY[d],n=laneNb(b,d);if(!feeds(n,b))continue;const w=.85,l=.21,tx=-uz,tz=ux;txPut('belt0',[tx*w,0,tz*w,ux*l,0,uz*l,0,.55,0,cx+ux*.31-tx*w/2,.2,cz+uz*.31-tz*w/2],1,1,hit,2);txPut('belt1',[tx*w,0,tz*w,ux*l,0,uz*l,0,.55,0,cx+ux*.31-tx*w/2,.2,cz+uz*.31-tz*w/2],1,1,hit,2,1,0)}}};
-addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'||e.key.toLowerCase()!=='l')return;TXR.on=!TXR.on;toast(TXR.on?'Textured models':'Old models')});
-try{if(gl)txInit()}catch(e){console.error('textured models off:',e);TXR.P=null;TXR.on=false}
+  if(k==='belt')for(const sd of[1,3]){const d=(b.d+sd)%4,ux=DX[d],uz=DY[d],n=laneNb(b,d);if(!feeds(n,b))continue;const w=.85,l=.21,tx=-uz,tz=ux;txPut('belt0',[tx*w,0,tz*w,ux*l,0,uz*l,0,.55,0,cx+ux*.31-tx*w/2,.2,cz+uz*.31-tz*w/2],1,1,hit,2);txPut('belt1',[tx*w,0,tz*w,ux*l,0,uz*l,0,.55,0,cx+ux*.31-tx*w/2,.2,cz+uz*.31-tz*w/2],1,1,hit,2,1,0)}}TXG=0};
+try{if(gl)txInit()}catch(e){console.error('textured models failed:',e);TXR.P=null;TXR.done=true;if(window.__ldCheck)window.__ldCheck()}

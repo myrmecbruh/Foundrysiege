@@ -44,7 +44,7 @@ function hqInit(){const raw=atob(HQB64),u8=new Uint8Array(raw.length);for(let i=
  const an=gl.getExtension('EXT_texture_filter_anisotropic'),small=matchMedia('(pointer:coarse)').matches;
  const load=(k,s)=>new Promise((ok,no)=>{const i=new Image();i.crossOrigin='anonymous';i.onload=()=>{const t=gl.createTexture();let src=i;if(small){const q=s==='m'?512:1024;src=document.createElement('canvas');src.width=src.height=q;src.getContext('2d').drawImage(i,0,0,q,q)}
   gl.activeTexture(gl.TEXTURE7);gl.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,src);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);if(an)gl.texParameteri(gl.TEXTURE_2D,an.TEXTURE_MAX_ANISOTROPY_EXT,8);gl.activeTexture(gl.TEXTURE0);ok(t)};i.onerror=()=>no(new Error('missing picture '+k+'_'+s));i.src='tx/'+k+'_'+s+'.jpg'});
- (async()=>{for(const k of['hqhull','hqbay'])try{TXR.tex[k]=await Promise.all(['c','n','m'].map(s=>load(k,s)))}catch(e){console.warn(e.message)}})()}
+ txWait((async()=>{for(const k of['hqhull','hqbay'])TXR.tex[k]=await txRetry(()=>Promise.all(['c','n','m'].map(s=>load(k,s))),k)})())}
 // one copy of a part; lamp = how strongly the baked lamp light shows
 const hqPut=(key,A,hit,lamp)=>{txPut(key,A,1,1,hit,0);const q=TXR.q[key];q.a[(q.n-1)*20+11]=lamp};
 function hqDoors(){const now=performance.now(),dt=Math.min(.1,(now-HQD.last)/1000);HQD.last=now;if(paused)return;const dx=P.x-hq.cx*S,dz=P.z-hq.cy*S,near=P.dead<=0&&Math.hypot(dx,dz)<11,foe=enemies.some(e=>!e.dead&&Math.hypot(e.x-hq.cx,e.y-hq.cy)*S<22);
@@ -52,8 +52,7 @@ function hqDoors(){const now=performance.now(),dt=Math.min(.1,(now-HQD.last)/100
 function hqDraw(b,T){const ox=b.cx*S,oz=b.cy*S,hit=b.hit>0?.08:0;hqDoors();
  const fdt=paused?0:Math.min(.1,(T-(HQD.ft||T)));HQD.ft=T;for(const f of HQD.feed)f.t+=fdt*BS;HQD.feed=HQD.feed.filter(f=>f.t<1.7&&f.t>=0);
  const tl=b.tl||[];for(const t of tl){let d=((t.ang-t.va)%(2*PI)+3*PI)%(2*PI)-PI;t.va+=d*.18}
- if(!TXR.P||!TXR.tex.hqhull||!TXR.tex.hqbay){for(const q of HQB)put('boxc',ox+(q[0]+q[1])/2,(q[2]+q[3])/2,oz+(q[4]+q[5])/2,0,0,0,q[1]-q[0],q[3]-q[2],q[5]-q[4],q[2]>6?C.hq2:C.hq,0);
-  for(const p of HQP)put('boxc',ox+p[0]+p[2]*1.1,1.1,oz+p[1]+p[3]*1.1,0,0,0,p[2]?.1:.8,.12,p[2]?.8:.1,C.yel,.9);return}
+ if(!TXR.P||!TXR.tex.hqhull||!TXR.tex.hqbay)return;
  for(const z of[1,-1])hqPut('hqhull0',[2,0,0,0,0,2*z,0,2,0,ox,0,oz],hit,1);
  for(const x of[1,-1])for(const z of[1,-1])hqPut('hqhull1',[2*x,0,0,0,0,2*z,0,2,0,ox,0,oz],hit,0);
  hqPut('hqbay0',[2,0,0,0,0,2,0,2,0,ox,0,oz],hit,2.1);
@@ -64,7 +63,7 @@ function hqDraw(b,T){const ox=b.cx*S,oz=b.cy*S,hit=b.hit>0?.08:0;hqDoors();
  const ph=paused?0:(T*BS)%1;for(const[px,pz,dx,dz]of HQP){const X=[dz,-dx],cx=ox+px,cz=oz+pz;hqPut('hqhull4',[2*X[0],0,2*X[1],2*dx,0,2*dz,0,2,0,cx,0,cz],hit,0);
   const A=[X[0],0,X[1],dx,0,dz,0,1,0,cx-X[0]*.5,0,cz-X[1]*.5];if(txOK('port_in'))txPut('port_in0',A,1,1,hit,2);
   if(txOK('belt')){const B=txAdd(A,[0,1,0]);txPut('belt0',B,1,1,hit,2);txPut('belt1',B,1,1,hit,2,1,ph);txPut('belt1',B,1,1,hit,2,1,ph-1)}}
- for(const f of HQD.feed){const p=HQP[f.i],d=2-f.t;DK=p[2]?[-p[2],ox+p[0]+p[2]]:[-2*p[3],oz+p[1]+p[3]];item3(f.it,ox+p[0]+p[2]*d,oz+p[1]+p[3]*d,.25);DK=null}
+ for(const f of HQD.feed){const p=HQP[f.i],d=2-f.t;DK=p[2]?[-p[2],ox+p[0]+p[2]]:[-2*p[3],oz+p[1]+p[3]];item3(f.it,ox+p[0]+p[2]*d,oz+p[1]+p[3]*d,.25,undefined,[-p[2],-p[3]]);DK=null}
  if(TXR.tex.furnace)txPut('furnace0',[.95,0,0,0,0,.95,0,.95,0,ox-3.3,.16,oz-2.2],1,hqBurn>0?.85+.15*Math.sin(T*7):.35,hit,0);
  if(TXR.tex.gun)tl.concat(tl.length?[]:[{va:PI},{va:0}]).forEach((t,i)=>{const c=Math.cos(t.va),s=Math.sin(t.va),e=1.1,x=ox+(i?2.35:-2.35),G=(c,s)=>[-s*e,0,c*e,c*e,0,s*e,0,e,0,x-(-s+c)*e,6.55,oz-(c+s)*e];txPut('gun0',G(1,0),1,1,hit,0);txPut('gun1',G(c,s),inv.am>0?1:.6,1,hit,inv.am>0?2:3)})}
 const _hqBld=bld3;bld3=function(b,T){if(b.t!=='hq')return _hqBld(b,T);hqDraw(b,T)};
