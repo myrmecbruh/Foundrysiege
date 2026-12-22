@@ -389,7 +389,7 @@ Check: `node dev/placement-test.js . [screenshot prefix]`.
 - Machine screens: scrSpot() picks a top corner clear of guns, relays, taller neighbours and other screens, near an output. The head swivels to the player and the picture fills from below with progress (mode 5). Two products (press + drawer) take turns every 3 s. Dark without power.
 - Picture sheet order: SCR_CELL. New item = new cell in models/fab/icons.py + screens.jsx.
 
-## v1.77 – the nerves short out (user: "some other effect for the pink nerves to flare out like energy sparking")
+## v1.78 – the nerves short out (user: "some other effect for the pink nerves to flare out like energy sparking")
 - Looks only. In the enemy shader (34) surges race along the glowing corners of a dying body, swell them outward and burn white (vE, uSw).
 - efNerves/efArc (72): arcs jump nerve to nerve, to the soil or into the air. Ends are real glow corners (FOE.K[k].seams) moved on the CPU by the same baked bones (efSeam), so they stay attached while the body collapses. Sprite mode 'ab' in zhSprites (64) stretches a picture from q.p to q.b.
 - Pictures from Photoshop: tx/fx_arc0-3 (both ends at mid height), fx_flare; sources models/enemy_fx/fx_arc.jsx, make_arcs.ps1.
