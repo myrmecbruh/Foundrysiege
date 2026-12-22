@@ -61,13 +61,6 @@ function powerStep(dt,legacySup,legacyDem){pnetT-=dt;if(pnetT<=0){pnetT=.5;build
   N.sup=sup;N.dem=dem;N.cap=cap;N.stored=stored;N.pf=npf;for(const b of N.frames){b.npf=npf;b.netSpare=sup-dem;b.net=N}if(N.hq)hqNet=N}
  return hqNet||{sup:legacySup,dem:legacyDem,pf:legacyDem>0?Math.min(1,legacySup/legacyDem):1}}
 // ---------- drawing: relay masts, cables, beacons, batteries, arm ----------
-const _frame3=frame3;frame3=function(b,T){_frame3(b,T);if(!b.mods)return;
- for(const m of b.mods){if(m.ghost||m.ko||MODEL[m.k])continue;const w=slotW(b,m.vx[0]);
-  if(m.k==='relay'){put('box',w[0],w[1]+.3,w[2],0,0,0,.12,1.6,.12,C.steel);put('sph',w[0],w[1]+1.95,w[2],0,0,0,.25,.25,.25,[1,.85,.3],.8)}
-  if(m.k==='beacon'){const night=1-skyState(time).day,p=.6+.4*Math.sin(T*3);put('sph',w[0],w[1]+.2,w[2],0,0,0,.5,.5,.5,[.5,1,1],.5+.5*p*(.3+.7*night))}
-  if(m.k==='battery'){const f=b.fx&&b.fx.bat?(b.batE||0)/(400*b.fx.bat):0;put('boxc',w[0],w[1]+.5,w[2],0,0,0,.95,.1,.95,C.dark);put('box',w[0]+.47,w[1]-.45,w[2],0,0,0,.04,1.9*f,.5,[.3,1,.5],.8)}
-  if(m.k==='arm'){const top=Math.max(...m.vx.map(v=>v[2])),c=m.vx.filter(v=>v[2]===top),cx=c.reduce((a,v)=>a+v[0],0)/c.length,cy=c.reduce((a,v)=>a+v[1],0)/c.length,p=[b.x*S+cx+.5,top+1,b.y*S+cy+.5],a=T*(m.on?2:0)+b.x;
-   put('cyl',p[0],p[1],p[2],0,0,0,.6,.2,.6,C.dark);const e=[p[0]+Math.cos(a)*.6,p[1]+.6,p[2]+Math.sin(a)*.6];put('sph',e[0],e[1],e[2],0,0,0,.18,.18,.18,C.light);put('boxc',(p[0]+e[0])/2,p[1]+.35,(p[2]+e[2])/2,-a,0,0,.7,.12,.12,MC.arm)}}};
 function drawCables(){for(const[A,B]of pnLinks){const ay=A.hq?6.8:A.relay?A.y+(txOK('relay')?.5:2):A.y+.5,by_=B.hq?6.8:B.relay?B.y+(txOK('relay')?.5:2):B.y+.5,dx=B.p[0]-A.p[0],dz=B.p[1]-A.p[1],dy=by_-ay,h=Math.hypot(dx,dz),L=Math.hypot(h,dy);if(Math.hypot(A.p[0]-P.x,A.p[1]-P.z)>120)continue;
  put('rodx',A.p[0],ay,A.p[1],Math.atan2(-dz,dx),Math.atan2(dy,h),0,L,.05,.05,[.15,.15,.18],0)}}
 // ---------- toolbar + Inspect ----------

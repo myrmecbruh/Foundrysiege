@@ -23,11 +23,6 @@ const _frameUpd2=frameUpd;frameUpd=function(b,dt){_frameUpd2(b,dt);const F=b.fx;
   if(m.k==='dish'){let on=false;if(b.st.ic){m.p+=dt*2*pw;on=true;while(m.p>=1&&b.st.ic){m.p--;stTake(b,'ic');b.n=(b.n||0)+1}if(b.n>=WIN)win()}m.on=on;if(on){b.work=true;b.fpw+=50}}}};
 // circuits are the dish's input, not a product: let them fill storage
 const _frameCalc2=frameCalc;frameCalc=function(b){_frameCalc2(b);if(b.mods.some(m=>m.k==='dish'&&!m.ghost&&!m.ko))b.fx.prod.delete('ic')};
-const _frame3b=frame3;frame3=function(b,T){_frame3b(b,T);if(!b.mods)return;for(const m of b.mods){if(m.ghost||m.ko||MODEL[m.k])continue;
- const top=Math.max(...m.vx.map(v=>v[2])),c=m.vx.filter(v=>v[2]===top),cx=b.x*S+c.reduce((a,v)=>a+v[0],0)/c.length+.5,cz=b.y*S+c.reduce((a,v)=>a+v[1],0)/c.length+.5;
- if(m.k==='arc'){put('cyl',cx,top+1,cz,0,0,0,.5,1.2,.5,C.steel);for(let i=0;i<3;i++)put('cyl',cx,top+1.2+i*.35,cz,0,0,0,.9-i*.15,.08,.9-i*.15,[.8,.65,1],.4);put('sph',cx,top+2.3,cz,0,0,0,.55,.55,.55,[.85,.75,1],m.on?.6+.3*Math.sin(T*9):.2)}
- if(m.k==='dish'){const a=T*.15;put('cyl',cx,top+1,cz,0,0,0,.4,1.4,.4,C.steel);put('cyl',cx,top+2.2,cz,a,.5,0,3.6,.12,3.6,C.white);put('cone',cx,top+2.3,cz,a,.5,0,.4,1.2,.4,C.steel);put('sph',cx+Math.sin(a)*.5,top+3.2,cz,0,0,0,.25,.25,.25,[1,.8,.3],m.on?.9:.3)}
- if(m.k==='filter'&&m.on){for(let i=0;i<2;i++){const ph=(T*.6+i*.5)%1;put('sph',cx,top+1+ph*2.5,cz,0,0,0,.4+ph*.8,.4+ph*.8,.4+ph*.8,[.75,.9,.8],.15,true)}}}};
 const _framePanel2=framePanel;framePanel=function(b){let h=_framePanel2(b);if(!b.ghost&&b.mods.some(m=>m.k==='dish'))h+=`<div class="lbl">Uplink</div><div>${ic('ic')} ${b.n||0}/${WIN} sent · belt circuits into its input port</div>`;return h};
 // ---------- playtest fixes: ammo early on ----------
 WB.am={in:{fe:1,cu:1},k:8,tm:4};
