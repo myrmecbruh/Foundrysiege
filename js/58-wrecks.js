@@ -38,23 +38,23 @@ function wrModA(b,m){const r=txR(b,m);if(!r)return null;const{R,cb,cw}=r,[nx,ny,
 function wrBuild(w){const b=w.src,P=[],E=[],sd=w.x*977+w.y*131;
  if(BELTY[b.t]){const k=b.t==='belt'?(b.cv?'curve':'belt'):b.t==='split'?'router':b.t==='junc'?'junc':'';if(!k||!txOK(k))return null;const cx=b.cx*S,cz=b.cy*S,dx=DX[b.d],dz=DY[b.d];let X,Y;
   if(k==='curve'){X=[dx,dz];const q=b.cv>0?1:-1;Y=[-dz*q,dx*q]}else{X=[-dz,dx];Y=[-dx,-dz]}
-  const A=[X[0],0,X[1],Y[0],0,Y[1],0,1,0,cx-(X[0]+Y[0])/2,0,cz-(X[1]+Y[1])/2];P.push([k+'0',wrPose(A,wrTurn(sd,.12,.3),[cx,0,cz],[0,-.06,0]),1]);if(k==='belt'||k==='curve')P.push([k+'1',wrPose(A,wrTurn(sd,.12,.3),[cx,0,cz],[0,-.06,0]),1]);
+  const A=[X[0],0,X[1],Y[0],0,Y[1],0,1,0,cx-(X[0]+Y[0])/2,0,cz-(X[1]+Y[1])/2];if(TXR.vao[k+'B'])P.push([k+'B',wrPose(A,wrTurn(sd,.04,.12),[cx,0,cz],[0,-.04,0]),2]);else{P.push([k+'0',wrPose(A,wrTurn(sd,.12,.3),[cx,0,cz],[0,-.06,0]),1]);if(k==='belt'||k==='curve')P.push([k+'1',wrPose(A,wrTurn(sd,.12,.3),[cx,0,cz],[0,-.06,0]),1])}
   E.push([cx,.25,cz,.25]);return{P,E,small:1}}
- if(!FR[b.t]||!txOK('frame'))return null;const[nx,ny,nz]=fdim(b),x0=b.x*S,z0=b.y*S,cx=x0+nx/2,cz=z0+ny/2;
+ if(!FR[b.t]||!txOK('frame'))return null;const[nx,ny,nz]=fdim(b),x0=b.x*S,z0=b.y*S,cx=x0+nx/2,cz=z0+ny/2,V=hash(sd+99)<.5?'B':'C',FV=TXR.vao['frame'+V];
  // frame cells: the ground row leans, upper rows fall most of the way down and lie at steep angles
  for(let h=0;h<nz;h+=2)for(let i=0;i<nx;i+=2)for(let j=0;j<ny;j+=2){const s=sd+h*31+i*7+j*3;if(h&&hash(s+11)<.35)continue;const A=[1,0,0,0,0,1,0,1,0,x0+i,h,z0+j],p=[x0+i+1,h,z0+j+1];
-  const M=h?wrTurn(s,.35,.9):wrTurn(s,.05,.16),d=h?[(p[0]-cx)*.35,-h*.7,(p[2]-cz)*.35]:[0,-.04,0];P.push(['frame0',wrPose(A,M,p,d),1]);if(!h)P.push(['frame1',wrPose(A,M,p,d),1])}
+  const M=h?wrTurn(s,.35,.9):wrTurn(s,.03,.1),d=h?[(p[0]-cx)*.35,-h*.7,(p[2]-cz)*.35]:[0,-.04,0];if(FV)P.push(['frame'+V,wrPose(A,M,p,d),2]);else{P.push(['frame0',wrPose(A,M,p,d),1]);if(!h)P.push(['frame1',wrPose(A,M,p,d),1])}}
  // modules: knocked loose, tumbled and dropped toward the ground; survivors (salvageable) less so
  (b.mods||[]).forEach((m,n)=>{if(m.ghost)return;const k=txName(m.k);if(!txOK(k))return;const A=wrModA(b,m);if(!A)return;const s=sd+n*131+17,c=m.vx.reduce((a,v)=>{const q=slotW(b,v);return a.map((t,i)=>t+q[i]/m.vx.length)},[0,0,0]),lo=Math.min(...m.vx.map(v=>v[2]));
-  const M=m.ko?wrTurn(s,.2,.65):wrTurn(s,.08,.3),drop=lo*(m.ko?.75:.6)+.08,d=[(c[0]-cx)*(.15+.1*lo)+(hash(s+9)-.5)*.6,-drop,(c[2]-cz)*(.15+.1*lo)+(hash(s+13)-.5)*.6];
-  P.push([k+'0',wrPose(A,M,c,d),m.ko?1:.7]);if(TXM[k].m[1][1])P.push([k+'1',wrPose(A,M,c,d),m.ko?1:.7]);
+  const DV=TXR.vao[k+V]?k+V:null,M=DV?wrTurn(s,.04,.2):m.ko?wrTurn(s,.2,.65):wrTurn(s,.08,.3),drop=lo*(m.ko?.75:.6)+.08,d=[(c[0]-cx)*(.15+.1*lo)+(hash(s+9)-.5)*.6,-drop,(c[2]-cz)*(.15+.1*lo)+(hash(s+13)-.5)*.6];
+  if(DV)P.push([DV,wrPose(A,M,c,d),2]);else{P.push([k+'0',wrPose(A,M,c,d),m.ko?1:.7]);if(TXM[k].m[1][1])P.push([k+'1',wrPose(A,M,c,d),m.ko?1:.7])}
   if(m.ko||hash(s+21)<.5)E.push([c[0]+d[0],Math.max(.3,c[1]+d[1]+.4),c[2]+d[2],.45])});
  if(!E.length)E.push([cx,.5,cz,.6]);E.sort((a,c)=>hash(a[0]*13+a[2])-hash(c[0]*13+c[2]));E.length=Math.min(E.length,2+Math.min(4,nx*ny/8|0));return{P,E}}
 // fire strength of a wreck over its life: blazing for ~40 s, dying to a smoulder by ~2 min, never quite out
 const wrHeat=w=>{const a=time-(w.t0||0);return Math.max(.12,Math.exp(-a/55))};
 // called from render (11-render.js) for each wreck near the player; true = drawn here, skip the old rubble
 function wreck3(w,T,rdt){const dt=paused?0:rdt;if(w.src&&w.vis===undefined)w.vis=wrBuild(w)||null;const V=w.vis,I=wrHeat(w);
- if(V){const fl=.75+.25*Math.sin(T*9+w.x)*Math.sin(T*5.3+w.y);for(const[k,A,bt]of V.P){if(!TXR.vao[k])continue;txPut(k,A,.42-.2*bt,0,(.03+.12*I*fl)*bt,0,k==='belt1'?1:k==='curve1'?2:0,0)}}
+ if(V){const fl=.75+.25*Math.sin(T*9+w.x)*Math.sin(T*5.3+w.y);for(const[k,A,bt]of V.P){if(!TXR.vao[k])continue;if(bt===2)txPut(k,A,.9,.25+.75*I*fl,.02+.06*I*fl,10.62);else txPut(k,A,.42-.2*bt,0,(.03+.12*I*fl)*bt,0,k==='belt1'?1:k==='curve1'?2:0,0)}}
  const E=V?V.E:[[(w.x+w.fw/2)*S,.5,(w.y+w.fh/2)*S,BELTY[w.of]?.25:.6]];for(const e of E)wfxEmit(e,V&&V.small?I*.6:I,dt);return !!V}
 // knocked-out modules on standing machines burn and spark; a badly hurt frame smokes
 function wfxLive(dt){for(const b of blds){if(!b.mods||b.ghost||!wrNear(b.cx*S,b.cy*S,150))continue;
@@ -89,4 +89,10 @@ function wfxDraw(){const A=WFX.a;if(!A.length||!WFX.P)return;const e=eye(),cam=[
 let wfxLast=0;const wrNear=(x,z,r)=>(x-P.x)**2+(z-P.z)**2<r*r;
 const _wfxFlush=flush;flush=function(L,tr,scr=false){_wfxFlush(L,tr,scr);if(L!==''||!tr||scr)return;const now=performance.now(),rdt=wfxLast?Math.min(.1,(now-wfxLast)/1000):0;wfxLast=now;
  if(!paused&&grid){wfxLive(rdt);wfxStep(rdt)}wfxDraw()};
-try{if(gl)wfxInit()}catch(e){console.error('wreck fire off:',e);WFX.P=null}
+// damaged meshes (59-wreck-data.js) get their own vertex buffer; same corner layout and instance data as the intact ones
+function txwInit(){if(typeof TXWB64==='undefined'||!TXR.P)return;const raw=atob(TXWB64),u8=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)u8[i]=raw.charCodeAt(i);
+ const vb=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,vb);gl.bufferData(gl.ARRAY_BUFFER,u8,gl.STATIC_DRAW);
+ for(const k in TXW)for(const v in TXW[k]){const[off,n]=TXW[k][v];if(!n)continue;const a=gl.createVertexArray();gl.bindVertexArray(a);gl.bindBuffer(gl.ARRAY_BUFFER,vb);
+  for(const[l,c,t,nr,o]of[[0,3,gl.SHORT,false,0],[1,1,gl.UNSIGNED_BYTE,false,6],[2,3,gl.BYTE,true,8],[3,2,gl.UNSIGNED_SHORT,true,12]]){gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,c,t,nr,16,off+o)}
+  gl.bindBuffer(gl.ARRAY_BUFFER,TXR.ib);for(let j=0;j<5;j++){gl.enableVertexAttribArray(4+j);gl.vertexAttribPointer(4+j,4,gl.FLOAT,false,80,j*16);gl.vertexAttribDivisor(4+j,1)}gl.bindVertexArray(null);TXR.vao[k+v]=[a,n]}}
+try{if(gl){wfxInit();txwInit()}}catch(e){console.error('wreck fire off:',e);WFX.P=null}
