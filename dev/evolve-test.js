@@ -1,0 +1,34 @@
+// breeding fabricators (v1.91): families learn from the weapons used against them, separately, and forget; stats, targets, saves, bodies.
+// usage: node dev/evolve-test.js [game dir] [screenshot prefix]
+const {chromium}=require('playwright'),fs=require('fs'),path=require('path'),http=require('http');const dir=path.resolve(process.argv[2]||'.'),shot=process.argv[3];
+const T={'.html':'text/html','.js':'text/javascript','.css':'text/css','.webp':'image/webp','.png':'image/png','.jpg':'image/jpeg'};
+const srv=http.createServer((q,r)=>{let u=decodeURIComponent(q.url.split('?')[0]);if(u==='/')u='/index.html';fs.readFile(path.join(dir,u),(e,d)=>{if(e){r.writeHead(404);r.end();return}r.writeHead(200,{'content-type':T[path.extname(u)]||'application/octet-stream'});r.end(d)})}).listen(0,async()=>{
+ const b=await chromium.launch();const pg=await b.newPage({viewport:{width:1000,height:560}});const errs=[];pg.on('pageerror',e=>errs.push(e.stack));pg.on('console',m=>{if(m.type()==='error'&&!/GL Driver/.test(m.text()))errs.push(m.text())});
+ let fail=0;const ck=(l,ok,x)=>{if(!ok)fail++;console.log((ok?'ok   ':'FAIL ')+l+(x!==undefined?' ['+JSON.stringify(x)+']':''))};
+ await pg.addInitScript(()=>{localStorage.setItem('fs-tut','skip');window.requestAnimationFrame=(r=>f=>window.__stop?0:r(f))(window.requestAnimationFrame.bind(window))});
+ await pg.goto(`http://localhost:${srv.address().port}/`,{waitUntil:'domcontentloaded',timeout:90000});await pg.waitForFunction(()=>typeof TXR!=='undefined'&&TXR.pend===0&&!document.getElementById('load'),null,{timeout:120000});
+ const r=await pg.evaluate(()=>{window.__stop=1;document.getElementById('go').click();paused=true;const o={};
+  if(!nests.length)addNest();while(nests.length<2)addNest();const[A,B]=nests,fresh=()=>{for(const n of nests)delete n.ev;enemies=[];spawnQ=[]};
+  // ---- raids fought on paper: every drone walks towards the HQ under steady fire from one weapon, distance covered = how close it came
+  const raid=(n,src,k=8)=>{const L=[];for(let i=0;i<k;i++){spawn(i%4===3?'brute':'crawl',n);L.push(enemies[enemies.length-1])}for(const e of L){let d=0;while(!e.dead&&d<120){hurt(e,e.t==='brute'?11:1.5,src);d+=(e.sp||1)*.9}e.near=Math.max(0,e.d0-d)}enemies=enemies.filter(e=>!e.dead);for(const e of enemies)evScore(e,n.ev);enemies=[];evAll(n)};
+  const runs=(src,k,R)=>{const m=[];for(let t=0;t<R;t++){fresh();for(let i=0;i<k;i++)raid(A,src);m.push(evMean(A.ev).shell)}m.sort((a,b)=>a-b);return m[R>>1]};
+  o.gun=[1,3,6,10].map(k=>+runs('gun',k,31).toFixed(2));o.arc=[10].map(k=>+runs('arc',k,31).toFixed(2));
+  {const M=[[],[],[]];let ids=true;for(let t=0;t<15;t++){fresh();for(let i=0;i<10;i++){raid(A,'gun');raid(B,'arc')}M[0].push(evMean(A.ev).shell);M[1].push(evMean(B.ev).shell);ids=ids&&A.ev.id!==B.ev.id;for(let i=0;i<10;i++)raid(A,'arc');M[2].push(evMean(A.ev).shell)}
+   const[g,a,f]=M.map(m=>+m.sort((x,y)=>x-y)[7].toFixed(2));o.sep=[g,a,ids];o.forget=[g,f]} // middle of 15 tries: luck plays a part
+  // ---- limits
+  const all=[A,B].flatMap(n=>n.ev.brood);o.caps=all.every(g=>g.shell>=0&&g.shell<=1&&g.limb>=0&&g.limb<=1&&EV_APP.includes(g.app));o.toast=true;
+  fresh();evFam(A).brood=A.ev.brood.map(()=>({shell:1,limb:0,app:''}));let pl=0;for(let i=0;i<400;i++)spawn('crawl',A);pl=enemies.filter(e=>!e.g).length;const s=enemies.find(e=>e.g),h0=s.hp=s.mhp=500;hurt(s,100,'gun');const a=h0-s.hp;hurt(s,100,'arc');const b2=h0-a-s.hp;hurt(s,100,'zap');o.hit=[a,b2,h0-a-b2-s.hp,s.sp];o.plain=pl/400;enemies=[];
+  A.ev.brood=A.ev.brood.map(()=>({shell:0,limb:1,app:''}));let f;do{spawn('crawl',A);f=enemies[enemies.length-1]}while(!f.g);const x0=f.x;moveTo(f,f.x+50,f.y,.5);const f2={t:'crawl',x:0,y:0,ph:0};moveTo(f2,50,0,.5);o.fast=[(f.x-x0)/f2.x,f.mhp/(EN.crawl.hp*(1+Math.min(waveN,RAID.tough)*.1))];enemies=[];
+  // ---- appetite
+  const q=place('belt',(hq.x+9)*1,hq.y+9,0,true),e={t:'crawl',x:hq.x+12,y:hq.y+9,g:{shell:0,limb:0,app:'belts'}};o.app=[!!q,!!q&&prefTarget(e)===q,prefTarget({...e,g:null})!==q];
+  // ---- a real raid through the game's own clock, then the family breeds by itself
+  fresh();P.dead=1;waveN=6;startWave();const G=()=>nests.map(n=>n.ev?n.ev.gen:0);o.size=spawnQ.reduce((a,q)=>a+EN[q.t].cost,0);for(let i=0;i<30*60;i++){P.dead=1;hq.hp=hq.mhp;waveT=999;step(1/30)}const E=enemies.length;for(const e of enemies.slice())hurt(e,1e6,'gun');for(let i=0;i<70;i++){P.dead=1;step(1/30)}o.real=[E,enemies.length,Math.max(...G())];P.dead=0;
+  // ---- saved and back
+  startWave();for(let i=0;i<300;i++){P.dead=1;hq.hp=hq.mhp;step(1/30)}P.dead=0;const S1=svMake(),str=x=>JSON.stringify([x.world.nests,x.world.enemies]);localStorage.setItem('fs-save1',JSON.stringify(S1));begin(svRead());paused=true;o.save=[str(svMake())===str(S1),S1.world.enemies.filter(e=>e.g).length,!!nests[0].ev];
+  const old=JSON.parse(JSON.stringify(S1));for(const n of old.world.nests)delete n.ev;for(const e of old.world.enemies)for(const k of['g','fam','sp','d0','near','did','done'])delete e[k];localStorage.setItem('fs-save1',JSON.stringify(old));begin(svRead());paused=true;for(let i=0;i<60;i++)step(1/30);startWave();o.old=enemies.length+spawnQ.length>0;localStorage.removeItem('fs-save1');return o});
+ ck('guns breed thicker shells, in steps',r.gun[0]<.4&&r.gun[1]<r.gun[2]+.1&&r.gun[3]>.6,r.gun);ck('arc towers do not',r.arc[0]<.35,r.arc);ck('two families stay apart',r.sep[0]-r.sep[1]>.3&&r.sep[2],r.sep);ck('switching weapons undoes it',r.forget[0]-r.forget[1]>.25,r.forget);ck('genes stay in their limits',r.caps);
+ ck('a full shell halves gun damage only, and slows',Math.abs(r.hit[0]-50)<.01&&Math.abs(r.hit[1]-100)<.01&&Math.abs(r.hit[2]-100)<.01&&r.hit[3]===.75,r.hit);ck('about one in five is plain',r.plain>.13&&r.plain<.27,r.plain);ck('long limbs: faster, weaker',Math.abs(r.fast[0]-1.4)<.01&&Math.abs(r.fast[1]-.7)<.01,r.fast);ck('an appetite for belts picks the belt',r.app.every(Boolean),r.app);
+ ck('raid size untouched',r.size<=12,r.size);ck('a real raid breeds the next family',r.real[0]>0&&r.real[1]===0&&r.real[2]>=1,r.real);ck('saved and back',r.save[0]&&r.save[1]>0&&r.save[2],r.save);ck('older saves still play',r.old);
+ if(shot)for(const[k,t,D,h]of[['stalker','crawl',3.6,.5],['colossus','brute',9,1.8],['wraith','fly',7.5,2.4]]){const u=await pg.evaluate(([t,D,h])=>{enemies=[];tod0=.25-time/480;const X=hq.cx,Y=hq.cy-19;[[0,0],[1,0],[0,1],[1,1]].forEach(([shell,limb],i)=>{const e={t,x:X+(i-1.5)*D*.27,y:Y,hp:100,mhp:100,ac:0,ph:1,hd:PI/2-.5,hit:0,g:{shell,limb,app:''}};enemies.push(e)});
+   P.x=X*S;P.z=Y*S+D;P.y=0;P.yaw=0;P.pitch=Math.atan2((t==='fly'?EH.fly:h)-1.7,D);for(let i=0;i<60;i++){groundTick();floraTick()}zapDraw=()=>{};render(time,.01);render(time+.01,.01);return gl.canvas.toDataURL('image/jpeg',.9)},[t,D,h]);fs.writeFileSync(shot+'-'+k+'.jpg',Buffer.from(u.split(',')[1],'base64'))}
+ ck('no errors',!errs.length,errs.slice(0,3));await b.close();srv.close();console.log(fail?'FAIL':'PASS');process.exit(fail?1:0)});

@@ -69,7 +69,7 @@ function hurt(t,d){t.hp-=d;t.hit=.1;if(t.hp>0)return;if(t.nest){const k=nests.in
 const tgtH=t=>t.nest?1.5:EH[t.t],tgtX=t=>t.nest?t.cx:t.x,tgtY=t=>t.nest?t.cy:t.y;
 // mh = height of the barrels' hinge. The barrels tilt up and down to the target (b.pit), and shots leave from their tips
 function gun(b,R,ammo,dt,dmg,mh){b.tc-=dt;b.cd-=dt;if(b.tc<=0||(b.tgt&&(b.tgt.dead||b.tgt.hp<=0))){b.tc=.2;b.tgt=findTarget(b,R,b.pri,mh)}const t=b.tgt;if(!t||t.hp<=0){b.pit=0;return 0}
- const tx=tgtX(t),ty=tgtY(t);b.ang=Math.atan2(ty-b.cy,tx-b.cx);const hi=tgtH(t)+gY(tx*S,ty*S);b.pit=Math.atan2(hi-mh-gY(b.cx*S,b.cy*S),Math.max(.1,Math.hypot(tx-b.cx,ty-b.cy)*S-.22));if(b.cd<=0&&ammo>0){b.cd=TUR.gun.cd;hurt(t,dmg);b.tf=time;b.fl=[tx*S,hi,ty*S];/* 74-flashes.js draws the shot from the barrels */return 1}return 0}
+ const tx=tgtX(t),ty=tgtY(t);b.ang=Math.atan2(ty-b.cy,tx-b.cx);const hi=tgtH(t)+gY(tx*S,ty*S);b.pit=Math.atan2(hi-mh-gY(b.cx*S,b.cy*S),Math.max(.1,Math.hypot(tx-b.cx,ty-b.cy)*S-.22));if(b.cd<=0&&ammo>0){b.cd=TUR.gun.cd;hurt(t,dmg,'gun');b.tf=time;b.fl=[tx*S,hi,ty*S];/* 74-flashes.js draws the shot from the barrels */return 1}return 0}
 const OFFABLE={miner:1,smelter:1,asm:1,gen:1,turret:1,tesla:1,scrub:1};
 function upd(b,dt){if(b.ghost){b.work=false;b.fpw=b.fsup=b.fpol=0;if(b.hit>0)b.hit-=dt;return}if(FR[b.t]){frameUpd(b,dt);return}if(b.off&&OFFABLE[b.t]){b.work=false;if(b.out>0&&b.ot&&give(b,b.ot,b.d))b.out--;if(b.hit>0)b.hit-=dt;return}
  switch(b.t){
@@ -88,7 +88,7 @@ function upd(b,dt){if(b.ghost){b.work=false;b.fpw=b.fsup=b.fpol=0;if(b.hit>0)b.h
  case 'tesla':{b.work=true;b.cd-=dt*pf;if(b.cd<=0&&pf>.2){let first=null,bd=64;for(const e of enemies){const d=(e.x-b.cx)**2+(e.y-b.cy)**2;if(d<bd){bd=d;first=e}}
   if(first){b.cd=1.2;const pts=[[b.cx*S,5.6,b.cy*S]],hit=[first];let cur=first;pts.push([cur.x*S,EH[cur.t],cur.y*S]);
    while(hit.length<5){let nx=null,nd=16;for(const e of enemies){if(hit.includes(e))continue;const d=(e.x-cur.x)**2+(e.y-cur.y)**2;if(d<nd){nd=d;nx=e}}if(!nx)break;hit.push(nx);pts.push([nx.x*S,EH[nx.t],nx.y*S]);cur=nx}
-   hit.forEach(e=>hurt(e,30));}else b.cd=0}break}
+   hit.forEach(e=>hurt(e,30,'arc'));}else b.cd=0}break}
  case 'scrub':b.work=pf>.3;b.anim+=dt*pf*6;break;
  case 'uplink':b.work=true;b.anim+=dt;if(b.n>=WIN)win();break}
  if(b.hit>0)b.hit-=dt}

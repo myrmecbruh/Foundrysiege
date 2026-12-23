@@ -1,12 +1,12 @@
 // ---------- enemies ----------
 function spawn(t,n){const s=EN[t],m=1+Math.min(waveN,RAID.tough)*.1;enemies.push({t,x:n.cx+(rnd()-.5)*1.5,y:n.cy+(rnd()-.5)*1.5,hp:s.hp*m,mhp:s.hp*m,ac:0,ox:(rnd()-.5)*.5,oy:(rnd()-.5)*.5,ph:rnd()*6,tg:null,hd:0,hit:0})}
-function moveTo(e,tx,ty,dt){const dx=tx-e.x,dy=ty-e.y,d=Math.hypot(dx,dy)||1,s=Math.min(d,EN[e.t].spd*dt);e.x+=dx/d*s;e.y+=dy/d*s;e.ph+=dt*10;if(d>.01)e.hd=Math.atan2(dy,dx)}
+function moveTo(e,tx,ty,dt){const dx=tx-e.x,dy=ty-e.y,d=Math.hypot(dx,dy)||1,s=Math.min(d,EN[e.t].spd*(e.sp||1)*dt);e.x+=dx/d*s;e.y+=dy/d*s;e.ph+=dt*10;if(d>.01)e.hd=Math.atan2(dy,dx)}
 function bite(e,b,dt){e.ac-=dt;if(e.ac<=0){e.ac=EN[e.t].rate;damage(b,EN[e.t].dmg)}}
 function hurtPlayer(d){if(P.dead>0)return;P.hp-=d;P.hurtT=0;P.hurtFx=1;if(P.hp<=0){P.dead=6;P.hp=0;toast('You went down. Respawning at HQ…',1)}}
 function rectD(e,b){const tx=Math.max(b.x,Math.min(b.x+b.fw,e.x)),ty=Math.max(b.y,Math.min(b.y+b.fh,e.y));return[tx,ty,Math.hypot(tx-e.x,ty-e.y)]}
 function updEnemy(e,dt){if(e.hit>0)e.hit-=dt;
  const px=P.x/S,py=P.z/S,pw=P.dead>0?99:Math.hypot(px-e.x,py-e.y),pd=pw<5&&e.t!=='fly'&&plCross(e.x,e.y,px,py)?99:pw; // not up or down a cliff
- if(pd<(e.t==='fly'?3:5)){if(pd<.45+EN[e.t].r){e.ac-=dt;e.hd=Math.atan2(py-e.y,px-e.x);if(e.ac<=0){e.ac=EN[e.t].rate;hurtPlayer(EN[e.t].dmg*.6)}}else moveTo(e,px,py,dt);return}
+ if(pd<(e.t==='fly'?3:5)){if(pd<.45+EN[e.t].r){e.ac-=dt;e.hd=Math.atan2(py-e.y,px-e.x);if(e.ac<=0){e.ac=EN[e.t].rate;hurtPlayer(EN[e.t].dmg*.6,e)}}else moveTo(e,px,py,dt);return}
  if(e.t==='fly'){if(!e.tg||e.tg.dead){let best=hq,bd=1e9;for(const b of blds)if(b.t==='turret'||b.t==='tesla'){const d=(b.cx-e.x)**2+(b.cy-e.y)**2;if(d<bd){bd=d;best=b}}e.tg=best}
   if(rectD(e,e.tg)[2]<.6)bite(e,e.tg,dt);else moveTo(e,e.tg.cx,e.tg.cy,dt);return}
  const cx=Math.floor(e.x),cy=Math.floor(e.y),ci=cy*W+cx,here=grid.get(ci);if(here)return bite(e,here,dt);

@@ -473,3 +473,13 @@ Test: node dev/world-test.js [dir] [screenshot prefix].
 ## v1.90 – belt drags lay a straight line (user: "When clicking and dragging a belt, they should stay in a straight line")
 - 35-lanes.js doPaint for the Conveyor: the way is settled by the drag's first steps and kept until release; the line only grows, and stops with a message at rock, ore, wrecks, cliffs or when plates run out (silently at a machine). Crossing belts still become junctions, routers are passed over. Corner: let go, drag again from the last belt. Walls still follow the crosshair.
 - Test: `node dev/belt-line-test.js . [screenshot]`.
+
+## v1.91 – breeding fabricators, first version (user picked "Breeding fabricators" on a card, Dec 23)
+- js/85-evolve.js. Each fabricator keeps a family (n.ev), drones carry genes (e.g: shell, limb, app; e.fam = family number). Numbers in EV and the gene list are Claude's proposal.
+- Score of a drone = damage done to the factory (walls .2, belts .5, ghosts 0) plus how close it came to the HQ. A family breeds when its last drone of a raid is gone, or at the next raid's start.
+- Raids are too small to breed from alone, so each family also tries 40 made-up drones against what it remembers: damage taken per weapon and how each appetite paid off (evTough, v.pay). Memory fades, so changing weapons undoes shells.
+- Limits: a gene may reach .25 + .12 per generation, one drone in five is plain, raid sizes are untouched.
+- hurt(target, damage, source): source is 'gun', 'arc' or 'zap'. New weapons must pass one. moveTo uses e.sp (speed factor). hurtPlayer(damage, enemy).
+- Looks: 34-enemies.js has a 12-float instance; iD.x stretches legs (Wraith: limbs outwards), iD.y swells the shell along the normals, FOE_SET.gene = belly height and swelling in metres. Bodies keep their shape while dying.
+- A message names the fabricator by compass side and what changed (evTell). In a test on paper, against guns only, shells reach about .16 after 3 raids, .35 after 6 and .75 after 10.
+- Test: `node dev/evolve-test.js . [screenshot prefix]`.

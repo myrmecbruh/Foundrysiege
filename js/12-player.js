@@ -46,5 +46,5 @@ let mineHits=0;function fire(){const o=eye(),f=fwd();let best=null,bt=40,zk='sho
  if(aim.hit&&aim.t<bt&&aim.b&&frameNeedsWork(aim.b)&&aim.t<16){zk='weld';if(aim.b.ghost)weld(aim.b,.17);else modWeld(aim.b,.17);bt=aim.t;best=null}else if(aim.hit&&aim.t<bt){best=null;bt=aim.t;const nd=!aim.b&&nodes.find(n=>Math.abs(n[0]-aim.cell[0])<=1&&Math.abs(n[1]-aim.cell[1])<=1&&ore.get(n[1]*W+n[0])),i=nd?nd[1]*W+nd[0]:-1,o=nd&&ore.get(i);if(o&&bt<20){zk='mine';burst(aim.p[0]/S,aim.p[2]/S,aim.p[1],2,'ore:'+o.t,3);if(++mineHits>=3){mineHits=0;o.a--;const g=o.t;inv[g]=(inv[g]||0)+1;pops.push({x:aim.p[0],y:.8,z:aim.p[2],t:1,i:g});if(o.a<=0){ore.set(i,null);groundDirty=true}}}}
  const cy=Math.cos(P.yaw+PI/2),sy=Math.sin(P.yaw+PI/2),cz=Math.cos(P.pitch),sz=Math.sin(P.pitch),lx=.87,ly=-.19,lz=.2;
  const m=[o[0]+cy*cz*lx-cy*sz*ly+sy*lz,o[1]+sz*lx+cz*ly,o[2]-sy*cz*lx+sy*sz*ly+cy*lz];
- zapFire(zk,bt);P.kick=1;if(best){hurt(best,8);flashT=.12}}
+ zapFire(zk,bt);P.kick=1;if(best){hurt(best,8,'zap');flashT=.12}}
 
