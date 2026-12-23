@@ -568,3 +568,12 @@ Test: node dev/world-test.js [dir] [screenshot prefix].
 - The parts have no use yet (better walls, batteries, turrets, drills, late generator need new modules). The HQ bench can't make them.
 - Port filters list more than the basic items only when the machine holds, uses or makes them (portItems).
 - Looks: js/88-materials(-data).js, tx/mats_*, tx/ic_*.webp, second screen sheet tx/scr2_* (SCR_CELL from SCR_ONE on). Sources: models/region_items. Test: `node dev/materials-test.js . [screenshot prefix]`.
+
+## v2.03 – the regions' own deposits (materials ticked by the user, Dec 23; ground after the v2.00 rule)
+- Parasol Reef sap, Giants' Rest shell, Glass Surf quartz, Brine Stairs salt, Lodestone Thicket lodestone, Ember Columns ember crystal (RG_ORE in js/01-regions.js). The first deposit of a chunk that lies more than 70% in a region becomes that region's mineral [Claude's choice]; every other deposit, rock and landmark stays where it was.
+- GEN_V = 4. RG.dep = false is the old mix; RG.keep = chunks that keep it. Saves from gen 3 get the new deposits everywhere except in chunks where something was already built (svApply), so no running drill changes what it digs.
+- js/89-deposits.js: surfaces, pictures fetched when a deposit first comes near (dpReady), light versions beyond 45 m. Loose pieces are m_<key>r0-1, never k: item3 would put k pieces on belts, and these items have belt models of their own. Use orePc(type, j) for a loose piece of any ore.
+- Ground: the ore map has one colour channel per ore, all three in use. Region ores are painted white there and the shader takes the layer that belongs to the region at that spot, so MG_K continues in the order of the regions. Their two pictures are fetched when first needed (mgWant); until then it is plain dust.
+- The map (M) lists a region mineral in its legend once you have seen a deposit of it.
+- Sources: models/deposits (make_deposits.ps1, needs models/regions beside it) and models/ground (-Kinds sap,shell,quartz,salt,lode,ember). References were stock photo previews, viewed only: amber on bark, crushed shell beds, quartz pebbles on sand, salt crust and pink halite, magnetite octahedra and black sand ripples, volcanic cinder.
+- Test: node dev/regions-test.js . (20 s) also covers the deposits and the older saves.

@@ -7,7 +7,7 @@
 // Chunks load round every point chFocus() returns, so more players only have to be added there.
 class TileMap{constructor(){this.m=new Map()}get(i){const v=this.m.get(i);return v===undefined?null:v}set(i,v){if(v)this.m.set(i,v);else this.m.delete(i)}}
 const tY=i=>Math.round(i/W),tX=i=>i-Math.round(i/W)*W,lY=i=>Math.round(i/(2*W)),lX=i=>i-Math.round(i/(2*W))*2*W;
-const CS=48,CM=CS*S,CH_LAND=5,CH_SEEN=3,CH_N=2*CH_SEEN+1,GEN_V=3; // GEN_V: raise it when chunks come out differently, and keep the old way for older saves (2 = flat land beyond the plateau: RG.on = false)
+const CS=48,CM=CS*S,CH_LAND=5,CH_SEEN=3,CH_N=2*CH_SEEN+1,GEN_V=4; // GEN_V: raise it when chunks come out differently, and keep the old way for older saves (2 = flat land beyond the plateau: RG.on = false; 3 = no region ores: RG.dep = false)
 const chK=(cx,cy)=>cy*65536+cx,chAt=(x,y)=>chunks.get(chK(Math.floor(x/CS),Math.floor(y/CS))),inHome=(x,y)=>x>=0&&y>=0&&x<HW&&y<HH,mod=(a,n)=>((a%n)+n)%n;
 let chunks=new Map(),oreD=new Map(),chCount=0; // oreD: what is left in ore nodes of dropped chunks, tile number -> amount
 let nodeB=new Map(),rockB=new Map(); // tile -> the ore node within 2 tiles; 4x4-tile cell -> stone models standing in it
@@ -18,7 +18,8 @@ function chRand(cx,cy,k){let s=(Math.imul(mapSeed^0x51ED270B,0x9E3779B1)^Math.im
 let chBl=new Map(),chBlS=null;function chBlobs(cx,cy){if(chBlS!==mapSeed||chBl.size>4000){chBl=new Map();chBlS=mapSeed}const k=chK(cx,cy);let a=chBl.get(k);if(a)return a;a=[];if(!(cx>=0&&cy>=0&&cx*CS<HW&&cy*CS<HH)){const r=chRand(cx,cy,1),n=Math.round(11*vnoise(cx+.5+(mapSeed%991),cy+.5,2.7));for(let i=0;i<n;i++)a.push([(cx+r())*CS,(cy+r())*CS,1+r()*2.6])}chBl.set(k,a);return a}
 const CH_ORE=['io','co','coal','io','co','io','coal','co','io','co','coal','io','co','io']; // the same mix as in the starting area
 let chNd=new Map(),chNdS=null;function chNodes(cx,cy){if(chNdS!==mapSeed||chNd.size>4000){chNd=new Map();chNdS=mapSeed}const k=chK(cx,cy);let a=chNd.get(k);if(a)return a;a=[];const r=chRand(cx,cy,2),n=2+(r()<.4),level=q=>{for(let j=-2;j<=2;j++)for(let i=-2;i<=2;i++)if(plK(q[0]+i,q[1]+j))return false;return true},free=q=>!plK(q[0]-2,q[1]-2)&&!plK(q[0]+2,q[1]-2)&&!plK(q[0]-2,q[1]+2)&&!plK(q[0]+2,q[1]+2);
- for(let t=0;t<40&&a.length<n;t++){const x=cx*CS+7+Math.floor(r()*(CS-14)),y=cy*CS+7+Math.floor(r()*(CS-14)),q=[x,y,CH_ORE[Math.floor(r()*CH_ORE.length)],3000+Math.floor(r()*2000)];if(!a.some(o=>Math.hypot(o[0]-x,o[1]-y)<14)&&(!RG.on||level(q)))a.push(q)}if(!RG.on)a=a.filter(free);chNd.set(k,a);return a}
+ for(let t=0;t<40&&a.length<n;t++){const x=cx*CS+7+Math.floor(r()*(CS-14)),y=cy*CS+7+Math.floor(r()*(CS-14)),q=[x,y,CH_ORE[Math.floor(r()*CH_ORE.length)],3000+Math.floor(r()*2000)];if(!a.some(o=>Math.hypot(o[0]-x,o[1]-y)<14)&&(!RG.on||level(q)))a.push(q)}if(!RG.on)a=a.filter(free);else if(RG.dep&&!RG.keep.has(k))for(const q of a){const w=rgW(q[0]+.5,q[1]+.5);let t=0;for(let i=1;i<=RG_N;i++)if(w[i]>.7)t=i;if(t){q[2]=RG_ORE[t];break}} // the first deposit of a chunk is the region's own mineral
+ chNd.set(k,a);return a}
 function chRock(x,y){if(plK(x,y))return false;const cx=Math.floor(x/CS),cy=Math.floor(y/CS);for(const n of chNodes(cx,cy))if(Math.abs(n[0]-x)<=2&&Math.abs(n[1]-y)<=2)return false;const j=(hash(y*7919+x*31)-.5)*.9;
  for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++)for(const q of chBlobs(cx+a,cy+b))if(Math.abs(q[0]-x)<5&&Math.abs(q[1]-y)<5&&Math.hypot(x+.5-q[0],y+.5-q[1])<q[2]+j)return true;return false}
 const isRock=(x,y)=>inHome(x,y)?!!rock.get(y*W+x):chRock(x,y);

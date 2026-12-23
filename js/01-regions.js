@@ -5,8 +5,10 @@
 //   rgW(x,y): how much of each region lies at a tile place (6 numbers, all 0 at home), rgT(cx,cy): the region a chunk counts as.
 //   rgLand(cx,cy): the land of one chunk outside the plateau map, or null when it is all flat: h = 97 x 97 heights a metre apart, k = 48 x 48 tile kinds (as plK).
 //   Table mountains are one or two tiers high, always with ramps, and never touch each other: each keeps inside its own chunk or block of 2 x 2 chunks, so nobody can get shut in.
+// RG.dep: the regions have deposits of their own (v2.03+); RG.keep: chunks somebody had already built in when they came, which stay as they were.
 // Saves from before v1.91 with something built out there keep the old flat land (RG.on = false), see svApply.
-const RG={on:false,C:150,T:7,home:[HW/2,HH/2],cell:new Map(),land:new Map(),seed:null}; // C: tiles between region middles, T: metres a tier
+const RG_ORE=[null,'sap','shell','quartz','salt','lode','ember']; // what each region is dug for (89-deposits.js)
+const RG={on:false,dep:true,keep:new Set(),C:150,T:7,home:[HW/2,HH/2],cell:new Map(),land:new Map(),seed:null}; // C: tiles between region middles, T: metres a tier
 const rgNs=(x,y,s)=>{x/=s;y/=s;const a=Math.floor(x),b=Math.floor(y);x-=a;y-=b;x=x*x*(3-2*x);y=y*y*(3-2*y);const h=a*7919+b*104729,p=hash(h),q=hash(h+7919),r=hash(h+104729),t=hash(h+112648);return(p*(1-x)+q*x)*(1-y)+(r*(1-x)+t*x)*y}; // vnoise without the small functions, about twice as fast
 const RG_N=6,RG_RING1=[1,2,3,1,2,3,1,2],RG_FAR=[6,4,6,5,1,6,2,3];
 const rgHome=(cx,cy)=>cx>=-FM/CS&&cy>=-FM/CS&&cx<(HW+FM)/CS&&cy<(HH+FM)/CS; // chunks of the plateau map

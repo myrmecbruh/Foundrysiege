@@ -33,7 +33,14 @@
     { dirt: [10, 58, 60], dust: [196, 214, 204], worn: [226, 240, 232], op: [30, 22, 26], grit: 8 },
     { dirt: [104, 46, 24], dust: [214, 190, 164], worn: [240, 224, 204], op: [42, 20, 34], grit: 16 },
     { dirt: [20, 12, 16], dust: [150, 66, 36], worn: [168, 164, 178], op: [35, 34, 0], grit: 14 },
-    { dirt: [22, 14, 12], dust: [92, 82, 78], worn: [150, 136, 128], op: [35, 26, 0], grit: 22 }];
+    { dirt: [22, 14, 12], dust: [92, 82, 78], worn: [150, 136, 128], op: [35, 26, 0], grit: 22 },
+    // 7-12: the regions' deposits (models/deposits)
+    { dirt: [38, 14, 4], dust: [92, 74, 40], worn: [255, 206, 120], op: [40, 16, 16], grit: 8 },
+    { dirt: [72, 50, 40], dust: [150, 140, 120], worn: [232, 224, 214], op: [44, 18, 34], grit: 18 },
+    { dirt: [44, 70, 60], dust: [176, 184, 168], worn: [226, 248, 240], op: [34, 14, 34], grit: 6 },
+    { dirt: [132, 62, 44], dust: [226, 206, 192], worn: [250, 238, 230], op: [38, 22, 32], grit: 12 },
+    { dirt: [44, 22, 16], dust: [96, 60, 48], worn: [168, 170, 214], op: [48, 20, 34], grit: 14 },
+    { dirt: [34, 18, 6], dust: [70, 56, 46], worn: [214, 168, 84], op: [20, 18, 30], grit: 16 }];
   function finish() {
     var K = LOOK[SET], c = function (a) { return col(a[0], a[1], a[2]); };
     var first = app.open(new File(DIR + "rg" + SET + "_col.png")), W = first.width.value; first.close(SaveOptions.DONOTSAVECHANGES);

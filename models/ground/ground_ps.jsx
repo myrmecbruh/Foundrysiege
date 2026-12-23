@@ -26,7 +26,13 @@
   var LOOK = {                                  // dust, damp, bleached: [colour, strength]
     io: { dust: [[86, 46, 29], 34], damp: [[30, 13, 10], 38], pale: [[150, 104, 78], 14], grit: 26 },
     co: { dust: [[84, 70, 46], 32], damp: [[34, 29, 20], 34], pale: [[150, 146, 118], 14], grit: 24 },
-    coal: { dust: [[58, 54, 46], 26], damp: [[10, 10, 11], 40], pale: [[92, 90, 86], 12], grit: 24 }
+    coal: { dust: [[58, 54, 46], 26], damp: [[10, 10, 11], 40], pale: [[92, 90, 86], 12], grit: 24 },
+    sap: { dust: [[52, 38, 22], 24], damp: [[20, 13, 7], 40], pale: [[126, 96, 52], 10], grit: 22 },
+    shell: { dust: [[142, 126, 104], 26], damp: [[74, 62, 50], 26], pale: [[206, 200, 192], 16], grit: 18 },
+    quartz: { dust: [[128, 110, 80], 26], damp: [[60, 56, 42], 28], pale: [[196, 214, 200], 14], grit: 20 },
+    salt: { dust: [[206, 184, 168], 24], damp: [[140, 84, 66], 26], pale: [[240, 230, 222], 18], grit: 12 },
+    lode: { dust: [[66, 32, 22], 26], damp: [[8, 8, 14], 34], pale: [[112, 110, 150], 12], grit: 24 },
+    ember: { dust: [[50, 32, 25], 28], damp: [[9, 7, 7], 36], pale: [[116, 72, 48], 12], grit: 26 }
   };
   function finish() {
     var L = LOOK[K], first = app.open(new File(DIR + "gr_" + K + "_col.png")), W = first.width.value; first.close(SaveOptions.DONOTSAVECHANGES);

@@ -15,7 +15,7 @@ function newGame(){
 
  hq={t:'hq',x:hx,y:hy,d:0,fw:6,fh:6,hp:3000,mhp:3000,cx:hx+3,cy:hy+3,cd:0,ang:-1.57,tgt:null,tc:0};blds.push(hq);
  for(let y=hy;y<hy+6;y++)for(let x=hx;x<hx+6;x++)grid.set(y*W+x,hq);
- RG.on=true;plMake(true);chReset();for(let k=0;k<PL.ramps.length;k++)addNest(k);flowDirty=true;groundDirty=true;
+ RG.on=RG.dep=true;RG.keep=new Set();plMake(true);chReset();for(let k=0;k<PL.ramps.length;k++)addNest(k);flowDirty=true;groundDirty=true;
  clutL=[]; // ground props removed in v0.79: the shell grass (16-grass.js) is the ground cover
  respawn();partsInit();chTick()}
 function respawn(){P.x=hq.cx*S;P.z=(hq.y+hq.fh+3)*S;P.y=0;P.vy=0;P.yaw=0;P.pitch=-.05;P.hp=100;P.dead=0;P.hurtT=9}

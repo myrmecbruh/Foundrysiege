@@ -38,7 +38,9 @@ function mapToggle(on){on=on===undefined?!MP.open:!!on;if(on===MP.open||(on&&(!s
  else if(MP.relock&&!lockFail){try{const r=gc.requestPointerLock();if(r&&r.catch)r.catch(()=>{})}catch(e){}}}
 function mpLoop(){if(!MP.open)return;try{mapDraw()}catch(e){console.error('map:',e);mapToggle(0);return}requestAnimationFrame(mpLoop)}
 // the key in the corner
-function mpKey(){const m=(i,t)=>`<span><i style="background-image:url(tx/map_marks.png);background-position:${i*20}% 0"></i>${t}</span>`,o=(k,t)=>`<span><b style="background:${k==='coal'?'#111':IT[k].c}"></b>${t}</span>`;mapEl.querySelector('.mpk').innerHTML=m(5,'You')+m(0,'HQ')+m(1,'Fabricator')+m(2,'Drone')+o('io','Iron')+o('co','Copper')+o('coal','Coal')+(isTouch()?'':'<em>Drag to move, wheel to zoom</em>')}
+// the region minerals you have seen so far
+function mpFound(){const f=new Set();for(const k of MP.seen.keys()){const cy=Math.round(k/65536),cx=k-cy*65536;for(const n of mpOre(cx,cy))if(DP_K[n[2]]&&!f.has(n[2])&&mpSeen(n[0],n[1]))f.add(n[2])}return RG_ORE.filter(k=>f.has(k))}
+function mpKey(){const m=(i,t)=>`<span><i style="background-image:url(tx/map_marks.png);background-position:${i*20}% 0"></i>${t}</span>`,o=(k,t)=>`<span><b style="background:${k==='coal'?'#111':IT[k].c}"></b>${t}</span>`;mapEl.querySelector('.mpk').innerHTML=m(5,'You')+m(0,'HQ')+m(1,'Fabricator')+m(2,'Drone')+o('io','Iron')+o('co','Copper')+o('coal','Coal')+mpFound().map(k=>o(k,IT[k].n)).join('')+(isTouch()?'':'<em>Drag to move, wheel to zoom</em>')}
 // ---- fog: one dot a cell, twice as coarse when far out. a = tight edge, b = wide edge for the wisps, d = out of sight ----
 function mpBlur(a,w,h,r){const t=new Float32Array(a.length),o=new Float32Array(a.length),n=2*r+1,cl=(v,m)=>v<0?0:v>m?m:v;
  for(let y=0;y<h;y++){const q=y*w;let s=0;for(let i=-r;i<=r;i++)s+=a[q+cl(i,w-1)];for(let x=0;x<w;x++){t[q+x]=s/n;s+=a[q+cl(x+r+1,w-1)]-a[q+cl(x-r,w-1)]}}

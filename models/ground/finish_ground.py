@@ -4,12 +4,12 @@
 import sys,os,numpy as np
 from PIL import Image
 W,G=sys.argv[1:3];RAW=len(sys.argv)>3
-for k in('io','co','coal'):
+for k in('io','co','coal','sap','shell','quartz','salt','lode','ember'):
     im=lambda n:Image.open(f'{W}/ps/gr_{k}_{n}.png')
     if not os.path.exists(f'{W}/ps/gr_{k}_col.png'):print('no',k);continue
     c=np.asarray(im('col' if RAW else 'out').convert('RGB')).astype(float)
     if RAW:c*=1.45*(.5+.5*np.asarray(im('ao').convert('L'))/255.)[...,None]
-    else:c*=1.42 # Photoshop's picture comes out darker than the ground around it
+    else:c*={'shell':1.22,'salt':.82,'quartz':1.3}.get(k,1.42) # Photoshop's picture comes out darker than the ground around it
     h=np.asarray(im('hgt'));h=(h[...,0] if h.ndim==3 else h).astype(float);lo,hi=np.percentile(h,[.5,99.7]);h=np.clip((h-lo)/(hi-lo),0,1)*255
     n=np.asarray(im('nrm').convert('RGB')).astype(float);m=np.asarray(im('misc').convert('RGB'))
     Image.fromarray(np.dstack([np.clip(c,0,255),h]).astype(np.uint8),'RGBA').save(f'{G}/tx/gr_{k}_c.webp',quality=86,method=6,exact=True)
