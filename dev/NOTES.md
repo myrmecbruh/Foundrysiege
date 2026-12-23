@@ -502,3 +502,6 @@ Test: node dev/world-test.js [dir] [screenshot prefix].
 - No new ores yet: the region materials come with the production chain rework.
 - Saves: terrain.gen 3. Older saves get the regions unless something is built beyond the plateau map; then RG.on stays false and their land stays flat.
 - Test: `node dev/regions-test.js .` (half a minute).
+
+## v1.94 – the slab under the world (user's screenshot: dark untextured ground near Brine Stairs)
+- The 1200 m slab under everything (11-render.js) was drawn with the ground's height added per corner. About 600 m from home a corner lay over the plateau, went up 12 m and tilted the slab through the ground, or over the sky. It now has its own layer 'base', drawn at true height (LV = 0). Anything much larger than a tile must be drawn that way.
