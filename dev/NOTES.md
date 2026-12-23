@@ -543,6 +543,15 @@ Test: node dev/world-test.js [dir] [screenshot prefix].
 - js/01-regions.js: `gMag` = how far magma has come from a vein (1 at its edge, 0 after 0.25 to about 1.5 m, uneven). `rgSeep()` fills a crack by that level: narrower, redder, then dark. Bare slabs get fine cracks of their own (Voronoi), so there is always something to seep into.
 - A new ground texture with cracks near Ember Columns should also set a crack distance and go through rgSeep().
 
+## v2.00 – mineral ground, and everything sits in the soil (user, Dec 23: "make ground textures for each mineral deposit looking at real reference to create procedural ground textures. blend all mineral deposits and nature props into the ground seamlessly")
+- js/06-mineral-ground.js. Ground of iron, copper and coal: tx/gr_<ore>_c.webp (colour, height in alpha) and _n.webp (direction, shine), repeating every 3 m; the ground shader mixes two shifted samples so no repeat shows. Stones that stand out reach furthest, so the edge is loose gravel.
+- What the reference photos showed: iron = red clay with dark ironstone and pale chips; copper = grey-brown rubble with malachite crusts and a little azurite; coal = black slack and shale chips with rusty yellow stains.
+- A new ore needs its two pictures, a kind in models/ground/bake_ground.py, a place in MG_K and one in MG_DUST. The map of where ores lie has one colour channel per ore, so a fourth needs a second map.
+- Soft feet: GC keeps a picture of the ground from above round the player (near 48 m, far 192 m), drawn by the ground shader itself, a few squares a picture. To blend something: set GB = metres of its foot to blend before put(), 0 again after; its own shader needs gcSet(U) after anything that uses texture units 5, 8 or 9.
+- Soil heaps (models/ground/heaps.py) stand at the foot of deposits and boulders, drawn by the ground shader just before the ground; none where something is built or on rock. mgRubble and mgStones scatter loose pieces. Looks only: nothing blocks or can be mined.
+- Never let gcTick run while pictures are loading: redrawing it for each one made loading five times slower in the software renderer. Now it loads as before, and a picture costs about 10% more there.
+- Sources models/ground: make_ground.ps1 (Blender, then Photoshop), then finish_ground.py. Ground lab sliders (js/45-ground-dbg.js): min, minM, rub, heap, feet.
+
 ## v2.01 – game menu and options (user, Dec 23: "add standard options menus")
 - Esc or the cog: Resume, Options, Save, Save and quit to title; it pauses. The start and end cards have Options too. Debug moved from the cog to ` and Options > Game.
 - js/00-options.js (settings 'fs-opt', key layer, loaded second) and js/88-options.js (menu, #om in style.css).

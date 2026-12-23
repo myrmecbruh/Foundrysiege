@@ -9,13 +9,13 @@
 <!-- CHANGELOG: newest first, keep exactly 5, one short line each. Each new version adds its line on top and drops the bottom one. -->
 <ul id="lchg">
 <li><b>v2.01</b> Esc menu with options: graphics, sound, own keys</li>
+<li><b>v2.00</b> Ore-stained ground round deposits; rocks and plants sit in the soil</li>
 <li><b>v1.99.1</b> Magma seeps into the cracks of the ground</li>
 <li><b>v1.99</b> Fullscreen map with fog of war on M; Flip is now H</li>
 <li><b>v1.98</b> Sunken heat veins, climbable salt mounds, dark ground gone</li>
-<li><b>v1.97</b> Distant cliffs and rocks keep their shape</li>
 </ul></div></div>
 <script>/* loading screen: counts the game's scripts, then the textures each module asks for (every new Image), then hides once the world is built and drawn */
-(function(){const NS=102,L={s:0,i:0,id:0,ready:false},f=document.getElementById('lfill'),m=document.getElementById('lmsg');
+(function(){const NS=104,L={s:0,i:0,id:0,ready:false},f=document.getElementById('lfill'),m=document.getElementById('lmsg');
  const show=()=>{const p=L.ready?1:Math.min(.98,.55*L.s/NS+(L.i?.43*L.id/L.i:0));f.style.width=(p*100).toFixed(1)+'%';m.textContent=L.s<NS?'Loading game code… '+L.s+'/'+NS:L.id<L.i||typeof TXR==='undefined'||TXR.pend>0?'Loading textures… '+L.id+'/'+L.i:'Building the world…'};
  document.addEventListener('load',e=>{if(e.target&&e.target.tagName==='SCRIPT'){L.s++;show()}},true);
  const I=window.Image;window.Image=function(w,h){const i=new I(w,h);L.i++;let d=false;const ok=()=>{if(d)return;d=true;L.id++;show();check()};i.addEventListener('load',ok);i.addEventListener('error',ok);show();return i};window.Image.prototype=I.prototype;
@@ -46,6 +46,8 @@
 <script src="js/05-sim.js"></script>
 <script src="js/06-ground2d.js"></script>
 <script src="js/06-lights.js"></script>
+<script src="js/06-heap-data.js"></script>
+<script src="js/06-mineral-ground.js"></script>
 <script src="js/07-gl.js"></script>
 <script src="js/85-region-air.js"></script>
 <script src="js/08-geom.js"></script>

@@ -13,7 +13,7 @@ const srv=http.createServer((q,r)=>{const p=path.join(dir,decodeURIComponent(q.u
   const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
   const pg=await b.newPage({viewport:{width:1280,height:720}});
   const errs=[];pg.on('pageerror',e=>errs.push('pageerror: '+e.message));pg.on('console',m=>{if(m.type()==='error'||m.type()==='warning')errs.push(m.type()+': '+m.text())});
-  await pg.goto(`http://localhost:${srv.address().port}/`);await pg.waitForTimeout(800);
+  await pg.goto(`http://localhost:${srv.address().port}/`,{timeout:120000});await pg.waitForTimeout(800);
   await pg.click('#go').catch(e=>errs.push('no start button: '+e.message));
   await pg.waitForTimeout(secs*1000);
   const st=await pg.evaluate(()=>{try{return{started,time:+time.toFixed(2),blds:blds.length,inv:JSON.stringify(inv)}}catch(e){return String(e)}});

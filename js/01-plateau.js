@@ -14,8 +14,9 @@ let LV=0,SPT=0; // LV: what the shaders add: -999 = the ground's height, else th
 const plK=(x,y)=>!PL.on?0:x<-FM||y<-FM||x>=HW+FM||y>=HH+FM?rgK(x,y):PL.k[(y+FM)*FW+x+FM];
 function gY(x,z){if(!PL.on)return 0;x+=FM*S;z+=FM*S;if(!(x>=0&&z>=0&&x<PL.nx-1&&z<PL.ny-1))return RG.on?rgY(x-FM*S,z-FM*S):-PL.H;const i=Math.floor(x),j=Math.floor(z),u=x-i,v=z-j,h=PL.h,a=j*PL.nx+i,b=a+PL.nx;return(h[a]*(1-u)+h[a+1]*u)*(1-v)+(h[b]*(1-u)+h[b+1]*u)*v}
 const LIFT_GLSL=`uniform highp sampler2D uHt;uniform float uLft;uniform vec2 uLc;
-float gH(vec2 p){if(uLft>-900.)return uLft;vec2 q=abs(p-uLc);if(max(q.x,q.y)>${(CH_N*CM/2-1).toFixed(1)})return p.x>0.&&p.y>0.&&p.x<${(HW*S).toFixed(1)}&&p.y<${(HH*S).toFixed(1)}?0.:${(-PL.H).toFixed(1)};vec2 f=fract(p);q=floor(p);ivec2 i=ivec2(mod(q,${(CH_N*CM).toFixed(1)})),j=ivec2(mod(q+1.,${(CH_N*CM).toFixed(1)}));
+float gHt(vec2 p){vec2 q=abs(p-uLc);if(max(q.x,q.y)>${(CH_N*CM/2-1).toFixed(1)})return p.x>0.&&p.y>0.&&p.x<${(HW*S).toFixed(1)}&&p.y<${(HH*S).toFixed(1)}?0.:${(-PL.H).toFixed(1)};vec2 f=fract(p);q=floor(p);ivec2 i=ivec2(mod(q,${(CH_N*CM).toFixed(1)})),j=ivec2(mod(q+1.,${(CH_N*CM).toFixed(1)}));
  return mix(mix(texelFetch(uHt,i,0).r,texelFetch(uHt,ivec2(j.x,i.y),0).r,f.x),mix(texelFetch(uHt,ivec2(i.x,j.y),0).r,texelFetch(uHt,j,0).r,f.x),f.y);}
+float gH(vec2 p){return uLft>-900.?uLft:gHt(p);}
 `;
 // tells the program in use where the ground is; u = its table of uniform places
 function plSet(u){if(u._lf===undefined){const p=gl.getParameter(gl.CURRENT_PROGRAM);u._lf=gl.getUniformLocation(p,'uLft');u._lc=gl.getUniformLocation(p,'uLc');gl.uniform1i(gl.getUniformLocation(p,'uHt'),4)}gl.uniform1f(u._lf,LV);gl.uniform2f(u._lc,RG.pc[0],RG.pc[1])}
