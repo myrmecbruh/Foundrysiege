@@ -102,7 +102,7 @@ void main(){float rot=iO.z*6.2832,sc=iO.w,aH1=aH.x*1.275,part=aH.y*2.55;vec3 bas
  const FS=`#version 300 es
 precision highp float;precision highp sampler2DArray;in vec3 vN,vW;in vec4 vH;in vec3 vU;flat in float vL2;out vec4 o;uniform sampler2DArray uPat;
 uniform vec3 uC[6],uBk[2],uGlow,uL,uLC,uAmb,uFog,uCam;uniform float uGA,uSpec,uMode,uT,uNight,uFD,uBright,uFade,uThr,uBack,uVal,uBump;
-${DL_GLSL}void main(){vec4 t=texture(uPat,vec3(vU.xy,vL2));float skin=smoothstep(.35,.65,vU.z)*(1.-smoothstep(1.35,1.65,vU.z)),heart=smoothstep(1.1,1.5,vU.z),y=vH.w,h=clamp(vH.x,0.,1.),lit=vH.x;
+${DL_GLSL}${GC_GLSL}void main(){vec4 t=texture(uPat,vec3(vU.xy,vL2));float skin=smoothstep(.35,.65,vU.z)*(1.-smoothstep(1.35,1.65,vU.z)),heart=smoothstep(1.1,1.5,vU.z),y=vH.w,h=clamp(vH.x,0.,1.),lit=vH.x;
  /* foot: see-through towards the soil, along a ragged line that follows the ground, not the plant */
  float nz=texture(uPat,vec3(vW.xz*.9+vW.y*.7,1.)).r*.5+texture(uPat,vec3(vW.zx*2.3,4.)).r*.5;float fd=mix(uFade,.012,uThr*skin);
  float al=smoothstep(fd*.10,fd*1.05,y+(nz-.5)*fd*.8);if(al<.03)discard;
@@ -112,6 +112,7 @@ ${DL_GLSL}void main(){vec4 t=texture(uPat,vec3(vU.xy,vL2));float skin=smoothstep
  float k=smoothstep(0.,1.,h);vec3 a=mix(uC[0],uC[1],k),s=mix(uC[2],uC[3],k);if(uBack>.5&&bk)s=mix(uBk[0],uBk[1],k);if(uBack>.5)s=mix(s,uC[5],smoothstep(.86,1.,h));
  vec3 col=mix(a,s,skin);if(uVal>.5)col=mix(uC[5],col,t.g);else col=mix(col*(.25+.75*t.g),uC[5],t.b*.85*(1.-heart));col=mix(col,uC[4]*(.5+.7*t.g),heart);col*=.85+.3*fract(vH.y*13.7);
  if(uMode==4.)col=mix(col,col*.65,vH.z);
+ vec4 gq,gw_;if(uThr<.5&&y<uFade*3.&&gcAt(vW.xz,gq,gw_))col=mix(col,gq.rgb,(1.-smoothstep(uFade*.5,uFade*2.6,y+(nz-.5)*uFade*1.6))*.85*min(1.,uGcP.z));
  float ao=mix(.55,1.,smoothstep(0.,.16,y)),dif=max(dot(n,uL),0.)*.8+.2;vec3 Hh=normalize(uL+V);float gs=uSpec*(.3+.7*t.a),sp=pow(max(dot(n,Hh),0.),mix(14.,70.,t.a))*gs,rim=pow(1.-max(dot(n,V),0.),3.)*gs*.6;
  vec3 c=(col*(uAmb*.7+uLC*(.2+.5*dif))*ao+uLC*sp*.45+rim*mix(uC[1],uAmb,.5)*.25)*uBright;
  if(uPn>0){vec3 ps;vec3 pd=ptL(vW,n,V,24.,ps);c+=(col*pd*ao+ps*gs*.4)*uBright;}
@@ -144,7 +145,7 @@ function drawGrass(SKY,fog,fd,T){if(!VIS.clut)return;if(!grassP)initGrass();
  if(--grassSigT<=0){grassSigT=15;let sg=nests.length*7919+wrecks.size*31;for(const b of blds)sg=(sg*31+b.x*2+b.y*262146)%1000000007;if(sg!==grassSig){grassSig=sg;floraAt=[1e9,1e9]}} // something was built or broken: sort again
  floraTick();
  if(Math.hypot(P.x-floraAt[0],P.z-floraAt[1])>3)floraCull();
- gl.useProgram(grassP);const u=grassU;dlSet(u);gl.uniformMatrix4fv(u.uVP,false,VP);gl.uniform1f(u.uT,T);gl.uniform1f(u.uDist,GRS.dist);gl.uniform1f(u.uGust,GRS.gust);
+ gl.useProgram(grassP);const u=grassU;dlSet(u);gcSet(u);gl.uniformMatrix4fv(u.uVP,false,VP);gl.uniform1f(u.uT,T);gl.uniform1f(u.uDist,GRS.dist);gl.uniform1f(u.uGust,GRS.gust);
  {const a=GRS.wdir*PI/180;gl.uniform2f(u.uWDir,Math.cos(a),Math.sin(a))}const e=eye();gl.uniform3fv(u.uCam,e);gl.uniform3f(u.uWk,P.x,0,P.z);
  gl.uniform3fv(u.uFog,fog);gl.uniform3fv(u.uLC,SKY.LC);const L=SKY.L,ll=Math.hypot(L[0],Math.max(.05,L[1]),L[2]);gl.uniform3f(u.uL,L[0]/ll,Math.max(.05,L[1])/ll,L[2]/ll);
  const amb=.25+.5*SKY.day;gl.uniform3f(u.uAmb,amb*.8,amb*.85,amb);gl.uniform1f(u.uNight,1-SKY.day);gl.uniform1f(u.uFD,fd);gl.uniform1f(u.uBright,GRS.bright/100);

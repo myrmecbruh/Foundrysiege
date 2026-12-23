@@ -19,7 +19,7 @@ const chAround=(c,f)=>{for(let y=-1;y<=1;y++)for(let x=-1;x<=1;x++){const q=chun
 // is a tile place within m tiles of a chunk?
 const chNear=(c,x,y,m)=>x>c.cx*CS-m&&y>c.cy*CS-m&&x<(c.cx+1)*CS+m&&y<(c.cy+1)*CS+m;
 // ground debug settings (Ground tab, 45-ground-dbg.js)
-const GRDDEF={v:2,on:1,solo:0,cell:1.1,bump:100,patch:1,soft:150,rock:50,flora:50,ore:50,floraM:.3,oreM:4.5,myc:100,nod:23,bright:100,sat:67,warm:0,tint:0,spec:100,gloss:100}; // absolute units: metres and percent
+const GRDDEF={v:2,on:1,solo:0,cell:1.1,bump:100,patch:1,soft:150,rock:50,flora:50,ore:50,floraM:.3,oreM:4.5,minM:7,min:100,feet:100,rub:100,heap:100,myc:100,nod:23,bright:100,sat:67,warm:0,tint:0,spec:100,gloss:100}; // absolute units: metres and percent
 let GRD=Object.assign({},GRDDEF);try{const sv=JSON.parse(localStorage.getItem('fs-ground2')||'{}');if(sv.soft!=null&&!sv.v)sv.soft=Math.round(sv.soft*1.5);Object.assign(GRD,sv,{v:2})}catch(e){} // v2: blend softness in cm
 // splat map for the procedural ground (07-gl.js gnd()): r = rock, g = flora clusters, b = ore. 4 texels a tile, blurred, one square per chunk.
 // The texture holds the CH_N x CH_N chunks round you and wraps: chunk cx,cy lives in square cx mod CH_N, cy mod CH_N, so walking only draws the chunks that come into view.
@@ -31,13 +31,13 @@ function chSplat(ch){const K=SPK,w=gSpRaw.width,c=gSpRaw.getContext('2d'),g=gSpl
  chAround(ch,q=>{for(const n of q.nodes)if(ore.get(n[1]*W+n[0]))blob(n[0]+.5,n[1]+.5,GRD.oreM/S,'#0000ff')});
  g.clearRect(0,0,CS*K,CS*K);g.filter='blur(3px)';g.drawImage(gSpRaw,-SPM*K,-SPM*K);g.filter='none'}
 // ---- keeps the ground pictures up to date: all of them for a new map, later one chunk a frame, nearest first ----
-let gvSlots=[],gvKey='',gvDirty=true; // gvSlots: which chunk each square of the textures shows, and what it looked like when it was drawn
+let gvVer=0,gvSlots=[],gvKey='',gvDirty=true; // gvSlots: which chunk each square of the textures shows, and what it looked like when it was drawn
 function chSig(c){let s=c.tiles.length+'';chAround(c,q=>{for(const n of q.nodes)if(chNear(c,n[0],n[1],10)&&ore.get(n[1]*W+n[0]))s+=','+n[0]+'.'+n[1]});return s}
-function groundTick(){if(!splatTex){splatTex=gl.createTexture();for(const[u,t,f]of[[gl.TEXTURE14,splatTex,gl.LINEAR],[gl.TEXTURE0,tex,gl.LINEAR]]){gl.activeTexture(u);gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,CH_N*CS*SPK,CH_N*CS*SPK,0,gl.RGBA,gl.UNSIGNED_BYTE,null);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,f);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,f);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.REPEAT);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.REPEAT)}}
+function groundTick(){if(!splatTex){splatTex=gl.createTexture();MG.sp=gl.createTexture();for(const[u,t,f]of[[gl.TEXTURE14,splatTex,gl.LINEAR],[gl.TEXTURE12,MG.sp,gl.LINEAR],[gl.TEXTURE0,tex,gl.LINEAR]]){gl.activeTexture(u);gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,CH_N*CS*SPK,CH_N*CS*SPK,0,gl.RGBA,gl.UNSIGNED_BYTE,null);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,f);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,f);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.REPEAT);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.REPEAT)}}
  if(!gBase){gBase=1;groundDirty=true;for(const c of chunks.values())c.base=null}
- if(groundDirty||gvDirty){gvDirty=false;gvKey=[GSTYLE,VIS.clut,GRD.floraM,GRD.oreM,GRS.clusters,GRS.csize,GRS.colA,GRS.colB].join();if(groundDirty)for(const c of chunks.values())c.sig=null;groundDirty=false;
+ if(groundDirty||gvDirty){gvDirty=false;gvKey=[GSTYLE,VIS.clut,GRD.floraM,GRD.oreM,GRD.minM,GRS.clusters,GRS.csize,GRS.colA,GRS.colB].join();if(groundDirty)for(const c of chunks.values())c.sig=null;groundDirty=false;
   const a=Math.floor(P.x/CM),b=Math.floor(P.z/CM);gvTodo=[];for(let y=b-CH_SEEN;y<=b+CH_SEEN;y++)for(let x=a-CH_SEEN;x<=a+CH_SEEN;x++){const c=chunks.get(chK(x,y));if(!c)continue;c.sig=c.sig||chSig(c);const k=gvKey+'|'+c.sig+'|'+nests.filter(n=>chNear(c,n.cx,n.cy,5)).length,q=gvSlots[mod(y,CH_N)*CH_N+mod(x,CH_N)];if(!q||q[0]!==c||q[1]!==k)gvTodo.push([c,k,Math.hypot(x-a,y-b)])}gvTodo.sort((p,q)=>p[2]-q[2])}
- for(let n=gvSlots.length?1:99;n>0&&gvTodo.length;n--){const[c,k]=gvTodo.shift();chSplat(c);chColour(c);const x=mod(c.cx,CH_N),y=mod(c.cy,CH_N),put=(u,t,cv)=>{gl.activeTexture(u);gl.bindTexture(gl.TEXTURE_2D,t);gl.texSubImage2D(gl.TEXTURE_2D,0,x*CS*SPK,y*CS*SPK,gl.RGBA,gl.UNSIGNED_BYTE,cv)};put(gl.TEXTURE14,splatTex,gSplat);if(!GSTYLE)put(gl.TEXTURE0,tex,c.cv);gvSlots[y*CH_N+x]=[c,k]}
+ for(let n=gvSlots.length?1:99;n>0&&gvTodo.length;n--){const[c,k]=gvTodo.shift();chSplat(c);chColour(c);const x=mod(c.cx,CH_N),y=mod(c.cy,CH_N),put=(u,t,cv)=>{gl.activeTexture(u);gl.bindTexture(gl.TEXTURE_2D,t);gl.texSubImage2D(gl.TEXTURE_2D,0,x*CS*SPK,y*CS*SPK,gl.RGBA,gl.UNSIGNED_BYTE,cv)};put(gl.TEXTURE14,splatTex,gSplat);put(gl.TEXTURE12,MG.sp,mgSplat(c));if(!GSTYLE)put(gl.TEXTURE0,tex,c.cv);gvSlots[y*CH_N+x]=[c,k,++gvVer]}
  gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,tex)}
 let gvTodo=[];
 // does n push items into belt b? A frame does through an output port that faces b's lane.

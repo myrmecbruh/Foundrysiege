@@ -7,7 +7,7 @@ function prism(g,polys,y0,y1){for(const Q of polys){let cx=0,cz=0;Q.forEach(q=>{
  for(let i=0;i<Q.length;i++){const a=Q[i],b=Q[(i+1)%Q.length];tri(g,[a[0],y0,a[1]],[b[0],y0,b[1]],[b[0],y1,b[1]],ctr);tri(g,[a[0],y0,a[1]],[b[0],y1,b[1]],[a[0],y1,a[1]],ctr)}}return g}
 function buildMeshes(){
  const sq=[[-.5,-.5],[.5,-.5],[.5,.5],[-.5,.5]];
- mesh('box',prism(Gm(),[sq],0,1));mineralMeshes();
+ mesh('box',prism(Gm(),[sq],0,1));mineralMeshes();mgInit();
  {const g=Gm(),X=CH_N*CM/2;tri(g,[-X,0,-X],[X,0,-X],[X,0,X],[0,-1,0],[0,0],[1,0],[1,1]);tri(g,[-X,0,-X],[X,0,X],[-X,0,X],[0,-1,0],[0,0],[1,1],[0,1]);mesh('ground',g)}}
 const DBGDEF={rb:1.1,rs:1.1,ma:.55,ms:.6,mf:-.05,ew:.22,es:.7,wa:.45,wl:.45};let DBG=Object.assign({},DBGDEF);try{Object.assign(DBG,JSON.parse(localStorage.getItem('fs-dbg')||'{}'))}catch(e){}
 const DBGS=[['rb','Rock bump strength',0,3,.05],['rs','Rock bump scale',.2,4,.05],['ma','Moss amount',0,1,.01],['ms','Moss patch size',.1,2,.01],['mf','Moss facing (down ↔ up)',-.8,.8,.01],['ew','Edge burnish width (m)',0,.8,.01],['es','Edge burnish strength',0,1,.01],['wa','Burnish wobble amount',0,1,.01],['wl','Burnish wobble length (m)',.05,3,.01]];
@@ -21,11 +21,11 @@ function put(m,x,y,z,ry,rz,rx,sx,sy,sz,col,a,tr){if(GH){col=GH;a=GH[3];tr=true}c
  if(!b)b=BT[key]={m,tr:!!tr,L:LAYER,arr:new Float32Array(20*128),n:0};if((b.n+1)*20>b.arr.length){const n=new Float32Array(b.arr.length*2);n.set(b.arr);b.arr=n}
  const A=b.arr,o=b.n*20;b.n++;const cy=Math.cos(ry),sy_=Math.sin(ry),cz=Math.cos(rz),sz_=Math.sin(rz),cx=Math.cos(rx),sx_=Math.sin(rx);
  A[o]=cy*cz*sx;A[o+1]=sz_*sx;A[o+2]=-sy_*cz*sx;A[o+3]=DK?DK[0]:0;
- A[o+4]=(-cy*sz_*cx+sy_*sx_)*sy;A[o+5]=cz*cx*sy;A[o+6]=(sy_*sz_*cx+cy*sx_)*sy;A[o+7]=DK?DK[1]:0;
- A[o+8]=(cy*sz_*sx_+sy_*cx)*sz;A[o+9]=-cz*sx_*sz;A[o+10]=(-sy_*sz_*sx_+cy*cx)*sz;A[o+11]=0;
+ A[o+4]=(-cy*sz_*cx+sy_*sx_)*sy;A[o+5]=cz*cx*sy;A[o+6]=(sy_*sz_*cx+cy*sx_)*sy;A[o+7]=DK?DK[1]:GB?GBH:0;
+ A[o+8]=(cy*sz_*sx_+sy_*cx)*sz;A[o+9]=-cz*sx_*sz;A[o+10]=(-sy_*sz_*sx_+cy*cx)*sz;A[o+11]=GB;
  A[o+12]=x;A[o+13]=y;A[o+14]=z;A[o+15]=1;A[o+16]=col[0];A[o+17]=col[1];A[o+18]=col[2];A[o+19]=a||0}
 let PB={x:0,z:0,c:1,s:0,yaw:0,kx:1,kz:1};const INSET=.9;
 function kf(t){if(BELTY[t])return[.5,.5];const f=FP[t]||[1,1];if(f[0]<2&&f[1]<2)return[1,1];const L=f[1]*S,Wd=f[0]*S;return[(L-2*INSET)/L,(Wd-2*INSET)/Wd]}
 function at(x,z,yaw){PB.x=x;PB.z=z;PB.c=Math.cos(yaw);PB.s=Math.sin(yaw);PB.yaw=yaw;PB.kx=PB.kz=1}
 function pt(m,lx,ly,lz,sx,sy,sz,col,a,ry,rz,rx,tr){const kx=PB.kx,kz=PB.kz;if(kx!==1||kz!==1){lx*=kx;lz*=kz;if(ry){const k=Math.min(kx,kz);sx*=k;sz*=k}else{sx*=kx;sz*=kz}}put(m,PB.x+PB.c*lx+PB.s*lz,ly,PB.z-PB.s*lx+PB.c*lz,PB.yaw+(ry||0),rz||0,rx||0,sx,sy,sz,col,a,tr)}
-function flush(L,tr,scr=false){for(const k in BT){const b=BT[k];if(b.L!==L||b.tr!==tr||!b.n||b.m==='ground'||(scr!==b.m.startsWith('scr_')))continue;const M=MESH[b.m],mt=matOf(b.m);gl.uniform1f(U.uPl,b.m==='plate'?1:b.m==='curvetop'?2:0);gl.uniform1f(U.uMoss,mt?1:0);if(mt){gl.uniform1f(U.uRB,mt.rb);gl.uniform1f(U.uRS,mt.rs);gl.uniform1f(U.uMA,mt.ma);gl.uniform1f(U.uMF,mt.mf);gl.uniform1f(U.uSpS,mt.sp);gl.uniform1f(U.uSpH,mt.sh);gl.uniform3fv(U.uPC,mt.pc);gl.uniform1f(U.uMS,mt.ms);gl.uniform3fv(U.uPD,mt.pd);gl.uniform3fv(U.uPE,mt.pl);gl.uniform1f(U.uCv,mt.cv);gl.uniform1f(U.uMt,mt.mt);gl.uniform1f(U.uEW,mt.ew);gl.uniform1f(U.uES,mt.es);gl.uniform3fv(U.uEC,mt.ec);gl.uniform2fv(U.uDt,mt.dt);minTex(mt.tx)}else{gl.uniform1f(U.uEW,DBG.ew);gl.uniform1f(U.uES,DBG.es)}gl.uniform1f(U.uVM,L==='vm'?1:0);gl.bindVertexArray(M.vao);gl.bindBuffer(gl.ARRAY_BUFFER,IB);gl.bufferData(gl.ARRAY_BUFFER,b.arr.subarray(0,b.n*20),gl.DYNAMIC_DRAW);gl.drawArraysInstanced(gl.TRIANGLES,0,M.count,b.n)}}
+function flush(L,tr,scr=false){for(const k in BT){const b=BT[k];if(b.L!==L||b.tr!==tr||!b.n||b.m==='ground'||b.m.startsWith('heap')||(scr!==b.m.startsWith('scr_')))continue;const M=MESH[b.m],mt=matOf(b.m);gl.uniform1f(U.uPl,b.m==='plate'?1:b.m==='curvetop'?2:0);gl.uniform1f(U.uMoss,mt?1:0);if(mt){gl.uniform1f(U.uRB,mt.rb);gl.uniform1f(U.uRS,mt.rs);gl.uniform1f(U.uMA,mt.ma);gl.uniform1f(U.uMF,mt.mf);gl.uniform1f(U.uSpS,mt.sp);gl.uniform1f(U.uSpH,mt.sh);gl.uniform3fv(U.uPC,mt.pc);gl.uniform1f(U.uMS,mt.ms);gl.uniform3fv(U.uPD,mt.pd);gl.uniform3fv(U.uPE,mt.pl);gl.uniform1f(U.uCv,mt.cv);gl.uniform1f(U.uMt,mt.mt);gl.uniform1f(U.uEW,mt.ew);gl.uniform1f(U.uES,mt.es);gl.uniform3fv(U.uEC,mt.ec);gl.uniform2fv(U.uDt,mt.dt);minTex(mt.tx)}else{gl.uniform1f(U.uEW,DBG.ew);gl.uniform1f(U.uES,DBG.es)}gl.uniform1f(U.uVM,L==='vm'?1:0);gl.bindVertexArray(M.vao);gl.bindBuffer(gl.ARRAY_BUFFER,IB);gl.bufferData(gl.ARRAY_BUFFER,b.arr.subarray(0,b.n*20),gl.DYNAMIC_DRAW);gl.drawArraysInstanced(gl.TRIANGLES,0,M.count,b.n)}}
