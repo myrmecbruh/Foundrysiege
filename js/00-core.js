@@ -3,14 +3,14 @@ const W=1<<20,H=W,HW=144,HH=96,TS=12,S=2,BS=2,DX=[1,0,-1,0],DY=[0,1,0,-1],N8x=[1
 const $=id=>document.getElementById(id);
 const IT={io:{n:'Iron ore',c:'#8f9fb4'},co:{n:'Copper ore',c:'#c77a3e'},coal:{n:'Coal',c:'#1e1e1e'},fe:{n:'Iron plate',c:'#e2e8ef'},cu:{n:'Copper plate',c:'#f09a58'},am:{n:'Ammo',c:'#f4d03f'},ic:{n:'Circuit',c:'#3ee08f'}};
 const DEF={
- belt:{n:'Conveyor',cost:{fe:1},hp:20,d:'1 m wide, 120 items/min; one plate lays 2 m. Hold and sweep to lay a line.'},
+ belt:{n:'Conveyor',cost:{fe:1},hp:20,d:'1 m wide, 120 items/min; one plate lays 2 m. Hold and drag to lay a straight line; let go and drag again to turn.'},
  miner:{n:'Miner',cost:{fe:30,cu:20},hp:300,pow:5,pol:1,d:'3×3, snaps onto an ore node: 60 ore/min out the front.'},
  smelter:{n:'Smelter',cost:{fe:25,cu:25},hp:300,pow:4,pol:2,d:'3×4, one input slot. 30 ore/min in the back → 30 plates/min out the front.'},
  asm:{n:'Assembler',cost:{fe:40,cu:60},hp:400,pow:15,pol:3,d:'5×5, two input slots. Ammo 120/min or circuits 10/min (click it to set it).'},
  gen:{n:'Coal Generator',cost:{fe:30,cu:50},hp:300,pol:5,d:'3×4, one input slot. Burns 15 coal/min for 75 MW.'},
  turret:{n:'Gun Turret',cost:{fe:40,cu:20},hp:350,d:'2×2, 30 m range, 150 ammo/min while firing.'},
  wall:{n:'Wall',cost:{fe:3,cu:3},hp:700,d:'Enemies path around or chew through.'},
- junc:{n:'Junction',cost:{fe:4,cu:2},hp:60,d:'Belts cross straight through both ways. Sweep a belt across another to add one, or aim at a belt to swap it in.'},
+ junc:{n:'Junction',cost:{fe:4,cu:2},hp:60,d:'Belts cross straight through both ways. Drag a belt across another to add one, or aim at a belt to swap it in.'},
  split:{n:'Router',cost:{fe:4,cu:4},hp:60,d:'Takes items from any side and hands them out to the other three in turn. Aim at a belt to swap it in.'},
  tesla:{n:'Tesla Coil',cost:{fe:40,cu:100,ic:20},hp:400,pow:20,tier:2,d:'2×2. Chain lightning, 20 m. Power only.'},
  scrub:{n:'Scrubber',cost:{fe:50,cu:50,ic:10},hp:300,pow:10,pol:-8,tier:2,d:'3×3. Pulls smog out of the air.'},

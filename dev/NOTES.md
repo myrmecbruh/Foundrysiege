@@ -469,3 +469,7 @@ Test: node dev/world-test.js [dir] [screenshot prefix].
 - portSign(x, z, d, colour, T, busy, out): the rail slopes 40 degrees, high end with an open gate at the machine. Input arrows climb into it, output arrows slide down out of it. Flat arrows on a level rail at 1.46 m were edge-on for eyes at 1.7 m.
 - beltArrow() in 83-markers.js: a big solid arrow over the conveyor preview, white, red where it can't go. It leans towards the camera up to 57 degrees, so it is never seen edge-on.
 - Stills: `node dev/cable-test.js . /tmp/x day pfront,pside,pslant,baway,btoward,bacross`.
+
+## v1.90 – belt drags lay a straight line (user: "When clicking and dragging a belt, they should stay in a straight line")
+- 35-lanes.js doPaint for the Conveyor: the way is settled by the drag's first steps and kept until release; the line only grows, and stops with a message at rock, ore, wrecks, cliffs or when plates run out (silently at a machine). Crossing belts still become junctions, routers are passed over. Corner: let go, drag again from the last belt. Walls still follow the crosshair.
+- Test: `node dev/belt-line-test.js . [screenshot]`.
