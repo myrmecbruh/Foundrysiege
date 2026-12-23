@@ -1,8 +1,8 @@
 // ---------- products on show: the workbench, the storage bay and the machines' screens ----------
 // Models: 69-fab-data.js (models/fab: fab.py, fab_bake.py, fab_pack.py), pictures tx/fab_* (bench, arms, screens), tx/store_* (storage bay, in 31-textured-data.js)
 // and tx/scr_* (the screens' pictures: Blender stills put together in Photoshop). Drawn with the shader of 32-textured.js. Looks only, no rule changes here.
-const FBK={},SCK={}; // piece -> drawing key
-const SCR_CELL=['io','co','coal','fe','cu','rod','gear','wire','kit','motor','arm','ic','am']; // order on the picture sheet, 4 a row from the top
+const FBK={},SCK={},SCK2={}; // piece -> drawing key
+const SCR_CELL=['io','co','coal','fe','cu','rod','gear','wire','kit','motor','arm','ic','am',...MATS],SCR_ONE=13; // order on the picture sheets, 4 a row from the top; from SCR_ONE on they are on the second sheet (88-materials.js)
 // the last two spare numbers of a copy: mode (3 item, 4 item being built up to a height, 5 screen) and indoor lamp light (above 1.2 = inside the ship)
 function fabPut(key,A,mode,lamp,p0,p1){const q=(TXG?TXR.qg:TXR.q)[key],o=(q.n-1)*20;q.a[o+11]=lamp||0;if(mode){q.a[o+15]=mode;q.a[o+3]=p0||0;q.a[o+7]=p1||0}}
 // the workbench pieces are stored in metres, their space is in decimetres
@@ -10,12 +10,12 @@ function fbDraw(k,A,lamp,hit,glow){A=A.map((v,i)=>i<9?v*10:v);txPut(FBK[k],A,1,g
 // matrices are 12 numbers: three columns and the origin (32-textured.js); this one adds a turn, a size and a place inside A
 const fabAt=(A,p,turn,k)=>{let B=txAdd(A,p);if(turn)B=txSpin(B,2,[0,0,0],turn);if(k)for(let i=0;i<9;i++)B[i]*=k;return B};
 // an item standing in the space of A. unit = item decimetres in units of A; top = world height it is built up to so far (undefined: finished)
-function fabItem(it,A,p,turn,unit,lamp,top){const key=ITK[it];if(!key||!txOK('items'))return;const B=fabAt(A,p,turn,unit);txPut(key,B,1,1,0,0);fabPut(key,B,top===undefined?3:4,lamp,top)}
+function fabItem(it,A,p,turn,unit,lamp,top){const key=ITK[it];if(!key||!txOK(key.slice(0,-1)))return;const B=fabAt(A,p,turn,unit);txPut(key,B,1,1,0,0);fabPut(key,B,top===undefined?3:4,lamp,top)}
 // one screen face. A: x = right, z = up, y = into the screen; w x h in units of A. fill 0-1 = how much of the picture is lit, br = brightness (0 = off)
-function scrPut(it,A,w,h,fill,br){if(!txOK('scr'))return;const i=SCR_CELL.indexOf(it),B=A.slice();for(let j=0;j<3;j++){B[j]*=w;B[6+j]*=h}
- const c=i<0?15:i;txPut(SCK.face,B,i<0?0:br,fill,0,0);fabPut(SCK.face,B,5,0,c%4,3-(c>>2))}
+function scrPut(it,A,w,h,fill,br){const i=SCR_CELL.indexOf(it),two=i>=SCR_ONE,B=A.slice(),K=two?SCK2.face:SCK.face;if(!txOK(two?'scr2':'scr'))return;for(let j=0;j<3;j++){B[j]*=w;B[6+j]*=h}
+ const c=i<0?15:two?i-SCR_ONE:i;txPut(K,B,i<0?0:br,fill,0,0);fabPut(K,B,5,0,c%4,3-(c>>2))}
 // how tall each item is, in decimetres, read from its mesh
-const FAB_H={};function fabHeights(){const raw=atob(ITB64);for(const k in ITM){const[off,n]=ITM[k];let z=0;for(let i=0;i<n;i++){const o=off+i*16+4;z=Math.max(z,((raw.charCodeAt(o)|raw.charCodeAt(o+1)<<8)<<16>>16)/8192)}FAB_H[k]=z}}
+const FAB_H={};function fabHeights(M,b64){const raw=atob(b64);for(const k in M){const[off,n]=M[k];let z=0;for(let i=0;i<n;i++){const o=off+i*16+4;z=Math.max(z,((raw.charCodeAt(o)|raw.charCodeAt(o+1)<<8)<<16>>16)/8192)}FAB_H[k]=z}}
 
 // ---------- the workbench in the ship ----------
 // Bench space (decimetres): x along the bench, y away from you, z up. The left arm fetches the parts of the recipe from the bins, the turntable turns,
@@ -73,6 +73,7 @@ function stoShow(b,m,A){const L=stoPlan(b).get(m);if(!L||!L.length)return;const 
 // on top, of taller neighbours and of other screens, and close to an output. It turns to face you, shows the next product and lights up as that gets done.
 function scrGoods(b){const out=[],W=b.fx.work;for(const m of W){let k=null,p=m.p||0;
   if(m.k==='drill'){const v=m.vx.find(v=>ore.get((b.y+(v[1]>>1))*W_+b.x+(v[0]>>1))),o=v&&ore.get((b.y+(v[1]>>1))*W_+b.x+(v[0]>>1));k=o?o.t:null}
+  else if(m.k==='furnace'&&FURN[b.fu])k=b.fu;
   else if(m.k==='furnace'){const s=b.st,i=s.io||0,c=s.co||0;k=i||c?(i>=c?'fe':'cu'):m._lk||null;m._lk=k}
   else if(m.k==='press')k=b.pr;else if(m.k==='drawer')k='wire';else if(m.k==='arm')k=REC[b.ar||0].out;else continue;
   out.push({k,p:Math.min(1,p),on:!!m.on})}
@@ -97,4 +98,4 @@ function scrDraw(b,T){if(!b.fx||!txOK('fab'))return;const d2=(b.cx*S-P.x)**2+(b.
  const tilt=dh<32?Math.max(-.25,Math.min(.5,Math.atan2(c.y+.6-P.y-1.7,Math.max(1,dh)))):.1;c.p=(c.p??0)+(tilt-(c.p??0))*(pw?Math.min(1,dt*4):0);
  const B=txSpin(txAdd(A,[0,0,2.6]),0,[0,0,.4],c.p);fbDraw('head',B,0,hit);scrPut(q.k,txAdd(B,[0,-.93,3.68]),6.5,5.6,q.p,pw?q.on?1:.55:0)}
 {const _fr=frame3;frame3=function(b,T){_fr(b,T);if(!GH&&!b.ghost&&b.mods&&b.mods.length)scrDraw(b,T)}}
-try{if(gl&&TXR.P){setInit('fab',FABM,FABB64,FBK,'workbench and screens');setInit('scr',SCRM,SCRB64,SCK,'screen pictures');fabHeights()}}catch(e){console.error('workbench models off:',e)}
+try{if(gl&&TXR.P){setInit('fab',FABM,FABB64,FBK,'workbench and screens');setInit('scr',SCRM,SCRB64,SCK,'screen pictures');fabHeights(ITM,ITB64)}}catch(e){console.error('workbench models off:',e)}

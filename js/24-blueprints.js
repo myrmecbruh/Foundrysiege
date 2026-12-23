@@ -1,6 +1,6 @@
 // ---------- blueprints: save any frame's layout as your own preset, place copies ----------
 // Stored in localStorage 'fs-bp' (new key): [{id,name,fr,m:[[k,[[u,v,z]..],cd|null]],set:{...}}]. Each becomes PRESET/DEF 'bp<id>'.
-const BP_MAX=16,BP_SET=['fin','fout','pr','ar','sw','pri'];
+const BP_MAX=16,BP_SET=['fin','fout','pr','ar','fu','sw','pri'];
 let BPS=[],bpCur=null;
 const bpKey=id=>'bp'+id;
 function bpRegister(bp){const t=bpKey(bp.id),fr=bp.fr;PRESET[t]={fr,m:bp.m,bp:1,set:bp.set};
@@ -30,7 +30,7 @@ function bpFromFrame(b){const map=bpCanon(b),dirs=['front','back','right','left'
 // a name from what the frame does, e.g. "Ammo assembler", "Smelter", "Armoured gun turret"; numbered if it is taken (skip = the blueprint being renamed)
 function bpSuggest(d,skip){const n={},s=d.set||{};for(const[k]of d.m)n[k]=(n[k]||0)+1;const it=k=>IT[k]?IT[k].n.replace(/ (ingot|plate)$/i,''):k,R=[],pl={io:'Iron',co:'Copper',fe:'Iron',cu:'Copper'};
  const tw=(k,t)=>n[k]>1?(n[k]===2?'Twin ':n[k]+'× ')+t.toLowerCase():t;
- if(n.drill)R.push('Miner');if(n.furnace)R.push(tw('furnace',pl[s.fin]||pl[s.fout]?(pl[s.fin]||pl[s.fout])+' smelter':'Smelter'));if(n.arm)R.push(tw('arm',REC[s.ar||0].n+' assembler'));
+ if(n.drill)R.push('Miner');if(n.furnace&&FURN[s.fu])R.push(tw('furnace',IT[s.fu].n+' furnace'));else if(n.furnace)R.push(tw('furnace',pl[s.fin]||pl[s.fout]?(pl[s.fin]||pl[s.fout])+' smelter':'Smelter'));if(n.arm)R.push(tw('arm',REC[s.ar||0].n+' assembler'));
  if(n.press&&n.drawer)R.push('Parts press');else if(n.press)R.push(it(s.pr||'rod')+' press');else if(n.drawer)R.push('Wire drawer');
  if(n.gun)R.push(tw('gun','Gun turret'));if(n.arc)R.push(tw('arc','Arc turret'));if(n.gencore)R.push(tw('gencore','Generator'));if(n.filter)R.push(tw('filter','Air scrubber'));if(n.dish)R.push('Uplink');
  if(!R.length)for(const[k,t]of[['relay','Power pole'],['battery','Battery bank'],['repair','Repair post'],['store','Storage'],['beacon','Beacon'],['armor','Armour block']])if(n[k]){R.push(t);break}

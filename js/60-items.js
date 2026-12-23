@@ -14,7 +14,7 @@ function setInit(set,IT,b64,K,what){const raw=atob(b64),u8=new Uint8Array(raw.le
  txWait(txRetry(()=>Promise.all(['c','n','m'].map(load)),what).then(t=>{if(t)TXR.tex[set]=t}))}
 // which way a belt or router item is heading: along the belt, turning with it through a corner
 function itDir(b){if(b.t!=='belt'||!b.cv)return[DX[b.d],DY[b.d]];const p=Math.min(b.p,.96),q=beltPtV(b,p),r=beltPtV(b,p+.03),x=r[0]-q[0],y=r[1]-q[1],l=Math.hypot(x,y);return l>1e-6?[x/l,y/l]:[DX[b.d],DY[b.d]]}
-function itPut(it,x,z,y,iv,dir){const key=ITK[it];if(!key||!txOK('items'))return;
+function itPut(it,x,z,y,iv,dir){const key=ITK[it];if(!key||!txOK(key.slice(0,-1)))return;
  // each one lies a little askew (its own number iv decides how much), as if dropped on the belt
  const a=Math.atan2(dir?dir[1]:0,dir?dir[0]:1)+((iv??.5)*7919%1-.5)*.3,k=.1,c=Math.cos(a)*k,s=Math.sin(a)*k;
  txPut(key,[c,0,s,s,0,-c,0,k,0,x,y+.005,z],1,1,0,0);

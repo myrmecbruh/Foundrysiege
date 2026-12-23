@@ -542,3 +542,12 @@ Test: node dev/world-test.js [dir] [screenshot prefix].
 - The ground layers tell how far the nearest crack of their own is: `gCk` in js/07-gl.js (xy = metres to it in the ore crust and between the stones, zw = how much of each layer is here), set in lay()/gnd().
 - js/01-regions.js: `gMag` = how far magma has come from a vein (1 at its edge, 0 after 0.25 to about 1.5 m, uneven). `rgSeep()` fills a crack by that level: narrower, redder, then dark. Bare slabs get fine cracks of their own (Voronoi), so there is always something to seep into.
 - A new ground texture with cracks near Ember Columns should also set a crack distance and go through rgSeep().
+
+## v2.0 – steel, region materials and their parts (user's ticks on the Production chain page and card, Dec 23: "Region materials and steel first")
+- Items (js/18-parts.js): RAWS sap, shell, quartz, salt, lode, ember; MADE steel, resin, lam (shell plate), cell, proc, servo (heavy motor), core. MATS = both. All old recipes are unchanged. Amounts are Claude's proposal.
+- Furnace setting b.fu: 'plate' (ore to plates, default), 'steel' (2 iron plates + 1 coal), 'resin' (2 sap): FURN in js/19-frames.js, saved in blueprints. Five new assembler recipes at the end of REC (saves store the index, so only append).
+- Generator core burns resin before coal: 8 s instead of 4, half the pollution.
+- Deposits: any ore type named like a RAWS key works with the ordinary drill (30/min). They are NOT in the world yet; the node meshes `m_<key>0..2` and grounds come with the regions. On belts these six use the models of js/88-materials.js unless meshes `m_<key>k*` exist (item3 in 09-models.js).
+- The parts have no use yet (better walls, batteries, turrets, drills, late generator need new modules). The HQ bench can't make them.
+- Port filters list more than the basic items only when the machine holds, uses or makes them (portItems).
+- Looks: js/88-materials(-data).js, tx/mats_*, tx/ic_*.webp, second screen sheet tx/scr2_* (SCR_CELL from SCR_ONE on). Sources: models/region_items. Test: `node dev/materials-test.js . [screenshot prefix]`.

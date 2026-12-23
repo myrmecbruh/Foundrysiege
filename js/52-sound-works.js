@@ -36,7 +36,7 @@ function wkMachines(){const o={},far={n:0,x:0,z:0};let hot=0;
  // from outside, the whole plant is one far-off murmur
  const fx_=far.n?far.x/far.n:0,fz=far.n?far.z/far.n:0;sndLoop('far','w_far',far.n>=3&&hot+far.n>=4,{at:[fx_,3,fz],vol:Math.min(1.4,.35+far.n/22),fade:.6})}
 // ---------- belts ----------
-const WK_ORE={io:1,co:1,coal:1};
+const WK_ORE={io:1,co:1,coal:1,sap:1,shell:1,quartz:1,salt:1,lode:1,ember:1};
 function wkBelts(){const o={};let n=0,pickd=null;for(const b of blds){if(!BELTY[b.t]||b.dead)continue;const dx=b.cx*S-P.x,dz=b.cy*S-P.z;if(dx>12||dx<-12||dz>12||dz<-12)continue;
   if(b.t==='belt'){if(!b.it)continue;wkAdd(o,'b_belt',[b.cx*S,.3,b.cy*S],1);if(dx*dx+dz*dz<64&&Math.random()<1/++n)pickd=b}
   else{const k=b.t==='split'?b.it:(b.ln[0]&&b.ln[0].it)||(b.ln[1]&&b.ln[1].it),was=WK.seen.get(b);if(k&&was===0&&dx*dx+dz*dz<100)snd('b_route',{at:[b.cx*S,.3,b.cy*S]});WK.seen.set(b,k?1:0)}}

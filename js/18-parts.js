@@ -1,7 +1,11 @@
 // ---------- stage 1: parts, backpack, HQ workbench + furnace, ghost frames welded with the zapper ----------
 Object.assign(IT,{rod:{n:'Rod',c:'#9aa6b4'},gear:{n:'Gear',c:'#c3cad3'},wire:{n:'Wire',c:'#e0894a'},kit:{n:'Frame kit',c:'#7f8ea3'},motor:{n:'Motor',c:'#4f7fb0'},arm:{n:'Armour plate',c:'#6c7480'}});
 for(const k of['rod','gear','wire','kit','motor','arm'])COL[k]=hx(IT[k].c);
-const PARTS=['fe','cu','rod','gear','wire','kit','motor','ic','arm'];
+// steel and the six region materials (v2.0): RAWS are dug in the regions (keys = ore types, any drill), MADE come from the furnace (steel, resin: FURN in 19-frames.js) and the assembler (REC below). Looks: 88-materials.js
+Object.assign(IT,{sap:{n:'Sap',c:'#e8790f'},shell:{n:'Shell',c:'#d9dbe6'},quartz:{n:'Quartz',c:'#8fdccb'},salt:{n:'Salt',c:'#e8b9ae'},lode:{n:'Lodestone',c:'#5a5cc4'},ember:{n:'Ember crystal',c:'#ffc65c'},
+ steel:{n:'Steel',c:'#7d90a8'},resin:{n:'Resin fuel',c:'#f59a2a'},lam:{n:'Shell plate',c:'#cfc4dc'},cell:{n:'Power cell',c:'#ff9f80'},proc:{n:'Processor',c:'#7dffd8'},servo:{n:'Heavy motor',c:'#7277c9'},core:{n:'Ember core',c:'#ffe28a'}});
+const RAWS=['sap','shell','quartz','salt','lode','ember'],MADE=['steel','resin','lam','cell','proc','servo','core'],MATS=RAWS.concat(MADE);for(const k of MATS)COL[k]=hx(IT[k].c);
+const PARTS=['fe','cu','rod','gear','wire','kit','motor','ic','arm',...MATS];
 // buildings that go down as a ghost and are welded; small blocks are placed instantly
 const BIG={miner:1,smelter:1,asm:1,gen:1,turret:1,tesla:1,scrub:1,uplink:1};
 Object.assign(DEF.belt,{cost:{fe:1}});Object.assign(DEF.wall,{cost:{arm:1}});Object.assign(DEF.junc,{cost:{fe:2,gear:1}});Object.assign(DEF.split,{cost:{fe:2,gear:1}});
@@ -10,7 +14,9 @@ Object.assign(DEF.gen,{cost:{kit:1,motor:1,wire:4,arm:4}});Object.assign(DEF.tur
 Object.assign(DEF.tesla,{cost:{kit:1,motor:1,ic:10,wire:10}});Object.assign(DEF.scrub,{cost:{kit:1,motor:2,ic:5}});Object.assign(DEF.uplink,{cost:{kit:10,motor:20,ic:150,arm:40}});
 for(const k in BIG)DEF[k].d+=' Places a ghost frame: weld it with the Zapper.';
 // assembler gains part recipes (ammo and circuit keep indices 0 and 1)
-REC.push({n:'Rod',in:{fe:1},out:'rod',k:2,tm:1},{n:'Gear',in:{fe:2},out:'gear',k:1,tm:1},{n:'Wire',in:{cu:1},out:'wire',k:2,tm:1},{n:'Armour plate',in:{fe:3},out:'arm',k:1,tm:1.5},{n:'Frame kit',in:{rod:4,fe:2},out:'kit',k:1,tm:3},{n:'Motor',in:{gear:2,wire:3,fe:1},out:'motor',k:1,tm:3});
+REC.push({n:'Rod',in:{fe:1},out:'rod',k:2,tm:1},{n:'Gear',in:{fe:2},out:'gear',k:1,tm:1},{n:'Wire',in:{cu:1},out:'wire',k:2,tm:1},{n:'Armour plate',in:{fe:3},out:'arm',k:1,tm:1.5},{n:'Frame kit',in:{rod:4,fe:2},out:'kit',k:1,tm:3},{n:'Motor',in:{gear:2,wire:3,fe:1},out:'motor',k:1,tm:3},
+ // region parts; new recipes go at the end, saves and blueprints store the index
+ {n:'Shell plate',in:{shell:2,steel:1},out:'lam',k:1,tm:6},{n:'Power cell',in:{salt:2,cu:1,resin:1},out:'cell',k:1,tm:6},{n:'Processor',in:{ic:2,quartz:2},out:'proc',k:1,tm:12},{n:'Heavy motor',in:{motor:1,lode:2,steel:1},out:'servo',k:1,tm:12},{n:'Ember core',in:{ember:1,cell:1,lam:1},out:'core',k:1,tm:30});
 // HQ workbench (hand-craft from HQ stock)
 const WB={rod:{in:{fe:1},k:1,tm:1},gear:{in:{fe:2},k:1,tm:2},wire:{in:{cu:1},k:2,tm:1},kit:{in:{rod:4,fe:2},k:1,tm:4},motor:{in:{gear:2,wire:3,fe:1},k:1,tm:6},ic:{in:{wire:3,fe:1},k:1,tm:5},arm:{in:{fe:3},k:1,tm:3}};
 let pack={},wbQ=[],wbP=-1,hqF=0,weldMsgT=0;const PACK_STACKS=20,STACK=50,HQ_REACH=16;
@@ -35,7 +41,7 @@ function partsStep(dt){// HQ furnace: 15 ore/min, plates count as delivered
 function wbMissing(){if(!wbQ.length||wbP>=0)return null;const r=WB[wbQ[0]],m={};for(const i in r.in)if((inv[i]||0)<r.in[i])m[i]=r.in[i]-(inv[i]||0);return m}
 // HQ panel: stock, workbench, backpack
 function hqPanel(){const L=t=>`<div class="lbl">${t}</div>`,cnt=k=>`<span class="cst">${ic(k)}${inv[k]||0}</span>`;
- let h=L('HQ stock')+`<div>${['io','co','coal','am'].concat(PARTS,inv.lm?['lm']:[]).map(cnt).join('')}</div>`;
+ let h=L('HQ stock')+`<div>${['io','co','coal','am'].concat(PARTS.filter(k=>!MATS.includes(k)||inv[k]>0),inv.lm?['lm']:[]).map(cnt).join('')}</div>`;
  h+=`<div class="lbl">HQ furnace: ${(inv.io||0)+(inv.co||0)?ic((inv.io||0)>=(inv.co||0)?'io':'co')+' smelting, 15/min':'idle (belt or zap ore in)'}</div>`;
  h+=L('Workbench (from HQ stock)')+`<div class="seg" style="flex-wrap:wrap">${Object.keys(WB).map(k=>`<button data-a="craft" data-k="${k}" title="${Object.entries(WB[k].in).map(([i,n])=>n+' '+IT[i].n).join(', ')} · ${WB[k].tm}s">${ic(k)} ${IT[k].n}</button>`).join('')}</div>`;
  const m=wbMissing();h+=`<div>${wbQ.length?'Queue: '+wbQ.slice(0,10).map(k=>ic(k)).join('')+(wbQ.length>10?' +'+(wbQ.length-10):'')+(wbP>=0?' '+pgBar('wb'):m?' · waiting for '+costStr(m):''):'Queue empty'}${wbQ.length?' <button data-a="wbclr" style="flex:none;height:24px">Clear</button>':''}</div>`;

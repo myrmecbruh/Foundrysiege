@@ -3,7 +3,7 @@
 // what module m of frame b is making, or null if it makes nothing
 function pgItem(b,m){if(m.ghost||m.ko)return null;switch(m.k){
  case 'drill':{const o=drillOre(b,m);return o?o.t:null}
- case 'furnace':{const a=b.st.io||0,c=b.st.co||0;if(a||c)m.pgk=a>=c&&(b.st.fe||0)<b.fx.cap*.125||!c?'fe':'cu';return m.pgk||'fe'}
+ case 'furnace':if(FURN[b.fu])return b.fu;{const a=b.st.io||0,c=b.st.co||0;if(a||c)m.pgk=a>=c&&(b.st.fe||0)<b.fx.cap*.125||!c?'fe':'cu';return m.pgk||'fe'}
  case 'press':return b.pr;case 'drawer':return 'wire';case 'arm':return REC[b.ar||0].out}return null}
 function drillOre(b,m){for(const v of m.vx){const o=ore.get((b.y+(v[1]>>1))*W+b.x+(v[0]>>1));if(o)return o}return null}
 const pgList=b=>b.mods&&!b.ghost&&b.fx?b.mods.map((m,i)=>({m,i,k:pgItem(b,m)})).filter(q=>q.k):[];

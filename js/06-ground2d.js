@@ -53,7 +53,7 @@ function curveOf(b){if(b.straight||feeds(laneNb(b,(b.d+2)%4),b))return 0;const f
 function beltPtV(b,p){if(!b.cv){const bk=laneNb(b,(b.d+2)%4),fr=laneNb(b,b.d),a=bk&&FR[bk.t]&&feeds(bk,b)?-.25:0,z=fr&&FR[fr.t]?1.25:fr&&fr.t==='belt'&&fr.d%2!==b.d%2&&!fr.cv?1.5:1,u=(a+p*(z-a)-.5)/2;return[b.cx+DX[b.d]*u,b.cy+DY[b.d]*u]}return beltPt(b,p)}
 function beltPt(b,p){let x,y;if(!b.cv){x=p-.5;y=0}else{const t=Math.PI-p*Math.PI/2;x=.5+.5*Math.cos(t);y=(-.5+.5*Math.sin(t))*-b.cv}x/=2;y/=2;const a=b.d*Math.PI/2,c=Math.cos(a),n=Math.sin(a);return[b.cx+x*c-y*n,b.cy+x*n+y*c]}
 function rr(c,x,y,w,h,r){c.beginPath();c.roundRect?c.roundRect(x,y,w,h,r):c.rect(x,y,w,h)}
-function drawItem(c,it,x,y,s){const r=s*.15;c.fillStyle=IT[it].c;if(it==='io'||it==='co'||it==='coal'){c.beginPath();c.arc(x,y,r,0,7);c.fill();if(it==='coal'){c.strokeStyle='#666';c.lineWidth=1;c.stroke()}}
+function drawItem(c,it,x,y,s){const r=s*.15;c.fillStyle=IT[it].c;if(it==='io'||it==='co'||it==='coal'||RAWS.includes(it)){c.beginPath();c.arc(x,y,r,0,7);c.fill();if(it==='coal'){c.strokeStyle='#666';c.lineWidth=1;c.stroke()}}
  else if(it==='am'){c.fillRect(x-r*.5,y-r,r,r*2);c.fillStyle='#a8861e';c.fillRect(x-r*.5,y-r,r,r*.6)}
  else{c.fillRect(x-r,y-r,r*2,r*2);if(it==='ic'){c.strokeStyle='#0b5a33';c.lineWidth=1;c.strokeRect(x-r*.5,y-r*.5,r,r)}}}
 function arrow(c,s,d,col){c.save();c.translate(s/2,s/2);c.rotate(d*Math.PI/2);c.fillStyle=col;c.beginPath();c.moveTo(s/2-1,0);c.lineTo(s/2-6*s/32,-4*s/32);c.lineTo(s/2-6*s/32,4*s/32);c.fill();c.restore()}
