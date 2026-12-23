@@ -17,7 +17,7 @@ function needsUpdate(){const{need,n}=ghostNeeds(),keys=Object.keys(need),bp=docu
   return `<tr class="${st}"><td>${ic(k)} ${escN(IT[k]?IT[k].n:k)}</td><td>${v}</td><td>${p}</td><td>${h}</td></tr>`}).join('');
  const wb=wbQ.length?`Workbench: ${wbQ.length} queued`+(wbP>=0?' '+pgBar('wb'):(()=>{const m=wbMissing();return m?' · waiting for '+costStr(m):''})()):'Workbench idle';
  const html=`<div class="nh"><b>Needed for ${n} ghost${n>1?'s':''}</b><button data-n="min" title="${needsMin?'Show':'Hide'} the list">${needsMin?'+':'–'}</button></div>`+(needsMin?'':
-  `<table><tr><th></th><th>Need</th><th>Pack</th><th>HQ</th></tr>${rows}</table><div class="nf">${wb}</div><div class="nb"><button data-n="craft"${short?'':' disabled'}>Craft missing${isTouch()?'':' (C)'}</button>${near?'<button data-n="take">Pack them'+(isTouch()?'':' (G)')+'</button>':''}</div>`
+  `<table><tr><th></th><th>Need</th><th>Pack</th><th>HQ</th></tr>${rows}</table><div class="nf">${wb}</div><div class="nb"><button data-n="craft"${short?'':' disabled'}>Craft missing${isTouch()?'':` (${KL('c')})`}</button>${near?'<button data-n="take">Pack them'+(isTouch()?'':` (${KL('g')})`)+'</button>':''}</div>`
   +`<div class="nf">${near?'At the HQ: welding uses HQ stock.':'Away from the HQ you weld from your pack.'}</div>`);
  if(html!==needsHTML){needsHTML=html;needsEl.innerHTML=html}}
 const escN=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -32,7 +32,7 @@ for(const b of[typeof prBtn!=='undefined'&&prBtn,typeof poBtn!=='undefined'&&poB
 // hotkeys 1-7 follow the bar: conveyor, frame, module, blueprint, wall, router, junction
 const HOTBAR=[()=>setTool('belt'),()=>frBtn.click(),()=>modBtn.click(),()=>bpBtn.click(),()=>setTool('wall'),()=>setTool('split'),()=>setTool('junc')];
 const HOTKEY_LBL=['1','2','3','4','5','6','7'];
-[tbs.belt,frBtn,modBtn,bpBtn,tbs.wall,tbs.split,tbs.junc].forEach((b,i)=>{if(!b)return;const k=document.createElement('div');k.className='hk';k.textContent=HOTKEY_LBL[i];b.appendChild(k)});
+[tbs.belt,frBtn,modBtn,bpBtn,tbs.wall,tbs.split,tbs.junc].forEach((b,i)=>{if(!b)return;const k=document.createElement('div');k.className='hk';k.innerHTML=KH(HOTKEY_LBL[i]);b.appendChild(k)});
 addEventListener('keydown',e=>{if(!started||e.target&&e.target.tagName==='INPUT')return;const k=e.key.toLowerCase();if(bmKey(k)){e.stopImmediatePropagation();e.preventDefault();return}
  if(/^[0-9=\-]$/.test(k)){e.stopImmediatePropagation();const i=+k-1;if(i>=0&&HOTBAR[i])HOTBAR[i]()}
  if(k==='c'&&!e.repeat)craftMissing();if(k==='g'&&!e.repeat&&!over)packThem()},true);

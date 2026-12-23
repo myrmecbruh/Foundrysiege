@@ -31,7 +31,7 @@ function mpTile(cx,cy){const c={cx,cy,nodes:[],tiles:[],rocks:[]};chColour(c);co
 // ore that is left at a chunk's nodes: [x, y, kind]
 function mpOre(cx,cy){const c=chunks.get(chK(cx,cy)),o=[];for(const n of inHome(cx*CS,cy*CS)?homeN.filter(n=>Math.floor(n[0]/CS)===cx&&Math.floor(n[1]/CS)===cy):c?c.nodes:chNodes(cx,cy)){const i=n[1]*W+n[0],q=ore.get(i);if(q)o.push([n[0],n[1],q.t]);else if(!c&&n[2]&&(oreD.has(i)?oreD.get(i):1)>0)o.push([n[0],n[1],n[2]])}return o}
 // ---- window ----
-const mapEl=document.createElement('div');mapEl.id='map';mapEl.innerHTML='<canvas></canvas><div class="mpk"></div><div class="mpb"><button data-m="in" title="Zoom in">+</button><button data-m="out" title="Zoom out">−</button><button data-m="me">Find me</button><button data-m="x">Close <kbd>M</kbd></button></div>';document.body.appendChild(mapEl);
+const mapEl=document.createElement('div');mapEl.id='map';mapEl.innerHTML='<canvas></canvas><div class="mpk"></div><div class="mpb"><button data-m="in" title="Zoom in">+</button><button data-m="out" title="Zoom out">−</button><button data-m="me">Find me</button><button data-m="x">Close <kbd>'+KH('m')+'</kbd></button></div>';document.body.appendChild(mapEl);
 const mapCv=mapEl.firstChild,mapC=mapCv.getContext('2d'),mpF=document.createElement('canvas'),mpFc=mpF.getContext('2d');
 function mapToggle(on){on=on===undefined?!MP.open:!!on;if(on===MP.open||(on&&(!started||over)))return;MP.open=on;mapEl.style.display=on?'block':'none';MP.ptr.clear();
  if(on){actUp();MP.relock=locked;try{document.exitPointerLock&&document.exitPointerLock()}catch(e){}mpTick();MP.x=P.x/S;MP.y=P.z/S;if(!MP.z)MP.z=Math.max(2,Math.min(VW,VH)/110);mpKey();requestAnimationFrame(mpLoop)}
@@ -86,7 +86,7 @@ mapEl.addEventListener('wheel',e=>{e.preventDefault();mpZoom(Math.exp(-Math.max(
 mapEl.addEventListener('contextmenu',e=>e.preventDefault());
 mapEl.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const m=b.dataset.m;b.blur();if(m==='x')mapToggle(0);else if(m==='me'){MP.x=P.x/S;MP.y=P.z/S}else mpZoom(m==='in'?1.5:1/1.5,VW/2,VH/2)});
 addEventListener('keydown',e=>{if(e.repeat||e.target&&e.target.tagName==='INPUT')return;const k=e.key.toLowerCase();if(k==='m')mapToggle();else if(k==='escape'&&MP.open)mapToggle(0)});
-{const m=$('mm');m.style.pointerEvents='auto';m.style.cursor='pointer';m.title='Map (M)';m.addEventListener('click',()=>mapToggle(1))}
+{const m=$('mm');m.style.pointerEvents='auto';m.style.cursor='pointer';m.title='Map';m.addEventListener('click',()=>mapToggle(1))}
 // ---- pictures ----
 {const get=(n,f)=>txWait(txRetry(()=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>no(new Error('missing picture '+n));i.src='tx/'+n}),n).then(i=>{if(i)f(i)}));
  get('map_marks.png',i=>MP.marks=i);

@@ -15,7 +15,7 @@
 <li><b>v1.95</b> Taunt button calls the next raid at once</li>
 </ul></div></div>
 <script>/* loading screen: counts the game's scripts, then the textures each module asks for (every new Image), then hides once the world is built and drawn */
-(function(){const NS=100,L={s:0,i:0,id:0,ready:false},f=document.getElementById('lfill'),m=document.getElementById('lmsg');
+(function(){const NS=102,L={s:0,i:0,id:0,ready:false},f=document.getElementById('lfill'),m=document.getElementById('lmsg');
  const show=()=>{const p=L.ready?1:Math.min(.98,.55*L.s/NS+(L.i?.43*L.id/L.i:0));f.style.width=(p*100).toFixed(1)+'%';m.textContent=L.s<NS?'Loading game code… '+L.s+'/'+NS:L.id<L.i||typeof TXR==='undefined'||TXR.pend>0?'Loading textures… '+L.id+'/'+L.i:'Building the world…'};
  document.addEventListener('load',e=>{if(e.target&&e.target.tagName==='SCRIPT'){L.s++;show()}},true);
  const I=window.Image;window.Image=function(w,h){const i=new I(w,h);L.i++;let d=false;const ok=()=>{if(d)return;d=true;L.id++;show();check()};i.addEventListener('load',ok);i.addEventListener('error',ok);show();return i};window.Image.prototype=I.prototype;
@@ -23,18 +23,19 @@
  window.__ldCheck=check;addEventListener('load',e=>{if(e.target===document||e.target===window){win=true;L.s=NS;show();setTimeout(check,50)}});show()})();</script>
 <canvas id="gl"></canvas><canvas id="o2"></canvas>
 <div id="hud"><span class="chip" id="hFe"></span><span class="chip" id="hCu"></span><span class="chip" id="hIc"></span><span class="chip" id="hPw"></span><span class="chip" id="hWv"></span><span class="chip" id="hPk"></span><span class="chip" id="hHq"></span><span class="chip" id="hYou"></span>
-<span id="ctl"><button id="bD" title="Debug (`)">⚙</button><button id="bV" title="Sound">🔊</button><button id="bP" title="Pause (P)">II</button><button id="bS">1x</button></span><div id="goal"></div></div>
-<canvas id="mm" width="288" height="192"></canvas><div id="thr"><div id="thv"></div><button id="bT" title="Call the next raid now (N)">Taunt next raid <kbd>N</kbd></button></div><div id="fps"></div>
+<span id="ctl"><button id="bD" title="Menu and options (Esc)">⚙</button><button id="bV" title="Sound">🔊</button><button id="bP" title="Pause">II</button><button id="bS">1x</button></span><div id="goal"></div></div>
+<canvas id="mm" width="288" height="192"></canvas><div id="thr"><div id="thv"></div><button id="bT" title="Call the next raid now">Taunt next raid <kbd data-ak="n">N</kbd></button></div><div id="fps"></div>
 <div id="sndp"></div><div id="mix"></div>
 <div id="dbg"><h4>Debug <button id="dbX">×</button></h4><div class="tabs"><button data-t="rk" class="on">Rocks</button><button data-t="vs">Visuals</button><button data-t="gr">Grass</button><button data-t="gd">Ground</button></div><div id="tabGd" style="display:none"></div><div id="tabG" style="display:none"></div><div id="tabV" style="display:none"></div><div id="tabR"><div id="dbR"></div><div class="row"><button id="dbReset">Reset</button></div><div class="pr"><input id="pnm" placeholder="Preset name" maxlength="24"><button id="psv">Save preset</button></div><div id="pls"></div><div class="row"><button id="pcp">Copy values</button></div></div><div class="lbl">` toggles · Esc frees the mouse</div></div><div id="toasts"></div><div id="info"></div><div id="hint"></div><button id="act">FIRE</button><div id="bar"></div>
 <div id="ov"><div class="card"><h1>Foundry Siege</h1><div style="font-size:12px;color:#8e96a3;margin:-2px 0 6px">v1.99 · 23 Dec 2026</div><p>An endless world, huge machines, and time to build, until the machine swarm comes for it.</p><ul>
-<li><b>Build.</b> Mine ore with the Zapper, craft parts at the HQ workbench (walk into the dropship), place Frames as ghosts, fit modules from the Build menu (B) and weld them with the Zapper.</li>
+<li><b>Build.</b> Mine ore with the Zapper, craft parts at the HQ workbench (walk into the dropship), place Frames as ghosts, fit modules from the Build menu (<span data-ak="b">B</span>) and weld them with the Zapper.</li>
 <li><b>Connect.</b> Belt ore and parts between machine ports. Power reaches 34 m from the HQ; chain Power poles beyond that.</li>
 <li><b>Defend.</b> You start on a plateau: drones can only walk up its ramps. The first small raid comes in about 10 minutes. <b>Threat</b>, under the minimap, sets their size: it starts at 6 and grows with every machine, most of all down below and far out. See how much you can survive, and taunt the next raid early if you feel ready. Destroyed drones leave <b>liquid metal</b>: walk by to take it. Hits land on the side they come from, so armour that side. Each fabricator breeds from the drones that hurt you most: guns alone lead to thick shells, which arc towers and the Zapper ignore.</li>
 <li><b>Win.</b> Feed the HQ's intakes to unlock tiers, then send 500 circuits through an Uplink.</li></ul>
-<p class="keys"><b>Desktop:</b> click to grab the mouse · WASD move · Space jump · click to fire or build · right-click back to Zapper · 1–7 tools · B build · R rotate · H flip · M map · C craft missing · G pack parts · N taunt next raid · P pause · 🔊 top right for sound.<br><b>Saving:</b> by itself every minute between raids, when you pause and when you leave; Save is top right.<br><b>Phone:</b> tap the minimap for the map · left thumb moves, drag right side to look, hold the yellow button to act.</p>
+<p class="keys"><b>Desktop:</b> click to grab the mouse · <span data-ak="w">W</span> <span data-ak="a">A</span> <span data-ak="s">S</span> <span data-ak="d">D</span> move · <span data-ak=" ">Space</span> jump · click to fire or build · right-click back to Zapper · <span data-ak="1">1</span>–<span data-ak="7">7</span> tools · <span data-ak="b">B</span> build · <span data-ak="r">R</span> rotate · <span data-ak="h">H</span> flip · <span data-ak="m">M</span> map · <span data-ak="c">C</span> craft missing · <span data-ak="g">G</span> pack parts · <span data-ak="n">N</span> taunt next raid · <span data-ak="p">P</span> pause · <b>Esc menu and options</b>: change any key, the sound and the graphics.<br><b>Saving:</b> by itself every minute between raids, when you pause and when you leave; Save is top right.<br><b>Phone:</b> tap the minimap for the map · left thumb moves, drag right side to look, hold the yellow button to act.</p>
 <button id="go">Start shift</button></div></div>
 <script src="js/00-core.js"></script>
+<script src="js/00-options.js"></script>
 <script src="js/01-chunks.js"></script>
 <script src="js/01-plateau.js"></script>
 <script src="js/01-regions.js"></script>
@@ -132,5 +133,6 @@
 <script src="js/86-region-data.js"></script>
 <script src="js/86-landmarks.js"></script>
 <script src="js/87-map.js"></script>
+<script src="js/88-options.js"></script>
 <script src="js/15-loop.js"></script>
 </body></html>

@@ -80,7 +80,7 @@ function zapDraw(T){if(!ZP.ok||!TXR.on||!TXR.P)return false;const now=performanc
  if(t>.5||ZP.tabOf===null)ZP.tabOf=pose;ZP.tab=t>.5?zW(t,.75,1):ZP.tabOf===pose?1:1-zW(t,0,.25);const hub=zM(zT(-1.3,-.48,1.16),zR(0,22.5));for(const m of['mine','weld','shoot','build'])dr('flag_'+m,zM(hub,zT(0,0,-.22+(m===ZP.tabOf?.34*ZP.tab:0))));
  // ---- tentacle: rings strung along a curve from the swivel to a point off screen; only the ones in view are drawn
  {const p0=zAp(M,[-2.5,0,0]),p1=zAp(M,[-2.5-.36/k,0,0]),p2=[.62,-.8,.26+ZP.sway],p3=[.42,-1.02,-.62],N=90,Q=[],L=[0],tz=[M[6],M[7],M[8]];for(let i=0;i<=N;i++){const u=i/N,v=1-u;Q.push([0,1,2].map(c=>p0[c]*v*v*v+3*p1[c]*u*v*v+3*p2[c]*u*u*v+p3[c]*u*u*u));if(i)L.push(L[i-1]+Math.hypot(...sub(Q[i],Q[i-1])))}
-  const th=Math.tan(35*D)*W_;let j=0;for(let i=0;i<40;i++){const w=(.12+i*.42)*k;if(w>L[N])break;while(j<N-1&&L[j+1]<w)j++;const u=(w-L[j])/Math.max(1e-6,L[j+1]-L[j]),p=[0,1,2].map(c=>Q[j][c]+(Q[j+1][c]-Q[j][c])*u);if(p[0]<.1||(-p[1]-.09)/p[0]>th)continue;zPut(i&&i%4?'cable_0':'cable_1',zM(E,zLook(p,sub(Q[j+1],Q[Math.max(0,j-1)]),tz,k)))}}
+  const th=fovT()*W_;let j=0;for(let i=0;i<40;i++){const w=(.12+i*.42)*k;if(w>L[N])break;while(j<N-1&&L[j+1]<w)j++;const u=(w-L[j])/Math.max(1e-6,L[j+1]-L[j]),p=[0,1,2].map(c=>Q[j][c]+(Q[j+1][c]-Q[j][c])*u);if(p[0]<.1||(-p[1]-.09)/p[0]>th)continue;zPut(i&&i%4?'cable_0':'cable_1',zM(E,zLook(p,sub(Q[j+1],Q[Math.max(0,j-1)]),tz,k)))}}
  // ---- beams, flashes and their light: 75-flashes.js
  const hit=[e[0]+f[0]*ZP.d,e[1]+f[1]*ZP.d,e[2]+f[2]*ZP.d],mz=zAp(R,[ready?ZP.MZ[pose]:1.2,0,0]);
  if(!paused)mfZap(firing,ready,mz,hit,f,tips,now);

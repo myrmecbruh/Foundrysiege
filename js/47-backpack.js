@@ -59,5 +59,5 @@ function bpAlone(){const a=BP.AT,W_=VW/VH,f=.5+.5*Math.min(1,W_/1.3);let M=zM(zT
  const r=_bpZ(T);if(ZP.pose==='carry'&&BP.v>.35&&ZP.R){bpPut(zM(ZP.R,BP.TOFF));txDraw()}else if(BP.el)BP.el.style.display='none';return r}}
 {const _bpW=zapWant;zapWant=function(now){return BP.v>0&&BP.ok?'carry':_bpW(now)}}
 addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(!started||e.repeat)return;if(k==='tab'||k==='i'){e.preventDefault();bpToggle()}else if(k==='escape'&&BP.want)bpToggle(0)});
-{const h=$('hPk');if(h){h.style.pointerEvents='auto';h.style.cursor='pointer';h.title='Backpack (Tab or I)';h.addEventListener('click',e=>{e.stopPropagation();bpToggle()})}}
+{const h=$('hPk');if(h){h.style.pointerEvents='auto';h.style.cursor='pointer';h.title='Backpack';h.addEventListener('click',e=>{e.stopPropagation();bpToggle()})}}
 try{if(gl&&TXR.P)bpInit()}catch(e){console.error('backpack model off:',e)}

@@ -3,7 +3,7 @@ let GSTYLE=+(new URLSearchParams(location.search).get('ground')??GRD.on),splatTe
 function render(T,rdt){if(!gl)return;plTick();bloomBegin();camMat();dlPick(T,rdt);const th=haze(),k=Math.min(1,th/80);
  const SKY=skyState(time),fog=lerp3(SKY.hor,[SKY.hor[0]*.7+.08,SKY.hor[1]*.75+.1,SKY.hor[2]*.4+.02],k),fd=VIS.fog?.0055+Math.min(th,150)*.00012:0.;
  gl.viewport(0,0,gc.width,gc.height);gl.clearColor(fog[0],fog[1],fog[2],1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
- {const c=Math.cos(P.yaw),s_=Math.sin(P.yaw),cp=Math.cos(P.pitch),sp=Math.sin(P.pitch),t=Math.tan(35*PI/180);gl.useProgram(skyP);gl.depthMask(false);
+ {const c=Math.cos(P.yaw),s_=Math.sin(P.yaw),cp=Math.cos(P.pitch),sp=Math.sin(P.pitch),t=fovT();gl.useProgram(skyP);gl.depthMask(false);
   gl.uniform3f(skyU.uR,c,0,-s_);gl.uniform3f(skyU.uUp,s_*sp,cp,c*sp);gl.uniform3f(skyU.uF,-s_*cp,sp,-c*cp);gl.uniform2f(skyU.uTan,t*VW/VH,t);
   for(const kk of['sun','m1','m2','m3'])gl.uniform3fv(skyU[{sun:'uSun',m1:'uM1',m2:'uM2',m3:'uM3'}[kk]],SKY[kk]);gl.uniform3fv(skyU.uHor,SKY.hor);gl.uniform3fv(skyU.uZen,lerp3(SKY.zen,[.15,.2,.08],k*.5));gl.uniform3fv(skyU.uFogC,fog);
   gl.uniform1f(skyU.uT,time);gl.uniform1f(skyU.uDay,SKY.day);gl.uniform1f(skyU.uFogK,VIS.fog?.85:0);gl.uniform1f(skyU.uLandOK,landOK);gl.uniform1i(skyU.uLand,3);rgBack(skyU);gl.bindVertexArray(skyVAO);gl.drawArrays(gl.TRIANGLES,0,3);gl.depthMask(true)}

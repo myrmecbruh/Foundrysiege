@@ -1,8 +1,8 @@
 // ---------- UI ----------
 const bar=$('bar'),tbs={};
-const rotB=document.createElement('button');rotB.className='tb';rotB.innerHTML='<canvas width="56" height="56"></canvas><div>Rotate</div><div class="k">R</div>';bar.appendChild(rotB);rotB.onclick=rotate;
+const rotB=document.createElement('button');rotB.className='tb';rotB.innerHTML=`<canvas width="56" height="56"></canvas><div>Rotate</div><div class="k">${KH('r')}</div>`;bar.appendChild(rotB);rotB.onclick=rotate;
 TOOLS.forEach(t=>{const b=document.createElement('button');b.className='tb';const nm=t==='inspect'?'Inspect':t==='del'?'Disassemble':t==='gun'?'Zapper':DEF[t].n.split(' ').pop();
- b.innerHTML=`<canvas width="56" height="56"></canvas><div>${nm}</div><div class="k">${DEF[t]?costStr(DEF[t].cost):t==='del'?'75% back':t==='gun'?'F':'Q'}</div>`;
+ b.innerHTML=`<canvas width="56" height="56"></canvas><div>${nm}</div><div class="k">${DEF[t]?costStr(DEF[t].cost):t==='del'?'75% back':t==='gun'?KH('f'):'Q'}</div>`;
  const c=b.querySelector('canvas').getContext('2d');if(t==='gun'){c.fillStyle='#8fd8ff';c.fillRect(10,24,30,10);c.fillRect(38,26,10,6);c.fillStyle='#596170';c.fillRect(14,32,8,14)}else drawB(c,Object.assign(mk2(t),{d:0}),0,0,56,0);
  b.onclick=()=>setTool(t);bar.appendChild(b);tbs[t]=b});
 function mk2(t){return DEF[t]?Object.assign(mk(t,0,0,0),{am:30,n:50}):{t,x:0,y:0,d:0}}
@@ -32,7 +32,7 @@ function renderInfo(){const b=infoB;$('info').style.display=b?'block':'none';if(
  if(b!==hq&&DEF[b.t].pow)h+=`<div class="lbl">${ic('pow')} ${DEF[b.t].pow} MW${pf<1&&!b.off?' · running at '+Math.round(pf*100)+'%':''}</div>`;
  if(OFFABLE[b.t])h+=L('Power')+seg('off',[[0,'On'],[1,'Off']],b.off?1:0);
  if(b!==hq)h+=`<div class="row"><button data-a="rot">Rotate</button><button data-a="del">Disassemble</button></div>`;
- if(!isTouch())h+=`<div class="lbl">E cycles the option · T on/off · Esc frees the mouse to click</div>`;
+ if(!isTouch())h+=`<div class="lbl">${KL('e')} cycles the option · ${KL('t')} on/off · Esc frees the mouse to click</div>`;
  if(typeof clickExtra==='function')h+=clickExtra(b);
  if(h!==lastInfo){$('info').innerHTML=h;lastInfo=h}}
 function setOpt(b,k,v){if(k==='r'){b.r=+v;b.prog=0}else if(k==='off')b.off=!!+v;else if(k==='straight')b.straight=!!+v;else b[k]=v}
@@ -59,7 +59,7 @@ function dbgToggle(){const d=$('dbg');const on=d.style.display!=='block';d.style
 $('psv').onclick=()=>{const nm=$('pnm').value.trim()||('Preset '+(Object.keys(PRE).length+1));PRE[nm]=Object.assign({},DBG);curPre=nm;savePre();$('pnm').value='';preUI();toast('Saved preset “'+nm.replace(/[<&]/g,'')+'”')};
 $('pnm').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')$('psv').click()});$('pnm').addEventListener('keyup',e=>e.stopPropagation());
 $('pcp').onclick=()=>{const t=JSON.stringify(DBG);try{navigator.clipboard.writeText(t).then(()=>toast('Values copied'),()=>toast(t))}catch(e){toast(t)}};
-$('bD').onclick=dbgToggle;$('dbX').onclick=dbgToggle;$('dbReset').onclick=()=>{DBG=Object.assign({},DBGDEF);try{localStorage.removeItem('fs-dbg')}catch(e){}dbgUI()};
+$('dbX').onclick=dbgToggle;$('dbReset').onclick=()=>{DBG=Object.assign({},DBGDEF);try{localStorage.removeItem('fs-dbg')}catch(e){}dbgUI()};
 $('bP').onclick=()=>{paused=!paused;$('bP').textContent=paused?'▶':'II';$('bP').classList.toggle('on',paused)};
 $('bT').onclick=()=>{taunt();$('bT').blur()};addEventListener('keydown',e=>{if(e.key.toLowerCase()==='n'&&!e.repeat&&!(e.target&&(e.target.tagName==='INPUT'||e.target.isContentEditable)))taunt()});
 $('bS').onclick=()=>{speed=speed%3+1;$('bS').textContent=speed+'x'};
