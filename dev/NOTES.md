@@ -528,3 +528,4 @@ Test: node dev/world-test.js [dir] [screenshot prefix].
 - Ember Columns ground (user: "they should interact more with the ground layer, perhaps in bump height? also make hexagons very irregular"): rgH gives irregular slabs (warped Voronoi) with the distance and direction to the nearest edge. Cracks are 20 cm deep: the view ray is followed to the floor or the far wall. Width and heat vary along the way.
 - Salt mounds can be climbed: rgTop reads a height map from the model itself, terrH uses it. Their tiles still count as stone, so nothing is built on them.
 - Watertight: `python models/regions/check_tight.py .` shoots rays at all 17 models. Salt mounds ended above the ground on some sides, columns missed side walls, the lip of the glass waves crossed itself; sets 3, 4 and 6 were baked again.
+- Glass waves now use a light version from models/lod too (set rg3; run it again after baking set 3).

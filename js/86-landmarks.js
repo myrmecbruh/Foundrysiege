@@ -39,7 +39,7 @@ function rgTopAt(m,x,z){const p=m.parts[0],c=Math.cos(p[4]),d=Math.sin(p[4]),X=x
 {const _w=rgWarm;rgWarm=function(x,y){_w(x,y);rgMarks(x,y)}}
 // ---- pictures: a region's are fetched when it first comes into view ----
 const RGT={};
-const RG_LOW={5:1}; // regions whose light models (name+'_l') have a sheet of their own, made by models/lod
+const RG_LOW={3:1,5:1}; // regions whose light models (name+'_l') have a sheet of their own, made by models/lod
 function rgPics(t){const all=RG_LOW[t]?6:3;if(RGT[t])return RGT[t].ok===all;const g=RGT[t]={ok:0},an=gl.getExtension('EXT_texture_filter_anisotropic'),small=matchMedia('(pointer:coarse)').matches,T=[];
  (RG_LOW[t]?['c','n','m','l_c','l_n','l_m']:['c','n','m']).forEach((k,i)=>{txRetry(()=>new Promise((ok,no)=>{const im=new Image();im.onload=()=>ok(im);im.onerror=()=>no(new Error('tx/rg'+t+'_'+k));im.src='tx/rg'+t+'_'+k+'.webp'}).then(im=>createImageBitmap(im,Object.assign({premultiplyAlpha:'none',colorSpaceConversion:'none',imageOrientation:'flipY'},small?{resizeWidth:1024,resizeHeight:1024}:{}))).then(b=>{const x=gl.createTexture();gl.activeTexture(gl.TEXTURE10);gl.bindTexture(gl.TEXTURE_2D,x);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,b);gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);if(an)gl.texParameteri(gl.TEXTURE_2D,an.TEXTURE_MAX_ANISOTROPY_EXT,8);gl.activeTexture(gl.TEXTURE0);T[i]=x;if(++g.ok===all){const d=MINTX.t.stone[3];MINTX.t['rg'+t]=[...T.slice(0,3),d];if(all>3)MINTX.t['rg'+t+'_l']=[...T.slice(3),d]}}),'region '+t)});return false}
 // ---- drawing, at true heights ----
