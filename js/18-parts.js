@@ -35,7 +35,7 @@ function partsStep(dt){// HQ furnace: 15 ore/min, plates count as delivered
 function wbMissing(){if(!wbQ.length||wbP>=0)return null;const r=WB[wbQ[0]],m={};for(const i in r.in)if((inv[i]||0)<r.in[i])m[i]=r.in[i]-(inv[i]||0);return m}
 // HQ panel: stock, workbench, backpack
 function hqPanel(){const L=t=>`<div class="lbl">${t}</div>`,cnt=k=>`<span class="cst">${ic(k)}${inv[k]||0}</span>`;
- let h=L('HQ stock')+`<div>${['io','co','coal','am'].concat(PARTS).map(cnt).join('')}</div>`;
+ let h=L('HQ stock')+`<div>${['io','co','coal','am'].concat(PARTS,inv.lm?['lm']:[]).map(cnt).join('')}</div>`;
  h+=`<div class="lbl">HQ furnace: ${(inv.io||0)+(inv.co||0)?ic((inv.io||0)>=(inv.co||0)?'io':'co')+' smelting, 15/min':'idle (belt or zap ore in)'}</div>`;
  h+=L('Workbench (from HQ stock)')+`<div class="seg" style="flex-wrap:wrap">${Object.keys(WB).map(k=>`<button data-a="craft" data-k="${k}" title="${Object.entries(WB[k].in).map(([i,n])=>n+' '+IT[i].n).join(', ')} · ${WB[k].tm}s">${ic(k)} ${IT[k].n}</button>`).join('')}</div>`;
  const m=wbMissing();h+=`<div>${wbQ.length?'Queue: '+wbQ.slice(0,10).map(k=>ic(k)).join('')+(wbQ.length>10?' +'+(wbQ.length-10):'')+(wbP>=0?' '+pgBar('wb'):m?' · waiting for '+costStr(m):''):'Queue empty'}${wbQ.length?' <button data-a="wbclr" style="flex:none;height:24px">Clear</button>':''}</div>`;
