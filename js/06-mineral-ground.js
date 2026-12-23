@@ -27,7 +27,7 @@ void mgG(vec2 p,float flatK,inout vec3 b,inout float gh,inout vec2 sp,inout vec3
  float e=m*2.1+(fb(vec3(p*1.3,61.))-.5)*.5,k=smoothstep(.0,.22,e+c.a*1.1-1.12)*flatK,h=smoothstep(.0,.9,e)*flatK;
  b=mix(b,du*clamp(dot(b,vec3(.33))/.2,.5,1.5),h*.6*(1.-k));b=mix(b,c.rgb*uG2.z,k);gh=mix(gh,c.a,k);sp=mix(sp,vec2(n.b*.9,mix(10.,70.,n.b)),k);em*=1.-k;
  /* magma from the heat veins of Ember Columns runs in the low places between the stones (gMag, rgSeep: 01-regions.js) */
- if(gMag>.02){vec4 z=rgSeep(p,max(c.a-.16,0.)*.09,gMag,.004);em+=z.rgb*z.a*k;b*=1.-.9*z.a*k;sp.x*=1.-z.a*k;}
+ if(gMag>.02){vec4 z=rgSeep(p,max(c.a-.13,0.)*.1,gMag,.004);em+=z.rgb*z.a*k;b*=1.-.9*z.a*k;sp.x*=1.-z.a*k;}
  vec2 q=(n.rg*2.-1.)*min(1.4,uG0.y*.36);N=normalize(mix(N,normalize(vec3(q.x,1.,q.y)),k));}
 `;
 // ---- the ground from above ----
