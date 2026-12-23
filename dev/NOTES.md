@@ -602,3 +602,4 @@ Test: node dev/world-test.js [dir] [screenshot prefix].
 - GEN_V 7; older saves as in v2.05.
 - check_tight.py says BAD for rgsD_f (9%): the furthest model of the tall spire, 12 whorls with 7 corners each; only seen beyond 160 m.
 - dev/regions-test.js: solids of tumbled landmarks are checked too; glades and thickets of both regions. dev/world-test.js "walking loads land smoothly" is borderline in the cloud (120-200 ms worst, also before this version).
+- Timed on Gladiator (RTX 2080 Super, 2534 x 1347): the giants add 2.9-3.6 ms a frame, 9.3-10 ms in all.
