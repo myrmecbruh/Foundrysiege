@@ -537,3 +537,8 @@ Test: node dev/world-test.js [dir] [screenshot prefix].
 - Land is drawn from the seed (mpTile), so dropped chunks show too. New land features need a line there if they should be on the map.
 - chColour (06-ground2d.js) now blends region colours smoothly, also on the minimap.
 - Pictures: models/map. Test: `node dev/map-test.js . [screenshot prefix]`.
+
+## v1.99.1 – magma seeps into the ground's cracks (user, Dec 23: "shouldn't magma seep into the coal-ground cracks? thats what i meant")
+- The ground layers tell how far the nearest crack of their own is: `gCk` in js/07-gl.js (xy = metres to it in the ore crust and between the stones, zw = how much of each layer is here), set in lay()/gnd().
+- js/01-regions.js: `gMag` = how far magma has come from a vein (1 at its edge, 0 after 0.25 to about 1.5 m, uneven). `rgSeep()` fills a crack by that level: narrower, redder, then dark. Bare slabs get fine cracks of their own (Voronoi), so there is always something to seep into.
+- A new ground texture with cracks near Ember Columns should also set a crack distance and go through rgSeep().

@@ -27,9 +27,11 @@ float rdg(vec2 p){return 1.-abs(2.*vn(vec3(p,1.7))-1.);}
 
 #ifdef GROUND
 /* procedural ground: 6 surface layers blended by a splat map (uSp: r = rock, g = flora, b = ore) plus noise */
+/* cracks of the ground itself, for the magma of Ember Columns (01-regions.js): xy metres to the nearest one in the ore crust and between the stones, zw how much of each there is here */
+vec4 gCk=vec4(9.,9.,0.,0.);float lkD;
 vec3 lay(int s,vec2 p,float fn,float lg,float fd,float aw,out float h,out vec2 sp){vec3 c;sp=vec2(.06,12.);
- if(s==0){vec3 v=vor(p*.9+vec2(fb(vec3(p*.7,1.))*.6));float cr=1.-smoothstep(.0,.05,v.y),lip=smoothstep(.18,.02,v.y)*(1.-cr);c=mix(vec3(.4,.38,.28),vec3(.36,.36,.27),v.z)*(.88+.14*fn);c=mix(c,c*1.1,lip);c=mix(c,vec3(.13,.11,.08),cr);h=.3+(1.-v.x)*.3+lip*.3-cr*.8+fn*.12*fd;sp=vec2(.15*(1.-cr),20.);}
- else if(s==1){vec3 v=vor(p*2.4),w=vor(p*7.+3.);float gap=1.-smoothstep(.02,.09,v.y);c=mix(vec3(.14,.12,.095),vec3(.22,.19,.14),v.z)*(.8+.3*w.z);c=mix(c,vec3(.27,.23,.17)*(.8+.4*fn),gap);h=.2+v.z*.5+w.z*.15*fd-gap*.5+(1.-v.x)*.2;sp=vec2(.55*(1.-gap)+.05,50.);}
+ if(s==0){vec3 v=vor(p*.9+vec2(fb(vec3(p*.7,1.))*.6));float cr=1.-smoothstep(.0,.05,v.y),lip=smoothstep(.18,.02,v.y)*(1.-cr);lkD=v.y*.55;c=mix(vec3(.4,.38,.28),vec3(.36,.36,.27),v.z)*(.88+.14*fn);c=mix(c,c*1.1,lip);c=mix(c,vec3(.13,.11,.08),cr);h=.3+(1.-v.x)*.3+lip*.3-cr*.8+fn*.12*fd;sp=vec2(.15*(1.-cr),20.);}
+ else if(s==1){vec3 v=vor(p*2.4),w=vor(p*7.+3.);float gap=1.-smoothstep(.02,.09,v.y);lkD=v.y*.21;c=mix(vec3(.14,.12,.095),vec3(.22,.19,.14),v.z)*(.8+.3*w.z);c=mix(c,vec3(.27,.23,.17)*(.8+.4*fn),gap);h=.2+v.z*.5+w.z*.15*fd-gap*.5+(1.-v.x)*.2;sp=vec2(.55*(1.-gap)+.05,50.);}
  else if(s==2){float m=fb(vec3(p*.45,9.))+fn*.15,lic=smoothstep(.55,.62,m),rim=smoothstep(.52,.58,m)-lic;vec3 v=vor(p*9.);c=mix(vec3(.27,.21,.14),vec3(.33,.26,.17),lg)*(.85+.25*fn);vec3 lc=mix(vec3(.24,.28,.15),vec3(.3,.33,.19),fb(vec3(p*2.,4.)))*(.85+.3*(1.-v.x));c=mix(c,lc,lic);c=mix(c,vec3(.36,.36,.26),rim*.6);h=.25+lic*.3+rim*.15+(1.-v.x)*lic*.2*fd+fn*.15*fd;sp=vec2(.06+.12*lic,16.);}
  else if(s==3){float w1=fb(vec3(p*.5,8.)),r1=rdg(p*.7+w1),r2=rdg(p*2.3+4.+w1*.5),vein=max(smoothstep(.975-aw,.99,r1),smoothstep(.985-aw,.995,r2)*.6)*mix(.4,1.,smoothstep(.3,.6,lg));c=mix(vec3(.19,.15,.1),vec3(.24,.19,.12),lg)*(.85+.3*fn);c=mix(c,vec3(.36,.35,.25),vein*.5);h=.3+vein*.35+fn*.12*fd;sp=vec2(.08+.25*vein,30.);}
  else if(s==4){vec3 v=vor(p*3.2);float nod=smoothstep(.55,.05,v.x);c=mix(vec3(.22,.21,.14),mix(vec3(.29,.28,.17),vec3(.32,.29,.18),v.z),nod*.7)*(.9+.15*fn);h=.15+nod*.3+fn*.08*fd;sp=vec2(.05+.25*nod,36.);}
@@ -42,9 +44,9 @@ vec3 gnd(vec2 p0,float dist,out float h,out vec2 sp,out vec3 em,out vec3 gn){gn=
  vec3 c=vec3(0.),cs[6];float tw=0.,hs[6],hr[6];vec2 sps=vec2(0.),ss[6];float hmax=-9.;
  float e=.03;float aw=fwidth(rdg(p*.7+fb(vec3(p*.5,8.))))*1.5+.004;int nt=dist<35.?uN:1;vec2 hd[6];vec3 fq=vec3(fn,0.,0.);if(nt>1){fq.y=fb(vec3((p+vec2(e*uG0.x,0.))*6.,2.));fq.z=fb(vec3((p+vec2(0.,e*uG0.x))*6.,2.));}
  /* The sample loop's limit is a uniform (uN = 3) so the compiler can't unroll it: 18 inlined copies of lay() took about 30 s to compile on Windows. Keep the layer loop at a constant 6: with a uniform limit there too, the salt crust cracks came out thinner. j: 0 = here, 1 = a step in x, 2 = a step in z */
- for(int i=0;i<6;i++){hs[i]=-9.;hd[i]=vec2(0.);if(w[i]>.02){for(int j=0;j<nt;j++){float t;vec2 st;vec3 cl=lay(i,p+vec2(j==1?e*uG0.x:0.,j==2?e*uG0.x:0.),j==0?fq.x:j==1?fq.y:fq.z,lg,fd,j==0?aw:.004,t,st);if(j==0){cs[i]=cl;hr[i]=t;ss[i]=st;}else if(j==1)hd[i].x=t;else hd[i].y=t;}hs[i]=hr[i]+w[i]*1.6;hmax=max(hmax,hs[i]);}}
- h=0.;vec2 hx=vec2(0.);for(int i=0;i<6;i++){if(hs[i]<-8.)continue;float k=max(0.,hs[i]-hmax+uG0.w)*w[i];c+=cs[i]*k;h+=hr[i]*k;sps+=ss[i]*k;hx+=hd[i]*k;tw+=k;}
- tw=max(tw,1e-4);c/=tw;h/=tw;sp=sps/tw;
+ for(int i=0;i<6;i++){hs[i]=-9.;hd[i]=vec2(0.);if(w[i]>.02){for(int j=0;j<nt;j++){float t;vec2 st;vec3 cl=lay(i,p+vec2(j==1?e*uG0.x:0.,j==2?e*uG0.x:0.),j==0?fq.x:j==1?fq.y:fq.z,lg,fd,j==0?aw:.004,t,st);if(j==0){cs[i]=cl;hr[i]=t;ss[i]=st;if(i==0)gCk.x=lkD/uG0.x;else if(i==1)gCk.y=lkD/uG0.x;}else if(j==1)hd[i].x=t;else hd[i].y=t;}hs[i]=hr[i]+w[i]*1.6;hmax=max(hmax,hs[i]);}}
+ h=0.;vec2 hx=vec2(0.);for(int i=0;i<6;i++){if(hs[i]<-8.)continue;float k=max(0.,hs[i]-hmax+uG0.w)*w[i];c+=cs[i]*k;h+=hr[i]*k;sps+=ss[i]*k;hx+=hd[i]*k;tw+=k;if(i==0)gCk.z=k;else if(i==1)gCk.w=k;}
+ tw=max(tw,1e-4);gCk.zw/=tw;c/=tw;h/=tw;sp=sps/tw;
  if(nt>1){float D=.15*uG0.y;gn=normalize(vec3(-(hx.x/tw-h)/e*D,1.,-(hx.y/tw-h)/e*D));} /* real surface normal from the height field, ~15 cm deep at 100% */
  h*=uG0.y;c=mix(vec3(dot(c,vec3(.3,.59,.11))),c,uG2.w)*uG2.z*vec3(1.+.15*uG3.y,1.-.04*uG3.y,1.-.12*uG3.y);return max(c,0.);}
 ${RG_GLSL}#endif
