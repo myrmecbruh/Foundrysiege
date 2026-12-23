@@ -43,25 +43,7 @@ g=1 if not DRAFT else .5
 R=lambda n:max(8,int(n*g))
 def rings(n,sc_,v=None):return n.a('TexNoise',{'W':n.m('ADD',n.m('MULTIPLY',v if v is not None else n.z(),sc_),n.m('MULTIPLY',n.noise(5.,4),1.6)),'Detail':4.,'Scale':1.},noise_dimensions='1D').outputs[0]
 # 1 Parasol Reef: grow_reef.py (v2.05)
-# ---------------------------------------------------------------- 2 Giants' Rest
-if SET==2:
-    def shl(c1,c2,c3):
-        def f(n):
-            a=n.noise(4.,8,None,.8);b=n.noise(24.,6);u=n.a('Attribute',attribute_name='along').outputs['Fac'];w=n.a('TexNoise',{'W':n.m('ADD',n.m('MULTIPLY',u,90.),n.m('MULTIPLY',a,3.)),'Detail':4.},noise_dimensions='1D').outputs[0]
-            c=n.mix(n.sm(.4,.6,w),c1,c2);c=n.mix(n.m('MULTIPLY',n.sm(.5,.64,a),.6),c,c3);c=n.mix(n.sm(.3,.7,b),n.mix(.45,c,(0.,0.,0.)),c);pk=n.sm(.60,.63,n.noise(6.,5,None,1.));e=n.a('ValToRGB',{0:n.m('FRACT',n.m('MULTIPLY',n.noise(9.,3),3.))});r=e.color_ramp;r.elements[0].color=(.62,.46,.50,1);r.elements[1].color=(.62,.48,.52,1)
-            for p,q in((.3,(.38,.60,.55,1)),(.6,(.64,.60,.44,1)),(.8,(.42,.46,.68,1))):r.elements.new(p).color=q
-            c=n.mix(pk,c,e.outputs[0]);return c,n.m('SUBTRACT',n.m('ADD',w,n.m('MULTIPLY',b,.8)),n.m('MULTIPLY',pk,.9)),n.m('ADD',.08,n.m('MULTIPLY',pk,.9)),0.,.006
-        return f
-    SH=mat('sh',shl((.52,.43,.33),(.27,.17,.13),(.24,.26,.21)));S2=mat('s2',shl((.56,.50,.43),(.38,.25,.21),(.32,.29,.25)))
-    def along(o,nu,nv):at=o.data.attributes.new('along','FLOAT','POINT');at.data.foreach_set('value',(np.arange(nu*nv)//nv/nu).astype(np.float32))
-    def shell(name,seed,turns,W,ribs,m,sq,tris,light,sink,tilt,spin):
-        nt=R(900);t=np.linspace(0,1,nt);th=t*turns*2*np.pi;RR=np.exp(-(1-t)*turns*math.log(1/W));a=np.linspace(0,2*np.pi,R(84),endpoint=False);rad=RR*(1-W)/2*1.06;cx=RR-rad;T,Aa=np.meshgrid(np.arange(nt),a,indexing='ij')
-        rb=1+.06*np.abs(np.sin(t*turns*ribs))[:,None]**.6*(1+.35*np.cos(Aa*2))+.02*np.sin(Aa*18);rb=rb+.05*fbm(np.cos(a)[None]*2+t[:,None]*20,np.sin(a)[None]*2,t[:,None]*30,4,seed);rr=rad[:,None]*rb;q=cx[:,None]+np.cos(Aa)*rr;S=np.stack([np.cos(th)[:,None]*q,np.sin(Aa)*rr*sq,np.sin(th)[:,None]*q],-1);inn=[]
-        for k in range(1,R(60)):j=nt-k*4;c=np.array([np.cos(th[j])*cx[j],0,np.sin(th[j])*cx[j]]);inn.append(c+(S[j]-c)*.92)
-        S=np.concatenate([S,np.array(inn)]);S=S.reshape(-1,3)@np.array((Matrix.Rotation(tilt,3,'X')@Matrix.Rotation(spin,3,'Y')).transposed());S=S*.62;z=S[:,2];S[:,2]=z-z.min()-(z.max()-z.min())*sink;S=S.reshape(nt+len(inn),len(a),3);hi=join([(S,False,True,m)],name+'_hi');along(hi,*S.shape[:2]);add(name,hi,tris,light)
-    shell('rg2a',1,2.9,.30,34,SH,.8,5200,900,.17,.22,1.1);shell('rg2b',2,2.6,.36,26,S2,.95,4600,800,.22,-.3,2.6)
-    for i,(nm) in enumerate(('rg2h','rg2i')):
-        r=np.random.default_rng(i+5);t=np.linspace(0,1,R(170));path=np.stack([.30*np.sin(np.pi*t*.9)-(.36+.08*r.random())*t**2.2,.05*np.sin(t*3+i),np.sin(t*1.5)*(.95+.04*i)-.05],1);S=tube(path,.05*(1-t)**.7*(1+.10*np.abs(np.sin(t*42)))+.003,R(40),lambda a:1+.13*np.cos(a*2)+.03*np.sin(a*9));hi=join([(S,False,True,S2)],nm+'_hi');along(hi,*S.shape[:2]);add(nm,hi,620,150)
+# 2 Giants' Rest: grow_giants.py (v2.06)
 # ---------------------------------------------------------------- 3 Glass Surf
 if SET==3:
     def gls(n):

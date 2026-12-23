@@ -593,3 +593,12 @@ Test: node dev/world-test.js [dir] [screenshot prefix].
 - rgSeam: growth, rocks and rubble along the line where a landmark meets the soil, read from its solid; RG_SEAM lists the models per region.
 - GEN_V 6; older saves: RG.spare again keeps what is built free of new landmarks.
 - dev/regions-test.js checks that glades are free and the thickets beside them dense.
+
+## v2.06 – Giants' Rest grown anew (user, Dec 23: shells good but too neat and posed; no backbone, it would have collapsed; megamassive ribs, hints of skulls mostly buried)
+- models/regions/grow_giants.py, sheets s shells (A-C coiled, D-F spired, G-I valves), b bones (ribs A-C whole, D-F snapped, S-U skulls), j shards. `make_regions.ps1 -Sets s,b,j` (from another script call it with -Command: -File hands the list over as one word), then finish_regions.py. The old rg2 models and pictures are gone.
+- Nothing is posed by hand: rgPose(model, how, n) in js/86-landmarks.js turns a model over and buries it (a kind's `pose`: t how far it may turn, at round what, in the share of its height under the ground, up a fixed raise, n how many ways). Few ways per model, because rgGrid works out each one's solid once; RG_TODO does that one a frame. A shell's middle is its origin; ribs and skulls stand at z = 0. Any region can use it.
+- `row` (rgRow): one rib brings more in two broken rows, middle ones largest, some gone. Sizes up to 46 m.
+- RG_SEAM `bank`: rgBank heaps soil against them, before the ground is drawn.
+- GEN_V 7; older saves as in v2.05.
+- check_tight.py says BAD for rgsD_f (9%): the furthest model of the tall spire, 12 whorls with 7 corners each; only seen beyond 160 m.
+- dev/regions-test.js: solids of tumbled landmarks are checked too; glades and thickets of both regions. dev/world-test.js "walking loads land smoothly" is borderline in the cloud (120-200 ms worst, also before this version).

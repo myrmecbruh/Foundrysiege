@@ -44,6 +44,8 @@
   // Parasol Reef's sheets (grow_reef.py): parasols, corals, vase sponges, shelf towers, clutter
   LOOK.p = LOOK.t = { dirt: [26, 24, 12], dust: [112, 122, 44], worn: [214, 184, 104], op: [45, 26, 18], grit: 18 };
   LOOK.c = LOOK.v = { dirt: [40, 20, 14], dust: [120, 116, 50], worn: [240, 200, 150], op: [42, 18, 20], grit: 14 };
+  LOOK.s = LOOK.j = { dirt: [30, 24, 18], dust: [126, 116, 92], worn: [236, 226, 206], op: [40, 30, 24], grit: 16 };
+  LOOK.b = { dirt: [26, 19, 12], dust: [118, 104, 76], worn: [226, 212, 182], op: [36, 26, 18], grit: 20 };
   LOOK.k = { dirt: [22, 20, 12], dust: [104, 116, 44], worn: [206, 186, 130], op: [45, 24, 16], grit: 18 };
   function finish() {
     var K = LOOK[SET], c = function (a) { return col(a[0], a[1], a[2]); };

@@ -39,14 +39,15 @@ class Tube:
 class Model:
     def __init__(s,name,weight=1.):s.name=name;s.w=weight;s.q=[];s.vox=0;MODELS.append(s)
     def add(s,f,m,size,lods,hi,disc=False,face=None,a1=None,a2=0.,end=0.,w=1.,inside=False):
-        """size: metres of picture (round, along) for a model 1 m big; lods: (round, along) for near, far and furthest, None = left out; inside: a wall seen from within; face: the way it looks, for a flat one"""
+        """size: metres of picture (round, along) for a model 1 m big; lods: (round, along) for near, far and furthest, None = left out; inside: a wall seen from within; q['open']: does not go all the way round; face: the way it looks, for a flat one"""
         s.q.append(dict(f=f,m=m,size=size,lods=lods,hi=hi,disc=disc,face=face,a1=a1,a2=a2,end=end,w=w,inside=inside))
     def tube(s,path,rad,m,lods,hi,prof=None,end=.04,a1=None,a2=0.,w=1.,pw=1.):t=Tube(path,rad,prof,end);s.add(t,m,(2*pi*float(np.max(t.r[len(t.r)//8:])),t.len),lods,hi,a1=a1,a2=a2,end=end,w=w);s.q[-1]['pw']=pw;return t
 def grid(q,nu,nv,fine):
     u=np.linspace(0,1,nu+1);v=np.linspace(0,1,nv+1)
     if q['end'] and nv>1:k=max(1,nv//6) if fine else 1;e=q['end'];v=np.concatenate([np.linspace(0,1-e,nv+1-k),1-e+e*np.sin(np.linspace(0,pi/2,k+1)[1:])])
     v=v**q.get('pw',1.)
-    U,V=np.meshgrid(u,v,indexing='ij');X=q['f'](U,V,fine);X[-1]=X[0]
+    U,V=np.meshgrid(u,v,indexing='ij');X=q['f'](U,V,fine)
+    if not q.get('open'):X[-1]=X[0]
     if fine and q.get('shut'):X[:,0]=X[:-1,0].mean(0)   # melting pieces together needs closed ones
     return U,V,X
 def tris(q,X):
