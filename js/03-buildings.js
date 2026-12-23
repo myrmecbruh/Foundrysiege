@@ -34,7 +34,7 @@ function wreckAt(t,x,y,d){const[fw,fh]=fpOf(t,d);let w0=null,bad=false;for(let j
  if(!w0)return null;if(bad||w0.of!==t||w0.x!==x||w0.y!==y||w0.d!==d)return 'bad';return w0}
 function costFor(t,x,y,d){const w=wreckAt(t,x,y,d),c=DEF[t].cost;if(w&&w!=='bad'){const h={};for(const k in c)h[k]=Math.ceil(c[k]/2);return h}return c}
 function canPlace(t,x,y,d){const[fw,fh]=fpOf(t,d);
- for(let j=y;j<y+fh;j++)for(let i=x;i<x+fw;i++){const k=j*W+i,st=plErr(t,i,j);if(st)return st;if(rock.get(k))return 'Rock in the way';if(grid.get(k))return 'Occupied';if(ore.get(k)&&!(t==='miner'||FR[t]))return 'Ore node in the way'}
+ for(let j=y;j<y+fh;j++)for(let i=x;i<x+fw;i++){const k=j*W+i,st=plErr(t,i,j);if(st)return st;if(rock.get(k))return rgFoot(i,j)?'Landmark in the way':'Rock in the way';const lw=rgLow(t,i,j);if(lw)return lw;if(grid.get(k))return 'Occupied';if(ore.get(k)&&!(t==='miner'||FR[t]))return 'Ore node in the way'}
  if(t==='miner'&&!ore.get(y*W+x))return 'Miners go on an ore node';
  if(wreckAt(t,x,y,d)==='bad')return 'Wreck in the way — salvage it first';
  for(const n of nests)if(n.x>=x-2&&n.x<x+fw+2&&n.y>=y-2&&n.y<y+fh+2)return 'Too close to a fabricator';

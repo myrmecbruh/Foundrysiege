@@ -577,3 +577,10 @@ Test: node dev/world-test.js [dir] [screenshot prefix].
 - The map (M) lists a region mineral in its legend once you have seen a deposit of it.
 - Sources: models/deposits (make_deposits.ps1, needs models/regions beside it) and models/ground (-Kinds sap,shell,quartz,salt,lode,ember). References were stock photo previews, viewed only: amber on bark, crushed shell beds, quartz pebbles on sand, salt crust and pink halite, magnetite octahedra and black sand ripples, volcanic cinder.
 - Test: node dev/regions-test.js . (20 s) also covers the deposits and the older saves.
+
+## v2.04 – landmarks block their true shape (user, Dec 23: "Make sure they all have accurate build collision")
+- rgSolid(m) in js/86-landmarks.js cuts the model itself into level slices (0.5 m cells) at its real size, turn and tilt. A tile with less than 2.5 m of room counts as stone (rgFoot, RG_WALK); above that a machine fits as far as its height BH allows (rgRoom, rgLow in canPlace). Walking uses the same cells (wl), so the salt mounds' own height map (rgTop) is gone. New landmark models need no hand-written shape; K.f circles are now only for spacing.
+- rgFits: all a landmark blocks lies in its own chunk, on level land, 3 tiles clear of ore. The map draws the blocked tiles.
+- Landmarks under RG_WALL (2.4 m) block nothing and disappear while something is built on them, like plants.
+- GEN_V 5: RG.spare = what was already built out there when an older save is loaded; no landmark may reach into it.
+- dev/regions-test.js compares the blocked tiles with the models' triangles for every kind.

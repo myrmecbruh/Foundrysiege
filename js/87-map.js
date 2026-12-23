@@ -26,7 +26,7 @@ function mpTile(cx,cy){const c={cx,cy,nodes:[],tiles:[],rocks:[]};chColour(c);co
  if(PL.on&&!home&&cx*CS>-FM-2*CS&&cy*CS>-FM-2*CS&&cx*CS<HW+FM+CS&&cy*CS<HH+FM+CS)for(let y=0;y<CS;y++)for(let x=0;x<CS;x++){const o=Math.hypot(Math.max(-FM-x0-x,x0+x-HW-FM,0),Math.max(-FM-y0-y,y0+y-HH-FM,0)),a=.282*(1-plS(0,44,o));if(a>.004){g.fillStyle=`rgba(0,0,0,${a.toFixed(3)})`;g.fillRect(x,y,1,1)}}
  // cliffs outside the plateau map: a dark edge, ramps pale (the plateau has plMap)
  const L=!home&&rgLand(cx,cy);if(L)for(let i=0;i<L.k.length;i++)if(L.k[i]===1||L.k[i]===2){g.fillStyle=L.k[i]===1?'#14100cb0':'#e8d8b058';g.fillRect(i%CS,i/CS|0,1,1)}
- for(const m of rgMarks(cx,cy))if(m.wall)for(const f of m.feet){g.fillStyle='#0008';g.beginPath();g.arc(f[0]/S-x0+.5,f[1]/S-y0+.7,f[2]/S+.6,0,7);g.fill();g.fillStyle='rgb('+RG_MAP[m.t].map(v=>Math.min(255,v*1.45+18)|0)+')';g.beginPath();g.arc(f[0]/S-x0,f[1]/S-y0,f[2]/S+.4,0,7);g.fill()}
+ for(const m of rgMarks(cx,cy))if(m.wall){const T=rgTiles(m);g.fillStyle='#0008';for(const[a,b]of T)g.fillRect(a-x0+.4,b-y0+.5,1.2,1.2);g.fillStyle='rgb('+RG_MAP[m.t].map(v=>Math.min(255,v*1.45+18)|0)+')';for(const[a,b]of T)g.fillRect(a-x0,b-y0,1,1)}
  return cv}
 // ore that is left at a chunk's nodes: [x, y, kind]
 function mpOre(cx,cy){const c=chunks.get(chK(cx,cy)),o=[];for(const n of inHome(cx*CS,cy*CS)?homeN.filter(n=>Math.floor(n[0]/CS)===cx&&Math.floor(n[1]/CS)===cy):c?c.nodes:chNodes(cx,cy)){const i=n[1]*W+n[0],q=ore.get(i);if(q)o.push([n[0],n[1],q.t]);else if(!c&&n[2]&&(oreD.has(i)?oreD.get(i):1)>0)o.push([n[0],n[1],n[2]])}return o}

@@ -8,7 +8,7 @@ const _lnNewGame=newGame;newGame=function(){LG=new TileMap();beltHalf=false;_lnN
 // a new fabricator clears every lane around it, not just one per tile
 const _lnNest=addNest;addNest=function(s){_lnNest(s);const n=nests[nests.length-1];for(let y=n.y-2;y<=n.y+2;y++)for(let x=n.x-2;x<=n.x+2;x++)for(const b of tileLanes(x,y))destroy(b,true)};
 const laneCost=t=>t==='belt'&&beltHalf?{}:DEF[t].cost;
-function laneErr(t,x,y){const tx=Math.floor(x),ty=Math.floor(y);const i=ty*W+tx,st=plErr(t,tx,ty);if(st)return st;if(rock.get(i))return 'Rock in the way';if(laneB(x,y))return 'Occupied';if(ore.get(i))return 'Ore node in the way';
+function laneErr(t,x,y){const tx=Math.floor(x),ty=Math.floor(y);const i=ty*W+tx,st=plErr(t,tx,ty);if(st)return st;if(rock.get(i))return rgFoot(tx,ty)?'Landmark in the way':'Rock in the way';if(laneB(x,y))return 'Occupied';if(ore.get(i))return 'Ore node in the way';
  if(wrecks.has(i))return 'Wreck in the way — salvage it first';for(const n of nests)if(n.x>=tx-2&&n.x<tx+3&&n.y>=ty-2&&n.y<ty+3)return 'Too close to a fabricator';const c=laneCost(t);return affordP(c)?null:'Need '+costStr(c)}
 const _lnCan=canPlace;canPlace=function(t,x,y,d){return BELTY[t]?laneErr(t,x,y):_lnCan(t,x,y,d)};
 const _lnPlace=place;place=function(t,x,y,d,quiet){
