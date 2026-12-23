@@ -474,6 +474,9 @@ Test: node dev/world-test.js [dir] [screenshot prefix].
 - 35-lanes.js doPaint for the Conveyor: the way is settled by the drag's first steps and kept until release; the line only grows, and stops with a message at rock, ore, wrecks, cliffs or when plates run out (silently at a machine). Crossing belts still become junctions, routers are passed over. Corner: let go, drag again from the last belt. Walls still follow the crosshair.
 - Test: `node dev/belt-line-test.js . [screenshot]`.
 
+## v1.95 – Taunt (user, Dec 23: "add 'taunt wave' button to call in next raids")
+- taunt() in js/04-enemies.js starts the next raid now; button #bT under Threat, key N. It can be pressed again while a raid is still running. The timer starts over each time. With several raids out at once, the best counts the largest one, not their sum.
+
 ## v1.93 – Threat replaces smog as what draws raids (user, Dec 23: starts at 6, always under the minimap, a score to survive, one point one grunt)
 - js/04-enemies.js: RAID (numbers), thOf(b), thCalc(), threat(). A raid's budget is exactly Threat: Stalker 1, Wraith 3, Colossus 4. Raid number alone no longer makes raids bigger. The formula is Claude's proposal:
   6 + plateau (half of each finished machine, 6 at most together) + below (each machine 1 + its smoke/4, times 1 + distance past the ramp foot / 200 m). Turret machines, empty frames, belts, walls and blueprints are free; a running air filter counts -1.
@@ -502,6 +505,9 @@ Test: node dev/world-test.js [dir] [screenshot prefix].
 - No new ores yet: the region materials come with the production chain rework.
 - Saves: terrain.gen 3. Older saves get the regions unless something is built beyond the plateau map; then RG.on stays false and their land stays flat.
 - Test: `node dev/regions-test.js .` (half a minute).
+
+## v1.94 – the slab under the world (user's screenshot: dark untextured ground near Brine Stairs)
+- The 1200 m slab under everything (11-render.js) was drawn with the ground's height added per corner. About 600 m from home a corner lay over the plateau, went up 12 m and tilted the slab through the ground, or over the sky. It now has its own layer 'base', drawn at true height (LV = 0). Anything much larger than a tile must be drawn that way.
 
 ## v1.96 – rock LODs retopologised (user: "can you do a smart retopo on rock LODs?")
 - Fault: the light versions of cliffs, boulders and lodestone were the close-up models run through Decimate with their texture layout attached. Every seam (cliff0 has 532 pieces) tore, so blocks became stretched shards.
