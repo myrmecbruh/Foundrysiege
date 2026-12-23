@@ -464,3 +464,8 @@ Test: node dev/world-test.js [dir] [screenshot prefix].
 - Saves: terrain.gen 2. Older saves get the plateau too, with their fabricators moved to the ramps, unless something is built where cliffs, ramps or fabricators go: then terrain.flat keeps their land flat (plFree, plAdopt).
 - Cliff rock: 84-cliffs.js places four Blender pieces along the edge (looks only, walking goes by the height map). Sources models/cliffs: make_cliffs.ps1 runs it all (Blender sculpt and bake -> paint_cliffs.py -> Photoshop cliff_ps.jsx -> finish_cliffs.py). bake_cliffs.py also runs with pip's bpy, for drafts: size 256, cell .012 takes 20 s.
 - Test: `node dev/plateau-test.js . [screenshot prefix]`.
+
+## v1.89 – directions readable at eye level (user: "Can't tell in Or our arrows apart at eye level", "Make direction of belt ghosts more obvious")
+- portSign(x, z, d, colour, T, busy, out): the rail slopes 40 degrees, high end with an open gate at the machine. Input arrows climb into it, output arrows slide down out of it. Flat arrows on a level rail at 1.46 m were edge-on for eyes at 1.7 m.
+- beltArrow() in 83-markers.js: a big solid arrow over the conveyor preview, white, red where it can't go. It leans towards the camera up to 57 degrees, so it is never seen edge-on.
+- Stills: `node dev/cable-test.js . /tmp/x day pfront,pside,pslant,baway,btoward,bacross`.

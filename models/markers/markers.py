@@ -20,16 +20,25 @@ new('pad')
 for sx in (-1, 1):
     for sy in (-1, 1): poly([(sx*a, sy*b) for a, b in ((.44, .2), (.44, .4), (.4, .44), (.2, .44), (.23, .385), (.34, .385), (.385, .34), (.385, .23))], 0, .06, .012); poly([(sx*a, sy*b) for a, b in ((.33, .39), (.39, .39), (.39, .33), (.41, .33), (.42, .4), (.4, .42), (.33, .41))], .06, .085, .008)
 for s in (-1, 1): poly(rect(-.19, .19, s*.412-.012, s*.412+.012), 0, .03, .005); poly(rect(s*.412-.012, s*.412+.012, -.19, .19), 0, .03, .005)
-# post beside the lane is not possible (belts run there), so it stands in the middle: foot, mast, head with the guide rail for the arrows (along x), top at 1.5
-new('post'); poly(rect_(-.09, .09, -.09, .09, .03), 0, .04, .012); poly(rect_(-.055, .055, -.055, .055, .02), .04, .14, .014); poly(rect_(-.022, .022, -.022, .022, .008), .14, 1.36, .003); poly(rect_(-.045, .045, -.04, .04, .014), 1.33, 1.41, .01); poly(rect(-.5, .5, -.014, .014), 1.405, 1.432, .005)
-for s in (-1, 1): poly(rect_(min(s*.46, s*.52), max(s*.46, s*.52), -.045, .045, .012), 1.39, 1.45, .008)
-# arrow riding the rail, points along +x, centred on the rail
-new('arrow'); poly([(-.2, -.33), (-.06, -.33), (.2, 0), (-.06, .33), (-.2, .33), (.02, 0)], 0, .055, .014); poly([(-.125, -.27), (-.075, -.27), (.135, 0), (-.075, .27), (-.125, .27), (.085, 0)], .055, .08, .01); poly(rect_(-.06, .14, -.035, .035, .012), -.03, .0, .008)
+# post in the middle of the lane, +x = towards the machine: foot, mast, head, and a guide rail that climbs 40 degrees to the machine (v1.89), so an arrow's
+# direction shows from the front, the side and above alike: inputs climb into the machine, outputs slide down out of it. An open gate marks the machine's end
+from mathutils import Matrix as Mx
+SL = Mx.Translation((0, 0, 1.3)) @ Mx.Rotation(-math.radians(40), 4, 'Y')
+new('post'); poly(rect_(-.09, .09, -.09, .09, .03), 0, .04, .012); poly(rect_(-.055, .055, -.055, .055, .02), .04, .14, .014); poly(rect_(-.022, .022, -.022, .022, .008), .14, 1.24, .003); poly(rect_(-.05, .05, -.045, .045, .014), 1.19, 1.27, .01)
+poly(rect(-.56, .56, -.016, .016), -.016, .016, .005, tilt=SL); poly(rect_(-.09, .09, -.04, .04, .014), -.04, .022, .01, tilt=SL); poly(rect_(-.59, -.53, -.05, .05, .012), -.03, .035, .008, tilt=SL)
+for t in (-1, 1): poly(rect_(.53, .59, min(t*.27, t*.33), max(t*.27, t*.33), .012), -.03, .3, .012, tilt=SL)
+poly(rect_(.53, .59, -.33, .33, .012), -.045, .012, .01, tilt=SL); poly(rect_(.53, .59, -.33, .33, .012), .27, .32, .012, tilt=SL)
+# solid arrow, points along +x, 50 cm long, middle at the origin; also the big arrow over a conveyor preview
+new('arrow')
+def solid(rings, bev):  # box rings (x, half width, half height) joined into one body
+    n = len(rings); vs = [(x, a*w, b*h) for x, w, h in rings for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))]; fs = [(3, 2, 1, 0), tuple(4*n-4+q for q in range(4))]+[(4*r+q, 4*r+(q+1) % 4, 4*r+4+(q+1) % 4, 4*r+4+q) for r in range(n-1) for q in range(4)]
+    me = bpy.data.meshes.new(cur); me.from_pydata(vs, [], fs); o = bpy.data.objects.new(cur, me); scn.collection.objects.link(o); m = o.modifiers.new('b', 'BEVEL'); m.width = bev; m.segments = 1; m.limit_method = 'ANGLE'; m.angle_limit = math.radians(30); PARTS[cur].append(o)
+solid([(-.25, .075, .04), (.0, .075, .04), (-.03, .23, .11), (.25, .014, .012)], .009)
 # warning plate of the invasion ring, points inwards (-y), 1.6 m wide
 new('warn'); poly([(-.8, .2), (.8, .2), (.64, -.02), (.2, -.02), (0, -.5), (-.2, -.02), (-.64, -.02)], 0, .09, .025); poly([(-.13, .02), (.13, .02), (0, -.3)], .09, .14, .02)
 for s in (-1, 1): poly([(s*a, b) for a, b in ((.3, .06), (.58, .06), (.67, .15), (.3, .15))], .09, .125, .014)
 # corner clamp: three equal arms, 1 m, the corner itself at the origin, arms along +x, +y, +z
-new('corner'); from mathutils import Matrix as Mx
+new('corner')
 for T in (Mx(((1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 1, 0), (0, 0, 0, 1))), Mx(((0, 0, 1, 0), (1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 0, 1))), Mx(((0, 1, 0, 0), (0, 0, 1, 0), (1, 0, 0, 0), (0, 0, 0, 1)))):
     poly([(-.1, -.1), (.86, -.1), (1, .0), (.86, .05), (.34, .05), (.05, .34), (.05, .86), (0, 1), (-.1, .86)], -.1, -.02, .024, tilt=T)
     poly([(.42, -.07), (.8, -.07), (.86, -.02), (.8, .015), (.42, .015)], -.14, -.1, .012, tilt=T)
@@ -43,7 +52,7 @@ for k, L in PARTS.items():
             for v in t.vertices: c = me.vertices[v].co+o.location; blob += struct.pack('<3h3b', *[round(max(-2, min(2, q))*16000) for q in (c.x, c.z, -c.y)], *[round(q*127) for q in (t.normal.x, t.normal.z, -t.normal.y)]); n += 1
     idx[k][1] = n
 open(D+'81-marker-data.js', 'w', newline='\n').write('// world markers from Blender (models/markers/markers.py), used by 83-markers.js\nconst MKIDX='+json.dumps(idx, separators=(',', ':'))+",MKB64='"+base64.b64encode(blob).decode()+"';\n"); print('RES tris', {k: v[1]//3 for k, v in idx.items()})
-C = dict(dash=(1, .62, .08), pad=(.1, .45, 1), post=(.1, .45, 1), arrow=(.1, .45, 1), warn=(1, .06, .03), corner=(1, .08, .05)); P = dict(dash=(-1.6, 1, 0), pad=(.6, 1, 0), post=(.6, 1, 0), arrow=(.6, 1, 1.46), warn=(2.2, 1, 0), corner=(-1.2, -1, .1))
+C = dict(dash=(1, .62, .08), pad=(.1, .45, 1), post=(.1, .45, 1), arrow=(.1, .45, 1), warn=(1, .06, .03), corner=(1, .08, .05)); P = dict(dash=(-1.6, 1, 0), pad=(.6, 1, 0), post=(.6, 1, 0), arrow=(-.3, .2, 1.3), warn=(2.2, 1, 0), corner=(-1.2, -1, .1))
 for k, L in PARTS.items():
     m = bpy.data.materials.new(k); m.use_nodes = True; b = m.node_tree.nodes['Principled BSDF']; b.inputs['Base Color'].default_value = (*C[k], 1); b.inputs['Metallic'].default_value = .3; b.inputs['Roughness'].default_value = .4; b.inputs['Emission Color'].default_value = (*C[k], 1); b.inputs['Emission Strength'].default_value = .35
     for o in L: o.data.materials.append(m); o.location = P[k]
