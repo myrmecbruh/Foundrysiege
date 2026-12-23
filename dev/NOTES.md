@@ -508,3 +508,11 @@ Test: node dev/world-test.js [dir] [screenshot prefix].
 
 ## v1.94 – the slab under the world (user's screenshot: dark untextured ground near Brine Stairs)
 - The 1200 m slab under everything (11-render.js) was drawn with the ground's height added per corner. About 600 m from home a corner lay over the plateau, went up 12 m and tilted the slab through the ground, or over the sky. It now has its own layer 'base', drawn at true height (LV = 0). Anything much larger than a tile must be drawn that way.
+
+## v1.96 – fullscreen map with fog of war on M (user, Dec 23: "reassign M to a fullscreen map. add fog of war to that")
+- js/87-map.js, #map in style.css. M or a tap on the minimap opens it, M / Esc / Close shuts it. Drag, wheel or pinch. The game keeps running. Flip moved from M to H.
+- Fog: MP.seen, 12 x 12 cells of 4 tiles for each chunk. A player uncovers 48 tiles (96 m, the minimap's height), a finished building 14 tiles; both numbers are Claude's choice. Uncovered places out of sight are darker and show no drones; fabricators show once their place is uncovered. The minimap has no fog.
+- Saved with the world as SV_W.seen. Older saves start with the land round their buildings.
+- Land is drawn from the seed (mpTile), so dropped chunks show too. New land features need a line there if they should be on the map.
+- chColour (06-ground2d.js) now blends region colours smoothly, also on the minimap.
+- Pictures: models/map. Test: `node dev/map-test.js . [screenshot prefix]`.
