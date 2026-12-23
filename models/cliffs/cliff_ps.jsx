@@ -41,8 +41,8 @@
     // colour
     tone.blendMode = BlendMode.SOFTLIGHT; tone.opacity = 34;
     var grain = clouds("grit", 0); grain.applyAddNoise(14, NoiseDistribution.GAUSSIAN, true); grain.move(tone, ElementPlacement.PLACEBEFORE); grain.blendMode = BlendMode.OVERLAY; grain.opacity = 16;
-    var sh = ao.duplicate(); sh.name = "shade in the cracks"; sh.move(grain, ElementPlacement.PLACEBEFORE); sh.blendMode = BlendMode.MULTIPLY; sh.opacity = 45;
-    var T = [tint("dirt in the cracks", col(40, 34, 32), dirt, BlendMode.NORMAL, 58), tint("mineral bloom", col(150, 128, 122), pat, BlendMode.SOFTLIGHT, 45), tint("dust on the ledges", col(150, 136, 118), dust, BlendMode.NORMAL, 42), tint("worn edges", col(172, 165, 160), worn, BlendMode.SCREEN, 30)];
+    var sh = ao.duplicate(); sh.name = "shade in the cracks"; sh.move(grain, ElementPlacement.PLACEBEFORE); sh.blendMode = BlendMode.MULTIPLY; sh.opacity = 22;
+    var T = [tint("dirt in the cracks", col(40, 34, 32), dirt, BlendMode.NORMAL, 28), tint("mineral bloom", col(150, 128, 122), pat, BlendMode.SOFTLIGHT, 28), tint("dust on the ledges", col(150, 136, 118), dust, BlendMode.NORMAL, 42), tint("worn edges", col(172, 165, 160), worn, BlendMode.SCREEN, 30)];
     for (i = 0; i < T.length; i++) T[i].move(doc.artLayers[0], ElementPlacement.PLACEBEFORE);
     for (i = 0; i < maps.length; i++) maps[i].visible = false;
     out("out_c");
