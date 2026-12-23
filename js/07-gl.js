@@ -47,16 +47,16 @@ vec3 gnd(vec2 p0,float dist,out float h,out vec2 sp,out vec3 em,out vec3 gn){gn=
  tw=max(tw,1e-4);c/=tw;h/=tw;sp=sps/tw;
  if(nt>1){float D=.15*uG0.y;gn=normalize(vec3(-(hx.x/tw-h)/e*D,1.,-(hx.y/tw-h)/e*D));} /* real surface normal from the height field, ~15 cm deep at 100% */
  h*=uG0.y;c=mix(vec3(dot(c,vec3(.3,.59,.11))),c,uG2.w)*uG2.z*vec3(1.+.15*uG3.y,1.-.04*uG3.y,1.-.12*uG3.y);return max(c,0.);}
-#endif
+${RG_GLSL}#endif
 void main(){vec3 Vv=normalize(uCam-vW),fn=normalize(cross(dFdx(vW),dFdy(vW)));if(dot(fn,Vv)<0.)fn=-fn;float ndv=dot(fn,Vv);vec3 n=normalize(vN+vec3(0.,1e-5,0.));if(dot(n,fn)<0.&&(ndv>.2||dot(n,Vv)<-.05))n=-n;vec3 gn0=n,b=vC.rgb,xm=vec3(1.,0.,0.);if(uTex>.5)b*=texture(uS,vW.xz/${(CH_N*CM).toFixed(2)}).rgb;
- float dist=length(uCam-vW),fade=1.-smoothstep(25.,90.,dist),dt=0.,dk=0.;
- if(uMoss>.5){float fr=step(1.5,vU.x);vec2 mU=vU-vec2(2.*fr,0.);b*=texture(uXC,mU).rgb*(1.+.12*fr);xm=mix(texture(uXM,mU).rgb,vec3(1.,.15,.75),fr);vec3 q=normalize(texture(uXN,mU).rgb*2.-1.),lz=cross(vD,vE),lp=vW-vO;lp=vec3(dot(lp,vD),dot(lp,vE),dot(lp,lz))*uDt.x;vec3 px=dFdx(lp),py=dFdy(lp);
+ float dist=length(uCam-vW),fade=1.-smoothstep(25.,90.,dist),dt=0.,dk=0.,gw=0.;
+ if(uMoss>.5){float fr=step(1.5,vU.x);vec2 mU=vU-vec2(2.*fr,0.);b*=texture(uXC,mU).rgb*(1.+.12*fr);vec4 xt=texture(uXM,mU);gw=(1.-xt.a)*2.*(1.-fr);xm=mix(xt.rgb,vec3(1.,.15,.75),fr);vec3 q=normalize(texture(uXN,mU).rgb*2.-1.),lz=cross(vD,vE),lp=vW-vO;lp=vec3(dot(lp,vD),dot(lp,vE),dot(lp,lz))*uDt.x;vec3 px=dFdx(lp),py=dFdy(lp);
   if(dist<24.&&uBump>.5){vec3 w=pow(abs(q),vec3(5.));w/=w.x+w.y+w.z;vec3 a=textureGrad(uXD,lp.zy,px.zy,py.zy).rgb-.5,e=textureGrad(uXD,lp.xz+.37,px.xz,py.xz).rgb-.5,g=textureGrad(uXD,lp.xy+.71,px.xy,py.xy).rgb-.5;float k=1.-smoothstep(14.,24.,dist);dk=k;dt=(a.r*w.x+e.r*w.y+g.r*w.z)*k;vec3 s=(vec3(0.,a.b,a.g)*w.x+vec3(e.g,0.,e.b)*w.y+vec3(g.g,g.b,0.)*w.z)*4.*k*uDt.y;q=normalize(q-(s-dot(s,q)*q));b*=1.+dt*1.35;xm.g=clamp(xm.g+dt*1.1*smoothstep(.02,.3,xm.g),0.,1.);xm.b=clamp(xm.b+dt*.8,0.,1.);}
   q=normalize(vD*q.x+vE*q.y+lz*q.z);n=normalize(mix(n,q,uRB*(1.-fr)));} /* fr: a fresh break on an ore chunk keeps its own flat face */ /* painted minerals, with a repeating close-up picture on top: see 41-minerals.js */
  vec3 P=vW*(uTex>.5?vec3(1.6):(uMoss>.5?vec3(uRS*14.):vec3(2.2)));if(uPl>.5){vec2 q;if(uPl<1.5){vec3 sd=normalize(cross(vec3(0.,1.,0.),vD));q=vec2(dot(vW,vD)-uTm*2.,dot(vW,sd));}else{vec2 rl=vL.xz-vec2(1.,-1.);q=vec2((3.14159265-atan(rl.y,rl.x)-1.5707963*uTm)*1.,length(rl));}P=vec3(q*2.2,0.);}float bh=fb(P);vec3 gE=vec3(0.),gN=vec3(0.,1.,0.);vec2 gSp=vec2(0.);float gNf=0.;
 #ifdef GROUND
  {float gh;vec3 A=gnd(vW.xz,dist,gh,gSp,gE,gN);b=A*mix(vec3(1.),clamp(b/vec3(.41,.37,.25),.3,1.5),uG0.z);
-  /* cliffs: bare layered rock, seen from the side */ float sl=smoothstep(.84,.62,gn0.y);if(sl>0.){float hz=abs(gn0.x)>abs(gn0.z)?vW.z:vW.x,wb=fb(vW*.35)*2.6,bd=vn(vec3(vW.y*1.7+wb,hz*.05,3.)),cr=vn(vec3(hz*1.9+wb*.6,vW.y*.35,9.));vec3 rk=mix(vec3(.15,.13,.105),vec3(.33,.29,.215),bd)*(.72+.5*fb(vW*2.7))*(.6+.4*smoothstep(.12,.4,cr));b=mix(b,rk,sl);gh=mix(gh,bd*.8+cr*.5+fb(vW*5.)*.3,sl);gSp*=1.-.6*sl;}gNf=1.-smoothstep(25.,35.,dist);bh=gh*(1.-gNf)+.5*gNf;}
+  /* cliffs: bare layered rock, seen from the side */ float sl=smoothstep(.84,.62,gn0.y);if(sl>0.){float hz=abs(gn0.x)>abs(gn0.z)?vW.z:vW.x,wb=fb(vW*.35)*2.6,bd=vn(vec3(vW.y*1.7+wb,hz*.05,3.)),cr=vn(vec3(hz*1.9+wb*.6,vW.y*.35,9.));vec3 rk=mix(vec3(.15,.13,.105),vec3(.33,.29,.215),bd)*(.72+.5*fb(vW*2.7))*(.6+.4*smoothstep(.12,.4,cr));b=mix(b,rk,sl);gh=mix(gh,bd*.8+cr*.5+fb(vW*5.)*.3,sl);gSp*=1.-.6*sl;}if(uRO>.5)rgG(vW,sl,gn0.y,dist,gN,b,gh,gSp,gE);gNf=1.-smoothstep(25.,35.,dist);bh=gh*(1.-gNf)+.5*gNf;}
 #endif
  if(uMoss>.5){}
  else if(uBump>.5&&fade>0.&&uVM<.5&&uPl<.5){vec3 dpx=dFdx(vW),dpy=dFdy(vW);float bx=dFdx(bh),by=dFdy(bh);vec3 r1=cross(dpy,n),r2=cross(n,dpx);float det=dot(dpx,r1);
@@ -67,7 +67,7 @@ void main(){vec3 Vv=normalize(uCam-vW),fn=normalize(cross(dFdx(vW),dFdy(vW)));if
  if(ed<99.&&uES>0.){float ch=vn(vW/uWL+11.)*.7+vn(vW/uWL*3.1+5.)*.3,W=uEW*max(.04,1.+uWA*(ch-.5)*2.),aa=fwidth(ed);float t_=clamp(ed/W,0.,1.),soft=1.-t_*t_*t_*(t_*(t_*6.-15.)+10.);float bw=soft;b=mix(b,min(b*1.5+.1,vec3(1.)),bw*uES);moss*=1.-soft;}
  b*=uMoss>.5||uTex>.5||uPl>.5?.9+bh*.2:.97+bh*.06;
  float d=max(dot(n,uL),0.);vec3 V=normalize(uCam-vW),Hh=normalize(uL+V);float spS=(uGS>.5&&uTex>.5?gSp.x*uG3.z:uTex>.5?.08:uMoss>.5?uSpS*(.3+1.2*xm.b):.35)*(1.-moss*.8),sp=pow(max(dot(n,Hh),0.),uGS>.5&&uTex>.5?max(1.,gSp.y*uG3.w):uTex>.5?12.:uMoss>.5?uSpH:40.)*spS*d;
- vec3 c=b*(mix(uGnd,uSky,n.y*.5+.5)*.8+d*uLC)+sp*uLC+gE;if(uMoss>.5&&uMt>0.){vec3 rf=reflect(-V,n);c+=(b*.9+.012)*uMt*(.3+xm.b)*(1.-moss)*(1.-cav*.8)*mix(uGnd*.5,uSky*1.4+uFog*.5,smoothstep(-.15,.5,rf.y));}
+ vec3 c=b*(mix(uGnd,uSky,n.y*.5+.5)*.8+d*uLC)+sp*uLC+gE+b*gw*2.2;if(uMoss>.5&&uMt>0.){vec3 rf=reflect(-V,n);c+=(b*.9+.012)*uMt*(.3+xm.b)*(1.-moss)*(1.-cav*.8)*mix(uGnd*.5,uSky*1.4+uFog*.5,smoothstep(-.15,.5,rf.y));}
  if(uPn>0&&uVM<.5){vec3 ps;c+=b*ptL(vW,n,V,uTex>.5?14.:36.,ps);c+=ps*spS;} /* flashes and glowing enemies: 06-lights.js */
  float e=uTr>.5?.35:vC.a;c=mix(c,b*1.25,e);if(vDk.x!=0.){float q=(abs(vDk.x)<1.5?vW.x:vW.z)-vDk.y;c*=1.-smoothstep(.06,.42,q*sign(vDk.x));} /* inside a port: see 39-dark.js */ float f=1.-exp(-pow(uFD*length(uCam-vW),2.));vec3 oc_=mix(c,uFog,clamp(f,0.,1.));if(uWire>.5){float e_=min(vB.x,min(vB.y,vB.z)),w_=1.-smoothstep(0.,fwidth(e_)*1.5,e_);oc_=mix(oc_*.35,vec3(.4,1.,.6),w_);}o=vec4(oc_,uTr>.5?vC.a:1.);}`;
  const sh=(t,src)=>{const s=gl.createShader(t);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(s));return s};
@@ -82,7 +82,7 @@ let skyP,skyU={},skyVAO,landOK=0;
 function initSky(){const VS=`#version 300 es
 layout(location=0)in vec2 aP;out vec2 vP;void main(){vP=aP;gl_Position=vec4(aP,.9999,1.);}`;
  const FS=`#version 300 es
-precision highp float;in vec2 vP;out vec4 o;uniform vec3 uR,uUp,uF,uSun,uM1,uM2,uM3,uHor,uZen,uFogC;uniform vec2 uTan;uniform float uT,uDay,uFogK,uLandOK;uniform sampler2D uLand;
+precision highp float;in vec2 vP;out vec4 o;uniform vec3 uR,uUp,uF,uSun,uM1,uM2,uM3,uHor,uZen,uFogC;uniform vec2 uTan;uniform float uT,uDay,uFogK,uLandOK;uniform vec4 uRg;uniform sampler2D uLand;
 float h1(float n){return fract(sin(n)*43758.5453);}float h2(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float h3(vec3 p){return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453);}
 float n1(float x){float i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(h1(i),h1(i+1.),f);}
@@ -142,7 +142,7 @@ void main(){vec3 d=normalize(uF+vP.x*uTan.x*uR+vP.y*uTan.y*uUp);float el=d.y,az=
   if(v>0.){float dux=dFdx(u),duy=dFdy(u);dux-=2.*sign(dux)*step(1.,abs(dux));duy-=2.*sign(duy)*step(1.,abs(duy));
    vec4 tx=textureGrad(uLand,vec2(u,min(v,.998)),vec2(dux,dFdx(v)),vec2(duy,dFdy(v)));if(v>.998)tx.a=1.;
    float lv=.3+.78*uDay+.12*dusk;vec3 lt=tx.rgb*lv*mix(vec3(.8,.82,1.),vec3(1.06,1.,.95),uDay);
-   lt=mix(lt,hzC,.1+.3*exp(-max(el,0.)*12.));col=mix(col,lt,tx.a);}}
+   lt=mix(lt,dot(lt,vec3(.4,.4,.2))*uRg.rgb,uRg.a*.8);lt=mix(lt,mix(hzC,uFogC,uRg.a),.1+.3*exp(-max(el,0.)*12.)+.22*uRg.a);col=mix(col,lt,tx.a);}}
  else{
  for(int i=0;i<4;i++){float fi=float(i),S_=fi*17.3+3.,fr=1.6+fi*1.7,amp=.42-fi*.1;
   float t=ridge(az*fr,S_,amp*.4)+ridge(az*fr*4.,S_+5.,amp*.06)+.01;
@@ -168,7 +168,7 @@ void main(){vec3 d=normalize(uF+vP.x*uTan.x*uR+vP.y*uTan.y*uUp);float el=d.y,az=
  o=vec4(col,1.);}`;
  const sh=(t,src)=>{const x=gl.createShader(t);gl.shaderSource(x,src);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(x));return x};
  skyP=gl.createProgram();gl.attachShader(skyP,sh(gl.VERTEX_SHADER,VS));gl.attachShader(skyP,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(skyP);
- for(const u of['uR','uUp','uF','uSun','uM1','uM2','uM3','uHor','uZen','uFogC','uTan','uT','uDay','uFogK','uLandOK','uLand'])skyU[u]=gl.getUniformLocation(skyP,u);
+ for(const u of['uR','uUp','uF','uSun','uM1','uM2','uM3','uHor','uZen','uFogC','uTan','uT','uDay','uFogK','uLandOK','uLand','uRg'])skyU[u]=gl.getUniformLocation(skyP,u);
  // painted 360° backdrop (land.webp: 180° wide, mirrored); procedural layers until it loads
  const li=new Image();li.crossOrigin='anonymous';li.onload=()=>{const t=gl.createTexture();gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,li);gl.generateMipmap(gl.TEXTURE_2D);
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.MIRRORED_REPEAT);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.activeTexture(gl.TEXTURE0);landOK=1};li.src='land.webp';

@@ -7,7 +7,7 @@
 // Chunks load round every point chFocus() returns, so more players only have to be added there.
 class TileMap{constructor(){this.m=new Map()}get(i){const v=this.m.get(i);return v===undefined?null:v}set(i,v){if(v)this.m.set(i,v);else this.m.delete(i)}}
 const tY=i=>Math.round(i/W),tX=i=>i-Math.round(i/W)*W,lY=i=>Math.round(i/(2*W)),lX=i=>i-Math.round(i/(2*W))*2*W;
-const CS=48,CM=CS*S,CH_LAND=5,CH_SEEN=3,CH_N=2*CH_SEEN+1,GEN_V=2; // GEN_V: raise it when chunks come out differently, and keep the old way for older saves
+const CS=48,CM=CS*S,CH_LAND=5,CH_SEEN=3,CH_N=2*CH_SEEN+1,GEN_V=3; // GEN_V: raise it when chunks come out differently, and keep the old way for older saves (2 = flat land beyond the plateau: RG.on = false)
 const chK=(cx,cy)=>cy*65536+cx,chAt=(x,y)=>chunks.get(chK(Math.floor(x/CS),Math.floor(y/CS))),inHome=(x,y)=>x>=0&&y>=0&&x<HW&&y<HH,mod=(a,n)=>((a%n)+n)%n;
 let chunks=new Map(),oreD=new Map(),chCount=0; // oreD: what is left in ore nodes of dropped chunks, tile number -> amount
 let nodeB=new Map(),rockB=new Map(); // tile -> the ore node within 2 tiles; 4x4-tile cell -> stone models standing in it
@@ -17,15 +17,15 @@ function chRand(cx,cy,k){let s=(Math.imul(mapSeed^0x51ED270B,0x9E3779B1)^Math.im
 // stone fields: as many as in the starting area on average, but some stretches are stonier than others
 let chBl=new Map(),chBlS=null;function chBlobs(cx,cy){if(chBlS!==mapSeed||chBl.size>4000){chBl=new Map();chBlS=mapSeed}const k=chK(cx,cy);let a=chBl.get(k);if(a)return a;a=[];if(!(cx>=0&&cy>=0&&cx*CS<HW&&cy*CS<HH)){const r=chRand(cx,cy,1),n=Math.round(11*vnoise(cx+.5+(mapSeed%991),cy+.5,2.7));for(let i=0;i<n;i++)a.push([(cx+r())*CS,(cy+r())*CS,1+r()*2.6])}chBl.set(k,a);return a}
 const CH_ORE=['io','co','coal','io','co','io','coal','co','io','co','coal','io','co','io']; // the same mix as in the starting area
-let chNd=new Map(),chNdS=null;function chNodes(cx,cy){if(chNdS!==mapSeed||chNd.size>4000){chNd=new Map();chNdS=mapSeed}const k=chK(cx,cy);let a=chNd.get(k);if(a)return a;a=[];const r=chRand(cx,cy,2),n=2+(r()<.4);
- for(let t=0;t<40&&a.length<n;t++){const x=cx*CS+7+Math.floor(r()*(CS-14)),y=cy*CS+7+Math.floor(r()*(CS-14)),q=[x,y,CH_ORE[Math.floor(r()*CH_ORE.length)],3000+Math.floor(r()*2000)];if(!a.some(o=>Math.hypot(o[0]-x,o[1]-y)<14))a.push(q)}a=a.filter(q=>!plK(q[0]-2,q[1]-2)&&!plK(q[0]+2,q[1]-2)&&!plK(q[0]-2,q[1]+2)&&!plK(q[0]+2,q[1]+2));chNd.set(k,a);return a}
+let chNd=new Map(),chNdS=null;function chNodes(cx,cy){if(chNdS!==mapSeed||chNd.size>4000){chNd=new Map();chNdS=mapSeed}const k=chK(cx,cy);let a=chNd.get(k);if(a)return a;a=[];const r=chRand(cx,cy,2),n=2+(r()<.4),level=q=>{for(let j=-2;j<=2;j++)for(let i=-2;i<=2;i++)if(plK(q[0]+i,q[1]+j))return false;return true},free=q=>!plK(q[0]-2,q[1]-2)&&!plK(q[0]+2,q[1]-2)&&!plK(q[0]-2,q[1]+2)&&!plK(q[0]+2,q[1]+2);
+ for(let t=0;t<40&&a.length<n;t++){const x=cx*CS+7+Math.floor(r()*(CS-14)),y=cy*CS+7+Math.floor(r()*(CS-14)),q=[x,y,CH_ORE[Math.floor(r()*CH_ORE.length)],3000+Math.floor(r()*2000)];if(!a.some(o=>Math.hypot(o[0]-x,o[1]-y)<14)&&(!RG.on||level(q)))a.push(q)}if(!RG.on)a=a.filter(free);chNd.set(k,a);return a}
 function chRock(x,y){if(plK(x,y))return false;const cx=Math.floor(x/CS),cy=Math.floor(y/CS);for(const n of chNodes(cx,cy))if(Math.abs(n[0]-x)<=2&&Math.abs(n[1]-y)<=2)return false;const j=(hash(y*7919+x*31)-.5)*.9;
  for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++)for(const q of chBlobs(cx+a,cy+b))if(Math.abs(q[0]-x)<5&&Math.abs(q[1]-y)<5&&Math.hypot(x+.5-q[0],y+.5-q[1])<q[2]+j)return true;return false}
 const isRock=(x,y)=>inHome(x,y)?!!rock.get(y*W+x):chRock(x,y);
 // the stone models standing on a rock tile: [x, z, width, height, turn, shape, tilt, tilt, colour, tile]
-function rockModels(x,y,out){let ox=0,oz=0,nb=0;const i=y*HW+x;for(let d=0;d<4;d++)if(isRock(x+DX[d],y+DY[d])){ox+=DX[d];oz+=DY[d];nb++}
+function rockModels(x,y,out){let ox=0,oz=0,nb=0;const i=y*HW+x,tn=RG.on&&!rgHome(Math.floor(x/CS),Math.floor(y/CS))?rgMix(rgW(x,y),RG_STONE,RG_STONE[0]):RG_STONE[0];for(let d=0;d<4;d++)if(isRock(x+DX[d],y+DY[d])){ox+=DX[d];oz+=DY[d];nb++}
  const n=nb>=2&&hash(i*3)<.4?2:1;for(let k=0;k<n;k++){const h=hash(i*3+k*17),sz=S*(n>1?.8:1)*(.95+nb*.09+h*.12),sh=.82+hash(i*13+k)*.3,jx=(hash(i*5+k)-.5)*.25+ox*.18+(n>1?(k?.22:-.22):0),jz=(hash(i*7+k)-.5)*.25+oz*.18+(n>1?(k?-.12:.12):0);
-  out.push([(x+.5+jx)*S,(y+.5+jz)*S,sz,sz*(.6+nb*.12+hash(i*11+k)*.45),hash(i*19+k)*6.283,((nb>=3&&hash(i*41+k)<.42||hash(i*41+k)<.06?ROCKLOW:0)+hash(i*23+k)*ROCKLOW)|0,(hash(i*29+k)-.5)*.16,(hash(i*31+k)-.5)*.16,[sh,sh,sh*(.97+hash(i*37+k)*.06)],y*W+x])}}
+  out.push([(x+.5+jx)*S,(y+.5+jz)*S,sz,sz*(.6+nb*.12+hash(i*11+k)*.45),hash(i*19+k)*6.283,((nb>=3&&hash(i*41+k)<.42||hash(i*41+k)<.06?ROCKLOW:0)+hash(i*23+k)*ROCKLOW)|0,(hash(i*29+k)-.5)*.16,(hash(i*31+k)-.5)*.16,[sh*tn[0],sh*tn[1],sh*tn[2]*(.97+hash(i*37+k)*.06)],y*W+x])}}
 // a node's own number for picking its crystals: the same as before the world grew
 const nI=n=>mod(n[1]*HW+n[0],1<<24);
 const rcK=(x,z)=>Math.floor(z/8)*W+Math.floor(x/8);
@@ -37,7 +37,7 @@ const nodeBy=(x,y)=>{const n=nodeB.get(y*W+x);return n&&Math.abs(n[0]-x)<=1&&Mat
 function chLoad(cx,cy){const k=chK(cx,cy);let c=chunks.get(k);if(c)return c;const x0=cx*CS,y0=cy*CS,home=inHome(x0,y0);c={cx,cy,k,home,nodes:[],tiles:[],rocks:[],cv:null,base:null,cl:null,fl:null};chunks.set(k,c);chCount++;
  if(home)c.nodes=homeN.filter(n=>n[0]>=x0&&n[0]<x0+CS&&n[1]>=y0&&n[1]<y0+CS);
  else for(const q of chNodes(cx,cy)){const n=q.slice(),i=n[1]*W+n[0],a=oreD.has(i)?oreD.get(i):n[3];oreD.delete(i);c.nodes.push(n);if(a>0)ore.set(i,{t:n[2],a})}
- for(let y=y0;y<y0+CS;y++)for(let x=x0;x<x0+CS;x++)if(isRock(x,y)){c.tiles.push(y*W+x);rock.set(y*W+x,1);rockModels(x,y,c.rocks)}
+ for(let y=y0;y<y0+CS;y++)for(let x=x0;x<x0+CS;x++){const f=!home&&rgFoot(x,y);if(f||isRock(x,y)){c.tiles.push(y*W+x);rock.set(y*W+x,1);if(!f)rockModels(x,y,c.rocks)}}
  for(const r of c.rocks){const q=rcK(r[0],r[1]),l=rockB.get(q);if(l)l.push(r);else rockB.set(q,[r])}
  for(const n of c.nodes){if(!home)nodes.push(n);for(let j=-2;j<=2;j++)for(let i=-2;i<=2;i++)nodeB.set((n[1]+j)*W+n[0]+i,n)}return c}
 const rockOut=r=>{const q=rcK(r[0],r[1]),l=rockB.get(q);if(!l)return;const a=l.filter(o=>o!==r);if(a.length)rockB.set(q,a);else rockB.delete(q)};
