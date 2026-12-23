@@ -552,7 +552,15 @@ Test: node dev/world-test.js [dir] [screenshot prefix].
 - Never let gcTick run while pictures are loading: redrawing it for each one made loading five times slower in the software renderer. Now it loads as before, and a picture costs about 10% more there.
 - Sources models/ground: make_ground.ps1 (Blender, then Photoshop), then finish_ground.py. Ground lab sliders (js/45-ground-dbg.js): min, minM, rub, heap, feet.
 
-## v2.01 – steel, region materials and their parts (user's ticks on the Production chain page and card, Dec 23: "Region materials and steel first")
+## v2.01 – game menu and options (user, Dec 23: "add standard options menus")
+- Esc or the cog: Resume, Options, Save, Save and quit to title; it pauses. The start and end cards have Options too. Debug moved from the cog to ` and Options > Game.
+- js/00-options.js (settings 'fs-opt', key layer, loaded second) and js/88-options.js (menu, #om in style.css).
+- Own keys: a capture listener turns the player's key into the standard key and sends that on, so game code keeps testing for the standard letters. RULE: a new hotkey needs a line in KEYS, and its letter in texts must be written with KL('x') (text) or KH('x') (HTML that updates itself).
+- Browsers swallow the Esc that frees a grabbed mouse: losing the lock without document.exitPointerLock having been called counts as Esc. Esc closes an open panel first.
+- Field of view: use fovT(), never tan(35 degrees). Canvas size: gc.width includes OPT.res, the 2D overlay does not.
+- Test: `node dev/options-test.js . [screenshot prefix]`. mixer-test and sound-test time out without a GPU (also before this version): drawing starves the sound loading.
+
+## v2.02 – steel, region materials and their parts (user's ticks on the Production chain page and card, Dec 23: "Region materials and steel first")
 - Items (js/18-parts.js): RAWS sap, shell, quartz, salt, lode, ember; MADE steel, resin, lam (shell plate), cell, proc, servo (heavy motor), core. MATS = both. All old recipes are unchanged. Amounts are Claude's proposal.
 - Furnace setting b.fu: 'plate' (ore to plates, default), 'steel' (2 iron plates + 1 coal), 'resin' (2 sap): FURN in js/19-frames.js, saved in blueprints. Five new assembler recipes at the end of REC (saves store the index, so only append).
 - Generator core burns resin before coal: 8 s instead of 4, half the pollution.

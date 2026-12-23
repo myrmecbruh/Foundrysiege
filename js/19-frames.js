@@ -144,8 +144,8 @@ const frBtn=mkTool('Frame',()=>{if(FR[tool])frShape=FRS[(FRS.indexOf(frShape)+1)
 const modBtn=mkTool('Module',()=>{setTool('module');bmToggle()},c=>{c.fillStyle='#d9b23a';c.fillRect(12,26,16,16);c.fillStyle='#4f7fb0';c.fillRect(28,26,16,16);c.fillRect(28,10,16,16)});
 const _setTool=setTool;setTool=function(t){if(t==='module'){tool='module';actUp();for(const k in tbs)tbs[k].classList.remove('on');sel=null;$('act').textContent='FIT';$('act').classList.remove('sm')}else _setTool(t);frBtn.classList.toggle('on',!!FR[t]);modBtn.classList.toggle('on',t==='module');
  frBtn.querySelector('.k').innerHTML=FR[t]||tool===frShape?DEF[frShape].n.replace('Frame ',''):'';modBtn.querySelector('.k').innerHTML=MOD[modK].n.split(' ')[0];
- if(FR[t])$('hint').innerHTML=`${DEF[t].n} — ${costStr(DEF[t].cost)} · tap Frame again (or E) for another shape. ${DEF[t].d}`;
- if(t==='module'){const M=MOD[modK];$('hint').innerHTML=`${M.n} — ${costStr(M.cost)} · ${M.d} Aim into a frame and click to place, then weld it with the Zapper. R turns · M tips over · ${isTouch()?'tap Module again':'3 or B'} opens the build menu · E next in its family.`}};
+ if(FR[t])$('hint').innerHTML=`${DEF[t].n} — ${costStr(DEF[t].cost)} · tap Frame again (or ${KL('e')}) for another shape. ${DEF[t].d}`;
+ if(t==='module'){const M=MOD[modK];$('hint').innerHTML=`${M.n} — ${costStr(M.cost)} · ${M.d} Aim into a frame and click to place, then weld it with the Zapper. ${KL('r')} turns · ${isTouch()?'tap Module again':KL('3')+' or '+KL('b')} opens the build menu · ${KL('e')} next in its family.`}};
 addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;const k=e.key.toLowerCase();if(k==='e'&&FR[tool]){frShape=FRS[(FRS.indexOf(frShape)+1)%FRS.length];setTool(frShape)}if(k==='e'&&tool==='module')bmNext()});
 const _rotate=rotate;rotate=function(){if(tool==='module'){modTurn('yaw');return}_rotate()};
 const _rotBld=rotBld;rotBld=function(b){if(b&&b.mods&&b.mods.length){toast('Disassemble the modules before rotating a frame',1);return}_rotBld(b)};

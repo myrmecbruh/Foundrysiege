@@ -1,7 +1,7 @@
 // ---------- stage 1: parts, backpack, HQ workbench + furnace, ghost frames welded with the zapper ----------
 Object.assign(IT,{rod:{n:'Rod',c:'#9aa6b4'},gear:{n:'Gear',c:'#c3cad3'},wire:{n:'Wire',c:'#e0894a'},kit:{n:'Frame kit',c:'#7f8ea3'},motor:{n:'Motor',c:'#4f7fb0'},arm:{n:'Armour plate',c:'#6c7480'}});
 for(const k of['rod','gear','wire','kit','motor','arm'])COL[k]=hx(IT[k].c);
-// steel and the six region materials (v2.01): RAWS are dug in the regions (keys = ore types, any drill), MADE come from the furnace (steel, resin: FURN in 19-frames.js) and the assembler (REC below). Looks: 88-materials.js
+// steel and the six region materials (v2.02): RAWS are dug in the regions (keys = ore types, any drill), MADE come from the furnace (steel, resin: FURN in 19-frames.js) and the assembler (REC below). Looks: 88-materials.js
 Object.assign(IT,{sap:{n:'Sap',c:'#e8790f'},shell:{n:'Shell',c:'#d9dbe6'},quartz:{n:'Quartz',c:'#8fdccb'},salt:{n:'Salt',c:'#e8b9ae'},lode:{n:'Lodestone',c:'#5a5cc4'},ember:{n:'Ember crystal',c:'#ffc65c'},
  steel:{n:'Steel',c:'#7d90a8'},resin:{n:'Resin fuel',c:'#f59a2a'},lam:{n:'Shell plate',c:'#cfc4dc'},cell:{n:'Power cell',c:'#ff9f80'},proc:{n:'Processor',c:'#7dffd8'},servo:{n:'Heavy motor',c:'#7277c9'},core:{n:'Ember core',c:'#ffe28a'}});
 const RAWS=['sap','shell','quartz','salt','lode','ember'],MADE=['steel','resin','lam','cell','proc','servo','core'],MATS=RAWS.concat(MADE);for(const k of MATS)COL[k]=hx(IT[k].c);
@@ -46,7 +46,7 @@ function hqPanel(){const L=t=>`<div class="lbl">${t}</div>`,cnt=k=>`<span class=
  h+=L('Workbench (from HQ stock)')+`<div class="seg" style="flex-wrap:wrap">${Object.keys(WB).map(k=>`<button data-a="craft" data-k="${k}" title="${Object.entries(WB[k].in).map(([i,n])=>n+' '+IT[i].n).join(', ')} · ${WB[k].tm}s">${ic(k)} ${IT[k].n}</button>`).join('')}</div>`;
  const m=wbMissing();h+=`<div>${wbQ.length?'Queue: '+wbQ.slice(0,10).map(k=>ic(k)).join('')+(wbQ.length>10?' +'+(wbQ.length-10):'')+(wbP>=0?' '+pgBar('wb'):m?' · waiting for '+costStr(m):''):'Queue empty'}${wbQ.length?' <button data-a="wbclr" style="flex:none;height:24px">Clear</button>':''}</div>`;
  h+=L(`Backpack ${packUsed()}/${PACK_STACKS} stacks`+(nearHQ()?'':' · get within '+HQ_REACH+' m of the HQ to swap'))+`<div>${Object.keys(pack).length?Object.keys(pack).map(k=>`<span class="cst">${ic(k)}${pack[k]}</span>`).join(''):'empty'}</div>`;
- h+=`<div class="seg" style="flex-wrap:wrap">${PARTS.concat(['am']).filter(k=>inv[k]>0).map(k=>`<button data-a="take" data-k="${k}">+10 ${ic(k)}</button>`).join('')}</div><div class="row"><button data-a="tkg">Take for ghosts${isTouch()?'':' (G)'}</button><button data-a="stash">Store all</button></div>`;
+ h+=`<div class="seg" style="flex-wrap:wrap">${PARTS.concat(['am']).filter(k=>inv[k]>0).map(k=>`<button data-a="take" data-k="${k}">+10 ${ic(k)}</button>`).join('')}</div><div class="row"><button data-a="tkg">Take for ghosts${isTouch()?'':` (${KL('g')})`}</button><button data-a="stash">Store all</button></div>`;
  return h}
 function hqAction(a,k){if(a==='craft'){if(wbQ.length<30)wbQ.push(k);return}if(a==='wbclr'){wbQ=[];wbP=-1;return}
  if(!nearHQ()){toast('Get within '+HQ_REACH+' m of the HQ',1);return}

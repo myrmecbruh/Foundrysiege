@@ -22,7 +22,7 @@ precision mediump float;in vec2 vT;in vec3 vC;uniform sampler2D uS;uniform float
 function cpMark(n,x,z,left,c,k){const dx=x-P.x,dz=z-P.z,d=Math.hypot(dx,dz);if(d<3||n>=CP.MAX)return n;const X=dx/d,Z=dz/d,u0=left?.02:.88,s=.042,r=.93,y=CP.H-.03;let at=(CP.RN+n)*48;
  for(const[a,b]of[[-1,0],[1,0],[1,1],[-1,0],[1,1],[-1,1]]){CP.buf.set([X*r-Z*a*s,y-b*2*s,Z*r+X*a*s,u0+(a+1)*.05,.88+b*.1,c[0]*k,c[1]*k,c[2]*k],at);at+=8}return n+1}
 function cpDraw(){if(!CP.ok||!VIS.comp)return;let n=0;n=cpMark(n,hq.cx*S,hq.cy*S,true,CP.HOME,1.5);const bl=.9+.7*Math.sin(performance.now()/220);for(const q of hotNests())n=cpMark(n,q.cx*S,q.cy*S,false,CP.HOT,bl);
- const pt=P.pitch*(P.pitch>0?CP.UP:CP.LEAN),c=Math.cos(P.yaw),s=Math.sin(P.yaw),cp=Math.cos(pt),sp=Math.sin(pt),f=1/Math.tan(70*PI/360),U_=CP.u;
+ const pt=P.pitch*(P.pitch>0?CP.UP:CP.LEAN),c=Math.cos(P.yaw),s=Math.sin(P.yaw),cp=Math.cos(pt),sp=Math.sin(pt),f=1/fovT(),U_=CP.u;
  gl.useProgram(CP.p);gl.uniform3f(U_.uR,c,0,-s);gl.uniform3f(U_.uU,s*sp,cp,c*sp);gl.uniform3f(U_.uF,-s*cp,sp,-c*cp);gl.uniform2f(U_.uK,f*VH/VW,f);gl.uniform1f(U_.uA,CP.A);gl.uniform1i(U_.uS,7);gl.uniform1f(U_.uY,2*CP.dy/VH);gl.uniform1f(U_.uO,0);
  gl.activeTexture(gl.TEXTURE7);gl.bindTexture(gl.TEXTURE_2D,CP.tex);gl.bindVertexArray(CP.vao);gl.bindBuffer(gl.ARRAY_BUFFER,CP.vb);const o=CP.RN*48;if(n)gl.bufferSubData(gl.ARRAY_BUFFER,o*4,CP.buf.subarray(o,o+n*48));
  gl.disable(gl.DEPTH_TEST);gl.disable(gl.CULL_FACE);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.drawArrays(gl.TRIANGLES,0,CP.RN*6);
