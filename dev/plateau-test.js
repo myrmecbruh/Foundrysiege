@@ -9,10 +9,14 @@ const srv=http.createServer((q,r)=>{let u=q.url.split('?')[0];if(u==='/')u='/ind
  await pg.goto(`http://localhost:${srv.address().port}/`,{waitUntil:'domcontentloaded',timeout:90000});await pg.evaluate(()=>localStorage.setItem('fs-snd','{"mute":true}'));await pg.waitForFunction(()=>typeof TXR!=='undefined'&&TXR.pend===0&&!document.getElementById('load'),null,{timeout:120000});
  const r=await pg.evaluate(()=>{window.__stop=1;document.getElementById('go').click();paused=true;const o={};
   // ---- many seeds: the starting area is whole, every ramp is walkable, every fabricator can reach the HQ
-  const keep=mapSeed,bad=[];let tm=0,tf=0;for(let n=0;n<60;n++){mapSeed=(n*7919317+13)|0;const a=performance.now();plMake(true);tm=Math.max(tm,performance.now()-a);for(let y=0;y<HH;y++)for(let x=0;x<W&&x<HW;x++)if(plK(x,y)){bad.push(n+' home '+x+','+y);y=1e9;break}
+  const keep=mapSeed,bad=[],R0=rock;rock=new TileMap();for(let y=0;y<HH;y++)for(let x=0;x<HW;x++)if(R0.get(y*W+x))rock.set(y*W+x,1); // this game's loaded stones out there belong to another seed
+  let tm=0,tf=0;for(let n=0;n<60;n++){mapSeed=(n*7919317+13)|0;const a=performance.now();plMake(true);tm=Math.max(tm,performance.now()-a);for(let y=0;y<HH;y++)for(let x=0;x<W&&x<HW;x++)if(plK(x,y)){bad.push(n+' home '+x+','+y);y=1e9;break}
    const c=performance.now();buildFlow();tf=Math.max(tf,performance.now()-c);for(let i=0;i<PL.ramps.length*3;i++){const[x,y]=plNest(i);if(distAt(x,y)>1e8||gY((x+.5)*S,(y+.5)*S)!==-PL.H||plK(x-2,y-2)===1||plK(x+2,y+2)===1)bad.push(n+' fabricator '+i)}
    for(const q of PL.ramps)for(let u=PL.E-3;u<PL.E+PL.L+3;u+=.5){const[x,y]=plXY(q,u,0);if(plK(Math.floor(x),Math.floor(y))===1){bad.push(n+' ramp at '+u);break}}}
-  o.bad=bad.slice(0,5);o.tm=tm;o.tf=tf;mapSeed=keep;
+  o.tm=tm;o.tf=tf;mapSeed=keep;rock=R0;
+  // ---- whole new games, stones and all
+  for(let n=0;n<12;n++){newGame();for(const q of PL.ramps){[P.x,P.z]=plXY(q,PL.E+PL.L,0).map(v=>v*S);for(let i=0;i<40;i++)chTick()}buildFlow();for(let i=0;i<PL.ramps.length*3;i++)if(distAt(...plNest(i))>1e8)bad.push('new game '+n+' (seed '+mapSeed+') fabricator '+i)}
+  o.bad=bad.slice(0,5);begin();paused=true;
   // ---- a raid from each fabricator: on foot only over ramps, everybody arrives
   begin();paused=true;P.x=hq.cx*S;P.z=hq.cy*S;inv.am=0;o.nests=nests.length;o.low=nests.every(n=>gY(n.cx*S,n.cy*S)===-PL.H);const seen=new Set();let cliff=0,arr=0;waveT=9999;buildFlow();
   for(const n of nests)for(const t of['crawl','brute','fly'])spawn(t,n);const E=enemies.slice();for(let i=0;i<30*140;i++){P.dead=1;hq.hp=hq.mhp;step(1/30);for(const e of E)if(e.t!=='fly'){const k=plK(Math.floor(e.x),Math.floor(e.y));if(k===1)cliff++;if(k===2)seen.add(e)}}
@@ -21,7 +25,7 @@ const srv=http.createServer((q,r)=>{let u=q.url.split('?')[0];if(u==='/')u='/ind
   o.size=[];pollution=1e6;for(const w of[0,1,5,20,60]){waveN=w;spawnQ=[];plan=null;startWave();o.size.push(spawnQ.reduce((a,q)=>a+EN[q.t].cost,0))}spawnQ=[];o.gap=waveT;{const q=PL.ramps[0],[x,y]=plXY(q,PL.E+PL.L+10,-6),n0=blds.length;for(let i=0;i<5;i++){const f=mk('fr1',Math.floor(x),Math.floor(y),0);f.mods=[];blds.push(f)}waveN=20;plan=null;startWave();o.more=spawnQ.reduce((a,q)=>a+EN[q.t].cost,0);blds.length=n0;spawnQ=[]}pollution=0;waveN=0;waveT=9999;o.fab=nests.length;
   // ---- walking: up the ramp yes, up the cliff no, over the edge you fall and keep your true height on the way
   const q=PL.ramps[0],go=(x,y,X,Y,n)=>{P.x=x*S;P.z=y*S;P.y=0;P.vy=0;P.ground=true;P.yaw=Math.atan2(-(X-x),-(Y-y));keys.w=1;const h=[];for(let i=0;i<n;i++){movePlayer(1/60);h.push(P.y+gY(P.x,P.z))}keys.w=0;return h};
-  const far=PL.E+PL.L+3;let h=go(...plXY(q,far,0),...plXY(q,0,0),60*12);o.up=[h[0],h[h.length-1],Math.max(...h.slice(1).map((v,i)=>Math.abs(v-h[i])))];
+  const far=PL.E+PL.L+3;let h=go(...plXY(q,far,0),...plXY(q,2,0),60*12);o.up=[h[0],h[h.length-1],Math.max(...h.slice(1).map((v,i)=>Math.abs(v-h[i])))];
   rock.m.clear();rockB.clear();h=go(...plXY(q,PL.E+12,20),...plXY(q,0,20),60*12);o.cliff=Math.max(...h);h=go(...plXY(q,2,20),...plXY(q,PL.E+12,20),60*9);o.fall=[h[0],h[h.length-1],Math.max(...h.slice(1).map((v,i)=>Math.abs(v-h[i])))];o.hp=P.hp;
   // ---- aiming: from the edge down onto the plain, and at the plain while standing on it
   const look=(x,y,X,Y,H)=>{P.x=x*S;P.z=y*S;P.y=0;const e=eye(),dx=X*S-e[0],dz=Y*S-e[2],dy=H-e[1];P.yaw=Math.atan2(-dx,-dz);P.pitch=Math.atan2(dy,Math.hypot(dx,dz));doAim();return aim.hit?Math.hypot(aim.p[0]-X*S,aim.p[2]-Y*S):99};tool='wall';let[ex,ey]=plXY(q,0,20),edge=0;for(let u=0;u<20;u+=.25){const[x,y]=plXY(q,u,20);if(gY(x*S,y*S)>-.3){ex=x;ey=y;edge=u}}

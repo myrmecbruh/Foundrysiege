@@ -2,17 +2,17 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Foundry Siege</title>
-<meta name="claude:search" content="A first-person 3D factory-building survival game. Walk the floor, place miners, conveyor belts, smelters, assemblers and generators, and defend the plant with turrets against waves of biomechanical drones from enemy fabricators. Smog from your machines turns the air green and makes waves bigger. Similar to factory-automation and tower-defense games.">
+<meta name="claude:search" content="A first-person 3D factory-building survival game. Walk the floor, place miners, conveyor belts, smelters, assemblers and generators, and defend the plant with turrets against raids of biomechanical drones from enemy fabricators. Smog from your machines turns the air green and makes waves bigger. Similar to factory-automation and tower-defense games.">
 <link rel="stylesheet" href="style.css">
 </head><body>
 <div id="load"><div class="lc"><h1>Foundry Siege</h1><div class="lbar"><i id="lfill"></i></div><div id="lmsg">Loading game code…</div>
 <!-- CHANGELOG: newest first, keep exactly 5, one short line each. Each new version adds its line on top and drops the bottom one. -->
 <ul id="lchg">
+<li><b>v1.88</b> You start on a plateau with cliffs, ramps and small raids</li>
 <li><b>v1.87</b> Power cables sway, get pushed, fall and spark; new markers</li>
 <li><b>v1.86</b> New beams, lightning, fire, smoke and wall wrecks; Zapper lines up</li>
 <li><b>v1.85</b> Endless world: walk any way, new land keeps coming</li>
 <li><b>v1.84</b> Your game is saved: press Continue to carry on</li>
-<li><b>v1.83</b> Conveyor lifts: worn, oiled steel finish</li>
 </ul></div></div>
 <script>/* loading screen: counts the game's scripts, then the textures each module asks for (every new Image), then hides once the world is built and drawn */
 (function(){const NS=92,L={s:0,i:0,id:0,ready:false},f=document.getElementById('lfill'),m=document.getElementById('lmsg');
@@ -27,12 +27,12 @@
 <canvas id="mm" width="288" height="192"></canvas><div id="fps"></div>
 <div id="sndp"></div><div id="mix"></div>
 <div id="dbg"><h4>Debug <button id="dbX">×</button></h4><div class="tabs"><button data-t="rk" class="on">Rocks</button><button data-t="vs">Visuals</button><button data-t="gr">Grass</button><button data-t="gd">Ground</button></div><div id="tabGd" style="display:none"></div><div id="tabG" style="display:none"></div><div id="tabV" style="display:none"></div><div id="tabR"><div id="dbR"></div><div class="row"><button id="dbReset">Reset</button></div><div class="pr"><input id="pnm" placeholder="Preset name" maxlength="24"><button id="psv">Save preset</button></div><div id="pls"></div><div class="row"><button id="pcp">Copy values</button></div></div><div class="lbl">` toggles · Esc frees the mouse</div></div><div id="toasts"></div><div id="info"></div><div id="hint"></div><button id="act">FIRE</button><div id="bar"></div>
-<div id="ov"><div class="card"><h1>Foundry Siege</h1><div style="font-size:12px;color:#8e96a3;margin:-2px 0 6px">v1.87 · 22 Dec 2026</div><p>An endless world, huge machines, and time to build, until the machine swarm comes for it.</p><ul>
+<div id="ov"><div class="card"><h1>Foundry Siege</h1><div style="font-size:12px;color:#8e96a3;margin:-2px 0 6px">v1.88 · 22 Dec 2026</div><p>An endless world, huge machines, and time to build, until the machine swarm comes for it.</p><ul>
 <li><b>Build.</b> Mine ore with the Zapper, craft parts at the HQ workbench (walk into the dropship), place Frames as ghosts, fit modules from the Build menu (B) and weld them with the Zapper.</li>
 <li><b>Connect.</b> Belt ore and parts between machine ports. Power reaches 34 m from the HQ; chain Power poles beyond that.</li>
-<li><b>Defend.</b> First wave in about 10 minutes. Smog makes waves bigger and sooner. Hits land on the side they come from, so armour that side.</li>
+<li><b>Defend.</b> You start on a plateau: drones can only walk up its ramps. The first small raid comes in about 10 minutes. Smog and every machine you build down below make raids bigger. Hits land on the side they come from, so armour that side.</li>
 <li><b>Win.</b> Feed the HQ's intakes to unlock tiers, then send 500 circuits through an Uplink.</li></ul>
-<p class="keys"><b>Desktop:</b> click to grab the mouse · WASD move · Space jump · click to fire or build · right-click back to Zapper · 1–7 tools · B build · R rotate · M flip · C craft missing · G pack parts · P pause · 🔊 top right for sound.<br><b>Saving:</b> by itself every minute between waves, when you pause and when you leave; Save is top right.<br><b>Phone:</b> left thumb moves, drag right side to look, hold the yellow button to act.</p>
+<p class="keys"><b>Desktop:</b> click to grab the mouse · WASD move · Space jump · click to fire or build · right-click back to Zapper · 1–7 tools · B build · R rotate · M flip · C craft missing · G pack parts · P pause · 🔊 top right for sound.<br><b>Saving:</b> by itself every minute between raids, when you pause and when you leave; Save is top right.<br><b>Phone:</b> left thumb moves, drag right side to look, hold the yellow button to act.</p>
 <button id="go">Start shift</button></div></div>
 <script src="js/00-core.js"></script>
 <script src="js/01-chunks.js"></script>
