@@ -17,6 +17,8 @@ const srv=http.createServer((q,r)=>{let u=decodeURIComponent(q.url.split('?')[0]
   const far=PL.E+PL.L;for(let i=0;i<20;i++)put(far+6,[M('furnace')]);o.near=thCalc();clear();for(let i=0;i<20;i++)put(far+200,[M('furnace')]);o.far=thCalc();put(far+6,[M('filter')]);o.idle=thCalc();blds[blds.length-1].mods[0].on=1;o.filter=thCalc();clear();
   // ---- survived: only when the last drone is gone; the smaller raid later does not lower it
   TH.best=0;waveN=0;spawnQ=[];enemies=[];waveT=999;for(let i=0;i<20;i++)put(far+6,[M('furnace')]);startWave();const T=TH.raid;step(1/30);o.early=TH.best;spawnQ=[];enemies=[];thCheck();o.best=[T,TH.best,+localStorage.getItem('fs-best')];clear();startWave();spawnQ=[];enemies=[];thCheck();o.keep=TH.best===T;
+  // ---- taunt: each call brings one whole raid, the timer starts over, nothing while paused
+  {spawnQ=[];enemies=[];TH.raid=0;waveN=0;waveT=500;plan=null;paused=true;$('bT').click();const p=waveN;paused=false;$('bT').click();const a=[waveN,pts()];dispatchEvent(new KeyboardEvent('keydown',{key:'n'}));o.taunt=[p,...a,waveN,pts(),waveT,document.activeElement===$('bT')];keys.n=0;paused=true;spawnQ=[];TH.raid=0}
   // ---- thousands
   for(let i=0;i<400;i++)put(far+200,[M('furnace')]);waveN=12;P.dead=1;startWave();o.big=[thCalc(),pts(),spawnQ.length];const t0=performance.now();let most=0,max=0;for(let i=0;i<30*40;i++){P.dead=1;hq.hp=hq.mhp;waveT=999;const a=performance.now();step(1/30);max=Math.max(max,performance.now()-a);most=Math.max(most,enemies.length)}o.run=[most,+((performance.now()-t0)/1200).toFixed(2),+max.toFixed(1)];hud();o.txt=$('thr').innerText;
   // ---- save and load keep the raid being fought; saves from before have none
@@ -25,6 +27,7 @@ const srv=http.createServer((q,r)=>{let u=decodeURIComponent(q.url.split('?')[0]
  ck('starts at 6',r.start===6,r.start);ck('one point one grunt, no growth from raids alone',r.first[0]===6&&r.first[1]===6&&r.first[2]===6,r.first);ck('a big factory on the plateau stays small',r.home===12,r.home);ck('turrets, empty frames and blueprints are free',r.free===6,r.free);
  ck('below counts, further out counts more',r.near>25&&r.far>r.near*1.8,[r.near,r.far]);ck('only a running filter lowers it',r.idle>=r.far&&r.filter<r.idle,[r.idle,r.filter]);ck('best only once the raid is beaten',r.early===0&&r.best[0]===r.best[1]&&r.best[1]===r.best[2]&&r.keep,[r.early,...r.best]);
  ck('thousands',r.big[0]>1000&&r.big[1]===r.big[0]&&r.run[0]<=150,[...r.big,...r.run]);
+ ck('taunt',JSON.stringify(r.taunt)==='[0,1,6,2,12,354,false]',r.taunt);
  ck('saves',r.sv[0]===77&&r.sv[1]===0&&r.sv[2]===6,r.sv);
- if(shot){await pg.evaluate(()=>{window.__stop=0});for(const[n,w,h]of[['desk',1280,720],['phone',390,780],['wide',844,390]]){await pg.setViewportSize({width:w,height:h});await pg.evaluate(()=>{thCalc();hud()});await pg.screenshot({path:shot+n+'.png'})}}
+ if(shot){await pg.evaluate(()=>{window.__stop=0});await pg.evaluate(()=>document.body.classList.add('touch'));for(const[n,w,h]of[['desk',1280,720],['phone',390,780],['wide',844,390]]){await pg.setViewportSize({width:w,height:h});await pg.evaluate(()=>{thCalc();hud()});await pg.screenshot({path:shot+n+'.png'})}}
  ck('no errors',!errs.length,errs.slice(0,3));await b.close();srv.close();process.exit(fail?1:0)});

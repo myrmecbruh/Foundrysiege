@@ -474,6 +474,9 @@ Test: node dev/world-test.js [dir] [screenshot prefix].
 - 35-lanes.js doPaint for the Conveyor: the way is settled by the drag's first steps and kept until release; the line only grows, and stops with a message at rock, ore, wrecks, cliffs or when plates run out (silently at a machine). Crossing belts still become junctions, routers are passed over. Corner: let go, drag again from the last belt. Walls still follow the crosshair.
 - Test: `node dev/belt-line-test.js . [screenshot]`.
 
+## v1.94 – Taunt (user, Dec 23: "add 'taunt wave' button to call in next raids")
+- taunt() in js/04-enemies.js starts the next raid now; button #bT under Threat, key N. It can be pressed again while a raid is still running. The timer starts over each time. With several raids out at once, the best counts the largest one, not their sum.
+
 ## v1.93 – Threat replaces smog as what draws raids (user, Dec 23: starts at 6, always under the minimap, a score to survive, one point one grunt)
 - js/04-enemies.js: RAID (numbers), thOf(b), thCalc(), threat(). A raid's budget is exactly Threat: Stalker 1, Wraith 3, Colossus 4. Raid number alone no longer makes raids bigger. The formula is Claude's proposal:
   6 + plateau (half of each finished machine, 6 at most together) + below (each machine 1 + its smoke/4, times 1 + distance past the ramp foot / 200 m). Turret machines, empty frames, belts, walls and blueprints are free; a running air filter counts -1.
