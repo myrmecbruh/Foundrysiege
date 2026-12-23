@@ -1,4 +1,4 @@
-// Threat (v1.92): starts at 6, one point is one Stalker, small on the plateau, grows below and further out, filters lower it, turrets are free, best is kept, thousands do not choke the game.
+// Threat (v1.93): starts at 6, one point is one Stalker, small on the plateau, grows below and further out, filters lower it, turrets are free, best is kept, thousands do not choke the game.
 // usage: node dev/threat-test.js [game dir] [screenshot prefix]
 const {chromium}=require('playwright'),fs=require('fs'),path=require('path'),http=require('http');const dir=path.resolve(process.argv[2]||'.'),shot=process.argv[3];
 const T={'.html':'text/html','.js':'text/javascript','.css':'text/css','.webp':'image/webp','.png':'image/png','.jpg':'image/jpeg'};

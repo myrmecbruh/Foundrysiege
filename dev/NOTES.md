@@ -474,7 +474,7 @@ Test: node dev/world-test.js [dir] [screenshot prefix].
 - 35-lanes.js doPaint for the Conveyor: the way is settled by the drag's first steps and kept until release; the line only grows, and stops with a message at rock, ore, wrecks, cliffs or when plates run out (silently at a machine). Crossing belts still become junctions, routers are passed over. Corner: let go, drag again from the last belt. Walls still follow the crosshair.
 - Test: `node dev/belt-line-test.js . [screenshot]`.
 
-## v1.92 – Threat replaces smog as what draws raids (user, Dec 23: starts at 6, always under the minimap, a score to survive, one point one grunt)
+## v1.93 – Threat replaces smog as what draws raids (user, Dec 23: starts at 6, always under the minimap, a score to survive, one point one grunt)
 - js/04-enemies.js: RAID (numbers), thOf(b), thCalc(), threat(). A raid's budget is exactly Threat: Stalker 1, Wraith 3, Colossus 4. Raid number alone no longer makes raids bigger. The formula is Claude's proposal:
   6 + plateau (half of each finished machine, 6 at most together) + below (each machine 1 + its smoke/4, times 1 + distance past the ramp foot / 200 m). Turret machines, empty frames, belts, walls and blueprints are free; a running air filter counts -1.
 - threat() is cached for half a game second; call thCalc() for a fresh value. TH = {v, home, out, raid, best}; best is kept in localStorage fs-best across games and only rises when a raid's last drone is gone (thCheck).
@@ -491,3 +491,14 @@ Test: node dev/world-test.js [dir] [screenshot prefix].
 - Looks: 34-enemies.js has a 12-float instance; iD.x stretches legs (Wraith: limbs outwards), iD.y swells the shell along the normals, FOE_SET.gene = belly height and swelling in metres. Bodies keep their shape while dying.
 - A message names the fabricator by compass side and what changed (evTell). In a test on paper, against guns only, shells reach about .16 after 3 raids, .35 after 6 and .75 after 10.
 - Test: `node dev/evolve-test.js . [screenshot prefix]`.
+
+## v1.92 – six alien regions beyond the plateau (roadmap phase 3; user on the six concept pictures: "those look great. begin building them all")
+- js/01-regions.js: past the plateau map the world is split into regions about 300 m across (RG.C tiles between middles). Near ring: Parasol Reef, Giants' Rest, Glass Surf; next: Brine Stairs, Lodestone Thicket; Ember Columns further out, then everything mixed. Places, borders and sizes are Claude's choices, easy to change (rgCell, RG_RING1, RG_FAR). rgW(x, y) = share of each region at a tile place; everything regional blends by it.
+- Table mountains, one or two tiers of 7 m, each with ramps: rgBlock (one large in 2 x 2 chunks, or small ones), rgMake (heights and tiles). Each keeps inside its own chunks, so they never touch and nobody gets shut in. plK and gY answer for them as for the plateau, so all height rules from v1.88 hold. rgLand is cached and warmed one ring ahead (rgWarm), so walking stays smooth.
+- Heights reach the shaders in one wrapping picture (RG.tex, unit 4) of the 7 x 7 chunks round you, plateau included. RG.t1/t2 (units 6 and 2) hold the region shares, brine level (rgWet) and glowing cracks (rgHot) for the ground shader (RG_GLSL).
+- Light and air: js/85-region-air.js wraps skyState and tints the painted mountains. Plants: one community per region at the end of HAB in 16-grass.js, none in brine pools. Stones and cliff rock take a regional tint.
+- Landmarks: js/86-landmarks.js. rgMarks(cx, cy) places them on level ground, clear of ore; feet are rock tiles (no building) and circles nobody walks through (terrH). RG_KIND = kinds, numbers, sizes. Drawn at true heights (LV=0) through the minerals' painted-surface path (matOf), pictures fetched when a region first comes into view. In tx/rg*_m.webp, 1 - alpha is glow.
+- Sources models/regions: make_regions.ps1 runs bake_regions.py (Blender, one set per region) and region_ps.jsx (Photoshop), then finish_regions.py. bake_regions.py also runs with pip's bpy: `python3 bake_regions.py -- work 3 512 draft` takes 15 s.
+- No new ores yet: the region materials come with the production chain rework.
+- Saves: terrain.gen 3. Older saves get the regions unless something is built beyond the plateau map; then RG.on stays false and their land stays flat.
+- Test: `node dev/regions-test.js .` (half a minute).

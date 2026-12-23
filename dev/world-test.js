@@ -13,7 +13,7 @@ const srv=http.createServer((q,r)=>{let u=q.url.split('?')[0];if(u==='/')u='/ind
   o.idx=[[-1,-1],[-500,300],[143,95],[90000,-70000]].every(([x,y])=>{const i=y*W+x;return tX(i)===x&&tY(i)===y&&lX(2*y*LW+2*x+1)===2*x+1&&lY(2*y*LW+2*x+1)===2*y});
   // reach the same place from two sides
   go(1000,-800);const A=land(20,-17);for(let k=0;k<20;k++)go(1000-k*60,-800+k*90);o.dropped=land(20,-17)===null;go(4000,-3000);go(1100,-900);o.same=A&&land(20,-17)===A;
-  o.home=land(0,0)+land(2,1)===home0;o.count=chunks.size;o.rock=[...chunks.values()].filter(c=>!c.home).reduce((a,c)=>a+c.tiles.length,0)/[...chunks.values()].filter(c=>!c.home).length;o.rockHome=[...chunks.values()].filter(c=>c.home).reduce((a,c)=>a+c.tiles.length,0)/6;
+  o.home=land(0,0)+land(2,1)===home0;o.count=chunks.size;o.rock=[...chunks.values()].filter(c=>!c.home).reduce((a,c)=>a+c.tiles.filter(i=>!rgFoot(tX(i),tY(i))).length,0)/[...chunks.values()].filter(c=>!c.home).length;o.rockHome=[...chunks.values()].filter(c=>c.home).reduce((a,c)=>a+c.tiles.length,0)/6;
   // nothing sticks to a dropped chunk
   o.clean=[...rock.m.keys()].every(i=>chHere(tX(i),tY(i)))&&nodes.every(n=>chHere(n[0],n[1]));
   // mine a node a bit, leave, return

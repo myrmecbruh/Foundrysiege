@@ -14,7 +14,7 @@ function updEnemy(e,dt){if(e.hit>0)e.hit-=dt;
  if(best===null)return moveTo(e,hq.cx,hq.cy,dt);const b=grid.get(best),bx=tX(best)+.5,by=tY(best)+.5;
  if(b){const q=rectD(e,b);if(q[2]<.4+EN[e.t].r)return bite(e,b,dt);moveTo(e,q[0],q[1],dt)}
  else moveTo(e,bx+e.ox,by+e.oy,dt)}
-// ---- Threat (v1.92) [gospel, Dec 23]: one number for how much the hivemind sends. It starts at RAID.first and grows as you expand; one point makes one Stalker (a Wraith costs 3, a Colossus 4).
+// ---- Threat (v1.93) [gospel, Dec 23]: one number for how much the hivemind sends. It starts at RAID.first and grows as you expand; one point makes one Stalker (a Wraith costs 3, a Colossus 4).
 // How it grows is Claude's proposal: a finished machine counts 1, more if it smokes, half on the plateau, where all of them together add RAID.home at most, so raids up there stay small [gospel, Dec 22].
 // Below, every machine counts in full [gospel, Dec 22], and more the further out it stands. Turret machines never count. Running air filters count against it.
 const RAID={first:6,home:6,half:.5,smoke:4,far:200,gap:240,tough:10,alive:150};

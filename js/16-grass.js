@@ -34,7 +34,10 @@ const HAB=[
  {n:'Warm vents',sp:{tube:40,hand:26,updrip:26,hoops:8}},                // open ground
  {n:'Lantern hollow',sp:{bulb:38,maze:30,scroll:17,hoops:15}},           // open ground
  {n:'Rock garden',sp:{coral:36,plates:33,knot:21,tent:10}},              // round the grey stone
- {n:'Salt field',sp:{coil:36,cells:30,bellows:22,cage:12}}];             // round ore
+ {n:'Salt field',sp:{coil:36,cells:30,bellows:22,cage:12}},              // round ore
+ // the six regions (01-regions.js), one community each on open ground
+ {n:'Reef floor',sp:{maze:30,plates:26,bulb:26,updrip:18}},{n:'Bone yard',sp:{tent:36,hoops:30,coral:22,cage:12}},{n:'Glass sand',sp:{needle:44,harp:32,ribbon:24}},
+ {n:'Brine edge',sp:{cells:38,bellows:34,coil:28}},{n:'Iron scrub',sp:{knot:34,hand:28,scroll:22,ribbon:16}},{n:'Ember cracks',sp:{hand:36,tube:34,coral:30}}];
 for(const h of HAB){h.l=Object.entries(h.sp).map(([k,w])=>[FK[k],w]);h.t=h.l.reduce((a,q)=>a+q[1],0)}
 const habPick=(h,r)=>{let q=r*HAB[h].t;for(const[i,w]of HAB[h].l)if((q-=w)<0)return i;return HAB[h].l[0][0]};
 let habO=[0,0],habKey='';
@@ -43,6 +46,7 @@ function habInit(){habKey=mapSeed;const s=Math.abs(mapSeed|0);habO=[s%977+.5,(s>
 function habAt(x,z,j){if(habKey!==mapSeed)habInit();const w=(vnoise(x+habO[0],z+habO[1],11)-.5)*7+(j-.5)*5,tx=Math.floor(x/S),tz=Math.floor(z/S),cx=Math.floor((tx-10)/CS),cz=Math.floor((tz-10)/CS);
  let o=99;for(let v=cz;v*CS<=tz+10;v++)for(let u=cx;u*CS<=tx+10;u++){const c=chunks.get(chK(u,v));if(c)for(const n of c.nodes)o=Math.min(o,Math.hypot((n[0]+.5)*S-x,(n[1]+.5)*S-z))}if(o+w<13)return 4;
  const R=Math.min(5,Math.ceil((5-w)/S));for(let v=-R;v<=R;v++)for(let u=-R;u<=R;u++)if(Math.hypot(u,v)*S+w<5&&rock.get((tz+v)*W+tx+u))return 3; // stone close by
+ if(RG.on){const g=rgW(tx,tz);let q=j;for(let n=1;n<=RG_N;n++)if((q-=g[n])<0)return 4+n}
  const a=vnoise(x+habO[0]+300,z+habO[1],62)+(vnoise(x+habO[0],z+habO[1]+90,17)-.5)*.22+(j-.5)*.05,b=vnoise(x+habO[0],z+habO[1]+700,70)+(vnoise(x+habO[0]+50,z+habO[1],17)-.5)*.22+(j-.5)*.05;return a>.56?0:b>.5?1:2}
 // c.cl: the clusters of a chunk, c.fl: its plants, one array per kind [x, z, roll, size, ...]. floraAll and floraCl hold only what is near you
 let grassP=null,grassU={},grassDirty=true,floraAll=null,floraCl=null,floraAt=[1e9,1e9],floraN=0;
@@ -52,7 +56,7 @@ function floraClusters(c){const key=VIS.clut+':'+GRS.clusters+':'+GRS.csize;if(c
  const r=chRand(c.cx,c.cy,3),n=Math.round(CM*CM/10000*GRS.clusters*Math.min(VIS.clut,3)),cl=[];
  for(let k=0;k<n;k++){const x=(c.cx+r())*CM,z=(c.cy+r())*CM,j=r(),h=habAt(x,z,j),
   // kinds also gather: a slow noise per community steers the choice, so neighbours are often the same kind
-  q0=Math.abs(((vnoise(x+h*131+habO[1],z+habO[0],13)-.5)*1.7+.5)*.78+r()*.22),q=Math.min(.9999,q0>1?2-q0:q0),ty=habPick(h,q),rad=GRS.csize*(.45+r()*.9);cl.push({x,z,ty,rad,h})}
+  q0=Math.abs(((vnoise(x+h*131+habO[1],z+habO[0],13)-.5)*1.7+.5)*.78+r()*.22),q=Math.min(.9999,q0>1?2-q0:q0),ty=habPick(h,q),rad=GRS.csize*(.45+r()*.9);if(rgPool(x/S,z/S))continue;cl.push({x,z,ty,rad,h})}
  return c.cl=cl}
 // soil stain under each cluster: soft radial gradient on a chunk's colour picture (06-ground2d.js), K pixels a tile
 function floraStain(g,cl,K,ch){const ga=hx(GRS.colA),gb=hx(GRS.colB);for(const c of cl){if(!chNear(ch,c.x/S,c.z/S,c.rad*1.5/S))continue;const so=FLORA[c.ty].soil,m=mod(c.x*7.3+c.z,1),col=[0,1,2].map(k=>Math.round(so[k]*.5+(ga[k]*(1-m)+gb[k]*m)*255*.5)),
@@ -61,13 +65,14 @@ function floraStain(g,cl,K,ch){const ga=hx(GRS.colA),gb=hx(GRS.colB);for(const c
 const GE=.68; // metres kept clear round stones and crystals
 function*floraGrow(ch){const cl=floraClusters(ch),per=FLORA.map(()=>[]),big=new Map(),foot=[]; // big: 1 m grid of the large plants placed so far, so they don't grow through each other
  chAround(ch,q=>{for(const n of q.nodes){const o=ore.get(n[1]*W+n[0]);if(!o||!chNear(ch,n[0],n[1],8))continue;const i=nI(n),x=(n[0]+.5)*S,z=(n[1]+.5)*S; // where the crystals stand (same placement as render)
-  for(let j=0;j<3;j++){const sc=(j?1.7:3.4)*(.85+hash(i*37+j)*.3),a=j/3*6.28+hash(i+j)*2,rr=j?1.6+hash(i*41+j)*.6:0,M_=MESH['m_'+o.t+((i+j)%3)];foot.push([x+Math.cos(a)*rr,z+Math.sin(a)*rr,(M_&&M_.fr||.45)*sc+GE])}}});
+  for(let j=0;j<3;j++){const sc=(j?1.7:3.4)*(.85+hash(i*37+j)*.3),a=j/3*6.28+hash(i+j)*2,rr=j?1.6+hash(i*41+j)*.6:0,M_=MESH['m_'+o.t+((i+j)%3)];foot.push([x+Math.cos(a)*rr,z+Math.sin(a)*rr,(M_&&M_.fr||.45)*sc+GE])}}
+  if(!q.home)for(const m of rgMarks(q.cx,q.cy))for(const f of m.feet)foot.push([f[0],f[1],f[2]+GE])});
  // each plant gets its own random stream (map seed, chunk, cluster, plant), so a plant skipped near a crystal doesn't shift every plant after it
  let sd=1,hit=0,X=0,Z=0;const r=()=>(sd=(sd*16807)%2147483647)/2147483647,sz=GRS.size,s0=Math.floor(chRand(ch.cx,ch.cy,4)()*4294967296)|0,stone=q=>{const M_=MESH['rock'+q[5]],R=(M_&&M_.fr||.45)*q[2]*.95+GE;if((q[0]-X)**2+(q[1]-Z)**2<R*R)hit=1};
  for(let ci=0;ci<cl.length;ci++){if(ci%4===3)yield;const c=cl[ci],n=Math.round(FLORA[c.ty].den*PI*c.rad*c.rad*GRS.dens/100);
   for(let j=0;j<n;j++){sd=(Math.imul(s0^Math.imul(ci+1,0x9E3779B1)^Math.imul(j+1,0x85EBCA77),0x27D4EB2F)>>>0)%2147483646+1;r();let t2=c.ty;if(r()<.10){t2=habPick(c.h,r());if(r()<.6*Math.min(1,FLORA[c.ty].den/FLORA[t2].den/3+.3))continue}const f=FLORA[t2];
    const g=Math.sqrt(-2*Math.log(r()+1e-6))*c.rad*.55,b=r()*2*PI,x=X=c.x+Math.cos(b)*g,z=Z=c.z+Math.sin(b)*g,ro=r(),q=r(),edge=Math.exp(-g*g/(c.rad*c.rad)),sc=(f.r0[0]+(f.r0[1]-f.r0[0])*q)*(.6+.4*edge)*sz;hit=0;
-   if(f.gap){const R=f.gap*sc,gx=Math.floor(x),gz=Math.floor(z);for(let v=-1;v<=1&&!hit;v++)for(let u=-1;u<=1&&!hit;u++){const l=big.get((gz+v)*W+gx+u);if(l)for(let k=0;k<l.length;k+=3)if((l[k]-x)**2+(l[k+1]-z)**2<(l[k+2]+R)**2){hit=1;break}}
+   if(rgPool(x/S,z/S))continue;if(f.gap){const R=f.gap*sc,gx=Math.floor(x),gz=Math.floor(z);for(let v=-1;v<=1&&!hit;v++)for(let u=-1;u<=1&&!hit;u++){const l=big.get((gz+v)*W+gx+u);if(l)for(let k=0;k<l.length;k+=3)if((l[k]-x)**2+(l[k+1]-z)**2<(l[k+2]+R)**2){hit=1;break}}
     if(hit)continue;const key=gz*W+gx,l=big.get(key);if(l)l.push(x,z,R);else big.set(key,[x,z,R])}
    for(const o of foot)if((o[0]-x)**2+(o[1]-z)**2<o[2]*o[2]){hit=1;break}if(!hit)rocksBy(x,z,3.6,stone);if(hit)continue;
    per[t2].push(x,z,ro,sc)}}
