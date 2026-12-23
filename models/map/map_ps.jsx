@@ -1,4 +1,4 @@
-// Photoshop finish of the fullscreen map's pictures (v1.96). Replace @DIR@ with the folder of the raw renders, run with DoJavaScript. Leaves other documents alone.
+// Photoshop finish of the fullscreen map's pictures (v1.99). Replace @DIR@ with the folder of the raw renders, run with DoJavaScript. Leaves other documents alone.
 (function(){var DIR='@DIR@',ru=app.preferences.rulerUnits,dd=app.displayDialogs,prev=app.documents.length?app.activeDocument:null;app.preferences.rulerUnits=Units.PIXELS;app.displayDialogs=DialogModes.NO;
  function done(d){d.close(SaveOptions.DONOTSAVECHANGES)}
  try{

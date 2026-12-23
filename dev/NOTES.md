@@ -474,6 +474,12 @@ Test: node dev/world-test.js [dir] [screenshot prefix].
 - 35-lanes.js doPaint for the Conveyor: the way is settled by the drag's first steps and kept until release; the line only grows, and stops with a message at rock, ore, wrecks, cliffs or when plates run out (silently at a machine). Crossing belts still become junctions, routers are passed over. Corner: let go, drag again from the last belt. Walls still follow the crosshair.
 - Test: `node dev/belt-line-test.js . [screenshot]`.
 
+## v1.96 – liquid metal (user, Dec 23: "resources dropped by enemies"; picked "Liquid metal, a new material")
+- js/87-liquid.js, item key lm. A killed drone leaves a heap once its body has melted (LQ.L, saved as world.liquid). Within 3.2 m it flows into the backpack; Store all puts it in the HQ. It cannot ride belts and has no recipe yet: the production chain decides its uses.
+- Claude's numbers: as much as the drone cost in Threat (1, 3, 4), 15 for a fabricator; heaps closer than 1.6 tiles merge, 300 heaps at most, they never vanish. lqSpot moves a heap off buildings, rock and cliffs.
+- Meant to be fetched later by the player's own drones [gospel]: LQ.L is the list they need.
+- Drawn by the enemies' mirror shader (foeAdd 'lm'). Sources models/liquid_metal. Test: `node dev/liquid-test.js . [screenshot prefix]`.
+
 ## v1.95 – Taunt (user, Dec 23: "add 'taunt wave' button to call in next raids")
 - taunt() in js/04-enemies.js starts the next raid now; button #bT under Threat, key N. It can be pressed again while a raid is still running. The timer starts over each time. With several raids out at once, the best counts the largest one, not their sum.
 
@@ -509,7 +515,22 @@ Test: node dev/world-test.js [dir] [screenshot prefix].
 ## v1.94 – the slab under the world (user's screenshot: dark untextured ground near Brine Stairs)
 - The 1200 m slab under everything (11-render.js) was drawn with the ground's height added per corner. About 600 m from home a corner lay over the plateau, went up 12 m and tilted the slab through the ground, or over the sky. It now has its own layer 'base', drawn at true height (LV = 0). Anything much larger than a tile must be drawn that way.
 
-## v1.96 – fullscreen map with fog of war on M (user, Dec 23: "reassign M to a fullscreen map. add fog of war to that")
+## v1.97 – rock LODs retopologised (user: "can you do a smart retopo on rock LODs?")
+- Fault: the light versions of cliffs, boulders and lodestone were the close-up models run through Decimate with their texture layout attached. Every seam (cliff0 has 532 pieces) tore, so blocks became stretched shards.
+- models/lod/retopo_lods.py (Blender, also runs with pip's bpy, 15 s a set) reads the close-up models from the game's own data files, welds them, melts gaps narrower than a set width (voxel remesh), reduces them as one skin, lays them out afresh and carries the finished pictures over by looking up the spot in front of each texel. Lodestone needles are rebuilt one by one as plain spikes. finish_lods.py writes tx/cliff_l_*, tx/min_stone_l_*, tx/rg5_l_*.
+- Run: `blender -b --factory-startup --python models/lod/retopo_lods.py -- <game> <work> <cliff|stone|rg5> write`, then `python models/lod/finish_lods.py <game> <work> cliff stone rg5`. ALWAYS run it again after rebaking models/cliffs, models/minerals or models/regions: those still write the old kind of light version.
+- Cliffs: `_l` 900 triangles, new `_f` 280 (CL_LOD, CL_LODR in 84-cliffs.js: from 45 and 95 m, table mountains 28 and 60 m; was 70 and 36 m). Boulders `_l` 230. Light versions use their own sheet: matOf in 41-minerals.js, RG_LOW in 86-landmarks.js.
+- bmesh remove_doubles and dissolve_degenerate hang on some of these meshes in pip's bpy 5.3.1; the weld is done in numpy.
+
+## v1.98 – region fixes after the user's first look (Dec 23)
+- Dark ground, second cause: the slab under everything lay 5 cm below the ground, and rounding in triangles that large let it through at some spots. It now lies 3 m down (11-render.js).
+- Ghost frames and previews are see-through and write no depth, so they must come after everything solid: txDraw(1) draws the solid parts, txDraw(2) the ghosts, called after drawGrass. Before, landmarks, cliffs, plants and enemies painted over them.
+- Ember Columns ground (user: "they should interact more with the ground layer, perhaps in bump height? also make hexagons very irregular"): rgH gives irregular slabs (warped Voronoi) with the distance and direction to the nearest edge. Cracks are 20 cm deep: the view ray is followed to the floor or the far wall. Width and heat vary along the way.
+- Salt mounds can be climbed: rgTop reads a height map from the model itself, terrH uses it. Their tiles still count as stone, so nothing is built on them.
+- Watertight: `python models/regions/check_tight.py .` shoots rays at all 17 models. Salt mounds ended above the ground on some sides, columns missed side walls, the lip of the glass waves crossed itself; sets 3, 4 and 6 were baked again.
+- Glass waves now use a light version from models/lod too (set rg3; run it again after baking set 3).
+
+## v1.99 – fullscreen map with fog of war on M (user, Dec 23: "reassign M to a fullscreen map. add fog of war to that")
 - js/87-map.js, #map in style.css. M or a tap on the minimap opens it, M / Esc / Close shuts it. Drag, wheel or pinch. The game keeps running. Flip moved from M to H.
 - Fog: MP.seen, 12 x 12 cells of 4 tiles for each chunk. A player uncovers 48 tiles (96 m, the minimap's height), a finished building 14 tiles; both numbers are Claude's choice. Uncovered places out of sight are darker and show no drones; fabricators show once their place is uncovered. The minimap has no fog.
 - Saved with the world as SV_W.seen. Older saves start with the land round their buildings.

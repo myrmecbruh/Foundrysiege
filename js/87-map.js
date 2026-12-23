@@ -1,4 +1,4 @@
-// ---------- fullscreen map with fog of war (v1.96): M, or tap the minimap ----------
+// ---------- fullscreen map with fog of war (v1.99): M, or tap the minimap ----------
 // Pictures: tx/map_fog.jpg (a seamless bank of fog) and tx/map_marks.png (HQ, fabricator, drones, you; seen from above), made in Blender and Photoshop (models/map).
 // Fog: MP.seen holds, for every chunk somebody has been near, 12 x 12 cells of MPC x MPC tiles; 1 = uncovered. Players uncover MP.R tiles round them, finished buildings MP.RB.
 //   It belongs to the world in a save (SV_W.seen), so players of one world will share it. Saves without it start with what stands near their buildings.

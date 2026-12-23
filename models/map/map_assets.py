@@ -1,4 +1,4 @@
-# Fullscreen map pictures (v1.96): the fog of war tile and the map marks, seen from straight above.
+# Fullscreen map pictures (v1.99): the fog of war tile and the map marks, seen from straight above.
 # blender -b <file> -P map_assets.py -- <what> <out dir>     what: fog | arrow (no file needed), ship (hq_ship.blend), fab, stalker, wraith, colossus (enemies_v2.blend)
 # Marks: 256 x 256, see-through, game east = right, north = up (the arrow points right).
 import bpy,sys,math
