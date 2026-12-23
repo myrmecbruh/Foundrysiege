@@ -113,6 +113,10 @@ const RG_GLSL=`uniform sampler2D uR1,uR2;uniform float uRO;
 /* broken slabs: x distance to the nearest edge in cells, y the slab's own number, zw the way from that edge into the slab */
 vec4 rgH(vec2 p){vec2 i=floor(p),f=p-i,mr=vec2(0.),mg=mr;float m=9.;for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){vec2 g=vec2(x,y),r=g+h2(i+g)-f;float q=dot(r,r);if(q<m){m=q;mr=r;mg=g;}}
  float e=9.;vec2 n=vec2(0.);for(int y=-2;y<=2;y++)for(int x=-2;x<=2;x++){vec2 g=mg+vec2(x,y),r=g+h2(i+g)-f,k=r-mr;float l=dot(k,k);if(l>1e-4){k/=sqrt(l);float q=dot(.5*(mr+r),k);if(q<e){e=q;n=-k;}}}return vec4(e,h3(vec3(i+mg,5.)),n);}
+/* how far magma has seeped to this spot, 0 to 1, and what it looks like in a crack: m metres to the crack's middle, l that level. a = how much of the spot it covers */
+float gMag=0.;
+vec4 rgSeep(vec2 p,float m,float l,float aa){float wd=l*l*.02+l*.013-.003,f=smoothstep(wd+aa,wd-aa,m)*smoothstep(.03,.2,l),n=vn(vec3(p*5.,23.))*.6+vn(vec3(p*13.,24.))*.4,q=clamp(1.-m/max(wd,.001),0.,1.),t=clamp(l*1.15-.4+q*.4-n*.4,0.,1.);
+ return vec4(mix(vec3(.3,.045,.006),vec3(1.5,.75,.2),t*t),f);}
 void rgG(vec3 w,float sl,float ny,float d,inout vec3 N,inout vec3 b,inout float gh,inout vec2 sp,inout vec3 em){vec2 p=w.xz;vec4 A=textureLod(uR1,p/${RG_NM.toFixed(1)},0.),B=textureLod(uR2,p/${RG_NM.toFixed(1)},0.);float t=A.x+A.y+A.z+A.w+B.x+B.y;if(t<.004)return;
  float lm=clamp(dot(b,vec3(.33))/.2,.45,1.7),lg=vn(vec3(p*.12,3.))*.7+.15,md=vn(vec3(p*.6,6.))*.6+vn(vec3(p*1.7,6.))*.4,ly=sl>0.?vn(vec3(w.y*1.6+fb(w*.3)*2.4,(abs(w.x)+abs(w.z))*.03,2.)):.5,h0=gh,dt=mix(lm,1.,sl*.6),fr=1.-smoothstep(60.,160.,d);vec3 c=vec3(0.);float g=0.;vec2 s=vec2(0.);
  vec3 cr=A.x+A.y+B.x>.004?vor(p*.23+vec2(md,lg)*1.3):vec3(1.);float ck=(1.-smoothstep(.0,.045,cr.y))*fr*(1.-sl);
@@ -132,6 +136,11 @@ void rgG(vec3 w,float sl,float ny,float d,inout vec3 N,inout vec3 b,inout float 
    float cr=vn(vec3(q*2.6,20.))*.6+vn(vec3(q*8.,21.))*.4,ml=smoothstep(.62,.40,cr);vec3 fc=mix(vec3(.55,.13,.015),vec3(1.85,1.18,.46),ml*ml),wc=vec3(1.5,.5,.09)*(.22+.78*dn*dn)*(.55+.7*vn(vec3(q*7.,4.)));
    em+=mix(wc,fc,fl)*op*hot*(.35+.65*smoothstep(.0,.05,wd))*B.y;k=mix(k,mix(k*.45*(1.-.7*dn),vec3(.012,.01,.01),fl),op);}
   float s0=clamp((x.x-wd)/lipw,0.,1.);vec2 gr=x.zw*(1.-s0)*(1.-s0)*.75*(1.-op)+(vec2(h3(vec3(x.y*91.,1.,2.)),h3(vec3(x.y*57.,3.,2.)))-.5)*.2-x.zw*up*.16;N=normalize(mix(N,normalize(vec3(N.x*.7-gr.x,1.,N.z*.7-gr.y)),B.y*(1.-sl)));
+  // magma seeps from a vein into the cracks round it: those the ground has already, elsewhere fine ones in the slab
+  float ds=max(x.x-wd,0.)/K;gMag=hot*(1.-sl)*(1.-op)*B.y*(1.-smoothstep(.0,max(.25,.3+.8*wv+.7*(md-.5)),ds));
+  {vec3 v=vor((p+wp*.4)*.95+vec2(md,lg)*.7);float md_=v.y*.52,a2=aa/K,ow=1.-clamp(gCk.z+gCk.w,0.,1.),fd=1.-smoothstep(35.,70.,d),cl=(1.-smoothstep(.0,.03+a2,md_-.008))*ow*fd*(1.-op)*(1.-sl);k*=1.-.75*cl;
+   if(gMag>.02){vec4 z=rgSeep(p,md_,gMag,a2),y=rgSeep(p,gCk.x,gMag,a2),u=rgSeep(p,gCk.y,gMag,a2);float fo=z.a*ow*fd,f0=y.a*gCk.z,f1=u.a*gCk.w,f=clamp(fo+f0+f1,0.,1.);vec3 e=z.rgb*fo+y.rgb*f0+u.rgb*f1;em+=e*(.4+.6*fd);k*=1.-.9*f;
+    float hm=min(min(mix(9.,md_,step(.5,ow)),mix(9.,gCk.x,step(.3,gCk.z))),mix(9.,gCk.y,step(.3,gCk.w)));em+=vec3(.22,.05,.007)*gMag*gMag*(1.-f)*exp(-hm*16.)*fd;N=normalize(mix(N,vec3(0.,1.,0.),f*.85));}}
   c+=k*B.y;g+=(mix(.62-.4*lp+x.y*.22+.12*md,.0,op))*B.y;s+=vec2(.2*(1.-op)*(1.-.5*lp),24.)*B.y;}
  b=mix(b,c/t,t);gh=mix(gh,g/t,t);sp=mix(sp,s/t,t);}
 `;

@@ -538,6 +538,11 @@ Test: node dev/world-test.js [dir] [screenshot prefix].
 - chColour (06-ground2d.js) now blends region colours smoothly, also on the minimap.
 - Pictures: models/map. Test: `node dev/map-test.js . [screenshot prefix]`.
 
+## v1.99.1 – magma seeps into the ground's cracks (user, Dec 23: "shouldn't magma seep into the coal-ground cracks? thats what i meant")
+- The ground layers tell how far the nearest crack of their own is: `gCk` in js/07-gl.js (xy = metres to it in the ore crust and between the stones, zw = how much of each layer is here), set in lay()/gnd().
+- js/01-regions.js: `gMag` = how far magma has come from a vein (1 at its edge, 0 after 0.25 to about 1.5 m, uneven). `rgSeep()` fills a crack by that level: narrower, redder, then dark. Bare slabs get fine cracks of their own (Voronoi), so there is always something to seep into.
+- A new ground texture with cracks near Ember Columns should also set a crack distance and go through rgSeep().
+
 ## v2.00 – mineral ground, and everything sits in the soil (user, Dec 23: "make ground textures for each mineral deposit looking at real reference to create procedural ground textures. blend all mineral deposits and nature props into the ground seamlessly")
 - js/06-mineral-ground.js. Ground of iron, copper and coal: tx/gr_<ore>_c.webp (colour, height in alpha) and _n.webp (direction, shine), repeating every 3 m; the ground shader mixes two shifted samples so no repeat shows. Stones that stand out reach furthest, so the edge is loose gravel.
 - What the reference photos showed: iron = red clay with dark ironstone and pale chips; copper = grey-brown rubble with malachite crusts and a little azurite; coal = black slack and shale chips with rusty yellow stains.
