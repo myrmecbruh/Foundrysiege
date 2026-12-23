@@ -72,8 +72,8 @@ void main(){vec3 Vv=normalize(uCam-vW),fn=normalize(cross(dFdx(vW),dFdy(vW)));if
  o1=vec4(b,.25+.75*clamp(bh,0.,1.));o2=vec4(n.xz*.5+.5,gSp.x*uG3.z,gSp.y*uG3.w/100.);
 #else
  /* the foot: the ground's own colour, relief and shine where it stands, up to a ragged line; higher on what faces up, where soil settles */
- if(vGb>0.&&dist<150.){float ab=vW.y-gHt(vW.xz)-(vDk.x==0.?vDk.y:0.);if(ab<vGb*3.5){vec4 q,w;if(gcAt(vW.xz+normalize(vN).xz*max(ab,0.)*.9,q,w)){float r=vn(vW*7.)*.6+vn(vW*19.+3.)*.4,up=smoothstep(.35,.9,n.y);gk=1.-smoothstep(-.1,.28,ab/(vGb*(1.+1.6*up))-r*.62-(q.a-.6)*.35*step(ab,vGb));gk=max(gk,1.-smoothstep(0.,.18*vGb,ab));gk*=min(1.,uGcP.z);
-  b=mix(b,q.rgb,gk);vec2 g=w.rg*2.-1.;vec3 gn_=vec3(g.x,sqrt(max(.1,1.-dot(g,g))),g.y);n=normalize(mix(n,gn_,gk*(1.-.45*smoothstep(0.,vGb,ab))));gcS=vec2(w.b,w.a*100.);xm.b*=1.-gk;xm.g*=1.-gk;gw*=1.-gk;moss*=1.-gk;}}}
+ if(vGb>0.&&dist<150.){float ab=vW.y-gHt(vW.xz)-(vDk.x==0.?vDk.y:0.);if(ab<vGb*3.5){vec4 q,w;if(gcAt(vW.xz-normalize(vN).xz*max(ab,0.)*(.9+smoothstep(.1,-.4,normalize(vN).y)*1.2),q,w)){float r=vn(vW*7.)*.6+vn(vW*19.+3.)*.4,up=smoothstep(.35,.9,n.y);gk=1.-smoothstep(-.1,.28,ab/(vGb*(1.+1.6*up))-r*.62-(q.a-.6)*.35*step(ab,vGb));gk=max(gk,1.-smoothstep(0.,.18*vGb,ab));gk*=min(1.,uGcP.z);
+  b=mix(b,q.rgb,gk);vec2 g=w.rg*2.-1.;vec3 gn_=vec3(g.x,sqrt(max(.1,1.-dot(g,g))),g.y);n=normalize(mix(n,gn_,gk*(1.-.45*smoothstep(0.,vGb,ab))));gcS=vec2(w.b*(1.-.75*smoothstep(0.,vGb,ab)),w.a*100.);xm.b*=1.-gk;xm.g*=1.-gk;gw*=1.-gk;moss*=1.-gk;}}}
 #endif
  float d=max(dot(n,uL),0.);vec3 V=normalize(uCam-vW),Hh=normalize(uL+V);float spS=(uGS>.5&&uTex>.5?gSp.x*uG3.z:uTex>.5?.08:uMoss>.5?uSpS*(.3+1.2*xm.b):.35)*(1.-moss*.8),sh_=uGS>.5&&uTex>.5?max(1.,gSp.y*uG3.w):uTex>.5?12.:uMoss>.5?uSpH:40.;spS=mix(spS,gcS.x,gk);sh_=mix(sh_,max(1.,gcS.y),gk);float sp=pow(max(dot(n,Hh),0.),sh_)*spS*d;
  vec3 c=b*(mix(uGnd,uSky,n.y*.5+.5)*.8+d*uLC)+sp*uLC+gE+b*gw*2.2;if(uMoss>.5&&uMt>0.){vec3 rf=reflect(-V,n);c+=(b*.9+.012)*uMt*(1.-gk)*(.3+xm.b)*(1.-moss)*(1.-cav*.8)*mix(uGnd*.5,uSky*1.4+uFog*.5,smoothstep(-.15,.5,rf.y));}

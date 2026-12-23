@@ -1,4 +1,4 @@
-// ---------- mineral ground and soft feet (v1.95) ----------
+// ---------- mineral ground and soft feet (v1.98) ----------
 // 1. MG: the ground round each deposit has its own stones and soil. Pictures: tx/gr_<ore>_c.webp (colour, height in alpha) and _n.webp (direction, shine),
 //    made by models/ground (Blender, then Photoshop). They repeat every MG_M metres; the shader never shows the same spot twice next to each other (mgTap).
 //    A new ore needs its two pictures, a place in MG_K and one in MG_DUST, nothing else.
@@ -17,12 +17,12 @@ function mgSplat(ch){const K=SPK,w=(CS+2*SPM)*K,c=MG.raw.getContext('2d'),g=MG.c
  c.setTransform(1,0,0,1,0,0);c.globalCompositeOperation='source-over';c.fillStyle='#000';c.fillRect(0,0,w,w);c.globalCompositeOperation='lighter';c.translate((SPM-ch.cx*CS)*K,(SPM-ch.cy*CS)*K);const R=GRD.minM/S;
  chAround(ch,q=>{for(const n of q.nodes){const o=ore.get(n[1]*W+n[0]),i=o?MG_K.indexOf(o.t):-1;if(i<0||!chNear(ch,n[0],n[1],SPM+R))continue;const px=(n[0]+.5)*K,py=(n[1]+.5)*K,r=R*K,gr=c.createRadialGradient(px,py,0,px,py,r),col='#'+['ff0000','00ff00','0000ff'][i];gr.addColorStop(0,col+'ff');gr.addColorStop(.35,col+'e0');gr.addColorStop(1,col+'00');c.fillStyle=gr;c.fillRect(px-r,py-r,2*r,2*r)}});
  g.clearRect(0,0,CS*K,CS*K);g.drawImage(MG.raw,-SPM*K,-SPM*K);return MG.cv}
-const MG_GLSL=()=>`uniform mediump sampler2DArray uMgC,uMgN;uniform sampler2D uMgS;uniform float uMgA;
+const MG_GLSL=()=>`uniform mediump sampler2DArray uMgC,uMgN;uniform sampler2D uMgS;uniform float uMgA;const float mgR=1./${(CH_N*CM).toFixed(2)};
 /* the picture at p, moved to another spot of itself every metre or so, by slow noise */
 void mgTap(vec2 p,float l,out vec4 c,out vec4 n){float k=vn(vec3(p*.33,4.))*9.,i=floor(k),f=k-i;vec2 u=p/${MG_M.toFixed(1)},dx=dFdx(u),dy=dFdy(u),a=u+h2(vec2(i,3.)),b=u+h2(vec2(i+1.,3.));vec4 c0=textureGrad(uMgC,vec3(a,l),dx,dy),c1=textureGrad(uMgC,vec3(b,l),dx,dy);
  float t=smoothstep(-.12,.12,(c1.a+f)-(c0.a+1.-f));c=mix(c0,c1,t);n=mix(textureGrad(uMgN,vec3(a,l),dx,dy),textureGrad(uMgN,vec3(b,l),dx,dy),t);}
 /* weight falls with distance from the ore; stones that stand out reach furthest, so the edge is loose gravel on the ordinary soil */
-void mgG(vec2 p,float flatK,inout vec3 b,inout float gh,inout vec2 sp,inout vec3 N,inout vec3 em){if(uMgA<=0.||flatK<=0.)return;vec2 wp=p+(vec2(fb(vec3(p*.5,51.)),fb(vec3(p*.5,57.)))-.5)*3.;vec3 S=textureLod(uMgS,wp/${(CH_N*CM).toFixed(2)},0.).rgb*uMgA;float m=max(S.r,max(S.g,S.b));if(m<.01)return;
+void mgG(vec2 p,float flatK,inout vec3 b,inout float gh,inout vec2 sp,inout vec3 N,inout vec3 em){if(uMgA<=0.||flatK<=0.)return;/* nothing near: out, before the costly noise */{vec2 q=p*mgR;const float r=1.5*mgR;vec3 a=textureLod(uMgS,q+vec2(r,r),0.).rgb+textureLod(uMgS,q+vec2(-r,r),0.).rgb+textureLod(uMgS,q+vec2(r,-r),0.).rgb+textureLod(uMgS,q+vec2(-r,-r),0.).rgb;if(a.r+a.g+a.b<.004)return;}vec2 wp=p+(vec2(fb(vec3(p*.5,51.)),fb(vec3(p*.5,57.)))-.5)*3.;vec3 S=textureLod(uMgS,wp*mgR,0.).rgb*uMgA;float m=max(S.r,max(S.g,S.b));if(m<.01)return;
  int l=S.r>=m?0:S.g>=m?1:2;vec3 du=l==0?vec3(${MG_DUST[0]}):l==1?vec3(${MG_DUST[1]}):vec3(${MG_DUST[2]});vec4 c,n;mgTap(p,float(l),c,n);
  float e=m*2.1+(fb(vec3(p*1.3,61.))-.5)*.5,k=smoothstep(.0,.22,e+c.a*1.1-1.12)*flatK,h=smoothstep(.0,.9,e)*flatK;
  b=mix(b,du*clamp(dot(b,vec3(.33))/.2,.5,1.5),h*.6*(1.-k));b=mix(b,c.rgb*uG2.z,k);gh=mix(gh,c.a,k);sp=mix(sp,vec2(n.b*.9,mix(10.,70.,n.b)),k);em*=1.-k;
@@ -33,10 +33,11 @@ const GC={T:null,key:''},GC_L=[{c:3,n:16,px:128,u:8},{c:12,n:16,px:64,u:5}];
 function gcInit(){const G=gl;GC.T=GC_L.map(L=>{const R=L.n*L.px,t=[0,1].map(()=>{const x=G.createTexture();G.activeTexture(G.TEXTURE8);G.bindTexture(G.TEXTURE_2D,x);G.texImage2D(G.TEXTURE_2D,0,G.RGBA8,R,R,0,G.RGBA,G.UNSIGNED_BYTE,null);for(const p of[G.TEXTURE_MIN_FILTER,G.TEXTURE_MAG_FILTER])G.texParameteri(G.TEXTURE_2D,p,G.LINEAR);return x}),f=G.createFramebuffer();
   G.bindFramebuffer(G.FRAMEBUFFER,f);G.framebufferTexture2D(G.FRAMEBUFFER,G.COLOR_ATTACHMENT1,G.TEXTURE_2D,t[0],0);G.framebufferTexture2D(G.FRAMEBUFFER,G.COLOR_ATTACHMENT2,G.TEXTURE_2D,t[1],0);G.drawBuffers([G.NONE,G.COLOR_ATTACHMENT1,G.COLOR_ATTACHMENT2]);G.clearColor(0,0,0,0);G.clear(G.COLOR_BUFFER_BIT);return{t,f,slot:[],R}});G.activeTexture(G.TEXTURE0)}
 // called right after the ground was drawn, with its program and settings still in place. Draws the squares that are new or out of date, nearest first
-function gcTick(){const G=gl;if(!GC.T)gcInit();const base=[JSON.stringify(GRD),MG.ok,mapSeed,RG.on,PL.on,VIS.bump].join();let on=false;
+// (a few per picture: all at once is five million costly pixels, and while the game loads they would be drawn over and over)
+function gcTick(){const G=gl;if(TXR.pend)return;if(!GC.T)gcInit();const base=[JSON.stringify(GRD),mapSeed,RG.on,PL.on,VIS.bump].join();let on=false;
  GC_L.forEach((L,li)=>{const T=GC.T[li],a=Math.floor(P.x/L.c),b=Math.floor(P.z/L.c),h=L.n/2,todo=[];
   for(let y=b-h+1;y<b+h;y++)for(let x=a-h+1;x<a+h;x++){const i=mod(y,L.n)*L.n+mod(x,L.n),cx=Math.floor((x+.5)*L.c/CM),cy=Math.floor((y+.5)*L.c/CM),g=gvSlots[mod(cy,CH_N)*CH_N+mod(cx,CH_N)],r=RG.slot[mod(cy,CH_N)*CH_N+mod(cx,CH_N)],k=base+x+'|'+y+'|'+(g?g[2]:0)+(r&&r[0]===cx&&r[1]===cy?'r':'');if(T.slot[i]!==k)todo.push([x,y,i,k,Math.max(Math.abs(x-a),Math.abs(y-b))])}
-  if(!todo.length)return;todo.sort((p,q)=>p[4]-q[4]);if(todo.length<100)todo.length=Math.min(todo.length,li?2:6);
+  if(!todo.length)return;todo.sort((p,q)=>p[4]-q[4]);todo.length=Math.min(todo.length,todo.length<60?(li?2:6):li?6:16);
   if(!on){on=true;G.disable(G.DEPTH_TEST);G.enable(G.SCISSOR_TEST)}G.bindFramebuffer(G.FRAMEBUFFER,T.f);
   for(const[x,y,i,k]of todo){const X=(x+.5)*L.c,Z=(y+.5)*L.c,s=2/L.c,vx=mod(x,L.n)*L.px,vy=mod(y,L.n)*L.px,cx=Math.floor(X/CM),cy=Math.floor(Z/CM);T.slot[i]=k;G.viewport(vx,vy,L.px,L.px);G.scissor(vx,vy,L.px,L.px);
    LV=0;dlSet(UG);G.uniformMatrix4fv(UG.uVP,false,[s,0,0,0, 0,0,.001,0, 0,s,0,0, -X*s,-Z*s,0,1]);G.uniform3f(UG.uCam,X,li?40:4,Z);
@@ -52,16 +53,16 @@ const GC_GLSL=`uniform sampler2D uGcC,uGcN,uGcF;uniform vec4 uGcP;
 bool gcAt(vec2 p,out vec4 c,out vec4 n){vec2 q=abs(p-uGcP.xy);float d=max(q.x,q.y),f=smoothstep(17.,20.5,d);c=vec4(0.);n=vec4(.5,.5,.03,.1);if(uGcP.z<=0.||d>83.)return false;if(f>0.)c=textureLod(uGcF,p/${(GC_L[1].c*GC_L[1].n).toFixed(1)},0.)*f;if(f<1.){vec2 u=p/${(GC_L[0].c*GC_L[0].n).toFixed(1)};c+=textureLod(uGcC,u,0.)*(1.-f);n=mix(textureLod(uGcN,u,0.),n,f);}return c.a>.2;}
 `;
 // ---- loose pieces of the ore half sunk in the soil round a deposit, thinning out, and small stones at the foot of boulders ----
-function mgRubble(n,o,x,z,i){const d=Math.hypot(x-P.x,z-P.z);if(d>46||GRD.rub<=0)return;const N=Math.round(24*GRD.rub/100);
+function mgRubble(n,o,x,z,i){const d=Math.hypot(x-P.x,z-P.z);if(d>46||GRD.rub<=0||rgBehind(x,z,8))return;const N=Math.round(24*GRD.rub/100);
  for(let j=0;j<N;j++){const u=hash(i*71+j*3+1),a=hash(i*73+j*5+2)*2*PI,r=1.9+u*u*4.2,X=x+Math.cos(a)*r,Z=z+Math.sin(a)*r,tx=Math.floor(X/S),tz=Math.floor(Z/S);if(grid.get(tz*W+tx)||plK(tx,tz)===1)continue;
   const nm='m_'+o.t+'k'+(j%CHUNKS),M=MESH[nm];if(!M)continue;const s=(.14+.30*Math.pow(hash(i*79+j*7),2.2))*(1-u*.35)*Math.min(1,(46-d)/8);GB=.05+s*.16;put(nm,X,s*M.lift*(.05+.4*hash(i*83+j)),Z,hash(i*89+j)*6.28,M.rest[0]+(hash(i*97+j)-.5)*.5,M.rest[1]+(hash(i*101+j)-.5)*.5,s,s,s,WHITE1,0)}GB=0}
 const WHITE1=[1,1,1];
 // soil banked up round something with a foot of R metres and size s; left out where anything is built. Returns how high it stands at that foot
 function mgHeap(x,z,R,s){const d=Math.hypot(x-P.x,z-P.z);if(d>70||GRD.heap<=0||GSTYLE<.5)return 0;const r=R*1.55+.25;for(let v=Math.floor((z-r)/S);v<=(z+r)/S;v++)for(let u=Math.floor((x-r)/S);u<=(x+r)/S;u++)if(grid.get(v*W+u)||plK(u,v)===1||plK(u,v)===2)return 0;
- const i=Math.round(x*13+z*7),h=Math.min(.5,.10+s*.085)*GRD.heap/100*Math.min(1,(70-d)/20),q=GB;GB=50;put('heap'+(i&3),x,0,z,hash(i)*6.28,0,0,r,h,r,WHITE1,0);GB=q;return h*.4}
-// the heaps are drawn by the ground shader, right after the ground, so they are the same ground, only higher
+ const i=Math.round(x*13+z*7),h=Math.min(.5,.10+s*.085)*GRD.heap/100*Math.min(1,(70-d)/20),q=GB;GB=50;if(!rgBehind(x,z,r+1))put('heap'+(i&3),x,0,z,hash(i)*6.28,0,0,r,h,r,WHITE1,0);GB=q;return h*.4}
+// the heaps are drawn by the ground shader, just before the ground (what they cover isn't worked out twice), so they are the same ground, only higher
 function mgHeaps(){LV=PL.on?-999:0;dlSet(UG);for(let k=0;k<4;k++){const b=BT['heap'+k];if(!b||!b.n)continue;const M=MESH['heap'+k];gl.bindVertexArray(M.vao);gl.bindBuffer(gl.ARRAY_BUFFER,IB);gl.bufferData(gl.ARRAY_BUFFER,b.arr.subarray(0,b.n*20),gl.DYNAMIC_DRAW);gl.drawArraysInstanced(gl.TRIANGLES,0,M.count,b.n)}}
 // small stones at the foot of a boulder
-function mgStones(r){const d=Math.hypot(r[0]-P.x,r[1]-P.z);if(d>38||r[2]<.7||GRD.rub<=0)return;const i=Math.round(r[0]*13+r[1]*7),N=Math.min(12,Math.round((3+r[2]*2.2)*GRD.rub/100));
+function mgStones(r){const d=Math.hypot(r[0]-P.x,r[1]-P.z);if(d>38||r[2]<.7||GRD.rub<=0||rgBehind(r[0],r[1],r[2]*2+2))return;const i=Math.round(r[0]*13+r[1]*7),N=Math.min(12,Math.round((3+r[2]*2.2)*GRD.rub/100));
  for(let j=0;j<N;j++){const u=hash(i*71+j*3+1),a=hash(i*73+j*5+2)*2*PI,R=r[2]*(.42+u*u*.75),X=r[0]+Math.cos(a)*R,Z=r[1]+Math.sin(a)*R,tx=Math.floor(X/S),tz=Math.floor(Z/S);if(grid.get(tz*W+tx)||plK(tx,tz)===1)continue;
   const s=r[2]*(.05+.13*Math.pow(hash(i*79+j*7),2))*Math.min(1,(38-d)/8);GB=.04+s*.2;put('rock'+(hash(i*83+j)*ROCKLOW|0)+'_l',X,-s*.12,Z,hash(i*89+j)*6.28,(hash(i*97+j)-.5)*.6,(hash(i*101+j)-.5)*.6,s,s,s,r[8],0)}GB=0}

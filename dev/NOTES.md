@@ -470,9 +470,27 @@ Test: node dev/world-test.js [dir] [screenshot prefix].
 - beltArrow() in 83-markers.js: a big solid arrow over the conveyor preview, white, red where it can't go. It leans towards the camera up to 57 degrees, so it is never seen edge-on.
 - Stills: `node dev/cable-test.js . /tmp/x day pfront,pside,pslant,baway,btoward,bacross`.
 
+## v1.98 – mineral ground, and everything sits in the soil (user, Dec 23: "make ground textures for each mineral deposit looking at real reference to create procedural ground textures. blend all mineral deposits and nature props into the ground seamlessly")
+- js/06-mineral-ground.js. Ground of iron, copper and coal: tx/gr_<ore>_c.webp (colour, height in alpha) and _n.webp (direction, shine), repeating every 3 m; the ground shader mixes two shifted samples so no repeat shows. Stones that stand out reach furthest, so the edge is loose gravel.
+- What the reference photos showed: iron = red clay with dark ironstone and pale chips; copper = grey-brown rubble with malachite crusts and a little azurite; coal = black slack and shale chips with rusty yellow stains.
+- A new ore needs its two pictures, a kind in models/ground/bake_ground.py, a place in MG_K and one in MG_DUST. The map of where ores lie has one colour channel per ore, so a fourth needs a second map.
+- Soft feet: GC keeps a picture of the ground from above round the player (near 48 m, far 192 m), drawn by the ground shader itself, a few squares a picture. To blend something: set GB = metres of its foot to blend before put(), 0 again after; its own shader needs gcSet(U) after anything that uses texture units 5, 8 or 9.
+- Soil heaps (models/ground/heaps.py) stand at the foot of deposits and boulders, drawn by the ground shader just before the ground; none where something is built or on rock. mgRubble and mgStones scatter loose pieces. Looks only: nothing blocks or can be mined.
+- Never let gcTick run while pictures are loading: redrawing it for each one made loading five times slower in the software renderer. Now it loads as before, and a picture costs about 10% more there.
+- Sources models/ground: make_ground.ps1 (Blender, then Photoshop), then finish_ground.py. Ground lab sliders (js/45-ground-dbg.js): min, minM, rub, heap, feet.
+
 ## v1.90 – belt drags lay a straight line (user: "When clicking and dragging a belt, they should stay in a straight line")
 - 35-lanes.js doPaint for the Conveyor: the way is settled by the drag's first steps and kept until release; the line only grows, and stops with a message at rock, ore, wrecks, cliffs or when plates run out (silently at a machine). Crossing belts still become junctions, routers are passed over. Corner: let go, drag again from the last belt. Walls still follow the crosshair.
 - Test: `node dev/belt-line-test.js . [screenshot]`.
+
+## v1.96 – liquid metal (user, Dec 23: "resources dropped by enemies"; picked "Liquid metal, a new material")
+- js/87-liquid.js, item key lm. A killed drone leaves a heap once its body has melted (LQ.L, saved as world.liquid). Within 3.2 m it flows into the backpack; Store all puts it in the HQ. It cannot ride belts and has no recipe yet: the production chain decides its uses.
+- Claude's numbers: as much as the drone cost in Threat (1, 3, 4), 15 for a fabricator; heaps closer than 1.6 tiles merge, 300 heaps at most, they never vanish. lqSpot moves a heap off buildings, rock and cliffs.
+- Meant to be fetched later by the player's own drones [gospel]: LQ.L is the list they need.
+- Drawn by the enemies' mirror shader (foeAdd 'lm'). Sources models/liquid_metal. Test: `node dev/liquid-test.js . [screenshot prefix]`.
+
+## v1.95 – Taunt (user, Dec 23: "add 'taunt wave' button to call in next raids")
+- taunt() in js/04-enemies.js starts the next raid now; button #bT under Threat, key N. It can be pressed again while a raid is still running. The timer starts over each time. With several raids out at once, the best counts the largest one, not their sum.
 
 ## v1.93 – Threat replaces smog as what draws raids (user, Dec 23: starts at 6, always under the minimap, a score to survive, one point one grunt)
 - js/04-enemies.js: RAID (numbers), thOf(b), thCalc(), threat(). A raid's budget is exactly Threat: Stalker 1, Wraith 3, Colossus 4. Raid number alone no longer makes raids bigger. The formula is Claude's proposal:
@@ -502,3 +520,13 @@ Test: node dev/world-test.js [dir] [screenshot prefix].
 - No new ores yet: the region materials come with the production chain rework.
 - Saves: terrain.gen 3. Older saves get the regions unless something is built beyond the plateau map; then RG.on stays false and their land stays flat.
 - Test: `node dev/regions-test.js .` (half a minute).
+
+## v1.94 – the slab under the world (user's screenshot: dark untextured ground near Brine Stairs)
+- The 1200 m slab under everything (11-render.js) was drawn with the ground's height added per corner. About 600 m from home a corner lay over the plateau, went up 12 m and tilted the slab through the ground, or over the sky. It now has its own layer 'base', drawn at true height (LV = 0). Anything much larger than a tile must be drawn that way.
+
+## v1.97 – rock LODs retopologised (user: "can you do a smart retopo on rock LODs?")
+- Fault: the light versions of cliffs, boulders and lodestone were the close-up models run through Decimate with their texture layout attached. Every seam (cliff0 has 532 pieces) tore, so blocks became stretched shards.
+- models/lod/retopo_lods.py (Blender, also runs with pip's bpy, 15 s a set) reads the close-up models from the game's own data files, welds them, melts gaps narrower than a set width (voxel remesh), reduces them as one skin, lays them out afresh and carries the finished pictures over by looking up the spot in front of each texel. Lodestone needles are rebuilt one by one as plain spikes. finish_lods.py writes tx/cliff_l_*, tx/min_stone_l_*, tx/rg5_l_*.
+- Run: `blender -b --factory-startup --python models/lod/retopo_lods.py -- <game> <work> <cliff|stone|rg5> write`, then `python models/lod/finish_lods.py <game> <work> cliff stone rg5`. ALWAYS run it again after rebaking models/cliffs, models/minerals or models/regions: those still write the old kind of light version.
+- Cliffs: `_l` 900 triangles, new `_f` 280 (CL_LOD, CL_LODR in 84-cliffs.js: from 45 and 95 m, table mountains 28 and 60 m; was 70 and 36 m). Boulders `_l` 230. Light versions use their own sheet: matOf in 41-minerals.js, RG_LOW in 86-landmarks.js.
+- bmesh remove_doubles and dissolve_degenerate hang on some of these meshes in pip's bpy 5.3.1; the weld is done in numpy.
