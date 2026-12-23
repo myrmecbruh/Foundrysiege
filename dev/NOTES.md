@@ -508,3 +508,10 @@ Test: node dev/world-test.js [dir] [screenshot prefix].
 
 ## v1.94 – the slab under the world (user's screenshot: dark untextured ground near Brine Stairs)
 - The 1200 m slab under everything (11-render.js) was drawn with the ground's height added per corner. About 600 m from home a corner lay over the plateau, went up 12 m and tilted the slab through the ground, or over the sky. It now has its own layer 'base', drawn at true height (LV = 0). Anything much larger than a tile must be drawn that way.
+
+## v1.97 – region fixes after the user's first look (Dec 23)
+- Dark ground, second cause: the slab under everything lay 5 cm below the ground, and rounding in triangles that large let it through at some spots. It now lies 3 m down (11-render.js).
+- Ghost frames and previews are see-through and write no depth, so they must come after everything solid: txDraw(1) draws the solid parts, txDraw(2) the ghosts, called after drawGrass. Before, landmarks, cliffs, plants and enemies painted over them.
+- Ember Columns ground (user: "they should interact more with the ground layer, perhaps in bump height? also make hexagons very irregular"): rgH gives irregular slabs (warped Voronoi) with the distance and direction to the nearest edge. Cracks are 20 cm deep: the view ray is followed to the floor or the far wall. Width and heat vary along the way.
+- Salt mounds can be climbed: rgTop reads a height map from the model itself, terrH uses it. Their tiles still count as stone, so nothing is built on them.
+- Watertight: `python models/regions/check_tight.py .` shoots rays at all 17 models. Salt mounds ended above the ground on some sides, columns missed side walls, the lip of the glass waves crossed itself; sets 3, 4 and 6 were baked again.

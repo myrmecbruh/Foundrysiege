@@ -110,7 +110,9 @@ function rgDraw(){for(const m of RG.mesh.values()){if(rgBehind((m.cx+.5)*CM,(m.c
 function rgSet(u){if(u._r1===undefined){const p=gl.getParameter(gl.CURRENT_PROGRAM);u._r1=1;gl.uniform1i(gl.getUniformLocation(p,'uR1'),6);gl.uniform1i(gl.getUniformLocation(p,'uR2'),2);u._ro=gl.getUniformLocation(p,'uRO')}gl.uniform1f(u._ro,RG.on&&PL.on?1:0);if(RG.t1){gl.activeTexture(gl.TEXTURE6);gl.bindTexture(gl.TEXTURE_2D,RG.t1);gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,RG.t2);gl.activeTexture(gl.TEXTURE0)}}
 // the ground of each region: a tint over the fine detail of the ordinary ground, plus its own large pattern. b colour, gh relief, sp shine, em glow; sl 1 on cliffs, d distance
 const RG_GLSL=`uniform sampler2D uR1,uR2;uniform float uRO;
-vec4 rgH(vec2 p){const vec2 r=vec2(1.,1.7320508);vec2 a=mod(p,r)-.5*r,b=mod(p-.5*r,r)-.5*r,g=dot(a,a)<dot(b,b)?a:b,q=abs(g);return vec4(p-g,.5-max(dot(q,r*.5),q.x),0.);}
+/* broken slabs: x distance to the nearest edge in cells, y the slab's own number, zw the way from that edge into the slab */
+vec4 rgH(vec2 p){vec2 i=floor(p),f=p-i,mr=vec2(0.),mg=mr;float m=9.;for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){vec2 g=vec2(x,y),r=g+h2(i+g)-f;float q=dot(r,r);if(q<m){m=q;mr=r;mg=g;}}
+ float e=9.;vec2 n=vec2(0.);for(int y=-2;y<=2;y++)for(int x=-2;x<=2;x++){vec2 g=mg+vec2(x,y),r=g+h2(i+g)-f,k=r-mr;float l=dot(k,k);if(l>1e-4){k/=sqrt(l);float q=dot(.5*(mr+r),k);if(q<e){e=q;n=-k;}}}return vec4(e,h3(vec3(i+mg,5.)),n);}
 void rgG(vec3 w,float sl,float ny,float d,inout vec3 N,inout vec3 b,inout float gh,inout vec2 sp,inout vec3 em){vec2 p=w.xz;vec4 A=textureLod(uR1,p/${RG_NM.toFixed(1)},0.),B=textureLod(uR2,p/${RG_NM.toFixed(1)},0.);float t=A.x+A.y+A.z+A.w+B.x+B.y;if(t<.004)return;
  float lm=clamp(dot(b,vec3(.33))/.2,.45,1.7),lg=vn(vec3(p*.12,3.))*.7+.15,md=vn(vec3(p*.6,6.))*.6+vn(vec3(p*1.7,6.))*.4,ly=sl>0.?vn(vec3(w.y*1.6+fb(w*.3)*2.4,(abs(w.x)+abs(w.z))*.03,2.)):.5,h0=gh,dt=mix(lm,1.,sl*.6),fr=1.-smoothstep(60.,160.,d);vec3 c=vec3(0.);float g=0.;vec2 s=vec2(0.);
  vec3 cr=A.x+A.y+B.x>.004?vor(p*.23+vec2(md,lg)*1.3):vec3(1.);float ck=(1.-smoothstep(.0,.045,cr.y))*fr*(1.-sl);
@@ -120,8 +122,17 @@ void rgG(vec3 w,float sl,float ny,float d,inout vec3 N,inout vec3 b,inout float 
  if(A.w>.004){float f=B.z+.05*(md-.5)+.4*smoothstep(.001,.02,1.-ny),tr=f*26.,q=fract(tr),pool=smoothstep(.402,.392,f)*(1.-sl),rim=smoothstep(.386,.398,f)*(1.-smoothstep(.405,.425,f))*(1.-sl);float st=smoothstep(0.,.12,q)*(1.-smoothstep(.75,1.,q));
   vec3 k=mix(vec3(.27,.175,.12),vec3(.38,.29,.215),st*.6+md*.4)*mix(1.,dt,.5);k=mix(k,mix(vec3(.25,.155,.105),vec3(.42,.335,.26),ly),sl);k=mix(k,vec3(.45,.4,.345),rim*.8);float dp=smoothstep(.4,.27,f);vec3 wa=mix(vec3(.2,.31,.28),vec3(.05,.185,.2),dp);wa=mix(wa,vec3(.27,.17,.13),smoothstep(.62,.8,vn(vec3(p*.12,30.)))*.5);k=mix(k,wa,pool);c+=k*A.w;N=normalize(mix(N,vec3(.05*sin(p.x*2.1+md*8.),1.,.05*sin(p.y*2.4+md*7.)),pool*A.w));g+=mix(h0*.5+st*.35+rim*.8,.2+.02*sin(p.x*3.+md*9.),pool)*A.w;s+=mix(vec2(.08,14.),vec2(.7,90.),pool)*A.w;}
  if(B.x>.004){vec3 k=mix(vec3(.165,.06,.03),vec3(.265,.11,.055),smoothstep(.3,.7,lg*.5+md*.5))*dt;k=mix(k,mix(vec3(.13,.045,.028),vec3(.28,.115,.062),ly),sl);k*=1.-.75*ck;c+=k*B.x;g+=(h0-ck*.5)*B.x;s+=sp*B.x;}
- if(B.y>.004){vec4 x=rgH(p*.52);float id=h3(vec3(x.xy*3.1,5.)),e=smoothstep(.0,.07,x.z),hot=smoothstep(.56,.68,B.w+.12*(id-.5));vec3 k=mix(vec3(.04,.036,.04),vec3(.085,.075,.075),id)*mix(1.,dt,.6)*(.35+.65*e);k=mix(k,vec3(.09,.07,.065)*(.6+.6*vn(vec3((w.x+w.z)*1.7,w.y*.2,1.))),sl);
-  float cg=(1.-smoothstep(.0,.055,x.z))*hot*(1.-sl),ha=(1.-smoothstep(.0,.3,x.z))*hot*(1.-sl);em+=(vec3(1.9,1.25,.5)*cg+vec3(.5,.16,.03)*ha*.5)*B.y;c+=k*B.y;g+=(e*.7+id*.25)*B.y;s+=vec2(.22*e,26.)*B.y;}
+ if(B.y>.004){ /* Ember Columns: slabs of crust with sunken cracks. You look into a crack at an angle: the ray goes down to the floor, or ends on the far wall */
+  const float K=.4,D=.2;vec2 wp=(vec2(vn(vec3(p*.16,2.)),vn(vec3(p*.16,7.)))-.5)*5.+(vec2(vn(vec3(p*1.1,3.)),vn(vec3(p*1.1,8.)))-.5)*.75+(vec2(vn(vec3(p*4.3,3.)),vn(vec3(p*4.3,8.)))-.5)*.19;vec4 x=rgH((p+wp)*K);
+  float hot=smoothstep(.47,.66,B.w+.16*(vn(vec3(p*.33,12.))-.5)),wv=vn(vec3(p*.55,15.)),wd=mix(.008,.05,wv)+hot*mix(.022,.1,wv*wv),aa=length(fwidth(p))*K*.5+.002,op=smoothstep(wd+aa,wd-aa,x.x)*(1.-sl),nr=1.-smoothstep(30.,60.,d),lipw=.05+.13*x.y;
+  float lp=1.-smoothstep(0.,lipw,x.x-wd),up=smoothstep(0.,.05,x.x-wd)*(1.-smoothstep(.05,.2,x.x-wd));
+  vec3 k=mix(vec3(.036,.032,.035),vec3(.085,.074,.072),x.y*.7+.3*lg)*mix(1.,dt,.75)*(.75+.5*md);k=mix(k,vec3(.105,.07,.05),smoothstep(.5,.75,lg)*.35);k*=1.-.45*lp;k=mix(k,k*vec3(1.5,.8,.6),hot*(1.-smoothstep(.0,.3,x.x-wd)));k=mix(k,vec3(.09,.07,.065)*(.6+.6*vn(vec3((w.x+w.z)*1.7,w.y*.2,1.))),sl);
+  float ha=(1.-smoothstep(0.,.16,x.x-wd))*(1.-op)*hot*(1.-sl);em+=vec3(.42,.12,.02)*ha*ha*(.5+.9*md)*B.y;
+  if(op>0.){vec3 V=normalize(uCam-w);vec2 q=p;float fl=1.,dn=.8;if(nr>0.){vec2 st=-V.xz/max(V.y,.12)*D;float sl_=length(st);if(sl_>.9)st*=.9/sl_;vec4 y=rgH((p+st+wp)*K);float wf=wd*.8;fl=mix(1.,1.-smoothstep(wf-.006,wf+.012,y.x),nr);dn=mix(.8,clamp((wd-x.x)/max(y.x-x.x,.001),0.,1.),nr);q=p+st;}
+   float cr=vn(vec3(q*2.6,20.))*.6+vn(vec3(q*8.,21.))*.4,ml=smoothstep(.62,.40,cr);vec3 fc=mix(vec3(.55,.13,.015),vec3(1.85,1.18,.46),ml*ml),wc=vec3(1.5,.5,.09)*(.22+.78*dn*dn)*(.55+.7*vn(vec3(q*7.,4.)));
+   em+=mix(wc,fc,fl)*op*hot*(.35+.65*smoothstep(.0,.05,wd))*B.y;k=mix(k,mix(k*.45*(1.-.7*dn),vec3(.012,.01,.01),fl),op);}
+  float s0=clamp((x.x-wd)/lipw,0.,1.);vec2 gr=x.zw*(1.-s0)*(1.-s0)*.75*(1.-op)+(vec2(h3(vec3(x.y*91.,1.,2.)),h3(vec3(x.y*57.,3.,2.)))-.5)*.2-x.zw*up*.16;N=normalize(mix(N,normalize(vec3(N.x*.7-gr.x,1.,N.z*.7-gr.y)),B.y*(1.-sl)));
+  c+=k*B.y;g+=(mix(.62-.4*lp+x.y*.22+.12*md,.0,op))*B.y;s+=vec2(.2*(1.-op)*(1.-.5*lp),24.)*B.y;}
  b=mix(b,c/t,t);gh=mix(gh,g/t,t);sp=mix(sp,s/t,t);}
 `;
 // ---- stones and the map picture ----

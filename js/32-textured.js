@@ -76,13 +76,14 @@ function txPut(key,A,bright,glow,hit,lampS,clip,off){const Q=TXG?TXR.qg:TXR.q;if
 const txAdd=(A,v)=>{const B=A.slice();for(let i=0;i<3;i++)B[9+i]+=A[i]*v[0]+A[3+i]*v[1]+A[6+i]*v[2];return B};
 // turn about the slot axis ax through point c by angle a
 function txSpin(A,ax,c,a){const i=(ax+1)%3,j=(ax+2)%3,s=Math.sin(a),k=Math.cos(a),B=A.slice();for(let r=0;r<3;r++){B[i*3+r]=A[i*3+r]*k+A[j*3+r]*s;B[j*3+r]=A[j*3+r]*k-A[i*3+r]*s}for(let r=0;r<3;r++)B[9+r]=A[9+r]+[0,1,2].reduce((t,q)=>t+(A[q*3+r]-B[q*3+r])*c[q],0);return B}
-const _txFlush=flush;flush=function(L,tr,scr=false){_txFlush(L,tr,scr);if(L!==''||tr||scr||!TXR.P)return;txDraw()};
+const _txFlush=flush;flush=function(L,tr,scr=false){_txFlush(L,tr,scr);if(L!==''||tr||scr||!TXR.P)return;txDraw(1)};
 // draws everything queued with txPut; also used for the zapper in your view (43-zapper.js)
-function txDraw(){let any=false;for(const k in TXR.q)if(TXR.q[k].n)any=true;for(const k in TXR.qg)if(TXR.qg[k].n)any=true;if(!any)return;
+// w: 1 = only the solid ones; 2 = only the ghosts, which are see-through and must come after everything solid (11-render.js)
+function txDraw(w){if(!TXR.P)return;let any=false;if(w!==2)for(const k in TXR.q)if(TXR.q[k].n)any=true;if(w!==1)for(const k in TXR.qg)if(TXR.qg[k].n)any=true;if(!any)return;
  const th=haze(),k=Math.min(1,th/80),SKY=skyState(time),u=TXR.u,fog=lerp3(SKY.hor,[SKY.hor[0]*.7+.08,SKY.hor[1]*.75+.1,SKY.hor[2]*.4+.02],k),amb=.35+.65*SKY.day;gl.useProgram(TXR.P);dlSet(u);gl.uniformMatrix4fv(u.uVP,false,VP);gl.uniform3f(u.uL,SKY.L[0],Math.max(.05,SKY.L[1]),SKY.L[2]);gl.uniform3fv(u.uLC,SKY.LC.map(x=>x*(1-k*.3)));gl.uniform3fv(u.uCam,eye());gl.uniform3fv(u.uFog,fog);
  gl.uniform3f(u.uSky,Math.max(.12,SKY.zen[0]*1.4+.1*amb),Math.max(.14,SKY.zen[1]*1.3+.1*amb),Math.max(.2,SKY.zen[2]*1.2+.1*amb));gl.uniform3f(u.uGnd,.3*amb+.06,.27*amb+.06,.24*amb+.08);gl.uniform1f(u.uFD,VIS.fog?.0055+Math.min(th,150)*.00012:0);gl.uniform1i(u.uC,7);gl.uniform1i(u.uNr,8);gl.uniform1i(u.uM,9);
  const pass=Q=>{for(const key in Q){const q=Q[key];if(!q.n)continue;const v=TXR.vao[key],t=TXR.tex[key.slice(0,-1)];if(v&&t){gl.uniform1f(u._lf,key.startsWith('cable')?0:LV);t.forEach((x,i)=>{gl.activeTexture(gl.TEXTURE7+i);gl.bindTexture(gl.TEXTURE_2D,x)});gl.bindVertexArray(v[0]);gl.bindBuffer(gl.ARRAY_BUFFER,TXR.ib);gl.bufferData(gl.ARRAY_BUFFER,q.a.subarray(0,q.n*20),gl.DYNAMIC_DRAW);gl.drawArraysInstanced(gl.TRIANGLES,0,v[1],q.n)}q.n=0}};
- pass(TXR.q);let g=false;for(const k in TXR.qg)if(TXR.qg[k].n)g=true;
+ if(w!==2)pass(TXR.q);let g=false;if(w!==1)for(const k in TXR.qg)if(TXR.qg[k].n)g=true;
  if(g){const bl=gl.isEnabled(gl.BLEND);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);pass(TXR.qg);gl.depthMask(true);if(!bl)gl.disable(gl.BLEND)}
  gl.activeTexture(gl.TEXTURE0);gl.bindVertexArray(null);gl.useProgram(prog)}
 // frames and their modules

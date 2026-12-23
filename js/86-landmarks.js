@@ -27,7 +27,15 @@ function rgMarks(cx,cy){if(!RG.on||rgHome(cx,cy))return[];rgFresh();const key='m
  return l}
 // ---- feet: tiles that count as stone, and circles nobody walks through ----
 function rgFoot(x,y){if(!RG.on)return false;const X=(x+.5)*S,Z=(y+.5)*S;for(const m of rgMarks(Math.floor(x/CS),Math.floor(y/CS)))if(m.wall)for(const f of m.feet)if(Math.hypot(f[0]-X,f[1]-Z)<f[2]+.75)return true;return false}
-{const _t=terrH;terrH=function(x,z){let h=_t(x,z);if(!RG.on)return h;const cx=Math.floor(x/CM),cy=Math.floor(z/CM);if(rgHome(cx,cy))return h;for(const m of rgMarks(cx,cy))if(m.wall)for(const f of m.feet)if((f[0]-x)**2+(f[1]-z)**2<f[2]*f[2])return Math.max(h,m.s*.6);return h}}
+// the salt mounds can be climbed: their top surface as a square of heights (RG_TN x RG_TN over -1..1, in sizes), read from the model itself
+const RG_TN=128,RG_TOP={};
+function rgTop(k){if(RG_TOP[k])return RG_TOP[k];const[o,nv,ni]=RGMIDX[k],a=Math.floor(o/3)*3,b=atob(RGMB64.slice(a/3*4,Math.ceil((o+nv*14+ni*2)/3)*4)),u=new Uint8Array(b.length);for(let i=0;i<u.length;i++)u[i]=b.charCodeAt(i);
+ const d=new DataView(u.buffer),n=RG_TN,h=new Float32Array(n*n),v=i=>{const q=o-a+i*14;return[(d.getInt16(q,true)/16000+1)*n/2-.5,d.getInt16(q+2,true)/16000,(d.getInt16(q+4,true)/16000+1)*n/2-.5]};
+ for(let t=0;t<ni;t+=3){const[A,B,C]=[0,1,2].map(j=>v(d.getUint16(o-a+nv*14+(t+j)*2,true))),D=(B[2]-C[2])*(A[0]-C[0])+(C[0]-B[0])*(A[2]-C[2]);if(Math.abs(D)<1e-9)continue;
+  for(let z=Math.max(0,Math.ceil(Math.min(A[2],B[2],C[2])));z<=Math.min(n-1,Math.max(A[2],B[2],C[2]));z++)for(let x=Math.max(0,Math.ceil(Math.min(A[0],B[0],C[0])));x<=Math.min(n-1,Math.max(A[0],B[0],C[0]));x++){const p=((B[2]-C[2])*(x-C[0])+(C[0]-B[0])*(z-C[2]))/D,q=((C[2]-A[2])*(x-C[0])+(A[0]-C[0])*(z-C[2]))/D;if(p<-1e-6||q<-1e-6||p+q>1+1e-6)continue;const y=p*A[1]+q*B[1]+(1-p-q)*C[1];if(y>h[z*n+x])h[z*n+x]=y}}
+ return RG_TOP[k]=h}
+function rgTopAt(m,x,z){const p=m.parts[0],c=Math.cos(p[4]),d=Math.sin(p[4]),X=x-p[1],Z=z-p[2],n=RG_TN,u=((c*X-d*Z)/p[3]+1)*n/2-.5,v=((d*X+c*Z)/p[3]+1)*n/2-.5,i=Math.floor(u),j=Math.floor(v);if(i<0||j<0||i>=n-1||j>=n-1)return 0;const h=rgTop(p[0]),a=j*n+i,f=u-i,g=v-j;return((h[a]*(1-f)+h[a+1]*f)*(1-g)+(h[a+n]*(1-f)+h[a+n+1]*f)*g)*p[3]}
+{const _t=terrH;terrH=function(x,z){let h=_t(x,z);if(!RG.on)return h;const cx=Math.floor(x/CM),cy=Math.floor(z/CM);if(rgHome(cx,cy))return h;for(const m of rgMarks(cx,cy))if(m.wall)if(m.t===4){if(Math.abs(m.parts[0][1]-x)<m.s&&Math.abs(m.parts[0][2]-z)<m.s)h=Math.max(h,rgTopAt(m,x,z))}else for(const f of m.feet)if((f[0]-x)**2+(f[1]-z)**2<f[2]*f[2])return Math.max(h,m.s*.6);return h}}
 {const _w=rgWarm;rgWarm=function(x,y){_w(x,y);rgMarks(x,y)}}
 // ---- pictures: a region's are fetched when it first comes into view ----
 const RGT={};
