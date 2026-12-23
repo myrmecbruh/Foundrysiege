@@ -1,17 +1,21 @@
 # Foundry Siege region landmarks, last step (plain Python with numpy and Pillow): the game's pictures and mesh file.
 # python finish_regions.py <work folder> <game folder> [raw]     raw: takes the colours straight from Blender, without Photoshop's
 # tx/rg<set>_c.webp colour, _n.webp direction of the surface (game axes), _m.webp red = open to the sky, green = worn edge, blue = shine, 1 - alpha = glow (halved); js/86-region-data.js the models, layout as in 41-minerals.js.
-import sys,os,json,base64,struct,numpy as np
+import sys,os,re,json,base64,struct,numpy as np
 from PIL import Image
 W,G=sys.argv[1:3];RAW=len(sys.argv)>3;blob=bytearray();idx={}
-for s in range(1,7):
+old=open(f'{G}/js/86-region-data.js').read();oi=json.loads(re.search(r'RGMIDX=(\{.*?\});',old).group(1));ob=base64.b64decode(re.search(r'RGMB64="(.*?)"',old).group(1))
+for s in '23456pcvtk':   # p c v t k: Parasol Reef (grow_reef.py), a sheet a shape; 2-6 the other regions (bake_regions.py)
     f=f'{W}/rg{s}_mesh.npz'
-    if not os.path.exists(f):print('no set',s);continue
+    if not os.path.exists(f):   # not baked this time: its models stay as they are
+        for k,(o,n,c) in oi.items():
+            if k[2]==s:idx[k]=[len(blob),n,c];blob+=ob[o:o+n*14+c*2]+b'\0'*(c*2%2)
+        continue
     im=lambda k:Image.open(f'{W}/ps/rg{s}_{k}.png').convert('RGB')
     c=im('col' if RAW else 'out');ao=np.asarray(im('ao'))[...,0];mi=np.asarray(im('misc')).astype(int)
     if RAW:c=Image.fromarray((np.asarray(c)*(.55+.45*np.clip(ao/220,0,1))[...,None]).astype(np.uint8))
     c.save(f'{G}/tx/rg{s}_c.webp',quality=86,method=6);im('nrm').save(f'{G}/tx/rg{s}_n.webp',quality=88,method=6)
-    Image.fromarray(np.stack([ao,mi[...,0],mi[...,1],255-mi[...,2]//2],-1).astype(np.uint8),'RGBA').save(f'{G}/tx/rg{s}_m.webp',quality=82,method=6,exact=True)
+    Image.fromarray(np.stack([ao,mi[...,0],mi[...,1],255-mi[...,2]//2],-1).astype(np.uint8),'RGBA').resize((min(1024,c.width),)*2 if s.isalpha() else c.size,Image.LANCZOS).save(f'{G}/tx/rg{s}_m.webp',quality=82,method=6,exact=True)
     D=np.load(f)
     for k in D.files:
         M=D[k];P=M[:,[0,2,1]]*np.array([1,1,-1]);N=M[:,[3,5,4]]*np.array([1,1,-1]);V={};L=[];C=[];assert abs(P).max()<2.04,k
@@ -22,4 +26,4 @@ for s in range(1,7):
         o=len(blob)
         for a in L:blob+=struct.pack('<3h3b x2H',*a)
         blob+=struct.pack(f'<{len(C)}H',*C);blob+=b'\0'*(len(blob)%2);idx[k[5:]]=[o,len(L),len(C)]
-open(f'{G}/js/86-region-data.js','w',newline='\n').write('// Region landmarks from Blender (models/regions). Layout: see 41-minerals.js\nconst RGMIDX='+json.dumps(idx,separators=(',',':'))+';\nconst RGMB64="'+base64.b64encode(bytes(blob)).decode()+'";\n');print('mesh bytes',len(blob),sum(os.path.getsize(f'{G}/tx/rg{s}_{k}.webp') for s in range(1,7) for k in 'cnm' if os.path.exists(f'{G}/tx/rg{s}_{k}.webp'))//1024,'kB of pictures')
+open(f'{G}/js/86-region-data.js','w',newline='\n').write('// Region landmarks from Blender (models/regions). Layout: see 41-minerals.js\nconst RGMIDX='+json.dumps(idx,separators=(',',':'))+';\nconst RGMB64="'+base64.b64encode(bytes(blob)).decode()+'";\n');print('mesh bytes',len(blob),sum(os.path.getsize(f'{G}/tx/rg{s}_{k}.webp') for s in '23456pcvtk' for k in 'cnm' if os.path.exists(f'{G}/tx/rg{s}_{k}.webp'))//1024,'kB of pictures')

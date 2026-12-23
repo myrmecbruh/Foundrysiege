@@ -13,7 +13,7 @@ const RG={on:false,dep:true,keep:new Set(),spare:[],C:150,T:7,home:[HW/2,HH/2],c
 const rgNs=(x,y,s)=>{x/=s;y/=s;const a=Math.floor(x),b=Math.floor(y);x-=a;y-=b;x=x*x*(3-2*x);y=y*y*(3-2*y);const h=a*7919+b*104729,p=hash(h),q=hash(h+7919),r=hash(h+104729),t=hash(h+112648);return(p*(1-x)+q*x)*(1-y)+(r*(1-x)+t*x)*y}; // vnoise without the small functions, about twice as fast
 const RG_N=6,RG_RING1=[1,2,3,1,2,3,1,2],RG_FAR=[6,4,6,5,1,6,2,3];
 const rgHome=(cx,cy)=>cx>=-FM/CS&&cy>=-FM/CS&&cx<(HW+FM)/CS&&cy<(HH+FM)/CS; // chunks of the plateau map
-function rgFresh(){if(RG.seed===mapSeed&&RG.cell.size<3000&&RG.land.size<700)return;RG.seed=mapSeed;RG.cell=new Map();RG.land=new Map();RG.lx=NaN}
+function rgFresh(){if(RG.seed===mapSeed&&RG.cell.size<3000&&RG.land.size<700)return;RG.seed=mapSeed;RG.cell=new Map();RG.land=new Map();RG.gl=new Map();RG.lx=NaN}
 // one region: its middle and kind. The three near kinds lie round the plateau, then brine and lodestone, embers further out
 function rgCell(i,j){const k=chK(i,j);let c=RG.cell.get(k);if(c)return c;const r=chRand(i,j,21),q=Math.max(Math.abs(i),Math.abs(j)),x=RG.home[0]+(i+(r()-.5)*.3)*RG.C,y=RG.home[1]+(j+(r()-.5)*.3)*RG.C;let t=0;
  if(q){const a=(Math.atan2(j,i)/(2*PI)+1)*8*q,n=Math.round(a)%(8*q),o=Math.abs(mapSeed)%(8*q);t=q===1?RG_RING1[(n+o)%8]:q===2?((n+o)%8===5?1+Math.floor(r()*3):4+(n+o)%2):RG_FAR[Math.floor(r()*8)]}

@@ -41,6 +41,10 @@
     { dirt: [132, 62, 44], dust: [226, 206, 192], worn: [250, 238, 230], op: [38, 22, 32], grit: 12 },
     { dirt: [44, 22, 16], dust: [96, 60, 48], worn: [168, 170, 214], op: [48, 20, 34], grit: 14 },
     { dirt: [34, 18, 6], dust: [70, 56, 46], worn: [214, 168, 84], op: [20, 18, 30], grit: 16 }];
+  // Parasol Reef's sheets (grow_reef.py): parasols, corals, vase sponges, shelf towers, clutter
+  LOOK.p = LOOK.t = { dirt: [26, 24, 12], dust: [112, 122, 44], worn: [214, 184, 104], op: [45, 26, 18], grit: 18 };
+  LOOK.c = LOOK.v = { dirt: [40, 20, 14], dust: [120, 116, 50], worn: [240, 200, 150], op: [42, 18, 20], grit: 14 };
+  LOOK.k = { dirt: [22, 20, 12], dust: [104, 116, 44], worn: [206, 186, 130], op: [45, 24, 16], grit: 18 };
   function finish() {
     var K = LOOK[SET], c = function (a) { return col(a[0], a[1], a[2]); };
     var first = app.open(new File(DIR + "rg" + SET + "_col.png")), W = first.width.value; first.close(SaveOptions.DONOTSAVECHANGES);

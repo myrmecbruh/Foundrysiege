@@ -584,3 +584,12 @@ Test: node dev/world-test.js [dir] [screenshot prefix].
 - Landmarks under RG_WALL (2.4 m) block nothing and disappear while something is built on them, like plants.
 - GEN_V 5: RG.spare = what was already built out there when an older save is loaded; no landmark may reach into it.
 - dev/regions-test.js compares the blocked tiles with the models' triangles for every kind.
+
+## v2.05 – Parasol Reef grown from seeds (user, Dec 23: use all four shapes, smaller variations, full and alive, buildable glades, natural bottlenecks, hidden seams; whole variants made in Blender)
+- models/regions/growlib.py (shared) + grow_reef.py (recipes): a model is a list of patches P(u, v). The fine one is baked onto the coarse one; near, far (_l) and furthest (_f) are drawn from the same patches with the same layout, so nothing is decimated and one picture serves all. Sheets: p parasols, c corals, v vase sponges, t shelf towers, k clutter (third letter of the model's name). New variant = a new seed at the end of grow_reef.py and its letter in RG_KIND. Corals are melted into one skin (weld) before baking: those pieces must be closed.
+- Baking misses show as black spots: raise that model's `cage`.
+- Run: make_regions.ps1 -Sets p,c,v,t,k (Blender ~1 min a sheet, Photoshop ~40 s), then finish_regions.py; it keeps the models of sheets that aren't in the work folder.
+- Placement (js/86-landmarks.js): rgOpen(x, z) = metres to the edge of the open ground: a glade every RG_GL.C metres, ways to its neighbours, narrowest halfway. Kinds with `open`/`in` stand only so far from that edge. Any region can use it by giving its kinds `open`.
+- rgSeam: growth, rocks and rubble along the line where a landmark meets the soil, read from its solid; RG_SEAM lists the models per region.
+- GEN_V 6; older saves: RG.spare again keeps what is built free of new landmarks.
+- dev/regions-test.js checks that glades are free and the thickets beside them dense.

@@ -2,9 +2,14 @@
 // Models and pictures: 86-region-data.js and tx/rg<region>_*, made by models/regions in Blender and Photoshop.
 // rgMarks(cx,cy) says what stands in a chunk; like the rest of the land it comes from the map's seed alone. Each stands on level ground, clear of ore, ramps and cliffs, with its feet inside its own chunk.
 // What it blocks comes from the model itself (rgSolid): nothing is built and nobody walks where it stands; under caps and arches there is room as far as they are high. Small ones (below RG_WALL) give way to buildings, like plants.
+// a kind: open/in: how far from the thicket's edge it may stand (rgOpen), roof: how wide its canopy is, sink: how deep it may be buried (shares of its size); free below 0: may grow into its neighbours
 // a kind: m models, n how many tries a chunk, s size in metres (from, to; most are small), y how deep it is sunk (share of its size), f feet [x, z, radius] in sizes, tilt, free: metres to keep from the next one
+const RG_L=(c,v)=>[...c].flatMap(a=>[...v].map(b=>'rg'+a+b));
 const RG_KIND=[null,
- [{m:['rg1a','rg1b'],n:4,s:[24,44],f:[[0,0,.085]],free:9},{m:['rg1s','rg1b'],n:4,s:[7,14],f:[[0,0,.08]],free:4},{m:['rg1s'],n:16,s:[1.2,4.5],f:[[0,0,.07]],tilt:.12,free:1.2}],
+ // Parasol Reef (v2.05), grown by models/regions/grow_reef.py: p parasols, t shelf towers, c corals, v vase sponges, k clutter; A-F large, U-W young ones. They stand in thickets (rgOpen)
+ [{m:RG_L('p','ABCDEF'),n:7,s:[24,44],f:[[0,0,.10]],free:5,open:-4,roof:.42},{m:RG_L('t','ABCDE'),n:6,s:[16,34],f:[[0,0,.12]],free:4,open:-3,roof:.34},{m:RG_L('c','ABCDE'),n:11,s:[9,19],f:[[0,0,.17]],free:1.2,open:-1},
+  {m:RG_L('v','ACE'),n:64,s:[5.5,11],f:[[0,0,.40]],free:-.9,open:0,in:-9,sink:.06},{m:RG_L('v','ABCDEUV'),n:60,s:[3,6],f:[[0,0,.36]],free:-.5,open:0,in:-8,sink:.08},{m:RG_L('ptcv','UVW'),n:40,s:[4,9],f:[[0,0,.14]],free:.2,open:0,sink:.03},
+  {m:RG_L('ptcv','UVW'),n:44,s:[1,2.39],f:[[0,0,.12]],tilt:.16,free:.5,open:3},{m:RG_L('k','ABCDEF'),n:50,s:[1.1,3.4],f:[[0,0,.3]],tilt:.12,free:.2,open:2.5,sink:.03,low:1}],
  [{m:['rg2a','rg2b'],n:2,s:[20,40],f:[[0,0,.27],[.26,0,.2],[-.26,0,.2]],free:7},{m:['rib'],n:2,s:[9,16],f:[],free:4},{m:['rg2a','rg2b'],n:7,s:[1.2,5],f:[[0,0,.36]],tilt:.5,free:1.5}],
  [{m:['rg3a','rg3b','rg3c'],n:6,s:[8,15],f:[[-.3,0,.62],[-.3,.75,.45],[-.3,-.75,.45]],free:3},{m:['rg3a','rg3c'],n:9,s:[1.5,5],f:[[-.2,0,.8]],free:1.5}],
  [{m:['rg4a'],n:2,s:[11,18],f:[[0,0,.86]],free:4},{m:['rg4b'],n:3,s:[8,15],f:[[0,0,.86]],free:2},{m:['rg4c'],n:7,s:[2.5,6],f:[[0,0,.8]],free:1.5}],
@@ -12,17 +17,28 @@ const RG_KIND=[null,
  [{m:['rg6a'],n:3,s:[10,18],f:[[0,0,.72]],free:3},{m:['rg6b'],n:3,s:[9,16],f:[[-.55,0,.36],[0,0,.38],[.55,0,.36]],free:2},{m:['rg6s'],n:9,s:[2.5,6.5],f:[[0,0,.5]],free:1}]];
 const RG_WALL=2.4; // smaller ones than this don't stand in anybody's way
 RG.mk=new Map();
+// ---- glades and ways through (v2.05) ----
+// Regions that grow in thickets have an open glade every RG_GL.C metres or so, and ways from each to its neighbours that are narrowest halfway: a place to build, and a gap to hold.
+// rgOpen(x, z): metres to the edge of the open ground, above 0 = in the open, below 0 = in the thicket. A kind's `open` is how far out it may still stand.
+const RG_GL={C:104,r:[21,31],w:[3.6,5.6]};RG.gl=new Map();
+function rgGlade(i,j){const k=i+','+j;let g=RG.gl.get(k);if(g)return g;const r=chRand(i,j,61),C=RG_GL.C,c=(a,b)=>{const q=chRand(a,b,62);return[(a+.5+(q()-.5)*.5)*C,(b+.5+(q()-.5)*.5)*C,RG_GL.r[0]+(RG_GL.r[1]-RG_GL.r[0])*q()]},o=c(i,j),way=[];
+ for(const[a,b]of[[1,0],[0,1]]){if(r()<.12)continue;const e=c(i+a,j+b),mx=(o[0]+e[0])/2+(r()-.5)*C*.36,mz=(o[1]+e[1])/2+(r()-.5)*C*.36,w=RG_GL.w[0]+(RG_GL.w[1]-RG_GL.w[0])*r();let p=null;for(let n=0;n<=12;n++){const t=n/12,u=1-t,q=[u*u*o[0]+2*u*t*mx+t*t*e[0],u*u*o[1]+2*u*t*mz+t*t*e[1],w+14*Math.pow(Math.abs(t-.5)*2,3)];if(p)way.push([...p,...q]);p=q}}
+ RG.gl.set(k,g={o,way});return g}
+function rgNear(a,b){const k='c'+a+','+b;let l=RG.gl.get(k);if(l)return l;l={o:[],way:[]};const C=RG_GL.C,x0=a*CM,z0=b*CM,m=42,far=(x,z)=>x<x0-m||z<z0-m||x>x0+CM+m||z>z0+CM+m; // what matters in one chunk
+ for(let j=Math.floor(z0/C)-2;j<=Math.floor((z0+CM)/C)+2;j++)for(let i=Math.floor(x0/C)-2;i<=Math.floor((x0+CM)/C)+2;i++){const g=rgGlade(i,j);if(!far(g.o[0],g.o[1]))l.o.push(g.o);for(const w of g.way)if(!far(w[0],w[1])||!far(w[3],w[4]))l.way.push(w)}RG.gl.set(k,l);return l}
+function rgOpen(x,z){const l=rgNear(Math.floor(x/CM),Math.floor(z/CM)),wob=5*(rgNs(x+7,z+311,18)-.5)*2;let d=-40;for(const g of l.o)d=Math.max(d,g[2]-Math.hypot(x-g[0],z-g[1])+wob);
+ for(const[u,v,p,q,w,r]of l.way){const e=q-u,f=w-v,t=Math.max(0,Math.min(1,((x-u)*e+(z-v)*f)/(e*e+f*f)));d=Math.max(d,p+(r-p)*t-Math.hypot(x-u-e*t,z-v-f*t)+wob*.25)}return d}
 function rgMarks(cx,cy){if(!RG.on||rgHome(cx,cy))return[];rgFresh();const key='m'+chK(cx,cy);let l=RG.land.get(key);if(l)return l;l=[];RG.land.set(key,l);
  const x0=cx*CS,y0=cy*CS,wl=[0,0,0,0,0,0,0];for(const[a,b]of[[.5,.5],[.15,.15],[.85,.15],[.15,.85],[.85,.85]])rgW(x0+a*CS,y0+b*CS).forEach((v,n)=>wl[n]=Math.max(wl[n],v));if(!wl.some(v=>v>.6))return l;
- const L=rgLand(cx,cy),N=chNodes(cx,cy),r=chRand(cx,cy,27),level=(x,z,R)=>{const e=R/S+1.2,X=x/S-x0,Y=z/S-y0;if(X-e<0||Y-e<0||X+e>CS||Y+e>CS)return false;if(N.some(n=>Math.hypot(n[0]+.5-x/S,n[1]+.5-z/S)<e+4))return false;if(L)for(let j=Math.floor(Y-e);j<=Y+e;j++)for(let i=Math.floor(X-e);i<=X+e;i++){const k=L.k[j*CS+i];if(k===1||k===2)return false}return true};
+ const L=rgLand(cx,cy),N=chNodes(cx,cy),r=chRand(cx,cy,27),level=(x,z,R,edge=1.2)=>{const e=R/S+1.2,X=x/S-x0,Y=z/S-y0,o=R/S+edge;if(X-o<0||Y-o<0||X+o>CS||Y+o>CS)return false;if(N.some(n=>Math.hypot(n[0]+.5-x/S,n[1]+.5-z/S)<e+4))return false;if(L)for(let j=Math.floor(Y-e);j<=Y+e;j++)for(let i=Math.floor(X-e);i<=X+e;i++){const k=L.k[j*CS+i];if(k===1||k===2)return false}return true};
  for(let t=1;t<=RG_N;t++){if(wl[t]<=.6)continue;for(const K of RG_KIND[t])for(let n=0;n<K.n;n++){const u=r(),s=K.s[0]+(K.s[1]-K.s[0])*u*u,a=r()*2*PI,mi=Math.floor(r()*K.m.length),q1=r(),q2=r(),c=Math.cos(a),d=Math.sin(a);let put=null;
-   for(let tr=0;tr<9&&!put;tr++){const x=(x0+2+r()*(CS-4))*S,z=(y0+2+r()*(CS-4))*S;if(rgW(x/S,z/S)[t]<.7)continue;let feet,parts;
+   for(let tr=0;tr<9&&!put;tr++){const x=(x0+(K.open===undefined?2+r()*(CS-4):r()*CS))*S,z=(y0+(K.open===undefined?2+r()*(CS-4):r()*CS))*S;if(rgW(x/S,z/S)[t]<.7)continue;if(K.open!==undefined){const e=rgOpen(x,z)+K.f[0][2]*s*(s>=RG_WALL?1:0);if(e>K.open||e<K.in)continue;if(s>6&&l.some(o=>{const D=Math.hypot(o.parts[0][1]-x,o.parts[0][2]-z);return o.roof>D&&s>o.s*.6||K.roof*s>D&&o.s>s*.6}))continue}let feet,parts;
     if(K.m[mi]==='rib'){ // a rib cage: pairs of ribs along a line, the middle ones largest
      const np=4+Math.floor(q1*4),gap=s*.34;feet=[];parts=[];for(let i=0;i<np;i++){const k=(i-(np-1)/2)/np*2,h=s*(1-.5*k*k)*(.9+.2*hash(i*7+cx*31+cy*17+n)),w=s*.42*(1-.35*k*k),o=(i-(np-1)/2)*gap;for(const e of[1,-1]){if(hash(i*13+e+cx*5+cy*91+n)<.12)continue;const X=x+c*e*-w+d*o,Z=z-d*e*-w+c*o;feet.push([X,Z,h*.06]);parts.push(['rg2'+(i%2?'h':'i'),X,Z,h,a+(e>0?PI:0)])}}}
     else{feet=K.f.map(f=>[x+(c*f[0]+d*f[1])*s,z+(-d*f[0]+c*f[1])*s,f[2]*s]);parts=[[K.m[mi],x,z,s,a]];if(!feet.length)feet=[[x,z,.2]]}
-    if(!feet.every(f=>level(f[0],f[1],f[2])))continue;
-    if(l.some(o=>o.feet.some(g=>feet.some(f=>Math.hypot(f[0]-g[0],f[1]-g[1])<f[2]+g[2]+Math.max(K.free,o.free)))))continue;
-    put={t,s,feet,parts,free:K.free,wall:s>=RG_WALL&&(K.f.length>0||parts.length>1),tilt:K.tilt?[(q1-.5)*2*K.tilt,(q2-.5)*2*K.tilt]:[0,0]}}
+    if(!feet.every(f=>level(f[0],f[1],f[2],K.open===undefined?1.2:.1)))continue;
+    if(l.some(o=>o.feet.some(g=>feet.some(f=>Math.hypot(f[0]-g[0],f[1]-g[1])<f[2]+g[2]+(K.free<0||o.free<0?Math.min(K.free,o.free):Math.max(K.free,o.free))))))continue;
+    put={t,s,feet,parts,free:K.free,roof:K.roof?K.roof*s:0,dy:K.sink?-s*K.sink*q1:0,wall:!K.low&&s>=RG_WALL&&(K.f.length>0||parts.length>1),tilt:K.tilt?[(q1-.5)*2*K.tilt,(q2-.5)*2*K.tilt]:[0,0]}}
    if(put&&put.wall&&!rgFits(put,cx,cy,N,L))put=null;if(put)l.push(put)}}
  if(RG.spare.length){const g=l.filter(m=>!m.wall||!RG.spare.some(([a,b,w,h])=>{for(let y=b;y<b+h;y++)for(let x=a;x<a+w;x++)if(rgOver(m,x,y)<8)return true;return false}));RG.land.set(key,g);return g} // somebody had built there before landmarks got their true shape
  return l}
@@ -39,9 +55,10 @@ function rgTri(k){const[o,nv,ni]=RGMIDX[k],a=Math.floor(o/3)*3,b=atob(RGMB64.sli
  const d=new DataView(u.buffer),v=new Float32Array(nv*3),t=new Uint16Array(ni);for(let i=0;i<nv;i++)for(let c=0;c<3;c++)v[i*3+c]=d.getInt16(o-a+i*14+c*2,true)/16000;for(let i=0;i<ni;i++)t[i]=d.getUint16(o-a+nv*14+i*2,true);return{v,t}}
 function rgGrid(k,tl){const key=tl?k+tl.join():k;if(RG_GRID[key])return RG_GRID[key];const{v,t}=rgTri(tl?k+'_l':k),n=v.length/3,N=tl?64:RG_GN;
  if(tl){const cz=Math.cos(tl[0]),sz=Math.sin(tl[0]),cx=Math.cos(tl[1]),sx=Math.sin(tl[1]);for(let i=0;i<n;i++){const a=v[i*3],b=v[i*3+1],c=v[i*3+2];v[i*3]=a*cz-b*sz*cx+c*sz*sx;v[i*3+1]=a*sz+b*cz*cx-c*cz*sx;v[i*3+2]=b*sx+c*cx}} // as put() tilts it (08-geom.js)
- let R=0;for(let i=0;i<n;i++)R=Math.max(R,Math.abs(v[i*3]),Math.abs(v[i*3+2]));R*=1.01;const E=2*R/N,A=new Uint32Array(N*N),B=new Uint32Array(N*N),hi=new Float32Array(N*N),row=[],NL=RG_LV.length;
+ let R=0;for(let i=0;i<n;i++)R=Math.max(R,Math.abs(v[i*3]),Math.abs(v[i*3+2]));R*=1.01;const E=2*R/N,A=new Uint32Array(N*N),B=new Uint32Array(N*N),hi=new Float32Array(N*N),row=[],NL=RG_LV.length,LK=1/Math.log(1.153); // the skin itself also counts at the level next to it: a thin shelf may lie between two
+ 
  for(let q=0;q<t.length;q+=3){const a=t[q]*3,b=t[q+1]*3,c=t[q+2]*3,ax=(v[a]+R)/E-.5,ay=v[a+1],az=(v[a+2]+R)/E-.5,bx=(v[b]+R)/E-.5,by=v[b+1],bz=(v[b+2]+R)/E-.5,dx=(v[c]+R)/E-.5,dy=v[c+1],dz=(v[c+2]+R)/E-.5,z0=Math.max(0,Math.ceil(Math.min(az,bz,dz))),z1=Math.min(N-1,Math.floor(Math.max(az,bz,dz)));
-  const D=(bz-dz)*(ax-dx)+(dx-bx)*(az-dz);if(Math.abs(D)>1e-6)for(let j=z0;j<=z1;j++)for(let i=Math.max(0,Math.ceil(Math.min(ax,bx,dx))),ie=Math.min(N-1,Math.floor(Math.max(ax,bx,dx)));i<=ie;i++){const p=((bz-dz)*(i-dx)+(dx-bx)*(j-dz))/D,w=((dz-az)*(i-dx)+(ax-dx)*(j-dz))/D;if(p<-1e-6||w<-1e-6||p+w>1+1e-6)continue;const y=p*ay+w*by+(1-p-w)*dy;if(y>hi[j*N+i])hi[j*N+i]=y}
+  const D=(bz-dz)*(ax-dx)+(dx-bx)*(az-dz);if(Math.abs(D)>1e-6)for(let j=z0;j<=z1;j++)for(let i=Math.max(0,Math.ceil(Math.min(ax,bx,dx))),ie=Math.min(N-1,Math.floor(Math.max(ax,bx,dx)));i<=ie;i++){const p=((bz-dz)*(i-dx)+(dx-bx)*(j-dz))/D,w=((dz-az)*(i-dx)+(ax-dx)*(j-dz))/D;if(p<-1e-6||w<-1e-6||p+w>1+1e-6)continue;const y=p*ay+w*by+(1-p-w)*dy;if(y>hi[j*N+i])hi[j*N+i]=y;if(y>.005){const k=Math.min(39,Math.round(Math.log(y*200)*LK));if(k<32)A[j*N+i]|=1<<k;else B[j*N+i]|=1<<(k-32)}}
   if(z0>z1)continue;const lw=Math.min(ay,by,dy),up=Math.max(ay,by,dy);for(let k=0;k<NL;k++){const y=RG_LV[k];if(y<lw)continue;if(y>up)break;const e=ay<y,f=by<y,g=dy<y;let u=0,Xa=0,Za=0,Xb=0,Zb=0,m;
    if(e!==f){m=(y-ay)/(by-ay);u++;if(e){Xa=ax+(bx-ax)*m;Za=az+(bz-az)*m}else{Xb=ax+(bx-ax)*m;Zb=az+(bz-az)*m}}if(f!==g){m=(y-by)/(dy-by);u++;if(f){Xa=bx+(dx-bx)*m;Za=bz+(dz-bz)*m}else{Xb=bx+(dx-bx)*m;Zb=bz+(dz-bz)*m}}if(g!==e){m=(y-dy)/(ay-dy);u++;if(g){Xa=dx+(ax-dx)*m;Za=dz+(az-dz)*m}else{Xb=dx+(ax-dx)*m;Zb=dz+(az-dz)*m}}
    if(u<2||Za===Zb)continue;const w=Za<Zb?1:-1;for(let j=Math.max(0,Math.ceil(Math.min(Za,Zb))),je=Math.min(N-1,Math.ceil(Math.max(Za,Zb))-1);j<=je;j++){const r=k*N+j;(row[r]||(row[r]=[])).push([Xa+(Xb-Xa)*(j-Za)/(Zb-Za),w])}}}
@@ -49,18 +66,18 @@ function rgGrid(k,tl){const key=tl?k+tl.join():k;if(RG_GRID[key])return RG_GRID[
  return RG_GRID[key]={N,R,A,B,hi}}
 function rgSolid(m){if(m.sol)return m.sol;const E=RG_CELL,tl=m.tilt[0]||m.tilt[1]?m.tilt:null;let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;const G=m.parts.map(p=>{const g=rgGrid(p[0],tl),r=g.R*p[3]*1.42;x0=Math.min(x0,p[1]-r);x1=Math.max(x1,p[1]+r);z0=Math.min(z0,p[2]-r);z1=Math.max(z1,p[2]+r);return g});
  x0=Math.floor(x0/E)*E;z0=Math.floor(z0/E)*E;const nx=Math.ceil((x1-x0)/E)+1,nz=Math.ceil((z1-z0)/E)+1,lo=new Float32Array(nx*nz).fill(Infinity),wl=new Float32Array(nx*nz);
- m.parts.forEach((p,q)=>{const{N,R,A,B,hi}=G[q],s=p[3],c=Math.cos(p[4])/s,d=Math.sin(p[4])/s,k=N/(2*R),r=R*s*1.42,f=RG_LV.findIndex(v=>v*s>=.25),ma=f<32?-1<<f:0,mb=f<32?-1:-1<<(f-32); // the lowest .25 m don't count: a thin skirt can be built over
-  for(let j=Math.max(0,Math.floor((p[2]-r-z0)/E)),je=Math.min(nz-1,Math.ceil((p[2]+r-z0)/E));j<=je;j++)for(let i=Math.max(0,Math.floor((p[1]-r-x0)/E)),ie=Math.min(nx-1,Math.ceil((p[1]+r-x0)/E));i<=ie;i++){const X=x0+(i+.5)*E-p[1],Z=z0+(j+.5)*E-p[2],u=Math.floor((c*X-d*Z+R)*k),v=Math.floor((d*X+c*Z+R)*k);if(u<0||v<0||u>=N||v>=N)continue;const g=v*N+u,a=A[g]&ma,b=B[g]&mb,h=hi[g]*s,o=j*nx+i;let y=Infinity;
-   if(a||b){const n=a?31-Math.clz32(a&-a):63-Math.clz32(b&-b);y=n<=f?0:RG_LV[n-1]*s}if(y<lo[o])lo[o]=y;if((y<2.2||h<.7)&&h>wl[o])wl[o]=h}});
+ m.parts.forEach((p,q)=>{const{N,R,A,B,hi}=G[q],s=p[3],c=Math.cos(p[4])/s,d=Math.sin(p[4])/s,k=N/(2*R),r=R*s*1.42,dy=m.dy||0,f=RG_LV.findIndex(v=>v*s+dy>=.25),ma=f<32?-1<<f:0,mb=f<32?-1:-1<<(f-32); // the lowest .25 m don't count: a thin skirt can be built over
+  for(let j=Math.max(0,Math.floor((p[2]-r-z0)/E)),je=Math.min(nz-1,Math.ceil((p[2]+r-z0)/E));j<=je;j++)for(let i=Math.max(0,Math.floor((p[1]-r-x0)/E)),ie=Math.min(nx-1,Math.ceil((p[1]+r-x0)/E));i<=ie;i++){const X=x0+(i+.5)*E-p[1],Z=z0+(j+.5)*E-p[2],u=Math.floor((c*X-d*Z+R)*k),v=Math.floor((d*X+c*Z+R)*k);if(u<0||v<0||u>=N||v>=N)continue;const g=v*N+u,a=A[g]&ma,b=B[g]&mb,h=hi[g]*s+dy,o=j*nx+i;let y=Infinity;
+   if(a||b){const n=a?31-Math.clz32(a&-a):63-Math.clz32(b&-b);y=n<=f?0:RG_LV[n]*s*.95+dy}if(y<lo[o])lo[o]=y;if((y<2.2||h<.7)&&h>wl[o])wl[o]=h}});
  return m.sol={x0,z0,nx,nz,lo,wl}}
 // the least room over a tile: a cell at the tile's edge counts only with another one, so a corner that just reaches in doesn't
 function rgOver(m,x,y){const s=rgSolid(m),n=S/RG_CELL,a=Math.round((x*S-s.x0)/RG_CELL),b=Math.round((y*S-s.z0)/RG_CELL);if(a+n<=0||b+n<=0||a>=s.nx||b>=s.nz)return Infinity;let p=Infinity,q=Infinity;for(let j=Math.max(0,b);j<Math.min(s.nz,b+n);j++)for(let i=Math.max(0,a);i<Math.min(s.nx,a+n);i++){const v=s.lo[j*s.nx+i],k=(i-a===1||i-a===2)&&(j-b===1||j-b===2);if(v<p){q=k?v:p;p=v}else if(v<q)q=v}return q}
-const rgBase=m=>m.y??(m.y=gY(m.feet[0][0],m.feet[0][1]));
+const rgBase=m=>m.y??(m.y=gY(m.feet[0][0],m.feet[0][1])+(m.dy||0));
 // tiles of its own chunk a landmark blocks
 function rgTiles(m){if(m.tl)return m.tl;const s=rgSolid(m),o=[];for(let y=Math.floor(s.z0/S);y*S<s.z0+s.nz*RG_CELL;y++)for(let x=Math.floor(s.x0/S);x*S<s.x0+s.nx*RG_CELL;x++)if(rgOver(m,x,y)<RG_WALK)o.push([x,y]);return m.tl=o}
 function rgFoot(x,y){if(!RG.on)return false;const cx=Math.floor(x/CS),cy=Math.floor(y/CS);if(rgHome(cx,cy))return false;const M=rgMarks(cx,cy);if(!M.some(m=>m.wall))return false;const k='f'+chK(cx,cy);let f=RG.land.get(k);if(!f){f=new Uint8Array(CS*CS);for(const m of M)if(m.wall)for(const[a,b]of rgTiles(m))f[(b-cy*CS)*CS+a-cx*CS]=1;RG.land.set(k,f)}return!!f[(y-cy*CS)*CS+x-cx*CS]}
 // metres of room above a tile's own ground, under the caps and arches of its own and the neighbouring chunks
-function rgRoom(x,y){if(!RG.on)return Infinity;const cx=Math.floor(x/CS),cy=Math.floor(y/CS);let r=Infinity;for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++)for(const m of rgMarks(cx+a,cy+b))if(m.wall){const v=rgOver(m,x,y);if(v<Infinity)r=Math.min(r,v+rgBase(m)-gY((x+.5)*S,(y+.5)*S))}return r}
+function rgRoom(x,y){if(!RG.on)return Infinity;const cx=Math.floor(x/CS),cy=Math.floor(y/CS);let r=Infinity;for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++)for(const m of rgMarks(cx+a,cy+b))if(m.wall){const v=rgOver(m,x,y);if(v<Infinity)r=Math.min(r,v+rgBase(m)-(m.dy||0)-gY((x+.5)*S,(y+.5)*S))}return r}
 const rgLow=(t,x,y)=>(BH[t]||0)>RG_WALK&&rgRoom(x,y)<BH[t]?'Not enough room under the landmark':null;
 {const _t=terrH;terrH=function(x,z){let h=_t(x,z);if(!RG.on)return h;const cx=Math.floor(x/CM),cy=Math.floor(z/CM);if(rgHome(cx,cy))return h;for(const m of rgMarks(cx,cy))if(m.wall){const s=rgSolid(m),u=(x-s.x0)/RG_CELL-.5,v=(z-s.z0)/RG_CELL-.5,i=Math.floor(u),j=Math.floor(v);if(i<0||j<0||i>=s.nx-1||j>=s.nz-1)continue;const a=j*s.nx+i,f=u-i,g=v-j,w=s.wl;h=Math.max(h,(w[a]*(1-f)+w[a+1]*f)*(1-g)+(w[a+s.nx]*(1-f)+w[a+s.nx+1]*f)*g)}return h}}
 for(const K of RG_KIND)if(K)for(const k of K)for(const n of k.m)if(!k.tilt)for(const q of n==='rib'?['rg2h','rg2i']:[n])if(k.s[1]>=RG_WALL)rgGrid(q);
@@ -73,10 +90,18 @@ function rgPics(t){const all=RG_LOW[t]?6:3;if(RGT[t])return RGT[t].ok===all;cons
 // ---- drawing, at true heights ----
 {const _m=mineralMeshes;mineralMeshes=function(){_m();minUnpack(RGMB64,RGMIDX)}}
 // surface: sp sh highlight, mt how much sky it mirrors, d close-up picture [repeats a metre, depth], c overall tint
-const RG_SURF=[null,{sp:.25,sh:22,mt:.12,d:[.35,.4],c:[.8,.92,.72]},{sp:.35,sh:34,mt:.3,d:[.4,.18],c:[.68,.64,.6]},{sp:.55,sh:90,mt:.6,d:[.3,.05],c:[.42,.45,.43]},{sp:.7,sh:60,mt:.55,d:[.4,.2],c:[.74,.69,.65]},{sp:.7,sh:40,mt:.5,d:[.8,.4],c:[1.1,1,1]},{sp:.2,sh:22,mt:.1,d:[.5,.5],c:[.9,.9,.95]}];
-{const _o=matOf,z=[0,0,0];matOf=function(m){if(m[0]!=='r'||m[1]!=='g'||!RGMIDX[m])return _o(m);const q=RG_SURF[+m[2]];return{tx:'rg'+m[2]+(RG_LOW[m[2]]&&m.endsWith('_l')?'_l':''),dt:q.d,rb:1,rs:1,ma:0,mf:0,ms:1,pd:z,pc:z,pl:z,cv:0,sp:q.sp,sh:q.sh,mt:q.mt,ew:1,es:.35,ec:[.6,.58,.55]}}}
+const RG_SURF=[null,null,{sp:.35,sh:34,mt:.3,d:[.4,.18],c:[.68,.64,.6]},{sp:.55,sh:90,mt:.6,d:[.3,.05],c:[.42,.45,.43]},{sp:.7,sh:60,mt:.55,d:[.4,.2],c:[.74,.69,.65]},{sp:.7,sh:40,mt:.5,d:[.8,.4],c:[1.1,1,1]},{sp:.2,sh:22,mt:.1,d:[.5,.5],c:[.9,.9,.95]}];
+{const q={sp:.25,sh:22,mt:.12,d:[.35,.35],c:[1.04,.97,.86]};for(const k of'pcvtk')RG_SURF[k]=q}
+{const _o=matOf,z=[0,0,0];matOf=function(m){if(m[0]!=='r'||m[1]!=='g'||!RGMIDX[m])return _o(m);const q=RG_SURF[m[2]];return{tx:'rg'+m[2]+(RG_LOW[m[2]]&&m.endsWith('_l')?'_l':''),dt:q.d,rb:1,rs:1,ma:0,mf:0,ms:1,pd:z,pc:z,pl:z,cv:0,sp:q.sp,sh:q.sh,mt:q.mt,ew:1,es:.35,ec:[.6,.58,.55]}}}
 // a small one with something built on it
 function rgUnder(m){const[x,z]=m.feet[0],r=m.s*.3;for(let y=Math.floor((z-r)/S);y<=(z+r)/S;y++)for(let i=Math.floor((x-r)/S);i<=(x+r)/S;i++)if(grid.get(y*W+i))return true;return false}
+// Small growth, rocks and rubble round the feet, so there is no hard line where a landmark meets the soil. The places are read from the model: cells that touch the ground beside cells that don't.
+const RG_SEAM=[null,{m:RG_L('k','ABCDEF'),every:.9,s:[.9,2.6]}];
+function rgSeam(m){if(m.seam)return m.seam;const K=RG_SEAM[m.t],o=m.seam=[];if(!K||!m.wall)return o;const s=rgSolid(m),r=chRand(Math.round(m.feet[0][0]*8),Math.round(m.feet[0][1]*8),63),low=(i,j)=>i>=0&&j>=0&&i<s.nx&&j<s.nz&&s.lo[j*s.nx+i]<.3,E=[];
+ for(let j=0;j<s.nz;j++)for(let i=0;i<s.nx;i++)if(!low(i,j)&&(low(i-1,j)||low(i+1,j)||low(i,j-1)||low(i,j+1)))E.push([i,j]);
+ for(let n=Math.min(48,Math.round(E.length*RG_CELL/K.every));n>0&&E.length;n--){const[i,j]=E[Math.floor(r()*E.length)],x=s.x0+(i+r())*RG_CELL,z=s.z0+(j+r())*RG_CELL,u=r();o.push([K.m[Math.floor(r()*K.m.length)],x,gY(x,z)-.05*u,z,K.s[0]+(K.s[1]-K.s[0])*u*u*(m.s>8?1:.6),r()*6.28,(r()-.5)*.35,(r()-.5)*.35,Math.floor(z/S)*W+Math.floor(x/S)])}return o}
 function rgLmDraw(){if(!RG.on)return;const a=Math.floor(P.x/CM),b=Math.floor(P.z/CM);LAYER='lm';let any=false;
- for(let y=b-CH_SEEN;y<=b+CH_SEEN;y++)for(let x=a-CH_SEEN;x<=a+CH_SEEN;x++){if(rgBehind((x+.5)*CM,(y+.5)*CM,100))continue;for(const m of rgMarks(x,y)){const d=Math.hypot(m.feet[0][0]-P.x,m.feet[0][1]-P.z);if(d>m.s*28||!rgPics(m.t))continue;any=true;if(!m.wall&&rgUnder(m))continue;const h=rgBase(m),l=d>m.s*2.6+32?'_l':'';GB=.15+Math.min(.8,m.s*.05);for(const q of m.parts)put(q[0]+l,q[1],h,q[2],q[4],m.tilt[0],m.tilt[1],q[3],q[3],q[3],RG_SURF[m.t].c,0)}}
+ for(let y=b-CH_SEEN;y<=b+CH_SEEN;y++)for(let x=a-CH_SEEN;x<=a+CH_SEEN;x++){if(rgBehind((x+.5)*CM,(y+.5)*CM,100))continue;for(const m of rgMarks(x,y)){const d=Math.hypot(m.feet[0][0]-P.x,m.feet[0][1]-P.z);if(d>m.s*28||rgBehind(m.feet[0][0],m.feet[0][1],m.s))continue;const sh=m.parts[0][0][2];if(!rgPics(sh)||!m.wall&&rgUnder(m))continue;any=true;
+   const h=rgBase(m),far=d>m.s*9+60&&RGMIDX[m.parts[0][0]+'_f'],l=far?'_f':d>m.s*2.6+32?'_l':'',c=RG_SURF[sh].c;GB=.15+Math.min(.8,m.s*.05);for(const q of m.parts)put(q[0]+l,q[1],h,q[2],q[4],m.tilt[0],m.tilt[1],q[3],q[3],q[3],c,0);
+   if(d<m.s+45&&RG_SEAM[m.t]&&rgPics('k')){GB=.22;for(const q of rgSeam(m))if(!grid.get(q[8]))put(d<m.s*.5+18?q[0]:q[0]+'_l',q[1],q[2],q[3],q[5],q[6],q[7],q[4],q[4],q[4],RG_SURF.k.c,0)}}}
  GB=0;if(any){LV=0;dlSet(U);flush('lm',false);LV=-999;dlSet(U)}LAYER=''}

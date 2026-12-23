@@ -1,6 +1,6 @@
 # Foundry Siege region landmarks, step 1 (Blender): the giant things of each region, modelled, reduced, unwrapped and baked.
-# blender -b --factory-startup --python bake_regions.py -- <work folder> <set 1-6> [picture size, 2048] [draft]
-#   1 parasols   2 shells and ribs   3 glass waves   4 brine terraces   5 spine stacks and arches   6 columns
+# blender -b --factory-startup --python bake_regions.py -- <work folder> <set 2-6> [picture size, 2048] [draft]
+#   2 shells and ribs   3 glass waves   4 brine terraces   5 spine stacks and arches   6 columns
 # Writes <work>/rg<set>_mesh.npz and the raw pictures <work>/ps/rg<set>_*.png: col, ao, edge and top for Photoshop (region_ps.jsx), nrm and misc for finish_regions.py.
 # Every model is 1 high or wide (game: sized in js/86-landmarks.js), Blender z is up. hi: the sculpted model, lo: what the game draws. Models without hi are baked from their own surface.
 import sys,os;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
@@ -42,33 +42,7 @@ def own(name,o,light,sharp=35):
 g=1 if not DRAFT else .5
 R=lambda n:max(8,int(n*g))
 def rings(n,sc_,v=None):return n.a('TexNoise',{'W':n.m('ADD',n.m('MULTIPLY',v if v is not None else n.z(),sc_),n.m('MULTIPLY',n.noise(5.,4),1.6)),'Detail':4.,'Scale':1.},noise_dimensions='1D').outputs[0]
-# ---------------------------------------------------------------- 1 Parasol Reef
-if SET==1:
-    def cap(n):
-        o=n.pos();r=n.a('VectorMath',{0:n.a('VectorMath',{0:o,1:(1,1,0)},operation='MULTIPLY').outputs[0]},operation='LENGTH').outputs['Value'];rg=n.sm(.35,.65,rings(n,38.,r));nz=n.nz()
-        c=n.mix(rg,(.16,.17,.05),(.36,.30,.10));c=n.mix(n.m('MULTIPLY',n.sm(.45,.75,n.noise(18.,6)),.7),c,(.42,.24,.07));c=n.mix(n.sm(.15,-.15,nz),c,n.mix(rg,(.10,.09,.05),(.30,.19,.08)));c=n.mix(n.sm(.35,.7,n.noise(90.,5)),n.mix(.4,c,(0.,0.,0.)),c)
-        return c,n.m('ADD',rg,n.m('MULTIPLY',n.noise(60.,6),.8)),n.m('MULTIPLY',n.sm(.4,.7,rg),.5),n.m('MULTIPLY',n.sm(.1,-.2,nz),.25),.006
-    def stk(n):
-        st=n.sm(.4,.6,rings(n,30.));b=n.noise(22.,7,None,.6);c=n.mix(st,(.11,.10,.07),(.25,.21,.14));c=n.mix(n.sm(.45,.7,b),c,(.10,.15,.07));return n.mix(n.sm(.3,.7,n.noise(100.,4)),n.mix(.5,c,(0.,0.,0.)),c),n.m('ADD',st,b),.15,0.,.008
-    CAP=mat('cap',cap);STK=mat('stk',stk);THR=mat('thr',lambda n:((.75,.42,.12),0.,1.,1.,.001),0.)
-    def parasol(name,seed,levels,W,thr,tris,light,nr=1.):
-        r=np.random.default_rng(seed);t=np.linspace(0,1,R(110));bd=r.normal(size=2)*.07;path=np.stack([bd[0]*t**2,bd[1]*t**2,t*.985],1)
-        rad=.05*nr*(1+1.9*np.exp(-t*13)+.16*np.sin(t*55+seed)*np.exp(-t)+.3*t**3);a=np.linspace(0,2*np.pi,R(72),endpoint=False);S=tube(path,rad,len(a),lambda q:1+.13*np.sin(q*7+seed)+.05*np.sin(q*15));S[...,:2]+=(S[...,:2]-path[:,None,:2])*(np.exp(-t*22)*.9)[:,None,None]*(np.sin(a*5+seed)*.5+.5)[None,:,None]   # root flares
-        parts=[(S,False,True,STK)];th=[]
-        for L in range(levels):
-            f=1-L*(.62/max(levels,3))-r.random()*.05;RR=W*(1-.12*L if L else .8)*(.85+.3*r.random());a=np.linspace(0,2*np.pi,R(220),endpoint=False);q=np.linspace(.03,1,R(52));off=r.normal(size=2)*RR*.16
-            ed=1+.17*fbm(np.cos(a)*1.5+seed,np.sin(a)*1.5+L*7,0,4,seed)+.035*np.sin(a*19+L);Q,AA=np.meshgrid(q,a,indexing='xy');rr=RR*Q*(1+(ed[:,None]-1)*Q);x=np.cos(AA)*rr+bd[0]*f*f+off[0]*Q;y=np.sin(AA)*rr+bd[1]*f*f+off[1]*Q
-            w=RR*.07*fbm(x/.14,y/.14,0,4,seed+L)*Q;top=f+RR*(.16*Q**2.2-.02)+w;bot=top-RR*(.12*(1-Q)**.8+.018)-np.abs(np.sin(AA*28))*RR*.02*(Q*(1-Q)*4);C=np.concatenate([np.stack([x,y,top],-1),np.stack([x,y,bot],-1)[:,::-1]],1);parts.append((C,True,True,CAP))
-            for _ in range(thr):i=r.integers(len(a));j=r.integers(len(q)//3,len(q)-1);th.append((C[i,2*len(q)-1-j],RR*(.12+.5*r.random()**2)))
-        hi=join(parts,name+'_hi');lo=reduce(hi,tris,name)
-        if th:   # hanging sap threads: thin three-sided drops, added to the light model as they are
-            v=[];f=[]
-            for p,l in th:
-                k=len(v);w=.0011;v+=[p+np.array([w*math.cos(b),w*math.sin(b),z]) for z in(.004,-l) for b in(0,2.09,4.19)];f+=[(k+i,k+(i+1)%3,k+3+(i+1)%3) for i in range(3)]+[(k+i,k+3+(i+1)%3,k+3+i) for i in range(3)]
-            for o in(hi,lo):
-                q=join([(v,f,None,THR)],'t');bpy.ops.object.select_all(action='DESELECT');q.select_set(True);o.select_set(True);bpy.context.view_layer.objects.active=o;bpy.ops.object.join()
-        M.append((name,hi,lo,light))
-    parasol('rg1a',3,4,.44,22,4600,900);parasol('rg1b',11,3,.50,26,4000,800);parasol('rg1s',24,2,.62,0,700,160,.8)
+# 1 Parasol Reef: grow_reef.py (v2.05)
 # ---------------------------------------------------------------- 2 Giants' Rest
 if SET==2:
     def shl(c1,c2,c3):
