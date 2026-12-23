@@ -1,5 +1,5 @@
 // ---------- rotate & flip builds ----------
-// Placing: R rotates (as before), M / Flip button mirrors presets and blueprints left↔right.
+// Placing: R rotates (as before), H / Flip button mirrors presets and blueprints left↔right.
 // Placed frames: Rotate and Flip carry the modules with them (layout kept relative to the frame); refused if a module rule would break.
 let flipOn=false;
 const FL_DIRS=['front','back','right','left'];
@@ -18,14 +18,14 @@ const _flRotBld=rotBld;rotBld=function(b){if(!(b&&FR[b.t]&&b.mods&&b.mods.length
 // placing presets / blueprints mirrored
 const _flPlace=place;place=function(t,x,y,d,quiet){const b=_flPlace(t,x,y,d,quiet);if(b&&flipOn&&PRESET[t]&&b.mods&&b.mods.length){applyLayout(b,frameLayout(b),true);b.flip=1}return b};
 const _flPrev=prevFrame;prevFrame=function(t,x,y,d){const b=_flPrev(t,x,y,d);if(!!b._fl!==flipOn){applyLayout(b,frameLayout(b),true);b._fl=flipOn}return b};
-// Flip button next to Rotate, M key
-const flipB=document.createElement('button');flipB.className='tb';flipB.innerHTML='<canvas width="56" height="56"></canvas><div>Flip</div><div class="k">M</div>';rotB.after(flipB);
+// Flip button next to Rotate, H key (M opens the map, 87-map.js)
+const flipB=document.createElement('button');flipB.className='tb';flipB.innerHTML='<canvas width="56" height="56"></canvas><div>Flip</div><div class="k">H</div>';rotB.after(flipB);
 function drawFlip(){const c=flipB.querySelector('canvas').getContext('2d');c.clearRect(0,0,56,56);c.strokeStyle='#ddd';c.lineWidth=2;c.setLineDash([3,3]);c.beginPath();c.moveTo(28,10);c.lineTo(28,46);c.stroke();c.setLineDash([]);
  c.fillStyle=flipOn?'#f2b33d':'#9aa4b2';c.beginPath();c.moveTo(24,16);c.lineTo(10,40);c.lineTo(24,40);c.fill();c.fillStyle=flipOn?'#9aa4b2':'#f2b33d';c.beginPath();c.moveTo(32,16);c.lineTo(46,40);c.lineTo(32,40);c.fill()}
 function flip(){const b=infoB;if(sel&&b===sel&&FR[b.t]&&tool==='gun'){flipBld(b);return}flipOn=!flipOn;drawFlip();flipB.classList.toggle('on',flipOn);if(PRESET[tool])toast(flipOn?'Placing mirrored':'Placing normal');setTool(tool)}
 flipB.onclick=flip;drawFlip();
-addEventListener('keydown',e=>{if(!started||e.target&&e.target.tagName==='INPUT')return;if(e.key.toLowerCase()==='m')flip()});
-const _flSetTool=setTool;setTool=function(t){_flSetTool(t);if(flipOn&&PRESET[t]){const h=$('hint');h.innerHTML=h.innerHTML+' · <b>mirrored</b> (M)'}};
+addEventListener('keydown',e=>{if(!started||e.target&&e.target.tagName==='INPUT')return;if(e.key.toLowerCase()==='h'&&!e.repeat)flip()});
+const _flSetTool=setTool;setTool=function(t){_flSetTool(t);if(flipOn&&PRESET[t]){const h=$('hint');h.innerHTML=h.innerHTML+' · <b>mirrored</b> (H)'}};
 // frame panel: Flip next to Rotate
 const _flFramePanel=framePanel;framePanel=function(b){let h=_flFramePanel(b);if(b.mods&&b.mods.length)h+=`<div class="row"><button data-a="flip">Flip (mirror)</button></div>`;return h};
 $('info').addEventListener('click',e=>{const bt=e.target.closest('button');if(bt&&bt.dataset.a==='flip'&&infoB){flipBld(infoB);lastInfo='';renderInfo()}});

@@ -98,8 +98,8 @@ if SET==3:
     def cr(p,n):p=np.array(p);p=np.concatenate([[2*p[0]-p[1]],p,[2*p[-1]-p[-2]]]);t=np.linspace(0,len(p)-3.0001,n);i=t.astype(int);u=(t-i)[:,None];a,b,c,d=p[i],p[i+1],p[i+2],p[i+3];return .5*(2*b+(c-a)*u+(2*a-5*b+4*c-d)*u*u+(3*b-a-3*c+d)*u**3)
     def wave(name,seed,L,tris,light):
         nu,nv=R(460),R(230);u=np.linspace(-1,1,nu);C=cr(OUTER+INNER,nv);MM=cr(MOUND,nv);V=np.linspace(0,1,nv);k=np.clip(1.35-.9*np.abs(u-.1)**2+.45*fbm(u*1.4+seed*3,0*u,0,3,seed),0,1)[:,None,None];k=k*k*(3-2*k);env=(ss(1,.55,u)*(.35+.65*ss(-1.,-.55,u))*(1.15+.25*fbm(u*1.6+seed,0*u,0,3,seed)))[:,None]
-        P2=C[None]*k+MM[None]*(1-k);fo=np.exp(-((V-.42)/.12)**2)[None];U=np.repeat(u[:,None],nv,1);x=P2[...,0]*(.35+.65*env)+fo*.10*fbm(U*L*3,V[None]*9,seed,5,seed)+.35*fbm(u*1.7,0*u,0,3,seed+8)[:,None];z=P2[...,1]*env+fo*.12*fbm(U*L*4,V[None]*9,seed+4,5,seed);y=U*L/2+.10*fbm(U*6,V[None]*5,seed+5,5,seed)
-        S=np.stack([x,y,z],-1);cap=S[0].mean(0)+(S[0]-S[0].mean(0))*.02;S=np.concatenate([cap[None],S])*.8;hi=join([(S,False,True,GL)],name+'_hi');at=hi.data.attributes.new('foam','FLOAT','POINT');at.data.foreach_set('value',np.repeat(np.clip(1-np.abs(V-.42)/.42,0,1)[None],nu+1,0).ravel().astype(np.float32));add(name,hi,tris,light)
+        P2=C[None]*k+MM[None]*(1-k);fo=np.exp(-((V-.49)/.13)**2)[None]*k[...,0]*ss(.25,.8,env);U=np.repeat(u[:,None],nv,1);x=P2[...,0]*(.35+.65*env)+fo*(.09*fbm(U*L*3,V[None]*0,seed,5,seed)+.012*fbm(U*L*9,V[None]*30,seed,3,seed))+.35*fbm(u*1.7,0*u,0,3,seed+8)[:,None];z=P2[...,1]*env+fo*(.11*fbm(U*L*4,V[None]*0,seed+4,5,seed)+.012*fbm(U*L*9,V[None]*30,seed+4,3,seed))-.09*(ss(.80,1,u)+ss(-.86,-1,u))[:,None];y=U*L/2+.03*fbm(U*6,V[None]*3,seed+5,5,seed)*(1-U**4)
+        S=np.stack([x,y,z],-1);cap=[S[e].mean(0)+(S[e]-S[e].mean(0))*.02 for e in(0,-1)];S=np.concatenate([cap[0][None],S,cap[1][None]])*.8;hi=join([(S,False,True,GL)],name+'_hi');at=hi.data.attributes.new('foam','FLOAT','POINT');at.data.foreach_set('value',np.repeat(np.clip(1-np.abs(V-.46)/.42,0,1)[None],nu+2,0).ravel().astype(np.float32));add(name,hi,tris,light)
     wave('rg3a',0,3.6,4200,800);wave('rg3b',1,4.2,4200,800);wave('rg3c',4,3.,3200,600)
 # ---------------------------------------------------------------- 4 Brine Stairs
 if SET==4:
@@ -110,9 +110,9 @@ if SET==4:
         dr=n.a('TexNoise',{'Vector':n.a('VectorMath',{0:n.pos(),1:(1.,1.,.12)},operation='MULTIPLY').outputs[0],'Scale':46.,'Detail':5.}).outputs[0];return c,n.m('MULTIPLY',n.m('ADD',n.m('MULTIPLY',dr,1.4),b),n.m('SUBTRACT',1.,w)),n.m('ADD',.12,n.m('MULTIPLY',w,.88)),0.,.008
     BR=mat('br',brn)
     def terrace(name,seed,steps,H,pw,tris,light):   # a hill of rimmed pools: rounded basins stepping down from the vent
-        na,nr=R(720),R(360);a=np.linspace(0,2*np.pi,na,endpoint=False);r=np.linspace(.015,1,nr);RR,AA=np.meshgrid(r,a,indexing='xy');x=np.cos(AA);y=np.sin(AA);lob=1+.42*fbm(x*1.1+seed,y*1.1,0,3,seed);q=RR/lob
+        na,nr=R(720),R(360);a=np.linspace(0,2*np.pi,na,endpoint=False);r=np.linspace(.018,1.1,nr);q,AA=np.meshgrid(r,a,indexing='xy');x=np.cos(AA);y=np.sin(AA);lob=1+.42*fbm(x*1.1+seed,y*1.1,0,3,seed);RR=q*lob/(1.1*lob.max())   # q = 1.1, the outer edge, is below ground on every side
         f=(1-np.clip(q,0,1.2)**pw)*steps;sc_=np.abs(np.sin(AA*11+2.2*fbm(x*2,y*2,q*3,3,seed)))*.33+1.5*fbm(x*q*2.2,y*q*2.2,0,3,seed+3);f=np.maximum(f+sc_*ss(0,.12,q)*ss(1.05,.8,q),0);k=np.floor(f);fr=f-k;st=H/steps
-        w=ss(.24,0,fr)*(k>0);rise=ss(.62,1.,fr);z=(k+rise)*st;rim=np.exp(-((fr-.05)/.045)**2)*(k>0);z=z+rim*st*.2;pool=ss(.13,.19,fr)*ss(.60,.54,fr)*(k>0)*ss(.02,.1,q);z=z-pool*st*.02;z=z+.006*fbm(x*q*20,y*q*20,0,4,seed)*(1-pool);z=np.where(q<.07,z-st*.8*ss(.07,.03,q),z);z=z-.05*ss(.93,1.02,q)
+        w=ss(.24,0,fr)*(k>0);rise=ss(.62,1.,fr);z=(k+rise)*st;rim=np.exp(-((fr-.05)/.045)**2)*(k>0);z=z+rim*st*.2;pool=ss(.13,.19,fr)*ss(.60,.54,fr)*(k>0)*ss(.02,.1,q);z=z-pool*st*.02;z=z+.006*fbm(x*q*20,y*q*20,0,4,seed)*(1-pool);z=np.where(q<.07,z-st*.8*ss(.07,.03,q),z);z=np.where(q>1.05,0,z);z=z-.05*ss(.93,1.05,q);z[:,0]=-.05   # the vent in the middle is a shaft into the ground
         S=np.stack([x*RR*1.,y*RR*1.,z],-1);hi=join([(S,True,False,BR)],name+'_hi',True)
         for nm,v in(('pool',pool),('rim',np.clip(rim*.9+.5*w*0,0,1))):at=hi.data.attributes.new(nm,'FLOAT','POINT');at.data.foreach_set('value',v.ravel().astype(np.float32))
         add(name,hi,tris,light)
@@ -160,14 +160,12 @@ if SET==6:
                 h=round(h/st)*st
                 if keep(x,y) and h>.02:X.append((x,y,h+rng.random()*st*.28-(st*.5*rng.random() if rng.random()<.18 else 0)))
         X=np.array(X);v=[];f=[];f3=[];tn=[];dp=[]
-        top={(round(x/(Rr*1.5)),round(y/(Rr*math.sqrt(3))*2)):h for x,y,h in X}
         for x,y,h in X:
             tr=rng.random();k=len(v);tl=rng.normal(size=2)*.03;a=np.arange(6)*np.pi/3;I=round(x/(Rr*1.5));J=round(y/(Rr*math.sqrt(3))*2)
-            nb=[top.get((I+di,J+dj),0.) for di,dj in((1,1),(0,2),(-1,1),(-1,-1),(0,-2),(1,-1))]   # the neighbour behind each side
             for s,zz in((1.,-.05),(.97,h-.012),(.90,h)):
                 for i in range(6):px=x+math.cos(a[i])*Rr*s;py=y+math.sin(a[i])*Rr*s;v.append((px,py,zz+((px-x)*tl[0]+(py-y)*tl[1] if zz>0 else 0)));tn.append(tr);dp.append(1. if zz<0 else 0.)
             for i in range(6):
-                if nb[i]<h-.02:f.append((k+i,k+(i+1)%6,k+6+(i+1)%6,k+6+i))
+                f.append((k+i,k+(i+1)%6,k+6+(i+1)%6,k+6+i))   # every side, also between neighbours: they lean in, so a missing one shows as a slit
                 f.append((k+6+i,k+6+(i+1)%6,k+12+(i+1)%6,k+12+i))
             f+=[(k+12,k+13,k+14,k+15),(k+12,k+15,k+16,k+17)]
         o=join([(v,f,None,CO)],name)

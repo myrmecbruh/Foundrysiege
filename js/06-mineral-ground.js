@@ -1,4 +1,4 @@
-// ---------- mineral ground and soft feet (v1.98) ----------
+// ---------- mineral ground and soft feet (v2.00) ----------
 // 1. MG: the ground round each deposit has its own stones and soil. Pictures: tx/gr_<ore>_c.webp (colour, height in alpha) and _n.webp (direction, shine),
 //    made by models/ground (Blender, then Photoshop). They repeat every MG_M metres; the shader never shows the same spot twice next to each other (mgTap).
 //    A new ore needs its two pictures, a place in MG_K and one in MG_DUST, nothing else.

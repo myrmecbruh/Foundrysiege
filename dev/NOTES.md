@@ -470,15 +470,6 @@ Test: node dev/world-test.js [dir] [screenshot prefix].
 - beltArrow() in 83-markers.js: a big solid arrow over the conveyor preview, white, red where it can't go. It leans towards the camera up to 57 degrees, so it is never seen edge-on.
 - Stills: `node dev/cable-test.js . /tmp/x day pfront,pside,pslant,baway,btoward,bacross`.
 
-## v1.98 – mineral ground, and everything sits in the soil (user, Dec 23: "make ground textures for each mineral deposit looking at real reference to create procedural ground textures. blend all mineral deposits and nature props into the ground seamlessly")
-- js/06-mineral-ground.js. Ground of iron, copper and coal: tx/gr_<ore>_c.webp (colour, height in alpha) and _n.webp (direction, shine), repeating every 3 m; the ground shader mixes two shifted samples so no repeat shows. Stones that stand out reach furthest, so the edge is loose gravel.
-- What the reference photos showed: iron = red clay with dark ironstone and pale chips; copper = grey-brown rubble with malachite crusts and a little azurite; coal = black slack and shale chips with rusty yellow stains.
-- A new ore needs its two pictures, a kind in models/ground/bake_ground.py, a place in MG_K and one in MG_DUST. The map of where ores lie has one colour channel per ore, so a fourth needs a second map.
-- Soft feet: GC keeps a picture of the ground from above round the player (near 48 m, far 192 m), drawn by the ground shader itself, a few squares a picture. To blend something: set GB = metres of its foot to blend before put(), 0 again after; its own shader needs gcSet(U) after anything that uses texture units 5, 8 or 9.
-- Soil heaps (models/ground/heaps.py) stand at the foot of deposits and boulders, drawn by the ground shader just before the ground; none where something is built or on rock. mgRubble and mgStones scatter loose pieces. Looks only: nothing blocks or can be mined.
-- Never let gcTick run while pictures are loading: redrawing it for each one made loading five times slower in the software renderer. Now it loads as before, and a picture costs about 10% more there.
-- Sources models/ground: make_ground.ps1 (Blender, then Photoshop), then finish_ground.py. Ground lab sliders (js/45-ground-dbg.js): min, minM, rub, heap, feet.
-
 ## v1.90 – belt drags lay a straight line (user: "When clicking and dragging a belt, they should stay in a straight line")
 - 35-lanes.js doPaint for the Conveyor: the way is settled by the drag's first steps and kept until release; the line only grows, and stops with a message at rock, ore, wrecks, cliffs or when plates run out (silently at a machine). Crossing belts still become junctions, routers are passed over. Corner: let go, drag again from the last belt. Walls still follow the crosshair.
 - Test: `node dev/belt-line-test.js . [screenshot]`.
@@ -530,3 +521,28 @@ Test: node dev/world-test.js [dir] [screenshot prefix].
 - Run: `blender -b --factory-startup --python models/lod/retopo_lods.py -- <game> <work> <cliff|stone|rg5> write`, then `python models/lod/finish_lods.py <game> <work> cliff stone rg5`. ALWAYS run it again after rebaking models/cliffs, models/minerals or models/regions: those still write the old kind of light version.
 - Cliffs: `_l` 900 triangles, new `_f` 280 (CL_LOD, CL_LODR in 84-cliffs.js: from 45 and 95 m, table mountains 28 and 60 m; was 70 and 36 m). Boulders `_l` 230. Light versions use their own sheet: matOf in 41-minerals.js, RG_LOW in 86-landmarks.js.
 - bmesh remove_doubles and dissolve_degenerate hang on some of these meshes in pip's bpy 5.3.1; the weld is done in numpy.
+
+## v1.98 – region fixes after the user's first look (Dec 23)
+- Dark ground, second cause: the slab under everything lay 5 cm below the ground, and rounding in triangles that large let it through at some spots. It now lies 3 m down (11-render.js).
+- Ghost frames and previews are see-through and write no depth, so they must come after everything solid: txDraw(1) draws the solid parts, txDraw(2) the ghosts, called after drawGrass. Before, landmarks, cliffs, plants and enemies painted over them.
+- Ember Columns ground (user: "they should interact more with the ground layer, perhaps in bump height? also make hexagons very irregular"): rgH gives irregular slabs (warped Voronoi) with the distance and direction to the nearest edge. Cracks are 20 cm deep: the view ray is followed to the floor or the far wall. Width and heat vary along the way.
+- Salt mounds can be climbed: rgTop reads a height map from the model itself, terrH uses it. Their tiles still count as stone, so nothing is built on them.
+- Watertight: `python models/regions/check_tight.py .` shoots rays at all 17 models. Salt mounds ended above the ground on some sides, columns missed side walls, the lip of the glass waves crossed itself; sets 3, 4 and 6 were baked again.
+- Glass waves now use a light version from models/lod too (set rg3; run it again after baking set 3).
+
+## v1.99 – fullscreen map with fog of war on M (user, Dec 23: "reassign M to a fullscreen map. add fog of war to that")
+- js/87-map.js, #map in style.css. M or a tap on the minimap opens it, M / Esc / Close shuts it. Drag, wheel or pinch. The game keeps running. Flip moved from M to H.
+- Fog: MP.seen, 12 x 12 cells of 4 tiles for each chunk. A player uncovers 48 tiles (96 m, the minimap's height), a finished building 14 tiles; both numbers are Claude's choice. Uncovered places out of sight are darker and show no drones; fabricators show once their place is uncovered. The minimap has no fog.
+- Saved with the world as SV_W.seen. Older saves start with the land round their buildings.
+- Land is drawn from the seed (mpTile), so dropped chunks show too. New land features need a line there if they should be on the map.
+- chColour (06-ground2d.js) now blends region colours smoothly, also on the minimap.
+- Pictures: models/map. Test: `node dev/map-test.js . [screenshot prefix]`.
+
+## v2.00 – mineral ground, and everything sits in the soil (user, Dec 23: "make ground textures for each mineral deposit looking at real reference to create procedural ground textures. blend all mineral deposits and nature props into the ground seamlessly")
+- js/06-mineral-ground.js. Ground of iron, copper and coal: tx/gr_<ore>_c.webp (colour, height in alpha) and _n.webp (direction, shine), repeating every 3 m; the ground shader mixes two shifted samples so no repeat shows. Stones that stand out reach furthest, so the edge is loose gravel.
+- What the reference photos showed: iron = red clay with dark ironstone and pale chips; copper = grey-brown rubble with malachite crusts and a little azurite; coal = black slack and shale chips with rusty yellow stains.
+- A new ore needs its two pictures, a kind in models/ground/bake_ground.py, a place in MG_K and one in MG_DUST. The map of where ores lie has one colour channel per ore, so a fourth needs a second map.
+- Soft feet: GC keeps a picture of the ground from above round the player (near 48 m, far 192 m), drawn by the ground shader itself, a few squares a picture. To blend something: set GB = metres of its foot to blend before put(), 0 again after; its own shader needs gcSet(U) after anything that uses texture units 5, 8 or 9.
+- Soil heaps (models/ground/heaps.py) stand at the foot of deposits and boulders, drawn by the ground shader just before the ground; none where something is built or on rock. mgRubble and mgStones scatter loose pieces. Looks only: nothing blocks or can be mined.
+- Never let gcTick run while pictures are loading: redrawing it for each one made loading five times slower in the software renderer. Now it loads as before, and a picture costs about 10% more there.
+- Sources models/ground: make_ground.ps1 (Blender, then Photoshop), then finish_ground.py. Ground lab sliders (js/45-ground-dbg.js): min, minM, rub, heap, feet.

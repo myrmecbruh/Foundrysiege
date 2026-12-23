@@ -1,0 +1,1 @@
+$ps=New-Object -ComObject Photoshop.Application; $js=(Get-Content -Raw "$PSScriptRoot\map_ps.jsx") -replace '@DIR@',(($PSScriptRoot -replace '\\','/')); $ps.DoJavaScript($js)
