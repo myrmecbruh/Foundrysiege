@@ -474,6 +474,12 @@ Test: node dev/world-test.js [dir] [screenshot prefix].
 - 35-lanes.js doPaint for the Conveyor: the way is settled by the drag's first steps and kept until release; the line only grows, and stops with a message at rock, ore, wrecks, cliffs or when plates run out (silently at a machine). Crossing belts still become junctions, routers are passed over. Corner: let go, drag again from the last belt. Walls still follow the crosshair.
 - Test: `node dev/belt-line-test.js . [screenshot]`.
 
+## v1.96 – liquid metal (user, Dec 23: "resources dropped by enemies"; picked "Liquid metal, a new material")
+- js/87-liquid.js, item key lm. A killed drone leaves a heap once its body has melted (LQ.L, saved as world.liquid). Within 3.2 m it flows into the backpack; Store all puts it in the HQ. It cannot ride belts and has no recipe yet: the production chain decides its uses.
+- Claude's numbers: as much as the drone cost in Threat (1, 3, 4), 15 for a fabricator; heaps closer than 1.6 tiles merge, 300 heaps at most, they never vanish. lqSpot moves a heap off buildings, rock and cliffs.
+- Meant to be fetched later by the player's own drones [gospel]: LQ.L is the list they need.
+- Drawn by the enemies' mirror shader (foeAdd 'lm'). Sources models/liquid_metal. Test: `node dev/liquid-test.js . [screenshot prefix]`.
+
 ## v1.95 – Taunt (user, Dec 23: "add 'taunt wave' button to call in next raids")
 - taunt() in js/04-enemies.js starts the next raid now; button #bT under Threat, key N. It can be pressed again while a raid is still running. The timer starts over each time. With several raids out at once, the best counts the largest one, not their sum.
 
@@ -509,7 +515,7 @@ Test: node dev/world-test.js [dir] [screenshot prefix].
 ## v1.94 – the slab under the world (user's screenshot: dark untextured ground near Brine Stairs)
 - The 1200 m slab under everything (11-render.js) was drawn with the ground's height added per corner. About 600 m from home a corner lay over the plateau, went up 12 m and tilted the slab through the ground, or over the sky. It now has its own layer 'base', drawn at true height (LV = 0). Anything much larger than a tile must be drawn that way.
 
-## v1.96 – rock LODs retopologised (user: "can you do a smart retopo on rock LODs?")
+## v1.97 – rock LODs retopologised (user: "can you do a smart retopo on rock LODs?")
 - Fault: the light versions of cliffs, boulders and lodestone were the close-up models run through Decimate with their texture layout attached. Every seam (cliff0 has 532 pieces) tore, so blocks became stretched shards.
 - models/lod/retopo_lods.py (Blender, also runs with pip's bpy, 15 s a set) reads the close-up models from the game's own data files, welds them, melts gaps narrower than a set width (voxel remesh), reduces them as one skin, lays them out afresh and carries the finished pictures over by looking up the spot in front of each texel. Lodestone needles are rebuilt one by one as plain spikes. finish_lods.py writes tx/cliff_l_*, tx/min_stone_l_*, tx/rg5_l_*.
 - Run: `blender -b --factory-startup --python models/lod/retopo_lods.py -- <game> <work> <cliff|stone|rg5> write`, then `python models/lod/finish_lods.py <game> <work> cliff stone rg5`. ALWAYS run it again after rebaking models/cliffs, models/minerals or models/regions: those still write the old kind of light version.

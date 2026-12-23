@@ -69,6 +69,7 @@ function minimap(){if(!grid)return;const k=2,ox=Math.round(144-P.x/S*k),oy=Math.
  for(const n of nodes){const o=ore.get(n[1]*W+n[0]);if(!o)continue;mc.fillStyle=o.t==='coal'?'#000':IT[o.t].c;mc.beginPath();mc.arc((n[0]+.5)*k,(n[1]+.5)*k,3.5,0,7);mc.fill();mc.strokeStyle='#fffa';mc.lineWidth=1;mc.stroke()}
  mc.fillStyle='#c25cff';for(const n of nests){mc.beginPath();mc.arc(n.cx*k,n.cy*k,5,0,7);mc.fill()}
  const hot=hotNests(),on=Math.floor(performance.now()/350)%2;for(const n of hot){mc.strokeStyle=on?'#ff3b2f':'#ffd23a';mc.lineWidth=3;mc.beginPath();mc.arc(n.cx*k,n.cy*k,on?11:8,0,7);mc.stroke();if(on){mc.fillStyle='#ff3b2f';mc.beginPath();mc.arc(n.cx*k,n.cy*k,5,0,7);mc.fill()}}
+ mc.fillStyle='#d9cdf2';for(const q of LQ.L)mc.fillRect(q.x*k-1.5,q.y*k-1.5,3,3);
  mc.fillStyle='#ff4a3a';for(const e of enemies)mc.fillRect(e.x*k-2,e.y*k-2,4,4);
  const px=P.x/S*k,pz=P.z/S*k,f=fwd(),a=Math.atan2(f[2],f[0]);mc.save();mc.translate(px,pz);mc.rotate(a);mc.fillStyle='#fff';mc.beginPath();mc.moveTo(9,0);mc.lineTo(-6,-6);mc.lineTo(-6,6);mc.fill();mc.restore()}
 
