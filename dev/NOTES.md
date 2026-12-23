@@ -515,7 +515,14 @@ Test: node dev/world-test.js [dir] [screenshot prefix].
 ## v1.94 – the slab under the world (user's screenshot: dark untextured ground near Brine Stairs)
 - The 1200 m slab under everything (11-render.js) was drawn with the ground's height added per corner. About 600 m from home a corner lay over the plateau, went up 12 m and tilted the slab through the ground, or over the sky. It now has its own layer 'base', drawn at true height (LV = 0). Anything much larger than a tile must be drawn that way.
 
-## v1.97 – region fixes after the user's first look (Dec 23)
+## v1.97 – rock LODs retopologised (user: "can you do a smart retopo on rock LODs?")
+- Fault: the light versions of cliffs, boulders and lodestone were the close-up models run through Decimate with their texture layout attached. Every seam (cliff0 has 532 pieces) tore, so blocks became stretched shards.
+- models/lod/retopo_lods.py (Blender, also runs with pip's bpy, 15 s a set) reads the close-up models from the game's own data files, welds them, melts gaps narrower than a set width (voxel remesh), reduces them as one skin, lays them out afresh and carries the finished pictures over by looking up the spot in front of each texel. Lodestone needles are rebuilt one by one as plain spikes. finish_lods.py writes tx/cliff_l_*, tx/min_stone_l_*, tx/rg5_l_*.
+- Run: `blender -b --factory-startup --python models/lod/retopo_lods.py -- <game> <work> <cliff|stone|rg5> write`, then `python models/lod/finish_lods.py <game> <work> cliff stone rg5`. ALWAYS run it again after rebaking models/cliffs, models/minerals or models/regions: those still write the old kind of light version.
+- Cliffs: `_l` 900 triangles, new `_f` 280 (CL_LOD, CL_LODR in 84-cliffs.js: from 45 and 95 m, table mountains 28 and 60 m; was 70 and 36 m). Boulders `_l` 230. Light versions use their own sheet: matOf in 41-minerals.js, RG_LOW in 86-landmarks.js.
+- bmesh remove_doubles and dissolve_degenerate hang on some of these meshes in pip's bpy 5.3.1; the weld is done in numpy.
+
+## v1.98 – region fixes after the user's first look (Dec 23)
 - Dark ground, second cause: the slab under everything lay 5 cm below the ground, and rounding in triangles that large let it through at some spots. It now lies 3 m down (11-render.js).
 - Ghost frames and previews are see-through and write no depth, so they must come after everything solid: txDraw(1) draws the solid parts, txDraw(2) the ghosts, called after drawGrass. Before, landmarks, cliffs, plants and enemies painted over them.
 - Ember Columns ground (user: "they should interact more with the ground layer, perhaps in bump height? also make hexagons very irregular"): rgH gives irregular slabs (warped Voronoi) with the distance and direction to the nearest edge. Cracks are 20 cm deep: the view ray is followed to the floor or the far wall. Width and heat vary along the way.

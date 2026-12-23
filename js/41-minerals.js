@@ -12,14 +12,16 @@ function minUnpack(b64,idx){const raw=atob(b64),u8=new Uint8Array(raw.length);fo
 function mineralMeshes(){minUnpack(MINB64,MINIDX);if(typeof CLIFFB64!=='undefined')minUnpack(CLIFFB64,CLIFFIDX);
  chunkMeshes();
  const an=gl.getExtension('EXT_texture_filter_anisotropic'),small=matchMedia('(pointer:coarse)').matches,tiny={c:[110,108,112],n:[128,255,128],m:[255,0,80],d:[128,128,128]};
- for(const s of['stone','io','co','coal','cliff'])MINTX.t[s]=['c','n','m','d'].map(k=>{const t=gl.createTexture();gl.activeTexture(gl.TEXTURE10);gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([...tiny[k],255]));gl.activeTexture(gl.TEXTURE0);
+ for(const s of['stone','io','co','coal','cliff','stone_l','cliff_l'])MINTX.t[s]=['c','n','m','d'].map(k=>{if(k==='d'&&s.endsWith('_l'))return MINTX.t.stone[3];const t=gl.createTexture();gl.activeTexture(gl.TEXTURE10);gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([...tiny[k],255]));gl.activeTexture(gl.TEXTURE0);
   const i=new Image();i.crossOrigin='anonymous';i.onload=()=>{let src=i;if(small&&k!=='d'){src=document.createElement('canvas');src.width=src.height=1024;src.getContext('2d').drawImage(i,0,0,1024,1024)}
    gl.activeTexture(gl.TEXTURE10);gl.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,src);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);if(an)gl.texParameteri(gl.TEXTURE_2D,an.TEXTURE_MAX_ANISOTROPY_EXT,8);gl.activeTexture(gl.TEXTURE0);MINTX.ok++};
-  i.onerror=()=>console.warn('missing picture min_'+s+'_'+k);i.src=s==='cliff'&&k!=='d'?'tx/cliff_'+k+'.jpg':'tx/min_'+(s==='cliff'?'stone':s)+'_'+k+'.jpg';return t});
+  i.onerror=()=>console.warn('missing picture min_'+s+'_'+k);i.src=s.startsWith('cliff')&&k!=='d'?'tx/'+s+'_'+k+'.jpg':'tx/min_'+(s==='cliff'?'stone':s)+'_'+k+'.jpg';return t});
  gl.useProgram(prog);gl.uniform1i(U.uXC,10);gl.uniform1i(U.uXN,11);gl.uniform1i(U.uXM,12);gl.uniform1i(U.uXD,13)}
 function minTex(s){MINTX.t[s].forEach((t,i)=>{gl.activeTexture(gl.TEXTURE10+i);gl.bindTexture(gl.TEXTURE_2D,t)});gl.activeTexture(gl.TEXTURE0)}
 // look per mineral: tx pictures, dt close-up picture: repeats per metre (also follows the relief size slider) and depth, rb/rs surface relief, ma/mf/ms growth amount, facing and patch size, pd/pc/pl dark, middle and light tone of the growth, cv how much it gathers in crevices, sp/sh highlight, mt mirror strength, ew/es worn edges: width and strength
-function matOf(m){const kb=DBG.rb/1.1,ks=Math.max(.05,DBG.rs/1.1),ka=x=>Math.min(1,x*DBG.ma/.55),km=DBG.ms/.6,kf=DBG.mf+.05,ew=DBG.ew/.22,es=DBG.es/.7;
+// the light versions of rocks and cliffs (models/lod) have a sheet of their own: stone_l, cliff_l
+function matOf(m){const q=matNear(m);if(q&&(q.tx==='stone'||q.tx==='cliff')&&/_[lf]$/.test(m))q.tx+='_l';return q}
+function matNear(m){const kb=DBG.rb/1.1,ks=Math.max(.05,DBG.rs/1.1),ka=x=>Math.min(1,x*DBG.ma/.55),km=DBG.ms/.6,kf=DBG.mf+.05,ew=DBG.ew/.22,es=DBG.es/.7;
  if(m.startsWith('rock'))return{tx:'stone',dt:[1.25/ks,.9*kb],rb:kb,rs:DBG.rs,ma:DBG.ma,mf:DBG.mf,ms:DBG.ms,pd:[.11,.15,.07],pc:[.22,.3,.13],pl:[.42,.46,.25],cv:.6,sp:.05,sh:14,mt:0,ew,es:.85*es,ec:[.68,.68,.71]};
  if(m.startsWith('cliff'))return{tx:'cliff',dt:[.8/ks,.9*kb],rb:kb,rs:DBG.rs,ma:DBG.ma*.55,mf:DBG.mf,ms:DBG.ms*1.6,pd:[.11,.15,.07],pc:[.22,.3,.13],pl:[.42,.46,.25],cv:.6,sp:.05,sh:14,mt:0,ew,es:.6*es,ec:[.62,.58,.56]};
  if(m.startsWith('m_coal'))return{tx:'coal',dt:[1.5/ks,.7*kb],rb:kb,rs:1.4*ks,ma:ka(.5),mf:-.05+kf,ms:.9*km,pd:[.16,.16,.17],pc:[.36,.36,.36],pl:[.56,.56,.54],cv:.7,sp:.6,sh:60,mt:.6,ew,es:.4*es,ec:[.36,.37,.42]};

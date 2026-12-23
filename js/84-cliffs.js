@@ -1,7 +1,8 @@
 // ---------- cliff rock (v1.88): four pieces of cliff face from Blender and Photoshop, stood side by side along the plateau's edge ----------
 // Models and pictures: 81-cliff-data.js and tx/cliff_*, made by models/cliffs. A piece is about 9 m wide and 12 m high; it hides the slope of the height map behind it.
 // Looks only: walking, aiming and building still go by the height map (01-plateau.js). Pieces stand at true heights, so they are drawn with LV=0.
-const CL={h:null,l:[]},CL_STEP=5.2,CL_LOD=70;
+const CL={h:null,l:[]},CL_STEP=5.2,CL_LOD=[45,95],CL_LODR=[28,60]; // metres at which the lighter pieces (_l 900 triangles, _f 280; models/lod) take over: plateau, table mountains
+const clSeen=(d,L)=>d<L[0]*L[0]?'':d<L[1]*L[1]?'_l':'_f';
 // follows a height line m through a field of heights (nx x ny, a metre apart, first point at X, Z) and calls set(point, count) every step metres
 function clTrace(h,nx,ny,m,X,Z,step,set){const id=new Map(),pt=[];
  for(let j=0;j<ny-1;j++)for(let i=0;i<nx-1;i++){const a=j*nx+i,A=h[a]>m,B=h[a+1]>m,C=h[a+nx]>m,D=h[a+nx+1]>m;if(A===B&&B===C&&C===D)continue;for(const T of[[a,a+1,a+nx],[a+1,a+nx+1,a+nx]]){const U_=T.filter(q=>h[q]>m);if(!U_.length||U_.length===3)continue;const D=T.filter(q=>h[q]<=m),o=U_.length===1?U_[0]:D[0],r=U_.length===1?D:U_,p=at(o,r[0]),q=at(o,r[1]);pt[p].n.push(q);pt[q].n.push(p)}}
@@ -18,6 +19,6 @@ function clPlace(){CL.h=PL.h;CL.l=[];if(!PL.on)return;clTrace(PL.h,PL.nx,PL.ny,-
 const CL_TINT=[[1,1,1],[.74,.78,.52],[1.08,.98,.88],[.8,1.3,1.18],[1.55,1.22,.98],[1.25,.62,.45],[.5,.42,.4]];
 function clChunk(m){m.cl=[];const L=rgLand(m.cx,m.cy),T=RG.T;if(!L)return;const n=2*CS+1,f=T/PL.H;for(const lv of[0,1])clTrace(L.h,n,n,-PL.H+T*(lv+.5),m.cx*CM,m.cy*CM,3.9,(p,c)=>{const a=clOut(p,3);if(a===null)return false;const r=clR(p),b=.86+r(6)*.2,t=rgMix(rgW(p.x/S,p.z/S),CL_TINT,CL_TINT[0]);
  m.cl.push([p.x,-PL.H+T*lv,p.z,a+(r(1)-.5)*.3,(c+(r(2)<.5?0:1))%4,6.4+r(3)*1.6,9.9*f*(.95+.07*r(4)),5.4+r(5)*1.2,t.map(v=>v*b)]);return true})}
-function clDraw(){if(!PL.on||!MESH.cliff0)return;if(CL.h!==PL.h)clPlace();LAYER='cl';for(const[x,z,a,k,sx,sy,sz,b]of CL.l){const d=(x-P.x)**2+(z-P.z)**2;if(d<62500)put('cliff'+k+(d<CL_LOD*CL_LOD?'':'_l'),x,-PL.H,z,a,0,0,sx,sy,sz,[b,b,b],0)}
- if(RG.on){let bud=1;for(const m of RG.mesh.values()){if(!m.cl){if(bud--<=0)continue;clChunk(m)}if(rgBehind((m.cx+.5)*CM,(m.cy+.5)*CM,80))continue;for(const[x,y,z,a,k,sx,sy,sz,t]of m.cl){const d=(x-P.x)**2+(z-P.z)**2;if(d<40000)put('cliff'+k+(d<1296?'':'_l'),x,y,z,a,0,0,sx,sy,sz,t,0)}}}
+function clDraw(){if(!PL.on||!MESH.cliff0)return;if(CL.h!==PL.h)clPlace();LAYER='cl';for(const[x,z,a,k,sx,sy,sz,b]of CL.l){const d=(x-P.x)**2+(z-P.z)**2;if(d<62500)put('cliff'+k+clSeen(d,CL_LOD),x,-PL.H,z,a,0,0,sx,sy,sz,[b,b,b],0)}
+ if(RG.on){let bud=1;for(const m of RG.mesh.values()){if(!m.cl){if(bud--<=0)continue;clChunk(m)}if(rgBehind((m.cx+.5)*CM,(m.cy+.5)*CM,80))continue;for(const[x,y,z,a,k,sx,sy,sz,t]of m.cl){const d=(x-P.x)**2+(z-P.z)**2;if(d<40000)put('cliff'+k+clSeen(d,CL_LODR),x,y,z,a,0,0,sx,sy,sz,t,0)}}}
  LV=0;dlSet(U);flush('cl',false);LAYER='';LV=-999;dlSet(U)}
