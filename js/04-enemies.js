@@ -28,7 +28,7 @@ function startWave(){waveN++;if(!nests.length||(waveN%3===0&&nests.length<(PL.ra
  const T=thCalc();let budget=T;const list=[];while(budget>0){const r=rnd();let t='crawl';if(waveN>=4&&r<.15)t='fly';else if(waveN>=2&&r<.35)t='brute';if(EN[t].cost>budget)t='crawl';budget-=EN[t].cost;list.push(t)}
  const src=plan&&plan.filter(n=>nests.includes(n)).length?plan.filter(n=>nests.includes(n)):nests,dur=25*Math.max(1,list.length/40);plan=null;list.forEach((t,k)=>spawnQ.push({t,at:time+k*dur/list.length,n:src[Math.floor(k*src.length/list.length)]})); // fabricators launch one after another, so the single blinker always shows where drones come from
  TH.raid=Math.max(TH.raid,T);waveT=Math.max(RAID.gap,360-T)+dur-25;toast('Raid '+waveN+', Threat '+T.toLocaleString('en')+': '+list.length+' drones are coming'+(PL.on?' up the ramp':'')+'!',1)}
-// Taunt (v1.94) [gospel, Dec 23]: the player calls the next raid at once; again for the one after it. The timer starts over, so nothing is skipped or sent twice
+// Taunt (v1.95) [gospel, Dec 23]: the player calls the next raid at once; again for the one after it. The timer starts over, so nothing is skipped or sent twice
 function taunt(){if(started&&!over&&!paused)startWave()}
 // a raid is survived once its last drone is gone and the HQ still stands
 function thCheck(){if(!TH.raid||over||spawnQ.length||enemies.length)return;const T=TH.raid;TH.raid=0;if(T>TH.best){TH.best=T;try{localStorage.setItem('fs-best',T)}catch(e){}toast('Survived Threat '+T.toLocaleString('en')+'. That is your new best!')}}
