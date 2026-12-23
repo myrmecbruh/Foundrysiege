@@ -1,6 +1,6 @@
 let GSTYLE=+(new URLSearchParams(location.search).get('ground')??GRD.on),splatTex=null;
 // ---------- render ----------
-function render(T,rdt){if(!gl)return;plTick();bloomBegin();camMat();dlPick(T,rdt);const th=threat(),k=Math.min(1,th/80);
+function render(T,rdt){if(!gl)return;plTick();bloomBegin();camMat();dlPick(T,rdt);const th=haze(),k=Math.min(1,th/80);
  const SKY=skyState(time),fog=lerp3(SKY.hor,[SKY.hor[0]*.7+.08,SKY.hor[1]*.75+.1,SKY.hor[2]*.4+.02],k),fd=VIS.fog?.0055+Math.min(th,150)*.00012:0.;
  gl.viewport(0,0,gc.width,gc.height);gl.clearColor(fog[0],fog[1],fog[2],1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
  {const c=Math.cos(P.yaw),s_=Math.sin(P.yaw),cp=Math.cos(P.pitch),sp=Math.sin(P.pitch),t=Math.tan(35*PI/180);gl.useProgram(skyP);gl.depthMask(false);
@@ -58,7 +58,7 @@ function bar2(x,y,w,f){oc.fillStyle='#000b';oc.fillRect(x-w/2,y,w,5);oc.fillStyl
 const mm=$('mm'),mc=mm.getContext('2d');
 // only the fabricator that launches next blinks (v1.73): the one sending drones right now, else whichever comes first, the next raid or the next wave
 function hotNests(){const live=n=>n&&nests.includes(n);let q=null;for(const s of spawnQ)if(live(s.n)&&(!q||s.at<q.at))q=s;
- const n=q?q.n:live(raidNest)&&threat()>40&&raidT<waveT?raidNest:(plan||[]).find(live);return new Set(n?[n]:[])}
+ const n=q?q.n:(plan||[]).find(live);return new Set(n?[n]:[])}
 function minimap(){if(!grid)return;const k=2,ox=Math.round(144-P.x/S*k),oy=Math.round(96-P.z/S*k); // 2 pixels a tile, you in the middle; everything below draws in world coordinates
  mc.setTransform(1,0,0,1,0,0);mc.fillStyle='#3a362c';mc.fillRect(0,0,288,192);mc.setTransform(1,0,0,1,ox,oy);
  for(let y=Math.floor(-oy/k/CS);y*CS*k<192-oy;y++)for(let x=Math.floor(-ox/k/CS);x*CS*k<288-ox;x++){const c=chunks.get(chK(x,y));if(c&&c.cv)mc.drawImage(c.cv,x*CS*k,y*CS*k,CS*k,CS*k)}

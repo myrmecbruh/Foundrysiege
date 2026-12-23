@@ -27,14 +27,13 @@ function fgFoes(){const o={};for(const e of enemies){if(e.dead)continue;const p=
 // heard from the side they come from, always at the same strength
 const fgFrom=n=>{if(!n)return undefined;const x=n.cx*S-P.x,z=n.cy*S-P.z,l=Math.hypot(x,z)||1;return[P.x+x/l*24,P.y+5,P.z+z/l*24]};
 const fgLater=(n,o,t)=>{const h=hq;setTimeout(()=>{if(hq===h&&started&&!over&&!paused)snd(n,o)},t)};
-{const _w=startWave;startWave=function(){const src=(plan&&plan[0])||nests[0],n=nests.length;_w.apply(this,arguments);snd('w_go',{at:fgFrom(src)});FG.on=true;FG.wT=time;if(nests.length>n)fgLater('w_new',{at:fgFrom(nests[nests.length-1])},2600)};
- const _t=toast;toast=function(m){_t.apply(this,arguments);if(started&&/drew a raid/.test(m)){const e=enemies[enemies.length-1];snd('w_raid',{at:e?fgFrom({cx:e.x,cy:e.y}):undefined})}}}
+{const _w=startWave;startWave=function(){const src=(plan&&plan[0])||nests[0],n=nests.length;_w.apply(this,arguments);snd('w_go',{at:fgFrom(src)});FG.on=true;FG.wT=time;if(nests.length>n)fgLater('w_new',{at:fgFrom(nests[nests.length-1])},2600)};}
 function fgMoments(){if(FG.hq!==hq){FG.hq=hq;FG.on=false;FG.warn=!!warned;FG.tier=tier;FG.tut=TUT.i}
  if(warned&&!FG.warn&&waveT<60)snd('w_min',{at:fgFrom(plan&&plan[0])});FG.warn=warned;
  if(FG.on&&time-FG.wT>6&&!spawnQ.length&&!enemies.length){FG.on=false;snd('w_clear')}
  if(tier>FG.tier)snd('w_tier');FG.tier=tier;if(TUT.on&&TUT.i>FG.tut)snd('w_step');FG.tut=TUT.i}
 // ---------- weather ----------
-function fgWorld(){const day=Math.max(0,Math.min(1,skyState(time).day)),smog=Math.min(1,threat()/45),inn=hqBay()?.6:1;
+function fgWorld(){const day=Math.max(0,Math.min(1,skyState(time).day)),smog=Math.min(1,haze()/45),inn=hqBay()?.6:1;
  sndLoop('day','w_day',day>.04,{vol:Math.sqrt(day)*(1-.35*smog)*inn,fade:1.2});sndLoop('night','w_night',day<.96,{vol:Math.sqrt(1-day)*(1-.35*smog)*inn,fade:1.2});sndLoop('smog','w_smog',smog>.06,{vol:Math.sqrt(smog)*1.2*inn,fade:1.2})}
 function fgQuiet(){for(const id in SND.loops)if(/^[ef]e_|^(day|night|smog)$/.test(id))sndLoop(id,SND.loops[id].n,false)}
 {const _w=win;win=function(){const o=over;_w.apply(this,arguments);if(!o&&over)snd('w_win')};const _l=lose;lose=function(){const o=over;_l.apply(this,arguments);if(!o&&over)snd('w_lose')}}

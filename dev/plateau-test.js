@@ -22,7 +22,7 @@ const srv=http.createServer((q,r)=>{let u=q.url.split('?')[0];if(u==='/')u='/ind
   for(const n of nests)for(const t of['crawl','brute','fly'])spawn(t,n);const E=enemies.slice();for(let i=0;i<30*140;i++){P.dead=1;hq.hp=hq.mhp;step(1/30);for(const e of E)if(e.t!=='fly'){const k=plK(Math.floor(e.x),Math.floor(e.y));if(k===1)cliff++;if(k===2)seen.add(e)}}
   arr=E.filter(e=>Math.hypot(e.x-hq.cx,e.y-hq.cy)<8).length;o.raid=[arr,E.length,seen.size,cliff];enemies=[];P.dead=0;hq.hp=hq.mhp;
   // ---- raid sizes stay small
-  o.size=[];pollution=1e6;for(const w of[0,1,5,20,60]){waveN=w;spawnQ=[];plan=null;startWave();o.size.push(spawnQ.reduce((a,q)=>a+EN[q.t].cost,0))}spawnQ=[];o.gap=waveT;{const q=PL.ramps[0],[x,y]=plXY(q,PL.E+PL.L+10,-6),n0=blds.length;for(let i=0;i<5;i++){const f=mk('fr1',Math.floor(x),Math.floor(y),0);f.mods=[];blds.push(f)}waveN=20;plan=null;startWave();o.more=spawnQ.reduce((a,q)=>a+EN[q.t].cost,0);blds.length=n0;spawnQ=[]}pollution=0;waveN=0;waveT=9999;o.fab=nests.length;
+  o.size=[];pollution=1e6;for(const w of[0,1,5,20,60]){waveN=w;spawnQ=[];plan=null;startWave();o.size.push(spawnQ.reduce((a,q)=>a+EN[q.t].cost,0))}spawnQ=[];o.gap=waveT;{const q=PL.ramps[0],[x,y]=plXY(q,PL.E+PL.L+10,-6),n0=blds.length;for(let i=0;i<5;i++){const f=mk('fr1',Math.floor(x),Math.floor(y),0);f.mods=[{k:'drill',vx:[],face:-1,p:0}];blds.push(f)}waveN=20;plan=null;startWave();o.more=spawnQ.reduce((a,q)=>a+EN[q.t].cost,0);blds.length=n0;spawnQ=[]}pollution=0;waveN=0;waveT=9999;o.fab=nests.length;
   // ---- walking: up the ramp yes, up the cliff no, over the edge you fall and keep your true height on the way
   const q=PL.ramps[0],go=(x,y,X,Y,n)=>{P.x=x*S;P.z=y*S;P.y=0;P.vy=0;P.ground=true;P.yaw=Math.atan2(-(X-x),-(Y-y));keys.w=1;const h=[];for(let i=0;i<n;i++){movePlayer(1/60);h.push(P.y+gY(P.x,P.z))}keys.w=0;return h};
   const far=PL.E+PL.L+3;let h=go(...plXY(q,far,0),...plXY(q,2,0),60*12);o.up=[h[0],h[h.length-1],Math.max(...h.slice(1).map((v,i)=>Math.abs(v-h[i])))];
@@ -46,8 +46,8 @@ const srv=http.createServer((q,r)=>{let u=q.url.split('?')[0];if(u==='/')u='/ind
  const f=x=>JSON.stringify(x);
  ck('60 seeds: starting area whole, ramps open, fabricators reach the HQ',!r.bad.length,r.bad.join('; '));ck('made quickly',r.tm<400&&r.tf<250,`map ${r.tm.toFixed(0)} ms, way-finding ${r.tf.toFixed(0)} ms`);
  ck('fabricators stand below, one a ramp',r.nests===3&&r.low);ck('raids come up the ramps, never the cliffs',r.raid[0]===r.raid[1]&&r.raid[2]===r.nests*2&&!r.raid[3],f(r.raid));
- ck('raids stay small',r.size.every(v=>v<=12)&&r.gap>=240&&r.fab<=3,r.size.join()+' points, '+r.gap+' s apart');
- ck('five machines below make them bigger',r.more===17,r.more);
+ ck('raids stay small',r.size.every(v=>v===6)&&r.gap>=240&&r.fab<=3,r.size.join()+' points, '+r.gap+' s apart');
+ ck('five machines below make them bigger',r.more>=11&&r.more<=14,r.more);
  ck('you can walk up a ramp',Math.abs(r.up[0]+12)<.01&&Math.abs(r.up[1])<.01&&r.up[2]<.1,f(r.up));ck('not up a cliff',r.cliff<-8,r.cliff);ck('over the edge you fall, unhurt',Math.abs(r.fall[0])<.01&&r.fall[1]<-11&&r.fall[2]<.6&&r.hp===100,f(r.fall));
  ck('aiming down and below',r.aimDown<.6&&r.aimLow<.3&&r.cell<1,f([r.aimDown,r.aimLow,r.cell]));ck('building rules',/steep/.test(r.place[0])&&/steep/.test(r.place[1])&&/ramp/.test(r.place[2])&&!r.place[3]&&!r.place[4]&&!r.place[5],f(r.place));
  ck('guns see over the rim only from the rim',r.see.join()==='true,false,true',r.see.join());ck('a belt up the ramp carries ore',r.belt[1]===-12&&r.belt[2]===0&&r.belt[3],f(r.belt));

@@ -9,13 +9,13 @@ function step(dt){time+=dt;partsStep(dt);flowT-=dt;if(flowDirty&&flowT<=0){build
  for(const b of order){if(b.dead)continue;upd(b,dt);if(over)return;const pl=DEF[b.t]&&DEF[b.t].pol;if(pl&&b.work)emit+=pl*(pl>0?1:pf);emit+=b.fpol||0}
  pollution=Math.max(0,pollution+emit*dt-pollution*.005*dt);
  for(const e of enemies)if(!e.dead)updEnemy(e,dt);if(over)return;enemies=enemies.filter(e=>!e.dead);
- for(let i=spawnQ.length-1;i>=0;i--){const s=spawnQ[i];if(time>=s.at){const n=nests.includes(s.n)?s.n:nests[0];if(n)spawn(s.t,n);spawnQ.splice(i,1)}}
+ for(let i=spawnQ.length-1;i>=0;i--){const s=spawnQ[i];if(time>=s.at&&enemies.length<RAID.alive){const n=nests.includes(s.n)?s.n:nests[0];if(n)spawn(s.t,n);spawnQ.splice(i,1)}}
  waveT-=dt;if(plan&&plan.some(n=>!nests.includes(n)))plan=plan.filter(n=>nests.includes(n));if((!plan||!plan.length)&&nests.length){const k=Math.min(nests.length,1+Math.floor(waveN/3)),pool=nests.slice();plan=[];while(plan.length<k)plan.push(pool.splice(rnd()*pool.length|0,1)[0]);warned=false}
  if(waveT<60&&!warned){warned=true;toast('Raid in 1 minute from the blinking fabricator',1)}if(waveT<=0)startWave();
- if(threat()>40&&nests.length){raidT-=dt;if(!raidNest||!nests.includes(raidNest))raidNest=nests[rnd()*nests.length|0];if(raidT<=0){raidT=Math.max(150,240-threat()*.5)*(0.7+rnd()*.6);const n=raidNest&&nests.includes(raidNest)?raidNest:nests[rnd()*nests.length|0],c=Math.min(RAID.smogMax,RAID.smog+threat()/40|0);raidNest=null;for(let k=0;k<c;k++)spawn('crawl',n);toast('Smog drew a raid',1)}}
+ thCheck();
  if(!enemies.length)for(const b of blds)if(b.hp<b.mhp)b.hp=Math.min(b.mhp,b.hp+b.mhp*.02*dt);
  const g=TIERS[tier];if(g&&Object.keys(g).every(k=>(deliv[k]||0)>=g[k])){tier++;toast(tier===2?'Tier 2: Tesla Coil + Scrubber unlocked':'Tier 3: Uplink unlocked — finish this')}}
-function lose(){if(over)return;over=true;showOv('The foundry fell','You held out '+waveN+' raids and killed '+kills+' drones.','Try again')}
+function lose(){if(over)return;over=true;showOv('The foundry fell','You held out '+waveN+' raids and killed '+kills+' drones. Threat was '+threat().toLocaleString('en')+'; the most you ever survived is '+TH.best.toLocaleString('en')+'.','Try again')}
 function win(){if(over)return;over=true;showOv('Uplink online','Signal sent after '+waveN+' raids. The plant survives.','Play again')}
 function showOv(h,p,b){try{document.exitPointerLock&&document.exitPointerLock()}catch(e){}$('ov').innerHTML=`<div class="card"><h1>${h}</h1><p>${p}</p><button id="go">${b}</button></div>`;$('ov').style.display='flex';$('go').onclick=()=>begin()}
 

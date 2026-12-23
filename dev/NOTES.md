@@ -474,6 +474,14 @@ Test: node dev/world-test.js [dir] [screenshot prefix].
 - 35-lanes.js doPaint for the Conveyor: the way is settled by the drag's first steps and kept until release; the line only grows, and stops with a message at rock, ore, wrecks, cliffs or when plates run out (silently at a machine). Crossing belts still become junctions, routers are passed over. Corner: let go, drag again from the last belt. Walls still follow the crosshair.
 - Test: `node dev/belt-line-test.js . [screenshot]`.
 
+## v1.92 – Threat replaces smog as what draws raids (user, Dec 23: starts at 6, always under the minimap, a score to survive, one point one grunt)
+- js/04-enemies.js: RAID (numbers), thOf(b), thCalc(), threat(). A raid's budget is exactly Threat: Stalker 1, Wraith 3, Colossus 4. Raid number alone no longer makes raids bigger. The formula is Claude's proposal:
+  6 + plateau (half of each finished machine, 6 at most together) + below (each machine 1 + its smoke/4, times 1 + distance past the ramp foot / 200 m). Turret machines, empty frames, belts, walls and blueprints are free; a running air filter counts -1.
+- threat() is cached for half a game second; call thCalc() for a fresh value. TH = {v, home, out, raid, best}; best is kept in localStorage fs-best across games and only rises when a raid's last drone is gone (thCheck).
+- pollution still exists for looks and sound: haze() (old threat()). The separate smog raids (raidT, raidNest, w_raid) are gone.
+- At most RAID.alive (150) drones are out at once; the rest wait in spawnQ, and launches take longer from 40 drones up.
+- HUD: #thr under #mm. Test: `node dev/threat-test.js . [screenshot prefix]`.
+
 ## v1.91 – breeding fabricators, first version (user picked "Breeding fabricators" on a card, Dec 23)
 - js/85-evolve.js. Each fabricator keeps a family (n.ev), drones carry genes (e.g: shell, limb, app; e.fam = family number). Numbers in EV and the gene list are Claude's proposal.
 - Score of a drone = damage done to the factory (walls .2, belts .5, ghosts 0) plus how close it came to the HQ. A family breeds when its last drone of a raid is gone, or at the next raid's start.

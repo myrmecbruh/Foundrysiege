@@ -125,7 +125,6 @@ Object.assign(SFX,{
  w_min:{n:1,bus:'w',pri:4,vol:0.305,max:1,ref:30},
  w_go:{n:1,bus:'w',pri:4,vol:0.961,max:1,ref:30},
  w_clear:{n:1,bus:'w',pri:4,vol:0.401,max:1},
- w_raid:{n:1,bus:'w',pri:4,vol:0.485,max:1,ref:30},
  w_new:{n:1,bus:'w',pri:4,vol:0.68,max:1,ref:30},
  w_tier:{n:1,bus:'w',pri:4,vol:0.424,max:1},
  w_step:{n:1,bus:'w',pri:4,vol:0.194,max:1},

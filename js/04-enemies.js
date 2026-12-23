@@ -14,12 +14,19 @@ function updEnemy(e,dt){if(e.hit>0)e.hit-=dt;
  if(best===null)return moveTo(e,hq.cx,hq.cy,dt);const b=grid.get(best),bx=tX(best)+.5,by=tY(best)+.5;
  if(b){const q=rectD(e,b);if(q[2]<.4+EN[e.t].r)return bite(e,b,dt);moveTo(e,q[0],q[1],dt)}
  else moveTo(e,bx+e.ox,by+e.oy,dt)}
-// raids on the starting area stay small [gospel]: they grow to RAID.max points of drones (Stalker 1, Wraith 3, Colossus 4) and no further, smog or not.
-// Every finished machine below the plateau adds RAID.low points [gospel, Dec 22: "First two options"], a stand-in until enemies hold land of their own (roadmap phase 4)
-const RAID={first:4,max:12,low:1,top:60,smog:3,smogMax:6,gap:240,tough:10};
-const raidLow=()=>blds.reduce((n,b)=>n+(b.mods&&!b.ghost&&!b.dead&&(PL.on?gY(b.cx*S,b.cy*S)<-PL.H/2:!inHome(b.cx,b.cy))?1:0),0);
+// ---- Threat (v1.92) [gospel, Dec 23]: one number for how much the hivemind sends. It starts at RAID.first and grows as you expand; one point makes one Stalker (a Wraith costs 3, a Colossus 4).
+// How it grows is Claude's proposal: a finished machine counts 1, more if it smokes, half on the plateau, where all of them together add RAID.home at most, so raids up there stay small [gospel, Dec 22].
+// Below, every machine counts in full [gospel, Dec 22], and more the further out it stands. Turret machines never count. Running air filters count against it.
+const RAID={first:6,home:6,half:.5,smoke:4,far:200,gap:240,tough:10,alive:150};
+const TH={v:RAID.first,home:0,out:0,t:-9,n:-1,hq:null,raid:0,best:0};try{TH.best=+localStorage.getItem('fs-best')||0}catch(e){}
+const thBelow=b=>PL.on?gY(b.cx*S,b.cy*S)<-PL.H/2:!inHome(b.cx,b.cy);
+function thOf(b){if(!b.mods||b.ghost||b.dead)return 0;const M=b.mods.filter(m=>!m.ghost);if(!M.length||M.some(m=>m.k==='gun'||m.k==='arc'))return 0;let s=0;for(const m of M)s+=m.k==='filter'?m.on&&!b.off?-8:0:Math.max(0,MOD[m.k].pol||0);return 1+s/RAID.smoke}
+function thCalc(){let up=0,out=0;const e=(PL.on&&PL.ramps.length?Math.max(...PL.ramps.map(r=>{const p=plXY(r,PL.E+PL.L,0);return Math.hypot(p[0]-hq.cx,p[1]-hq.cy)})):HW/2)*S;for(const b of blds){const w=thOf(b);if(!w)continue;if(thBelow(b))out+=w*(w>0?1+Math.max(0,Math.hypot(b.cx-hq.cx,b.cy-hq.cy)*S-e)/RAID.far:1);else up+=w}
+ TH.home=Math.max(0,Math.min(RAID.home,up*RAID.half));TH.out=Math.max(0,out+Math.min(0,up));TH.v=Math.floor(RAID.first+TH.home+TH.out+1e-6);TH.t=time;TH.n=blds.length;TH.hq=hq;return TH.v}
+const threat=()=>Math.abs(time-TH.t)>.5||TH.n!==blds.length||TH.hq!==hq?thCalc():TH.v;
 function startWave(){waveN++;if(!nests.length||(waveN%3===0&&nests.length<(PL.ramps.length||4))){addNest();toast('A new fabricator has come online',1)}
- let budget=Math.min(RAID.top,Math.min(RAID.max,RAID.first+waveN-1+threat()*.05)+raidLow()*RAID.low);const list=[];while(budget>0){const r=rnd();let t='crawl';if(waveN>=4&&r<.15)t='fly';else if(waveN>=2&&r<.35)t='brute';if(EN[t].cost>budget+.5)t='crawl';budget-=EN[t].cost;list.push(t)}
- const src=plan&&plan.filter(n=>nests.includes(n)).length?plan.filter(n=>nests.includes(n)):nests;plan=null;list.forEach((t,k)=>spawnQ.push({t,at:time+k*25/list.length,n:src[Math.floor(k*src.length/list.length)]})); // fabricators launch one after another, so the single blinker always shows where drones come from
- waveT=Math.max(RAID.gap,360-threat()-waveN*4);toast('Raid '+waveN+': '+list.length+' drones are coming'+(PL.on?' up the ramp':'')+'!',1)}
-
+ const T=thCalc();let budget=T;const list=[];while(budget>0){const r=rnd();let t='crawl';if(waveN>=4&&r<.15)t='fly';else if(waveN>=2&&r<.35)t='brute';if(EN[t].cost>budget)t='crawl';budget-=EN[t].cost;list.push(t)}
+ const src=plan&&plan.filter(n=>nests.includes(n)).length?plan.filter(n=>nests.includes(n)):nests,dur=25*Math.max(1,list.length/40);plan=null;list.forEach((t,k)=>spawnQ.push({t,at:time+k*dur/list.length,n:src[Math.floor(k*src.length/list.length)]})); // fabricators launch one after another, so the single blinker always shows where drones come from
+ TH.raid=Math.max(TH.raid,T);waveT=Math.max(RAID.gap,360-T)+dur-25;toast('Raid '+waveN+', Threat '+T.toLocaleString('en')+': '+list.length+' drones are coming'+(PL.on?' up the ramp':'')+'!',1)}
+// a raid is survived once its last drone is gone and the HQ still stands
+function thCheck(){if(!TH.raid||over||spawnQ.length||enemies.length)return;const T=TH.raid;TH.raid=0;if(T>TH.best){TH.best=T;try{localStorage.setItem('fs-best',T)}catch(e){}toast('Survived Threat '+T.toLocaleString('en')+'. That is your new best!')}}

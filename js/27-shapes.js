@@ -7,7 +7,7 @@
  Object.assign(MOD.beacon,{rule:'outer',d:'Any outer face. Light at night and a marker on the minimap.'});
  Object.assign(MOD.dish,{v:box(0,1,1,1,0,1).concat(box(0,1,0,2,2,3)),d:'A pedestal with a big dish head; its top must be the frame\'s top layer. Sends circuits from storage, 120/min: 500 sent wins.'});
  Object.assign(MOD.drawer,{v:[[0,0,0],[1,0,0],[0,0,1]],d:'A small lathe: copper plates to wire, 30 wire/min.'});
- Object.assign(MOD.filter,{v:box(0,1,0,2,0,1),rule:'outer',d:'An air handler on an outer face. Pulls 8 smog/s out of the air (half without a fan touching it).'});
+ Object.assign(MOD.filter,{v:box(0,1,0,2,0,1),rule:'outer',d:'An air handler on an outer face. Cleans smoke out of the air and lowers Threat while it runs (half the cleaning without a fan touching it).'});
  Object.assign(MOD.furnace,{v:box(0,1,0,1,0,0).concat([[0,0,1],[1,0,1],[0,1,1],[1,0,2]]),d:'Stepped furnace with a chimney. Ore to plates, 15/min. Half speed unless a fan touches it.'});
  Object.assign(MOD.gencore,{v:box(0,1,0,1,0,0).concat([[0,0,1],[0,1,1]]),d:'Engine block with a raised head. Burns 15 coal/min for 40 MW (half without a fan). Needs a power hookup to export.'});
  Object.assign(MOD.power,{rule:'outer',d:'Any outer face. Connects the frame to the power grid; every powered module needs one.'});

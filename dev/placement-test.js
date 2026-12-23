@@ -30,8 +30,8 @@ const srv=http.createServer((q,r)=>{let u=q.url.split('?')[0];if(u==='/')u='/ind
   let bad=0;const src=pwSources();for(let i=0;i<4000;i++){const x=Math.random()*HW*S,z=Math.random()*HH*S,re=i%2,link=Math.hypot(x-hx_,z-hz)<=HQ_R||[p1].some(p=>{const w=slotW(p,[0,0,1]);return Math.hypot(w[0]-x,w[2]-z)<=RELAY_R});if((pwGap(x,z,!!re,src)<=0)!==link)bad++}ck('reach maths match the network',!bad);
   // blinkers
   waveN=6;plan=null;step(.01);ck('plan has several fabricators',plan.length>1,plan.length);ck('one blinker before the wave',hotNests().size===1);const pl=plan.slice();startWave();step(.01);const seen=[];let wrong=0;while(spawnQ.length){const h=[...hotNests()];if(h.length!==1)wrong++;const nx=spawnQ.slice().sort((a,b)=>a.at-b.at)[0];if(h[0]!==nx.n)wrong++;if(seen[seen.length-1]!==h[0])seen.push(h[0]);spawnQ.splice(spawnQ.indexOf(nx),1)}
-  ck('during a wave the blinker is the one launching',!wrong&&seen.length===pl.length,seen.length+' in turn');raidNest=nests.find(n=>n!==plan[0]);pollution=250*50;raidT=10;waveT=100;ck('a sooner raid blinks instead',hotNests().has(raidNest)&&hotNests().size===1);waveT=5;ck('a sooner wave wins',hotNests().has(plan[0]));
-  pollution=0;raidNest=null;waveT=9999;enemies=[];window.__p=[p1,p2];return out});
+  ck('during a wave the blinker is the one launching',!wrong&&seen.length===pl.length,seen.length+' in turn');waveT=5;ck('the next raid blinks before it starts',hotNests().has(plan[0])&&hotNests().size===1);
+  pollution=0;waveT=9999;enemies=[];window.__p=[p1,p2];return out});
  console.log(r.join('\n'));
  if(shot){const snap=async(n,f)=>{await pg.evaluate(f);await pg.evaluate(()=>{render(time,.016);hud()});await pg.screenshot({path:shot+n+'.png'})};
   await snap('1',()=>{const[p1,p2]=__p,dx=p2.cx-p1.cx,dy=p2.cy-p1.cy,l=Math.hypot(dx,dy);P.x=(p2.cx+dx/l*3-dy/l*5)*S;P.z=(p2.cy+dy/l*3+dx/l*5)*S;P.y=0;setTool('fr1');const e=eye();P.yaw=Math.atan2(e[0]-(p1.cx+p2.cx)/2*S,e[2]-(p1.cy+p2.cy)/2*S);P.pitch=-.16;doAim()});

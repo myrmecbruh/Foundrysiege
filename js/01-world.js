@@ -6,7 +6,7 @@ function node(t,d0,d1){for(let k=0;k<300;k++){const a=rnd()*6.28,d=d0+rnd()*(d1-
  for(let j=y-2;j<=y+2;j++)for(let i=x-2;i<=x+2;i++)rock.set(j*W+i,0);nodes.push([x,y]);ore.set(y*W+x,{t,a:(3000+rnd()*2000)|0});return}}
 function newGame(){
  seed=(Math.random()*1e9)|0;mapSeed=seed;grid=new TileMap();rock=new TileMap();ore=new TileMap();
- blds=[];enemies=[];nests=[];wrecks=new Map();order=[];orderDirty=true;flowT=0;inv={fe:180,cu:180,ic:0,am:80,io:0,co:0,coal:0};deliv={fe:0,cu:0,ic:0};tier=1;pollution=0;waveN=0;waveT=600;spawnQ=[];plan=null;raidNest=null;time=0;pf=1;raidT=200;over=false;sel=null;kills=0;hqBurn=0;
+ blds=[];enemies=[];nests=[];wrecks=new Map();order=[];orderDirty=true;flowT=0;inv={fe:180,cu:180,ic:0,am:80,io:0,co:0,coal:0};deliv={fe:0,cu:0,ic:0};tier=1;pollution=0;TH.raid=0;waveN=0;waveT=600;spawnQ=[];plan=null;time=0;pf=1;over=false;sel=null;kills=0;hqBurn=0;
  for(let k=0;k<34;k++){const x=rnd()*HW,y=rnd()*HH;if(Math.hypot(x-HW/2,(y-HH/2)*1.4)<14)continue;blob(x,y,1+rnd()*2.6,i=>rock.set(i,1))}
  nodes.length=0;{const hx=HW/2-3,hy=HH/2-3;{const a0=rnd()*6.28;['io','co','coal'].forEach((t,k)=>{for(let tr=0;tr<40;tr++){const a=a0+k*2.094+(rnd()-.5)*.5,d=14+rnd()*3+tr*.15,x=Math.round(HW/2+Math.cos(a)*d),y=Math.round(HH/2+Math.sin(a)*d*.75);
   if(x>=hx-4&&x<hx+10&&y>=hy-4&&y<hy+14)continue;const ex=nodes.findIndex(n=>Math.hypot(n[0]-x,n[1]-y)<8);if(ex>=0){const n=nodes[ex];if(!ore.get(n[1]*W+n[0])||ore.get(n[1]*W+n[0]).t!==t)continue}
