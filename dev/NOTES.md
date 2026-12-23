@@ -502,3 +502,10 @@ Test: node dev/world-test.js [dir] [screenshot prefix].
 - No new ores yet: the region materials come with the production chain rework.
 - Saves: terrain.gen 3. Older saves get the regions unless something is built beyond the plateau map; then RG.on stays false and their land stays flat.
 - Test: `node dev/regions-test.js .` (half a minute).
+
+## v1.96 – rock LODs retopologised (user: "can you do a smart retopo on rock LODs?")
+- Fault: the light versions of cliffs, boulders and lodestone were the close-up models run through Decimate with their texture layout attached. Every seam (cliff0 has 532 pieces) tore, so blocks became stretched shards.
+- models/lod/retopo_lods.py (Blender, also runs with pip's bpy, 15 s a set) reads the close-up models from the game's own data files, welds them, melts gaps narrower than a set width (voxel remesh), reduces them as one skin, lays them out afresh and carries the finished pictures over by looking up the spot in front of each texel. Lodestone needles are rebuilt one by one as plain spikes. finish_lods.py writes tx/cliff_l_*, tx/min_stone_l_*, tx/rg5_l_*.
+- Run: `blender -b --factory-startup --python models/lod/retopo_lods.py -- <game> <work> <cliff|stone|rg5> write`, then `python models/lod/finish_lods.py <game> <work> cliff stone rg5`. ALWAYS run it again after rebaking models/cliffs, models/minerals or models/regions: those still write the old kind of light version.
+- Cliffs: `_l` 900 triangles, new `_f` 280 (CL_LOD, CL_LODR in 84-cliffs.js: from 45 and 95 m, table mountains 28 and 60 m; was 70 and 36 m). Boulders `_l` 230. Light versions use their own sheet: matOf in 41-minerals.js, RG_LOW in 86-landmarks.js.
+- bmesh remove_doubles and dissolve_degenerate hang on some of these meshes in pip's bpy 5.3.1; the weld is done in numpy.
