@@ -7,16 +7,17 @@ let MESH={},BT={},IB,prog,progG,U={},UG={},tex,LAYER='',GH=null;
 function initGL(){if(!gl)return false;
  const VS=`#version 300 es
 layout(location=0)in vec3 aP;layout(location=1)in vec3 aN;layout(location=2)in vec2 aU;layout(location=3)in vec4 m0;layout(location=4)in vec4 m1;layout(location=5)in vec4 m2;layout(location=6)in vec4 m3;layout(location=7)in vec4 iC;layout(location=8)in vec3 aB;layout(location=9)in vec3 aH;layout(location=10)in vec3 aK;
-uniform mat4 uVP;${LIFT_GLSL}out vec3 vL;flat out vec3 vD;flat out vec3 vE;out vec3 vN;out vec3 vW;out vec4 vC;out vec2 vU;out vec3 vB;flat out vec3 vH;flat out vec3 vK;out vec3 vO;flat out float vS;flat out vec2 vDk;
-void main(){vDk=vec2(m0.w,m1.w);mat4 M=mat4(vec4(m0.xyz,0.),vec4(m1.xyz,0.),vec4(m2.xyz,0.),m3);vec4 w=M*vec4(aP,1.);w.y+=gH(w.xz);vW=w.xyz;vN=mat3(M)*aN;vC=iC;vU=aU;vB=aB;vH=aH;vL=aP;vD=normalize(m0.xyz);vE=normalize(m1.xyz);vK=aK;vO=m3.xyz;vS=(length(m0.xyz)+length(m1.xyz)+length(m2.xyz))/3.;gl_Position=uVP*w;}`;
+uniform mat4 uVP;${LIFT_GLSL}out vec3 vL;flat out vec3 vD;flat out vec3 vE;out vec3 vN;out vec3 vW;out vec4 vC;out vec2 vU;out vec3 vB;flat out vec3 vH;flat out vec3 vK;out vec3 vO;flat out float vS;flat out vec2 vDk;flat out float vGb;
+void main(){vDk=vec2(m0.w,m1.w);vGb=m2.w;mat4 M=mat4(vec4(m0.xyz,0.),vec4(m1.xyz,0.),vec4(m2.xyz,0.),m3);vec4 w=M*vec4(aP,1.);w.y+=gH(w.xz);vW=w.xyz;vN=mat3(M)*(m2.w>20.?aN/vec3(dot(m0.xyz,m0.xyz),dot(m1.xyz,m1.xyz),dot(m2.xyz,m2.xyz)):aN);vC=iC;vU=aU;vB=aB;vH=aH;vL=aP;vD=normalize(m0.xyz);vE=normalize(m1.xyz);vK=aK;vO=m3.xyz;vS=(length(m0.xyz)+length(m1.xyz)+length(m2.xyz))/3.;gl_Position=uVP*w;}`;
  /* Two programs from one source: GROUND fixes the switches for the ground draw, the other leaves the ground code out. Each then compiles much faster. */
  const FSof=g=>`#version 300 es
 ${g?"#define GROUND\n#define uGS 1.\n#define uTex 1.\n#define uMoss 0.\n#define uVM 0.\n#define uPl 0.\n#define uTr 0.":"#define uGS 0."}
-precision highp float;in vec3 vL;flat in vec3 vD;flat in vec3 vE;in vec3 vN;in vec3 vW;in vec4 vC;in vec2 vU;in vec3 vB;flat in vec3 vH;flat in vec3 vK;in vec3 vO;flat in float vS;flat in vec2 vDk;uniform vec3 uL,uCam,uFog,uSky,uGnd;uniform vec3 uLC;uniform float uWire,uBump,uTm,uWA,uWL,uFD,uRB,uRS,uMA,uMS,uMF,uEW,uES,uSpS,uSpH;
+precision highp float;in vec3 vL;flat in vec3 vD;flat in vec3 vE;in vec3 vN;in vec3 vW;in vec4 vC;in vec2 vU;in vec3 vB;flat in vec3 vH;flat in vec3 vK;in vec3 vO;flat in float vS;flat in vec2 vDk;flat in float vGb;uniform vec3 uL,uCam,uFog,uSky,uGnd;uniform vec3 uLC;uniform float uWire,uBump,uTm,uWA,uWL,uFD,uRB,uRS,uMA,uMS,uMF,uEW,uES,uSpS,uSpH;
 #ifndef GROUND
 uniform float uPl,uTex,uTr,uMoss,uVM;
 #endif
-uniform vec3 uPC,uPD,uPE;uniform float uCv,uMt;uniform vec3 uEC;uniform sampler2D uS,uXC,uXN,uXM,uXD;uniform vec2 uDt;uniform sampler2D uSp;uniform vec4 uG0,uG1,uG2,uG3;uniform int uN;out vec4 o;
+uniform vec3 uPC,uPD,uPE;uniform float uCv,uMt;uniform vec3 uEC;uniform sampler2D uS,uXC,uXN,uXM,uXD;uniform vec2 uDt;uniform sampler2D uSp;uniform vec4 uG0,uG1,uG2,uG3;uniform int uN;layout(location=0)out vec4 o;
+${g?'layout(location=1)out vec4 o1;layout(location=2)out vec4 o2;':LIFT_GLSL+GC_GLSL}
 ${DL_GLSL}
 float h3(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
 float vn(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}
@@ -49,7 +50,7 @@ vec3 gnd(vec2 p0,float dist,out float h,out vec2 sp,out vec3 em,out vec3 gn){gn=
  tw=max(tw,1e-4);gCk.zw/=tw;c/=tw;h/=tw;sp=sps/tw;
  if(nt>1){float D=.15*uG0.y;gn=normalize(vec3(-(hx.x/tw-h)/e*D,1.,-(hx.y/tw-h)/e*D));} /* real surface normal from the height field, ~15 cm deep at 100% */
  h*=uG0.y;c=mix(vec3(dot(c,vec3(.3,.59,.11))),c,uG2.w)*uG2.z*vec3(1.+.15*uG3.y,1.-.04*uG3.y,1.-.12*uG3.y);return max(c,0.);}
-${RG_GLSL}#endif
+${RG_GLSL}${MG_GLSL()}#endif
 void main(){vec3 Vv=normalize(uCam-vW),fn=normalize(cross(dFdx(vW),dFdy(vW)));if(dot(fn,Vv)<0.)fn=-fn;float ndv=dot(fn,Vv);vec3 n=normalize(vN+vec3(0.,1e-5,0.));if(dot(n,fn)<0.&&(ndv>.2||dot(n,Vv)<-.05))n=-n;vec3 gn0=n,b=vC.rgb,xm=vec3(1.,0.,0.);if(uTex>.5)b*=texture(uS,vW.xz/${(CH_N*CM).toFixed(2)}).rgb;
  float dist=length(uCam-vW),fade=1.-smoothstep(25.,90.,dist),dt=0.,dk=0.,gw=0.;
  if(uMoss>.5){float fr=step(1.5,vU.x);vec2 mU=vU-vec2(2.*fr,0.);b*=texture(uXC,mU).rgb*(1.+.12*fr);vec4 xt=texture(uXM,mU);gw=(1.-xt.a)*2.*(1.-fr);xm=mix(xt.rgb,vec3(1.,.15,.75),fr);vec3 q=normalize(texture(uXN,mU).rgb*2.-1.),lz=cross(vD,vE),lp=vW-vO;lp=vec3(dot(lp,vD),dot(lp,vE),dot(lp,lz))*uDt.x;vec3 px=dFdx(lp),py=dFdy(lp);
@@ -58,7 +59,7 @@ void main(){vec3 Vv=normalize(uCam-vW),fn=normalize(cross(dFdx(vW),dFdy(vW)));if
  vec3 P=vW*(uTex>.5?vec3(1.6):(uMoss>.5?vec3(uRS*14.):vec3(2.2)));if(uPl>.5){vec2 q;if(uPl<1.5){vec3 sd=normalize(cross(vec3(0.,1.,0.),vD));q=vec2(dot(vW,vD)-uTm*2.,dot(vW,sd));}else{vec2 rl=vL.xz-vec2(1.,-1.);q=vec2((3.14159265-atan(rl.y,rl.x)-1.5707963*uTm)*1.,length(rl));}P=vec3(q*2.2,0.);}float bh=fb(P);vec3 gE=vec3(0.),gN=vec3(0.,1.,0.);vec2 gSp=vec2(0.);float gNf=0.;
 #ifdef GROUND
  {float gh;vec3 A=gnd(vW.xz,dist,gh,gSp,gE,gN);b=A*mix(vec3(1.),clamp(b/vec3(.41,.37,.25),.3,1.5),uG0.z);
-  /* cliffs: bare layered rock, seen from the side */ float sl=smoothstep(.84,.62,gn0.y);if(sl>0.){float hz=abs(gn0.x)>abs(gn0.z)?vW.z:vW.x,wb=fb(vW*.35)*2.6,bd=vn(vec3(vW.y*1.7+wb,hz*.05,3.)),cr=vn(vec3(hz*1.9+wb*.6,vW.y*.35,9.));vec3 rk=mix(vec3(.15,.13,.105),vec3(.33,.29,.215),bd)*(.72+.5*fb(vW*2.7))*(.6+.4*smoothstep(.12,.4,cr));b=mix(b,rk,sl);gh=mix(gh,bd*.8+cr*.5+fb(vW*5.)*.3,sl);gSp*=1.-.6*sl;}if(uRO>.5)rgG(vW,sl,gn0.y,dist,gN,b,gh,gSp,gE);gNf=1.-smoothstep(25.,35.,dist);bh=gh*(1.-gNf)+.5*gNf;}
+  /* cliffs: bare layered rock, seen from the side */ float sl=vGb>20.?0.:smoothstep(.84,.62,gn0.y);if(sl>0.){float hz=abs(gn0.x)>abs(gn0.z)?vW.z:vW.x,wb=fb(vW*.35)*2.6,bd=vn(vec3(vW.y*1.7+wb,hz*.05,3.)),cr=vn(vec3(hz*1.9+wb*.6,vW.y*.35,9.));vec3 rk=mix(vec3(.15,.13,.105),vec3(.33,.29,.215),bd)*(.72+.5*fb(vW*2.7))*(.6+.4*smoothstep(.12,.4,cr));b=mix(b,rk,sl);gh=mix(gh,bd*.8+cr*.5+fb(vW*5.)*.3,sl);gSp*=1.-.6*sl;}if(uRO>.5)rgG(vW,sl,gn0.y,dist,gN,b,gh,gSp,gE);mgG(vW.xz,1.-sl,b,gh,gSp,gN,gE);gNf=1.-smoothstep(25.,35.,dist);bh=gh*(1.-gNf)+.5*gNf;}
 #endif
  if(uMoss>.5){}
  else if(uBump>.5&&fade>0.&&uVM<.5&&uPl<.5){vec3 dpx=dFdx(vW),dpy=dFdy(vW);float bx=dFdx(bh),by=dFdy(bh);vec3 r1=cross(dpy,n),r2=cross(n,dpx);float det=dot(dpx,r1);
@@ -68,15 +69,23 @@ void main(){vec3 Vv=normalize(uCam-vW),fn=normalize(cross(dFdx(vW),dFdy(vW)));if
  float ed=99.;if(vH.x>0.)ed=min(ed,vB.x*vH.x);if(vH.y>0.)ed=min(ed,vB.y*vH.y);if(vH.z>0.)ed=min(ed,vB.z*vH.z);if(vK.x>0.)ed=min(ed,(1.-vB.x)*vK.x);if(vK.y>0.)ed=min(ed,(1.-vB.y)*vK.y);if(vK.z>0.)ed=min(ed,(1.-vB.z)*vK.z);ed*=vS;
  if(ed<99.&&uES>0.){float ch=vn(vW/uWL+11.)*.7+vn(vW/uWL*3.1+5.)*.3,W=uEW*max(.04,1.+uWA*(ch-.5)*2.),aa=fwidth(ed);float t_=clamp(ed/W,0.,1.),soft=1.-t_*t_*t_*(t_*(t_*6.-15.)+10.);float bw=soft;b=mix(b,min(b*1.5+.1,vec3(1.)),bw*uES);moss*=1.-soft;}
  b*=uMoss>.5||uTex>.5||uPl>.5?.9+bh*.2:.97+bh*.06;
- float d=max(dot(n,uL),0.);vec3 V=normalize(uCam-vW),Hh=normalize(uL+V);float spS=(uGS>.5&&uTex>.5?gSp.x*uG3.z:uTex>.5?.08:uMoss>.5?uSpS*(.3+1.2*xm.b):.35)*(1.-moss*.8),sp=pow(max(dot(n,Hh),0.),uGS>.5&&uTex>.5?max(1.,gSp.y*uG3.w):uTex>.5?12.:uMoss>.5?uSpH:40.)*spS*d;
- vec3 c=b*(mix(uGnd,uSky,n.y*.5+.5)*.8+d*uLC)+sp*uLC+gE+b*gw*2.2;if(uMoss>.5&&uMt>0.){vec3 rf=reflect(-V,n);c+=(b*.9+.012)*uMt*(.3+xm.b)*(1.-moss)*(1.-cav*.8)*mix(uGnd*.5,uSky*1.4+uFog*.5,smoothstep(-.15,.5,rf.y));}
+ float gk=0.;vec2 gcS=vec2(0.);
+#ifdef GROUND
+ o1=vec4(b,.25+.75*clamp(bh,0.,1.));o2=vec4(n.xz*.5+.5,gSp.x*uG3.z,gSp.y*uG3.w/100.);
+#else
+ /* the foot: the ground's own colour, relief and shine where it stands, up to a ragged line; higher on what faces up, where soil settles */
+ if(vGb>0.&&dist<150.){float ab=vW.y-gHt(vW.xz)-(vDk.x==0.?vDk.y:0.);if(ab<vGb*3.5){vec4 q,w;if(gcAt(vW.xz-normalize(vN).xz*max(ab,0.)*(.9+smoothstep(.1,-.4,normalize(vN).y)*1.2),q,w)){float r=vn(vW*7.)*.6+vn(vW*19.+3.)*.4,up=smoothstep(.35,.9,n.y);gk=1.-smoothstep(-.1,.28,ab/(vGb*(1.+1.6*up))-r*.62-(q.a-.6)*.35*step(ab,vGb));gk=max(gk,1.-smoothstep(0.,.18*vGb,ab));gk*=min(1.,uGcP.z);
+  b=mix(b,q.rgb,gk);vec2 g=w.rg*2.-1.;vec3 gn_=vec3(g.x,sqrt(max(.1,1.-dot(g,g))),g.y);n=normalize(mix(n,gn_,gk*(1.-.45*smoothstep(0.,vGb,ab))));gcS=vec2(w.b*(1.-.75*smoothstep(0.,vGb,ab)),w.a*100.);xm.b*=1.-gk;xm.g*=1.-gk;gw*=1.-gk;moss*=1.-gk;}}}
+#endif
+ float d=max(dot(n,uL),0.);vec3 V=normalize(uCam-vW),Hh=normalize(uL+V);float spS=(uGS>.5&&uTex>.5?gSp.x*uG3.z:uTex>.5?.08:uMoss>.5?uSpS*(.3+1.2*xm.b):.35)*(1.-moss*.8),sh_=uGS>.5&&uTex>.5?max(1.,gSp.y*uG3.w):uTex>.5?12.:uMoss>.5?uSpH:40.;spS=mix(spS,gcS.x,gk);sh_=mix(sh_,max(1.,gcS.y),gk);float sp=pow(max(dot(n,Hh),0.),sh_)*spS*d;
+ vec3 c=b*(mix(uGnd,uSky,n.y*.5+.5)*.8+d*uLC)+sp*uLC+gE+b*gw*2.2;if(uMoss>.5&&uMt>0.){vec3 rf=reflect(-V,n);c+=(b*.9+.012)*uMt*(1.-gk)*(.3+xm.b)*(1.-moss)*(1.-cav*.8)*mix(uGnd*.5,uSky*1.4+uFog*.5,smoothstep(-.15,.5,rf.y));}
  if(uPn>0&&uVM<.5){vec3 ps;c+=b*ptL(vW,n,V,uTex>.5?14.:36.,ps);c+=ps*spS;} /* flashes and glowing enemies: 06-lights.js */
  float e=uTr>.5?.35:vC.a;c=mix(c,b*1.25,e);if(vDk.x!=0.){float q=(abs(vDk.x)<1.5?vW.x:vW.z)-vDk.y;c*=1.-smoothstep(.06,.42,q*sign(vDk.x));} /* inside a port: see 39-dark.js */ float f=1.-exp(-pow(uFD*length(uCam-vW),2.));vec3 oc_=mix(c,uFog,clamp(f,0.,1.));if(uWire>.5){float e_=min(vB.x,min(vB.y,vB.z)),w_=1.-smoothstep(0.,fwidth(e_)*1.5,e_);oc_=mix(oc_*.35,vec3(.4,1.,.6),w_);}o=vec4(oc_,uTr>.5?vC.a:1.);}`;
  const sh=(t,src)=>{const s=gl.createShader(t);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(s));return s};
  const vs=sh(gl.VERTEX_SHADER,VS),mk=g=>{const p=gl.createProgram(),f=gl.createShader(gl.FRAGMENT_SHADER);gl.shaderSource(f,FSof(g));gl.compileShader(f);gl.attachShader(p,vs);gl.attachShader(p,f);gl.linkProgram(p);return[p,f]};
  const ok=([p,f])=>{if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error(gl.getShaderInfoLog(f)||gl.getProgramInfoLog(p));return p};
  const pm=mk(0),pg=mk(1);prog=ok(pm);progG=ok(pg); /* both start compiling before either is waited for */
- for(const[p,T]of[[prog,U],[progG,UG]]){gl.useProgram(p);for(const u of['uVP','uL','uCam','uFog','uSky','uGnd','uFD','uTex','uTr','uS','uMoss','uVM','uRB','uRS','uMA','uMS','uMF','uEW','uES','uWA','uWL','uPl','uTm','uWire','uBump','uLC','uSpS','uSpH','uPC','uPD','uPE','uCv','uMt','uEC','uXC','uXN','uXM','uXD','uDt','uSp','uG0','uG1','uG2','uG3','uN','uPn','uPp','uPc'])T[u]=gl.getUniformLocation(p,u)}gl.uniform1i(UG.uN,3);gl.useProgram(prog);
+ for(const[p,T]of[[prog,U],[progG,UG]]){gl.useProgram(p);for(const u of['uVP','uL','uCam','uFog','uSky','uGnd','uFD','uTex','uTr','uS','uMoss','uVM','uRB','uRS','uMA','uMS','uMF','uEW','uES','uWA','uWL','uPl','uTm','uWire','uBump','uLC','uSpS','uSpH','uPC','uPD','uPE','uCv','uMt','uEC','uXC','uXN','uXM','uXD','uDt','uSp','uG0','uG1','uG2','uG3','uN','uMgC','uMgN','uMgS','uMgA','uPn','uPp','uPc'])T[u]=gl.getUniformLocation(p,u)}gl.uniform1i(UG.uN,3);gl.useProgram(prog);
  IB=gl.createBuffer();
  tex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tex);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
  buildMeshes();initSky();gl.enable(gl.DEPTH_TEST);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);return true}

@@ -1,7 +1,7 @@
 // ---------- stage 1: parts, backpack, HQ workbench + furnace, ghost frames welded with the zapper ----------
 Object.assign(IT,{rod:{n:'Rod',c:'#9aa6b4'},gear:{n:'Gear',c:'#c3cad3'},wire:{n:'Wire',c:'#e0894a'},kit:{n:'Frame kit',c:'#7f8ea3'},motor:{n:'Motor',c:'#4f7fb0'},arm:{n:'Armour plate',c:'#6c7480'}});
 for(const k of['rod','gear','wire','kit','motor','arm'])COL[k]=hx(IT[k].c);
-// steel and the six region materials (v2.0): RAWS are dug in the regions (keys = ore types, any drill), MADE come from the furnace (steel, resin: FURN in 19-frames.js) and the assembler (REC below). Looks: 88-materials.js
+// steel and the six region materials (v2.01): RAWS are dug in the regions (keys = ore types, any drill), MADE come from the furnace (steel, resin: FURN in 19-frames.js) and the assembler (REC below). Looks: 88-materials.js
 Object.assign(IT,{sap:{n:'Sap',c:'#e8790f'},shell:{n:'Shell',c:'#d9dbe6'},quartz:{n:'Quartz',c:'#8fdccb'},salt:{n:'Salt',c:'#e8b9ae'},lode:{n:'Lodestone',c:'#5a5cc4'},ember:{n:'Ember crystal',c:'#ffc65c'},
  steel:{n:'Steel',c:'#7d90a8'},resin:{n:'Resin fuel',c:'#f59a2a'},lam:{n:'Shell plate',c:'#cfc4dc'},cell:{n:'Power cell',c:'#ff9f80'},proc:{n:'Processor',c:'#7dffd8'},servo:{n:'Heavy motor',c:'#7277c9'},core:{n:'Ember core',c:'#ffe28a'}});
 const RAWS=['sap','shell','quartz','salt','lode','ember'],MADE=['steel','resin','lam','cell','proc','servo','core'],MATS=RAWS.concat(MADE);for(const k of MATS)COL[k]=hx(IT[k].c);

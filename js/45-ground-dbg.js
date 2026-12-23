@@ -1,8 +1,8 @@
 // ---------- Ground tab in the debug panel: live controls for the procedural ground (07-gl.js gnd(), splat map in 06-ground2d.js) ----------
 const GRDL=[['Ground'],['solo','Show one layer (0 = blend all)','',0,6,1],['cell','Crack / cell size','m',.3,4,.05],['bump','Normal / bump depth','%',0,300,1],['spec','Specular strength','%',0,400,1],['gloss','Glossiness','%',10,400,1],['patch','Patch size','m',0,120,1],['soft','Blend softness','cm',0,150,1],
- ['Where layers go'],['rock','Rocks → obsidian scree','%',0,100,1],['flora','Flora → lichen + mycelium','%',0,100,1],['ore','Ore → salt crust','%',0,100,1],['floraM','Flora patch reach past plants','m',-2,6,.1],['oreM','Ore patch radius','m',2,20,.5],['myc','Mycelium share in flora','%',0,100,1],['nod','Nodules in open ground','%',0,100,1],
+ ['Where layers go'],['rock','Rocks → obsidian scree','%',0,100,1],['flora','Flora → lichen + mycelium','%',0,100,1],['ore','Ore → salt crust','%',0,100,1],['min','Mineral ground round ore','%',0,150,1],['minM','Mineral ground reach','m',2,8,.5],['rub','Loose pieces round ore and rocks','%',0,200,5],['heap','Soil banked up at feet','%',0,250,5],['feet','Blend feet into the ground','%',0,100,5],['floraM','Flora patch reach past plants','m',-2,6,.1],['oreM','Ore patch radius','m',2,20,.5],['myc','Mycelium share in flora','%',0,100,1],['nod','Nodules in open ground','%',0,100,1],
  ['Colour'],['bright','Brightness','%',30,200,1],['sat','Saturation','%',0,200,1],['warm','Green (−100) ↔ brown (+100)','',-100,100,1],['tint','Old map stains','%',0,100,1]];
-const GRD_SPLAT=['floraM','oreM'],GRD_NAMES=['','salt crust','obsidian scree','lichen','mycelium','nodules','ash ripples'];
+const GRD_SPLAT=['floraM','oreM','minM'],GRD_NAMES=['','salt crust','obsidian scree','lichen','mycelium','nodules','ash ripples'];
 function grdSave(){try{localStorage.setItem('fs-ground2',JSON.stringify(GRD))}catch(e){}}
 function grdFmt(r,v){return r[0]==='solo'?(v?v+' '+GRD_NAMES[v]:'blend'):v.toFixed(r[5]<.1?2:r[5]<1?1:0)+(r[2]?' '+r[2]:'')}
 function grdUI(){const el=$('tabGd');if(!el)return;
