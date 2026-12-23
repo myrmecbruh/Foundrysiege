@@ -1,4 +1,4 @@
-// ---------- options: stored settings and the player's own keys (v2.00) ----------
+// ---------- options: stored settings and the player's own keys (v2.01) ----------
 // Loaded right after 00-core.js, so the key layer hears every key before the game does. The menu itself is 88-options.js.
 // Saved in localStorage 'fs-opt'. Switches the Visuals debug tab also has stay in VIS ('fs-vis'), volumes in SND ('fs-snd').
 const OPTDEF={res:1,aa:4,fov:70,bright:1,sens:1,invert:0};

@@ -1,4 +1,4 @@
-// ---------- game menu and options (v2.00) ----------
+// ---------- game menu and options (v2.01) ----------
 // Esc or the cog opens the game menu and pauses; the start card has an Options button too. Settings and the key layer: 00-options.js.
 // The browser itself takes the first Esc to free the mouse and does not tell the page, so losing the mouse without the game asking for it counts as Esc.
 // Esc closes an open panel first (build menu, map, backpack, sound, a machine's panel), then opens the menu, then closes it again.

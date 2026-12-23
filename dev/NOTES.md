@@ -537,3 +537,16 @@ Test: node dev/world-test.js [dir] [screenshot prefix].
 - Land is drawn from the seed (mpTile), so dropped chunks show too. New land features need a line there if they should be on the map.
 - chColour (06-ground2d.js) now blends region colours smoothly, also on the minimap.
 - Pictures: models/map. Test: `node dev/map-test.js . [screenshot prefix]`.
+
+## v1.99.1 – magma seeps into the ground's cracks (user, Dec 23: "shouldn't magma seep into the coal-ground cracks? thats what i meant")
+- The ground layers tell how far the nearest crack of their own is: `gCk` in js/07-gl.js (xy = metres to it in the ore crust and between the stones, zw = how much of each layer is here), set in lay()/gnd().
+- js/01-regions.js: `gMag` = how far magma has come from a vein (1 at its edge, 0 after 0.25 to about 1.5 m, uneven). `rgSeep()` fills a crack by that level: narrower, redder, then dark. Bare slabs get fine cracks of their own (Voronoi), so there is always something to seep into.
+- A new ground texture with cracks near Ember Columns should also set a crack distance and go through rgSeep().
+
+## v2.01 – game menu and options (user, Dec 23: "add standard options menus")
+- Esc or the cog: Resume, Options, Save, Save and quit to title; it pauses. The start and end cards have Options too. Debug moved from the cog to ` and Options > Game.
+- js/00-options.js (settings 'fs-opt', key layer, loaded second) and js/88-options.js (menu, #om in style.css).
+- Own keys: a capture listener turns the player's key into the standard key and sends that on, so game code keeps testing for the standard letters. RULE: a new hotkey needs a line in KEYS, and its letter in texts must be written with KL('x') (text) or KH('x') (HTML that updates itself).
+- Browsers swallow the Esc that frees a grabbed mouse: losing the lock without document.exitPointerLock having been called counts as Esc. Esc closes an open panel first.
+- Field of view: use fovT(), never tan(35 degrees). Canvas size: gc.width includes OPT.res, the 2D overlay does not.
+- Test: `node dev/options-test.js . [screenshot prefix]`. mixer-test and sound-test time out without a GPU (also before this version): drawing starves the sound loading.
