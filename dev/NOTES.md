@@ -618,3 +618,10 @@ Test: node dev/world-test.js [dir] [screenshot prefix].
 - Holding a relay, or a blueprint with one, uses the relay's longer reach. The text under the crosshair stays the final word for a blueprint, because it knows where its hookup is.
 - Tiles are skipped where a frame can't stand. Rebuilt when you change tile or the powered nodes change.
 - Test: `node dev/power-tiles-test.js . [screenshot prefix]`.
+
+## v2.10 – one recipe per item, every machine its own job (user's ticks "one" and "job" on the Production chain page)
+- Circuit = 1 iron plate + 3 wire everywhere (was 2 copper plates in the assembler); 1 iron plate = 2 rods everywhere, the bench too.
+- Rods, gears and armour come from the press, wire from the drawer, both twice as fast as before: 60 rods, 30 gears, 20 armour, 60 wire a minute. The assembler only joins two or more different things. Its old single-input recipes stay in REC with `old` (saves store the index): setOpt refuses them, a machine already set to one carries on and its panel says so.
+- A new recipe: give it to one machine only, and add the same one to WB if the bench may make it. dev/materials-test.js compares them all.
+- Bug fixed: the Parts press and Power pole presets were not in BIG, so their parts were taken when placed and again while welding.
+- Next (user, Dec 24): pipes, and also gas tanks and charged batteries on belts as an option; a temperature for every machine; water, steam, oxygen, nitrogen; liquid metal for piercing rounds, self-healing armour and the ember core.

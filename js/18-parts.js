@@ -13,12 +13,12 @@ Object.assign(DEF.miner,{cost:{kit:1,motor:1,gear:2}});Object.assign(DEF.smelter
 Object.assign(DEF.gen,{cost:{kit:1,motor:1,wire:4,arm:4}});Object.assign(DEF.turret,{cost:{kit:1,motor:1,gear:2,arm:2}});
 Object.assign(DEF.tesla,{cost:{kit:1,motor:1,ic:10,wire:10}});Object.assign(DEF.scrub,{cost:{kit:1,motor:2,ic:5}});Object.assign(DEF.uplink,{cost:{kit:10,motor:20,ic:150,arm:40}});
 for(const k in BIG)DEF[k].d+=' Places a ghost frame: weld it with the Zapper.';
-// assembler gains part recipes (ammo and circuit keep indices 0 and 1)
-REC.push({n:'Rod',in:{fe:1},out:'rod',k:2,tm:1},{n:'Gear',in:{fe:2},out:'gear',k:1,tm:1},{n:'Wire',in:{cu:1},out:'wire',k:2,tm:1},{n:'Armour plate',in:{fe:3},out:'arm',k:1,tm:1.5},{n:'Frame kit',in:{rod:4,fe:2},out:'kit',k:1,tm:3},{n:'Motor',in:{gear:2,wire:3,fe:1},out:'motor',k:1,tm:3},
+// assembler gains part recipes (ammo and circuit keep indices 0 and 1). old: the press or the drawer makes it now; only assemblers from older saves still carry on with one until it is changed. Every item has one recipe, the same at the HQ bench (WB)
+REC.push({n:'Rod',in:{fe:1},out:'rod',k:2,tm:1,old:'press'},{n:'Gear',in:{fe:2},out:'gear',k:1,tm:1,old:'press'},{n:'Wire',in:{cu:1},out:'wire',k:2,tm:1,old:'drawer'},{n:'Armour plate',in:{fe:3},out:'arm',k:1,tm:1.5,old:'press'},{n:'Frame kit',in:{rod:4,fe:2},out:'kit',k:1,tm:3},{n:'Motor',in:{gear:2,wire:3,fe:1},out:'motor',k:1,tm:3},
  // region parts; new recipes go at the end, saves and blueprints store the index
  {n:'Shell plate',in:{shell:2,steel:1},out:'lam',k:1,tm:6},{n:'Power cell',in:{salt:2,cu:1,resin:1},out:'cell',k:1,tm:6},{n:'Processor',in:{ic:2,quartz:2},out:'proc',k:1,tm:12},{n:'Heavy motor',in:{motor:1,lode:2,steel:1},out:'servo',k:1,tm:12},{n:'Ember core',in:{ember:1,cell:1,lam:1},out:'core',k:1,tm:30});
 // HQ workbench (hand-craft from HQ stock)
-const WB={rod:{in:{fe:1},k:1,tm:1},gear:{in:{fe:2},k:1,tm:2},wire:{in:{cu:1},k:2,tm:1},kit:{in:{rod:4,fe:2},k:1,tm:4},motor:{in:{gear:2,wire:3,fe:1},k:1,tm:6},ic:{in:{wire:3,fe:1},k:1,tm:5},arm:{in:{fe:3},k:1,tm:3}};
+const WB={rod:{in:{fe:1},k:2,tm:1},gear:{in:{fe:2},k:1,tm:2},wire:{in:{cu:1},k:2,tm:1},kit:{in:{rod:4,fe:2},k:1,tm:4},motor:{in:{gear:2,wire:3,fe:1},k:1,tm:6},ic:{in:{wire:3,fe:1},k:1,tm:5},arm:{in:{fe:3},k:1,tm:3}};
 let pack={},wbQ=[],wbP=-1,hqF=0,weldMsgT=0;const PACK_STACKS=20,STACK=50,HQ_REACH=16;
 const packUsed=()=>Object.values(pack).reduce((s,n)=>s+Math.ceil(n/STACK),0);
 const nearHQ=()=>Math.hypot(P.x-hq.cx*S,P.z-hq.cy*S)<HQ_REACH;
