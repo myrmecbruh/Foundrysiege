@@ -117,7 +117,8 @@ function txMod(b,m,T){const k=txName(m.k);if(!txOK(k)||!txR(b,m))return;const[nx
   if(port&&(m.vx[0][2]>0||b.up)&&m.face>=0&&m.face<4)lfDraw(b,m,h)}}; // the conveyor lift: 77-lift.js
 let liftLane=b=>false;
 // belts, corners, routers and junctions: one 1 m lane each, the size they were modelled at
-const _txBld3=bld3;bld3=function(b,T){const k=b.t==='belt'?(b.cv?'curve':'belt'):b.t==='split'?'router':b.t==='junc'?'junc':'';if(!k){_txBld3(b,T);return}if(!txOK(k))return;TXG=GH?txTint(GH,GH[3]+.2):b.ghost?txTint([.45,.85,1],.25+.35*(b.wp||0)):0;
+const _txBld3=bld3;bld3=function(b,T){// junctions and routers: a stronger ghost, or it is lost between the solid belts
+ const k=b.t==='belt'?(b.cv?'curve':'belt'):b.t==='split'?'router':b.t==='junc'?'junc':'';if(!k){_txBld3(b,T);return}if(!txOK(k))return;TXG=GH?txTint(GH,GH[3]+(b.ghost?.42:.2)):b.ghost?txTint([.45,.85,1],.25+.35*(b.wp||0)):0;
  const hit=b.hit>0?.55:0,cx=b.cx*S,cz=b.cy*S,dx=DX[b.d],dz=DY[b.d];let X,Y; // X = model's right, Y = slot y (opposite to the belt's flow for straights)
  if(k==='curve'){X=[dx,dz];const q=b.cv>0?1:-1;Y=[-dz*q,dx*q]}else{X=[-dz,dx];Y=[-dx,-dz]}
  const A=[X[0],0,X[1],Y[0],0,Y[1],0,1,0,cx-(X[0]+Y[0])/2,0,cz-(X[1]+Y[1])/2];txPut(k+'0',A,1,1,hit,2);

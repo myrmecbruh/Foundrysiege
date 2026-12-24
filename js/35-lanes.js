@@ -7,14 +7,27 @@ let beltHalf=false; // one iron plate lays two lanes: true while the second one 
 const _lnNewGame=newGame;newGame=function(){LG=new TileMap();beltHalf=false;_lnNewGame()};
 // a new fabricator clears every lane around it, not just one per tile
 const _lnNest=addNest;addNest=function(s){_lnNest(s);const n=nests[nests.length-1];for(let y=n.y-2;y<=n.y+2;y++)for(let x=n.x-2;x<=n.x+2;x++)for(const b of tileLanes(x,y))destroy(b,true)};
+// junctions and routers go down as ghosts like every machine: the parts are paid while welding (v2.21). Put over a belt, the ghost remembers that belt's way (b.und) and
+// keeps its items moving until it is welded, so a running line never stops. A crossing belt waits at a junction ghost instead of spilling onto the line it crosses.
+const LGH={junc:1,split:1},LGH_WT=.8; // seconds of welding: a line can need many of them
 const laneCost=t=>t==='belt'&&beltHalf?{}:DEF[t].cost;
 function laneErr(t,x,y){const tx=Math.floor(x),ty=Math.floor(y);const i=ty*W+tx,st=plErr(t,tx,ty);if(st)return st;if(rock.get(i))return rgFoot(tx,ty)?'Landmark in the way':'Rock in the way';if(laneB(x,y))return 'Occupied';if(ore.get(i))return 'Ore node in the way';
- if(wrecks.has(i))return 'Wreck in the way — salvage it first';for(const n of nests)if(n.x>=tx-2&&n.x<tx+3&&n.y>=ty-2&&n.y<ty+3)return 'Too close to a fabricator';const c=laneCost(t);return affordP(c)?null:'Need '+costStr(c)}
+ if(wrecks.has(i))return 'Wreck in the way — salvage it first';for(const n of nests)if(n.x>=tx-2&&n.x<tx+3&&n.y>=ty-2&&n.y<ty+3)return 'Too close to a fabricator';if(LGH[t])return null;const c=laneCost(t);return affordP(c)?null:'Need '+costStr(c)}
 const _lnCan=canPlace;canPlace=function(t,x,y,d){return BELTY[t]?laneErr(t,x,y):_lnCan(t,x,y,d)};
 const _lnPlace=place;place=function(t,x,y,d,quiet){
  if(!BELTY[t]){const b=_lnPlace(t,x,y,d,quiet);if(b)for(let j=b.y;j<b.y+b.fh;j++)for(let i=b.x;i<b.x+b.fw;i++)for(const[u,v]of[[0,0],[.5,0],[0,.5],[.5,.5]])wrecks.delete(laneKey(i+u,j+v));return b}
- const e=laneErr(t,x,y);if(e){if(!quiet)toast(e,1);return null}const c=laneCost(t);payParts(c,true);if(t==='belt')beltHalf=!beltHalf;
- const b=mk(t,x,y,d),i=Math.floor(y)*W+Math.floor(x);b.cost=Object.assign({},c);wrecks.delete(laneKey(x,y));LG.set(b.ly*LW+b.lx,b);if(!grid.get(i))grid.set(i,b);blds.push(b);flowDirty=true;orderDirty=true;P.kick=.6;return b};
+ const e=laneErr(t,x,y);if(e){if(!quiet)toast(e,1);return null}const c=laneCost(t);if(!LGH[t])payParts(c,true);if(t==='belt')beltHalf=!beltHalf;
+ const b=mk(t,x,y,d),i=Math.floor(y)*W+Math.floor(x);b.cost=Object.assign({},c);if(LGH[t]){b.ghost=1;b.wp=0;b.paid=0;b.wt=LGH_WT;b.hp=b.mhp*.15}wrecks.delete(laneKey(x,y));LG.set(b.ly*LW+b.lx,b);if(!grid.get(i))grid.set(i,b);blds.push(b);flowDirty=true;orderDirty=true;P.kick=.6;return b};
+// swap a belt for a junction or router ghost; what lay on the belt stays on it
+function laneSwap(ex,t,first){const{x,y,d,it,iv,p}=ex;remove(ex);const b=place(t,x,y,t==='junc'?0:d,!first);if(!b)return null;b.und=d;b.hp=Math.min(b.mhp,DEF.belt.hp*2);if(it){if(t==='junc')b.ln[d%2]={it,d,p,iv};else{b.it=it;b.iv=iv;b.p=p;b.td=d}}return b}
+toJunc=(ex,first)=>laneSwap(ex,'junc',first);
+const lgOver=b=>b.ghost&&b.und!==undefined&&LGH[b.t];
+const _lnAcc=accept;accept=function(t,item,sx,sy){if(!lgOver(t))return _lnAcc(t,item,sx,sy);if(ghostAccept(t,item))return true;const d=t.und;
+ if(t.t==='junc'){if(sx!==t.lx-DX[d]||sy!==t.ly-DY[d]||t.ln[d%2])return false;t.ln[d%2]={it:item,d,p:0,iv:IVC??Math.random()};return true}
+ if(t.it||(sx===t.lx+DX[d]&&sy===t.ly+DY[d]))return false;t.it=item;t.iv=IVC??Math.random();t.p=0;t.td=d;return true};
+const _lnUpd=upd;upd=function(b,dt){_lnUpd(b,dt);if(!lgOver(b))return;const d=b.und;
+ if(b.t==='junc'){const l=b.ln[d%2];if(l&&(l.p=Math.min(1,l.p+dt*BS))>=1&&give(b,l.it,d,l.iv))b.ln[d%2]=null}
+ else if(b.it&&(b.p=Math.min(1,b.p+dt*BS))>=1&&give(b,b.it,d,b.iv)){b.it=null;b.p=0}};
 const _lnDestroy=destroy;destroy=function(b,silent){if(!BELTY[b.t])return _lnDestroy(b,silent);if(b.dead)return;
  LG.set(b.ly*LW+b.lx,null);const tx=b.lx>>1,ty=b.ly>>1,i=ty*W+tx;if(grid.get(i)===b)grid.set(i,tileLanes(tx,ty)[0]||null);const k=blds.indexOf(b);if(k>=0)blds.splice(k,1);b.dead=true;flowDirty=true;orderDirty=true;if(sel===b)sel=null;
  if(!silent){burst(b.cx,b.cy,.5,8,'blast',5);wrecks.set(laneKey(b.x,b.y),{of:b.t,x:b.x,y:b.y,d:b.d,fw:b.fw,fh:b.fh,t0:time})}}; // belt rubble only marks the spot: anything can be built over it
@@ -33,7 +46,7 @@ const _lnAct=act;act=function(x,y,first,dir){if(!laneTool())return _lnAct(x,y,fi
  if(tool==='belt'&&ex&&ex.t==='junc')return ex;
  if(tool==='belt'&&ex&&ex.t==='belt'){if(!first&&G&&!G.mine.has(ex)){G.pend={b:ex,d:dir};return null}ex.d=dir;ex.straight=false;orderDirty=true;return ex}
  if(tool==='junc'&&ex&&ex.t==='belt')return toJunc(ex,first);const wk=wrecks.get(laneKey(x,y));if(wk&&wk.of===tool&&first)dir=wk.d;
- if(tool==='split'&&ex&&ex.t==='belt'){if(!affordP(DEF.split.cost)){if(first)toast('Need '+costStr(DEF.split.cost),1);return null}const it=ex.it,iv=ex.iv,d=ex.d;remove(ex);const b=place('split',x,y,d,!first);if(b){b.it=it;b.iv=iv;b.p=0}return b}
+ if(tool==='split'&&ex&&ex.t==='belt'){return laneSwap(ex,'split',first)}
  return place(tool,x,y,dir,!first)};
 const _lnDo=doPaint;doPaint=function(first){if(first||tool!=='del')return _lnDo(first);if(!G.last)return;const c=groundCell();if(!c||(G.g0&&c[0]===G.g0[0]&&c[1]===G.g0[1]))return;G.g0=null;const b=laneB(c[0],c[1]);if(b)remove(b);else salvage(c[0],c[1])};
 // a held belt drag lays one straight line (v1.90). The way is settled by the drag's first steps (along the first belt's arrow: one lane, across it: two, so a small wobble doesn't
@@ -45,7 +58,7 @@ const _lnPaint=doPaint;doPaint=function(first){if(tool!=='belt')return _lnPaint(
  if(!G.n){const a=Math.abs(u),b=Math.abs(v),h=a===b?G.d0%2===0:a>b;if(!Math.max(a,b)||(G.d0%2===0)!==h&&Math.max(a,b)<2)return;G.d=h?(u>0?0:2):v>0?1:3}
  const d=G.d,far=u*DX[d]+v*DY[d];let at=(G.end[0]-G.o[0])*DX[d]+(G.end[1]-G.o[1])*DY[d];
  while(at<far){const x=(G.end[0]+DX[d])/2,y=(G.end[1]+DY[d])/2,pb=laneB(G.end[0]/2,G.end[1]/2),ex0=laneB(x,y),ex=ex0&&ex0.t==='pipe'&&flDuck(ex0,d)?null:ex0;if(pb&&pb.t==='belt'&&G.mine.has(pb)&&pb.d!==d){pb.d=d;orderDirty=true}
-  if(G.pend){const q=G.pend;G.pend=null;if(!q.b.dead&&q.b.d%2!==d%2)toJunc(q.b,false)}
+  if(G.pend){const q=G.pend;G.pend=null;if(!q.b.dead&&q.b.d%2!==d%2&&toJunc(q.b,false)&&!G.xt){G.xt=1;toast('Belts cross here: weld the junction ghost with the Zapper ('+costStr(DEF.junc.cost)+')',1)}}
   if(!(ex&&BELTY[ex.t]&&ex.t!=='pipe')){const e=ex&&ex.t==='pipe'?'Pipe in the way':laneErr('belt',x,y);if(e){if((!ex||ex.t==='pipe')&&G.told!==e){G.told=e;toast(e+': the belt stops here',1)}return}}
   const b=ex&&ex.t==='split'?null:act(x,y,false,d);if(b)G.mine.add(b);G.end=[x*2,y*2];G.n++;at++}};
 // while a line is being laid the preview sits on its last belt, not under the crosshair

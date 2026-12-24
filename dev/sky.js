@@ -8,6 +8,6 @@ const srv=http.createServer((q,r)=>{let u=q.url.split('?')[0];if(u==='/')u='/ind
  await pg.goto(`http://localhost:${srv.address().port}/`);await pg.waitForTimeout(500);await pg.click('#go');await pg.waitForTimeout(500);
  const shots=[['dusk',0.002,'sun',.12],['night',0.75,'m1',.22],['day',0.25,'m1',.2],['dusk2',0.49,'sun',.1],['dayplanet',0.25,'m1',.2]];
  for(const [n,tod,look,pitch] of shots){
-  await pg.evaluate(([tod,look,pitch])=>{paused=true;tod0=tod-time/480;const S=skyState(time);const v=S[look];P.yaw=Math.atan2(-v[0],-v[2]);P.pitch=look==="m1"?Math.asin(v[1])-.05:pitch;P.y=12;},[tod,look,pitch]);
+  await pg.evaluate(([tod,look,pitch])=>{paused=true;tod0=tod-time/GRS.daylen;const S=skyState(time);const v=S[look];P.yaw=Math.atan2(-v[0],-v[2]);P.pitch=look==="m1"?Math.asin(v[1])-.05:pitch;P.y=12;},[tod,look,pitch]);
   await pg.waitForTimeout(1500);await pg.screenshot({path:`${pre}-${n}.png`});}
  console.log(errs.join('\n')||'no errors');await b.close();srv.close();});
