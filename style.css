@@ -29,7 +29,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .tb.on{border-color:#f2b33d;background:#2c2618}.tb.lock{opacity:.35}
 .tb canvas{width:28px;height:28px;display:block;margin:0 auto 1px}.tb .k{color:#a3abb7;font-size:11px;white-space:nowrap;overflow:hidden}
 .ri{width:16px;height:16px;vertical-align:-3px;margin:0 1px}.tb .ri{width:12px;height:12px;vertical-align:-1px;margin:0}.cst{margin-right:3px;white-space:nowrap}
-#info .seg{display:flex;gap:3px;margin-top:5px}#info .seg button{flex:1;height:32px;padding:0 2px;font-size:11px}#info .seg button.on{border-color:#f2b33d;color:#f2b33d;background:#2c2618}
+#info .seg{display:flex;gap:3px;margin-top:5px}#info .seg button{flex:1;height:auto;min-height:32px;padding:0 2px;font-size:11px}#info .seg button.on{border-color:#f2b33d;color:#f2b33d;background:#2c2618}
 #info .lbl{color:#9aa2ae;font-size:11px;margin-top:7px}#info .hpb{height:5px;background:#000;border-radius:3px;margin:3px 0 4px}#info .hpb i{display:block;height:100%;background:#5ad16b;border-radius:3px}
 #info{position:fixed;left:8px;top:calc(84px + var(--st));width:min(250px,calc(var(--W)*.60));max-height:calc(var(--H) - 200px);overflow:auto;background:#15181ce8;border:1px solid #3a414c;border-radius:10px;padding:9px;display:none;font-size:12px}
 #info h3{margin:0 0 4px;font-size:14px}#info .row{display:flex;gap:6px;margin-top:8px}

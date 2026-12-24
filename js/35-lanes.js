@@ -53,13 +53,18 @@ const _lnDo=doPaint;doPaint=function(first){if(first||tool!=='del')return _lnDo(
 // send it sideways) and stays until you let go. The line only grows: aiming beside or back along it changes nothing. It stops at the first lane that can't take a belt.
 // G.o start lane, G.d0 the first belt's way, G.d the line's way, G.end last lane reached, all in lanes; G.n lanes laid
 const LINE_FAR=40; // metres: aiming at the horizon must not lay a line to it
-const _lnPaint=doPaint;doPaint=function(first){if(tool!=='belt')return _lnPaint(first);if(first){const d=buildDir();_lnPaint(true);if(G&&G.last){G.o=G.end=G.last.map(v=>Math.round(v*2));G.d0=d;G.n=0}return}
+const _lnPaint=doPaint;doPaint=function(first){if(tool!=='belt')return _lnPaint(first);if(first){const d=buildDir(),c0=curCell(),b0=c0&&laneB(c0[0],c0[1]),od=b0&&b0.t==='belt'?b0.d:-1;_lnPaint(true);if(G){G.t0=performance.now();if(od>=0&&!b0.dead){G.b0=b0;G.od=od}}if(G&&G.last){G.o=G.end=G.last.map(v=>Math.round(v*2));G.d0=d;G.n=0}return}
  if(!G.o)return;const c=groundCell();if(!c||(G.g0&&c[0]===G.g0[0]&&c[1]===G.g0[1]))return;G.g0=null;if(Math.hypot(c[0]*2-P.x,c[1]*2-P.z)>LINE_FAR)return;const u=c[0]*2-G.o[0],v=c[1]*2-G.o[1];
- if(!G.n){const a=Math.abs(u),b=Math.abs(v),h=a===b?G.d0%2===0:a>b;if(!Math.max(a,b)||(G.d0%2===0)!==h&&Math.max(a,b)<2)return;G.d=h?(u>0?0:2):v>0?1:3}
+ if(!G.n){const a=Math.abs(u),b=Math.abs(v),h=a===b?G.d0%2===0:a>b;if(!Math.max(a,b)||(G.d0%2===0)!==h&&Math.max(a,b)<2&&!G.up)return;G.d=h?(u>0?0:2):v>0?1:3}
  const d=G.d,far=u*DX[d]+v*DY[d];let at=(G.end[0]-G.o[0])*DX[d]+(G.end[1]-G.o[1])*DY[d];
  while(at<far){const x=(G.end[0]+DX[d])/2,y=(G.end[1]+DY[d])/2,pb=laneB(G.end[0]/2,G.end[1]/2),ex0=laneB(x,y),ex=ex0&&ex0.t==='pipe'&&flDuck(ex0,d)?null:ex0;if(pb&&pb.t==='belt'&&G.mine.has(pb)&&pb.d!==d){pb.d=d;orderDirty=true}
   if(G.pend){const q=G.pend;G.pend=null;if(!q.b.dead&&q.b.d%2!==d%2&&toJunc(q.b,false)&&!G.xt){G.xt=1;toast('Belts cross here: weld the junction ghost with the Zapper ('+costStr(DEF.junc.cost)+')',1)}}
   if(!(ex&&BELTY[ex.t]&&ex.t!=='pipe')){const e=ex&&ex.t==='pipe'?'Pipe in the way':laneErr('belt',x,y);if(e){if((!ex||ex.t==='pipe')&&G.told!==e){G.told=e;toast(e+': the belt stops here',1)}return}}
   const b=ex&&ex.t==='split'?null:act(x,y,false,d);if(b)G.mine.add(b);G.end=[x*2,y*2];G.n++;at++}};
+// a short drag held on purpose (v2.25): one lane across the arrow counts once you let go, and a belt you only pressed on during a failed drag gets its old way back.
+// Quicker than this is a click with a wobble: it turns the belt or lays one, as before
+const DRAG_HELD=300,_lnUp=actUp;actUp=function(){const g=G;if(tool==='belt'&&g&&g.o&&!g.n&&performance.now()-g.t0>DRAG_HELD){doAim();const c=groundCell();
+  if(c&&(Math.round(c[0]*2)!==g.o[0]||Math.round(c[1]*2)!==g.o[1])){g.up=1;doPaint(false);if(!g.n&&g.b0&&!g.b0.dead){g.b0.d=g.od;orderDirty=true}}}
+ _lnUp()};
 // while a line is being laid the preview sits on its last belt, not under the crosshair
 const _lnSpec=spec,lineEnd=()=>(tool==='belt'||tool==='pipe')&&G&&G.n?G.end:null;spec=function(){const e=lineEnd();return e?{x:e[0]/2,y:e[1]/2,d:G.d}:_lnSpec()};
