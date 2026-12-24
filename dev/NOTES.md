@@ -625,3 +625,12 @@ Test: node dev/world-test.js [dir] [screenshot prefix].
 - A new recipe: give it to one machine only, and add the same one to WB if the bench may make it. dev/materials-test.js compares them all.
 - Bug fixed: the Parts press and Power pole presets were not in BIG, so their parts were taken when placed and again while welding.
 - Next (user, Dec 24): pipes, and also gas tanks and charged batteries on belts as an option; a temperature for every machine; water, steam, oxygen, nitrogen; liquid metal for piercing rounds, self-healing armour and the ember core.
+
+## v2.11 – Glass Surf grown anew (user, Dec 24: an ancient ocean of an exotic liquid, frozen into glass in an instant by a solar flare; rolling and crashing waves, splash spikes, whirlpool holes, tides all running about the same way, dirt and sand filled in between; "real pits"; "can glass be SSS or equivalent")
+- models/regions/grow_surf.py, sheets w waves (A-D rolling, E-H breaking), h splashes (a thin sheet thrown up, its edge tearing into threads with drops), o whirlpools, g shards, drops, drifts. The old rg3 models, pictures and light sheets are gone.
+- rgTide = which way the sea ran (from the seed, bends a little); a kind's `tide` = how far it may stray from it, `front` = metres between the fronts its waves are drawn to (rgFront).
+- Hollows: tile kind 4 (walk, don't build). rgPit(cx,cy) picks one for a chunk without a table mountain and presses it into the heights (rgSink), below the plain at -PL.H. rgMesh draws land below the plain too and the big flat square leaves a hole there (uPit, js/07-gl.js). Valleys and ponds (later) can use the same: put heights below -PL.H into rgLand's h and 4 (or 0 for a floor to build on) into k. The slab under everything lies 15 m down now, so keep hollows shallower than that.
+- Light through glass (uSS, matOf's `ss`): the glow channel holds how thin the glass is, baked in Blender by rays into the body (AmbientOcclusion inside). Thin glass passes sun from behind, some all round, and shows a tinted sky behind it; mirroring grows at a slant. No extra passes. Not real see-through: what stands behind isn't drawn.
+- growlib: q['half'] for sheets that go up outside and down inside. Offset such a sheet along its own normal, never along the radius: leaning walls cross themselves otherwise (black shards).
+- GEN_V 8; older saves as in v2.05, and no pit in a chunk where something is built.
+- When a view jumps far (tests, pictures), the from-above ground pictures lag for some 60 frames and feet look brown until then.
