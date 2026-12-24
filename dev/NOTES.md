@@ -705,3 +705,5 @@ Test: node dev/world-test.js [dir] [screenshot prefix].
 - cells() bends a honeycomb and gives each column the ground nearest to it, so no two are alike and none leaves a gap; stand() takes a height for each place (and a hollow under it), column() gives hidden sides hardly any picture. Slim columns and fine marks read as basalt; broad ones with strong bands look like sandstone.
 - Lava pools stand above the reach of the ground blend (GB is smaller for them in rgLmDraw), otherwise the ground is painted over the lava.
 - GEN_V 11: saves from before keep clear what is built out there. Lava does nothing to whoever walks in it.
+- Timed on Gladiator (2560x1440): adds 2.8 to 3.7 ms a frame, 13 to 19 ms in all, before bank went from 6 to 9 m (heaps were 0.7 to 1.2 ms of it).
+- world-test's walk now includes plTick: it works out the land ahead (rgWarm), as in every real frame. Without it the test timed a whole row of chunks at once.
