@@ -20,12 +20,12 @@ const mpClear=()=>{MP.seen=new Map();MP.done=new WeakSet();MP.rev++;mpAt=''};
 SV_W.seen=[()=>[...MP.seen].map(([k,a])=>{const cy=Math.round(k/65536),cx=k-cy*65536;return a.every(Boolean)?[cx,cy]:[cx,cy,svBits(a)]}),v=>{MP.seen=new Map();for(const[x,y,s]of v||[]){const a=new Uint8Array(MN*MN);if(s)svUnbits(s,a);else a.fill(1);MP.seen.set(chK(x,y),a)}MP.rev++}];
 {const _n=newGame;newGame=function(){mpClear();return _n.apply(this,arguments)};const _a=svApply;svApply=function(){mpClear();return _a.apply(this,arguments)}}
 // ---- the land of one chunk, a dot per tile ----
-function mpTile(cx,cy){const c={cx,cy,nodes:[],tiles:[],rocks:[]};chColour(c);const cv=document.createElement('canvas');cv.width=cv.height=CS;const g=cv.getContext('2d'),x0=cx*CS,y0=cy*CS,home=rgHome(cx,cy);g.drawImage(c.base,0,0,CS,CS);
- for(let y=0;y<CS;y++)for(let x=0;x<CS;x++){const X=x0+x,Y=y0+y;if(!home&&rgPool(X,Y)){g.fillStyle='#2b6a6c';g.fillRect(x,y,1,1)}else if(isRock(X,Y)){g.fillStyle=(x+y)&1?'#00000085':'#00000070';g.fillRect(x,y,1,1)}}
+function mpTile(cx,cy){const c={cx,cy,nodes:[],tiles:[],rocks:[]};chColour(c);const cv=document.createElement('canvas');cv.width=cv.height=CS;const g=cv.getContext('2d'),x0=cx*CS,y0=cy*CS,home=rgHome(cx,cy),L=!home&&rgLand(cx,cy);g.drawImage(c.base,0,0,CS,CS);if(L&&L.dig)wtMap(g,L);
+ for(let y=0;y<CS;y++)for(let x=0;x<CS;x++){const X=x0+x,Y=y0+y;if(!home&&!(L&&L.dig)&&rgPool(X,Y)){g.fillStyle='#2b6a6c';g.fillRect(x,y,1,1)}else if(isRock(X,Y)){g.fillStyle=(x+y)&1?'#00000085':'#00000070';g.fillRect(x,y,1,1)}}
  // plMap darkens the low land round the plateau: let that fade out past its edge
  if(PL.on&&!home&&cx*CS>-FM-2*CS&&cy*CS>-FM-2*CS&&cx*CS<HW+FM+CS&&cy*CS<HH+FM+CS)for(let y=0;y<CS;y++)for(let x=0;x<CS;x++){const o=Math.hypot(Math.max(-FM-x0-x,x0+x-HW-FM,0),Math.max(-FM-y0-y,y0+y-HH-FM,0)),a=.282*(1-plS(0,44,o));if(a>.004){g.fillStyle=`rgba(0,0,0,${a.toFixed(3)})`;g.fillRect(x,y,1,1)}}
  // cliffs outside the plateau map: a dark edge, ramps pale (the plateau has plMap)
- const L=!home&&rgLand(cx,cy);if(L)for(let i=0;i<L.k.length;i++)if(L.k[i]===4){g.fillStyle='#0a3a4490';g.fillRect(i%CS,i/CS|0,1,1)}else if(L.k[i]===1||L.k[i]===2){g.fillStyle=L.k[i]===1?'#14100cb0':'#e8d8b058';g.fillRect(i%CS,i/CS|0,1,1)}
+ if(L&&!L.dig)for(let i=0;i<L.k.length;i++)if(L.k[i]===4){g.fillStyle='#0a3a4490';g.fillRect(i%CS,i/CS|0,1,1)}else if(L.k[i]===1||L.k[i]===2){g.fillStyle=L.k[i]===1?'#14100cb0':'#e8d8b058';g.fillRect(i%CS,i/CS|0,1,1)}
  for(const m of rgMarks(cx,cy))if(m.wall){const T=rgTiles(m);g.fillStyle='#0008';for(const[a,b]of T)g.fillRect(a-x0+.4,b-y0+.5,1.2,1.2);g.fillStyle='rgb('+RG_MAP[m.t].map(v=>Math.min(255,v*1.45+18)|0)+')';for(const[a,b]of T)g.fillRect(a-x0,b-y0,1,1)}
  return cv}
 // ore that is left at a chunk's nodes: [x, y, kind]
