@@ -54,20 +54,34 @@ def m_burn():       # two slots wide, one deep, one high: a firebox with a round
     return lampb(b, (16.4, 9.2, 5.5), (0, 1, 0))
 
 
-def m_turb():       # two slots wide, one deep, one high: a stepped casing on a bed; the open end shows the wheel (m_turb1)
-    b = B(); b.box(.5, 19.5, 1.0, 9.0, .3, 1.8, 'dark', .3); z = 5.3
-    for x in (3.4, 13.6): b.hull([(x+a, y, q) for a in (-.8, .8) for y, q in ((1.6, 1.6), (8.4, 1.6), (7.4, 4.2), (2.6, 4.2))], 'steel', .15)
-    b.lathe([(1.0, 1.0, 'steel_e'), (1.1, 2.0, 'gun'), (2.4, 2.4, 'pipe'), (4.6, 2.5, 'pipe_e'), (5.0, 3.0, 'pipe'), (8.4, 3.2, 'pipe_e'), (8.8, 3.7, 'pipe'), (13.4, 4.0, 'pipe_e'), (15.2, 4.25, 'dark'), (18.6, 4.25, 'steel_e'), (18.8, 3.8, 'gun'), (15.8, 3.6, 'black')], seg=18, c=(0, 5, z))
-    for x, r in ((4.75, 2.75), (8.6, 3.5), (14.4, 4.2)): b.lathe([(x-.4, r, 'yel'), (x-.32, r+.32, 'yel'), (x+.32, r+.32, 'yel_e'), (x+.4, r, 'yel')], seg=18, c=(0, 5, z))
-    b.bolts([(14.85, 5+4.0*C_(k*math.pi/6), z+4.0*S1(k*math.pi/6)) for k in range(12)], (1, 0, 0), .24, .2)
-    sweep(b, bend([(6.7, 8.0, 5.6), (6.7, 9.2, 5.6), (6.7, 9.2, 1.6)], .8, 3), .6, 'coil', 8); gauge(b, (11.0, 8.6, 5.8), (0, 1, 0), .6); return lampb(b, (17.6, 8.8, 1.1), (0, 1, 0))
+def spin(t, c, ax, a):      # a part turned round an axis through c
+    q = Mx.Translation(V(c)) @ Mx.Rotation(a, 4, ax) @ Mx.Translation(-V(c))
+    for v in t.bm.verts: v.co = q @ v.co
+    return t.bm
 
 
-def m_turb1():      # the wheel, turning round the x axis at y 5, z 5.3
-    b = B(); b.lathe([(16.2, 1.2, 'steel'), (17.6, 1.2, 'steel_e'), (18.6, .5, 'steel_e'), (18.9, .15, 'steel_e')], seg=10, c=(0, 5, 5.3))
-    for k in range(11):
-        a = k*math.tau/11; u = V((0, C_(a), S1(a))); w = V((0, -u.z, u.y)); c = V((0, 5, 5.3))
-        b.hull([c+u*r+w*(s*h+q)+V((x+s*.5, 0, 0)) for r, h, q in ((1.0, .22, 0), (3.45, .5, .25)) for s in (-1, 1) for x in (16.6, 16.85)], 'steel', 0)
+def m_turb():       # two slots wide, one deep, one high: a steam ball spinning over its pan drives the bladed wheels in the windowed drum (all that turns is m_turb1) [picked: second round, option A with the turbine visible in the cylinder]
+    b = B(); b.box(.5, 19.5, .8, 9.2, .1, 1.3, 'dark', .3); z = 5.7
+    b.lathe([(1.2, 3.7, 'steel_e'), (1.75, 4.0, 'pipe'), (2.05, 4.0, 'pipe_e'), (2.1, 3.65, 'steel_e'), (1.5, 3.5, 'black')], seg=20, ax='z', c=(6.4, 5, 0))
+    for x in (.8, 10.4): b.hull([(x+a, y, q) for a in (0, 1.4) for y, q in ((1.8, 1.2), (8.2, 1.2), (6.4, 7.2), (3.6, 7.2))], 'steel', .3); b.lathe([(x-.25, 1.5, 'steel_e'), (x+1.65, 1.5, 'steel_e')], seg=14, c=(0, 5, z))
+    c = (0, 5, z); ring(b, c, 'x', 3.25, 3.95, 12.4, 13.3, 'yel', 24); ring(b, c, 'x', 3.25, 3.95, 18.3, 19.2, 'steel', 24)
+    b.lathe([(18.7, 3.4, 'gun'), (18.95, 3.3, 'gun'), (18.95, 1.3, 'steel_e'), (19.45, 1.1, 'steel_e')], seg=20, c=c); b.lathe([(18.3, 3.3, 'gun'), (18.31, .2, 'gun')], seg=20, c=c)
+    arc = lambda a0, a1, n, r0, r1, m: [b.hull([(x, 5+r*C_(a), z+r*S1(a)) for x in (13.1, 18.5) for r in (r0, r1) for a in (a0+(a1-a0)*k/n, a0+(a1-a0)*(k+1)/n)], m, 0) for k in range(n)]
+    arc(-2.62, -.52, 8, 3.3, 3.75, 'dark')      # the closed belly; above it five windows between staves
+    for k in range(4): a = .16+(math.pi-.32)*k/3; b.hull([(x, 5+r*C_(a+w), z+r*S1(a+w)) for x in (13.1, 18.5) for r in (3.3, 3.85) for w in (-.075, .075)], 'steel', .08)
+    b.hull([(x, y, q) for x in (13.0, 18.6) for y, q in ((2.4, 1.2), (7.6, 1.2), (6.6, 2.4), (3.4, 2.4))], 'steel', .2)
+    return lampb(b, (9.0, 9.1, .75), (0, 1, 0))
+
+
+def m_turb1():      # ball, nozzles, shaft and wheels, turning round the x axis at y 5, z 5.7
+    b = B(); c = (6.4, 5, 5.7); O = (0, 5, 5.7); b.lathe([(6.4+2.6*S1(-1.4+i*.28), 2.6*C_(-1.4+i*.28), 'copper' if 0 < i < 10 else 'copper_e') for i in range(11)], seg=20, c=O); ring(b, c, 'x', 2.5, 2.85, -.38, .38, 'yel', 24)
+    for k in range(2):
+        t = B(); sweep(t, bend([(6.4, 5, 8.0), (6.4, 5, 8.85), (6.4, 6.4, 8.85)], .7, 6), .46, 'pipe', 10); t.lathe([(6.2, .46, 'steel_e'), (6.4, .7, 'steel'), (6.9, .7, 'steel_e'), (6.9, .42, 'black')], seg=10, ax='y', c=(6.4, 0, 8.85)); b.add(spin(t, c, 'X', k*math.pi+.9))
+    b.rod((.7, 5, 5.7), (18.2, 5, 5.7), .55, 'steel_e', 10)
+    for x0, n, m, tw in ((14.3, 14, 'copper', .42), (16.7, 14, 'steel_e', -.42)):
+        b.lathe([(x0-.55, .8, 'steel_e'), (x0-.45, 1.15, 'yel'), (x0+.45, 1.15, 'yel_e'), (x0+.55, .8, 'steel_e')], seg=16, c=O)
+        for k in range(n):
+            a = k*math.tau/n; u = V((0, C_(a), S1(a))); w = V((0, -u.z, u.y)); b.hull([V((x0, 5, 5.7))+u*r+V((s*.55, 0, 0))+w*(s*tw*r/3+h) for r in (1.05, 3.05) for s in (-1, 1) for h in (-.06, .06)], m, 0)
     return b
 
 
@@ -90,19 +104,39 @@ def m_sep1():       # the compressor wheel, turning round the y axis at x 5.0, z
     return b
 
 
-def m_harm():       # armour block two slots wide: pearl scales on steel, liquid metal standing in the joints
-    b = B(); b.box(.4, 19.6, 1.2, 7.4, .3, 9.7, 'dark', .4); b.box(1.2, 18.8, 6.8, 7.9, 1.0, 9.0, 'lmet', .3)
-    n = 0
-    for r in range(3):
-        for i in range(5 if r % 2 else 4):
-            w = 4.3; x0 = 1.0+(i*w if r % 2 == 0 else i*w-w/2); x0, x1 = max(1.0, x0+.18), min(19.0, x0+w-.18)
-            if x1-x0 < 1: continue
-            z0 = .95+r*2.75; z1 = z0+2.45; d = 1.25; n += 1
-            b.hull([(x, 7.4, z) for x in (x0, x1) for z in (z0, z1)]+[(x, 7.4+d, z) for x in (x0+.4, x1-.4) for z in (z0+.35, z1-.6)], ('nacre', 'nacre2', 'nacre3')[(i+2*r+n) % 3], .14)
-    for x in (.3, 18.5):
-        for z in (.2, 8.6): b.box(x, x+1.2, 1.0, 9.4, z, z+1.2, 'red', .2)
-    for x in (.3, 18.7): b.box(x, x+1.0, 1.4, 8.6, 1.2, 8.8, 'steel', .2)
-    return b.bolts([(x, 9.4, z) for x in (.9, 19.1) for z in (.8, 9.2)], (0, 1, 0), .3, .22)
+def m_harm():       # armour block two slots wide: one great domed pearl shield, broken once and mended: bright metal fills its cracks [picked: second round, option B]
+    b = B(); b.box(.4, 19.6, .8, 4.6, .2, 9.8, 'dark', .35); rr = random.Random(12); P_ = [(2.6, 2.4), (3.4, 7.4), (7.4, 4.6), (8.2, 8.6), (9.6, 1.4), (12.2, 5.8), (15.0, 1.8), (16.0, 7.8), (18.2, 4.4)]
+    f = lambda x, z: 5.0+3.6*math.sqrt(max(0, 1-((x-10)/10.4)**2))*math.sqrt(max(0, 1-((z-5)/6.2)**2))
+    def shard(poly, d, m, skirt=0):     # a flat outline, cut into small squares, laid on the dome
+        t = bmesh.new(); t.faces.new([t.verts.new((x, 0, z)) for x, z in poly])
+        for n, lo, k, st in ((V((1, 0, 0)), 1.2, 16, 1.1), (V((0, 0, 1)), .7, 8, 1.0)):
+            for i in range(1, k): bmesh.ops.bisect_plane(t, geom=t.verts[:]+t.edges[:]+t.faces[:], dist=.001, plane_co=n*(lo+i*st), plane_no=n)
+        rim = [e for e in t.edges if e.is_boundary]
+        for v in t.verts: v.co.y = f(v.co.x, v.co.z)+d
+        for q in t.faces: q.material_index = MI[m]
+        if skirt:
+            r = bmesh.ops.extrude_edge_only(t, edges=rim)
+            for g in r['geom']:
+                if isinstance(g, bmesh.types.BMVert): g.co.y -= skirt
+                elif isinstance(g, bmesh.types.BMFace): g.material_index = MI[m+'_e']
+        bmesh.ops.recalc_face_normals(t, faces=t.faces)
+        if sum(p.normal.y for p in t.faces) < 0: bmesh.ops.reverse_faces(t, faces=t.faces)
+        b.add(t)
+    box = [(1.2, .7), (18.8, .7), (18.8, 9.3), (1.2, 9.3)]; shard(box, 0, 'lmet')
+    for n, (px, pz) in enumerate(P_):
+        Q = box
+        for k, (qx, qz) in enumerate(P_):
+            if k == n: continue
+            nx, nz = qx-px, qz-pz; L = math.hypot(nx, nz); nx /= L; nz /= L; h = nx*(px+qx)/2+nz*(pz+qz)/2-.17; o = []
+            for (ax, az), (cx, cz) in zip(Q, Q[1:]+Q[:1]):
+                da, dc = nx*ax+nz*az-h, nx*cx+nz*cz-h
+                if da <= 0: o.append((ax, az))
+                if da*dc < 0: w = da/(da-dc); o.append((ax+(cx-ax)*w, az+(cz-az)*w))
+            Q = o
+        shard(Q, .3, ('nacre', 'nacre2', 'nacre3')[n % 3], 1.8)
+    for z in (.1, 8.8): b.box(.4, 19.6, 3.8, 6.0, z, z+1.1, 'red', .25)
+    for x in (.3, 18.4): b.box(x, x+1.3, 3.4, 6.6, .2, 9.8, 'steel', .28)
+    return b.bolts([(x, 6.6, z) for x in (.95, 19.05) for z in (1.6, 8.4)], (0, 1, 0), .36, .28)
 
 
 ITEMS = ['tank', 'tanko', 'tankn', 'botl', 'amp', 'm_burn', 'm_turb', 'm_turb1', 'm_sep', 'm_sep1', 'm_harm']

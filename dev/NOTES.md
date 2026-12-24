@@ -834,3 +834,7 @@ Test: node dev/world-test.js [dir] [screenshot prefix].
 - zt.py: part() shades smooth with edges over 40 degrees sharp; fine() gives round things of more than 6 sides more of them. mats.py: pile() lays pieces by an exact test so none cuts another; melt() needs its wide smoothing, or dents show in the gloss.
 - Moving parts: the pump's beam rocks (js/93-pipes.js), the separator's wheel turns about the frame's depth (js/96-gases.js). Centres are in slots: after changing a model, change both.
 - tx/scr3_c.jpg is shared with the farm (places 6-8): paste only places 1-5 from models/gases.
+
+## v2.38 – second round of looks: steam turbine, healing armour, salt (user's picks, Dec 24)
+- turb: option A "with turbine visible inside cylinder": the drum is a cage of staves, open between them (module pictures have no transparency, so no panes); m_turb1 = ball, nozzles, shaft and both bladed wheels, axis y .5, z .57 in slots (js/96-gases.js).
+- harm: option B. salt: the user linked grown table salt crystals; terrace() in mats.py builds clear blocks that touch, never cut, each other. They only look clear: the vertex layer `tint` makes faces dim in the middle and bright at the edges.
