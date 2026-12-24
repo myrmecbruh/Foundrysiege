@@ -707,3 +707,10 @@ Test: node dev/world-test.js [dir] [screenshot prefix].
 - GEN_V 11: saves from before keep clear what is built out there. Lava does nothing to whoever walks in it.
 - Timed on Gladiator (2560x1440): adds 2.8 to 3.7 ms a frame, 13 to 19 ms in all, before bank went from 6 to 9 m (heaps were 0.7 to 1.2 ms of it).
 - world-test's walk now includes plTick: it works out the land ahead (rgWarm), as in every real frame. Without it the test timed a whole row of chunks at once.
+
+## v2.21 – tracks, dust and voices from the body (user, Dec 24: "appropriate footprints", "particle dust to their steps as appropriate per biome", "dynamic sounds by tuning based on traits", "find assets that are no longer called")
+- 72-enemy-fx.js: evBody fills EF_SET[design] (pr print size, load 0..1 weight on a foot, sink, step, puddle). One atlas tx/fx_prints.webp: light foot, heavy pointed foot, trail for the legless (models/enemy_fx/prints2.py in Blender, pack_prints.py). EF_GR = what each ground does: dust colour and amount, clods, how clear a print stays, an extra (spores, glints, splash, filings, embers) and the step sound. efGround(x,z) looks for ore first, then the region. A new region or ore needs a line there.
+- 53-sound-fight.js: fgVoice(design) = speed, loudness and filters worked out once from the genes; fgSay plays attack, hurt, death and notice with it; fgStep is a footfall. Movement loops are one per design (en_<design>, three at most, two on phones; ed_ = dragging), swelling at the gait's own rate. No new sound files: SFX entries with f borrow another sound's recordings. snd and sndLoop take eq and am. Which trait does what is [slop].
+- The three modelled bodies (Stalker, Wraith, Colossus) are out of 33-enemies-data.js and 71-enemy-death-data.js (1.9 MB); sources stay in models/enemies. A design whose body isn't grown yet is drawn as a drop. Old saves: evModern turns the three into designs.
+- Looked for other files nothing uses: none left in tx, snd or the data files (shot.png is not loaded by the game).
+- dev/enemyfx-test.js grows the three starting families itself.
