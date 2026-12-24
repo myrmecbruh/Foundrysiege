@@ -27,15 +27,15 @@ const evFeed=b=>[1,2,3].map(k=>laneNb(b,(b.d+k)%4)).filter(n=>feeds(n,b));
 function evPath(b){const seen=new Set([b]);let a=b;for(let n=0;n<400;n++){const F=evFeed(a);if(F.length!==1||F[0].t!=='belt'||seen.has(F[0]))break;a=F[0];seen.add(a)}
  const L=[a],in_=new Set(L);for(let n=0;n<800;n++){const c=laneNb(a,a.d);if(!c||c.t!=='belt'||in_.has(c)||!feeds(a,c)||evFeed(c).length!==1)break;L.push(a=c);in_.add(c)}return L}
 // every live port by the lane in front of it: lane number -> [[machine, port, height]]
-function evPorts(){const I=new Map(),O=new Map();for(const b of blds)if(b.mods&&!b.ghost&&!b.dead)for(const m of b.mods){if(m.ghost||m.lift||m.k!=='in'&&m.k!=='out'||!(m.face>=0&&m.face<4))continue;const l=portLane(b,m),k=l[1]*LW+l[0],M=m.k==='in'?I:O;if(!M.has(k))M.set(k,[]);M.get(k).push([b,m,portH(b,m)])}return{I,O}}
+function evPorts(){const I=new Map(),O=new Map();for(const b of blds)if(b.mods&&!b.ghost&&!b.dead)for(const m of b.mods){if(m.ghost||m.lift===1||m.k!=='in'&&m.k!=='out'||!(m.face>=0&&m.face<4))continue;const l=portLane(b,m),k=l[1]*LW+l[0],M=m.k==='in'?I:O;if(!M.has(k))M.set(k,[]);M.get(k).push([b,m,portH(b,m)])}return{I,O}}
 const evNearH=(L,h)=>L.reduce((a,q)=>a===null||Math.abs(q[2]-h)<Math.abs(a-h)?q[2]:a,null);
-// bend a line so that its ends meet the ports they face. 0 = nothing to do, 1 = done, else what is wrong: ['far', metres needed, height] or ['bad', reason]
-function evFit(L,Q){const a=L[0],z=L[L.length-1],F=evFeed(a),n=L.length;let h0=evIn(a),h1=evOut(z),free0=true;
+// bend a line so that its ends meet the ports they face; low = let it down to the ground in between instead of keeping the heights it has. 0 = nothing to do, 1 = done, else what is wrong: ['far', metres needed, height] or ['bad', reason]
+function evFit(L,Q,low){const a=L[0],z=L[L.length-1],F=evFeed(a),n=L.length;let h0=evIn(a),h1=evOut(z),free0=true;
  if(!F.length){const c=(Q.O.get(a.ly*LW+a.lx)||[]).filter(q=>a.d!==(q[1].face+2)%4),v=evNearH(c,h0);if(v!==null){h0=v;const p=c.find(q=>q[2]===v);free0=p[1].face===a.d}}else free0=F.length===1&&(a.lx-DX[a.d]===F[0].lx&&a.ly-DY[a.d]===F[0].ly||!!F[0].mods&&F[0].mods.some(m=>m.k==='out'&&m.face===a.d&&portLane(F[0],m).join()===a.lx+','+a.ly));
  const v=evNearH((Q.I.get(z.ly*LW+z.lx)||[]).filter(q=>(q[1].face+2)%4===z.d),h1);if(v!==null)h1=v;else if(h1&&grid.get(((z.ly+DY[z.d])>>1)*W+((z.lx+DX[z.d])>>1))===hq&&hqPort(z.lx,z.ly)>=0)h1=0;
- if(h0===evIn(a)&&h1===evOut(z))return 0;
+ if(!low&&h0===evIn(a)&&h1===evOut(z))return 0;
  const ok=L.map((b,i)=>i?L[i-1].d===b.d:free0),s=[0];for(let i=0;i<n;i++)s.push(s[i]+(ok[i]?1:0));const S_=s[n];if(Math.abs(h0-h1)>S_)return['far',Math.abs(h0-h1),Math.max(h0,h1)];
- const cl=(v,c,r)=>Math.max(c-r,Math.min(c+r,v)),H=s.map((q,i)=>cl(cl(i?evOut(L[i-1]):evIn(a),h0,q),h1,S_-q)),ch=[];
+ const cl=(v,c,r)=>Math.max(c-r,Math.min(c+r,v)),H=s.map((q,i)=>cl(cl(low?0:i?evOut(L[i-1]):evIn(a),h0,q),h1,S_-q)),ch=[];
  for(let i=0;i<n;i++){const d=H[i+1]-H[i];if(d&&!ok[i]||Math.abs(d)>1)return['far',Math.abs(h0-h1)+1,Math.max(h0,h1)];if(H[i]!==evIn(L[i])||d!==(L[i].sl||0))ch.push([L[i],H[i],d])}
  const skip=new Set(ch.map(c=>c[0]));for(const[b,lv,sl]of ch){const e=evErr(b.lx,b.ly,lv,sl,skip);if(e)return['bad',e]}
  for(const c of ch)laneOff(c[0]);for(const[b,lv,sl]of ch){b.lv=lv;b.sl=sl;laneOn(b)}orderDirty=flowDirty=true;return 1}
@@ -47,11 +47,13 @@ function evConnect(){const Q=evPorts(),seen=new Set();EVB.far=[];
  if(EVL.size&&hq)for(const[x,y,d]of hqLanes())for(const b of evLst(x,y))if(b.d===d&&evOut(b))go(b);evLifts(Q)}
 // ---------- lifts of older saves ----------
 // each becomes a ramp as soon as there is room for one; what was riding on it goes back into the machine. A lift whose belt is gone goes too
-function evLifts(){for(const b of blds)if(b.mods&&!b.ghost)for(const m of b.mods){if(!m.lift)continue;const l=portLane(b,m),g=laneAt(l[0],l[1]);let done=!g||!BELTY[g.t];
+// (m.lift 1). A lift the player built (m.lift 2, 97-liftpart.js) is left alone
+const evOff=(b,m)=>{m.lift=0;if(m.lf){for(const q of m.lf.q)b.st[q.k]=(b.st[q.k]||0)+1;m.lf=null}orderDirty=true};
+function evLifts(){for(const b of blds)if(b.mods&&!b.ghost)for(const m of b.mods){if(m.lift!==1)continue;const l=portLane(b,m),g=laneAt(l[0],l[1]);let done=!g||!BELTY[g.t];
   if(!done&&g.t==='belt'){m.lift=0;const h=portH(b,m),r=evFit(evPath(g),evPorts());done=(m.k==='out'?laneIn:laneOut)(l[0],l[1],h)===g&&h>0&&r===1;if(!done)m.lift=1}
-  if(done){m.lift=0;if(m.lf){for(const q of m.lf.q)b.st[q.k]=(b.st[q.k]||0)+1;m.lf=null}orderDirty=true}}}
-function evAdopt(){for(const b of blds)if(b.mods&&!b.ghost)for(const m of b.mods)if((m.k==='in'||m.k==='out')&&!m.ghost&&m.face>=0&&m.face<4&&lfUp(b,m)){const l=portLane(b,m),g=laneAt(l[0],l[1]);if(g&&BELTY[g.t]&&!b.mods.some(n=>n!==m&&n.k===m.k&&!n.ghost&&!lfUp(b,n)&&n.face===m.face&&portLane(b,n).join()===l.join()))m.lift=1;else if(m.lf){for(const q of m.lf.q)b.st[q.k]=(b.st[q.k]||0)+1;m.lf=null}}
- evLifts();const n=blds.reduce((a,b)=>a+(b.mods?b.mods.filter(m=>m.lift).length:0),0);if(blds.some(evUp)||n)setTimeout(()=>toast('Raised ports now use elevated belts. '+(n?n+(n>1?' lifts stay':' lift stays')+' where there was no room for a ramp':'Your lifts became ramps')),1500)}
+  if(done)evOff(b,m)}}
+function evAdopt(){for(const b of blds)if(b.mods&&!b.ghost)for(const m of b.mods)if((m.k==='in'||m.k==='out')&&!m.ghost&&m.lift!==2&&m.face>=0&&m.face<4&&lfUp(b,m)){const l=portLane(b,m),g=laneAt(l[0],l[1]);if(g&&BELTY[g.t]&&!b.mods.some(n=>n!==m&&n.k===m.k&&!n.ghost&&!lfUp(b,n)&&n.face===m.face&&portLane(b,n).join()===l.join()))m.lift=1;else if(m.lf){for(const q of m.lf.q)b.st[q.k]=(b.st[q.k]||0)+1;m.lf=null}}
+ evLifts();const n=blds.reduce((a,b)=>a+(b.mods?b.mods.filter(m=>m.lift===1).length:0),0);if(blds.some(evUp)||n)setTimeout(()=>toast('Raised ports now use elevated belts. '+(n?n+(n>1?' lifts stay':' lift stays')+' where there was no room for a ramp':'Your lifts became ramps')),1500)}
 // ---------- supports ----------
 function evMasts(){const L=blds.filter(evUp),done=new Set();for(const b of L)b._m=0;const starts=L.filter(b=>!evFeed(b).some(evUp));
  for(const s of starts.concat(L)){let b=s,c=1,last=null;while(evUp(b)&&!done.has(b)){done.add(b);c++;const h=evIn(b)+(b.sl||0)/2,i=(b.ly>>1)*W+(b.lx>>1);
@@ -92,7 +94,7 @@ function evLay(d){const z=G.z||0,to=EVB.z<0?G.tz||0:EVB.z;if(!z&&!to)return 0;co
  const ex=h?laneIn(x,y,h):null;if(ex&&ex.t==='belt')return ex.d===d?on(ex):-1;if(ex)return -1;
  for(const k of s&&h!==to?[Math.sign(to-h),0]:[0]){if(!h&&!k)return 0;e=evErr(x,y,h,k);if(!e){const c=laneCost('belt');if(!affordP(c))return stop('Need '+costStr(c));const b=evPlace(x,y,d,h,k);return b?on(b):-1}}
  return stop(e)}
-{const _u=actUp;actUp=function(){const g=G;_u();if(!g||tool!=='belt'||!g.o||!grid)return;evConnect();for(const[L,r]of EVB.far)if(L.some(b=>g.mine.has(b))){toast(r[0]==='far'?`This port is ${r[2]} m up. A ramp rises 1 m per metre: give it ${r[1]} m of straight belt`:'No ramp to the port: '+r[1].toLowerCase(),1);break}};
+{const _u=actUp;actUp=function(){const g=G;_u();if(!g||tool!=='belt'||!g.o||!grid)return;evConnect();for(const[L,r]of EVB.far)if(L.some(b=>g.mine.has(b))){toast(r[0]==='far'?`This port is ${r[2]} m up. A ramp rises 1 m per metre: give it ${r[1]} m of straight belt${tier>1?', or fit a Conveyor lift':''}`:'No ramp to the port: '+r[1].toLowerCase()+(tier>1?'. A Conveyor lift needs no ramp':''),1);break}};
  // reversing a ramp keeps its shape
  window.evBack=b=>{b.d=(b.d+2)%4;if(b.sl){b.lv+=b.sl;b.sl=-b.sl}orderDirty=true}}
 // what the preview shows: null = a belt on the ground
@@ -102,7 +104,7 @@ function evPrev(sp){if(G&&G.n){const b=laneOut(G.end[0],G.end[1],G.z||0);return 
 function evCycle(){EVB.z=EVB.z<0?1:EVB.z===EVMAX?0:EVB.z===0?-1:EVB.z+1;evHint()}
 const evTxt=()=>EVB.z<0?'by itself':EVB.z?EVB.z+' m up':'down to the ground';
 function evHint(){if(tool==='belt')$('hint').innerHTML=`${DEF.belt.n}, height: <b>${evTxt()}</b> · ${isTouch()?'tap Conveyor again':KL('e')+' or Conveyor again'} changes it. ${DEF.belt.d}`;const k=tbs.belt.querySelector('.k');k.innerHTML=costStr(DEF.belt.cost)+(EVB.z<0?'':' '+(EVB.z?'↑'+EVB.z+' m':'↓ 0'))}
-DEF.belt.d='1 m wide, 120 items/min; one plate lays 2 m. Hold and drag to lay a straight line; let go and drag again to turn. At a raised port the belt makes its own ramp, 1 m up per metre.';
+DEF.belt.d='1 m wide, 120 items/min; one plate lays 2 m. Hold and drag to lay a straight line; let go and drag again to turn. At a raised port the belt makes its own ramp, 1 m up per metre. No room? Tier 2 brings the Conveyor lift.';
 {const _s=setTool;setTool=function(t){const was=tool;_s(t);if(t!=='belt'&&EVB.z>=0){EVB.z=-1;tool==='belt'||evHint()}if(t==='belt')evHint()};
  tbs.belt.onclick=()=>{if(tool==='belt')evCycle();else setTool('belt')};
  addEventListener('keydown',e=>{if(!started||tool!=='belt'||e.target&&e.target.tagName==='INPUT'||e.key.toLowerCase()!=='e'||typeof bm!=='undefined'&&bm.open)return;e.stopImmediatePropagation();e.preventDefault();evCycle()},true);

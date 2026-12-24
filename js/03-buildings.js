@@ -16,7 +16,7 @@ const evLst=(x,y)=>EVL.size&&EVL.get(y*LW+x)||[];
 // what takes items (laneIn) or hands them on (laneOut) at height h in a lane
 const laneEv=(f,x,y,h)=>{if(!h)return laneAt(x,y);const g=LG.get(y*LW+x);if(g&&g.t==='belt'&&f(g)===h)return g;const e=evLst(x,y).find(b=>f(b)===h);if(e)return e;const b=grid.get((y>>1)*W+(x>>1));return b&&!BELTY[b.t]?b:null};
 const laneIn=(x,y,h)=>laneEv(evIn,x,y,h),laneOut=(x,y,h)=>laneEv(evOut,x,y,h);
-// height of a port's floor; a port that still has its old lift (m.lift, 77-lift.js) meets its belt on the ground
+// height of a port's floor; a port with a lift (m.lift, 77-lift.js) meets its belt on the ground
 const portH=(b,m)=>m.lift?0:(b.up||0)+m.vx[0][2];
 function laneOn(b){if(evLow(b)>0){b.up=evLow(b);const i=b.ly*LW+b.lx;EVL.set(i,(EVL.get(i)||[]).concat(b));return}delete b.up;LG.set(b.ly*LW+b.lx,b);const i=Math.floor(b.y)*W+Math.floor(b.x);if(!grid.get(i))grid.set(i,b)}
 function laneOff(b){const i=b.ly*LW+b.lx;if(evLow(b)>0){const L=(EVL.get(i)||[]).filter(q=>q!==b);if(L.length)EVL.set(i,L);else EVL.delete(i);return}LG.set(i,null);const tx=b.lx>>1,ty=b.ly>>1,g=ty*W+tx;if(grid.get(g)===b)grid.set(g,tileLanes(tx,ty)[0]||null)}

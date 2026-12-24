@@ -158,7 +158,7 @@ function framePanel(b){const F=b.fx,L=t=>`<div class="lbl">${t}</div>`;let h='';
  if(b.ghost)return L('Ghost frame: weld it with the Zapper, then fit and weld modules.');
  h+=`<div>${F.power?ic('pow')+' powered':'<span style="color:#ff6b5a">No power hookup</span>'} · storage ${stN(b)}/${F.cap}</div>`;
  h+=`<div>${Object.keys(b.st).length?Object.keys(b.st).map(k=>`<span class="cst">${ic(k)}${b.st[k]}</span>`).join(''):'empty'}</div>`;
- h+=L('Modules')+b.mods.map(m=>`<div>${m.ghost?'◌ ':m.ko?'✖ ':m.on?'● ':'○ '}${MOD[m.k].n}${m.ghost?' (weld it)':m.ko?' <span style="color:#ff6b5a">knocked out — weld to repair</span>':m.hp!==undefined&&m.hp<modMax(m)?' '+Math.round(m.hp/modMax(m)*100)+'%':''}${m.mult&&Math.abs(m.mult-1)>.004&&!m.ghost?' ×'+ +m.mult.toFixed(2):''}</div>`).join('');
+ h+=L('Modules')+b.mods.map(m=>`<div>${m.ghost?'◌ ':m.ko?'✖ ':m.on?'● ':'○ '}${MOD[m.k].n}${m.lift?' with lift':''}${m.ghost?' (weld it)':m.ko?' <span style="color:#ff6b5a">knocked out — weld to repair</span>':m.hp!==undefined&&m.hp<modMax(m)?' '+Math.round(m.hp/modMax(m)*100)+'%':''}${m.mult&&Math.abs(m.mult-1)>.004&&!m.ghost?' ×'+ +m.mult.toFixed(2):''}</div>`).join('');
  if(b.mods.some(m=>m.k==='press'&&!m.ghost))h+=L('Press makes')+seg('pr',[['rod',ic('rod')+' Rods'],['gear',ic('gear')+' Gears'],['arm',ic('arm')+' Armour']],b.pr);
  if(b.mods.some(m=>m.k==='furnace'&&!m.ghost))h+=L('Furnace makes')+seg('fu',[['plate',ic('fe')+ic('cu')+' Plates'],['steel',ic('steel')+' Steel'],['resin',ic('resin')+' Resin fuel']],b.fu||'plate')+(FURN[b.fu]?`<div>${costStr(FURN[b.fu].in)} each</div>`:'');
  const opts=[['any','Any']].concat(['io','co','coal','fe','cu','am','rod','gear','wire',...portItems(b)].map(k=>[k,ic(k)]));

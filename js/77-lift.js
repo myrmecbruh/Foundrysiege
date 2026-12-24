@@ -1,5 +1,5 @@
 // ---------- conveyor lifts on raised ports (v1.82) ----------
-// Since v2.22 raised ports are served by elevated belts (97-elevated.js). A lift is left only where an older save has one and there is no room for a ramp (m.lift).
+// Since v2.22 raised ports are served by elevated belts (97-elevated.js). A lift runs where the player fitted one (m.lift 2, 97-liftpart.js) or where an older save has one and there is no room for a ramp (m.lift 1).
 // A port above the ground (upper slots, or a frame on legs) carries its items on a lift made of the belt's own blades: they leave the belt one by one, spread out,
 // rise or sink level like elevator floors between two rails, and slide back into line at the other end. Every item rides on one blade and really takes the trip:
 // it leaves the belt (or the store) when it gets on and is handed over when it gets off. When it can't be handed over, the whole lift waits.

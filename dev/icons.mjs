@@ -6,6 +6,9 @@ const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXT
 const tmp=document.createElement('canvas');tmp.width=tmp.height=N;const tc=tmp.getContext('2d'),u=TXR.u;
 list.forEach((k,n)=>{let dim,draws=[];if(FR[k]){const{L,H}=FR[k];dim=[2,L*2,H*2];for(let h=0;h<H;h++)for(let j=0;j<L;j++)for(const s of['0','1'])if(s==='0'||!h)draws.push(['frame'+s,[1,0,0,0,0,1,0,1,0,0,h*2,j*2]])}
 else if(k==='pipe'){dim=[1.7,1,.5];draws.push([FLK.p_elbow,[1,0,0,0,0,1,0,1,0,.2,0,.5]],[FLK.p_str,[1,0,0,0,0,1,0,1,0,1.2,0,.5]])}
+// the Conveyor lift: rails, blades and head as they stand at a port 2 m up, moved into the picture's corner
+else if(k==='lift'){dim=[1,.75,2.45];const _p=txPut,_l=lfPiece,b={x:0,y:0,up:0,t:'fr5',fw:1,fh:1,mods:[]},m={k:'out',vx:[[0,1,2]],face:1,lift:2},l=portLane(b,m);txPut=(q,B)=>draws.push([q,B.slice()]);lfPiece=(q,B)=>{if(B[10]<1.9)draws.push([q,B.slice()])};TXG=1;try{lfDraw(b,m,0)}finally{txPut=_p;lfPiece=_l;TXG=0}
+ for(const d of draws){d[1][9]-=l[0];d[1][11]-=l[1]-.1}}
 else{const key=txName(k),v=TXV[k];dim=[0,1,2].map(i=>Math.max(...v.map(c=>c[i]))+1);for(const s of k==='flame'?['0','1','2']:['0','1'])if(TXR.vao[key+s])draws.push([key+s,[1,0,0,0,0,1,0,1,0,0,0,0]]);
  // the Drone bay with its drone on it
  if(k==='bay'){dim[2]=1.7;const _p=txPut;txPut=(q,B)=>draws.push([q,B]);try{drPut(txAdd([1,0,0,0,0,1,0,1,0,0,0,0],[1,1,DR_P.deck]),0,.5,0,0,0)}finally{txPut=_p}}}
