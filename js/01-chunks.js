@@ -48,7 +48,7 @@ function chDrop(c){chOre(c,oreD);for(const i of c.tiles)rock.set(i,0);c.rocks.fo
 // stone cleared away for good (a fabricator lands on it)
 function rockClear(x,y){const i=y*W+x;if(!rock.get(i))return;rock.set(i,0);const c=chAt(x,y);if(!c)return;c.tiles=c.tiles.filter(t=>t!==i);c.rocks=c.rocks.filter(r=>r[9]!==i||(rockOut(r),false));rocksL=rocksL.filter(r=>r[9]!==i)}
 const chHere=(x,y)=>!!chAt(x,y);
-let homeN=[],chLast='',chQ=[]; // chQ: chunks of the outermost ring still to be loaded, one a frame (v2.22)
+let homeN=[],chLast='',chQ=[]; // chQ: chunks of the outermost ring still to be loaded, one a frame (v2.27)
 // a new map: forget every chunk. rock, ore and nodes hold the starting area
 function chReset(od){homeN=nodes.slice();chunks=new Map();oreD=od||new Map();gvSlots=[];nodeB=new Map();rockB=new Map();chLast='';chQ=[];for(let y=-1;y<=HH/CS;y++)for(let x=-1;x<=HW/CS;x++)chLoad(x,y)}
 // call it as often as you like: it only works when somebody has crossed into another chunk

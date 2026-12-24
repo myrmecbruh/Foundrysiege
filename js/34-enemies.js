@@ -82,7 +82,7 @@ const _enemy3=enemy3;enemy3=function(e,T){if(!FOE.ok)return;let k=FOE_KIND[e.t];
 const _fab3=fab3;fab3=function(n,T,rdt){if(!FOE.ok)return;const x=n.cx*S,z=n.cy*S;
  foeAdd('fabricator',x,0,z,-n.x*.7,T/FOE_SET.fabricator.loop+n.y*.13,0,0,n.hit>0?.35:0,hotNests().has(n)?.75+.35*Math.sin(T*9):foeGlow(n.hp/n.mhp,T,n.x));if(n.hit>0)n.hit-=rdt};
 // all queued enemies, one draw per kind and level; runs with the other solid things, just before the plants
-function drawFoes(SKY,fog,fd){FOE.crowd=Math.min(1,Math.max(.5,Math.sqrt(40/Math.max(1,enemies.length)))); // more than 40 at once: the lighter models start nearer (v2.22)
+function drawFoes(SKY,fog,fd){FOE.crowd=Math.min(1,Math.max(.5,Math.sqrt(40/Math.max(1,enemies.length)))); // more than 40 at once: the lighter models start nearer (v2.27)
  const l=FOE.list;FOE.stats.calls=FOE.stats.tris=0;if(!FOE.ok||!Object.values(l).some(a=>a.length))return;const u=FOE.u,L=SKY.L;
  gl.useProgram(FOE.p);dlSet(u);gl.uniformMatrix4fv(u.uVP,false,VP);gl.uniform3fv(u.uCam,eye());gl.uniform3f(u.uL,L[0],Math.max(.05,L[1]),L[2]);gl.uniform3fv(u.uLC,SKY.LC);gl.uniform3fv(u.uHor,SKY.hor);gl.uniform3fv(u.uZen,SKY.zen);gl.uniform3fv(u.uFog,fog);gl.uniform3f(u.uGl,1,.27,.92);gl.uniform1f(u.uFD,fd);gl.uniform1f(u.uDay,SKY.day);gl.uniform1f(u.uLandOK,landOK);gl.uniform1i(u.uLand,3);gl.uniform1i(u.uB,5);
  gl.activeTexture(gl.TEXTURE5);for(const k in FOE.K){const K=FOE.K[k];let first=true;for(let i=0;i<4;i++){const a=l[k+i];if(!a||!a.length)continue;if(first){gl.bindTexture(gl.TEXTURE_2D,K.t);gl.uniform1f(u.uS,K.h.scale);gl.uniform1f(u.uF,K.h.F);gl.uniform1f(u.uD,K.h.D||1);gl.uniform1f(u.uDB,5.);gl.uniform1f(u.uSw,.032*(FOE_SET[k].r||1)**.7);gl.uniform2fv(u.uGe,FOE_SET[k].gene||[0,0]);gl.uniform1f(u.uNv,K.nerve||0);first=false}

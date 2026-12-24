@@ -5,7 +5,7 @@
 // hit effect and sound. Plants are found here (they live only on the GPU, 16-grass.js) and the ground is caught even when the aim
 // ray steps past it at a steep angle. Nothing is damaged: only the look and sound change.
 // Plant sizes per kind, from the LOD 0 meshes of 55-flora-data.js: [height, radius] at scale 1.
-const ZH_SZ={needle:[.35,.07],tube:[.35,.08],coil:[.19,.08],ribbon:[.47,.05],bulb:[.31,.16],coral:[.21,.1],tent:[.34,.11],scroll:[.32,.13],harp:[.36,.14],hoops:[.28,.12],plates:[.32,.12],bellows:[.32,.13],cage:[.25,.13],cells:[.27,.14],updrip:[.33,.14],knot:[.23,.11],hand:[.24,.13],maze:[.15,.15]};
+const ZH_SZ={needle:[.35,.07],tube:[.35,.08],coil:[.19,.08],ribbon:[.47,.05],bulb:[.31,.16],coral:[.21,.1],tent:[.34,.11],scroll:[.32,.13],harp:[.36,.14],hoops:[.28,.12],plates:[.32,.12],bellows:[.32,.13],cage:[.25,.13],cells:[.27,.14],updrip:[.33,.14],knot:[.23,.11],hand:[.24,.13],maze:[.15,.15],sprout:[.27,.13],finger:[.2,.13],fan:[.28,.13],polyp:[.07,.13],ribs:[.2,.17],tooth:[.18,.12],cup:[.08,.13],marrow:[.33,.12],tide:[.25,.14],drop:[.24,.13],foam:[.07,.13],crest:[.12,.15],rose:[.1,.12],cube:[.07,.13],brine:[.18,.13],hair:[.19,.13],filing:[.16,.14],spiky:[.09,.12],hover:[.22,.12],fern:[.2,.15],plume:[.3,.14],hexa:[.08,.12],pod:[.13,.12],char:[.12,.13]};
 const ZH={surf:null,bits:[],sp:[],ok:false,tex:{},P:null,last:0};
 // nearest plant along the ray within tMax: {t,k} or null
 function zhPlant(o,f,tMax){if(!floraAll||!VIS.clut)return null;let best=null,bt=tMax;const R2=(tMax+2)**2,a=f[0]*f[0]+f[2]*f[2];if(a<1e-6)return null;
@@ -13,7 +13,7 @@ function zhPlant(o,f,tMax){if(!floraAll||!VIS.clut)return null;let best=null,bt=
   const sc=A[i+3],r=sz[1]*sc,h=sz[0]*sc,b=dx*f[0]+dz*f[2],c=dx*dx+dz*dz-r*r,d=b*b-a*c;if(d<0)continue;const q=Math.sqrt(d);let t0=(b-q)/a,t1=(b+q)/a;
   // clip to the plant's height: y = o.y + f.y t between 0 and h
   if(Math.abs(f[1])>1e-6){const g=gY(A[i],A[i+1]);let y0=(g-o[1])/f[1],y1=(g+h-o[1])/f[1];if(y0>y1)[y0,y1]=[y1,y0];t0=Math.max(t0,y0);t1=Math.min(t1,y1)}else{const y=o[1]-gY(A[i],A[i+1]);if(y<0||y>h)continue}
-  if(t0<=t1&&t0>.3&&t0<bt){bt=t0;best={t:t0,k}}}}return best}
+  if(t0<=t1&&t0>.3&&t0<bt){bt=t0;best={t:t0,k,x:A[i],z:A[i+1]}}}}return best}
 // what the bolt will stop on, decided before fire() runs so the bolt and the sound agree. May set a stand-in aim (restored after)
 function zhPick(){const o=eye(),f=fwd();let t=aim.hit?aim.t:99,s=null,fake=null;
  if(aim.hit){if(aim.b)s='steel';else if(aim.w)s='wreck';else if(aim.rock)s='rock';else if(nodes.some(n=>Math.abs(n[0]-aim.cell[0])<=1&&Math.abs(n[1]-aim.cell[1])<=1&&ore.get(n[1]*W+n[0])))s='ore';else s='soil'}
@@ -21,7 +21,7 @@ function zhPick(){const o=eye(),f=fwd();let t=aim.hit?aim.t:99,s=null,fake=null;
  if(aim.hit&&aim.t<20&&(aim.b||s==='ore'))return{s,fake:null,plant:null};
  {const g=rayGround(o,f,40);if(g!==null&&g<40&&g<t-.05){t=g;s='soil';fake={hit:true,t:g,b:null,w:null,rock:false,cell:[-9,-9],p:[o[0]+f[0]*g,0,o[2]+f[2]*g]}}}
  const pl=zhPlant(o,f,Math.min(40,t));if(pl){t=pl.t;s='plant';fake={hit:true,t:pl.t,b:null,w:null,rock:false,cell:[-9,-9],plant:pl.k,p:[o[0]+f[0]*pl.t,o[1]+f[1]*pl.t-gY(o[0]+f[0]*pl.t,o[2]+f[2]*pl.t),o[2]+f[2]*pl.t]}}
- return{s:t<40?s:null,fake,plant:pl&&pl.k}}
+ return{s:t<40?s:null,fake,plant:pl&&pl.k,pl}}
 const zhR=()=>Math.random(),zhV=s=>(zhR()-.5)*s,zhN=v=>{const l=Math.hypot(...v)||1;return v.map(c=>c/l)};
 // ---- assets: Blender debris meshes and Photoshop sprites ----
 function zhMesh(b64,idx){const raw=atob(b64),u8=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)u8[i]=raw.charCodeAt(i);const dv=new DataView(u8.buffer);
@@ -85,4 +85,4 @@ function zhReady(){if(ZH.ok||ZH.bad)return ZH.ok;try{if(gl&&IB)zhInit()}catch(e)
  const real=aim;if(k&&k.fake)aim=k.fake;ZH.surf=k?k.s:null;let foe=null;const _h=hurt;hurt=function(t){foe=t;return _h.apply(this,arguments)};
  try{_f.apply(this,arguments)}finally{hurt=_h;if(k&&k.fake)aim=real}
  const kind=typeof ZS!=='undefined'?ZS.kind:'shoot',d=typeof ZS!=='undefined'?ZS.d:40,press=typeof ZS!=='undefined'&&ZS.press;
- if(!press&&!foe&&kind==='shoot'&&k&&k.s&&d<39.9){const o=eye(),f=fwd();zhHit(k.s,[o[0]+f[0]*d,o[1]+f[1]*d-gY(o[0]+f[0]*d,o[2]+f[2]*d),o[2]+f[2]*d],k.plant)}ZH.surf=null}}
+ if(!press&&!foe&&kind==='shoot'&&k&&k.s&&d<39.9){const o=eye(),f=fwd();zhHit(k.s,[o[0]+f[0]*d,o[1]+f[1]*d-gY(o[0]+f[0]*d,o[2]+f[2]*d),o[2]+f[2]*d],k.plant);if(k.s==='plant'&&k.pl)fmHit(k.pl)}ZH.surf=null}}

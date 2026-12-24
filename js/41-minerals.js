@@ -9,7 +9,7 @@ function minUnpack(b64,idx){const raw=atob(b64),u8=new Uint8Array(raw.length);fo
  for(const nm in idx){const[o,nv,nc]=idx[nm],g=Gm();let top=0;
   for(let c=0;c<nc;c++){const a=o+dv.getUint16(o+nv*14+c*2,true)*14,y=dv.getInt16(a+2,true)/16000;top=Math.max(top,y);g.p.push(dv.getInt16(a,true)/16000,y,dv.getInt16(a+4,true)/16000);g.n.push(dv.getInt8(a+6)/127,dv.getInt8(a+7)/127,dv.getInt8(a+8)/127);g.u.push(dv.getUint16(a+10,true)/65535,dv.getUint16(a+12,true)/65535)}
   if(nm.startsWith('m_'))MINSRC[nm]=g;mesh(nm,g);MESH[nm].top=top}}
-// the same, but each shape is only unpacked when it is first drawn: for big sets of which you see a few at a time (v2.22)
+// the same, but each shape is only unpacked when it is first drawn: for big sets of which you see a few at a time (v2.27)
 function minLazy(b64,idx){for(const nm in idx)Object.defineProperty(MESH,nm,{configurable:true,enumerable:true,get(){delete MESH[nm];const[o,nv,nc]=idx[nm],a=Math.floor(o/3)*3;minUnpack(b64.slice(a/3*4,Math.ceil((o+nv*14+nc*2)/3)*4),{[nm]:[o-a,nv,nc]});return MESH[nm]}})}
 function mineralMeshes(){minUnpack(MINB64,MINIDX);if(typeof CLIFFB64!=='undefined')minUnpack(CLIFFB64,CLIFFIDX);
  chunkMeshes();

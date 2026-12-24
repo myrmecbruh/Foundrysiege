@@ -52,10 +52,10 @@ function rgBlock(bx,by){const key='b'+chK(bx,by);let l=RG.land.get(key);if(l)ret
   l.push(m);return 1};
  const x0=bx*2*CS,y0=by*2*CS;let home=false;for(let j=0;j<2;j++)for(let i=0;i<2;i++)if(rgHome(bx*2+i,by*2+j))home=true;
  if(home||!add(x0,y0,2*CS))for(let j=0;j<2;j++)for(let i=0;i<2;i++)if(!rgHome(bx*2+i,by*2+j))add(x0+i*CS,y0+j*CS,CS);return l}
-// Work that is done ahead of time comes as generators, so that it can be spread over frames (rgTick); rgRun does one in one go, for whoever can't wait (v2.22)
+// Work that is done ahead of time comes as generators, so that it can be spread over frames (rgTick); rgRun does one in one go, for whoever can't wait (v2.27)
 const rgRun=g=>{for(;;){const s=g.next();if(s.done)return s.value}};
 const rgLand=(cx,cy)=>{if(!RG.on||rgHome(cx,cy))return null;if(cx===RG.lx&&cy===RG.ly&&RG.seed===mapSeed)return RG.ll;rgFresh();const L=RG.land.get(chK(cx,cy));if(L!==undefined){RG.lx=cx;RG.ly=cy;return RG.ll=L}return rgRun(rgLandG(cx,cy))};
-function*rgLandG(cx,cy){if(!RG.on||rgHome(cx,cy))return null;if(cx===RG.lx&&cy===RG.ly&&RG.seed===mapSeed)return RG.ll;rgFresh();const key=chK(cx,cy);let L=RG.land.get(key);if(L===undefined){L=null;const x=cx*CS,y=cy*CS;for(const m of rgBlock(Math.floor(cx/2),Math.floor(cy/2)))if(x>=m.box[0]&&x<m.box[2]&&y>=m.box[1]&&y<m.box[3])L=yield*rgMakeG(cx,cy,m);if(!L){const p=rgPit(cx,cy);if(p)L=rgSink(cx,cy,p)}RG.land.set(key,L)}RG.lx=cx;RG.ly=cy;return RG.ll=L}
+function*rgLandG(cx,cy){if(!RG.on||rgHome(cx,cy))return null;if(cx===RG.lx&&cy===RG.ly&&RG.seed===mapSeed)return RG.ll;rgFresh();const key=chK(cx,cy);let L=RG.land.get(key);if(L===undefined){L=null;const x=cx*CS,y=cy*CS;for(const m of rgBlock(Math.floor(cx/2),Math.floor(cy/2)))if(x>=m.box[0]&&x<m.box[2]&&y>=m.box[1]&&y<m.box[3])L=yield*rgMakeG(cx,cy,m);if(!L){const p=rgPit(cx,cy);if(p)L=yield*rgSinkG(cx,cy,p)}RG.land.set(key,L)}RG.lx=cx;RG.ly=cy;return RG.ll=L}
 // where brine stands (below .4) and where the ground cracks glow (above .6), at a tile place
 const rgWet=(x,y)=>{const o=Math.abs(mapSeed)%7919;return rgNs(x+o+1300,y+o,15)*.7+rgNs(x+o,y+o+1700,5.5)*.3},rgHot=(x,y)=>{const o=Math.abs(mapSeed)%7919;return rgNs(x+o+2300,y+o,17)*.7+rgNs(x+o,y+o+2700,7)*.3};
 const rgPool=(x,y)=>RG.on&&!rgHome(Math.floor(x/CS),Math.floor(y/CS))&&rgW(x,y)[4]>.3&&rgWet(x,y)<.42;

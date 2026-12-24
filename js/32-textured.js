@@ -30,7 +30,7 @@ function txFit(b,m,arm){const base=TXV[m.k];if(!arm&&base.length!==m.vx.length)r
 // every set of model pictures goes through these: up to 4 tries, and the loading screen stays up until all have settled (v1.65)
 async function txRetry(f,name){for(let t=0;;t++){try{return await f()}catch(e){if(t>=3){console.error('model pictures failed: '+name,e);return undefined}console.warn(e.message+', retrying');await new Promise(r=>setTimeout(r,1500*(t+1)))}}}
 function txWait(p){TXR.pend++;Promise.resolve(p).catch(()=>{}).then(()=>{TXR.pend--;if(!TXR.pend)TXR.done=true;if(window.__ldCheck)window.__ldCheck()})}
-// ---- what can wait (v2.22) ----
+// ---- what can wait (v2.27) ----
 // The loading screen only waits for what stands there at the start (TXL.first). Every other set of pictures (txSet), and the data files given to txLateJs, come while you play:
 // in the order they were asked for, two at a time, and at once as soon as something wants to draw them (txOK). A saved game's own machines count as first.
 // With ?all in the address everything is waited for, as the tests do. n: how many are still to come, v: goes up with each that arrives, of: module -> set, where the names differ.
@@ -105,7 +105,7 @@ const _txFlush=flush;flush=function(L,tr,scr=false){_txFlush(L,tr,scr);if(L!==''
 function txDraw(w){if(!TXR.P)return;let any=false;if(w!==2)for(const k in TXR.q)if(TXR.q[k].n)any=true;if(w!==1)for(const k in TXR.qg)if(TXR.qg[k].n)any=true;if(!any)return;
  const th=haze(),k=Math.min(1,th/80),SKY=skyState(time),u=TXR.u,fog=lerp3(SKY.hor,[SKY.hor[0]*.7+.08,SKY.hor[1]*.75+.1,SKY.hor[2]*.4+.02],k),amb=.35+.65*SKY.day;gl.useProgram(TXR.P);dlSet(u);gl.uniformMatrix4fv(u.uVP,false,VP);gl.uniform3f(u.uL,SKY.L[0],Math.max(.05,SKY.L[1]),SKY.L[2]);gl.uniform3fv(u.uLC,SKY.LC.map(x=>x*(1-k*.3)));gl.uniform3fv(u.uCam,eye());gl.uniform3fv(u.uFog,fog);
  gl.uniform3f(u.uSky,Math.max(.12,SKY.zen[0]*1.4+.1*amb),Math.max(.14,SKY.zen[1]*1.3+.1*amb),Math.max(.2,SKY.zen[2]*1.2+.1*amb));gl.uniform3f(u.uGnd,.3*amb+.06,.27*amb+.06,.24*amb+.08);gl.uniform1f(u.uFD,VIS.fog?.0055+Math.min(th,150)*.00012:0);gl.uniform1i(u.uC,7);gl.uniform1i(u.uNr,8);gl.uniform1i(u.uM,9);
- const pass=Q=>{for(const key in Q){const q=Q[key];if(!q.n)continue;const v=TXR.vao[key],t=TXR.tex[key.slice(0,-1)];if(v&&t){gl.uniform1f(u._lf,key.startsWith('cable')?0:LV);t.forEach((x,i)=>{gl.activeTexture(gl.TEXTURE7+i);gl.bindTexture(gl.TEXTURE_2D,x)});gl.bindVertexArray(v[0]);gl.bindBuffer(gl.ARRAY_BUFFER,TXR.ib);gl.bufferData(gl.ARRAY_BUFFER,q.a.subarray(0,q.n*20),gl.DYNAMIC_DRAW);gl.drawArraysInstanced(gl.TRIANGLES,0,v[1],q.n)}q.n=0}};
+ const pass=Q=>{for(const key in Q){const q=Q[key];if(!q.n)continue;const v=TXR.vao[key],t=TXR.tex[key.slice(0,-1)];if(v&&t){gl.uniform1f(u._lf,key.startsWith('cable')||key.startsWith('drone')?0:LV);t.forEach((x,i)=>{gl.activeTexture(gl.TEXTURE7+i);gl.bindTexture(gl.TEXTURE_2D,x)});gl.bindVertexArray(v[0]);gl.bindBuffer(gl.ARRAY_BUFFER,TXR.ib);gl.bufferData(gl.ARRAY_BUFFER,q.a.subarray(0,q.n*20),gl.DYNAMIC_DRAW);gl.drawArraysInstanced(gl.TRIANGLES,0,v[1],q.n)}q.n=0}};
  if(w!==2)pass(TXR.q);let g=false;if(w!==1)for(const k in TXR.qg)if(TXR.qg[k].n)g=true;
  if(g){const bl=gl.isEnabled(gl.BLEND);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);pass(TXR.qg);gl.depthMask(true);if(!bl)gl.disable(gl.BLEND)}
  gl.activeTexture(gl.TEXTURE0);gl.bindVertexArray(null);gl.useProgram(prog)}
