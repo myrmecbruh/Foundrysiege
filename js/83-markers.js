@@ -36,7 +36,7 @@ function mkQuads(k,add,g,off){if(!g.length||!ZH.tex[k])return;gl.uniform1f(ZH.u.
  gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(g),gl.STREAM_DRAW);gl.drawArrays(gl.TRIANGLES,0,g.length/9);if(off)gl.disable(gl.POLYGON_OFFSET_FILL)}
 function mkPics(){const sh=MK.sh,pil=MK.pil||[];MK.sh=[];MK.pil=[];if(typeof EF!=='undefined')for(const c of EF.dead)if(c.t<2.5)sh.push([c.k,c.x,c.z,c.h,1-c.t/2.5,1-.25*c.t]);if(!ZH.ok||!sh.length&&!pil.length)return;
  const G={},day=.5+.5*(EF.day??1),e=eye(),cull=gl.isEnabled(gl.CULL_FACE);
- for(const[k,x,z,h,a,s]of sh){const[H,st]=MK_SH[k],g=G[k]||(G[k]=[]),q=H*s,C=Math.cos(h),D=Math.sin(h),V=(f,r)=>{const X=x+C*f*q-D*r*q,Z=z+D*f*q+C*r*q;g.push(X,gY(X,Z)+terrH(X,Z)+.02,Z,(f+1)/2,(r+1)/2,1,1,1,a*st*day)};V(-1,-1);V(1,-1);V(1,1);V(-1,-1);V(1,1);V(-1,1)}
+ for(const[k,x,z,h,a,s]of sh){const[H,st,pic=k]=MK_SH[k],g=G[pic]||(G[pic]=[]),q=H*s,C=Math.cos(h),D=Math.sin(h),V=(f,r)=>{const X=x+C*f*q-D*r*q,Z=z+D*f*q+C*r*q;g.push(X,gY(X,Z)+terrH(X,Z)+.02,Z,(f+1)/2,(r+1)/2,1,1,1,a*st*day)};V(-1,-1);V(1,-1);V(1,1);V(-1,-1);V(1,1);V(-1,1)}
  gl.useProgram(ZH.P);gl.uniformMatrix4fv(ZH.u.vp,false,VP);gl.uniform1i(ZH.u.s,9);gl.bindVertexArray(ZH.vao);gl.bindBuffer(gl.ARRAY_BUFFER,ZH.vb);gl.enable(gl.BLEND);gl.depthMask(false);gl.disable(gl.CULL_FACE);gl.activeTexture(gl.TEXTURE9);
  for(const k in G)mkQuads('shade_'+k,false,G[k],true);
  const p=[];for(const[x,z,c,a]of pil){const d=zhN([e[2]-z,0,x-e[0]]),w=1.5,M=7,H=64,sc=-performance.now()/1000*.35;for(let i=0;i<M;i++){const y0=H*i/M,y1=H*(i+1)/M,a0=a*(1-i/M)**1.3,a1=a*(1-(i+1)/M)**1.3,V=(y,s,A)=>p.push(x+d[0]*w*s,y+gY(x,z),z+d[2]*w*s,y/(w*4)+sc,s*.5+.5,...c,A);V(y0,-1,a0);V(y0,1,a0);V(y1,1,a1);V(y0,-1,a0);V(y1,1,a1);V(y1,-1,a1)}}

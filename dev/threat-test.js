@@ -24,10 +24,10 @@ const srv=http.createServer((q,r)=>{let u=decodeURIComponent(q.url.split('?')[0]
   // ---- save and load keep the raid being fought; saves from before have none
   clear();spawnQ=[];enemies=[];P.dead=0;TH.raid=77;const sv=JSON.stringify(svMake());TH.raid=0;svApply(JSON.parse(sv));o.sv=[TH.raid];const old=JSON.parse(sv);delete old.world.raidThreat;old.world.raidT=50;old.world.raidNest=null;svApply(old);o.sv.push(TH.raid,thCalc());return o});
  console.log(JSON.stringify(r));
- ck('starts at 6',r.start===6,r.start);ck('one point one grunt, no growth from raids alone',r.first[0]===6&&r.first[1]===6&&r.first[2]===6,r.first);ck('a big factory on the plateau stays small',r.home===12,r.home);ck('turrets, empty frames and blueprints are free',r.free===6,r.free);
+ ck('starts at 6',r.start===6,r.start);const near=(v,T,n)=>v>T*.6&&v<=T+n+1e-6;ck('a raid spends its Threat, no growth from raids alone',near(r.first[0],6,4)&&near(r.first[2],6,4),r.first);ck('a big factory on the plateau stays small',r.home===12,r.home);ck('turrets, empty frames and blueprints are free',r.free===6,r.free);
  ck('below counts, further out counts more',r.near>25&&r.far>r.near*1.8,[r.near,r.far]);ck('only a running filter lowers it',r.idle>=r.far&&r.filter<r.idle,[r.idle,r.filter]);ck('best only once the raid is beaten',r.early===0&&r.best[0]===r.best[1]&&r.best[1]===r.best[2]&&r.keep,[r.early,...r.best]);
- ck('thousands',r.big[0]>1000&&r.big[1]===r.big[0]&&r.run[0]<=150,[...r.big,...r.run]);
- ck('taunt',JSON.stringify(r.taunt)==='[0,1,6,2,12,354,false]',r.taunt);
+ ck('thousands',r.big[0]>1000&&near(r.big[1],r.big[0],4)&&r.run[0]<=150,[...r.big,...r.run]);
+ ck('taunt',r.taunt[0]===0&&r.taunt[1]===1&&near(r.taunt[2],6,4)&&r.taunt[3]===2&&near(r.taunt[4],12,4)&&r.taunt[5]===354&&!r.taunt[6],r.taunt);
  ck('saves',r.sv[0]===77&&r.sv[1]===0&&r.sv[2]===6,r.sv);
  if(shot){await pg.evaluate(()=>{window.__stop=0});await pg.evaluate(()=>document.body.classList.add('touch'));for(const[n,w,h]of[['desk',1280,720],['phone',390,780],['wide',844,390]]){await pg.setViewportSize({width:w,height:h});await pg.evaluate(()=>{thCalc();hud()});await pg.screenshot({path:shot+n+'.png'})}}
  ck('no errors',!errs.length,errs.slice(0,3));await b.close();srv.close();process.exit(fail?1:0)});

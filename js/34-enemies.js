@@ -7,11 +7,11 @@ const FOE_KIND={crawl:'stalker',fly:'wraith',brute:'colossus',nest:'fabricator'}
 // per kind: metres walked per loop (0 = runs on time, seconds per loop), where levels 1-3 start (m), size for culling, strike reach (m) and dip (rad)
 const FOE_SET={stalker:{walk:1.583,lod:[10,25,55],r:1.6,reach:.35,dip:.16,gene:[.5,.05]},wraith:{loop:2,lod:[10,25,55],r:2.1,reach:.5,dip:.3,gene:[0,.06]},colossus:{walk:2.083,lod:[15,40,90],r:4,reach:.4,dip:.07,gene:[1.5,.13]},fabricator:{loop:3,lod:[15,45,110],r:7.5,reach:0,dip:0}};
 // one mesh (20 bytes a corner) hooked to the shared instance buffer
-function foeVao(bin,l){const vao=gl.createVertexArray();gl.bindVertexArray(vao);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,bin.subarray(l.v,l.v+l.nv*20),gl.STATIC_DRAW);
+function foeVao(bin,l){const vao=gl.createVertexArray();gl.bindVertexArray(vao);const vb=gl.createBuffer(),ib=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,vb);gl.bufferData(gl.ARRAY_BUFFER,bin.subarray(l.v,l.v+l.nv*20),gl.STATIC_DRAW);
    gl.vertexAttribPointer(0,4,gl.SHORT,true,20,0);gl.vertexAttribPointer(1,4,gl.BYTE,true,20,8);gl.vertexAttribIPointer(2,4,gl.UNSIGNED_BYTE,20,12);gl.vertexAttribPointer(3,4,gl.UNSIGNED_BYTE,true,20,16);
-   gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(bin.buffer,l.i,l.ni),gl.STATIC_DRAW);
+   gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(bin.buffer,l.i,l.ni),gl.STATIC_DRAW);
    gl.bindBuffer(gl.ARRAY_BUFFER,FOE.ib);gl.vertexAttribPointer(4,4,gl.FLOAT,false,48,0);gl.vertexAttribPointer(5,4,gl.FLOAT,false,48,16);gl.vertexAttribPointer(6,2,gl.FLOAT,false,48,32);gl.vertexAttribPointer(7,2,gl.FLOAT,false,48,40);
-   for(let a=0;a<8;a++)gl.enableVertexAttribArray(a);for(let a=4;a<8;a++)gl.vertexAttribDivisor(a,1);gl.bindVertexArray(null);return{vao,n:l.ni}}
+   for(let a=0;a<8;a++)gl.enableVertexAttribArray(a);for(let a=4;a<8;a++)gl.vertexAttribDivisor(a,1);gl.bindVertexArray(null);return{vao,n:l.ni,free:[vb,ib]}}
 // corners that lie on the glowing nerves, kept for the arcs of 72-enemy-fx.js: position (m), normal, four bones, four weights
 function foeSeams(bin,h){const l=h.lods[1],dv=new DataView(bin.buffer,bin.byteOffset),o=[];for(let i=0;i<l.nv;i++){const a=l.v+i*20;if(dv.getInt16(a+6,true)<1)continue;const g=(n,k)=>dv.getInt16(a+n*2,true)/32767*k;
  o.push([g(0,h.scale),g(1,h.scale),g(2,h.scale),dv.getInt8(a+8)/127,dv.getInt8(a+9)/127,dv.getInt8(a+10)/127,bin[a+12],bin[a+13],bin[a+14],bin[a+15],bin[a+16]/255,bin[a+17]/255,bin[a+18]/255,bin[a+19]/255])}return o}
@@ -65,7 +65,7 @@ c=mix(c,vec3(1.),vI.x);
   FOE.K[k]={h,t,L:h.lods.map(l=>foeVao(bin,l)),seams:foeSeams(bin,h)}}
  gl.activeTexture(gl.TEXTURE0);FOE.coarse=matchMedia('(pointer:coarse)').matches?.6:1;FOE.ok=true}
 // queue one enemy for this frame: x,y,z, yaw, loop phase 0..1, pitch, roll, white flash 0..1, glow
-function foeAdd(k,x,y,z,yaw,ph,pitch,roll,flash,glow,dd=0,lm=0,sh=0){const s=FOE_SET[k],ch=y+(k==='fabricator'?3.4:k==='colossus'?1.8:.4),cy=ch+gY(x,z),w=VP[3]*x+VP[7]*cy+VP[11]*z+VP[15];if(w<-s.r)return;
+function foeAdd(k,x,y,z,yaw,ph,pitch,roll,flash,glow,dd=0,lm=0,sh=0){const s=FOE_SET[k],ch=y+(s.mid??(k==='fabricator'?3.4:k==='colossus'?1.8:.4)),cy=ch+gY(x,z),w=VP[3]*x+VP[7]*cy+VP[11]*z+VP[15];if(w<-s.r)return;
  if(w>s.r){const m=1.9*s.r;if(Math.abs(VP[0]*x+VP[4]*cy+VP[8]*z+VP[12])>w+m||Math.abs(VP[1]*x+VP[5]*cy+VP[9]*z+VP[13])>w+m)return}
  const d=Math.hypot(x-P.x,ch-P.y-1.7,z-P.z)/FOE.coarse;let L=0;while(L<3&&d>=s.lod[L])L++;(FOE.list[k+L]??=[]).push(x,y,z,yaw,ph,pitch,roll,flash,glow,dd,lm,sh)}
 const foeGlow=(f,T,s)=>f<.35?(Math.sin(T*31+s*9)*Math.sin(T*17+s*5)>-.1?1:.25):.88+.12*Math.sin(T*4+s); // lights stutter when badly hurt
@@ -76,7 +76,7 @@ const _enemy3=enemy3;enemy3=function(e,T){if(!FOE.ok)return;const k=FOE_KIND[e.t
  if(dt>0){e.vs+=((go>.002?0:1)-e.vs)*(1-Math.exp(-dt*8));e.vb+=((Math.max(-1,Math.min(1,turn/dt*.22)))-e.vb)*(1-Math.exp(-dt*5))} // vs 1 = standing still, vb = bank into turns
  e.vp+=s.walk?Math.min(go,1)/s.walk+dt*.22*e.vs:dt/s.loop;
  const b=Math.max(0,Math.min(1,(e.ac||0)/EN[e.t].rate))**2*e.vs,fx=Math.cos(e.vh),fz=Math.sin(e.vh);
- foeAdd(k,x+fx*s.reach*b,e.t==='fly'?EH.fly-.15-b*.5:0,z+fz*s.reach*b,e.vh,e.vp,(e.t!=='fly'&&plK(Math.floor(e.x),Math.floor(e.y))===2?Math.atan((gY(x+fx*.8,z+fz*.8)-gY(x-fx*.8,z-fz*.8))/1.6):0)-s.dip*b,e.t==='fly'?e.vb*.6:0,e.hit>0?.45:0,foeGlow(e.hp/e.mhp,T,e.ph),0,e.g?e.g.limb:0,e.g?e.g.shell:0);};
+ foeAdd(k,x+fx*s.reach*b,EN[e.t].fly?EH.fly-.15-b*.5:0,z+fz*s.reach*b,e.vh,e.vp,(!EN[e.t].fly&&plK(Math.floor(e.x),Math.floor(e.y))===2?Math.atan((gY(x+fx*.8,z+fz*.8)-gY(x-fx*.8,z-fz*.8))/1.6):0)-s.dip*b,EN[e.t].fly?e.vb*.6:0,e.hit>0?.45:0,foeGlow(e.hp/e.mhp,T,e.ph),0);};
 const _fab3=fab3;fab3=function(n,T,rdt){if(!FOE.ok)return;const x=n.cx*S,z=n.cy*S;
  foeAdd('fabricator',x,0,z,-n.x*.7,T/FOE_SET.fabricator.loop+n.y*.13,0,0,n.hit>0?.35:0,hotNests().has(n)?.75+.35*Math.sin(T*9):foeGlow(n.hp/n.mhp,T,n.x));if(n.hit>0)n.hit-=rdt};
 // all queued enemies, one draw per kind and level; runs with the other solid things, just before the plants
@@ -87,14 +87,19 @@ function drawFoes(SKY,fog,fd){const l=FOE.list;FOE.stats.calls=FOE.stats.tris=0;
   gl.drawElementsInstanced(gl.TRIANGLES,K.L[i].n,gl.UNSIGNED_SHORT,0,a.length/12);FOE.stats.calls++;FOE.stats.tris+=K.L[i].n/3*a.length/12;a.length=0}}
  gl.activeTexture(gl.TEXTURE0);gl.bindVertexArray(null);gl.useProgram(prog)}
 const _foeGrass=drawGrass;drawGrass=function(SKY,fog,fd,T){drawFoes(SKY,fog,fd);_foeGrass(SKY,fog,fd,T)};
-// aim where the new bodies are: the Colossus is taller, and the Fabricator can be hit anywhere on its mound or spires
-EH.brute=1.9;EH.crawl=.65;
+// aim where the bodies are (EN.hr = radius of the ball that counts as a hit), and the Fabricator can be hit anywhere on its mound or spires
+EH.brute=1.9;EH.crawl=.65;EN.crawl.hr=.95;EN.brute.hr=2.3;EN.fly.hr=1.25;
 const _raySph=raySph;raySph=function(o,f,c,r){o=[o[0],o[1]-gY(c[0],c[2]),o[2]]; // c is counted from the ground, o is true
  if(!FOE.ok||FOE.off)return _raySph(o,f,c,r);
  if(r===1.5&&c[1]===.6){let b=-1;for(const[y,q]of[[.6,3],[3.2,2.3],[5.6,1.7]]){const t=_raySph(o,f,[c[0],y,c[2]],q);if(t>0&&(b<0||t<b))b=t}return b}
- return _raySph(o,f,c,c[1]===EH.brute?2.3:c[1]===EH.fly?1.25:.95)};
+ return _raySph(o,f,c,r)};
 try{foeInit()}catch(e){console.warn('new enemies off:',e);FOE.ok=false;try{gl.activeTexture(gl.TEXTURE0);gl.bindVertexArray(null)}catch(_){}}
 // a grown body (88-grow.js) takes its place among the kinds
-function foeGrown(k,b){const t=gl.createTexture(),h={...b.h,B:b.bones};gl.activeTexture(gl.TEXTURE5);gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA16F,h.nb*3,h.F,0,gl.RGBA,gl.HALF_FLOAT,b.bones);
+function foeGrown(k,b){const t=gl.createTexture(),h={...b.h,B:b.bones};gl.activeTexture(gl.TEXTURE5);gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA16F,h.nb*3,h.F+h.D,0,gl.RGBA,gl.HALF_FLOAT,b.bones);
  for(const[a,c]of[[gl.TEXTURE_MIN_FILTER,gl.NEAREST],[gl.TEXTURE_MAG_FILTER,gl.NEAREST],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,a,c);gl.activeTexture(gl.TEXTURE0);
- FOE.K[k]={h,t,L:h.lods.map(l=>foeVao(b.bin,l)),seams:[],nerve:b.nerve};FOE_SET[k]={walk:b.walk,loop:b.loop,lod:[8+6*b.z,20+12*b.z,50+22*b.z],r:h.scale,reach:.3*b.z,dip:.1}}
+ FOE.K[k]={h,t,L:h.lods.map(l=>foeVao(b.bin,l)),seams:foeSeams2(b),nerve:b.nerve};FOE_SET[k]={walk:b.walk,loop:b.loop,lod:[8+6*b.z,20+12*b.z,50+22*b.z],r:h.scale,reach:.3*b.z,dip:.1,mid:b.fly?0:.7*b.z}}
+// a few hundred corners close to a grown body's nerve, for the arcs when it dies
+function foeSeams2(b){const h=b.h,l=h.lods[1],dv=new DataView(b.bin.buffer,b.bin.byteOffset),o=[];for(let i=0;i<l.nv;i++){const a=l.v+i*20;if(Math.abs(dv.getInt16(a+6,true))>120*(1+b.z))continue;const g=(n,k)=>dv.getInt16(a+n*2,true)/32767*k;
+ o.push([g(0,h.scale),g(1,h.scale),g(2,h.scale),dv.getInt8(a+8)/127,dv.getInt8(a+9)/127,dv.getInt8(a+10)/127,b.bin[a+12],b.bin[a+13],b.bin[a+14],b.bin[a+15],b.bin[a+16]/255,b.bin[a+17]/255,b.bin[a+18]/255,b.bin[a+19]/255])}
+ while(o.length<8)o.push([0,.3,0,0,1,0,0,0,0,0,1,0,0,0]);return o}
+function foeFree(k){const K=FOE.K[k];if(!K)return;gl.deleteTexture(K.t);for(const l of K.L){gl.deleteVertexArray(l.vao);for(const b of l.free)gl.deleteBuffer(b)}delete FOE.K[k];delete FOE_SET[k];for(let i=0;i<4;i++)delete FOE.list[k+i]}

@@ -5,8 +5,8 @@ function modHp(m){if(m.hp===undefined)m.hp=modMax(m);return m}
 // damage a frame from an attacker: find the first live module in the column the hit travels through
 function frameHit(b,d,src){const[nx,ny,nz]=fdim(b);let path=[];
  const rnd_=Math.random;
- if(!src||src.t==='fly'){const ix=rnd_()*nx|0,iy=rnd_()*ny|0;for(let z=nz-1;z>=0;z--)path.push([ix,iy,z])}
- else{const ex=(src.x-b.x)*2,ey=(src.y-b.y)*2,cx=nx/2,cy=ny/2,maxZ=Math.min(nz,src.t==='brute'?4:2),iz=rnd_()*maxZ|0;
+ if(!src||EN[src.t].fly){const ix=rnd_()*nx|0,iy=rnd_()*ny|0;for(let z=nz-1;z>=0;z--)path.push([ix,iy,z])}
+ else{const ex=(src.x-b.x)*2,ey=(src.y-b.y)*2,cx=nx/2,cy=ny/2,maxZ=Math.min(nz,EN[src.t].tall||2),iz=rnd_()*maxZ|0;
   if(Math.abs(ex-cx)/nx>Math.abs(ey-cy)/ny){const iy=Math.max(0,Math.min(ny-1,Math.floor(ey+(rnd_()-.5)*1.5)));if(ex<cx)for(let i=0;i<nx;i++)path.push([i,iy,iz]);else for(let i=nx-1;i>=0;i--)path.push([i,iy,iz])}
   else{const ix=Math.max(0,Math.min(nx-1,Math.floor(ex+(rnd_()-.5)*1.5)));if(ey<cy)for(let j=0;j<ny;j++)path.push([ix,j,iz]);else for(let j=ny-1;j>=0;j--)path.push([ix,j,iz])}}
  const occ=fOcc(b);for(const v of path){const m=occ.get(v.join());if(!m||m.ghost||m.ko)continue;modHp(m);m.hp-=d;m.hit=.2;b.hit=.12;
@@ -32,16 +32,16 @@ const _place=place;place=function(t,x,y,d,quiet){const w=FR[t]?wreckAt(t,x,y,d):
 // belts can feed parts straight into a ghost
 function ghostAccept(b,item){if(b.paid||!b.cost||!b.cost[item])return false;b.got=b.got||{};if((b.got[item]||0)>=b.cost[item])return false;b.got[item]=(b.got[item]||0)+1;return true}
 // enemy preferences: Stalkers cut ghosts first, Colossi go for the biggest powered frame, Wraiths hit generators then guns
-function prefTarget(e){let best=null,bs=0;const R=e.t==='fly'?60:14;
+function prefTarget(e){let best=null,bs=0;const R=EN[e.t].fly?60:14;
  for(const b of blds){if(b.dead)continue;const d=Math.hypot(b.cx-e.x,b.cy-e.y);if(d>R)continue;let s=0;
   if(e.t==='crawl'&&b.ghost)s=10;
   if(e.t==='brute'&&b.fx&&b.fx.power&&!b.ghost)s=b.mods.filter(m=>!m.ghost&&!m.ko).length;
-  if(e.t==='fly'){if(b.mods&&b.mods.some(m=>m.k==='gencore'&&!m.ghost&&!m.ko))s=20;else if(b.mods&&b.mods.some(m=>(m.k==='gun'||m.k==='arc')&&!m.ghost&&!m.ko))s=10;else if(b.t==='tesla'||b.t==='turret')s=10}
-  if(s>0){s-=d*.01;if(s>bs&&(e.t==='fly'||!plCross(e.x,e.y,b.cx,b.cy))){bs=s;best=b}}}return best}
+  if(EN[e.t].fly){if(b.mods&&b.mods.some(m=>m.k==='gencore'&&!m.ghost&&!m.ko))s=20;else if(b.mods&&b.mods.some(m=>(m.k==='gun'||m.k==='arc')&&!m.ghost&&!m.ko))s=10;else if(b.t==='tesla'||b.t==='turret')s=10}
+  if(s>0){s-=d*.01;if(s>bs&&(EN[e.t].fly||!plCross(e.x,e.y,b.cx,b.cy))){bs=s;best=b}}}return best}
 const _updEnemy=updEnemy;updEnemy=function(e,dt){e.rt=(e.rt||0)-dt;if(e.rt<=0){e.rt=1+Math.random();e.pt=prefTarget(e)}
- const t=e.pt;if(t&&!t.dead&&P.dead<=0&&Math.hypot(P.x/S-e.x,P.z/S-e.y)>(e.t==='fly'?3:5)){if(e.hit>0)e.hit-=dt;
-  if(e.t!=='fly'){const ci=Math.floor(e.y)*W+Math.floor(e.x),here=grid.get(ci);if(here&&here!==t)return bite(e,here,dt)}
-  const q=rectD(e,t);if(q[2]<(e.t==='fly'?.6:.4+EN[e.t].r))return bite(e,t,dt);return moveTo(e,q[0],q[1],dt)}
+ const t=e.pt;if(t&&!t.dead&&P.dead<=0&&Math.hypot(P.x/S-e.x,P.z/S-e.y)>(EN[e.t].fly?3:5)){if(e.hit>0)e.hit-=dt;
+  if(!EN[e.t].fly){const ci=Math.floor(e.y)*W+Math.floor(e.x),here=grid.get(ci);if(here&&here!==t)return bite(e,here,dt)}
+  const q=rectD(e,t);if(q[2]<(EN[e.t].fly?.6:.4+EN[e.t].r))return bite(e,t,dt);return moveTo(e,q[0],q[1],dt)}
  _updEnemy(e,dt)};
 // tiers are earned by delivering parts to the HQ by belt (design doc): rods, gears, motors, then motors and circuits
 TIERS[1]={rod:300,gear:200,motor:100};TIERS[2]={motor:400,ic:600};

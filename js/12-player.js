@@ -41,7 +41,7 @@ function paintTo(c){let[x,y]=G.last;while(x!==c[0]||y!==c[1]){const dx=Math.sign
   const b=act(x,y,false,tool==='belt'?d:undefined);if(b)G.mine.add(b)}G.last=c}
 function raySph(o,f,c,r){const lx=c[0]-o[0],ly=c[1]-o[1],lz=c[2]-o[2],t=lx*f[0]+ly*f[1]+lz*f[2],d2=lx*lx+ly*ly+lz*lz-t*t;if(t<0||d2>r*r)return -1;return t-Math.sqrt(r*r-d2)}
 let mineHits=0;function fire(){const o=eye(),f=fwd();let best=null,bt=40,zk='shoot';
- for(const e of enemies){const t=raySph(o,f,[e.x*S,EH[e.t],e.y*S],EN[e.t].r*S*1.4);if(t>0&&t<bt){bt=t;best=e}}
+ for(const e of enemies){const t=raySph(o,f,[e.x*S,EH[e.t],e.y*S],EN[e.t].hr);if(t>0&&t<bt){bt=t;best=e}}
  for(const n of nests){const t=raySph(o,f,[n.cx*S,.6,n.cy*S],1.5);if(t>0&&t<bt){bt=t;best=n}}
  if(aim.hit&&aim.t<bt&&aim.b&&frameNeedsWork(aim.b)&&aim.t<16){zk='weld';if(aim.b.ghost)weld(aim.b,.17);else modWeld(aim.b,.17);bt=aim.t;best=null}else if(aim.hit&&aim.t<bt){best=null;bt=aim.t;const nd=!aim.b&&nodes.find(n=>Math.abs(n[0]-aim.cell[0])<=1&&Math.abs(n[1]-aim.cell[1])<=1&&ore.get(n[1]*W+n[0])),i=nd?nd[1]*W+nd[0]:-1,o=nd&&ore.get(i);if(o&&bt<20){zk='mine';burst(aim.p[0]/S,aim.p[2]/S,aim.p[1],2,'ore:'+o.t,3);if(++mineHits>=3){mineHits=0;o.a--;const g=o.t;inv[g]=(inv[g]||0)+1;pops.push({x:aim.p[0],y:.8,z:aim.p[2],t:1,i:g});if(o.a<=0){ore.set(i,null);groundDirty=true}}}}
  const cy=Math.cos(P.yaw+PI/2),sy=Math.sin(P.yaw+PI/2),cz=Math.cos(P.pitch),sz=Math.sin(P.pitch),lx=.87,ly=-.19,lz=.2;

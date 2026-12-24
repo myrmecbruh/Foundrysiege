@@ -18,7 +18,7 @@ function cbMake(A,B){const a=cbEnd(A),b=cbEnd(B),d=Math.hypot(b[0]-a[0],b[1]-a[1
 const cbGust=(x,z)=>(Math.sin(time*1.3*Math.max(GRS.gust,.2)/3+x*.45+z*.3)*.5+.5)*.7+.3*Math.sin(time*3.7+x*.2); // a hose is stiffer than a stalk: the quick part comes in longer waves
 // things that push: [x, y0, y1, z, radius, vx, vz]
 function cbPushers(){const L=[];const py=P.y+gY(P.x,P.z);if(P.dead<=0)L.push([P.x,py,py+2.05,P.z,.45,CB.pv?(P.x-CB.pv[0])/CB.dt:0,CB.pv?(P.z-CB.pv[1])/CB.dt:0]);
- for(const e of enemies){if(e.dead)continue;const x=e.vx??e.x*S,z=e.vz??e.y*S,f=e.t==='fly',big=e.t==='brute',v=e.cbv,g=gY(x,z);L.push([x,g+(f?EH.fly-.6:.2),g+(f?EH.fly+.5:big?3.7:1.3),z,f?1.4:big?1.9:.9,v?(x-v[0])/CB.dt:0,v?(z-v[1])/CB.dt:0])}return L}
+ for(const e of enemies){if(e.dead)continue;const x=e.vx??e.x*S,z=e.vz??e.y*S,f=EN[e.t].fly,big=enS(e.t)==='brute',v=e.cbv,g=gY(x,z);L.push([x,g+(f?EH.fly-.6:.2),g+(f?EH.fly+.5:big?3.7:1.3),z,f?1.4:big?1.9:.9,v?(x-v[0])/CB.dt:0,v?(z-v[1])/CB.dt:0])}return L}
 // height a loose cable comes to rest on: ground, stones, or the top of a machine it falls onto
 function cbFloor(x,z,y){const g=gY(x,z);let h=terrH(x,z)+g;const b=grid.get(Math.floor(z/S)*W+Math.floor(x/S));if(b&&!b.dead&&!b.ghost){const t=g+(b===hq?6.5:BH[b.t]+(b.up||0));if(y>t-.5)h=Math.max(h,t)}return h+.05}
 function cbStep(c,push){const{n,p,o}=c,h=CB_STEP,wd=GRS.wdir*PI/180,wx=Math.cos(wd),wz=Math.sin(wd),ws=push?GRS.sway/.06*4.6:0,loose=c.fa||c.fb;

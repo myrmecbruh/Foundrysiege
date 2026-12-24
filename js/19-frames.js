@@ -161,7 +161,7 @@ function framePanel(b){const F=b.fx,L=t=>`<div class="lbl">${t}</div>`;let h='';
  if(b.mods.some(m=>m.k==='furnace'&&!m.ghost))h+=L('Furnace makes')+seg('fu',[['plate',ic('fe')+ic('cu')+' Plates'],['steel',ic('steel')+' Steel'],['resin',ic('resin')+' Resin fuel']],b.fu||'plate')+(FURN[b.fu]?`<div>${costStr(FURN[b.fu].in)} each</div>`:'');
  const opts=[['any','Any']].concat(['io','co','coal','fe','cu','am','rod','gear','wire',...portItems(b)].map(k=>[k,ic(k)]));
  if(F.ins.length)h+=L('Input ports accept')+seg('fin',opts,b.fin).replace('class="seg"','class="seg" style="flex-wrap:wrap"');if(F.outs.length)h+=L('Output ports send')+seg('fout',opts,b.fout).replace('class="seg"','class="seg" style="flex-wrap:wrap"');
- if(b.mods.some(m=>m.k==='gun'))h+=L('Target')+seg('pri',[['near','Nearest'],['tough','Toughest'],['fly','Flyers']],b.pri)+(b.blk?'<div style="color:#ffc24a">Drones in range, but something blocks the shot. Mount the gun higher or clear its view.</div>':'');
+ if(b.mods.some(m=>m.k==='gun'))h+=L('Target')+seg('pri',[['near','Nearest'],['tough','Toughest'],['fly','Flyers']],b.pri)+(b.blk?'<div style="color:#ffc24a">Enemies in range, but something blocks the shot. Mount the gun higher or clear its view.</div>':'');
  return h+L('Disassemble a module to take just that one apart; aim at the frame edges to take the whole machine apart.')}
 for(const k in FR)OFFABLE[k]=1;
 const prBtn=mkTool('Press',()=>setTool('press'),c=>{c.fillStyle='#5f7f9a';c.fillRect(10,30,36,14);c.fillStyle='#c9d1dc';c.fillRect(24,12,8,18);c.fillStyle='#b0703a';c.fillRect(12,20,10,8)});

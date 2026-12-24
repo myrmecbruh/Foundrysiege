@@ -625,3 +625,11 @@ Test: node dev/world-test.js [dir] [screenshot prefix].
 - A new recipe: give it to one machine only, and add the same one to WB if the bench may make it. dev/materials-test.js compares them all.
 - Bug fixed: the Parts press and Power pole presets were not in BIG, so their parts were taken when placed and again while welding.
 - Next (user, Dec 24): pipes, and also gas tanks and charged batteries on belts as an option; a temperature for every machine; water, steam, oxygen, nitrogen; liquid metal for piercing rounds, self-healing armour and the ember core.
+
+## v2.11 Enemies without classes
+- [gospel, Dec 24]: no enemy classes, enemies made dynamically; several designs in every raid so survival can be compared; every trait costs Threat, fabricators spend on what worked and save on what did not; results persist but fade continuously ("don't do steps, keep it flowing"); bodies are procedural liquid grown between raids. "I really want an alife evolution".
+- [slop], all in js/85-evolve.js: the 16 genes, prices (evParts), effects (evStats), EV: half 900 s, about 6 kinds, 25% for the experiment, dearest design 40% of a share, up to 1 point saved.
+- A design is an entry of EN/EH under its own name (d1...), with cost, fly, like ('crawl' | 'brute' | 'fly': whose sound, shadow, puddle, map mark it borrows), hr (hit ball), tall (highest slot it reaches), gun/arc (damage let through). New code: use EN[e.t].fly and enS(e.t), never e.t==='fly'. The three old kinds stay for older saves and as stand-ins until a body is ready.
+- Results: n.ev.obs = {t,g,a,W,A}: Threat spent and achievement, both fading each step. evGuess compares by likeness, pulled to the family average; plus what armour would have done against remembered weapons.
+- Bodies: js/88-grow.js (page, worker and node). foeGrown/foeFree in 34-enemies.js; walk 24 frames, dying 32 frames made from the same skeleton. Bodies no longer used are freed by evTidy.
+- Saved: world.designs (evDesigns/evRestore). Tests: node dev/evolve-test.js . , threat-test, plateau-test.
