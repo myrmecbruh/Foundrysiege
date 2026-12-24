@@ -13,7 +13,7 @@ const fgE=e=>[e.x*S,EH[e.t]||1,e.y*S],fgN=n=>[n.cx*S,2,n.cy*S];
 // ---------- damage ----------
  const ko=b=>{let k=0;if(b.mods)for(const m of b.mods)if(m.ko)k++;return k};
  const _d=damage;damage=function(b,d,src){const k=ko(b),live=!b.dead;_d.apply(this,arguments);if(!live||!(d>0))return;const at=[b.cx*S,b.t==='hq'?2:1,b.cy*S];if(src)snd('e_'+enS(src.t)+'_a',{at:fgE(src)});
-  if(b.t==='hq'){if(wkGap('hqhit',.25))snd('h_hit',{at})}else if(!b.dead){const p=b.t==='wall'||(b.mods&&b.mods.some(m=>m.k==='armor'&&m.hit===.2));if(wkGap('dmg',.07))snd(p?'d_plate':'d_mod',{at});if(ko(b)>k)snd('d_ko',{at})}};
+  if(b.t==='hq'){if(wkGap('hqhit',.25))snd('h_hit',{at})}else if(!b.dead){const p=b.t==='wall'||(b.mods&&b.mods.some(m=>isArm(m)&&m.hit===.2));if(wkGap('dmg',.07))snd(p?'d_plate':'d_mod',{at});if(ko(b)>k)snd('d_ko',{at})}};
  const _x=destroy;destroy=function(b,silent){const live=!b.dead,big=!!FR[b.t]&&wkBig(b);_x.apply(this,arguments);if(live&&!silent&&b.t!=='hq'&&started)snd(big?'d_boom_l':'d_boom_s',{at:acAt(b),vol:FR[b.t]?1:.55,rate:FR[b.t]?1:1.25})};
  const _p=hurtPlayer;hurtPlayer=function(d){const up=P.dead<=0;_p.apply(this,arguments);if(!up)return;if(P.dead<=0)snd('p_hit');let e=null,bd=9;for(const q of enemies){const k=Math.hypot(q.x*S-P.x,q.y*S-P.z);if(!q.dead&&k<bd){bd=k;e=q}}if(e)snd('e_'+enS(e.t)+'_a',{at:fgE(e)})}}
 const FG_KIND={crawl:'e_crawl',brute:'e_brute',fly:'e_fly'};

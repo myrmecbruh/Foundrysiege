@@ -101,10 +101,10 @@ function txMod(b,m,T){const k=txName(m.k);if(!txOK(k)||!txR(b,m))return;const[nx
  {const{R,cb,cw}=txR(b,m),port=!!TXPORT[m.k],out2=m.k==='out',n=[nx,ny,nz],sc=port?[1,1,1]:[1-.12/nx,1-.12/ny,1-.11/nz],A=new Array(12);
   // slot point p -> frame point q = R(p-cb)+cw, squeezed 6 cm in from the frame's outer bars; world = (q.x, q.z, q.y)
   const fr=q=>[x0+nx/2+(q[0]-nx/2)*sc[0],(port?0:.05)+(b.up||0)+q[2]*sc[2],z0+ny/2+(q[1]-ny/2)*sc[1]],O=rv(R,[-cb[0],-cb[1],-cb[2]]).map((v,i)=>v+cw[i]),o=fr(O);for(let a=0;a<3;a++){const e=fr([0,1,2].map(i=>O[i]+R[i][a]));for(let i=0;i<3;i++)A[a*3+i]=e[i]-o[i]}for(let i=0;i<3;i++)A[9+i]=o[i];
-  const live=!TXG,on=live&&!!m.on&&!m.ko,pw=live&&b.npf>0&&!m.ko,h=Math.max(m.hit>0?.55:hit,live?txHeat(b,m):0);if(m.hit>0)m.hit-=.016;let br=m.ko?.35:m.k==='armor'&&m.hp!==undefined?.55+.45*m.hp/modMax(m):1,g=m.ko?0:pw?1:.12;
+  const live=!TXG,on=live&&!!m.on&&!m.ko,pw=live&&b.npf>0&&!m.ko,h=Math.max(m.hit>0?.55:hit,live?txHeat(b,m):0);if(m.hit>0)m.hit-=.016;let br=m.ko?.35:isArm(m)&&m.hp!==undefined?.55+.45*m.hp/modMax(m):1,g=m.ko?0:pw?1:.12;
   if(m.k==='furnace'||m.k==='gencore')g=on?.85+.15*Math.sin(T*7):.1;else if(m.k==='battery')g=m.ko?0:b.fx&&b.fx.bat?Math.min(1,.1+(b.batE||0)/(400*b.fx.bat)):.1;else if(m.k==='beacon')g=m.ko?0:.75+.25*Math.sin(T*3);else if(m.k==='store'||m.k==='repair')g=m.ko?0:1;else if(m.k==='arc'&&on)g=.5+.5*Math.random();
   const lk=live&&!m.ko?txLook(b,m):null;if(lk)g=lk[0];
-  const ls=m.ko?3:lk?lk[1]:on?2:WORK[m.k]?(pw?1:0):(m.k==='sw'?(swOK(b)?2:3):live&&!pw&&(m.k==='relay'||m.k==='power')?3:(pw||m.k==='store'||m.k==='armor')?2:0);const KA=m.ko&&TXR.vao[k+'A'];if(KA)txPut(k+'A',A,.85,.35+.25*Math.sin(T*6+m.vx[0][0]*3)*Math.sin(T*3.7+m.vx[0][1]),h,10.55);else txPut(k+'0',A,br,g,h,ls);
+  const ls=m.ko?3:lk?lk[1]:on?2:WORK[m.k]?(pw?1:0):(m.k==='sw'?(swOK(b)?2:3):live&&!pw&&(m.k==='relay'||m.k==='power')?3:(pw||m.k==='store'||isArm(m))?2:0);const KA=m.ko&&TXR.vao[k+'A'];if(KA)txPut(k+'A',A,.85,.35+.25*Math.sin(T*6+m.vx[0][0]*3)*Math.sin(T*3.7+m.vx[0][1]),h,10.55);else txPut(k+'0',A,br,g,h,ls);
   if(k==='store'&&live&&!m.ko)stoShow(b,m,A); // what is in it: 70-fab.js
   if(!KA&&TXM[k].m[1][1]){let B=txTurn(m,A,T);if(m.k==='fan')B=txSpin(A,1,[1,.67,1],m.ko?0:T*(pw?12:0));else if(m.k==='drill')B=drillPose(b,m,A,T,on,pw,[br,g,h,ls]);
    else if(m.k==='press')B=txAdd(A,[0,on?-.12-.12*Math.sin(T*6):-.2,0]);else if(m.k==='arm')B=txAdd(A,[on?.34*Math.sin(T*1.7):0,0,0]);

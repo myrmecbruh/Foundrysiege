@@ -1,0 +1,3 @@
+Gas tanks, bottle of liquid metal, piercing rounds, burner, steam turbine, air separator, healing armour (v2.19). Shapes: scripts/gases.py, on the materials and helpers of pipes/scripts/fluid.py and bottles/scripts/bottles.py; units decimetres.
+On the PC: foundry-siege-models/gases/run_all.py runs bake (gases_bake.py), pack (gases_pack.py) and Photoshop (make_gases.ps1, gases.jsx); gases_look.py makes stills.
+Results: out/96-gases-data.js to js/, out/gas_c/n/m.jpg and out/scr3_c.jpg to tx/ (scr3_n/m are copies of scr2_n/m), out/gas_icons.png (192 px cells: tank, tanko, tankn, botl, amp) cut into tx/ic_*.webp (96 px). After a change to a module redraw tx/icons.webp with dev/icons.mjs.

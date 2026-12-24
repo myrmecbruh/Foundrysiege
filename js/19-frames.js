@@ -11,7 +11,7 @@ const MOD={
  store:{n:'Storage bay',v:SLAB,cost:{fe:4},c:'#7a8494',d:'+200 item storage.'},
  armor:{n:'Armour',v:[[0,0,0],[1,0,0]],cost:{arm:2},rule:'outer',c:'#5c636d',d:'200 HP shield: absorbs hits from its side before they reach what is behind it. Must sit on an outer face.'},
  drill:{n:'Drill head',v:SLAB,cost:{motor:1,gear:2,fe:2},rule:'bottom',pow:8,pol:1,c:'#c48a3a',d:'Bottom layer, whole drill directly over an ore node: 30 ore/min. The frame stands on legs over the ore and the bit reaches down to it.'},
- furnace:{n:'Furnace',v:CUBE,cost:{fe:6,arm:2},pow:10,pol:2,c:'#8a4a2a',d:'Ore to plates, 15/min. Click it to make steel (2 iron plates and 1 coal) or resin fuel (2 sap) instead. It gets hot: a fan or a water jacket must touch it, or it slows down and then burns out.'},
+ furnace:{n:'Furnace',v:CUBE,cost:{fe:6,arm:2},pow:10,pol:2,c:'#8a4a2a',d:'Ore to plates, 15/min. Click it to make steel (2 iron plates and 1 coal, and heat from a burner) or resin fuel (2 sap) instead. It gets hot: a fan or a water jacket must touch it, or it slows down and then burns out.'},
  press:{n:'Press',v:[[0,0,0],[1,0,0],[2,0,0],[1,1,0]],cost:{motor:1,fe:4},pow:6,pol:1,c:'#5f7f9a',d:'Iron plates to rods (60/min), gears (30/min) or armour (20/min); click it to pick.'},
  drawer:{n:'Drawer',v:[[0,0,0],[1,0,0]],cost:{motor:1,fe:2},pow:4,c:'#b0703a',d:'Copper plates to wire, 60 wire/min.'},
  fan:{n:'Fan',v:[[0,0,0],[1,0,0],[0,0,1],[1,0,1]],cost:{motor:1,fe:2},rule:'fan',pow:2,c:'#9fb0c0',d:'Cools the furnace or generator it touches. Outer face, facing out sideways or up, never down.'},
@@ -82,14 +82,16 @@ let outPut=(b,p,t,k,l)=>accept(t,k,l[0]-DX[p.face],l[1]-DY[p.face]);
 function frameIns(b){const s=new Set();for(const m of b.fx.work){if(m.k==='furnace'){if(FURN[b.fu])for(const i in FURN[b.fu].in)s.add(i);else{s.add('io');s.add('co')}}if(m.k==='press')for(const i in PRESS[b.pr].in)s.add(i);if(m.k==='drawer')s.add('cu');if(m.k==='gencore')s.add('coal');if(m.k==='arm'&&typeof REC!=='undefined')for(const i in REC[b.ar||0].in)s.add(i)}return[...s]}
 const PRESS={rod:{in:{fe:1},k:2,rate:30},gear:{in:{fe:2},k:1,rate:30},arm:{in:{fe:3},k:1,rate:20}};
 // what a furnace can be set to besides plates (b.fu = the item it makes, 'plate' = ore to plates); rates per minute at full speed
-const FURN={steel:{in:{fe:2,coal:1},k:1,rate:15},resin:{in:{sap:2},k:1,rate:15}};
+// fl = what else one piece takes from the machine's pipes (93-pipes.js), bo = what doubles the speed as long as there is some
+let flUse=(b,r,p)=>p; // how far a step of p (1 = one piece) gets with what the pipes hold
+const FURN={steel:{in:{fe:2,coal:1},k:1,rate:15,fl:{heat:2},bo:{oxy:1}},resin:{in:{sap:2},k:1,rate:15}};
 function frameUpd(b,dt){const F=b.fx;b.work=false;b.fpw=0;b.fsup=0;b.fpol=0;if(b.hit>0)b.hit-=dt;if(b.off)return;const pw=F.power?pf:0;
  for(const m of F.work){const M=MOD[m.k];let on=false;
   if(m.k==='gencore'){if(!F.power)continue;if((m.fuel||0)<=0){m.rs=stTake(b,'resin');if(m.rs||stTake(b,'coal'))m.fuel=(m.rs?8:4)/m.mult}/* resin first: twice as long, half the pollution */if(m.fuel>0){m.fuel-=dt;b.fsup+=40*m.mult;on=true}}
-  else if(m.k==='gun'){if(!F.power||!b.st.am)continue;const used=gun(b,TUR.gun.R,b.st.am,dt,TUR.gun.dmg*pw,gunH(b,m));if(used>0){stTake(b,'am',Math.min(used,b.st.am));on=true}else on=!!b.tgt}
+  else if(m.k==='gun'){const ak=b.st.amp?'amp':'am';if(!F.power||!b.st[ak])continue;b._amp=ak==='amp';/* piercing rounds go first */const used=gun(b,TUR.gun.R,b.st[ak],dt,TUR.gun.dmg*pw,gunH(b,m));if(used>0){stTake(b,ak,Math.min(used,b.st[ak]));on=true}else on=!!b.tgt}
   else if(pw>0){const rate=m.mult*pw/60;
    if(m.k==='drill'){const v=m.vx.find(v=>ore.get((b.y+(v[1]>>1))*W+b.x+(v[0]>>1))),ni=v&&(b.y+(v[1]>>1))*W+b.x+(v[0]>>1),o=v&&ore.get(ni);if(o&&o.a>0&&stN(b)<F.cap){m.p+=dt*30*rate;on=true;while(m.p>=1&&stN(b)<F.cap){m.p--;o.a--;stAdd(b,o.t);if(o.a<=0){ore.set(ni,null);groundDirty=true;break}}}}
-   if(m.k==='furnace'&&FURN[b.fu]){const r=FURN[b.fu];if(Object.keys(r.in).every(i=>(b.st[i]||0)>=r.in[i])&&(b.st[b.fu]||0)<F.cap*.25){m.p+=dt*r.rate*rate;on=true;if(m.p>=1){m.p=0;for(const i in r.in)stTake(b,i,r.in[i]);stAdd(b,b.fu,r.k)}}}
+   if(m.k==='furnace'&&FURN[b.fu]){const r=FURN[b.fu];if(Object.keys(r.in).every(i=>(b.st[i]||0)>=r.in[i])&&(b.st[b.fu]||0)<F.cap*.25){const q=flUse(b,r,dt*r.rate*rate);m.p+=q;on=q>0;if(m.p>=1){m.p=0;for(const i in r.in)stTake(b,i,r.in[i]);stAdd(b,b.fu,r.k)}}}
    else if(m.k==='furnace'){const lim=F.cap*.125,ok=o=>(b.st[o]||0)>0&&(b.st[o==='io'?'fe':'cu']||0)<lim,k=ok('io')&&(!ok('co')||(b.st.io||0)>=(b.st.co||0))?'io':ok('co')?'co':null;if(k){/* a plate that can't leave pauses that ore, so the other ore still gets smelted */m.p+=dt*15*rate;on=true;if(m.p>=1){m.p=0;stTake(b,k);stAdd(b,k==='io'?'fe':'cu')}}}
    if(m.k==='press'){const r=PRESS[b.pr];if(Object.keys(r.in).every(i=>(b.st[i]||0)>=r.in[i])&&stN(b)<F.cap){m.p+=dt*r.rate*rate;on=true;if(m.p>=1){m.p=0;for(const i in r.in)stTake(b,i,r.in[i]);stAdd(b,b.pr,r.k)}}}
    if(m.k==='drawer'){if(b.st.cu&&stN(b)<F.cap){m.p+=dt*30*rate;on=true;if(m.p>=1){m.p=0;stTake(b,'cu');stAdd(b,'wire',2)}}}}

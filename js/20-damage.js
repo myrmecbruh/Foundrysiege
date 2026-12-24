@@ -1,6 +1,7 @@
 // ---------- stage 3: location-based module damage, knock-outs, repair, wrecks with modules, enemy target preferences ----------
-const modMax=m=>m.k==='armor'?200:40*MOD[m.k].v.length;
+let modMax=m=>m.k==='armor'?200:40*MOD[m.k].v.length;
 // every built module gets hit points
+const isArm=m=>m.k==='armor'||m.k==='harm'; // shields: what they stop doesn't reach the frame
 function modHp(m){if(m.hp===undefined)m.hp=modMax(m);return m}
 // damage a frame from an attacker: find the first live module in the column the hit travels through
 function frameHit(b,d,src){const[nx,ny,nz]=fdim(b);let path=[];
@@ -10,9 +11,9 @@ function frameHit(b,d,src){const[nx,ny,nz]=fdim(b);let path=[];
   if(Math.abs(ex-cx)/nx>Math.abs(ey-cy)/ny){const iy=Math.max(0,Math.min(ny-1,Math.floor(ey+(rnd_()-.5)*1.5)));if(ex<cx)for(let i=0;i<nx;i++)path.push([i,iy,iz]);else for(let i=nx-1;i>=0;i--)path.push([i,iy,iz])}
   else{const ix=Math.max(0,Math.min(nx-1,Math.floor(ex+(rnd_()-.5)*1.5)));if(ey<cy)for(let j=0;j<ny;j++)path.push([ix,j,iz]);else for(let j=ny-1;j>=0;j--)path.push([ix,j,iz])}}
  const occ=fOcc(b);for(const v of path){const m=occ.get(v.join());if(!m||m.ghost||m.ko)continue;modHp(m);m.hp-=d;m.hit=.2;b.hit=.12;
-  const w=slotW(b,v);burst(w[0]/S,w[2]/S,w[1],3,m.k==='armor'?'armor':'hit',3);
+  const w=slotW(b,v);burst(w[0]/S,w[2]/S,w[1],3,isArm(m)?'armor':'hit',3);
   if(m.hp<=0){m.hp=0;m.ko=1;frameCalc(b);burst(w[0]/S,w[2]/S,w[1],12,'ko',5)}
-  if(m.k!=='armor'){b.hp-=d*.25}return}
+  if(!isArm(m)){b.hp-=d*.25}return}
  b.hp-=d;b.hit=.15}
 const _damage=damage;damage=function(b,d,src){if(!(d>0))return;if(FR[b.t]&&!b.ghost){frameHit(b,d,src);if(b.hp<=0)destroy(b);return}_damage(b,d)};
 bite=function(e,b,dt){e.ac-=dt;if(e.ac<=0){e.ac=EN[e.t].rate;damage(b,EN[e.t].dmg,e)}};

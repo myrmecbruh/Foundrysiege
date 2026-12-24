@@ -1,7 +1,7 @@
 // ---------- products on show: the workbench, the storage bay and the machines' screens ----------
 // Models: 69-fab-data.js (models/fab: fab.py, fab_bake.py, fab_pack.py), pictures tx/fab_* (bench, arms, screens), tx/store_* (storage bay, in 31-textured-data.js)
 // and tx/scr_* (the screens' pictures: Blender stills put together in Photoshop). Drawn with the shader of 32-textured.js. Looks only, no rule changes here.
-const FBK={},SCK={},SCK2={}; // piece -> drawing key
+const FBK={},SCK={},SCK2={},SCK3={}; // piece -> drawing key
 const SCR_CELL=['io','co','coal','fe','cu','rod','gear','wire','kit','motor','arm','ic','am',...MATS],SCR_ONE=13; // order on the picture sheets, 4 a row from the top; from SCR_ONE on they are on the second sheet (88-materials.js)
 // the last two spare numbers of a copy: mode (3 item, 4 item being built up to a height, 5 screen) and indoor lamp light (above 1.2 = inside the ship)
 function fabPut(key,A,mode,lamp,p0,p1){const q=(TXG?TXR.qg:TXR.q)[key],o=(q.n-1)*20;q.a[o+11]=lamp||0;if(mode){q.a[o+15]=mode;q.a[o+3]=p0||0;q.a[o+7]=p1||0}}
@@ -12,8 +12,9 @@ const fabAt=(A,p,turn,k)=>{let B=txAdd(A,p);if(turn)B=txSpin(B,2,[0,0,0],turn);i
 // an item standing in the space of A. unit = item decimetres in units of A; top = world height it is built up to so far (undefined: finished)
 function fabItem(it,A,p,turn,unit,lamp,top){const key=ITK[it];if(!key||!txOK(key.slice(0,-1)))return;const B=fabAt(A,p,turn,unit);txPut(key,B,1,it==='cell'?.1:1,0,0);fabPut(key,B,top===undefined?3:4,lamp,top)}
 // one screen face. A: x = right, z = up, y = into the screen; w x h in units of A. fill 0-1 = how much of the picture is lit, br = brightness (0 = off)
-function scrPut(it,A,w,h,fill,br){const i=SCR_CELL.indexOf(it),two=i>=SCR_ONE,B=A.slice(),K=two?SCK2.face:SCK.face;if(!txOK(two?'scr2':'scr'))return;for(let j=0;j<3;j++){B[j]*=w;B[6+j]*=h}
- const c=i<0?15:two?i-SCR_ONE:i;txPut(K,B,i<0?0:br,fill,0,0);fabPut(K,B,5,0,c%4,3-(c>>2))}
+function scrPut(it,A,w,h,fill,br){const i=SCR_CELL.indexOf(it),two=i>=SCR_ONE,B=A.slice(),K3=i>=SCR_ONE+16,K=K3?SCK3.face:two?SCK2.face:SCK.face;if(!txOK(K3?'scr3':two?'scr2':'scr'))return; // sheets of 16; the first one's last places stay empty
+ for(let j=0;j<3;j++){B[j]*=w;B[6+j]*=h}
+ const c=i<0?15:two?i-SCR_ONE:i;txPut(K,B,i<0?0:br,fill,0,0);fabPut(K,B,5,0,(c&15)%4,3-((c&15)>>2))}
 // how tall each item is, in decimetres, read from its mesh
 const FAB_H={};function fabHeights(M,b64){const raw=atob(b64);for(const k in M){const[off,n]=M[k];let z=0;for(let i=0;i<n;i++){const o=off+i*16+4;z=Math.max(z,((raw.charCodeAt(o)|raw.charCodeAt(o+1)<<8)<<16>>16)/8192)}FAB_H[k]=z}}
 
@@ -91,7 +92,7 @@ function scrSpot(b){const[nx,ny,nz]=fdim(b),occ=fOcc(b);let best=null,bs=-6;
  return best}
 function scrDraw(b,T){if(!b.fx||!txOK('fab'))return;const d2=(b.cx*S-P.x)**2+(b.cy*S-P.z)**2;if(d2>10000)return;
  // look for a better corner now and then, and at once when the machine changes
- const sig=b.mods.length*64+b.fx.work.length*8+b.d;if(b._scS!==sig||!(T<b._scT)||T<b._scT-9){b._scS=sig;b._scT=T+2+hash(b.x*31+b.y);const makes=b.fx.work.some(m=>m.k!=='gun'&&m.k!=='gencore'&&m.k!=='arc'&&m.k!=='fan'&&m.k!=='cond'&&m.k!=='pump'&&m.k!=='drain'&&m.k!=='sock'),o=b._sc;b._sc=makes?scrSpot(b):null;if(b._sc)b._sc.a=o&&o.a===o.a?o.a??b._sc.out:b._sc.out}
+ const sig=b.mods.length*64+b.fx.work.length*8+b.d;if(b._scS!==sig||!(T<b._scT)||T<b._scT-9){b._scS=sig;b._scT=T+2+hash(b.x*31+b.y);const makes=b.fx.work.some(m=>m.k!=='gun'&&m.k!=='gencore'&&m.k!=='arc'&&m.k!=='fan'&&m.k!=='cond'&&m.k!=='pump'&&m.k!=='drain'&&m.k!=='sock'&&m.k!=='burn'&&m.k!=='turb'&&m.k!=='sep'),o=b._sc;b._sc=makes?scrSpot(b):null;if(b._sc)b._sc.a=o&&o.a===o.a?o.a??b._sc.out:b._sc.out}
  const c=b._sc;if(!c)return;const g=scrGoods(b);if(!g.length)return;const q=g[Math.floor(T/3)%g.length],pw=b.npf>0&&!b.off&&b.fx.power;
  const dx=P.x-c.x,dz=P.z-c.z,dh=Math.hypot(dx,dz),K=c.y>4.5?.16:c.y>2?.13:.1,want=dh<32&&dh>.4?Math.atan2(-dx,dz):c.out,dt=paused?0:Math.max(0,Math.min(.1,T-(c.t??T)));c.t=T;let e=((want-c.a)%(2*PI)+3*PI)%(2*PI)-PI;if(pw)c.a+=Math.max(-2.4*dt,Math.min(2.4*dt,e*Math.min(1,dt*6)));
  const hit=b.hit>0?.55:0,A=[Math.cos(c.a)*K,0,Math.sin(c.a)*K,Math.sin(c.a)*K,0,-Math.cos(c.a)*K,0,K,0,c.x,c.y,c.z],M=[K,0,0,0,0,-K,0,K,0,c.x,c.y,c.z];fbDraw('mast',M,0,hit);

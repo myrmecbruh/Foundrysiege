@@ -689,3 +689,13 @@ Test: node dev/world-test.js [dir] [screenshot prefix].
 - "room to build" allows 24% under landmarks over the whole map (labyrinths and rings count with their walls); the glades themselves stay under 1% blocked.
 - GEN_V 10. Densities and sizes are [slop].
 - Timed on Gladiator (RTX 2080 Super, 2534 x 1347): the region adds 0.6-2.2 ms a frame (11 ms in all).
+
+## v2.19 – burner, steam turbine, oxygen and nitrogen, gas tanks, liquid metal uses (user's picks on the Production chain page; only steel and hotter recipes need heat [gospel]; all amounts [slop], in GAS)
+- js/96-gases.js, data js/96-gases-data.js, models/gases. Modules burn, turb, sep, harm; items tank, tanko, tankn, botl, amp. Test: node dev/gases-test.js
+- 93-pipes.js: a line carries one of FLUID (water, heat, oxy, nit, lm). FLU says what a module makes (mk), uses (us) or takes of anything (any). A machine has one tank per kind: b.fv saved, b._fk[kind] = its network; pipes save vol and fk. flNet, flGive, flTake, flHas take the kind, water if left out. Lines with different contents touch without joining. Port setting m.fk, options pk0, pk1.
+- An empty line takes the kind of the maker at its port; the i-th port nobody has set gets the i-th thing made (separator: oxygen, then nitrogen). Two of its pipes side by side would join and carry only the first.
+- Recipes that need a fluid: fl (a piece) and bo (doubles the speed while there is some) in FURN and REC; flUse limits the step. A frame holds 20 things, so a recipe's k and in must stay well under that.
+- Bottles hold liquids, tanks gases (CAN in 95-bottles.js). Heat travels only in pipes. m.fk of a filler or emptier = what the held one is for.
+- HQ: a pipe that ends head-on at the hull draws liquid metal, two a second (flHq).
+- amp goes before am; its hits are called 'pierce' in hurt, so 85-evolve.js neither weakens them nor lets enemies learn from them. Healing armour is a shield like armour: use isArm(m), not m.k==='armor'.
+- Screen pictures: third sheet tx/scr3 (cells 29 to 44, 5 used). Saves with steel furnaces and no burner get a message when loaded.

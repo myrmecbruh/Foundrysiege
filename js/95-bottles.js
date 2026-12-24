@@ -3,25 +3,32 @@
 // Nothing is used up, so the empties have to travel back. m.held = the one a machine holds, m.p = how far it is; m.e = MJ left in a socket's cell.
 const BOT={vol:10,rate:30,mj:120,mw:20}; // water in a bottle; bottles a minute a filler or emptier handles; MJ in a cell; MW of a charger and at most of a socket
 const BOT_K={fill:['bot','botw'],drain:['botw','bot'],charg:['cell','celc'],sock:['celc','cell']}; // machine -> what it takes, what it gives back
+// liquids travel in bottles, gases in tanks: what -> [full, empty]; m.fk = what the one held is for
+const CAN={water:['botw','bot'],lm:['botl','bot'],oxy:['tanko','tank'],nit:['tankn','tank']},CAN_F=Object.values(CAN).map(c=>c[0]);
+// a filler takes whatever its machine's pipes carry; an emptier makes what is in the full ones it has, until its line says otherwise
+FLU.fill={any:true};FLU.drain={any:true,f:(b,m)=>({any:true,mk:Object.keys(CAN).filter(k=>(m.held?m.fk===k:b.st[CAN[k][0]]>0)||flVol(b,k)>.01)})};
+const btSet=(m,k)=>m.k==='fill'?[CAN[k][1],CAN[k][0]]:m.k==='drain'?CAN[k]:BOT_K[m.k],btKs=b=>Object.keys(CAN).filter(k=>b._fk&&b._fk[k]);
 Object.assign(MOD,{
- fill:{n:'Bottle filler',v:MOD.battery.v,cost:{gear:2,cu:4,fe:4},pow:4,c:'#6a9c12',d:'Puts 10 water from the pipes into each empty bottle that comes in, up to 30 bottles a minute. Belt the full ones to an emptier. The machine needs water: a pipe port, or a condenser or pump of its own.'},
- drain:{n:'Bottle emptier',v:MOD.battery.v,cost:{gear:2,cu:4,fe:4},c:'#6a9c12',d:'Empties bottles of water into its machine, for a water jacket or for the pipes at its port. Needs no power. The empty bottles leave through the output port: belt them back to the filler.'},
+ fill:{n:'Filler',v:MOD.battery.v,cost:{gear:2,cu:4,fe:4},pow:4,c:'#6a9c12',d:'Fills 30 bottles or gas tanks a minute, 10 in each, with what the pipes of its machine carry: bottles with water or liquid metal, tanks with oxygen or nitrogen. Belt the full ones to an emptier.'},
+ drain:{n:'Emptier',v:MOD.battery.v,cost:{gear:2,cu:4,fe:4},c:'#6a9c12',d:'Empties bottles and gas tanks into its machine, for what stands beside it or for the pipes at its port. Needs no power. The empties leave through the output port: belt them back to the filler.'},
  charg:{n:'Cell charger',v:MOD.battery.v,cost:{wire:8,motor:1,fe:4},pow:BOT.mw,c:'#d9b23a',d:'Charges power cells: 120 MJ each, one in 6 seconds. Belt the charged ones to a socket, beyond the reach of your poles.'},
  sock:{n:'Cell socket',v:MOD.battery.v,cost:{wire:6,cu:4,fe:4},c:'#d9b23a',d:'Runs the machines on its power hookup from charged cells: up to 20 MW, and only what they need. The empty cells leave through the output port: belt them back to the charger.'}});
 WK_LOOP.charg=WK_LOOP.sock='m_batt';for(const k in BOT_K){MOD[k].or=[[[0,0,0],[0,0,1]]];WORK[k]=1;MODS.push(k);MC[k]=hx(MOD[k].c);BM_ICON.push(k);TXV[k]=[[0,0,0],[0,0,1]];TXFRONT[k]=1}
 FLM_K.push('fill','drain');BM_FAM.find(f=>f.n==='Logistics').k.push('fill','drain');BM_FAM.find(f=>f.n==='Power').k.push('charg','sock');
-{const live=(b,f)=>{for(const m of b.mods)if(BOT_K[m.k]&&!m.ghost&&!m.ko)f(BOT_K[m.k])};
- const _c=frameCalc;frameCalc=function(b){_c(b);live(b,q=>b.fx.prod.add(q[1]))};
- const _u=frameUses;frameUses=function(b){const u=_u(b);live(b,q=>u.add(q[0]));return u};
- const _i=frameIns;frameIns=function(b){const s=new Set(_i(b));live(b,q=>s.add(q[0]));return[...s]};
+{const live=(b,f)=>{for(const m of b.mods)if(BOT_K[m.k]&&!m.ghost&&!m.ko)f(BOT_K[m.k],m.k)};
+ const _c=frameCalc;frameCalc=function(b){_c(b);live(b,(q,k)=>k==='fill'?CAN_F.forEach(i=>b.fx.prod.add(i)):k==='drain'?b.fx.prod.add('bot').add('tank'):b.fx.prod.add(q[1]))};
+ const _u=frameUses;frameUses=function(b){const u=_u(b);live(b,(q,k)=>k==='drain'?CAN_F.forEach(i=>u.add(i)):k==='fill'?u.add('bot').add('tank'):u.add(q[0]));return u};
+ const _i=frameIns;frameIns=function(b){const s=new Set(_i(b)),ks=btKs(b);live(b,(q,k)=>{if(k!=='fill'&&k!=='drain')s.add(q[0]);else for(const c of ks)s.add(CAN[c][k==='fill'?1:0])});return[...s]};
  // taken apart, a machine gives back what it holds; a cell that has been drawn on comes back empty
- const _g=modGrind;modGrind=function(b,m){if(m.held){const q=BOT_K[m.k],k=m.k==='sock'?'cell':q[0];b.st[k]=(b.st[k]||0)+1;m.held=0}_g.apply(this,arguments)}}
+ const _g=modGrind;modGrind=function(b,m){if(m.held){const k=m.k==='sock'?'cell':btSet(m,m.fk||'water')[0];b.st[k]=(b.st[k]||0)+1;m.held=0}_g.apply(this,arguments)}}
 // takes the next one, works on it (f gives how much of it got done), puts it back into the store
-function btWork(b,m,f){const[a,z]=BOT_K[m.k];if(!m.held){if(!stTake(b,a))return false;m.held=1;m.p=0}const d=m.p<1?f():0;m.p+=d;if(m.p>.9999&&stAdd(b,z)){m.held=0;m.p=0}return d>0}
+function btWork(b,m,f){if(!m.held){let k=null;if(m.k==='fill')k=btKs(b).filter(k=>flHas(b,k)&&b.st[CAN[k][1]]>0).sort((p,q)=>flNet(b,q).vol-flNet(b,p).vol)[0];else if(m.k==='drain')k=Object.keys(CAN).find(k=>b.st[CAN[k][0]]>0&&flNet(b,k)&&flNet(b,k).vol<flNet(b,k).cap-.01);
+  if((m.k==='fill'||m.k==='drain')&&!k)return false;if(!stTake(b,btSet(m,k)[0]))return false;m.held=1;m.p=0;if(k)m.fk=k}
+ const z=btSet(m,m.fk||'water')[1],d=m.p<1?f():0;m.p+=d;if(m.p>.9999&&stAdd(b,z)){m.held=0;m.p=0}return d>0}
 {const _u=frameUpd;frameUpd=function(b,dt){_u.apply(this,arguments);if(b.off)return;const F=b.fx,pw=F.power&&!(F.sw&&!swOK(b))?b.npf??0:0;
   for(const m of F.work){if(!BOT_K[m.k]||m.k==='sock')continue;const r=BOT.rate/60*m.mult*dt;
-   if(m.k==='drain')m.on=btWork(b,m,()=>flGive(b,Math.min(r,1-m.p)*BOT.vol)/BOT.vol);
-   else m.on=pw>0&&btWork(b,m,m.k==='fill'?()=>flTake(b,Math.min(r*pw,1-m.p)*BOT.vol)/BOT.vol:()=>Math.min(BOT.mw/BOT.mj*m.mult*pw*dt,1-m.p));
+   if(m.k==='drain')m.on=btWork(b,m,()=>flGive(b,Math.min(r,1-m.p)*BOT.vol,m.fk)/BOT.vol);
+   else m.on=pw>0&&btWork(b,m,m.k==='fill'?()=>flTake(b,Math.min(r*pw,1-m.p)*BOT.vol,m.fk)/BOT.vol:()=>Math.min(BOT.mw/BOT.mj*m.mult*pw*dt,1-m.p));
    if(m.on){b.work=true;b.fpw+=(MOD[m.k].pow||0)*(m.k==='charg'?m.mult:1)}}}}
 // ---------- sockets feed their network: only what generators don't cover, before its batteries are touched ----------
 {const _p=powerStep;powerStep=function(dt,sup,dem){
@@ -40,11 +47,13 @@ try{if(gl&&TXR.P){const K={};setInit('bott',BTM,BTB64,K,'bottles and cells');for
 // ---------- panels, screens, the Power view ----------
 {const _p=framePanel;framePanel=function(b){const h=_p(b);if(b.ghost||!b.fx)return h;const s=b.fx.work.filter(m=>m.k==='sock');
   return s.length?s.map(m=>`<div>Cell: ${m.held?Math.ceil(m.e)+' of '+BOT.mj+' MJ left'+(m.mw>.5?' · gives '+Math.round(m.mw)+' MW':''):'<span style="color:#ffc24a">none, waiting for a charged one</span>'}</div>`).join('')+h:h};
- const _g=scrGoods;scrGoods=function(b){const o=_g(b);for(const m of b.fx.work)if(m.k==='fill'||m.k==='charg')o.push({k:BOT_K[m.k][1],p:m.p||0,on:!!m.on});return o};
+ const _g=scrGoods;scrGoods=function(b){const o=_g(b);for(const m of b.fx.work)if(m.k==='fill'||m.k==='charg')o.push({k:btSet(m,m.fk||btKs(b)[0]||'water')[1],p:m.p||0,on:!!m.on});return o};
  const _i=vmIdle;vmIdle=function(b,m){const q=BOT_K[m.k];if(!q)return _i(b,m);if(m.on||m.k==='sock'&&m.held&&m.e>0)return null;const n=MOD[m.k].n;
-  if(!m.held)return n+': waiting for '+{bot:'empty bottles',botw:'bottles of water',cell:'power cells',celc:'charged cells'}[q[0]];
+  if(!m.held&&m.k==='drain'&&CAN_F.some(i=>b.st[i]>0))return n+': the pipes are full';
+  if(!m.held&&m.k==='fill'&&(b.st.bot>0||b.st.tank>0)&&!btKs(b).some(k=>flHas(b,k)))return n+': nothing in its pipes. '+(flLive(b,'pport','cond','pump','sep').length?'Fill them first':'Fit a pipe port and lay a pipe');
+  if(!m.held)return n+': waiting for '+{bot:btKs(b).some(k=>flHas(b,k))?(k=>'empty '+(CAN[k][1]==='tank'?'gas tanks':'bottles'))(btKs(b).find(k=>flHas(b,k))):'water, gas or liquid metal in its pipes, and empty bottles or tanks',botw:'full bottles or tanks',cell:'power cells',celc:'charged cells'}[q[0]];
   if(m.p>.99)return n+': storage is full. Belt its products away from an output port';
-  return m.k==='fill'?n+': no water. '+(flLive(b,'pport','cond','pump').length?'Its pipes are empty':'Fit a pipe port and lay a pipe'):m.k==='drain'?n+': the water has nowhere to go, the pipes are full':null};
+  return m.k==='fill'?n+': no '+FLUID[m.fk||'water'].n.toLowerCase()+'. '+(flLive(b,'pport','cond','pump').length?'Its pipes are empty':'Fit a pipe port and lay a pipe'):m.k==='drain'?n+': the pipes are full':null};
  const _w=vmWhy;vmWhy=function(b){const w=_w(b);if(!w||!b.fx||b.ghost)return w;const so=b.fx.work.filter(m=>m.k==='sock');
   if(so.length&&b.fx.power&&!(b.npf>0)&&!b.off)return['bad','No power: its socket has no charged cell','Belt in charged cells from a charger, or link the frame to a powered relay.'];
   if(w[1]==='Needs no power'){if(so.length)return['bad','No power hookup','A socket sends its power out through a power hookup: fit one on an outer face of this frame.'];const l=b.fx.work.map(m=>vmIdle(b,m)).filter(Boolean);if(l.length)return['warn','Needs no power, but is waiting',l.join('. ')+'.']}
