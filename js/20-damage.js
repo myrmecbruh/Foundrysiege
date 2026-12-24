@@ -37,7 +37,7 @@ function prefTarget(e){let best=null,bs=0;const R=EN[e.t].fly?60:14;
  for(const b of blds){if(b.dead)continue;const d=Math.hypot(b.cx-e.x,b.cy-e.y);if(d>R)continue;let s=0;
   if(e.t==='crawl'&&b.ghost)s=10;
   if(e.t==='brute'&&b.fx&&b.fx.power&&!b.ghost)s=b.mods.filter(m=>!m.ghost&&!m.ko).length;
-  if(EN[e.t].fly){if(b.mods&&b.mods.some(m=>m.k==='gencore'&&!m.ghost&&!m.ko))s=20;else if(b.mods&&b.mods.some(m=>(m.k==='gun'||m.k==='arc')&&!m.ghost&&!m.ko))s=10;else if(b.t==='tesla'||b.t==='turret')s=10}
+  if(EN[e.t].fly){if(b.mods&&b.mods.some(m=>m.k==='gencore'&&!m.ghost&&!m.ko))s=20;else if(b.mods&&b.mods.some(m=>isTur(m)&&!m.ghost&&!m.ko))s=10;else if(b.t==='tesla'||b.t==='turret')s=10}
   if(s>0){s-=d*.01;if(s>bs&&(EN[e.t].fly||!plCross(e.x,e.y,b.cx,b.cy))){bs=s;best=b}}}return best}
 const _updEnemy=updEnemy;updEnemy=function(e,dt){e.rt=(e.rt||0)-dt;if(e.rt<=0){e.rt=1+Math.random();e.pt=prefTarget(e)}
  const t=e.pt;if(t&&!t.dead&&!t.brk&&P.dead<=0&&Math.hypot(P.x/S-e.x,P.z/S-e.y)>(EN[e.t].fly?3:5)){if(e.hit>0)e.hit-=dt;

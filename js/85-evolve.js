@@ -54,7 +54,7 @@ function evFade(v,dt){const f=2**(-dt/EV.half);for(const o of v.obs){o.W*=f;o.A*
 // ---- where it goes ----
 {const _t=prefTarget;prefTarget=function(e){const s=EN[e.t],a=s.app;if(!a)return s.g&&!s.fly?null:_t(e);let best=null,bd=s.fly?60:14;
   for(const b of blds){if(b.dead||b.brk||!!b.ghost!==(a==='ghosts'))continue;const d=Math.hypot(b.cx-e.x,b.cy-e.y);if(d>=bd)continue;const has=(...k)=>b.mods&&b.mods.some(m=>k.includes(m.k)&&!m.ghost&&!m.ko);
-   if(!(a==='ghosts'||(a==='power'?b.t==='gen'||has('gencore'):a==='guns'?b.t==='turret'||b.t==='tesla'||has('gun','arc'):BELTY[b.t])))continue;if(!s.fly&&plCross(e.x,e.y,b.cx,b.cy))continue;bd=d;best=b}
+   if(!(a==='ghosts'||(a==='power'?b.t==='gen'||has('gencore'):a==='guns'?b.t==='turret'||b.t==='tesla'||has('gun','arc','flame'):BELTY[b.t])))continue;if(!s.fly&&plCross(e.x,e.y,b.cx,b.cy))continue;bd=d;best=b}
   return best||(s.fly?_t(e):null)}}
 // ---- choosing the next designs ----
 // how unlike two designs are, by what shows

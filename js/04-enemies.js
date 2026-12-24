@@ -20,7 +20,7 @@ function updEnemy(e,dt){if(e.hit>0)e.hit-=dt;
 const RAID={first:6,home:6,half:.5,smoke:4,far:200,gap:240,tough:10,alive:150};
 const TH={v:RAID.first,home:0,out:0,t:-9,n:-1,hq:null,raid:0,best:0};try{TH.best=+localStorage.getItem('fs-best')||0}catch(e){}
 const thBelow=b=>PL.on?b.cx<-FM||b.cy<-FM||b.cx>=HW+FM||b.cy>=HH+FM||gY(b.cx*S,b.cy*S)<-PL.H/2:!inHome(b.cx,b.cy); // table mountains out in the regions are not the plateau
-function thOf(b){if(!b.mods||b.ghost||b.dead)return 0;const M=b.mods.filter(m=>!m.ghost);if(!M.length||M.some(m=>m.k==='gun'||m.k==='arc'))return 0;let s=0;for(const m of M)s+=m.k==='filter'?m.on&&!b.off?-8:0:Math.max(0,MOD[m.k].pol||0);return 1+s/RAID.smoke}
+function thOf(b){if(!b.mods||b.ghost||b.dead)return 0;const M=b.mods.filter(m=>!m.ghost);if(!M.length||M.some(isTur))return 0;let s=0;for(const m of M)s+=m.k==='filter'?m.on&&!b.off?-8:0:Math.max(0,MOD[m.k].pol||0);return 1+s/RAID.smoke}
 function thCalc(){let up=0,out=0;const e=(PL.on&&PL.ramps.length?Math.max(...PL.ramps.map(r=>{const p=plXY(r,PL.E+PL.L,0);return Math.hypot(p[0]-hq.cx,p[1]-hq.cy)})):HW/2)*S;for(const b of blds){const w=thOf(b);if(!w)continue;if(thBelow(b))out+=w*(w>0?1+Math.max(0,Math.hypot(b.cx-hq.cx,b.cy-hq.cy)*S-e)/RAID.far:1);else up+=w}
  TH.home=Math.max(0,Math.min(RAID.home,up*RAID.half));TH.out=Math.max(0,out+Math.min(0,up));TH.v=Math.floor(RAID.first+TH.home+TH.out+1e-6);TH.t=time;TH.n=blds.length;TH.hq=hq;return TH.v}
 const threat=()=>Math.abs(time-TH.t)>.5||TH.n!==blds.length||TH.hq!==hq?thCalc():TH.v;
