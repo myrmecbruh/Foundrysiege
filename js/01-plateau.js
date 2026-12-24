@@ -6,7 +6,7 @@
 //   The heights reach the shaders as one picture of the land round you (RG.tex in 01-regions.js), which also holds the raised land further out.
 //   Only straight lines through the air need true heights: eye() is true, so aim rays are true; raySph(), proj(), sees() and rayGround() handle it.
 //   Effects born at a true position set SPT=1 while they are made (75-flashes.js). The tool in your hands is drawn with LV=0: its places are true already.
-// Tiles: plK(x,y) = 0 flat, 1 cliff (nobody walks up it, nothing is built on it), 2 ramp (belts and walls only), 3 flat but kept clear of stone and ore.
+// Tiles: plK(x,y) = 0 flat, 1 cliff (nobody walks up it, nothing is built on it), 2 ramp (belts and walls only), 3 flat but kept clear of stone and ore, 4 a hollow (86-landmarks.js, rgPit): one can walk there, nothing is built.
 // A save from before v1.88 with something built where the cliffs would stand keeps its flat land (PL.on = false).
 const FM=48,FW=HW+2*FM,FHH=HH+2*FM; // tiles round the starting area that belong to the plateau map and to the drones' way-finding (02-flow.js)
 const PL={on:false,H:12,E:11,L:18,nx:FW*2+1,ny:FHH*2+1,h:null,k:null,ramps:[],vao:null,n:0,cv:null,dirty:false};
@@ -54,7 +54,7 @@ function rayGround(o,f,max){if(!PL.on){if(f[1]>-1e-4)return null;const t=-o[1]/f
 // may somebody with feet at height P.y walk on from here? Slopes up to about 40 degrees, or whatever is lower than the feet
 function plStep(x0,z0,x1,z1){if(!PL.on)return true;const dx=x1-x0,dz=z1-z0,l=Math.hypot(dx,dz);if(l<1e-9)return true;return gY(x1+dx/l*.6,z1+dz/l*.6)-gY(x0,z0)-P.y<=.55}
 // what may be built on a tile, or why not
-const plErr=(t,x,y)=>{const k=plK(x,y);return k===1?'Too steep to build on':k===2&&!BELTY[t]&&t!=='wall'?'Only belts and walls fit on a ramp':null};
+const plErr=(t,x,y)=>{const k=plK(x,y);return k===1||k===4?'Too steep to build on':k===2&&!BELTY[t]&&t!=='wall'?'Only belts and walls fit on a ramp':null};
 // ---- where the fabricators stand: past each ramp's foot, off to one side, then the other ----
 const plNest=i=>{const n=PL.ramps.length,r=PL.ramps[i%n],p=plXY(r,PL.E+PL.L+9,[5,-5,0][Math.floor(i/n)%3]);return[Math.floor(p[0]),Math.floor(p[1])]};
 // fabricators and drones of a save made before the plateau existed move down with the rest

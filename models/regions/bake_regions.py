@@ -44,19 +44,7 @@ R=lambda n:max(8,int(n*g))
 def rings(n,sc_,v=None):return n.a('TexNoise',{'W':n.m('ADD',n.m('MULTIPLY',v if v is not None else n.z(),sc_),n.m('MULTIPLY',n.noise(5.,4),1.6)),'Detail':4.,'Scale':1.},noise_dimensions='1D').outputs[0]
 # 1 Parasol Reef: grow_reef.py (v2.05)
 # 2 Giants' Rest: grow_giants.py (v2.06)
-# ---------------------------------------------------------------- 3 Glass Surf
-if SET==3:
-    def gls(n):
-        a=n.noise(4.,8,None,1.2);b=n.noise(30.,6);u=n.a('Attribute',attribute_name='foam').outputs['Fac'];ft=n.sm(.72,1.02,n.m('ADD',u,n.m('MULTIPLY',n.m('SUBTRACT',a,.5),.55)));st=n.a('TexNoise',{'W':n.m('ADD',n.m('MULTIPLY',u,16.),n.m('MULTIPLY',a,1.6)),'Detail':4.},noise_dimensions='1D').outputs[0]
-        c=n.mix(n.sm(.35,.65,st),(.05,.24,.21),(.17,.47,.40));c=n.mix(n.sm(.5,.8,n.noise(1.6,3)),c,(.08,.34,.36));c=n.mix(ft,c,(.66,.76,.71));return c,n.m('ADD',st,n.m('MULTIPLY',b,.5)),n.m('SUBTRACT',1.,n.m('MULTIPLY',ft,.65)),n.m('MULTIPLY',n.sm(.6,.9,n.m('SUBTRACT',u,ft)),.3),.007
-    GL=mat('gl',gls,0.)
-    OUTER=[(-1.3,-.05),(-.8,.22),(-.36,.62),(-.02,.98),(.36,1.16),(.72,1.10),(1.0,.88),(1.10,.62)];INNER=[(1.02,.74),(.80,.94),(.46,1.0),(.14,.80),(-.06,.48),(-.02,.2),(.2,.04),(.55,-.05)];MOUND=[(-1.15,-.05),(-.7,.12),(-.35,.32),(-.05,.45),(.15,.42),(.32,.30),(.42,.18),(.46,.12),(.47,.11),(.48,.10),(.49,.09),(.5,.08),(.52,.06),(.55,.03),(.6,.0),(.66,-.05)]
-    def cr(p,n):p=np.array(p);p=np.concatenate([[2*p[0]-p[1]],p,[2*p[-1]-p[-2]]]);t=np.linspace(0,len(p)-3.0001,n);i=t.astype(int);u=(t-i)[:,None];a,b,c,d=p[i],p[i+1],p[i+2],p[i+3];return .5*(2*b+(c-a)*u+(2*a-5*b+4*c-d)*u*u+(3*b-a-3*c+d)*u**3)
-    def wave(name,seed,L,tris,light):
-        nu,nv=R(460),R(230);u=np.linspace(-1,1,nu);C=cr(OUTER+INNER,nv);MM=cr(MOUND,nv);V=np.linspace(0,1,nv);k=np.clip(1.35-.9*np.abs(u-.1)**2+.45*fbm(u*1.4+seed*3,0*u,0,3,seed),0,1)[:,None,None];k=k*k*(3-2*k);env=(ss(1,.55,u)*(.35+.65*ss(-1.,-.55,u))*(1.15+.25*fbm(u*1.6+seed,0*u,0,3,seed)))[:,None]
-        P2=C[None]*k+MM[None]*(1-k);fo=np.exp(-((V-.49)/.13)**2)[None]*k[...,0]*ss(.25,.8,env);U=np.repeat(u[:,None],nv,1);x=P2[...,0]*(.35+.65*env)+fo*(.09*fbm(U*L*3,V[None]*0,seed,5,seed)+.012*fbm(U*L*9,V[None]*30,seed,3,seed))+.35*fbm(u*1.7,0*u,0,3,seed+8)[:,None];z=P2[...,1]*env+fo*(.11*fbm(U*L*4,V[None]*0,seed+4,5,seed)+.012*fbm(U*L*9,V[None]*30,seed+4,3,seed))-.09*(ss(.80,1,u)+ss(-.86,-1,u))[:,None];y=U*L/2+.03*fbm(U*6,V[None]*3,seed+5,5,seed)*(1-U**4)
-        S=np.stack([x,y,z],-1);cap=[S[e].mean(0)+(S[e]-S[e].mean(0))*.02 for e in(0,-1)];S=np.concatenate([cap[0][None],S,cap[1][None]])*.8;hi=join([(S,False,True,GL)],name+'_hi');at=hi.data.attributes.new('foam','FLOAT','POINT');at.data.foreach_set('value',np.repeat(np.clip(1-np.abs(V-.46)/.42,0,1)[None],nu+2,0).ravel().astype(np.float32));add(name,hi,tris,light)
-    wave('rg3a',0,3.6,4200,800);wave('rg3b',1,4.2,4200,800);wave('rg3c',4,3.,3200,600)
+# 3 Glass Surf: grow_surf.py (v2.11)
 # ---------------------------------------------------------------- 4 Brine Stairs
 if SET==4:
     def brn(n):
