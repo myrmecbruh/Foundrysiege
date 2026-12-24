@@ -29,7 +29,7 @@ WB.am={in:{fe:1,cu:1},k:8,tm:4};
 const amTarget=b=>Math.min(40,(b.st.am||0)+b.fx.cap-stN(b)),gunLow=b=>b.mods&&!b.ghost&&b.fx&&b.mods.some(m=>m.k==='gun'&&!m.ghost)&&(b.st.am||0)<amTarget(b)&&((pack.am||0)>0||(nearHQ()&&inv.am>0));
 const _fnw=frameNeedsWork;frameNeedsWork=b=>_fnw(b)||gunLow(b);
 const _modWeld3=modWeld;modWeld=function(b,dt){if(_modWeld3(b,dt))return true;if(gunLow(b)){let n=Math.max(0,Math.min(10,amTarget(b)-(b.st.am||0)));const a=Math.min(n,pack.am||0);if(a){pack.am-=a;if(!pack.am)delete pack.am}let m=n-a;if(m&&nearHQ()){m=Math.min(m,inv.am);inv.am-=m}else m=0;stAdd(b,'am',a+m);if(time>weldMsgT){weldMsgT=time+1;toast('Loading ammo: '+(b.st.am||0)+'/'+amTarget(b))}return true}return false};
-// an empty turret says so (v2.27): once when it fires its last round, and when you zap it with no ammo at hand
+// an empty turret says so (v2.28): once when it fires its last round, and when you zap it with no ammo at hand
 const gunEmpty=b=>!!b&&!!b.mods&&!!b.st&&!b.ghost&&b.mods.some(m=>m.k==='gun'&&!m.ghost&&!m.ko)&&!(b.st.am>0)&&!(b.st.amp>0);
 let gunSaid=-99;const _gunStep=step;step=function(dt){_gunStep(dt);for(const b of blds){if(!b.mods||!b.st||b.dead)continue;const e=gunEmpty(b);if(e&&b._ammo&&time-gunSaid>8){gunSaid=time;toast('A turret is out of ammo: load it with the Zapper, or belt '+ic('am')+' into it',1)}b._ammo=!e&&(b.st.am>0||b.st.amp>0)}};
 let gunAsk=-99;const _gunFire=fire;fire=function(){_gunFire.apply(this,arguments);if(aim.hit&&aim.t<16&&gunEmpty(aim.b)&&!frameNeedsWork(aim.b)&&time-gunAsk>3){gunAsk=time;toast('This turret is empty and your pack has no ammo: take '+ic('am')+' in the HQ panel (+10)',1)}};

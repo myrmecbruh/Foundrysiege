@@ -1,6 +1,6 @@
 // ---------- sim ----------
 // what a raid warning says when no turret could fire
-const raidGuard=()=>blds.some(b=>b.mods&&!b.ghost&&b.npf>0&&b.mods.some(m=>!m.ghost&&!m.ko&&(m.k==='arc'||m.k==='gun'&&(b.st.am>0||b.st.amp>0))))?(n=>n?'. '+n+' turret'+(n>1?'s are':' is')+' out of ammo':'')(blds.filter(gunEmpty).length):'. No loaded turret is standing';
+const raidGuard=()=>blds.some(b=>b.mods&&!b.ghost&&b.npf>0&&b.mods.some(m=>!m.ghost&&!m.ko&&(m.k==='arc'||m.k==='gun'&&(b.st.am>0||b.st.amp>0)||m.k==='flame'&&b.st.resin>0)))?(n=>n?'. '+n+' turret'+(n>1?'s are':' is')+' out of ammo':'')(blds.filter(gunEmpty).length):'. No loaded turret is standing';
 function buildOrder(){const dep=new Map(),bl=blds.filter(b=>BELTY[b.t]);
  const D=b=>{let n=0,c=b;const path=[];while(c&&BELTY[c.t]&&!dep.has(c)&&n<5000){path.push(c);dep.set(c,-1);if(c.t!=='belt'){c=null;break}c=laneAt(c.lx+DX[c.d],c.ly+DY[c.d]);n++}
   const base=c&&dep.has(c)&&dep.get(c)>=0?dep.get(c)+1:0;for(let i=path.length-1;i>=0;i--)dep.set(path[i],base+(path.length-1-i))};

@@ -1,4 +1,4 @@
-// v2.27: what a new player is told: empty turret, wrong frame shape, parts still in the HQ. usage: node dev/novice-test.js [game dir]
+// v2.28: what a new player is told: empty turret, wrong frame shape, parts still in the HQ. usage: node dev/novice-test.js [game dir]
 const {chromium}=require('playwright'),fs=require('fs'),path=require('path'),http=require('http');const dir=path.resolve(process.argv[2]||'.');
 const T={'.html':'text/html','.js':'text/javascript','.css':'text/css','.webp':'image/webp'};
 const srv=http.createServer((q,r)=>{let u=q.url.split('?')[0];if(u==='/')u='/index.html';fs.readFile(path.join(dir,u),(e,d)=>{if(e){r.writeHead(404);r.end();return}r.writeHead(200,{'content-type':T[path.extname(u)]||'application/octet-stream'});r.end(d)})}).listen(0,async()=>{

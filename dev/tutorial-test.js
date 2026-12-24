@@ -94,5 +94,5 @@ const srv=http.createServer((q,r)=>{let u=decodeURIComponent(q.url.split('?')[0]
   expect('coal','turret fed');{const cn=nodeOf('coal');log('coal '+Math.round(dist(cn))+' tiles from the HQ, '+supply+'/'+demand+' MW');const m3=place(bt,cn[0],cn[1],m1.d,true);if(!m3){fail++;log('FAIL coal miner: '+canPlace(bt,cn[0],cn[1],m1.d))}else{build(m3,'coal miner');run(2);log('coal miner npf '+m3.npf);if(!(m3.npf>0))log('needs relays');route(outLane(m3),toHQ,'coal belt to HQ');for(let s=0;s<90&&tick()==='coal';s++)run(2);log('after coal '+supply+'/'+demand+' MW')}}
   expect('goal','coal in the HQ');deliv.rod=10;G('rods');
   if(TUT.on){fail++;log('FAIL tutorial still on')}log('fs-tut='+localStorage.getItem('fs-tut')+' | last toast: '+[...document.querySelectorAll('.toast')].map(t=>t.textContent).slice(-1).join(''));
-  log(fail?fail+' FAILURES':'PASS: tutorial finished in '+Math.round(time)+' game seconds');return L.join('\n')
- }catch(e){return L.join('\n')+'\nEXC '+e.stack}});console.log(r);console.log(errs.join('\n')||'no errors');await b.close();srv.close()});
+  log(fail?fail+' FAILURES on map '+mapSeed+' (maps are random: "no route" can be the script\'s own path finding)':'PASS: tutorial finished in '+Math.round(time)+' game seconds');return L.join('\n')
+ }catch(e){return L.join('\n')+'\nEXC '+e.stack}});console.log(r);console.log(errs.join('\n')||'no errors');await b.close();srv.close();if(errs.length||!/PASS: /.test(r))process.exitCode=1});

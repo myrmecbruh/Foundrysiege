@@ -7,7 +7,7 @@ function wbPlan(want,usePack){const st=wbStock(),pk=usePack?Object.assign({},pac
   const r=WB[k];if(!r||d>6){short[k]=(short[k]||0)+n;return}const per=r.k||1,b=Math.ceil(n/per);
   for(let i=0;i<b;i++){for(const j in r.in)need(j,r.in[j],false,d+1);q.push(k);st[k]=(st[k]||0)+per}st[k]-=n};
  for(const k in want)need(k,want[k],true,0);return{q,short}}
-// nothing left to craft: say where the parts are (v2.27)
+// nothing left to craft: say where the parts are (v2.28)
 const wbHave=c=>{const ks=Object.keys(c||{});return ks.some(k=>(pack[k]||0)+(inv[k]||0)<c[k])?'Already on the workbench':ks.some(k=>(pack[k]||0)<c[k])?'All made, but still in the HQ: '+(isTouch()?'press Pack them there':'press '+KL('g')+' there to pack them'):'You already have them in your pack'};
 function wbEnqueue(q,short,what,c){const room=30-wbQ.length,n=Math.min(q.length,room);wbQ.push(...q.slice(0,n));
  const s=Object.keys(short).length?' — short of '+costStr(short)+', zap more ore':'';toast(n?'Queued '+n+' craft'+(n>1?'s':'')+(what?' for '+what:'')+(n<q.length?' (queue full)':'')+s:s?'Nothing queued'+s:wbHave(c),1)}

@@ -87,9 +87,9 @@ function wfxDraw(){const A=WFX.a;if(!A.length||!WFX.P)return;const e=eye(),cam=[
  const day=.2+.8*(EF.day??1),pass=k=>{const tx=WFX.tex[k?'fire':'smoke'];if(!tx)return;let n=0,a=WFX.arr;const ps=A.filter(p=>p.k===k);if(!k)ps.sort((p,q)=>((q.x-e[0])**2+(q.z-e[2])**2)-((p.x-e[0])**2+(p.z-e[2])**2));
   if(ps.length*10>a.length)a=WFX.arr=new Float32Array(ps.length*20);
   for(const p of ps){const l=p.t/p.t0,v=1-l,o=n++*10;a[o]=p.x;a[o+1]=p.y+gY(p.x,p.z);a[o+2]=p.z;a[o+3]=p.s0+(p.s1-p.s0)*(k?v:Math.sqrt(v));
-   // smoke starts lit orange by the fire under it (dark smoke only), then takes the daylight; fire keeps its own colours
-   if(!k){const u=p.c[0]<.2?Math.max(0,(l-.72)/.28):0;a[o+4]=p.c[0]*day+.42*u;a[o+5]=p.c[1]*day+.17*u;a[o+6]=p.c[2]*day+.04*u;a[o+7]=Math.min(1,v*7)*Math.min(1,l*2.2)*.92}else{a[o+4]=a[o+5]=a[o+6]=1;a[o+7]=.8*Math.min(1,v*9)*Math.min(1,l*5)}
-   a[o+8]=(p.sd%1<.5?-1:1)*(1+(k?(p.sd-20)*.012:p.sd*.157));a[o+9]=v*(k?30:35)} // the flame has burnt out by frame 30
+   // smoke starts lit orange by the fire under it (dark smoke only), then takes the daylight; fire keeps its own colours, or is tinted by c (c[3]: how far along the strip it starts)
+   if(!k){const u=p.c[0]<.2?Math.max(0,(l-.72)/.28):0;a[o+4]=p.c[0]*day+.42*u;a[o+5]=p.c[1]*day+.17*u;a[o+6]=p.c[2]*day+.04*u;a[o+7]=Math.min(1,v*7)*Math.min(1,l*2.2)*.92}else{const f=p.c;a[o+4]=f?f[0]:1;a[o+5]=f?f[1]:1;a[o+6]=f?f[2]:1;a[o+7]=.8*Math.min(1,v*9)*Math.min(1,l*5)}
+   a[o+8]=(p.sd%1<.5?-1:1)*(1+(k?(p.sd-20)*.012:p.sd*.157));a[o+9]=k?30*((p.c&&p.c[3]||0)*l+v):v*35} // the flame has burnt out by frame 30
   if(!n)return;gl.bindTexture(gl.TEXTURE_2D,tx);gl.bufferData(gl.ARRAY_BUFFER,a.subarray(0,n*10),gl.DYNAMIC_DRAW);gl.uniform1f(WFX.u.uM,k);gl.drawArraysInstanced(gl.TRIANGLES,0,6,n)};
  gl.enable(gl.BLEND);gl.depthMask(false);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);pass(0);gl.blendFunc(gl.ONE,gl.ONE);pass(1);
  gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.disable(gl.BLEND);gl.depthMask(true);gl.bindVertexArray(null);gl.activeTexture(gl.TEXTURE0);gl.useProgram(prog)}

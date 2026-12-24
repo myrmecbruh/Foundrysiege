@@ -764,3 +764,21 @@ Test: node dev/world-test.js [dir] [screenshot prefix].
 - A bay that is lost drops its drone's load as a heap. The hum is m_fan played faster; it has no recording of its own.
 - New jobs for drones: add a state beside go/load in drOne, and a reason in W_ for the Power view.
 - dev/icons.mjs draws the bay with its drone on it.
+
+## v2.27 – flamethrower (user asked for a "fueled flamethrower" [gospel]; turret, resin, numbers and look are [slop], three looks wait on the model picker)
+- 97-flame.js: module flame, top layer like the gun (motor 2, steel 4, copper 4, 2 MW). Burns resin from the machine's storage: m.fuel = seconds left of the piece in use (saved), only while it fires. Numbers in TUR.flame: 12 m, cone, 70 a second to everything in it, then 14 a second for 4 s (e.burn). Walls block it (sees).
+- Damage kinds 'fire' and 'burn': 85-evolve.js knows neither, so armour and spikes don't help and enemies don't learn from it. fltHurt keeps the white hit flash off, it would stay lit.
+- isTur(m) in 00-core.js: gun, arc or flame. Use it wherever turrets are counted.
+- Resin rides belts in by itself (frameUses, frameIns); by hand with the Zapper up to 20 pieces, as ammo.
+- Stream and burning enemies use the fire strips of 58-wrecks.js; c of a fire sprite now tints it, c[3] = how far along the strip it starts.
+- Art: models/flame (A is in the game; flame.py holds B and C). Sound: g_flame (loop), g_flame_on, scripts/sounds.py.
+- Test: node dev/flame-test.js . [picture prefix] [day|night]. In test pages `look` is the game's own function, don't name a helper that.
+
+## v2.28 – small fixes from the second novice playthrough
+- Tutorial: the turret step wants 20 ammo [slop] (10 ran out in raid 1). tutWrong(t) adds a hint to the frame steps when an empty frame of another shape stands around, or a 1×1×1 stands on ore.
+- 22-convert.js: gunEmpty(b); a toast when a turret fires its last round (at most one per 8 s) and when you zap an empty one without ammo at hand. raidGuard() also counts empty turrets when others are loaded.
+- 35-lanes.js: a belt drag of one lane across the arrow counts on release if held over 300 ms (DRAG_HELD). If a held drag lays nothing, the belt it started on gets its old way back. A quick click still turns a belt.
+- 30-workbench.js: wbHave(c) says whether parts are still in the HQ, on the workbench or in the pack, instead of "You already have them".
+- HQ panel buttons grow with two-line names (style.css .seg).
+- Open, not changed: the HQ smelts 15 ore/min, the longest wait in the tutorial.
+- Test: node dev/novice-test.js . and three new cases in dev/belt-line-test.js.
