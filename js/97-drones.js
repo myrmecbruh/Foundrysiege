@@ -1,4 +1,4 @@
-// ---------- the player's own drones (v2.22) [gospel, Dec 23: collecting what enemies drop is a top job of player drones; everything else here is Claude's proposal] ----------
+// ---------- the player's own drones (v2.23) [gospel, Dec 23: collecting what enemies drop is a top job of player drones; everything else here is Claude's proposal] ----------
 // A Drone bay (module bay, top layer) holds one drone. It flies on two ducted rotors, sucks up heaps of liquid metal (LQ.L, 87-liquid.js) round its bay, pours them into the HQ, and charges at the bay.
 // m.dr = the drone, in metres at true heights, saved with its module: s what it does (dock, go, load, give, back), x y z, vx vy vz, h its heading ((cos h, sin h) in x, z), lm aboard, e charge 0..1, n brought home so far.
 // Names with _ are worked out again after loading: _q the heap it is after (that heap's _by = the drone).
