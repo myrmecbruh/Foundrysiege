@@ -1,4 +1,4 @@
-"""Farming (v2.24): the grow bed, three crops (young and ripe) and their seeds. Built with the zapper's kit (zt.py) and the helpers of pipes/fluid.py and bottles/bottles.py.
+"""Farming (v2.25): the grow bed, three crops (young and ripe) and their seeds. Built with the zapper's kit (zt.py) and the helpers of pipes/fluid.py and bottles/bottles.py.
 Bed and crops: slot space x 10, front = far y end; a crop stands on the origin. Seeds: decimetres, x along the belt, z up, base at 0.
 _A is what the game has; _B and _C are for the model picker."""
 import math

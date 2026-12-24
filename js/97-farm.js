@@ -1,11 +1,10 @@
-// ---------- farming (v2.24) [gospel: farming; everything about how it works is Claude's] ----------
+// ---------- farming (v2.25) [gospel: farming; everything about how it works is Claude's] ----------
 // The plants of this planet gather minerals. A grow bed (bed) grows one of three kinds, over and over, from a single seed, and hands over what the plant gathered: slow, but endless and without smoke.
 // It drinks from its frame's pipes, grows by daylight, and at night under its lamps if the frame has power. Dry or dark it only stands still, nothing dies.
 // Seeds come from wild plants (hit one a few times with the Zapper) and now and then from a harvest. m.cr = the seed that grows in a bed, m.p = how far it is (1 = ripe), m.n = harvests so far. All three are saved.
 const FARM={day:.35,mw:4,every:4,keep:3,hits:3,see:60}; // daylight a plant needs, MW of the lamps, harvests to a new seed, seeds a machine holds back, hits for a wild plant, metres from which crops are drawn
-// seed -> what it gives, how many a harvest, seconds to grow, water for that, plant of 16-grass.js it comes from, region where that one has seeds (0 = anywhere), meshes
-const CROP={sdp:{n:'Lantern pods',out:'sap',k:6,t:60,w:10,wild:'bulb',rg:1,m:'pod'},sdm:{n:'Coil moss',out:'co',k:6,t:60,w:10,wild:'coil',rg:0,m:'moss'},sdg:{n:'Glass needles',out:'quartz',k:4,t:60,w:10,wild:'needle',rg:3,m:'glass'}};
-const CROP_RG={1:'Parasol Reef',3:'Glass Surf'};
+// seed -> what it gives, how many a harvest, seconds to grow, water for that, plant of 16-grass.js it comes from, its look-alike at home that has no seeds, where to look instead, meshes
+const CROP={sdp:{n:'Lantern pods',out:'sap',k:6,t:60,w:10,wild:'polyp',dry:'bulb',at:'The pale bubbles on the ground of Parasol Reef do',m:'pod'},sdm:{n:'Coil moss',out:'co',k:6,t:60,w:10,wild:'coil',m:'moss'},sdg:{n:'Glass needles',out:'quartz',k:4,t:60,w:10,wild:'tide',dry:'needle',at:'The glass blades on the ground of Glass Surf do',m:'glass'}};
 MOD.bed={n:'Grow bed',v:SLAB,cost:{fe:8,cu:4,gear:2},rule:'top',c:'#b5560c',d:'Top layer. Grows sap, copper ore or quartz from one seed, forever and without smoke. Drinks 10 water a minute from the pipes of its frame. Grows by daylight; at night its lamps need a power hookup and 4 MW. Shoot wild plants with the Zapper to get seeds.'};
 MOD.bed.or=[SLAB.map(v=>v.slice())];WORK.bed=1;TXV.bed=SLAB;TXFRONT.bed=1;MODS.push('bed');MC.bed=hx(MOD.bed.c);BM_ICON.push('bed');BM_FAM.find(f=>f.n==='Production').k.push('bed');FLU.bed={us:['water']};
 const fmBeds=b=>b.mods?b.mods.filter(m=>m.k==='bed'&&!m.ghost&&!m.ko):[],fmSeeds=b=>Object.keys(CROP).reduce((s,k)=>s+(b.st[k]||0),0);
@@ -44,8 +43,8 @@ const FMW={x:0,z:0,n:0,t:-1e9,said:-1e9};
 function fmPick(k,x,z){const c0=Math.floor(x/CM),r0=Math.floor(z/CM);for(let v=r0-1;v<=r0+1;v++)for(let u=c0-1;u<=c0+1;u++){const c=chunks.get(chK(u,v)),A=c&&c.fl&&c.fl[k];if(!A)continue;
   for(let i=0;i<A.length;i+=4)if(Math.abs(A[i]-x)<.002&&Math.abs(A[i+1]-z)<.002&&A[i+3]>0){A[i+3]=0;floraAt=[1e9,1e9];return true}}return false}
 // a Zapper bolt has hit a plant (64-zap-hits.js)
-function fmHit(p){const s=Object.keys(CROP).find(k=>CROP[k].wild===FLORA[p.k].k);if(!s)return;const C=CROP[s],say=t=>{if(time<FMW.said+12&&time>=FMW.said)return;FMW.said=time;toast(t)};
- if(C.rg&&!(rgW(p.x/S,p.z/S)[C.rg]>.5)){say(`These ${C.n.toLowerCase()} carry no seeds. Those in ${CROP_RG[C.rg]} do`);return}
+function fmHit(p){const w=FLORA[p.k].k,s=Object.keys(CROP).find(k=>CROP[k].wild===w||CROP[k].dry===w);if(!s)return;const C=CROP[s],say=t=>{if(time<FMW.said+12&&time>=FMW.said)return;FMW.said=time;toast(t)};
+ if(C.dry===w){say('These plants carry no seeds. '+C.at);return}
  if(FMW.x!==p.x||FMW.z!==p.z||!(time-FMW.t<8&&time>=FMW.t)){FMW.x=p.x;FMW.z=p.z;FMW.n=0}FMW.t=time;if(++FMW.n<FARM.hits)return;
  if(packRoom(s)<1){say('Backpack full');return}if(!fmPick(p.k,p.x,p.z))return;packAdd(s,1);FMW.n=0;FMW.said=time;toast(IT[s].n+' found. Plant it in a grow bed')}
 // ---------- looks: meshes 97-farm-data.js, pictures tx/farm_* (models/farm) ----------

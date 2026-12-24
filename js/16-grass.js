@@ -1,5 +1,5 @@
 // ---------- alien flora (GPU-instanced, grown in habitats) ----------
-// Eighteen kinds of ground plant from Blender (55-flora-data.js, 3 detail levels), with patterns from 56-flora-patterns.js. They live in five
+// Forty-two kinds of ground plant from Blender (55-flora-data.js, 3 detail levels), with patterns from 56-flora-patterns.js. They live in eleven
 // communities (HAB) placed by the land and by slow noise, so no spot has everything at once; at the borders two communities mix.
 // Each cluster is mostly one kind. Each kind and detail level is one drawArraysInstanced-style draw call; wind, the player's push and glow run in the shader.
 // Instances are placed chunk by chunk from cluster centres, off mineral and stone footprints (floraGrow()). Every few metres the player moves, those in range and not
@@ -26,7 +26,32 @@ const FC=(...a)=>a.map(x=>hx(x)),FLORA=[
  {k:'updrip',den:2.6,gap:.10,r0:[.6,1.1],c:FC('#24100a','#b0601a','#24100a','#b0601a','#e39a2c','#ffd890'),tx:['resin','resin',1],glow:'#ffa030',ga:.45,wind:.18,mode:2,amp:.8,spec:1,fade:.035,soil:[42,28,20]},
  {k:'knot',den:1.6,gap:.12,r0:[.6,1.1],c:FC('#16212a','#4a7c70','#16212a','#4a7c70','#4a7c70','#93b59a'),tx:['scale','scale',.17],glow:'#60ffd0',ga:0,wind:.02,mode:4,amp:.4,spec:.55,fade:.06,soil:[30,38,38]},
  {k:'hand',den:1.7,gap:.13,r0:[.6,1.1],c:FC('#3b3438','#9d908a','#3b3438','#9d908a','#4a1810','#2a2024'),tx:['wrinkle','ember',1],glow:'#ff7a30',ga:.8,wind:.02,mode:5,amp:.55,spec:.2,fade:.07,soil:[42,32,32]},
- {k:'maze',den:1.4,gap:.16,r0:[.5,1.05],c:FC('#515a41','#8b916e','#515a41','#8b916e','#8b916e','#482b28'),valley:1,tx:['maze','maze',1],glow:'#d0ffa0',ga:0,wind:0,mode:2,amp:.25,spec:.12,fade:.05,soil:[40,42,30]}];
+ {k:'maze',den:1.4,gap:.16,r0:[.5,1.05],c:FC('#515a41','#8b916e','#515a41','#8b916e','#8b916e','#482b28'),valley:1,tx:['maze','maze',1],glow:'#d0ffa0',ga:0,wind:0,mode:2,amp:.25,spec:.12,fade:.05,soil:[40,42,30]},
+ // the six regions' own (v2.21), four each, from dev/flora/region_geo.py; tide: turned the way the sea ran
+ {k:'sprout',den:3.4,gap:.10,r0:[.55,1.25],c:FC('#5a4326','#a88650','#6b4a1c','#bf9440','#bf9440','#7f8a3c'),tx:['bone','ribbon',1],glow:'#ffe08a',ga:.04,wind:.12,mode:0,amp:.6,spec:.3,fade:.05,soil:[40,44,26]},
+ {k:'finger',den:3.6,gap:.10,r0:[.55,1.15],c:FC('#5c1f1c','#d0604a','#5c1f1c','#d0604a','#d0604a','#f0a07c'),tx:['porous','porous',1],glow:'#ff9a78',ga:.05,wind:.08,mode:4,amp:.6,spec:.2,fade:.06,soil:[46,34,28]},
+ {k:'fan',den:3,gap:.11,r0:[.6,1.2],c:FC('#2f1638','#8a4a86','#3b1c46','#a35f9a','#a35f9a','#d29bc8'),tx:['band','ribbon',1],glow:'#e0a0ff',ga:.05,wind:.22,mode:0,amp:.7,spec:.25,fade:.06,soil:[38,30,38]},
+ {k:'polyp',den:3.4,gap:.12,r0:[.6,1.2],c:FC('#33402c','#7a9470','#4b6650','#a9c79a','#c3d8a2','#dcebbe'),tx:['skin','seed',1],glow:'#c8ffb0',ga:.12,wind:0,mode:2,amp:.5,spec:.7,fade:.014,soil:[38,46,32]},
+ {k:'ribs',den:1.5,gap:.17,r0:[.55,1.25],c:FC('#6b5640','#dcc8a8','#6b5640','#dcc8a8','#dcc8a8','#efe2c8'),tx:['bone','bone',1],glow:'#ffe0b0',ga:0,wind:0,mode:4,amp:.3,spec:.25,fade:.06,soil:[50,42,32]},
+ {k:'tooth',den:3.6,gap:.10,r0:[.5,1.15],c:FC('#4d3a28','#d3bf9c','#4d3a28','#d3bf9c','#d3bf9c','#8a6a48'),tx:['band','bone',1],glow:'#ffe0b0',ga:0,wind:.02,mode:4,amp:.5,spec:.5,fade:.06,soil:[48,38,28]},
+ {k:'cup',den:3,gap:.12,r0:[.55,1.15],c:FC('#5a4038','#b89684','#6a4a46','#cfae9c','#cfae9c','#ecd9c6'),tx:['plate','plate',1],glow:'#ffd8c0',ga:0,wind:0,mode:5,amp:.35,spec:.45,fade:.018,soil:[48,38,34]},
+ {k:'marrow',den:4,gap:.08,r0:[.6,1.15],c:FC('#2a0f0c','#8c4030','#2a0f0c','#8c4030','#b8946a','#9c5038'),tx:['wrinkle','seed',1],glow:'#ffc890',ga:.10,wind:.32,mode:0,amp:.9,spec:.35,fade:.06,soil:[46,32,26]},
+ {k:'tide',den:7,r0:[.55,1.15],c:FC('#0a3338','#4a9d96','#0a3338','#4a9d96','#4a9d96','#8fdccf'),tide:.09,tx:['resin','resin',1],glow:'#90ffe8',ga:.14,wind:.10,mode:0,amp:.6,spec:1,fade:.05,soil:[48,42,32]},
+ {k:'drop',den:3.8,gap:.08,r0:[.55,1.15],c:FC('#0b3338','#3d8882','#0b3338','#3d8882','#4aa39a','#8fdccf'),tide:.12,tx:['resin','resin',1],glow:'#a0fff0',ga:.05,wind:.12,mode:4,amp:.6,spec:1,fade:.05,soil:[46,42,34]},
+ {k:'foam',den:3,gap:.12,r0:[.5,1.1],c:FC('#4d6a62','#a9c8ba','#3f6a66','#bcd8ca','#bcd8ca','#e4f4ea'),tx:['bone','resin',1],glow:'#d0fff0',ga:.03,wind:0,mode:4,amp:.25,spec:.9,fade:.012,soil:[50,46,38]},
+ {k:'crest',den:2,gap:.15,r0:[.6,1.3],c:FC('#3a3022','#5c4c36','#08343c','#4aa3a0','#4aa3a0','#c4efe4'),tide:.05,tx:['bone','resin',1],glow:'#a0fff0',ga:.05,wind:0,mode:4,amp:.2,spec:1,fade:.03,soil:[50,42,32]},
+ {k:'rose',den:3.4,gap:.12,r0:[.5,1.15],c:FC('#8a5f50','#dcc6b8','#a8705e','#f0e2d6','#f0e2d6','#e09c86'),tx:['salt','salt',1],glow:'#ffe0d0',ga:0,wind:0,mode:5,amp:.35,spec:.6,fade:.022,soil:[92,68,56]},
+ {k:'cube',den:3,gap:.13,r0:[.5,1.15],c:FC('#8a5f50','#e2d2c6','#b08474','#f2e8de','#d8765a','#f0b8a0'),tx:['salt','salt',1],glow:'#ffd0c0',ga:0,wind:0,mode:4,amp:.15,spec:.7,fade:.014,soil:[96,72,60]},
+ {k:'brine',den:3.6,gap:.09,r0:[.55,1.15],c:FC('#7c3024','#e08a6e','#7c3024','#e08a6e','#e08a6e','#f6c4ac'),tx:['skin','skin',1],glow:'#ff9a80',ga:.08,wind:.12,mode:2,amp:.6,spec:.9,fade:.05,soil:[92,56,46]},
+ {k:'hair',den:4.5,gap:.08,r0:[.55,1.1],c:FC('#9a7466','#f2e8e0','#9a7466','#f2e8e0','#f2e8e0','#ffffff'),tx:['thread','thread',1],glow:'#fff0e8',ga:.04,wind:.42,mode:0,amp:1,spec:.35,fade:.05,soil:[94,72,60]},
+ {k:'filing',den:3.8,gap:.11,r0:[.55,1.15],c:FC('#15131a','#5a5668','#15131a','#5a5668','#5a5668','#7a4a34'),tx:['needle','needle',1],glow:'#b0a8ff',ga:0,wind:.03,mode:4,amp:1,spec:1,fade:.022,soil:[48,22,16]},
+ {k:'spiky',den:2.8,gap:.13,r0:[.55,1.2],c:FC('#0d0c12','#3c3948','#0d0c12','#3c3948','#3c3948','#6c6880'),tx:['needle','needle',1],glow:'#a8a0ff',ga:.03,wind:0,mode:2,amp:.8,spec:1,fade:.018,soil:[44,20,15]},
+ {k:'hover',den:2.8,gap:.12,r0:[.6,1.15],c:FC('#0f0d14','#2c2834','#131118','#2e2a38','#2e2a38','#3c3848'),tx:['needle','needle',1],glow:'#a090ff',ga:.02,wind:.05,mode:2,amp:1,spec:.45,fade:.05,soil:[46,21,15]},
+ {k:'fern',den:3.6,gap:.10,r0:[.55,1.15],c:FC('#2c0f08','#8a3a1a','#4a180b','#b85a28','#b85a28','#d88a4a'),tx:['wrinkle','wrinkle',1],glow:'#ff9050',ga:.03,wind:.22,mode:5,amp:.6,spec:.15,fade:.06,soil:[52,24,16]},
+ {k:'plume',den:4,gap:.09,r0:[.55,1.2],c:FC('#151212','#3c3432','#2a2523','#80746c','#80746c','#a3978c'),tx:['bone','bone',1],glow:'#ffb080',ga:.02,wind:.40,mode:0,amp:.9,spec:.08,fade:.06,soil:[24,20,20]},
+ {k:'hexa',den:2.6,gap:.15,r0:[.55,1.2],c:FC('#141110','#443a36','#141110','#443a36','#ffb040','#5a4c46'),tx:['bone','ember',1],glow:'#ff9a30',ga:.9,wind:0,mode:3,amp:0,spec:.3,fade:.010,soil:[24,18,16]},
+ {k:'pod',den:3,gap:.12,r0:[.55,1.15],c:FC('#120d0c','#3a2a24','#140f0e','#46322a','#ffb648','#6e4a36'),tx:['wrinkle','wrinkle',1],glow:'#ff9c34',ga:1,wind:.06,mode:3,amp:.4,spec:.25,fade:.022,soil:[26,18,15]},
+ {k:'char',den:3.2,gap:.12,r0:[.55,1.2],c:FC('#0c0a0b','#2c2626','#121011','#453c3b','#453c3b','#8a7a72'),tx:['wrinkle','scroll',1],glow:'#ff8040',ga:.03,wind:.10,mode:4,amp:.7,spec:.4,fade:.025,soil:[20,17,17]}];
 const FK={};FLORA.forEach((f,i)=>{FK[f.k]=i;f.glowC=hx(f.glow);f.amp=f.amp??1});
 // ---- habitats: which kinds grow together, and where. Numbers are shares; the first two dominate, the last ones are rare finds ----
 const HAB=[
@@ -35,18 +60,18 @@ const HAB=[
  {n:'Lantern hollow',sp:{bulb:38,maze:30,scroll:17,hoops:15}},           // open ground
  {n:'Rock garden',sp:{coral:36,plates:33,knot:21,tent:10}},              // round the grey stone
  {n:'Salt field',sp:{coil:36,cells:30,bellows:22,cage:12}},              // round ore
- // the six regions (01-regions.js), one community each on open ground
- {n:'Reef floor',sp:{maze:30,plates:26,bulb:26,updrip:18}},{n:'Bone yard',sp:{tent:36,hoops:30,coral:22,cage:12}},{n:'Glass sand',sp:{needle:44,harp:32,ribbon:24}},
- {n:'Brine edge',sp:{cells:38,bellows:34,coil:28}},{n:'Iron scrub',sp:{knot:34,hand:28,scroll:22,ribbon:16}},{n:'Ember cracks',sp:{hand:36,tube:34,coral:30}}];
+ // the six regions (01-regions.js), one community each on open ground, of kinds that grow nowhere else
+ {n:'Reef floor',sp:{sprout:30,finger:28,polyp:22,fan:20}},{n:'Bone yard',sp:{tooth:32,marrow:28,cup:26,ribs:14}},{n:'Glass sand',sp:{tide:36,crest:24,foam:20,drop:20}},
+ {n:'Brine edge',sp:{hair:28,rose:26,brine:24,cube:22}},{n:'Iron scrub',sp:{filing:30,fern:28,spiky:22,hover:20}},{n:'Ember cracks',sp:{plume:30,char:28,hexa:22,pod:20}}];
 for(const h of HAB){h.l=Object.entries(h.sp).map(([k,w])=>[FK[k],w]);h.t=h.l.reduce((a,q)=>a+q[1],0)}
 const habPick=(h,r)=>{let q=r*HAB[h].t;for(const[i,w]of HAB[h].l)if((q-=w)<0)return i;return HAB[h].l[0][0]};
 let habO=[0,0],habKey='';
 function habInit(){habKey=mapSeed;const s=Math.abs(mapSeed|0);habO=[s%977+.5,(s>>9)%983+.5]}
 // the community at a spot; j (0-1, one roll per cluster) blurs the borders so neighbours overlap over a few metres
 function habAt(x,z,j){if(habKey!==mapSeed)habInit();const w=(vnoise(x+habO[0],z+habO[1],11)-.5)*7+(j-.5)*5,tx=Math.floor(x/S),tz=Math.floor(z/S),cx=Math.floor((tx-10)/CS),cz=Math.floor((tz-10)/CS);
+ if(RG.on){const g=rgW(tx,tz);let q=j;for(let n=1;n<=RG_N;n++)if((q-=g[n])<0)return 4+n} // out in a region its own kinds grow everywhere, also round stone and ore
  let o=99;for(let v=cz;v*CS<=tz+10;v++)for(let u=cx;u*CS<=tx+10;u++){const c=chunks.get(chK(u,v));if(c)for(const n of c.nodes)o=Math.min(o,Math.hypot((n[0]+.5)*S-x,(n[1]+.5)*S-z))}if(o+w<13)return 4;
  const R=Math.min(5,Math.ceil((5-w)/S));for(let v=-R;v<=R;v++)for(let u=-R;u<=R;u++)if(Math.hypot(u,v)*S+w<5&&rock.get((tz+v)*W+tx+u))return 3; // stone close by
- if(RG.on){const g=rgW(tx,tz);let q=j;for(let n=1;n<=RG_N;n++)if((q-=g[n])<0)return 4+n}
  const a=vnoise(x+habO[0]+300,z+habO[1],62)+(vnoise(x+habO[0],z+habO[1]+90,17)-.5)*.22+(j-.5)*.05,b=vnoise(x+habO[0],z+habO[1]+700,70)+(vnoise(x+habO[0]+50,z+habO[1],17)-.5)*.22+(j-.5)*.05;return a>.56?0:b>.5?1:2}
 // c.cl: the clusters of a chunk, c.fl: its plants, one array per kind [x, z, roll, size, ...]. floraAll and floraCl hold only what is near you
 let grassP=null,grassU={},grassDirty=true,floraAll=null,floraCl=null,floraAt=[1e9,1e9],floraN=0;
@@ -75,7 +100,7 @@ function*floraGrow(ch){const cl=floraClusters(ch),per=FLORA.map(()=>[]),big=new 
    if(rgPool(x/S,z/S))continue;if(f.gap){const R=f.gap*sc,gx=Math.floor(x),gz=Math.floor(z);for(let v=-1;v<=1&&!hit;v++)for(let u=-1;u<=1&&!hit;u++){const l=big.get((gz+v)*W+gx+u);if(l)for(let k=0;k<l.length;k+=3)if((l[k]-x)**2+(l[k+1]-z)**2<(l[k+2]+R)**2){hit=1;break}}
     if(hit)continue;const key=gz*W+gx,l=big.get(key);if(l)l.push(x,z,R);else big.set(key,[x,z,R])}
    for(const o of foot)if((o[0]-x)**2+(o[1]-z)**2<o[2]*o[2]){hit=1;break}if(!hit)rocksBy(x,z,3.6,stone);if(hit)continue;
-   per[t2].push(x,z,ro,sc)}}
+   per[t2].push(x,z,f.tide?mod((ro-.5)*2*f.tide-rgTide(x,z)/(2*PI),1):ro,sc)}}
  return per.map(a=>new Float32Array(a))}
 // grows the chunks in reach, a few milliseconds a frame (all at once on a new map), and keeps the old plants until the new ones are ready
 function floraTick(){const reach=GRS.dist+34,key=[VIS.clut,GRS.clusters,GRS.csize,GRS.dens,GRS.size].join(),L=[];

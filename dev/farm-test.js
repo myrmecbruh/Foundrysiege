@@ -1,4 +1,4 @@
-// grow beds (v2.24): planting, water, day and night, harvests and new seeds, ports and belts, wild plants, saves, looks.
+// grow beds (v2.25): planting, water, day and night, harvests and new seeds, ports and belts, wild plants, saves, looks.
 // usage: node dev/farm-test.js [game dir] [screenshot prefix]
 const {chromium}=require('playwright'),fs=require('fs'),path=require('path'),http=require('http');const dir=path.resolve(process.argv[2]||'.'),shot=process.argv[3];
 const T={'.html':'text/html','.js':'text/javascript','.css':'text/css','.webp':'image/webp','.png':'image/png','.jpg':'image/jpeg'};
@@ -37,8 +37,8 @@ const srv=http.createServer((q,r)=>{let u=decodeURIComponent(q.url.split('?')[0]
   pack={sdg:1};setOpt(e,'cr0','sdg');o.swap=[M(e,'bed').cr,pack.sdg||0,pack.sdp];setOpt(e,'cr0','');o.dig=[M(e,'bed').cr,pack.sdg];e.st={sdm:2};setOpt(e,'seeds','1');o.took=[e.st.sdm||0,pack.sdm];setOpt(e,'cr0','sdp');pack={};modGrind(e,M(e,'bed'));o.back=pack.sdp;remove(e);
   o.panel=framePanel(a).replace(/<img[^>]*>/g,'').slice(0,400);
   // wild plants: three hits for a seed, then it is gone; pods only have seeds in their region
-  const K=k=>FLORA.findIndex(f=>f.k===k),ch=[...chunks.values()][0];ch.fl=ch.fl||FLORA.map(()=>new Float32Array(0));const px=ch.cx*CM+5,pz=ch.cy*CM+5;ch.fl[K('coil')]=new Float32Array([px,pz,0,1]);ch.fl[K('bulb')]=new Float32Array([px,pz,0,1]);
-  pack={};const hit=(k,n)=>{for(let i=0;i<n;i++)fmHit({k:K(k),x:Math.fround(px),z:Math.fround(pz)})};hit('coil',2);const h2=pack.sdm||0;hit('coil',1);o.wild=[h2,pack.sdm,ch.fl[K('coil')][3]];hit('bulb',5);const w0=pack.sdp||0,_r=rgW;rgW=()=>[0,1,0,0,0,0,0];hit('bulb',3);rgW=_r;o.reef=[w0,pack.sdp];hit('tube',5);o.other=Object.keys(pack).sort();
+  const K=k=>FLORA.findIndex(f=>f.k===k),ch=[...chunks.values()][0];ch.fl=ch.fl||FLORA.map(()=>new Float32Array(0));const px=ch.cx*CM+5,pz=ch.cy*CM+5;ch.fl[K('coil')]=new Float32Array([px,pz,0,1]);for(const k of['bulb','polyp','tide'])ch.fl[K(k)]=new Float32Array([px,pz,0,1]);
+  pack={};const hit=(k,n)=>{for(let i=0;i<n;i++)fmHit({k:K(k),x:Math.fround(px),z:Math.fround(pz)})};hit('coil',2);const h2=pack.sdm||0;hit('coil',1);o.wild=[h2,pack.sdm,ch.fl[K('coil')][3]];hit('bulb',5);const w0=pack.sdp||0;hit('polyp',3);hit('tide',3);o.reef=[w0,pack.sdp,pack.sdg,HAB[5].l.some(q=>q[0]===K('polyp')),HAB[7].l.some(q=>q[0]===K('tide')),HAB[4].l.some(q=>q[0]===K('coil'))];hit('tube',5);o.other=Object.keys(pack).sort();
   // the whole way: a bolt from the Zapper on a real plant finds it
   {const q=[...chunks.values()][0];floraAll=FLORA.map((f,k)=>f.k==='coil'?new Float32Array([P.x,P.z-3,0,2]):new Float32Array(0));const gy=gY(P.x,P.z-3)+.15,ey=eye();const p=zhPlant(ey,[0,(gy-ey[1])/Math.hypot(3,gy-ey[1]),-3/Math.hypot(3,gy-ey[1])],20);o.ray=p&&[FLORA[p.k].k,Math.abs(p.x-P.x)<.01]}
   // saved
@@ -49,7 +49,7 @@ const srv=http.createServer((q,r)=>{let u=decodeURIComponent(q.url.split('?')[0]
  ck('dry: stands still and says so',r.dry[0]&&/no water/.test(r.dry[1]),r.dry);ck('a minute by day: 6 ore for 10 water, no power, no smoke',eq(r.day,[6,10,0,0,true]),r.day);ck('dark: stands still and says so',r.dark[0]&&/too dark/.test(r.dark[1]),r.dark);ck('lamps: same speed for 4 MW; a stored seed plants itself',eq(r.lamp,['sdp',.5,4,true,0]),r.lamp);
  ck('new seeds, three at most',eq(r.seeds,[3,20,true])&&r.send===false,[r.seeds,r.send]);ck('waits when storage is full',r.full[0]===1&&r.full[1]===18&&/storage is full/.test(r.full[2]),r.full);ck('harvest leaves by the port, seeds stay',eq(r.out,['sdg',['quartz'],4,2]),r.out);ck('belts bring one seed for an empty bed',eq(r.take,[true,false,'sdp',false]),r.take);
  ck('change the plant',eq(r.swap,['sdg',0,1]),r.swap);ck('dig up',eq(r.dig,[null,1]),r.dig);ck('take seeds',eq(r.took,[0,2]),r.took);ck('taken apart: the seed comes back',r.back===1,r.back);ck('panel',/6 copper ore a minute/.test(r.panel)&&/Dig up/.test(r.panel),r.panel);
- ck('wild coil moss: a seed at the third hit, plant gone',eq(r.wild,[0,1,0]),r.wild);ck('pods: seeds only in Parasol Reef',eq(r.reef,[0,1]),r.reef);ck('other plants have none',eq(r.other,['sdm','sdp']),r.other);ck('a bolt finds the plant',eq(r.ray,['coil',true]),r.ray);
+ ck('wild coil moss: a seed at the third hit, plant gone',eq(r.wild,[0,1,0]),r.wild);ck('pods and needles: seeds only from the plants of their region',eq(r.reef,[0,1,1,true,true,true]),r.reef);ck('other plants have none',eq(r.other,['sdg','sdm','sdp']),r.other);ck('a bolt finds the plant',eq(r.ray,['coil',true]),r.ray);
  ck('saved',eq(r.save,['sdm',.5,3,true]),r.save);ck('blueprint name',r.bp==='Grow bed',r.bp);ck('models, heights, screens, icons',r.look.every(Boolean),r.look);ck('menu',r.menu);
  const st=await pg.evaluate(()=>{const e=[];try{for(let i=0;i<300;i++)step(.05);for(let i=0;i<3;i++)render(time+i/60,1/60)}catch(x){e.push(x.stack)}return e});ck('15 s of the whole game, and drawn',!st.length,st);
  if(shot){await pg.evaluate(()=>{setTool('gun');hud();const st=document.createElement('style');st.textContent='body>*:not(canvas),#mm,#ov,#pau{visibility:hidden!important}';document.head.append(st);oc.canvas.style.display='none'});
