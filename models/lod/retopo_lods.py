@@ -13,9 +13,7 @@ from mathutils.bvhtree import BVHTree
 A=sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else sys.argv[1:];GAME,WORK,SET=A[:3];WRITE='write' in A[3:]
 # set: data file, names of its list and its data, which models, pictures, sheet size, [ending, triangles, finest gap kept]
 SETS={'cliff':('81-cliff-data.js','CLIFFIDX','CLIFFB64',r'cliff\d','tx/cliff_%s.jpg',1024,[('_l',900,.009),('_f',280,.022)]),
-      'stone':('40-minerals-data.js','MINIDX','MINB64',r'rock\d+','tx/min_stone_%s.jpg',1024,[('_l',230,.012)]),
-      # spines (gap 0): every needle is rebuilt as a plain three- or four-sided spike, only the body underneath is reduced. The number is the body's triangles
-      'rg5':('86-region-data.js','RGMIDX','RGMB64',r'rg5[abcs]','tx/rg5_%s.webp',1024,[('_l',{'rg5a':110,'rg5b':110,'rg5c':420,'rg5s':0},0)])}
+      'stone':('40-minerals-data.js','MINIDX','MINB64',r'rock\d+','tx/min_stone_%s.jpg',1024,[('_l',230,.012)])}
 FILE,IDXN,B64N,PICK,PIC,RES,LODS=SETS[SET];os.makedirs(WORK,exist_ok=True)
 src=open(f'{GAME}/js/{FILE}',encoding='utf8').read();IDX=json.loads(re.search(r'const '+IDXN+r'=(\{.*?\});',src).group(1));RAW=base64.b64decode(re.search(r'const '+B64N+r'="([^"]*)"',src).group(1))
 bpy.ops.wm.read_factory_settings(use_empty=True);sc=bpy.context.scene

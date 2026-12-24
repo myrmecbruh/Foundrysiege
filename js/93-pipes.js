@@ -3,7 +3,7 @@
 // A pipe line that meets belts arches over them (b.hop = {way: lanes to the other end}); a belt dragged across a straight pipe lifts it into an arch.
 // A pipe with no health left stays as a torn piece (b.brk) that drains its network until the Zapper has welded it.
 // Machines: pipe port (joins a frame to the pipe in front of it), condenser and pump (make water), water jacket (cools a furnace or generator, 94-heat.js).
-// Since v2.18 a line carries one of several things (FLUID): what its makers put in, or what is still in it. Lines with different contents don't join. A machine has a small tank for each thing it makes or uses (flKinds):
+// Since v2.19 a line carries one of several things (FLUID): what its makers put in, or what is still in it. Lines with different contents don't join. A machine has a small tank for each thing it makes or uses (flKinds):
 // b._fk = {what: its network}, b.fv = {what: its share}. A pipe has b.vol and b.fk. b._fl = a pipe's network, or a machine's water (or only) one. Shares are saved, so a cut line keeps what is in each half. Names with _ are worked out again.
 // A port takes what its line carries; m.fk = what the player set it to.
 const FL={pipe:10,frame:20,cond:30,pump:240,jacket:10,leak:2,arch:3}; // held by a pipe / a machine; made or used a minute; lost a second per torn pipe; belts one arch can cross

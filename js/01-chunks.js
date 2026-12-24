@@ -7,7 +7,7 @@
 // Chunks load round every point chFocus() returns, so more players only have to be added there.
 class TileMap{constructor(){this.m=new Map()}get(i){const v=this.m.get(i);return v===undefined?null:v}set(i,v){if(v)this.m.set(i,v);else this.m.delete(i)}}
 const tY=i=>Math.round(i/W),tX=i=>i-Math.round(i/W)*W,lY=i=>Math.round(i/(2*W)),lX=i=>i-Math.round(i/(2*W))*2*W;
-const CS=48,CM=CS*S,CH_LAND=5,CH_SEEN=3,CH_N=2*CH_SEEN+1,GEN_V=9; // GEN_V: raise it when chunks come out differently, and keep the old way for older saves (2 = flat land beyond the plateau: RG.on = false; 3 = no region ores: RG.dep = false; 4 = landmarks blocked round circles, see RG.spare)
+const CS=48,CM=CS*S,CH_LAND=5,CH_SEEN=3,CH_N=2*CH_SEEN+1,GEN_V=10; // GEN_V: raise it when chunks come out differently, and keep the old way for older saves (2 = flat land beyond the plateau: RG.on = false; 3 = no region ores: RG.dep = false; 4 = landmarks blocked round circles, see RG.spare)
 const chK=(cx,cy)=>cy*65536+cx,chAt=(x,y)=>chunks.get(chK(Math.floor(x/CS),Math.floor(y/CS))),inHome=(x,y)=>x>=0&&y>=0&&x<HW&&y<HH,mod=(a,n)=>((a%n)+n)%n;
 let chunks=new Map(),oreD=new Map(),chCount=0; // oreD: what is left in ore nodes of dropped chunks, tile number -> amount
 let nodeB=new Map(),rockB=new Map(); // tile -> the ore node within 2 tiles; 4x4-tile cell -> stone models standing in it

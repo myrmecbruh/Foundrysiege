@@ -1,4 +1,4 @@
-// burner, turbine, air separator, gas tanks, liquid metal (v2.18): heat for steel, power from water, oxygen and nitrogen, guns, healing armour, the HQ's liquid metal, saves, looks.
+// burner, turbine, air separator, gas tanks, liquid metal (v2.19): heat for steel, power from water, oxygen and nitrogen, guns, healing armour, the HQ's liquid metal, saves, looks.
 // usage: node dev/gases-test.js [game dir] [screenshot prefix]
 const {chromium}=require('playwright'),fs=require('fs'),path=require('path'),http=require('http');const dir=path.resolve(process.argv[2]||'.'),shot=process.argv[3];
 const T={'.html':'text/html','.js':'text/javascript','.css':'text/css','.webp':'image/webp','.png':'image/png','.jpg':'image/jpeg'};
