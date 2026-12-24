@@ -17,5 +17,5 @@ const WWK={};
 function wallWreck(w){const b=w.src;if(!txOK('wall'))return null;let[k,r]=b.wlf||['post',0];if(k==='run2')k='run';const v=hash(w.x*31+w.y*17)<.5&&WWK[k+'B']?'B':'A',c=[1,0,-1,0][r],s=[0,1,0,-1][r],x=b.cx*S,z=b.cy*S;
  return{P:[[WWK[k+v],[c,0,s,s,0,-c,0,1,0,x,0,z],3]],E:[[x,.45,z,.3]],small:.3}}
 {const _d=destroy;destroy=function(b){if(b.t==='wall'&&!b.dead)b.wlf=wlFit(b);return _d.apply(this,arguments)}}
-try{if(gl&&TXR.P){const raw=atob(WWB64),u8=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)u8[i]=raw.charCodeAt(i);const vb=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,vb);gl.bufferData(gl.ARRAY_BUFFER,u8,gl.STATIC_DRAW);
- Object.keys(WWM).forEach((k,i)=>{WWK[k]='wall'+String.fromCharCode(65+i);TXR.vao[WWK[k]]=[txVao(vb,WWM[k][0]),WWM[k][1]]})}}catch(e){console.error('wall wreck model off:',e)}
+try{if(gl&&TXR.P)txLateJs('js/78-wall-wreck-data.js',()=>{const raw=atob(WWB64),u8=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)u8[i]=raw.charCodeAt(i);const vb=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,vb);gl.bufferData(gl.ARRAY_BUFFER,u8,gl.STATIC_DRAW);
+ Object.keys(WWM).forEach((k,i)=>{WWK[k]='wall'+String.fromCharCode(65+i);TXR.vao[WWK[k]]=[txVao(vb,WWM[k][0]),WWM[k][1]]})})}catch(e){console.error('wall wreck model off:',e)}

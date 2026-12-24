@@ -2,7 +2,7 @@
 // Replaces enemy3() and fab3() with the rigged Blender models in 33-enemies-data.js. Every bone matrix of every animation frame
 // sits in one texture per kind, so all enemies of a kind and detail level go out in a single instanced draw, each on its own frame.
 // Walkers advance their loop by the distance they cover, so feet stay planted. If anything fails, the old box-built enemies show.
-const FOE={ok:false,off:false,K:{},list:{},stats:{calls:0,tris:0}};
+const FOE={crowd:1,ok:false,off:false,K:{},list:{},stats:{calls:0,tris:0}};
 const FOE_KIND={crawl:'stalker',fly:'wraith',brute:'colossus',nest:'fabricator'};
 // per kind: metres walked per loop (0 = runs on time, seconds per loop), where levels 1-3 start (m), size for culling, strike reach (m) and dip (rad)
 const FOE_SET={stalker:{walk:1.583,lod:[10,25,55],r:1.6,reach:.35,dip:.16,gene:[.5,.05]},wraith:{loop:2,lod:[10,25,55],r:2.1,reach:.5,dip:.3,gene:[0,.06]},colossus:{walk:2.083,lod:[15,40,90],r:4,reach:.4,dip:.07,gene:[1.5,.13]},fabricator:{loop:3,lod:[15,45,110],r:7.5,reach:0,dip:0}};
@@ -67,7 +67,7 @@ c=mix(c,vec3(1.),vI.x);
 // queue one enemy for this frame: x,y,z, yaw, loop phase 0..1, pitch, roll, white flash 0..1, glow
 function foeAdd(k,x,y,z,yaw,ph,pitch,roll,flash,glow,dd=0,lm=0,sh=0){const s=FOE_SET[k],ch=y+(s.mid??(k==='fabricator'?3.4:k==='colossus'?1.8:.4)),cy=ch+gY(x,z),w=VP[3]*x+VP[7]*cy+VP[11]*z+VP[15];if(w<-s.r)return;
  if(w>s.r){const m=1.9*s.r;if(Math.abs(VP[0]*x+VP[4]*cy+VP[8]*z+VP[12])>w+m||Math.abs(VP[1]*x+VP[5]*cy+VP[9]*z+VP[13])>w+m)return}
- const d=Math.hypot(x-P.x,ch-P.y-1.7,z-P.z)/FOE.coarse;let L=0;while(L<3&&d>=s.lod[L])L++;(FOE.list[k+L]??=[]).push(x,y,z,yaw,ph,pitch,roll,flash,glow,dd,lm,sh)}
+ const d=Math.hypot(x-P.x,ch-P.y-1.7,z-P.z)/FOE.coarse/FOE.crowd;let L=0;while(L<3&&d>=s.lod[L])L++;(FOE.list[k+L]??=[]).push(x,y,z,yaw,ph,pitch,roll,flash,glow,dd,lm,sh)}
 const foeGlow=(f,T,s)=>f<.35?(Math.sin(T*31+s*9)*Math.sin(T*17+s*5)>-.1?1:.25):.88+.12*Math.sin(T*4+s); // lights stutter when badly hurt
 const _enemy3=enemy3;enemy3=function(e,T){if(!FOE.ok)return;const k=FOE_KIND[e.t],s=FOE_SET[k],x=e.x*S,z=e.y*S,TAU=PI*2;
  if(e.vT===undefined){e.vT=T;e.vx=x;e.vz=z;e.vh=e.hd;e.vp=e.ph/6;e.vb=0;e.vs=0}
@@ -80,7 +80,8 @@ const _enemy3=enemy3;enemy3=function(e,T){if(!FOE.ok)return;const k=FOE_KIND[e.t
 const _fab3=fab3;fab3=function(n,T,rdt){if(!FOE.ok)return;const x=n.cx*S,z=n.cy*S;
  foeAdd('fabricator',x,0,z,-n.x*.7,T/FOE_SET.fabricator.loop+n.y*.13,0,0,n.hit>0?.35:0,hotNests().has(n)?.75+.35*Math.sin(T*9):foeGlow(n.hp/n.mhp,T,n.x));if(n.hit>0)n.hit-=rdt};
 // all queued enemies, one draw per kind and level; runs with the other solid things, just before the plants
-function drawFoes(SKY,fog,fd){const l=FOE.list;FOE.stats.calls=FOE.stats.tris=0;if(!FOE.ok||!Object.values(l).some(a=>a.length))return;const u=FOE.u,L=SKY.L;
+function drawFoes(SKY,fog,fd){FOE.crowd=Math.min(1,Math.max(.5,Math.sqrt(40/Math.max(1,enemies.length)))); // more than 40 at once: the lighter models start nearer (v2.22)
+ const l=FOE.list;FOE.stats.calls=FOE.stats.tris=0;if(!FOE.ok||!Object.values(l).some(a=>a.length))return;const u=FOE.u,L=SKY.L;
  gl.useProgram(FOE.p);dlSet(u);gl.uniformMatrix4fv(u.uVP,false,VP);gl.uniform3fv(u.uCam,eye());gl.uniform3f(u.uL,L[0],Math.max(.05,L[1]),L[2]);gl.uniform3fv(u.uLC,SKY.LC);gl.uniform3fv(u.uHor,SKY.hor);gl.uniform3fv(u.uZen,SKY.zen);gl.uniform3fv(u.uFog,fog);gl.uniform3f(u.uGl,1,.27,.92);gl.uniform1f(u.uFD,fd);gl.uniform1f(u.uDay,SKY.day);gl.uniform1f(u.uLandOK,landOK);gl.uniform1i(u.uLand,3);gl.uniform1i(u.uB,5);
  gl.activeTexture(gl.TEXTURE5);for(const k in FOE.K){const K=FOE.K[k];let first=true;for(let i=0;i<4;i++){const a=l[k+i];if(!a||!a.length)continue;if(first){gl.bindTexture(gl.TEXTURE_2D,K.t);gl.uniform1f(u.uS,K.h.scale);gl.uniform1f(u.uF,K.h.F);gl.uniform1f(u.uD,K.h.D||1);gl.uniform1f(u.uDB,5.);gl.uniform1f(u.uSw,.032*(FOE_SET[k].r||1)**.7);gl.uniform2fv(u.uGe,FOE_SET[k].gene||[0,0]);gl.uniform1f(u.uNv,K.nerve||0);first=false}
   if(FOE.ia.length<a.length)FOE.ia=new Float32Array(a.length*2);FOE.ia.set(a);gl.bindVertexArray(K.L[i].vao);gl.bindBuffer(gl.ARRAY_BUFFER,FOE.ib);gl.bufferData(gl.ARRAY_BUFFER,FOE.ia.subarray(0,a.length),gl.DYNAMIC_DRAW);

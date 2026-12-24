@@ -43,23 +43,27 @@ function rgGlade(i,j){const k=i+','+j;let g=RG.gl.get(k);if(g)return g;const r=c
  RG.gl.set(k,g={o,way});return g}
 function rgNear(a,b){const k='c'+a+','+b;let l=RG.gl.get(k);if(l)return l;l={o:[],way:[]};const C=RG_GL.C,x0=a*CM,z0=b*CM,m=42,far=(x,z)=>x<x0-m||z<z0-m||x>x0+CM+m||z>z0+CM+m; // what matters in one chunk
  for(let j=Math.floor(z0/C)-2;j<=Math.floor((z0+CM)/C)+2;j++)for(let i=Math.floor(x0/C)-2;i<=Math.floor((x0+CM)/C)+2;i++){const g=rgGlade(i,j);if(!far(g.o[0],g.o[1]))l.o.push(g.o);for(const w of g.way)if(!far(w[0],w[1])||!far(w[3],w[4]))l.way.push(w)}RG.gl.set(k,l);return l}
-function rgOpen(x,z){const l=rgNear(Math.floor(x/CM),Math.floor(z/CM)),wob=5*(rgNs(x+7,z+311,18)-.5)*2;let d=-40;for(const g of l.o)d=Math.max(d,g[2]-Math.hypot(x-g[0],z-g[1])+wob);
- for(const[u,v,p,q,w,r]of l.way){const e=q-u,f=w-v,t=Math.max(0,Math.min(1,((x-u)*e+(z-v)*f)/(e*e+f*f)));d=Math.max(d,p+(r-p)*t-Math.hypot(x-u-e*t,z-v-f*t)+wob*.25)}return d}
-function rgMarks(cx,cy){if(!RG.on||rgHome(cx,cy))return[];rgFresh();const key='m'+chK(cx,cy);let l=RG.land.get(key);if(l)return l;l=[];RG.land.set(key,l);
- const x0=cx*CS,y0=cy*CS,wl=[0,0,0,0,0,0,0];for(const[a,b]of[[.5,.5],[.15,.15],[.85,.15],[.15,.85],[.85,.85]])rgW(x0+a*CS,y0+b*CS).forEach((v,n)=>wl[n]=Math.max(wl[n],v));if(!wl.some(v=>v>.6))return l;
- const L=rgLand(cx,cy),N=chNodes(cx,cy),r=chRand(cx,cy,27),level=(x,z,R,edge=1.2)=>{const e=R/S+1.2,X=x/S-x0,Y=z/S-y0,o=R/S+edge;if(X-o<0||Y-o<0||X+o>CS||Y+o>CS)return false;if(N.some(n=>Math.hypot(n[0]+.5-x/S,n[1]+.5-z/S)<e+4))return false;if(L)for(let j=Math.floor(Y-e);j<=Y+e;j++)for(let i=Math.floor(X-e);i<=X+e;i++){const k=L.k[j*CS+i];if(k===1||k===2||k===4)return false}return true};
+function rgOpen(x,z){const l=rgNear(Math.floor(x/CM),Math.floor(z/CM)),wob=5*(rgNs(x+7,z+311,18)-.5)*2;let d=-40;for(const g of l.o)d=Math.max(d,g[2]-rgHy(x-g[0],z-g[1])+wob);
+ for(const[u,v,p,q,w,r]of l.way){const m=(p>r?p:r)+wob*.25-d+1e-6;if(m<=0)continue;const e=q-u,f=w-v,X=x-u,Z=z-v;if((X<-m&&X-e<-m)||(X>m&&X-e>m)||(Z<-m&&Z-f<-m)||(Z>m&&Z-f>m))continue; // too far away to make it any wider here
+  const t=Math.max(0,Math.min(1,(X*e+Z*f)/(e*e+f*f)));d=Math.max(d,p+(r-p)*t-rgHy(X-e*t,Z-f*t)+wob*.25)}return d}
+function rgMarks(cx,cy){if(!RG.on||rgHome(cx,cy))return[];rgFresh();const key='m'+chK(cx,cy);return RG.land.get(key)||rgRun(rgMarksG(cx,cy))}
+// one chunk's landmarks, a piece at a time; whoever comes for them while they are half done goes on from there
+function rgMarksG(cx,cy){if(RG.pl!==RG.land){RG.pl=RG.land;RG.part=new Map()}const k='m'+chK(cx,cy);let g=RG.part.get(k);if(!g)RG.part.set(k,g=rgMarksDo(cx,cy,k));return g}
+function*rgMarksDo(cx,cy,key){const l=[],done=l=>{RG.land.set(key,l);RG.part.delete(key);return l};
+ const x0=cx*CS,y0=cy*CS,wl=[0,0,0,0,0,0,0];for(const[a,b]of[[.5,.5],[.15,.15],[.85,.15],[.15,.85],[.85,.85]])rgW(x0+a*CS,y0+b*CS).forEach((v,n)=>wl[n]=Math.max(wl[n],v));if(!wl.some(v=>v>.6))return done(l);
+ const L=rgLand(cx,cy),N=chNodes(cx,cy),r=chRand(cx,cy,27),level=(x,z,R,edge=1.2)=>{const e=R/S+1.2,X=x/S-x0,Y=z/S-y0,o=R/S+edge;if(X-o<0||Y-o<0||X+o>CS||Y+o>CS)return false;if(N.some(n=>rgHy(n[0]+.5-x/S,n[1]+.5-z/S)<e+4))return false;if(L)for(let j=Math.floor(Y-e);j<=Y+e;j++)for(let i=Math.floor(X-e);i<=X+e;i++){const k=L.k[j*CS+i];if(k===1||k===2||k===4)return false}return true};
  if(L&&L.pit)l.push(rgPitMark(L.pit));
- for(let t=1;t<=RG_N;t++){if(wl[t]<=.6)continue;for(const K of RG_KIND[t])for(let n=0;n<K.n;n++){const u=r(),s=K.s[0]+(K.s[1]-K.s[0])*u*u,a0=r()*2*PI,mi=Math.floor(r()*K.m.length),q1=r(),q2=r();let a=a0,c=Math.cos(a),d=Math.sin(a),put=null;
-   for(let tr=0;tr<(K.front===46?16:9)&&!put;tr++){let x=(x0+(K.open===undefined?2+r()*(CS-4):r()*CS))*S,z=(y0+(K.open===undefined?2+r()*(CS-4):r()*CS))*S;if(K.tide){a=-rgTide(x,z)+(a0/PI-1)*K.tide;c=Math.cos(a);d=Math.sin(a);if(K.front){const e=rgFront(x,z,K.front);x+=e[0];z+=e[1]}}if(rgW(x/S,z/S)[t]<.7)continue;if(K.open!==undefined){const e=rgOpen(x,z)+K.f[0][2]*s*(s>=RG_WALL?1:0);if(e>K.open||e<K.in)continue;if(s>6&&l.some(o=>{const D=Math.hypot(o.parts[0][1]-x,o.parts[0][2]-z);return o.roof>D&&s>o.s*.6||K.roof*s>D&&o.s>s*.6}))continue}let feet,parts;
+ for(let t=1;t<=RG_N;t++){if(wl[t]<=.6)continue;for(const K of RG_KIND[t])for(let n=0;n<K.n;n++){if(n%3===0)yield;const u=r(),s=K.s[0]+(K.s[1]-K.s[0])*u*u,a0=r()*2*PI,mi=Math.floor(r()*K.m.length),q1=r(),q2=r();let a=a0,c=Math.cos(a),d=Math.sin(a),put=null;
+   for(let tr=0;tr<(K.front===46?16:9)&&!put;tr++){let x=(x0+(K.open===undefined?2+r()*(CS-4):r()*CS))*S,z=(y0+(K.open===undefined?2+r()*(CS-4):r()*CS))*S;if(K.tide){a=-rgTide(x,z)+(a0/PI-1)*K.tide;c=Math.cos(a);d=Math.sin(a);if(K.front){const e=rgFront(x,z,K.front);x+=e[0];z+=e[1]}}if(rgW(x/S,z/S)[t]<.7)continue;if(K.open!==undefined){const e=rgOpen(x,z)+K.f[0][2]*s*(s>=RG_WALL?1:0);if(e>K.open||e<K.in)continue;if(s>6&&l.some(o=>{const D=rgHy(o.parts[0][1]-x,o.parts[0][2]-z);return o.roof>D&&s>o.s*.6||K.roof*s>D&&o.s>s*.6}))continue}let feet,parts;
     feet=K.f.map(f=>[x+(c*f[0]+d*f[1])*s,z+(-d*f[0]+c*f[1])*s,f[2]*s]);parts=[[K.m[mi],x,z,s,a]];if(!feet.length)feet=[[x,z,.2]];
     if((K.tide||K.gate)&&K.f.length>1&&s>=RG_WALL&&feet.some(f=>rgOpen(f[0],f[1])+f[2]*1.3>(K.gate||K.open)))continue;if(K.gate&&feet.some(f=>Math.abs(gY(f[0],f[1])-gY(x,z))>.01))continue;
     if(!feet.every(f=>level(f[0],f[1],f[2],K.open===undefined?1.2:.1)))continue;
-    if(l.some(o=>o.feet.some(g=>feet.some(f=>Math.hypot(f[0]-g[0],f[1]-g[1])<f[2]+g[2]+(K.free<0||o.free<0?Math.min(K.free,o.free):Math.max(K.free,o.free))))))continue;
+    if(l.some(o=>o.feet.some(g=>feet.some(f=>rgHy(f[0]-g[0],f[1]-g[1])<f[2]+g[2]+(K.free<0||o.free<0?Math.min(K.free,o.free):Math.max(K.free,o.free))))))continue;
     put={t,s,feet,parts,free:K.free,roof:K.roof?K.roof*s:0,dy:K.sink?-s*K.sink*q1:0,wall:!K.low&&s>=RG_WALL&&(K.f.length>0||parts.length>1),tilt:K.tilt?[(q1-.5)*2*K.tilt,(q2-.5)*2*K.tilt]:[0,0]};if(K.pose)rgLay(put,K.pose,q1)}
    if(put&&put.wall&&!rgFits(put,cx,cy,N,L))put=null;if(!put)continue;l.push(put);
    if(K.row)rgRow(put,K,a).forEach(m=>{const f=m.feet[0];if(level(f[0],f[1],f[2],.1)&&rgOpen(f[0],f[1])<2&&!l.some(o=>o.feet.some(g=>Math.hypot(f[0]-g[0],f[1]-g[1])<f[2]+g[2]+1))&&rgFits(m,cx,cy,N,L))l.push(m)})}}
- if(RG.spare.length){const g=l.filter(m=>!m.wall||!RG.spare.some(([a,b,w,h])=>{for(let y=b;y<b+h;y++)for(let x=a;x<a+w;x++)if(rgOver(m,x,y)<8)return true;return false}));RG.land.set(key,g);return g} // somebody had built there before landmarks got their true shape
- return l}
+ if(RG.spare.length){const g=l.filter(m=>!m.wall||!RG.spare.some(([a,b,w,h])=>{for(let y=b;y<b+h;y++)for(let x=a;x<a+w;x++)if(rgOver(m,x,y)<8)return true;return false}));return done(g)} // somebody had built there before landmarks got their true shape
+ return done(l)}
 // ---- Glass Surf: which way the sea ran (one way for the whole map, bending a little from place to place; radians, 0 = +x, PI/2 = +z), and how far it is to the nearest front, `gap` metres apart ----
 function rgTide(x,z){const o=Math.abs(mapSeed)%7919;return hash(o+17)*2*PI+(rgNs(x+o,z+o+400,260)-.5)*.9}
 function rgFront(x,z,gap){const o=Math.abs(mapSeed)%7919,t=hash(o+17)*2*PI,c=Math.cos(t),d=Math.sin(t),p=(x*c+z*d)/gap+(rgNs(x+o+900,z,70)-.5)*34/gap,e=(Math.round(p)-p)*gap;return[c*e,d*e]}
@@ -135,13 +139,13 @@ function rgRoom(x,y){if(!RG.on)return Infinity;const cx=Math.floor(x/CS),cy=Math
 const rgLow=(t,x,y)=>(BH[t]||0)>RG_WALK&&rgRoom(x,y)<BH[t]?'Not enough room under the landmark':null;
 {const _t=terrH;terrH=function(x,z){let h=_t(x,z);if(!RG.on)return h;const cx=Math.floor(x/CM),cy=Math.floor(z/CM);if(rgHome(cx,cy))return h;for(const m of rgMarks(cx,cy))if(m.pit){const y=rgPitY(m.pit,x,z);if(y>-90)h=Math.max(h,y-PL.H-gY(x,z))}else if(m.wall){const s=rgSolid(m),u=(x-s.x0)/RG_CELL-.5,v=(z-s.z0)/RG_CELL-.5,i=Math.floor(u),j=Math.floor(v);if(i<0||j<0||i>=s.nx-1||j>=s.nz-1)continue;const a=j*s.nx+i,f=u-i,g=v-j,w=s.wl;h=Math.max(h,(w[a]*(1-f)+w[a+1]*f)*(1-g)+(w[a+s.nx]*(1-f)+w[a+s.nx+1]*f)*g)}return h}}
 for(const K of RG_KIND)if(K)for(const k of K)for(const n of k.m)if(!k.tilt)if(k.s[1]>=RG_WALL){if(k.pose)for(let i=0;i<k.pose.n;i++)RG_TODO.push([n,k.pose,i]);else rgGrid(n)}
-{const _w=rgWarm;rgWarm=function(x,y){_w(x,y);rgMarks(x,y);rgFoot(x*CS,y*CS)}}
+{const _w=rgWarm;rgWarm=function*(x,y){yield*_w(x,y);if(!RG.on||rgHome(x,y))return;const k='m'+chK(x,y);while(!RG.land.has(k)){rgMarksG(x,y).next();yield}for(const m of rgMarks(x,y))if(m.wall&&!m.tl){rgTiles(m);yield}rgFoot(x*CS,y*CS)}}
 // ---- pictures: a region's are fetched when it first comes into view ----
 const RGT={};
-function rgPics(t){if(RGT[t])return RGT[t].ok===3;const g=RGT[t]={ok:0},an=gl.getExtension('EXT_texture_filter_anisotropic'),small=matchMedia('(pointer:coarse)').matches,T=[];
+function rgPics(t){if(RGT[t])return RGT[t].ok===3;if(!TXL.on)return false;const g=RGT[t]={ok:0},an=gl.getExtension('EXT_texture_filter_anisotropic'),small=matchMedia('(pointer:coarse)').matches,T=[];
  ['c','n','m'].forEach((k,i)=>{txRetry(()=>new Promise((ok,no)=>{const im=new Image();im.onload=()=>ok(im);im.onerror=()=>no(new Error('tx/rg'+t+'_'+k));im.src='tx/rg'+t+'_'+k+'.webp'}).then(im=>createImageBitmap(im,Object.assign({premultiplyAlpha:'none',colorSpaceConversion:'none',imageOrientation:'flipY'},small?{resizeWidth:1024,resizeHeight:1024}:{}))).then(b=>{const x=gl.createTexture();gl.activeTexture(gl.TEXTURE10);gl.bindTexture(gl.TEXTURE_2D,x);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,b);gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);if(an)gl.texParameteri(gl.TEXTURE_2D,an.TEXTURE_MAX_ANISOTROPY_EXT,8);gl.activeTexture(gl.TEXTURE0);T[i]=x;if(++g.ok===3){const d=MINTX.t.stone[3];MINTX.t['rg'+t]=[...T,d]}}),'region '+t)});return false}
 // ---- drawing, at true heights ----
-{const _m=mineralMeshes;mineralMeshes=function(){_m();minUnpack(RGMB64,RGMIDX)}}
+{const _m=mineralMeshes;mineralMeshes=function(){_m();minLazy(RGMB64,RGMIDX)}}
 // surface: sp sh highlight, mt how much sky it mirrors, d close-up picture [repeats a metre, depth], c overall tint
 const RG_SURF=[null,null,{sp:.35,sh:34,mt:.3,d:[.4,.18],c:[.68,.64,.6]},{sp:.55,sh:90,mt:.6,d:[.3,.05],c:[.42,.45,.43]},{sp:.7,sh:60,mt:.55,d:[.4,.2],c:[.74,.69,.65]},{sp:.7,sh:40,mt:.5,d:[.8,.4],c:[1.1,1,1]},{sp:.2,sh:22,mt:.1,d:[.5,.5],c:[.9,.9,.95]}];
 {const q={sp:.32,sh:30,mt:.16,d:[.35,.2],c:[.8,.79,.76]};RG_SURF.s=q;RG_SURF.j=q;RG_SURF.b={sp:.15,sh:16,mt:.06,d:[.35,.35],c:[.66,.65,.62]}}

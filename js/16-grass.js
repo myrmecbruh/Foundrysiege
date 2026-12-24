@@ -52,12 +52,18 @@ function habAt(x,z,j){if(habKey!==mapSeed)habInit();const w=(vnoise(x+habO[0],z+
 let grassP=null,grassU={},grassDirty=true,floraAll=null,floraCl=null,floraAt=[1e9,1e9],floraN=0;
 const FLOD=[13,27]; // metres where the lighter models take over
 // ---- cluster centres: fixed per map + density; each cluster is mostly one kind ----
-function floraClusters(c){const key=VIS.clut+':'+GRS.clusters+':'+GRS.csize;if(c.cl&&c.ck===key)return c.cl;c.ck=key;
+// They too are worked out a few at a time where there is time (floraClReady, asked by groundTick), and in one go for whoever can't wait
+const floraKey=()=>VIS.clut+':'+GRS.clusters+':'+GRS.csize;
+function floraClusters(c){const key=floraKey();if(c.cl&&c.ck===key)return c.cl;return rgRun(floraClG(c,key))}
+function floraClG(c,key){if(!c.cg||c.cgk!==key){c.cgk=key;c.cg=floraClDo(c,key)}return c.cg}
+// are the clusters in and round a chunk there? If not, works on them until t (ms)
+function floraClReady(ch,t){const key=floraKey();let ok=true;chAround(ch,q=>{if(!ok||q.cl&&q.ck===key)return;const g=floraClG(q,key);do{if(performance.now()>t){ok=false;return}}while(!g.next().done)});return ok}
+function*floraClDo(c,key){
  const r=chRand(c.cx,c.cy,3),n=Math.round(CM*CM/10000*GRS.clusters*Math.min(VIS.clut,3)),cl=[];
- for(let k=0;k<n;k++){const x=(c.cx+r())*CM,z=(c.cy+r())*CM,j=r(),h=habAt(x,z,j),
+ for(let k=0;k<n;k++){if(k%4===3)yield;const x=(c.cx+r())*CM,z=(c.cy+r())*CM,j=r(),h=habAt(x,z,j),
   // kinds also gather: a slow noise per community steers the choice, so neighbours are often the same kind
   q0=Math.abs(((vnoise(x+h*131+habO[1],z+habO[0],13)-.5)*1.7+.5)*.78+r()*.22),q=Math.min(.9999,q0>1?2-q0:q0),ty=habPick(h,q),rad=GRS.csize*(.45+r()*.9);if(rgPool(x/S,z/S))continue;cl.push({x,z,ty,rad,h})}
- return c.cl=cl}
+ c.ck=key;c.cg=null;return c.cl=cl}
 // soil stain under each cluster: soft radial gradient on a chunk's colour picture (06-ground2d.js), K pixels a tile
 function floraStain(g,cl,K,ch){const ga=hx(GRS.colA),gb=hx(GRS.colB);for(const c of cl){if(!chNear(ch,c.x/S,c.z/S,c.rad*1.5/S))continue;const so=FLORA[c.ty].soil,m=mod(c.x*7.3+c.z,1),col=[0,1,2].map(k=>Math.round(so[k]*.5+(ga[k]*(1-m)+gb[k]*m)*255*.5)),
   px=c.x/S*K,py=c.z/S*K,R=c.rad*1.5/S*K,gr=g.createRadialGradient(px,py,0,px,py,R);gr.addColorStop(0,`rgba(${col},.8)`);gr.addColorStop(.6,`rgba(${col},.45)`);gr.addColorStop(1,`rgba(${col},0)`);g.fillStyle=gr;g.fillRect(px-R,py-R,2*R,2*R)}}

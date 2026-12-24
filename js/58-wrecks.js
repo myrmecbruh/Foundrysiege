@@ -59,7 +59,7 @@ function wrBuild(w){if(w.src.t==='wall')return wallWreck(w);const b=w.src,P=[],E
 // fire strength of a wreck over its life: blazing for ~40 s, dying to a smoulder by ~2 min, never quite out
 const wrHeat=w=>{const a=time-(w.t0||0);return Math.max(.12,Math.exp(-a/55))};
 // called from render (11-render.js) for each wreck near the player
-function wreck3(w,T,rdt){const dt=paused?0:rdt;if(w.src&&w.vis===undefined)w.vis=wrBuild(w)||null;const V=w.vis,I=wrHeat(w);
+function wreck3(w,T,rdt){const dt=paused?0:rdt;if(w.src&&(w.vis===undefined||w.visV!==TXL.v)){w.visV=TXL.v;w.vis=wrBuild(w)||null}const V=w.vis,I=wrHeat(w);
  if(V){const fl=.75+.25*Math.sin(T*9+w.x)*Math.sin(T*5.3+w.y);for(const[k,A,bt]of V.P){if(!TXR.vao[k])continue;if(bt===3)txPut(k,A,.95,0,.04*I*fl,10.3);else if(bt===2)txPut(k,A,.9,.25+.75*I*fl,.02+.06*I*fl,10.62);else txPut(k,A,.42-.2*bt,0,(.03+.12*I*fl)*bt,0,k==='belt1'?1:k==='curve1'?2:0,0)}}
  const E=V?V.E:[[(w.x+w.fw/2)*S,.5,(w.y+w.fh/2)*S,BELTY[w.of]?.25:.6]];for(const e of E)wfxEmit(e,V&&V.small?I*V.small:I,dt);}
 // knocked-out modules on standing machines burn and spark; a badly hurt frame smokes
@@ -104,4 +104,4 @@ function txVao(vb,off){const a=gl.createVertexArray();gl.bindVertexArray(a);gl.b
 function txwInit(){if(typeof TXWB64==='undefined'||!TXR.P)return;const raw=atob(TXWB64),u8=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)u8[i]=raw.charCodeAt(i);
  const vb=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,vb);gl.bufferData(gl.ARRAY_BUFFER,u8,gl.STATIC_DRAW);
  for(const k in TXW)for(const v in TXW[k]){const[off,n]=TXW[k][v];if(!n)continue;TXR.vao[k+v]=[txVao(vb,off),n]}}
-try{if(gl){wfxInit();txwInit()}}catch(e){console.error('wreck fire off:',e);WFX.P=null}
+try{if(gl){wfxInit();txLateJs('js/59-wreck-data.js',txwInit)}}catch(e){console.error('wreck fire off:',e);WFX.P=null}
