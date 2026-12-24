@@ -1,0 +1,39 @@
+// free body parts and behaviour of enemies (85-evolve.js, 88-grow.js): parts are inherited, lost and paid for, packs arrive together, turret-shy ones walk round, hunters see far, saves.
+// usage: node dev/evolve-parts-test.js [game dir]   (under a minute). Pictures: dev/evolve-look.js
+const {chromium}=require('playwright'),fs=require('fs'),path=require('path'),http=require('http');const dir=path.resolve(process.argv[2]||'.');
+const T={'.html':'text/html','.js':'text/javascript','.css':'text/css','.webp':'image/webp','.png':'image/png','.jpg':'image/jpeg'};
+const srv=http.createServer((q,r)=>{let u=decodeURIComponent(q.url.split('?')[0]);if(u==='/')u='/index.html';fs.readFile(path.join(dir,u),(e,d)=>{if(e){r.writeHead(404);r.end();return}r.writeHead(200,{'content-type':T[path.extname(u)]||'text/plain'});r.end(d)})}).listen(0,async()=>{
+ const errs=[],b=await chromium.launch(),pg=await b.newPage({viewport:{width:600,height:400}});pg.on('pageerror',e=>errs.push(e.stack));
+ await pg.addInitScript(()=>{localStorage.setItem('fs-tut','skip');const r=window.requestAnimationFrame.bind(window);window.requestAnimationFrame=c=>window.__hold?0:r(c)});
+ await pg.goto(`http://localhost:${srv.address().port}/`,{waitUntil:'domcontentloaded',timeout:120000});await pg.waitForFunction(()=>typeof TXR!=='undefined'&&TXR.pend===0&&!document.getElementById('load'),null,{timeout:180000});
+ const r=await pg.evaluate(()=>{window.__hold=1;document.getElementById('go').click();paused=true;const o={};evGrow=()=>{};
+  const G=(ch,x=[])=>{const g=EV_OLD[0].slice();for(const k in ch)g[EV_GN.indexOf(k)]=ch[k];return evNew(g.concat(x),'')};
+  o.ramps=PL.ramps.length;o.nests=nests.map(n=>[n.cx|0,n.cy|0]);o.hq=[hq.cx,hq.cy];buildFlow();
+  const A=nests[0];P.dead=1;
+  // path length & time under a gun: walk with fake guns
+  const walk=(t,guns)=>{EV_SK.t=-9;blds=blds.filter(b=>!b.fake).concat(guns.map(g=>({fake:1,t:'x',cx:g[0],cy:g[1],mods:[{k:'gun'}]})));TUR.gun.R=8;enemies=[];spawn(t,A);const e=enemies[0];e.shy=EN[t].wary?1:0;let inr=0,l=0,n=0;for(;n<12000&&Math.hypot(e.x-hq.cx,e.y-hq.cy)>6;n++){const x=e.x,y=e.y;time+=.05;e.ac=9;updEnemy(e,.05);l+=Math.hypot(e.x-x,e.y-y);if(guns.some(g=>Math.hypot(e.x-g[0],e.y-g[1])<g[2]))inr+=.05;}return[n,+l.toFixed(0),+inr.toFixed(1)]};
+  const mid=(()=>{EV_SK.t=-9;enemies=[];const t=G({});spawn(t,A);const e=enemies[0];const L=[];for(let n=0;n<12000&&Math.hypot(e.x-hq.cx,e.y-hq.cy)>6;n++){e.ac=9;updEnemy(e,.05);L.push([e.x,e.y])}return L[L.length*.75|0]})();o.mid=mid;
+  const guns=[[mid[0],mid[1],8]];o.bold=walk(G({}),guns);o.shy=walk(G({wary:.9}),guns);const f={wing:.8,legs:0,size:.36};o.flyb=walk(G(f),guns);o.flys=walk(G({...f,wary:.9}),guns);
+  {const t0=performance.now();EV_SK.flow=null;EV_SK.t=-9;evShy();o.flowms=+(performance.now()-t0).toFixed(1)}blds=blds.filter(b=>!b.fake);EV_SK.t=-9;
+  // packs: 10 of mixed speed, spread at start
+  const pack=v=>{enemies=[];const T1=G({pack:v}),T2=G({pack:v,legL:.1,size:.5});for(let i=0;i<10;i++){spawn(i%2?T1:T2,A);const e=enemies[i];e.x+=(hq.cx-A.cx)*.02*i;e.y+=(hq.cy-A.cy)*.02*i}const at=[];for(let n=0;n<16000&&at.length<10;n++){time+=.05;if(n%20===0)evPacks();for(const e of enemies){if(e._in)continue;updEnemy(e,.05);if(Math.hypot(e.x-hq.cx,e.y-hq.cy)<15){e._in=1;at.push(n*.05)}}}return[at.length,+(at[0]||0).toFixed(0),+(at.at(-1)-at[0]).toFixed(0)]};o.loose=pack(0);o.pack=pack(.9);
+  // hunting: how far away it notices the player
+  P.dead=0;const see=h=>{const t=G({hunt:h});let far=0;for(const d of[3,4.5,6,8,11,14,18]){enemies=[];spawn(t,A);const e=enemies[0];e.x=mid[0];e.y=mid[1];let hit=0;for(let a=0;a<12;a++){e.x=mid[0];e.y=mid[1];e.rt=9;e.pt=null;P.x=(mid[0]+Math.cos(a/1.91)*d)*S;P.z=(mid[1]+Math.sin(a/1.91)*d)*S;updEnemy(e,.05);const dx=e.x-mid[0],dy=e.y-mid[1],l=Math.hypot(dx,dy)||1;if((dx*Math.cos(a/1.91)+dy*Math.sin(a/1.91))/l>.99)hit++}if(hit>=9)far=d}return far};o.see=[see(0),see(.5),see(1)];
+  P.dead=1;enemies=[];
+  // ---- genomes: broken links never happen, a hidden part is free, each kind of part costs and does something
+  {let bad=0,most=0;let L=EV_OLD.map(g=>({g,a:'',s:1}));for(let i=0;i<4000;i++){const c=evKid(L,i%3===0);c.s=Math.random();L.push(c);if(L.length>40)L.shift();const n=evX(c.g).length;most=Math.max(most,n);if((c.g.length-EV_N)%EV_P||evX(c.g).some((q,j)=>!Number.isInteger(q[1])||q[1]<0||q[1]>n||q.some((v,k)=>k!==1&&!(v>=0&&v<=1)))||c.g.slice(0,EV_N).some(v=>!(v>=0&&v<=1)))bad++;const s=evStats(c.g,c.a);if(!(s.cost>0&&s.hp>0&&s.spd>0&&s.dmg>0))bad++}o.genes=[bad,most]}
+  const base=evStats(EV_OLD[0],''),one=(k,z)=>{const s=evStats(EV_OLD[0].concat([k,0,.5,.5,.5,.5,z,.5]),'');return[s.cost-base.cost,s.hp-base.hp,s.spd-base.spd,s.dmg-base.dmg,s.r-base.r].map(v=>+v.toFixed(2))};o.kinds={seg:one(.1,.6),head:one(.4,.6),leg:one(.6,.6),limb:one(.9,.6),hidden:one(.4,.1)};
+  o.mind=['pack','wary','hunt'].map(k=>+(EN[G({[k]:.8})].cost-base.cost).toFixed(2));
+  // ---- raids on paper where bite decides, then where nothing but toughness does: free parts must follow
+  const A2=nests[0],v=evFam(A2),rf=RAID.first,rh=RAID.home;const run=f=>{const sum=[0,0,0,0];for(let t=0;t<6;t++){A2.ev=null;const v=evFam(A2);for(let i=0;i<14;i++){v.next=null;v.next=evPick(v,6,12).map(c=>({t:evNew(c.g,c.a),s:c.s,lab:c.lab||0}));for(const q of v.next){const s=EN[q.t],n=Math.max(1,Math.round(5/s.cost));v.obs.push({t:q.t,g:s.g,a:s.app,W:n*s.cost,A:n*f(s)})}for(let k=0;k<240;k++)evFade(v,1);evTidy()}for(const q of v.next)if(!q.lab){const p=evXs(EN[q.t].g);for(let k=0;k<4;k++)sum[k]+=p[k]/v.next.length/6}}return sum.map(x=>+x.toFixed(2))};
+  o.bite=run(s=>s.dmg/s.rate/13);o.tough=run(s=>s.hp/30);
+  // ---- saved and back with parts, and a save whose designs have 16 genes
+  A2.ev=null;evFam(A2);const g=EV_OLD[0].concat([.4,0,.9,.5,.5,.5,.6,.5,.6,1,.5,.5,.5,.5,.5,.5]);const t=evNew(g,'');spawn(t,A2);enemies[0].fam=A2.ev.id;A2.ev.obs.push({t,g,a:'',W:1,A:1});const S1=svMake();localStorage.setItem('fs-save1',JSON.stringify(S1));begin(svRead());paused=true;o.save=[EN[t]&&EN[t].g.length===g.length,EN[t]&&GROW.plan(evO(EN[t].g)).X.length];
+  const old=JSON.parse(JSON.stringify(S1));old.world.designs.forEach(d=>d[1].length=16);for(const n of old.world.nests)if(n.ev)for(const q of n.ev.obs)q.g.length=16;localStorage.setItem('fs-save1',JSON.stringify(old));begin(svRead());paused=true;for(let i=0;i<60;i++)step(1/30);startWave();for(let i=0;i<60;i++)step(1/30);o.old=[enemies.length+spawnQ.length,Object.values(EN).every(s=>!s.g||s.g.length>=EV_N)];localStorage.removeItem('fs-save1');
+  return o});
+ let fail=0;const ck=(l,ok,x)=>{if(!ok)fail++;console.log((ok?'ok   ':'FAIL ')+l+' '+JSON.stringify(x))};
+ ck('turret-shy walkers go round, others do not',r.bold[2]>3&&r.shy[2]<1&&r.shy[0]<12000,[r.bold,r.shy]);ck('and so do flyers',r.flys[2]<1&&r.flys[0]<12000,[r.flyb,r.flys]);ck('the second way is worked out quickly (ms)',r.flowms<80,r.flowms);
+ ck('packs arrive closer together (first, spread in s)',r.pack[0]===10&&r.pack[2]<r.loose[2]*.6,[r.loose,r.pack]);ck('hunters see further',r.see[0]<6&&r.see[1]>r.see[0]&&r.see[2]>r.see[1],r.see);
+ ck('4000 children are all sound',r.genes[0]===0&&r.genes[1]<=14,r.genes);ck('parts cost and do something, hidden ones neither',['seg','head','leg','limb'].every(k=>r.kinds[k][0]>.02)&&r.kinds.seg[1]>0&&r.kinds.head[3]>0&&r.kinds.leg[2]>0&&r.kinds.limb[3]>0&&r.kinds.hidden.every(v=>v===0),r.kinds);ck('behaviour costs',r.mind.every(v=>v>.05),r.mind);
+ ck('bite breeds heads and blades, toughness breeds segments',r.bite[1]+r.bite[3]>r.tough[1]+r.tough[3]&&r.tough[0]>r.bite[0],[r.bite,r.tough]);ck('saved and back',r.save[0]&&r.save[1]===2,r.save);ck('older saves',r.old[0]>0&&r.old[1],r.old);ck('no errors',!errs.length,errs.slice(0,3));
+ await b.close();srv.close();console.log(fail?'FAIL':'PASS');process.exit(fail?1:0)});
