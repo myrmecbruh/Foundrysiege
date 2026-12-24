@@ -47,7 +47,10 @@ function vmWhy(b){if(!b||!b.mods||b.dead)return null;if(b.ghost)return['idle','N
  if(b.npf<.995&&b.net)return['warn','Runs at '+Math.round(b.npf*100)+'%: not enough power','Its network needs '+Math.round(b.net.dem)+' MW and makes '+Math.round(b.net.sup)+'. Add a generator, or feed coal to the ones you have. '+ws];
  return ws?['warn','Has power, but is waiting',ws]:[b.fsup>0?'src':'good',b.fsup>0?'Makes power':'Has power','']}
 const vmWh=document.createElement('div');vmWh.id='vmw';document.body.appendChild(vmWh);let vmWhH='';
-function vmLook(){const w=vmOn()&&VMD.m==='power'&&P.dead<=0&&!MP.open&&!bm.open&&!OM.open&&!BP.want&&aim.hit&&aim.b&&aim.b!==hq?vmWhy(aim.b):null,h=w?`<b style="color:${VM_H[w[0]]}">${w[1]}</b>${w[2]?`<p>${w[2]}</p>`:''}`:'';
+// the deposit you aim at: the same spots the Zapper mines from
+function dpAim(){if(!aim.hit||aim.b||aim.w||aim.rock||aim.t>40)return null;const n=nodeBy(...aim.cell),o=n&&ore.get(n[1]*W+n[0]);return o&&IT[o.t]?ic(o.t)+' '+IT[o.t].n:null}
+function vmLook(){const up=started&&!over&&P.dead<=0&&!MP.open&&!bm.open&&!OM.open&&!BP.want,dp=up&&!pwPlanning()&&dpAim();
+ const w=up&&vmOn()&&VMD.m==='power'&&aim.hit&&aim.b&&aim.b!==hq?vmWhy(aim.b):null,h=w?`<b style="color:${VM_H[w[0]]}">${w[1]}</b>${w[2]?`<p>${w[2]}</p>`:''}`:dp?`<b>${dp}</b>`:'';
  if(h!==vmWhH){vmWhH=h;vmWh.innerHTML=h;vmWh.style.display=h?'block':'none'}}
 // ---------- belts ----------
 // every lane keeps when it last handed an item on (_vl), its rate (_vr, items a minute, fading over VM_TAU seconds) and since when its item stands still (_vw); names with _ are not saved

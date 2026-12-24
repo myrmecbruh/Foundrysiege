@@ -27,11 +27,13 @@ const srv=http.createServer((q,r)=>{let u=decodeURIComponent(q.url.split('?')[0]
     goTo(f);let k=0;while(frameNeedsWork(f)&&k<500){fire();run(.17);k++}}
    if(frameNeedsWork(f)){fail++;log('FAIL '+l+' not finished, owed '+JSON.stringify(ghostOwed(f)))}};
   // belt routing over lanes: from a start lane to a goal(x,y) that returns the last belt's direction (or -1)
-  let RES=new Set();const free=(x,y)=>{if(RES.has(y*LW+x))return false;if(x<0||y<0||x>=LW||y>=LH)return false;const g=(y>>1)*W+(x>>1);return !(grid.get(g)&&!BELTY[grid.get(g).t])&&!rock.get(g)&&!ore.get(g)&&!LG.get(y*LW+x)};
+  let RES=new Set();const JG=[];const free=(x,y)=>{if(RES.has(y*LW+x))return false;if(x<0||y<0||x>=HW*2||y>=HH*2)return false;const g=(y>>1)*W+(x>>1);return !(grid.get(g)&&!BELTY[grid.get(g).t])&&!rock.get(g)&&!ore.get(g)&&!LG.get(y*LW+x)};
   const route=(s,goal,l)=>{const prev=new Map(),Q=[s];prev.set(s[1]*LW+s[0],-1);let end=null;if(!free(s[0],s[1])){fail++;log('FAIL '+l+': start lane blocked');return false}
-   while(Q.length&&!end){const[x,y]=Q.shift();const d=goal(x,y);if(d>=0){end=[x,y,d];break}for(let q=0;q<4;q++){const nx=x+DX[q],ny=y+DY[q],kk=ny*LW+nx;if(prev.has(kk)||!free(nx,ny))continue;prev.set(kk,y*LW+x);Q.push([nx,ny])}}
+   while(Q.length&&!end){const[x,y]=Q.shift();const d=goal(x,y);if(d>=0){end=[x,y,d];break}for(let q=0;q<4;q++){const nx=x+DX[q],ny=y+DY[q],kk=ny*LW+nx;if(prev.has(kk))continue;if(free(nx,ny)){prev.set(kk,y*LW+x);Q.push([nx,ny]);continue}
+     // over a belt that runs across: a junction
+     const o=LG.get(kk),fx=nx+DX[q],fy=ny+DY[q],fk=fy*LW+fx;if(o&&o.t==='belt'&&o.d%2!==q%2&&!RES.has(kk)&&!o.cv&&free(fx,fy)&&!prev.has(fk)){prev.set(fk,y*LW+x);Q.push([fx,fy])}}}
    if(!end){fail++;log('FAIL '+l+': no route');return false}let cur=end[1]*LW+end[0];const p=[];while(cur!==-1){p.push([cur%LW,cur/LW|0]);cur=prev.get(cur)}p.reverse();
-   setTool('belt');for(let i=0;i<p.length;i++){const[x,y]=p[i],n=p[i+1],dd=n?[0,1,2,3].find(q=>x+DX[q]===n[0]&&y+DY[q]===n[1]):end[2];let w=0;while(!place('belt',x/2,y/2,dd,true)&&w<600){const e_=canPlace('belt',x/2,y/2,dd);if(e_&&!e_.startsWith('Need')){fail++;log('FAIL '+l+': belt blocked at '+x+','+y+': '+canPlace('belt',x/2,y/2,dd));break}run(5);w+=5}if(w)log(l+': waited '+w+'s for plates for belts')}setTool('gun');log(l+': '+p.length+' belts');return true};
+   setTool('belt');for(let i=0;i<p.length;i++){const[x,y]=p[i],n=p[i+1],dd=n?[0,1,2,3].find(q=>Math.sign(n[0]-x)===DX[q]&&Math.sign(n[1]-y)===DY[q]):end[2];if(n&&Math.abs(n[0]-x)+Math.abs(n[1]-y)===2){const j=toJunc(LG.get((y+DY[dd])*LW+x+DX[dd]),false);if(!j||!j.ghost){fail++;log('FAIL no junction ghost')}else JG.push(j)}let w=0;while(!place('belt',x/2,y/2,dd,true)&&w<600){const e_=canPlace('belt',x/2,y/2,dd);if(e_&&!e_.startsWith('Need')){fail++;log('FAIL '+l+': belt blocked at '+x+','+y+': '+canPlace('belt',x/2,y/2,dd));break}run(5);w+=5}if(w)log(l+': waited '+w+'s for plates for belts')}setTool('gun');log(l+': '+p.length+' belts'+(JG.length?', '+JG.length+' junction ghosts':''));if(JG.length){for(let k=0;k<20&&JG.some(j=>Object.keys(ghostOwed(j)).length&&(pack.gear||0)<JG.length);k++){goHQ();craftMissing();run(10);hqAction('tkg')}for(const j of JG.splice(0)){P.x=j.cx*S+3;P.z=j.cy*S+3;for(let k=0;k<20&&j.ghost;k++)weld(j,.17);if(j.ghost){fail++;log('FAIL junction not welded '+JSON.stringify(ghostOwed(j)))}}}return true};
   const toHQ=(x,y)=>{const i=hqPort(x,y);if(i>=0)return hqLanes()[i][2];for(let d=0;d<4;d++){const nx=x+DX[d],ny=y+DY[d];if(grid.get((ny>>1)*W+(nx>>1))===hq&&hqPort(nx,ny)>=0)return d}return -1};
   const toPort=(f,p)=>{const[px,py]=portLane(f,p),d=(p.face+2)%4;return(x,y)=>x===px&&y===py?d:-1};
   const outLane=f=>portLane(f,f.fx.outs[0]);
@@ -51,11 +53,14 @@ const srv=http.createServer((q,r)=>{let u=decodeURIComponent(q.url.split('?')[0]
   build(m1,'miner frame');G('frame welded');
   const wantHQ=f=>Math.abs(hq.cx-f.cx)>Math.abs(hq.cy-f.cy)?(hq.cx>f.cx?0:2):(hq.cy>f.cy?1:3);
   fitChips(m1,TUT_MODS,wantHQ(m1));G('fitted');build(m1,'miner modules');run(2);G('welded, npf '+m1.npf);
-  route(outLane(m1),toHQ,'iron belt to HQ');for(let s=0;s<90&&TUT_STEPS[TUT.i].t==='belt';s++)run(2);G('iron in HQ');expect('bp','after first belt');
+  route(outLane(m1),toHQ,'iron belt to HQ');for(let s=0;s<90&&tick()==='belt';s++)run(2);G('iron in HQ');expect('bp','after first belt');
   // ---- 10-12 blueprint copy on copper, belted to the HQ
   panel(m1,'Save as blueprint');G('saved, tool '+tool);
   const bt=tool;let d2=wantHQ({cx:cuN[0]+.5,cy:cuN[1]+.5});const m2=place(bt,cuN[0],cuN[1],m1.d,true);if(!m2){fail++;log('FAIL blueprint copy not placed: '+canPlace(bt,cuN[0],cuN[1],m1.d))}
-  else{build(m2,'copper miner');run(2);G('copper miner npf '+m2.npf);route(outLane(m2),toHQ,'copper belt to HQ');for(let s=0;s<90&&TUT_STEPS[TUT.i].t==='belt2';s++)run(2)}expect('smf','after copper into HQ');
+  else{build(m2,'copper miner');run(2);G('copper miner npf '+m2.npf);route(outLane(m2),toHQ,'copper belt to HQ');for(let s=0;s<90&&tick()==='belt2';s++)run(2)}expect('tuf','after copper into HQ');
+  // ---- a turret between the HQ and where the raid comes from
+  const hot=nests[0],hd=Math.hypot(hot.cx-hq.cx,hot.cy-hq.cy),tp=spot('fr1',0,[hq.cx+(hot.cx-hq.cx)/hd*11,hq.cy+(hot.cy-hq.cy)/hd*11],(x,y)=>Math.hypot(x-hq.cx,y-hq.cy)<14);const tu=place('fr1',tp[0],tp[1],0,true);build(tu,'turret frame');expect('tufit','turret frame welded');
+  clickChip('button[data-lay="turret"]');G('laid out '+tu.mods.map(m=>m.k).join(','));build(tu,'turret modules');run(2);if(tick()!=='smf')expect('tuload','turret built');G('turret npf '+tu.npf);goHQ();hqAction('take','am');hqAction('take','am');goTo(tu);setTool('gun');for(let k=0;k<20;k++){fire();run(.17)}G('turret ammo '+tu.st.am);expect('smf','turret loaded');log('ready '+Math.round(600-time)+' s before the first raid at 10:00, warning says "'+raidGuard()+'"');if(time>570||raidGuard()){fail++;log('FAIL no loaded turret before the first raid')}
   // ---- 13-15 smelter: tower between the miners, front toward the HQ
   const mid=[(ironN[0]+cuN[0])/2,(ironN[1]+cuN[1])/2],dS=wantHQ({cx:mid[0],cy:mid[1]});
   const sp=spot('fr5',dS,mid,(x,y)=>Math.hypot(x-hq.cx,y-hq.cy)<14&&Math.hypot(x-hq.cx,y-hq.cy)>8);const sm=place('fr5',sp[0],sp[1],dS,true);G('smelter frame at '+sp+' d'+dS);build(sm,'smelter frame');expect('smfit','smelter welded');
@@ -75,10 +80,19 @@ const srv=http.createServer((q,r)=>{let u=decodeURIComponent(q.url.split('?')[0]
   // iron to the nearer smelter, copper to the other
   const near=(m,a,c)=>Math.hypot(m.cx-a.cx,m.cy-a.cy)<=Math.hypot(m.cx-c.cx,m.cy-c.cy);const[si,sc]=sm2&&!near(m1,sm,sm2)?[sm2,sm]:[sm,sm2];
   RES=new Set([key(portLane(sc,sc.fx.ins[0]))]);route(outLane(m1),toPort(si,si.fx.ins[0]),'iron belt to its smelter');RES=new Set();if(m2&&sc)route(outLane(m2),toPort(sc,sc.fx.ins[0]),'copper belt to its smelter');
-  for(let s=0;s<60&&TUT.on&&TUT_STEPS[TUT.i].t==='smfeed';s++)run(3);G('plates made '+JSON.stringify(TUT.pl));
-  for(let s=0;s<60&&TUT.on&&TUT_STEPS[TUT.i].t==='asfeed';s++)run(3);G('ammo made '+TUT.am+' asm st '+JSON.stringify(as.st)+' smelters '+JSON.stringify(sm.st)+' '+JSON.stringify(sm2&&sm2.st));if(tick()!=='off')expect('ammo','first ammo');
+  for(let s=0;s<60&&tick()==='smfeed';s++)run(3);G('plates made '+JSON.stringify(TUT.pl));
+  for(let s=0;s<60&&tick()==='asfeed';s++)run(3);G('ammo made '+TUT.am+' asm st '+JSON.stringify(as.st)+' smelters '+JSON.stringify(sm.st)+' '+JSON.stringify(sm2&&sm2.st));if(tick()!=='off')expect('ammo','first ammo');
   // ---- 21 ammo into the HQ
-  for(let s=0;s<60&&TUT.on;s++)run(3);G('ammo delivered '+TUT.amIn+', HQ ammo '+inv.am);
+  for(let s=0;s<60&&tick()==='ammo';s++)run(3);G('ammo delivered '+TUT.amIn+', HQ ammo '+inv.am);
+  // ---- a router ghost in the ammo belt, a branch to the turret
+  expect('tufeed','ammo delivered');{const inP=tu.fx.ins[0],port=portLane(tu,inP);const run_=[];let c=laneB(...outLane(as).map(v=>v/2));while(c&&c.t==='belt'&&run_.length<200){run_.push(c);c=laneAt(c.lx+DX[c.d],c.ly+DY[c.d])}let ok=false;
+   for(const q of run_.slice(1,-1)){const sides=[1,3].map(k=>(q.d+k)%4).map(d=>[q.lx+DX[d],q.ly+DY[d]]).filter(l=>free(...l));if(!sides.length)continue;const it0=!!q.it;setTool('split');const g=act(q.x,q.y,true);if(!g||!g.ghost||g.und===undefined){fail++;log('FAIL router is no ghost');break}
+    const n0=TUT.amIn;run(20);if(!(TUT.amIn>n0)){fail++;log('FAIL the belt stopped at the router ghost')}while(g.ghost&&Object.keys(ghostOwed(g)).some(k=>(pack[k]||0)<ghostOwed(g)[k])){goHQ();craftMissing();run(20);hqAction('tkg')}P.x=g.cx*S+3;P.z=g.cy*S+3;for(let k=0;k<30&&g.ghost;k++)weld(g,.17);if(g.ghost){fail++;log('FAIL router not welded')}
+    ok=route(sides[0],toPort(tu,inP),'router to turret');break}
+   if(!ok){fail++;log('FAIL no branch to the turret')}}for(let s=0;s<60&&tick()==='tufeed';s++)run(3);G('turret fed');
+  // ---- coal into the HQ, over relays if it is far; the last step's rods are given
+  expect('coal','turret fed');{const cn=nodeOf('coal');log('coal '+Math.round(dist(cn))+' tiles from the HQ, '+supply+'/'+demand+' MW');const m3=place(bt,cn[0],cn[1],m1.d,true);if(!m3){fail++;log('FAIL coal miner: '+canPlace(bt,cn[0],cn[1],m1.d))}else{build(m3,'coal miner');run(2);log('coal miner npf '+m3.npf);if(!(m3.npf>0))log('needs relays');route(outLane(m3),toHQ,'coal belt to HQ');for(let s=0;s<90&&tick()==='coal';s++)run(2);log('after coal '+supply+'/'+demand+' MW')}}
+  expect('goal','coal in the HQ');deliv.rod=10;G('rods');
   if(TUT.on){fail++;log('FAIL tutorial still on')}log('fs-tut='+localStorage.getItem('fs-tut')+' | last toast: '+[...document.querySelectorAll('.toast')].map(t=>t.textContent).slice(-1).join(''));
   log(fail?fail+' FAILURES':'PASS: tutorial finished in '+Math.round(time)+' game seconds');return L.join('\n')
  }catch(e){return L.join('\n')+'\nEXC '+e.stack}});console.log(r);console.log(errs.join('\n')||'no errors');await b.close();srv.close()});

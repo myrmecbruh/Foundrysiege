@@ -2,7 +2,7 @@
 // RULE (user): the tutorial must reflect every new change. When a module, cost, recipe, tool or control changes, update these steps and dev/tutorial-test.js.
 // Shown under the HUD. Steps only advance, each one auto-skips when its result already exists. Finished or skipped is remembered in localStorage 'fs-tut'
 // ('done2' = this version finished, 'skip'); an old 'done' from the first-miner tutorial shows this one again.
-let TUT={on:false,i:0,seed:null,mined:0,belted:0,oreIn:{io:0,co:0},pl:{fe:0,cu:0},am:0,amIn:0,shown:-1};
+let TUT={on:false,i:0,seed:null,mined:0,belted:0,oreIn:{io:0,co:0},pl:{fe:0,cu:0},am:0,amIn:0,coalIn:0,armed:0,shown:-1};
 const TUT_MODS=['drill','power','out'];
 const TUT_NEED=()=>{const c={};for(const k in DEF.fr1.cost)c[k]=(c[k]||0)+DEF.fr1.cost[k];for(const m of TUT_MODS)for(const k in MOD[m].cost)c[k]=(c[k]||0)+MOD[m].cost[k];return c};
 const tutOreAt=b=>{for(let j=b.y;j<b.y+b.fh;j++)for(let i=b.x;i<b.x+b.fw;i++){const o=ore.get(j*W+i);if(o)return o.t}return null};
@@ -23,6 +23,14 @@ const tutSm=()=>tutPick(tutSmAll());
 const tutSms=()=>tutSmAll().filter(b=>tutDone(b,SM_MODS));
 const tutAsm=()=>tutPick(blds.filter(b=>tutLive(b)&&!tutHas(b,'drill')&&!tutHas(b,'furnace')&&(tutHas(b,'arm')||b.t==='fr4')));
 const SM_MODS=['furnace','fan','in','out','power'],ASM_MODS=['arm','in','out','power'];
+// the turret: any gun frame, else an empty 1×1×1 that isn't on ore
+const TUR_MODS=['gun','in','power','armor'],tutGun=(b)=>tutHas(b,'gun');
+const tutTurs=()=>{const c=blds.filter(b=>tutLive(b)&&(tutGun(b)||b.t==='fr1'&&!onOre(b)&&!b.mods.some(m=>WORK[m.k]||m.k==='relay')));return[...c.filter(tutGun),...c.filter(b=>!tutGun(b))]};
+const tutTur=()=>tutPick(tutTurs());
+const tutArmed=()=>tutTurs().some(b=>tutDone(b,TUR_MODS)&&((b.st.am||0)>=10||TUT.armed));
+// ammo waits or runs on the lane in front of a turret's input port
+const tutTurFed=()=>tutTurs().some(b=>!b.ghost&&tutGun(b)&&b.mods.some(m=>{if(m.k!=='in'||m.ghost)return false;const l=laneAt(...portLane(b,m));return!!l&&l.it==='am'}));
+const tutRaid=()=>enemies.length?'<b>A raid is under way.</b>':`Raid ${waveN+1} comes in <b>${waveT<90?'about a minute':'about '+Math.round(waveT/60)+' minutes'}</b>.`;
 const tutAll=(f,ks,built)=>!!f&&ks.every(k=>tutHas(f,k,built));
 const tut2in=(f,built)=>!!f&&f.mods.filter(m=>m.k==='in'&&(!built||!m.ghost)).length>=2;
 const tutDone=(f,ks)=>!!f&&!f.ghost&&tutAll(f,ks,1);
@@ -41,7 +49,7 @@ const tutCraft=()=>tK(` Short of parts? <b>Craft missing (${KL('c')})</b> queues
 const tutWeldTxt=(f,ks)=>{const n=f?f.mods.filter(m=>!m.ghost).length:0,all=Math.max(ks.length,f?f.mods.length:0);return `${f&&f.ghost?'Weld the frame, then e':'E'}ach module: hold the Zapper on it until it is solid, in any order. <b>${n}/${all}</b>`};
 const TUT_STEPS=[
  // 1 · by hand
- {c:'By hand',t:'mine',hl:'gun',txt:()=>`Zap ore: ${tK('pick the Zapper ('+KL('f')+') and hold fire','pick the Zapper and hold the yellow button')} on an ore crystal. 3 zaps = 1 ore, and the HQ furnace smelts it into plates. <b>${Math.min(TUT.mined,5)}/5</b>`,done:()=>TUT.mined>=5||!!tutFrame()},
+ {c:'By hand',t:'mine',hl:'gun',txt:()=>`Zap ore: ${tK('pick the Zapper ('+KL('f')+') and hold fire','pick the Zapper and hold the yellow button')} on an iron or copper crystal; aim at one to read its name. 3 zaps = 1 ore, and the HQ furnace smelts it into plates. <b>${Math.min(TUT.mined,5)}/5</b>`,done:()=>TUT.mined>=5||!!tutFrame()},
  {c:'By hand',t:'craft',hl:'gun',txt:()=>{const c=TUT_NEED();return `Craft parts for a miner: walk into the HQ, ${tK('click its workbench with the Zapper','tap FIRE on its workbench')}, then press <b>Queue miner parts</b>. The bench's screens show what it is making and what comes next. The amber mark on the compass, top of the screen, points to the HQ. Need ${Object.keys(c).map(k=>ic(k)+Math.min((inv[k]||0)+(pack[k]||0),c[k])+'/'+c[k]).join(' ')}`},done:()=>!!tutFrame()||tutHave(TUT_NEED(),k=>(inv[k]||0)+(pack[k]||0))},
  {c:'By hand',t:'take',hl:null,txt:()=>`Pack them: ${tK('press <b>'+KL('g')+'</b> at the HQ, or','')} press <b>Take miner parts</b> in the HQ panel. Away from the HQ you build from your backpack (${tK(KL('tab'),'the Pack chip')} to look inside).`,done:()=>tutBuilt(tutFrame())||tutHave(tutOwed(),k=>pack[k]||0)},
  // 2 · first miner
@@ -55,33 +63,42 @@ const TUT_STEPS=[
  {c:'Second ore',t:'bp',hl:null,txt:()=>`Ammo needs ${ic('fe')} iron and ${ic('cu')} copper. Save your miner: ${tK('click it with the Zapper','tap FIRE on it')} and press <b>Save as blueprint</b>. It is named after what it does; type over the name to change it.`,done:()=>(typeof BPS!=='undefined'&&BPS.length>0)||tutTwoOres()},
  {c:'Second ore',t:'miner2',hl:'bp',txt:()=>{const s=tutOresMined(),need=s.has('io')?'co':'io';return `Pick <b>Blueprint</b>${tK(` (${KL('4')})`,'')} and place a copy over a ${ic(need)} ${oreN(need)} ore node (${tK('<b>'+KL('m')+'</b> opens the map','tap the minimap for the map')}: it shows the ore you have uncovered so far, and the fog lifts as you walk; the <b>Ore</b> view, ${tK(KL('v'),'the View button')}, marks the deposits round you), then weld the frame and its modules.${tutCraft()}`},done:tutTwoOres},
  {c:'Second ore',t:'belt2',hl:'belt',txt:()=>`Belt it to an HQ intake too. For now both ores feed the HQ, which smelts them into the plates you craft with.`,done:()=>(TUT.oreIn.io>0&&TUT.oreIn.co>0)||TUT.pl.fe+TUT.pl.cu>0},
- // 4 · smelters, one per ore, so each plate gets its own belt to the assembler
+ // 4 · a turret before the first raid (10:00). It is loaded by hand here; the ammo line feeds it later
+ {c:'Defence',t:'tuf',hl:'frame',txt:()=>`${tutRaid()} It walks up from the blinking red mark on the compass and the minimap, and the HQ's roof guns only cover the HQ itself. Place a <b>1×1×1 Frame</b> on open ground on that side of your base, on yellow power tiles, and weld it.${tutCraft()}`,done:()=>{const f=tutTur();return f&&!f.ghost}},
+ {c:'Defence',t:'tufit',hl:'module',txt:()=>{const f=tutTur();return `${tutRaid()} Make it a turret: ${tutChips(f,TUR_MODS)} or ${tutLayBtn('turret')}. The gun goes on top and reaches 30 m; walls, machines and rock block its shots.`},done:()=>tutAll(tutTur(),TUR_MODS)},
+ {c:'Defence',t:'tuweld',hl:'gun',txt:()=>tutRaid()+' '+tutWeldTxt(tutTur(),TUR_MODS)+tutCraft(),done:()=>tutDone(tutTur(),TUR_MODS)},
+ {c:'Defence',t:'tuload',hl:'gun',txt:()=>{const f=tutTur();return `${tutRaid()} Load it: take ${ic('am')} ammo in the HQ panel (<b>+10</b>), then hold the Zapper on the turret. <b>${Math.min(f?f.st.am||0:0,10)}/10</b>`+(tutPow(f)?'':' <b>It has no power yet.</b>')},done:()=>tutArmed()&&(TUT.armed=1)},
+ // 5 · smelters, one per ore, so each plate gets its own belt to the assembler
  {c:'Smelter',t:'smf',hl:'frame',txt:()=>`A smelter turns ore into plates. Pick <b>Frame</b> and press it again (or ${KL('e')}) until it reads <b>1×1×2</b>, a tower. Place it on open ground between your miners, inside the yellow power range markers, and weld it.${tutCraft()}`,done:()=>{const f=tutSm();return f&&!f.ghost}},
  {c:'Smelter',t:'smfit',hl:'module',txt:()=>{const f=tutSm();return `Fit the smelter: ${tutChips(f,SM_MODS)} or ${tutLayBtn('smelter')}. The fan must touch the furnace: without it the furnace overheats, slows down and in the end burns out.`},done:()=>tutAll(tutSm(),SM_MODS)},
  {c:'Smelter',t:'smweld',hl:'gun',txt:()=>tutWeldTxt(tutSm(),SM_MODS)+tutCraft()+(tutPow(tutSm())||tutSm()&&tutSm().ghost?'':' Keep it within 34 m of the HQ for power.'),done:()=>tutDone(tutSm(),SM_MODS)},
  {c:'Smelter',t:'sm2',hl:'bp',txt:()=>`One smelter per ore keeps iron and copper on separate belts. Save this smelter as a blueprint (${tK('click it','tap FIRE on it')}, <b>Save as blueprint</b>) and place a copy beside it, facing the same way. Weld it. <b>${Math.min(tutSms().length,2)}/2</b>${tutCraft()}`,done:()=>tutSms().length>=2},
- // 5 · assembler
+ // 6 · assembler
  {c:'Assembler',t:'asf',hl:'frame',txt:()=>`An assembler turns 1 iron + 1 copper plate into 8 ${ic('am')} ammo. Pick <b>Frame</b> until it reads <b>1×2×2</b>, place it in front of the smelters' yellow outputs and weld it.${tutCraft()}`,done:()=>{const f=tutAsm();return f&&!f.ghost}},
  {c:'Assembler',t:'asfit',hl:'module',txt:()=>{const f=tutAsm();return `Fit the assembler: ${tutChips(f,ASM_MODS)} or ${tutLayBtn('asm')}. Two input ports, one per plate. The arm needs the 2 slots beside its column clear to swing. Its recipe starts on Ammo (click it to change).`},done:()=>tutAll(tutAsm(),ASM_MODS)&&tut2in(tutAsm())},
  {c:'Assembler',t:'asweld',hl:'gun',txt:()=>tutWeldTxt(tutAsm(),ASM_MODS)+' The arm takes a circuit and 2 motors.'+tutCraft(),done:()=>tutDone(tutAsm(),ASM_MODS)&&tut2in(tutAsm(),1)},
- // 6 · the line
- {c:'Ammo line',t:'smfeed',hl:'belt',txt:()=>`Now switch the ore over: take up the miners' belts to the HQ (${tK('Disassemble, '+KL('x'),'Disassemble')}), then belt the iron miner into one smelter and the copper miner into the other. Plates made: ${ic('fe')}${TUT.pl.fe?'✓':'☐'} ${ic('cu')}${TUT.pl.cu?'✓':'☐'}`+(tutSms().some(b=>FURN[b.fu])?' <b>A furnace is not set to Plates: click it and pick Plates.</b>':''),done:()=>TUT.pl.fe>0&&TUT.pl.cu>0},
+ // 7 · the line
+ {c:'Ammo line',t:'smfeed',hl:'belt',txt:()=>`Now switch the ore over: take up the miners' belts to the HQ (${tK('Disassemble, '+KL('x'),'Disassemble')}), then belt the iron miner into one smelter and the copper miner into the other. Belts may cross: drag straight across, then weld the junction ghost that appears. Plates made: ${ic('fe')}${TUT.pl.fe?'✓':'☐'} ${ic('cu')}${TUT.pl.cu?'✓':'☐'}`+(tutSms().some(b=>FURN[b.fu])?' <b>A furnace is not set to Plates: click it and pick Plates.</b>':''),done:()=>TUT.pl.fe>0&&TUT.pl.cu>0},
  {c:'Ammo line',t:'asfeed',hl:'belt',txt:()=>{const f=tutAsm();return `Belt each smelter's yellow output into its own blue input on the assembler. Look at a machine to see its progress bar. First ammo: ${ic('am')} <b>${Math.min(TUT.am,8)}/8</b>`+(f&&f.ar?' <b>Its recipe is not Ammo: click it and pick Ammo.</b>':'')+(tutPow(f)?'':' <b>It has no power yet.</b>')},done:()=>TUT.am>=8},
- {c:'Ammo line',t:'ammo',hl:'belt',txt:()=>`Belt the ammo from the assembler's yellow output to an HQ intake. The HQ's roof guns fire it at the enemies. ${ic('am')} delivered <b>${Math.min(TUT.amIn,8)}/8</b>`,done:()=>TUT.amIn>=8},
+ {c:'Ammo line',t:'ammo',hl:'belt',txt:()=>`Belt the ammo from the assembler's yellow output to an HQ intake. The HQ's roof guns fire it, and you can take some along for turrets. ${ic('am')} delivered <b>${Math.min(TUT.amIn,8)}/8</b>`,done:()=>TUT.amIn>=8},
+ // 8 · what comes after
+ {c:'Hold the line',t:'tufeed',hl:'split',txt:()=>`${tutRaid()} Feed your turret: aim <b>Router</b>${tK(` (${KL('6')})`,'')} at the ammo belt, weld its ghost, and belt from the router to the turret's blue input.`,done:tutTurFed},
+ {c:'Hold the line',t:'coal',hl:'bp',txt:()=>`More power: the HQ gives 30 MW, and an ammo line with a turret wants about <b>40 MW</b>. Put a miner on ${ic('coal')} coal and belt it to an HQ intake: burning it adds 75 MW. Out of power range? Chain relays to it.`,done:()=>TUT.coalIn>0||blds.some(b=>tutLive(b)&&b.fsup>0)},
+ {c:'Next goal',t:'goal',hl:'module',txt:()=>`Tier 2 opens when belts bring the HQ ${Object.entries(TIERS[1]).map(([k,v])=>v+' '+ic(k)+' '+IT[k].n.toLowerCase()+'s').join(', ')}. Start with rods: a <b>1×2×1 Frame</b> with a Press, power and two ports turns iron plates into them. Rods delivered <b>${Math.min(deliv.rod||0,10)}/10</b>`,done:()=>tier>1||['rod','gear','motor'].some(k=>(deliv[k]||0)>=10)},
 ];
 const tutBtns=()=>Object.assign({},tbs,{frame:frBtn,module:modBtn,bp:typeof bpBtn!=='undefined'?bpBtn:null});
 const tutClear=()=>{const B=tutBtns();for(const k in B)if(B[k])B[k].classList.remove('tut')};
 const tutOff=s=>s==='skip'||s==='done2';
-function tutInit(){TUT={on:false,i:0,seed:hq,mined:0,belted:0,oreIn:{io:0,co:0},pl:{fe:0,cu:0},am:0,amIn:0,shown:-1};let s=null;try{s=localStorage.getItem('fs-tut')}catch(e){}TUT.on=!tutOff(s);tutClear()}
+function tutInit(){TUT={on:false,i:0,seed:hq,mined:0,belted:0,oreIn:{io:0,co:0},pl:{fe:0,cu:0},am:0,amIn:0,coalIn:0,armed:0,shown:-1};let s=null;try{s=localStorage.getItem('fs-tut')}catch(e){}TUT.on=!tutOff(s);tutClear()}
 function tutEnd(how){TUT.on=false;try{localStorage.setItem('fs-tut',how==='done'?'done2':how)}catch(e){}tutClear();
- if(how==='done')toast('Ammo line online! Ore → smelter → assembler → HQ guns. A furnace can also make steel from iron plates, coal and heat: click one to change it, and fit a burner beside it. For more speed, cool it with water: a condenser, pipes and a water jacket in place of the fan. Next: walking enemies can only come up the ramps, so guard the top of a ramp with a gun frame (gun mount on top, armour, input port, power) fed by an ammo belt. It reaches 30 m and drops a small enemy without armour with one shot. Threat, under the minimap, is what the next raid can spend on enemies: about one point for a small one, more for size, armour, wings or blades. Machines raise it: only a little up here, much more down below and further out. Turrets never do, and air filters lower it. Feeling ready? The Taunt button there'+(isTouch()?'':` (${KL('n')})`)+' calls the next raid at once. Walls and machines block its shots, so give it a clear view or mount it high. No two raids are alike: each fabricator grows several designs, then spends more on the traits that worked and drops the ones that failed. Against guns alone it buys armour plates, against arc towers lightning spikes, so mix your weapons. Destroying a fabricator ends its family. The map ('+(isTouch()?'tap the minimap':KL('m'))+') marks the fabricators you have found: walk to lift its fog. Enemies leave liquid metal where they fall: walk by and it flows into your backpack. Nothing uses it yet, so store it in the HQ',1)}
+ if(how==='done')toast('Tutorial done. The next goal is on top of the screen. Ready for a bigger fight? '+(isTouch()?'Tap Taunt under the minimap':KL('n')+' calls the next raid at once'))}
 // counters: hand-mined ore, belt deliveries into the HQ, plates the smelter makes, ammo the arm makes
-const _tutFire=fire;fire=function(){const h=mineHits;_tutFire.apply(this,arguments);if(h===2&&mineHits===0)TUT.mined++};
-const _tutAccept=accept;accept=function(t,item,sx,sy){const r=_tutAccept(t,item,sx,sy);if(r&&t===hq){const s=laneAt(sx,sy);if(s&&s.t==='belt'){TUT.belted++;if(item==='am')TUT.amIn++;if(item in TUT.oreIn)TUT.oreIn[item]++}}return r};
+const _tutFire=fire;fire=function(){const n=()=>(inv.io||0)+(inv.co||0),h=n();_tutFire.apply(this,arguments);if(n()>h)TUT.mined++};
+const _tutAccept=accept;accept=function(t,item,sx,sy){const r=_tutAccept(t,item,sx,sy);if(r&&t===hq){const s=laneAt(sx,sy);if(s&&s.t==='belt'){TUT.belted++;if(item==='am')TUT.amIn++;if(item==='coal')TUT.coalIn++;if(item in TUT.oreIn)TUT.oreIn[item]++}}return r};
 let tutIn=false;const _tutFA=frameAccept;frameAccept=function(){tutIn=true;try{return _tutFA.apply(this,arguments)}finally{tutIn=false}};
 const _tutSt=stAdd;stAdd=function(b,k,n){const r=_tutSt(b,k,n);if(r&&!tutIn&&TUT.on&&b.mods){if((k==='fe'||k==='cu')&&tutHas(b,'furnace',1))TUT.pl[k]+=n||1;if(k==='am'&&tutHas(b,'arm',1))TUT.am+=n||1}return r};
 // "Lay them out for me": ghosts the missing modules where the preset puts them (the player still pays and welds each one)
-function tutLay(w){const f=w==='smelter'?tutSm():tutAsm(),P_=PRESET[w];if(!f){toast('Place the frame first',1);return}if(f.t!==P_.fr){toast('That only works on a '+DEF[P_.fr].n+'; fit the modules by hand',1);return}if(f.ghost){toast('Weld the frame first',1);return}
+function tutLay(w){const f=w==='smelter'?tutSm():w==='turret'?tutTur():tutAsm(),P_=PRESET[w];if(!f){toast('Place the frame first',1);return}if(f.t!==P_.fr){toast('That only works on a '+DEF[P_.fr].n+'; fit the modules by hand',1);return}if(f.ghost){toast('Weld the frame first',1);return}
  const left={};for(const m of f.mods)left[m.k]=(left[m.k]||0)+1;let n=0,blocked=0;
  for(const[k,cv,cd]of P_.m){if(left[k]>0){left[k]--;continue}const vx=cv.map(c=>canon(f,c[0],c[1],c[2])),face=MOD[k].rule==='port'?cdir(f,cd||'front'):k==='fan'?fanFace(f,vx):-1;
   if(modFit(f,k,vx,face)){blocked++;continue}f.mods.push({k,vx,face,ghost:1,paid:0,wp:0,p:0});frameCalc(f);n++}

@@ -10,15 +10,15 @@ const DEF={
  gen:{n:'Coal Generator',cost:{fe:30,cu:50},hp:300,pol:5,d:'3×4, one input slot. Burns 15 coal/min for 75 MW.'},
  turret:{n:'Gun Turret',cost:{fe:40,cu:20},hp:350,d:'2×2, 30 m range, 150 ammo/min while firing.'},
  wall:{n:'Wall',cost:{fe:3,cu:3},hp:700,d:'Enemies path around or chew through.'},
- junc:{n:'Junction',cost:{fe:4,cu:2},hp:60,d:'Belts cross straight through both ways. Drag a belt across another to add one, or aim at a belt to swap it in.'},
- split:{n:'Router',cost:{fe:4,cu:4},hp:60,d:'Takes items from any side and hands them out to the other three in turn. Aim at a belt to swap it in.'},
+ junc:{n:'Junction',cost:{fe:4,cu:2},hp:60,d:'Belts cross straight through both ways. Drag a belt across another and its ghost goes in by itself, or aim at a belt to swap it in. Weld it with the Zapper.'},
+ split:{n:'Router',cost:{fe:4,cu:4},hp:60,d:'Takes items from any side and hands them out to the other three in turn. Goes down as a ghost: aim at a belt to swap it in, then weld it with the Zapper.'},
  tesla:{n:'Tesla Coil',cost:{fe:40,cu:100,ic:20},hp:400,pow:20,tier:2,d:'2×2. Chain lightning, 20 m. Power only.'},
  scrub:{n:'Scrubber',cost:{fe:50,cu:50,ic:10},hp:300,pow:10,pol:-8,tier:2,d:'3×3. Cleans smoke out of the air and lowers Threat while it runs.'},
  uplink:{n:'Uplink',cost:{fe:500,cu:500,ic:150},hp:1500,pow:50,tier:3,d:'6×6. Feed it 500 circuits to win.'}};
 const TOOLS=['gun','belt','miner','smelter','asm','gen','turret','wall','split','junc','tesla','scrub','uplink','del'];
 const REC=[{n:'Ammo',in:{fe:1,cu:1},out:'am',k:8,tm:4},{n:'Circuit',in:{fe:1,wire:3},out:'ic',k:1,tm:6}];
 // guns: damage a shot, seconds between shots, reach in tiles (v1.79: about twice as strong). arc: damage to each drone it jumps to
-const TUR={gun:{dmg:45,cd:.4,R:15},hq:{dmg:14,cd:.5,R:14},arc:{dmg:60,cd:1.2,R:10}};
+const TUR={gun:{dmg:45,cd:.4,R:15},hq:{dmg:14,cd:.5,R:7},arc:{dmg:60,cd:1.2,R:10}};
 const EN={crawl:{hp:30,spd:2.2,dmg:8,rate:.6,r:.3,c:'#e04848',cost:1,k:1.4},brute:{hp:220,spd:1.1,dmg:45,rate:1.1,r:.6,c:'#b02a6e',cost:4,k:2.6,tall:4},fly:{hp:45,spd:2.8,dmg:9,rate:.5,r:.35,c:'#ff9a2e',cost:3,k:1.6,fly:1}};
 const enS=t=>EN[t]&&EN[t].like||t; // which of the three old kinds an enemy sounds and moves the air like (bred enemies: 85-evolve.js)
 const EH={crawl:.6,brute:1.4,fly:5};

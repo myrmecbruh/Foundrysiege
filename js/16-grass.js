@@ -157,14 +157,15 @@ function drawGrass(SKY,fog,fd,T){if(!VIS.clut)return;if(!grassP)initGrass();
 
 // ---------- Grass tab (debug panel): absolute-unit settings, saved in localStorage 'fs-grass' ----------
 // defaults = alien flora in mixed clusters (v1.20). colA/colB tint the soil under clusters (06-ground2d.js).
-const GRSDEF={look:'alien',size:2,dens:70,clusters:250,csize:2.5,dist:45,bright:100,glow:100,sway:.06,gust:0,wdir:37,hour:12,daylen:480,freeze:0,colA:'#3a3442',colB:'#2c3a30'};
-let GRS=Object.assign({},GRSDEF);try{const sv=JSON.parse(localStorage.getItem('fs-grass')||'{}');if(sv.look===GRSDEF.look)Object.assign(GRS,sv)}catch(e){} // settings saved before the alien flora are replaced once
+const GRSDEF={look:'alien',size:2,dens:70,clusters:250,csize:2.5,dist:45,bright:100,glow:100,sway:.06,gust:0,wdir:37,hour:12,daylen:720,freeze:0,colA:'#3a3442',colB:'#2c3a30'};
+let GRS=Object.assign({},GRSDEF);try{const sv=JSON.parse(localStorage.getItem('fs-grass')||'{}');if(sv.look===GRSDEF.look){if(!sv.dl2&&sv.daylen===480)delete sv.daylen;/* the old standard day, 8 minutes (before v2.21) */Object.assign(GRS,sv)}}catch(e){} // settings saved before the alien flora are replaced once
 const GRSL=[['Alien flora'],['size','Plant size','x',.5,6,.05],['dens','Plants per cluster','%',10,300,5],['clusters','Clusters per hectare','',5,250,1],['csize','Cluster size','m',.5,8,.1],['dist','Draw distance','m',10,120,1],['bright','Brightness','%',30,200,1],['glow','Glow','%',0,300,5],
  ['Wind'],['sway','Sway in gusts','',0,1.5,.01],['gust','Gust speed','m/s',0,30,.1],['wdir','Wind direction','deg',0,359,1],
  ['Sky'],['hour','Time of day','h',0,24,.1],['daylen','Length of a full day','s',30,1800,10]];
-function grsSave(){try{localStorage.setItem('fs-grass',JSON.stringify(GRS))}catch(e){}}
+function grsSave(){try{localStorage.setItem('fs-grass',JSON.stringify({...GRS,dl2:1}))}catch(e){}}
 function grsHour(){if(todFrozen!==null)return((((todFrozen)%1)+1)%1*24+6)%24;return((((tod0+time/GRS.daylen+.03*Math.sin(time/97))%1)+1)%1*24+6)%24} // clock hour the sky shows now
 function grsSetHour(h){if(todFrozen!==null){todFrozen=(h-6)/24;return}tod0=(h-6)/24-time/GRS.daylen-.03*Math.sin(time/97)}
+const DAWN=7.5;{const _n=newGame;newGame=function(){_n.apply(this,arguments);grsSetHour(DAWN)}} // a new game starts in the morning; a saved one goes on at its own hour (78-save.js)
 function grassUI(){const el=$('tabG');if(!el)return;GRS.hour=grsHour();
  el.innerHTML=GRSL.map(r=>r.length===1?`<div class="lbl">${r[0]}</div>`:`<label>${r[1]}<span id="gv_${r[0]}">${(+GRS[r[0]]).toFixed(r[5]<1?2:r[5]<1.5&&r[5]!==1?1:0)} ${r[2]}</span><input type="range" min="${r[3]}" max="${r[4]}" step="${r[5]}" value="${GRS[r[0]]}" data-g="${r[0]}"></label>`).join('')
   +`<div class="lbl">Colours</div><label class="ck">Soil stain A<input type="color" data-g="colA" value="${GRS.colA}"></label><label class="ck">Soil stain B<input type="color" data-g="colB" value="${GRS.colB}"></label><label class="ck">Freeze time of day<input type="checkbox" data-g="freeze" ${GRS.freeze?'checked':''}></label><div class="row"><button id="grReset">Reset flora &amp; sky</button></div><div class="row"><button id="grCopy">Copy settings</button></div>`;
