@@ -4,7 +4,7 @@ run(function () {
   var d = app.open(new File(SH_DIR + "sh_" + KIND + ".png")); d.changeMode(ChangeMode.RGB); d.selection.selectAll(); d.selection.copy(); d.close(SaveOptions.DONOTSAVECHANGES);
   doc = app.documents.add(512, 512, 72, "fx_shade_" + KIND, NewDocumentMode.RGB, DocumentFill.TRANSPARENT); bw();
   var g = mapBegin("map shadow"), l = add(g, 0); doc.activeLayer = l; var p = doc.paste(); p.name = "sky shade (Blender)"; p.invert();
-  p.adjustLevels(16, { stalker: 115, wraith: 78, colossus: 225, fabricator: 235 }[KIND], 1.0, 0, 255); // small and flying ones throw a pale shade: stretch it, the game sets the strength p.applyGaussianBlur(3);
+  p.adjustLevels(16, { stalker: 115, wraith: 78, colossus: 225, fabricator: 235, drone: 82 }[KIND], 1.0, 0, 255); // small and flying ones throw a pale shade: stretch it, the game sets the strength p.applyGaussianBlur(3);
   // a darker heart right under the body, where hardly any sky gets in
   var h = p.duplicate(); h.name = "heart"; h.adjustLevels(90, 255, 0.8, 0, 255); h.applyGaussianBlur(9); h.blendMode = BlendMode.SCREEN; h.opacity = 55;
   // nothing may touch the border of the picture
