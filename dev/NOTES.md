@@ -815,7 +815,7 @@ Test: node dev/world-test.js [dir] [screenshot prefix].
 - By hand: E, or Conveyor again, sets a height (EVB.z); evLay lays the next lane at it. Highest level 6 m (EVMAX). Routers and junctions stay on the ground, a ramp is never swapped for one.
 - evErr = what fits where. canPlace refuses buildings that would reach a belt overhead. Supports are drawn only (evMasts) and block nothing being built; you bump into them.
 - Older saves (no world.ev): evAdopt turns lifts into ramps; where there is no room the lift stays (m.lift, js/77-lift.js) and changes as soon as there is. New ports never get one.
-- Look: models/elevated, look A; B and C are on the model picker. Since v2.33 baked at 2048 and finished in Photoshop on the PC (layered file there: foundry-siege-models/elevated/ps/elev.psd).
+- Look: models/elevated, support A with girder and hinge B (user's picks, v2.34); round parts need 14 sides or more to shade smooth. Since v2.33 baked at 2048 and finished in Photoshop on the PC (layered file there: foundry-siege-models/elevated/ps/elev.psd).
 - Test: node dev/elevated-test.js . (30 s). tutorial-test.js takes a map seed as second argument.
 
 ## v2.32 – HQ guns back to 28 m (user, Dec 24: "Early raid should be early warnings. No need to lower range")
