@@ -19,13 +19,13 @@ Object.assign(MOD,{
  pport:{n:'Pipe port',v:[[0,0,0]],cost:{fe:2,cu:1},rule:'port',c:'#6a9c12',d:'Joins the machine to the pipe on the side it faces. Bottom layer.'},
  jacket:{n:'Water jacket',v:MOD.fan.or[0],cost:{cu:6,fe:4},c:'#2d8fc6',d:'Cools the furnace or generator it touches with water, and lets it run at 1.5 times its speed. Uses 10 water a minute while the machine works. It replaces the fan and needs no outer face, but the machine needs a pipe port.'},
  cond:{n:'Condenser',v:CUBE,cost:{motor:1,fe:8,cu:8},pow:20,c:'#5f7f9a',d:'Pulls water out of the air anywhere: 30 a minute, for a lot of power. Enough for three water jackets.'},
- pump:{n:'Water pump',v:SLAB,cost:{motor:2,gear:2,fe:6},rule:'bottom',pow:10,c:'#5f7f9a',d:'Bottom layer, on a brine pool of the Brine Stairs: 240 water a minute.'}});
+ pump:{n:'Water pump',v:SLAB,cost:{motor:2,gear:2,fe:6},rule:'bottom',pow:10,c:'#5f7f9a',d:'Bottom layer, in the shallows of a lake, pond or stream, or on a brine pool: 240 water a minute.'}});
 MOD.pport.or=MOD.power.or;MOD.jacket.or=MOD.fan.or;MOD.cond.or=[CUBE.map(v=>v.slice())];MOD.pump.or=MOD.drill.or;WORK.cond=WORK.pump=1;
 for(const k of FLM_K){MODS.push(k);MC[k]=hx(MOD[k].c);BM_ICON.push(k)}BM_ICON.push('pipe');
 BM_FAM.find(f=>f.n==='Logistics').k.push('pport');BM_FAM.find(f=>f.n==='Environment').k.splice(1,0,'jacket','cond','pump');
 {const _f=modFit;modFit=function(b,k,vx,face){const e=_f(b,k,vx,face);if(e)return e;
   if(k==='pport'){if(vx[0][2])return 'Pipe ports go on the bottom layer';if(b.up)return 'Pipes can\'t reach a machine on legs'}
-  if(k==='pump'&&!vx.every(v=>rgPool(b.x+(v[0]>>1),b.y+(v[1]>>1))))return 'The whole pump must stand on a brine pool';return null}}
+  if(k==='pump'&&!vx.every(v=>wtPump(b.x+(v[0]>>1),b.y+(v[1]>>1))))return 'The whole pump must stand in shallow water or on a brine pool';return null}}
 // ---------- networks ----------
 const flPipe=b=>!!b&&b.t==='pipe'&&!b.dead,flAt=(x,y)=>{const b=LG.get(y*LW+x);return flPipe(b)?b:null};
 // what a pipe joins on side d: [kind, the other one], kind 1 pipe, 2 pipe at the far end of an arch, 3 machine; null = nothing

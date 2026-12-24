@@ -13,7 +13,7 @@ const RG={on:false,dep:true,keep:new Set(),spare:[],C:150,T:7,home:[HW/2,HH/2],c
 const rgNs=(x,y,s)=>{x/=s;y/=s;const a=Math.floor(x),b=Math.floor(y);x-=a;y-=b;x=x*x*(3-2*x);y=y*y*(3-2*y);const h=a*7919+b*104729,p=hash(h),q=hash(h+7919),r=hash(h+104729),t=hash(h+112648);return(p*(1-x)+q*x)*(1-y)+(r*(1-x)+t*x)*y}; // vnoise without the small functions, about twice as fast
 const RG_N=6,RG_RING1=[1,2,3,1,2,3,1,2],RG_FAR=[6,4,6,5,1,6,2,3];
 const rgHome=(cx,cy)=>cx>=-FM/CS&&cy>=-FM/CS&&cx<(HW+FM)/CS&&cy<(HH+FM)/CS; // chunks of the plateau map
-function rgFresh(){if(RG.seed===mapSeed&&RG.cell.size<3000&&RG.land.size<700)return;RG.seed=mapSeed;RG.cell=new Map();RG.land=new Map();RG.gl=new Map();RG.lx=NaN}
+function rgFresh(){if(RG.seed===mapSeed&&RG.cell.size<3000&&RG.land.size<1000)return;RG.seed=mapSeed;RG.cell=new Map();RG.land=new Map();RG.gl=new Map();RG.lx=NaN}
 // one region: its middle and kind. The three near kinds lie round the plateau, then brine and lodestone, embers further out
 function rgCell(i,j){const k=chK(i,j);let c=RG.cell.get(k);if(c)return c;const r=chRand(i,j,21),q=Math.max(Math.abs(i),Math.abs(j)),x=RG.home[0]+(i+(r()-.5)*.3)*RG.C,y=RG.home[1]+(j+(r()-.5)*.3)*RG.C;let t=0;
  if(q){const a=(Math.atan2(j,i)/(2*PI)+1)*8*q,n=Math.round(a)%(8*q),o=Math.abs(mapSeed)%(8*q);t=q===1?RG_RING1[(n+o)%8]:q===2?((n+o)%8===5?1+Math.floor(r()*3):4+(n+o)%2):RG_FAR[Math.floor(r()*8)]}
@@ -49,12 +49,13 @@ function rgBlock(bx,by){const key='b'+chK(bx,by);let l=RG.land.get(key);if(l)ret
   m.tiers.push(T1);
   if(two){const T2=big?mk(ca+(r()-.5)*6,cb+s2*(B*.3),A*(.4+r()*.16),B*(.36+r()*.12),1):mk(ca-sg*1.2,cb+s2*8.2,A-4.8,7.4,1);ramp(T2,(1-ax)*2+(s2>0?1:0),(ax?T2.y:T2.x)+(big?(r()-.5)*T2[ax?'b':'a']*.7:0));m.tiers.push(T2)}
   l.push(m);return 1};
+ if(wtBlock(bx,by))return l; // a valley or a lake instead (97-water.js)
  const x0=bx*2*CS,y0=by*2*CS;let home=false;for(let j=0;j<2;j++)for(let i=0;i<2;i++)if(rgHome(bx*2+i,by*2+j))home=true;
  if(home||!add(x0,y0,2*CS))for(let j=0;j<2;j++)for(let i=0;i<2;i++)if(!rgHome(bx*2+i,by*2+j))add(x0+i*CS,y0+j*CS,CS);return l}
-function rgLand(cx,cy){if(!RG.on||rgHome(cx,cy))return null;if(cx===RG.lx&&cy===RG.ly&&RG.seed===mapSeed)return RG.ll;rgFresh();const key=chK(cx,cy);let L=RG.land.get(key);if(L===undefined){L=null;const x=cx*CS,y=cy*CS;for(const m of rgBlock(Math.floor(cx/2),Math.floor(cy/2)))if(x>=m.box[0]&&x<m.box[2]&&y>=m.box[1]&&y<m.box[3])L=rgMake(cx,cy,m);if(!L){const p=rgPit(cx,cy);if(p)L=rgSink(cx,cy,p)}RG.land.set(key,L)}RG.lx=cx;RG.ly=cy;return RG.ll=L}
+function rgLand(cx,cy){if(!RG.on||rgHome(cx,cy))return null;if(cx===RG.lx&&cy===RG.ly&&RG.seed===mapSeed)return RG.ll;rgFresh();const key=chK(cx,cy);let L=RG.land.get(key);if(L===undefined){L=null;const x=cx*CS,y=cy*CS,bx=Math.floor(cx/2),by=Math.floor(cy/2),M=rgBlock(bx,by).find(m=>x>=m.box[0]&&x<m.box[2]&&y>=m.box[1]&&y<m.box[3]);if(M)L=rgMake(cx,cy,M);else{const p=wtBlock(bx,by)?null:rgPit(cx,cy);L=p?rgSink(cx,cy,p):wtDig(cx,cy)}RG.land.set(key,L)}RG.lx=cx;RG.ly=cy;return RG.ll=L}
 // where brine stands (below .4) and where the ground cracks glow (above .6), at a tile place
 const rgWet=(x,y)=>{const o=Math.abs(mapSeed)%7919;return rgNs(x+o+1300,y+o,15)*.7+rgNs(x+o,y+o+1700,5.5)*.3},rgHot=(x,y)=>{const o=Math.abs(mapSeed)%7919;return rgNs(x+o+2300,y+o,17)*.7+rgNs(x+o,y+o+2700,7)*.3};
-const rgPool=(x,y)=>RG.on&&!rgHome(Math.floor(x/CS),Math.floor(y/CS))&&rgW(x,y)[4]>.3&&rgWet(x,y)<.42;
+let rgPool=(x,y)=>RG.on&&!rgHome(Math.floor(x/CS),Math.floor(y/CS))&&rgW(x,y)[4]>.3&&rgWet(x,y)<.42;
 function rgMake(cx,cy,M){const q=M.q,H=PL.H,T=RG.T,n=2*CS+1,o=Math.abs(mapSeed)%7919,h=new Float32Array(n*n).fill(-H),core=new Uint8Array(n*n),hx=q.hex,pw=q.pw,[X0,Y0,X1,Y1]=M.box,LR=RG_LR,HR=RG_HR,big=X1-X0>CS,lim=big?13:7;let any=0;
  for(let j=0,i=0;j<n;j++)for(let m=0;m<n;m++,i++){const x=cx*CS+m/2,y=cy*CS+j/2,bd=Math.min(x-X0,y-Y0,X1-x,Y1-y);if(bd<1.5)continue;let g=0,N,wd,ex=x,ey=y;
   for(const t of M.tiers){if(t.base&&g<T-.05)break;let f=0;const r0=(Math.pow(Math.pow(Math.abs(x-t.x)/t.a,pw)+Math.pow(Math.abs(y-t.y)/t.b,pw),1/pw)-1)*Math.min(t.a,t.b);let near=0;
@@ -80,12 +81,12 @@ function rgY(x,z){const cx=Math.floor(x/CM),cy=Math.floor(z/CM),L=rgLand(cx,cy);
 function rgK(x,y){const cx=Math.floor(x/CS),cy=Math.floor(y/CS),L=rgLand(cx,cy);return L?L.k[(y-cy*CS)*CS+x-cx*CS]:0}
 
 // ---- on the graphics card ----
-// RG.tex: ground heights of the CH_N x CH_N chunks round you, a metre apart, wrapping like the splat map (06-ground2d.js), for LIFT_GLSL. The plateau's heights are in it too.
+// RG.tex: ground heights (red) and metres inside the shore of a body of liquid (green, 97-water.js) of the CH_N x CH_N chunks round you, a metre apart, wrapping like the splat map (06-ground2d.js), for LIFT_GLSL. The plateau's heights are in it too.
 // RG.t1, RG.t2: how much of each region is where, RG_WT texels a chunk (regions 1-4 in t1, 5-6 in t2; t2 also has rgWet and rgHot), for the ground shader.
 const RG_WT=24,RG_NM=CH_N*CM;Object.assign(RG,{tex:null,t1:null,t2:null,slot:[],mesh:new Map(),pc:[0,0],warm:''});
 function rgTick(){if(!PL.on)return;const G=gl,a=Math.floor(P.x/CM),b=Math.floor(P.z/CM);RG.pc=[(a+.5)*CM,(b+.5)*CM];
  if(!RG.tex){const mk=(u,n,i,f,t,fl,wr)=>{const x=G.createTexture();G.activeTexture(G.TEXTURE0+u);G.bindTexture(G.TEXTURE_2D,x);G.texImage2D(G.TEXTURE_2D,0,i,n,n,0,f,t,null);for(const p of[G.TEXTURE_MIN_FILTER,G.TEXTURE_MAG_FILTER])G.texParameteri(G.TEXTURE_2D,p,fl);for(const p of[G.TEXTURE_WRAP_S,G.TEXTURE_WRAP_T])G.texParameteri(G.TEXTURE_2D,p,G.REPEAT);return x};
-  RG.tex=mk(4,RG_NM,G.R32F,G.RED,G.FLOAT,G.NEAREST);RG.t1=mk(6,CH_N*RG_WT,G.RGBA,G.RGBA,G.UNSIGNED_BYTE,G.LINEAR);RG.t2=mk(6,CH_N*RG_WT,G.RGBA,G.RGBA,G.UNSIGNED_BYTE,G.LINEAR);G.activeTexture(G.TEXTURE0);RG.slot=[]}
+  RG.tex=mk(4,RG_NM,G.RG32F,G.RG,G.FLOAT,G.NEAREST);RG.t1=mk(6,CH_N*RG_WT,G.RGBA,G.RGBA,G.UNSIGNED_BYTE,G.LINEAR);RG.t2=mk(6,CH_N*RG_WT,G.RGBA,G.RGBA,G.UNSIGNED_BYTE,G.LINEAR);G.activeTexture(G.TEXTURE0);RG.slot=[]}
  // what is out of date, nearest first: everything at once on a new map, later two chunks a frame
  const id=mapSeed+(RG.on?'r':'-');let L=[];for(let y=b-CH_SEEN;y<=b+CH_SEEN;y++)for(let x=a-CH_SEEN;x<=a+CH_SEEN;x++){const q=RG.slot[mod(y,CH_N)*CH_N+mod(x,CH_N)];if(!q||q[0]!==x||q[1]!==y||q[2]!==id||q[3]!==PL.h)L.push([x,y,(x-a)**2+(y-b)**2])}
  if(L.length){L.sort((p,q)=>p[2]-q[2]);const fresh=!RG.slot.length||RG.slot.some(q=>q&&(q[2]!==id||q[3]!==PL.h));if(!fresh)L.length=Math.min(2,L.length);for(const[x,y]of L)rgUp(x,y,id);G.activeTexture(G.TEXTURE0)}
@@ -93,10 +94,11 @@ function rgTick(){if(!PL.on)return;const G=gl,a=Math.floor(P.x/CM),b=Math.floor(
   const k=a+','+b+id;if(RG.warm!==k){RG.warm=k;RG.wl=[];const R=CH_LAND+1;for(let y=-R;y<=R;y++)for(let x=-R;x<=R;x++)if(Math.max(Math.abs(x),Math.abs(y))===R)RG.wl.push([a+x,b+y])}const t=performance.now();while(RG.wl.length&&performance.now()-t<2)rgWarm(...RG.wl.pop())}
  for(const[k,m]of RG.mesh)if(m.id!==id||Math.abs(m.cx-a)>CH_SEEN||Math.abs(m.cy-b)>CH_SEEN){G.deleteVertexArray(m.vao);G.deleteBuffer(m.vb);G.deleteBuffer(m.ib);RG.mesh.delete(k)}}
 function rgWarm(cx,cy){rgLand(cx,cy);chNodes(cx,cy)}
-const rgUb=new Float32Array(CM*CM),rgU1=new Uint8Array(RG_WT*RG_WT*4),rgU2=new Uint8Array(RG_WT*RG_WT*4);
+const rgUb=new Float32Array(CM*CM),rgUc=new Float32Array(CM*CM*2),rgU1=new Uint8Array(RG_WT*RG_WT*4),rgU2=new Uint8Array(RG_WT*RG_WT*4);
 function rgUp(cx,cy,id){const G=gl,x=mod(cx,CH_N),y=mod(cy,CH_N),home=rgHome(cx,cy),L=home?null:rgLand(cx,cy);
  if(home){const x0=(cx*CS+FM)*2,y0=(cy*CS+FM)*2;for(let j=0;j<CM;j++)rgUb.set(PL.h.subarray((y0+j)*PL.nx+x0,(y0+j)*PL.nx+x0+CM),j*CM)}else if(L)for(let j=0;j<CM;j++)rgUb.set(L.h.subarray(j*(CM+1),j*(CM+1)+CM),j*CM);else rgUb.fill(-PL.H);
- G.activeTexture(G.TEXTURE4);G.bindTexture(G.TEXTURE_2D,RG.tex);G.texSubImage2D(G.TEXTURE_2D,0,x*CM,y*CM,CM,CM,G.RED,G.FLOAT,rgUb);
+ for(let j=0,i=0;j<CM;j++)for(let k=0;k<CM;k++,i++){rgUc[2*i]=rgUb[i];rgUc[2*i+1]=L&&L.wet?L.e[j*(CM+1)+k]:-9}
+ G.activeTexture(G.TEXTURE4);G.bindTexture(G.TEXTURE_2D,RG.tex);G.texSubImage2D(G.TEXTURE_2D,0,x*CM,y*CM,CM,CM,G.RG,G.FLOAT,rgUc);
  for(let j=0,i=0;j<RG_WT;j++)for(let k=0;k<RG_WT;k++,i+=4){if(home||!RG.on){rgU1[i]=rgU1[i+1]=rgU1[i+2]=rgU1[i+3]=rgU2[i]=rgU2[i+1]=0;continue}const w=rgW((cx+(k+.5)/RG_WT)*CS,(cy+(j+.5)/RG_WT)*CS);for(let n=0;n<4;n++)rgU1[i+n]=w[n+1]*255;rgU2[i]=w[5]*255;rgU2[i+1]=w[6]*255;const X=(cx+(k+.5)/RG_WT)*CS,Y=(cy+(j+.5)/RG_WT)*CS;rgU2[i+2]=rgWet(X,Y)*255;rgU2[i+3]=rgHot(X,Y)*255}
  G.activeTexture(G.TEXTURE6);for(const[t,d]of[[RG.t2,rgU2],[RG.t1,rgU1]]){G.bindTexture(G.TEXTURE_2D,t);G.texSubImage2D(G.TEXTURE_2D,0,x*RG_WT,y*RG_WT,RG_WT,RG_WT,G.RGBA,G.UNSIGNED_BYTE,d)}
  RG.slot[y*CH_N+x]=[cx,cy,id,PL.h];if(L)rgMesh(L,id)}
@@ -104,7 +106,7 @@ function rgUp(cx,cy,id){const G=gl,x=mod(cx,CH_N),y=mod(cy,CH_N),home=rgHome(cx,
 function rgMesh(L,id){const key=chK(L.cx,L.cy);if(RG.mesh.has(key)&&RG.mesh.get(key).id===id)return;const h=L.h,nx=CM+1,ny=nx,H=PL.H,X=L.cx*CM,Z=L.cy*CM,ids=new Int32Array(nx*ny).fill(-1),v=[],ix=[];let top=-H;
  const at=(i,j)=>{const a=j*nx+i;if(ids[a]<0){ids[a]=v.length/6;const n=[(h[a-(i>0?1:0)]-h[a+(i<nx-1?1:0)])/2,1,(h[a-(j>0?nx:0)]-h[a+(j<ny-1?nx:0)])/2],l=Math.hypot(...n);top=Math.max(top,h[a]);v.push(i+X,h[a],j+Z,n[0]/l,n[1]/l,n[2]/l)}return ids[a]};
  const quad=(i,j,s)=>{const a=at(i,j),b=at(i+s,j),c=at(i+s,j+s),d=at(i,j+s);if(s===1&&Math.abs(h[j*nx+i]-h[(j+1)*nx+i+1])>Math.abs(h[j*nx+i+1]-h[(j+1)*nx+i]))ix.push(a,d,b,b,d,c);else ix.push(a,c,b,a,d,c)};
- for(let y=0;y<CS;y++)for(let x=0;x<CS;x++){const i=2*x,j=2*y,k=L.k[y*CS+x];if(k===0||k===3){if(h[j*nx+i]>-H+.5)quad(i,j,2);continue}for(let b=0;b<2;b++)for(let a=0;a<2;a++){const q=(j+b)*nx+i+a;if(Math.max(h[q],h[q+1],h[q+nx],h[q+nx+1])>-H||k===4&&Math.min(h[q],h[q+1],h[q+nx],h[q+nx+1])<-H)quad(i+a,j+b,1)}}
+ for(let y=0;y<CS;y++)for(let x=0;x<CS;x++){const i=2*x,j=2*y,k=L.k[y*CS+x];if(k===0||k===3||k===5){if(Math.abs(h[j*nx+i]+H)>.01)quad(i,j,2);continue}for(let b=0;b<2;b++)for(let a=0;a<2;a++){const q=(j+b)*nx+i+a;if(Math.max(h[q],h[q+1],h[q+nx],h[q+nx+1])>-H||Math.min(h[q],h[q+1],h[q+nx],h[q+nx+1])<-H)quad(i+a,j+b,1)}}
  const G=gl,m={id,cx:L.cx,cy:L.cy,vao:G.createVertexArray(),vb:G.createBuffer(),ib:G.createBuffer(),n:ix.length};G.bindVertexArray(m.vao);G.bindBuffer(G.ARRAY_BUFFER,m.vb);G.bufferData(G.ARRAY_BUFFER,new Float32Array(v),G.STATIC_DRAW);for(const l of[0,1]){G.enableVertexAttribArray(l);G.vertexAttribPointer(l,3,G.FLOAT,false,24,l*12)}G.bindBuffer(G.ELEMENT_ARRAY_BUFFER,m.ib);G.bufferData(G.ELEMENT_ARRAY_BUFFER,new Uint32Array(ix),G.STATIC_DRAW);G.bindVertexArray(null);RG.mesh.set(key,m)}
 // is a ball behind you?
 const rgBehind=(x,z,r)=>{const f=fwd();return(x-P.x)*f[0]+(z-P.z)*f[2]<-r};
@@ -146,6 +148,15 @@ void rgG(vec3 w,float sl,float ny,float d,inout vec3 N,inout vec3 b,inout float 
     float hm=min(min(mix(9.,md_,step(.5,ow)),mix(9.,gCk.x,step(.3,gCk.z))),mix(9.,gCk.y,step(.3,gCk.w)));em+=vec3(.22,.05,.007)*gMag*gMag*(1.-f)*exp(-hm*16.)*fd;N=normalize(mix(N,vec3(0.,1.,0.),f*.85));}}
   c+=k*B.y;g+=(mix(.62-.4*lp+x.y*.22+.12*md,.0,op))*B.y;s+=vec2(.2*(1.-op)*(1.-.5*lp),24.)*B.y;}
  b=mix(b,c/t,t);gh=mix(gh,g/t,t);sp=mix(sp,s/t,t);}
+`;
+// the shore of lakes, ponds and streams (97-water.js). gSho = metres inside the shore; the soil turns to fine silt there, wet and dark at the edge; round lava it is scorched instead
+const WT_GLSL=`float gSho(vec2 p){vec2 q=abs(p-uLc);if(max(q.x,q.y)>${(CH_N*CM/2-1).toFixed(1)})return -9.;vec2 f=fract(p);q=floor(p);ivec2 i=ivec2(mod(q,${RG_NM.toFixed(1)})),j=ivec2(mod(q+1.,${RG_NM.toFixed(1)}));
+ return mix(mix(texelFetch(uHt,i,0).g,texelFetch(uHt,ivec2(j.x,i.y),0).g,f.x),mix(texelFetch(uHt,ivec2(i.x,j.y),0).g,texelFetch(uHt,j,0).g,f.x),f.y);}
+void shoreG(vec2 p,float e,float sl,inout vec3 b,inout vec2 sp,inout vec3 em,inout float gh){vec4 A=textureLod(uR1,p/${RG_NM.toFixed(1)},0.);vec2 B=textureLod(uR2,p/${RG_NM.toFixed(1)},0.).xy;float s=max(A.x+A.y+A.z+A.w+B.x+B.y,.004);
+ float n=vn(vec3(p*.45,41.))*.6+vn(vec3(p*1.9,42.))*.4,fine=vn(vec3(p*11.,43.)),d=e+(n-.5)*2.6,silt=smoothstep(-3.2,-.4,d)*(1.-sl*.6),wet=smoothstep(-1.1,-.15,e+(n-.5)*.9),rp=sin(e*7.+n*9.)*.5+.5;
+ vec3 k=(vec3(.17,.165,.085)*A.x+vec3(.36,.335,.29)*A.y+vec3(.33,.345,.31)*A.z+vec3(.46,.40,.35)*A.w+vec3(.10,.055,.04)*B.x+vec3(.05,.043,.042)*B.y)/s;k*=.82+.22*fine+.12*rp;
+ b=mix(b,k,silt*.88);b*=1.-.45*wet;gh=mix(gh,.35+.12*rp+.1*fine,silt*.8);sp=mix(sp,vec2(.45,46.),wet*.8);float lv=B.y/s;em*=1.-silt*(1.-lv);
+ em+=vec3(.55,.13,.02)*lv*smoothstep(-2.6,.2,e)*smoothstep(.35,.7,n)*.8;}
 `;
 // ---- stones and the map picture ----
 const RG_STONE=[[1,1,1],[.78,.86,.6],[1.12,1.02,.92],[1.05,1.35,1.28],[1.5,1.22,1.02],[1.3,.72,.55],[.5,.44,.44]];
