@@ -32,10 +32,10 @@ function bpSuggest(d,skip){const n={},s=d.set||{};for(const[k]of d.m)n[k]=(n[k]|
  const tw=(k,t)=>n[k]>1?(n[k]===2?'Twin ':n[k]+'× ')+t.toLowerCase():t;
  if(n.drill)R.push('Miner');if(n.furnace&&FURN[s.fu])R.push(tw('furnace',IT[s.fu].n+' furnace'));else if(n.furnace)R.push(tw('furnace',pl[s.fin]||pl[s.fout]?(pl[s.fin]||pl[s.fout])+' smelter':'Smelter'));if(n.arm)R.push(tw('arm',REC[s.ar||0].n+' assembler'));
  if(n.press&&n.drawer)R.push('Parts press');else if(n.press)R.push(it(s.pr||'rod')+' press');else if(n.drawer)R.push('Wire drawer');
- if(n.gun)R.push(tw('gun','Gun turret'));if(n.arc)R.push(tw('arc','Arc turret'));if(n.gencore)R.push(tw('gencore','Generator'));if(n.filter)R.push(tw('filter','Air scrubber'));if(n.dish)R.push('Uplink');if(n.bed)R.push(tw('bed','Grow bed'));
+ if(n.gun)R.push(tw('gun','Gun turret'));if(n.arc)R.push(tw('arc','Arc turret'));if(n.flame)R.push(tw('flame','Flame turret'));if(n.gencore)R.push(tw('gencore','Generator'));if(n.filter)R.push(tw('filter','Air scrubber'));if(n.dish)R.push('Uplink');if(n.bed)R.push(tw('bed','Grow bed'));
  if(!R.length)for(const[k,t]of[['relay','Power pole'],['battery','Battery bank'],['repair','Repair post'],['store','Storage'],['beacon','Beacon'],['armor','Armour block']])if(n[k]){R.push(t);break}
  let t=R.length?R[0]+(R[1]?' + '+R[1].toLowerCase():''):DEF[d.fr].n;const low=x=>x[0].toLowerCase()+x.slice(1);
- for(const[on,w]of[[n.speed,'Fast '],[(n.gun||n.arc)&&n.armor,'Armoured ']])if(on&&(w+t).length<=21)t=w+low(t);
+ for(const[on,w]of[[n.speed,'Fast '],[(n.gun||n.arc||n.flame)&&n.armor,'Armoured ']])if(on&&(w+t).length<=21)t=w+low(t);
  t=t.slice(0,21).trim();const taken=x=>BPS.some(q=>q!==skip&&q.name.toLowerCase()===x.toLowerCase());let r=t,i=2;while(taken(r))r=t+' '+i++;return r}
 function bpAddFrom(b){if(!b||!FR[b.t]||!b.mods.length){toast('Fit some modules first',1);return null}
  if(BPS.length>=BP_MAX){toast('Blueprint limit ('+BP_MAX+') — delete one first',1);return null}

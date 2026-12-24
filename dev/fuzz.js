@@ -5,7 +5,7 @@ const T={'.html':'text/html','.js':'text/javascript','.css':'text/css','.webp':'
 const srv=http.createServer((q,r)=>{let u=q.url.split('?')[0];if(u==='/')u='/index.html';fs.readFile(path.join(dir,u),(e,d)=>{if(e){r.writeHead(404);r.end();return}r.writeHead(200,{'content-type':T[path.extname(u)]||'text/plain'});r.end(d)})}).listen(0,async()=>{
  const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
  const pg=await b.newPage({viewport:{width:900,height:600}});const errs=[];pg.on('pageerror',e=>errs.push(e.stack));pg.on('console',m=>{if(m.type()==='error')errs.push(m.text())});
- await pg.goto(`http://localhost:${srv.address().port}/`);await pg.waitForTimeout(500);await pg.click('#go');await pg.waitForTimeout(300);
+ await pg.goto(`http://localhost:${srv.address().port}/?all`);await pg.waitForTimeout(500);await pg.click('#go');await pg.waitForTimeout(300);
  const r=await pg.evaluate(([N,SEED])=>{let s=SEED*9973;const R=()=>{s=(s*16807)%2147483647;return s/2147483647},pick=a=>a[R()*a.length|0];paused=true;tier=3;
   for(const k of PARTS.concat(['am','ic']))inv[k]=100000;const issues=new Map(),bad=(k,m)=>{if(!issues.has(k))issues.set(k,m)};
   const tools=['belt','wall','split','junc','miner','smelter','asm','gen','turret','press','pole','tesla','scrub','uplink','fr1','fr2','fr3','fr4','fr5'];

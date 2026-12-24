@@ -68,7 +68,7 @@ function mapDraw(){const g=mapC,D=Math.min(2,window.devicePixelRatio||1),z=MP.z,
  // what stands on it
  const box=(b,c)=>{g.fillStyle=c;g.fillRect(X(b.x),Y(b.y),Math.max(1.5,b.fw*z),Math.max(1.5,b.fh*z))};
  for(const q of new Set(wrecks.values()))if(see(q.x,q.y,4))box(q,'#7a2a1a');
- for(const b of blds){if(b===hq||!see(b.x,b.y,8))continue;const c=b.t==='pipe'?'#5aa9d6':BELTY[b.t]?'#a3adbb':b.t==='wall'?'#d6d2ca':b.mods&&b.mods.some(m=>(m.k==='gun'||m.k==='arc')&&!m.ghost)?'#7fe07a':b.ghost?'#5fa8ff80':'#5fa8ff';box(b,c);if(z>=4&&!BELTY[b.t]){g.strokeStyle='#0009';g.lineWidth=1;g.strokeRect(X(b.x)+.5,Y(b.y)+.5,b.fw*z-1,b.fh*z-1)}}
+ for(const b of blds){if(b===hq||!see(b.x,b.y,8))continue;const c=b.t==='pipe'?'#5aa9d6':BELTY[b.t]?'#a3adbb':b.t==='wall'?'#d6d2ca':b.mods&&b.mods.some(m=>isTur(m)&&!m.ghost)?'#7fe07a':b.ghost?'#5fa8ff80':'#5fa8ff';box(b,c);if(z>=4&&!BELTY[b.t]){g.strokeStyle='#0009';g.lineWidth=1;g.strokeRect(X(b.x)+.5,Y(b.y)+.5,b.fw*z-1,b.fh*z-1)}}
  const r=Math.max(2,Math.min(9,z*1.1));for(const[x,y]of V)for(const n of mpOre(x,y)){if(!mpSeen(n[0],n[1]))continue;g.fillStyle=n[2]==='coal'?'#111':IT[n[2]].c;g.beginPath();g.arc(X(n[0]+.5),Y(n[1]+.5),r,0,7);g.fill();g.strokeStyle='#fffc';g.lineWidth=r>4?1.5:.75;g.stroke()}
  // fog
  const M=mpMask(x0,y0,x1,y1),t=now/1000;g.globalAlpha=.42;g.drawImage(M.d,X(M.x),Y(M.y),M.w*z,M.h*z);g.globalAlpha=1;

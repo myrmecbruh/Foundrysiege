@@ -765,9 +765,28 @@ Test: node dev/world-test.js [dir] [screenshot prefix].
 - New jobs for drones: add a state beside go/load in drOne, and a reason in W_ for the Power view.
 - dev/icons.mjs draws the bay with its drone on it.
 
-## v2.27 – lakes, ponds, valleys and streams (user, Dec 24: "we'll want pits (and valleys, ponds later to-do)", "bodies of water/liquids", "begin work as slop": every shape, size, name and rule here is Claude's choice)
+## v2.27 – flamethrower (user asked for a "fueled flamethrower" [gospel]; turret, resin, numbers and look are [slop], three looks wait on the model picker)
+- 97-flame.js: module flame, top layer like the gun (motor 2, steel 4, copper 4, 2 MW). Burns resin from the machine's storage: m.fuel = seconds left of the piece in use (saved), only while it fires. Numbers in TUR.flame: 12 m, cone, 70 a second to everything in it, then 14 a second for 4 s (e.burn). Walls block it (sees).
+- Damage kinds 'fire' and 'burn': 85-evolve.js knows neither, so armour and spikes don't help and enemies don't learn from it. fltHurt keeps the white hit flash off, it would stay lit.
+- isTur(m) in 00-core.js: gun, arc or flame. Use it wherever turrets are counted.
+- Resin rides belts in by itself (frameUses, frameIns); by hand with the Zapper up to 20 pieces, as ammo.
+- Stream and burning enemies use the fire strips of 58-wrecks.js; c of a fire sprite now tints it, c[3] = how far along the strip it starts.
+- Art: models/flame (A is in the game; flame.py holds B and C). Sound: g_flame (loop), g_flame_on, scripts/sounds.py.
+- Test: node dev/flame-test.js . [picture prefix] [day|night]. In test pages `look` is the game's own function, don't name a helper that.
+
+## v2.28 – less to load before the start, smoother walking (user, Dec 24: "find assets that are no longer called and make sure player doesn't have to load them", performance pass; amounts [slop])
+- Loading: the loading screen waits only for what stands there at the start (TXL.first in 32-textured.js): 44 MB instead of 124 MB. The rest comes while you play, two sets at a time, and at once when something wants to draw it (txOK asks txWant).
+  A new set of pictures: setInit or txSet, nothing else to do; module names that differ from their set go in TXL.of. A big data file: leave it out of index.html and call txLateJs(file, init) (wrecks do). Never read such data outside init. txPic(url, cap, unit) makes one texture; late ones are decoded off the main thread.
+  A saved game's own machines count as first. The address with ?all waits for everything, as before v2.28: every test uses it, except dev/load-test.js, which tests the late loading and lists files nobody asks for.
+- Region shapes (86-region-data.js) are unpacked on first draw (minLazy, 41-minerals.js). The file itself (7.6 MB as gzip) is still needed at the start: rgGrid reads it to know what landmarks block.
+- Land ahead: rgMakeG, rgLandG, rgMarksG, rgWarm and floraClG are generators; rgTick and groundTick give them 2 to 3 ms a frame. rgRun(g) does one in one go. Anything slow added to the land should yield every millisecond or so. The land comes out exactly as before, so GEN_V stays.
+- RG.land was thrown away whole at 700 entries, a few hundred metres apart, and all of it worked out again (up to 0.2 s). Now rgTick forgets only what is far behind.
+- The outermost ring of chunks loads one a frame (chQ, 01-chunks.js); ground pictures are drawn a third of a chunk a frame.
+- Raids: 100 enemies cost 0.3 ms of thinking a frame; above 40 the lighter models start nearer (FOE.crowd, 34-enemies.js).
+
+## v2.29 – lakes, ponds, valleys and streams (user, Dec 24: "we'll want pits (and valleys, ponds later to-do)", "bodies of water/liquids", "begin work as slop": every shape, size, name and rule here is Claude's choice)
 - js/01-water.js = the land, js/97-water.js = moving, building, looks, map. All from the seed, only beyond the plateau map.
-- A block of 2 x 2 chunks is a valley ('v', wtBlock, slow noise so that they join), a lake ('l', WT.lake) or table mountains; a chunk with nothing in it may hold a pond (WT.pond). wtDig(cx,cy) gives rgLand's h and k, plus e (metres inside the shore), lv (true height of the surface), wet, dig.
+- A block of 2 x 2 chunks is a valley ('v', wtBlock, slow noise so that they join), a lake ('l', WT.lake) or table mountains; a chunk with nothing in it may hold a pond (WT.pond). wtDigG(cx,cy), a generator as v2.28 asks, gives rgLand's h and k, plus e (metres inside the shore), lv (true height of the surface), wet, dig.
 - Valleys: 6 m deep (WT.deep), flat floor of kind 0 (ore, landmarks and machines as on the plain), sides mostly kind 2, so belts and pipes go down. Links between blocks are drawn from the shared edge, so both sides agree. A stream runs down the middle. Total depth must stay under 14 m (the slab under everything).
 - New tile kind 5 = shallows: flat, .25 m of liquid, built on like 0. Deep liquid is 4. All shallows of lava are 4.
 - rgLiq(x,z) = metres of liquid at a place in metres; rgLiqKind(x,y) = number in WLQ at a tile (by region: 1 Reef water, 2 Bone milk, 3 Old sea, 4 Brine, 5 Ferrofluid, 6 Lava). 1 to 4 pump as plain water (wtPump). rgPool is now true for any liquid (plants, map).

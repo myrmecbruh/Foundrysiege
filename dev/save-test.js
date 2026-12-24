@@ -7,7 +7,7 @@ const srv=http.createServer((q,r)=>{let u=q.url.split('?')[0];if(u==='/')u='/ind
  let fail=0;const ck=(l,ok,x)=>{if(!ok)fail++;console.log((ok?'ok   ':'FAIL ')+l+(x!==undefined?' ['+x+']':''))};
  const ready=()=>pg.waitForFunction(()=>typeof TXR!=='undefined'&&TXR.pend===0&&!document.getElementById('load'),null,{timeout:120000});
  await pg.addInitScript(()=>{window.requestAnimationFrame=(r=>f=>window.__stop?0:r(f))(window.requestAnimationFrame.bind(window))});
- await pg.goto(`http://localhost:${srv.address().port}/`,{waitUntil:'domcontentloaded',timeout:90000});await pg.evaluate(()=>{localStorage.setItem('fs-snd','{"mute":true}')});await ready();
+ await pg.goto(`http://localhost:${srv.address().port}/?all`,{waitUntil:'domcontentloaded',timeout:90000});await pg.evaluate(()=>{localStorage.setItem('fs-snd','{"mute":true}')});await ready();
  ck('no Continue button without a save',await pg.evaluate(()=>!document.getElementById('cont')));
  // a factory with a bit of everything
  const a=await pg.evaluate(()=>{window.__stop=1;document.getElementById('go').click();paused=true;tier=3;waveT=9999;for(const k in WB)inv[k]=9999;inv.fe=inv.cu=99999;

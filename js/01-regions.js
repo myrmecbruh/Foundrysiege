@@ -13,16 +13,17 @@ const RG={on:false,dep:true,keep:new Set(),spare:[],C:150,T:7,home:[HW/2,HH/2],c
 const rgNs=(x,y,s)=>{x/=s;y/=s;const a=Math.floor(x),b=Math.floor(y);x-=a;y-=b;x=x*x*(3-2*x);y=y*y*(3-2*y);const h=a*7919+b*104729,p=hash(h),q=hash(h+7919),r=hash(h+104729),t=hash(h+112648);return(p*(1-x)+q*x)*(1-y)+(r*(1-x)+t*x)*y}; // vnoise without the small functions, about twice as fast
 const RG_N=6,RG_RING1=[1,2,3,1,2,3,1,2],RG_FAR=[6,4,6,5,1,6,2,3];
 const rgHome=(cx,cy)=>cx>=-FM/CS&&cy>=-FM/CS&&cx<(HW+FM)/CS&&cy<(HH+FM)/CS; // chunks of the plateau map
-function rgFresh(){if(RG.seed===mapSeed&&RG.cell.size<3000&&RG.land.size<1000)return;RG.seed=mapSeed;RG.cell=new Map();RG.land=new Map();RG.gl=new Map();RG.lx=NaN}
+function rgFresh(){if(RG.seed===mapSeed&&RG.cell.size<3000&&RG.land.size<4000)return;RG.seed=mapSeed;RG.cell=new Map();RG.land=new Map();RG.gl=new Map();RG.lx=NaN}
 // one region: its middle and kind. The three near kinds lie round the plateau, then brine and lodestone, embers further out
 function rgCell(i,j){const k=chK(i,j);let c=RG.cell.get(k);if(c)return c;const r=chRand(i,j,21),q=Math.max(Math.abs(i),Math.abs(j)),x=RG.home[0]+(i+(r()-.5)*.3)*RG.C,y=RG.home[1]+(j+(r()-.5)*.3)*RG.C;let t=0;
  if(q){const a=(Math.atan2(j,i)/(2*PI)+1)*8*q,n=Math.round(a)%(8*q),o=Math.abs(mapSeed)%(8*q);t=q===1?RG_RING1[(n+o)%8]:q===2?((n+o)%8===5?1+Math.floor(r()*3):4+(n+o)%2):RG_FAR[Math.floor(r()*8)]}
  c=[x,y,t];RG.cell.set(k,c);return c}
 const rgBuf=new Float32Array(RG_N+1);
+const rgHy=(a,b)=>Math.sqrt(a*a+b*b); // Math.hypot is many times slower
 function rgW(x,y){const w=rgBuf;w.fill(0);if(!RG.on)return w;rgFresh();
  const out=Math.hypot(Math.max(-FM-x,x-HW-FM,0),Math.max(-FM-y,y-HH-FM,0));if(out<=0)return w;const f=plS(0,26,out),o=Math.abs(mapSeed)%7919;
  const X=x+30*(rgNs(x+o,y+500,38)-.5)+7*(rgNs(x+o,y+900,9)-.5),Y=y+30*(rgNs(x+o+700,y,38)-.5)+7*(rgNs(x+o+300,y,9)-.5),i=Math.round((X-RG.home[0])/RG.C),j=Math.round((Y-RG.home[1])/RG.C),d=[];let lo=1e9;
- for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){const c=rgCell(i+a,j+b);if(!c[2])continue;const l=Math.hypot(X-c[0],Y-c[1]);d.push(l,c[2]);lo=Math.min(lo,l)}
+ for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){const c=rgCell(i+a,j+b);if(!c[2])continue;const l=rgHy(X-c[0],Y-c[1]);d.push(l,c[2]);lo=Math.min(lo,l)}
  let s=0;for(let n=0;n<d.length;n+=2){const v=1-(d[n]-lo)/14;if(v>0){w[d[n+1]]+=v;s+=v}}
  for(let n=1;n<=RG_N;n++)w[n]*=f/s;return w}
 // the main region at a place, 0 = none
@@ -52,12 +53,15 @@ function rgBlock(bx,by){const key='b'+chK(bx,by);let l=RG.land.get(key);if(l)ret
  if(wtBlock(bx,by))return l; // a valley or a lake instead (97-water.js)
  const x0=bx*2*CS,y0=by*2*CS;let home=false;for(let j=0;j<2;j++)for(let i=0;i<2;i++)if(rgHome(bx*2+i,by*2+j))home=true;
  if(home||!add(x0,y0,2*CS))for(let j=0;j<2;j++)for(let i=0;i<2;i++)if(!rgHome(bx*2+i,by*2+j))add(x0+i*CS,y0+j*CS,CS);return l}
-function rgLand(cx,cy){if(!RG.on||rgHome(cx,cy))return null;if(cx===RG.lx&&cy===RG.ly&&RG.seed===mapSeed)return RG.ll;rgFresh();const key=chK(cx,cy);let L=RG.land.get(key);if(L===undefined){L=null;const x=cx*CS,y=cy*CS,bx=Math.floor(cx/2),by=Math.floor(cy/2),M=rgBlock(bx,by).find(m=>x>=m.box[0]&&x<m.box[2]&&y>=m.box[1]&&y<m.box[3]);if(M)L=rgMake(cx,cy,M);else{const p=wtBlock(bx,by)?null:rgPit(cx,cy);L=p?rgSink(cx,cy,p):wtDig(cx,cy)}RG.land.set(key,L)}RG.lx=cx;RG.ly=cy;return RG.ll=L}
+// Work that is done ahead of time comes as generators, so that it can be spread over frames (rgTick); rgRun does one in one go, for whoever can't wait (v2.27)
+const rgRun=g=>{for(;;){const s=g.next();if(s.done)return s.value}};
+const rgLand=(cx,cy)=>{if(!RG.on||rgHome(cx,cy))return null;if(cx===RG.lx&&cy===RG.ly&&RG.seed===mapSeed)return RG.ll;rgFresh();const L=RG.land.get(chK(cx,cy));if(L!==undefined){RG.lx=cx;RG.ly=cy;return RG.ll=L}return rgRun(rgLandG(cx,cy))};
+function*rgLandG(cx,cy){if(!RG.on||rgHome(cx,cy))return null;if(cx===RG.lx&&cy===RG.ly&&RG.seed===mapSeed)return RG.ll;rgFresh();const key=chK(cx,cy);let L=RG.land.get(key);if(L===undefined){L=null;const x=cx*CS,y=cy*CS,bx=Math.floor(cx/2),by=Math.floor(cy/2),M=rgBlock(bx,by).find(m=>x>=m.box[0]&&x<m.box[2]&&y>=m.box[1]&&y<m.box[3]);if(M)L=yield*rgMakeG(cx,cy,M);else{const p=wtBlock(bx,by)?null:rgPit(cx,cy);L=p?yield*rgSinkG(cx,cy,p):yield*wtDigG(cx,cy)}RG.land.set(key,L)}RG.lx=cx;RG.ly=cy;return RG.ll=L}
 // where brine stands (below .4) and where the ground cracks glow (above .6), at a tile place
 const rgWet=(x,y)=>{const o=Math.abs(mapSeed)%7919;return rgNs(x+o+1300,y+o,15)*.7+rgNs(x+o,y+o+1700,5.5)*.3},rgHot=(x,y)=>{const o=Math.abs(mapSeed)%7919;return rgNs(x+o+2300,y+o,17)*.7+rgNs(x+o,y+o+2700,7)*.3};
 let rgPool=(x,y)=>RG.on&&!rgHome(Math.floor(x/CS),Math.floor(y/CS))&&rgW(x,y)[4]>.3&&rgWet(x,y)<.42;
-function rgMake(cx,cy,M){const q=M.q,H=PL.H,T=RG.T,n=2*CS+1,o=Math.abs(mapSeed)%7919,h=new Float32Array(n*n).fill(-H),core=new Uint8Array(n*n),hx=q.hex,pw=q.pw,[X0,Y0,X1,Y1]=M.box,LR=RG_LR,HR=RG_HR,big=X1-X0>CS,lim=big?13:7;let any=0;
- for(let j=0,i=0;j<n;j++)for(let m=0;m<n;m++,i++){const x=cx*CS+m/2,y=cy*CS+j/2,bd=Math.min(x-X0,y-Y0,X1-x,Y1-y);if(bd<1.5)continue;let g=0,N,wd,ex=x,ey=y;
+function*rgMakeG(cx,cy,M){const q=M.q,H=PL.H,T=RG.T,n=2*CS+1,o=Math.abs(mapSeed)%7919,h=new Float32Array(n*n).fill(-H),core=new Uint8Array(n*n),hx=q.hex,pw=q.pw,[X0,Y0,X1,Y1]=M.box,LR=RG_LR,HR=RG_HR,big=X1-X0>CS,lim=big?13:7;let any=0;
+ for(let j=0,i=0;j<n;j++,j%8||(yield))for(let m=0;m<n;m++,i++){const x=cx*CS+m/2,y=cy*CS+j/2,bd=Math.min(x-X0,y-Y0,X1-x,Y1-y);if(bd<1.5)continue;let g=0,N,wd,ex=x,ey=y;
   for(const t of M.tiers){if(t.base&&g<T-.05)break;let f=0;const r0=(Math.pow(Math.pow(Math.abs(x-t.x)/t.a,pw)+Math.pow(Math.abs(y-t.y)/t.b,pw),1/pw)-1)*Math.min(t.a,t.b);let near=0;
    for(const r of t.ramps){const d=r[0],ra=d===0?x-r[2]:d===1?r[2]-x:d===2?y-r[2]:r[2]-y,rb=Math.abs((d<2?y:x)-r[1]);if(ra>-8&&ra<LR+1&&rb<9)near=1}
    if(!near&&r0>lim)continue;if(!near&&r0<-lim){g+=T;continue}
@@ -69,7 +73,7 @@ function rgMake(cx,cy,M){const q=M.q,H=PL.H,T=RG.T,n=2*CS+1,o=Math.abs(mapSeed)%
    for(const r of t.ramps){const k=r[0],s=(k===0?x-r[2]:k===1?r[2]-x:k===2?y-r[2]:r[2]-y)/LR,rb=Math.abs((k<2?y:x)-r[1]);if(s>=-.1&&s<=1&&rb<HR+1.4){f=Math.max(f,Math.min(1,.75*(1-s)+.25*(1-plS(0,1,s)))*(1-plS(HR,HR+1.4,rb)));if(s>=0&&rb<=HR)core[i]=1}}
    g+=T*f}
   if(g>.01){any=1;h[i]=Math.abs(g-T)<.01?T-H:Math.abs(g-2*T)<.01?2*T-H:g-H}}
- if(!any)return null;
+ if(!any)return null;yield;
  const k=new Uint8Array(CS*CS),flat=v=>v===-H||v===T-H||v===2*T-H;
  for(let y=0;y<CS;y++)for(let x=0;x<CS;x++){const a=2*y*n+2*x;let lo=99,hi=-99,st=0,c=1;for(let j=0;j<3;j++)for(let i=0;i<3;i++){const p=a+j*n+i,v=h[p];if(v<lo)lo=v;if(v>hi)hi=v;if(i)st=Math.max(st,Math.abs(v-h[p-1]));if(j)st=Math.max(st,Math.abs(v-h[p-n]));if(!core[p]&&!flat(v))c=0}
   k[y*CS+x]=hi-lo<1e-4?0:c&&st<.6?2:1}
@@ -91,9 +95,11 @@ function rgTick(){if(!PL.on)return;const G=gl,a=Math.floor(P.x/CM),b=Math.floor(
  const id=mapSeed+(RG.on?'r':'-');let L=[];for(let y=b-CH_SEEN;y<=b+CH_SEEN;y++)for(let x=a-CH_SEEN;x<=a+CH_SEEN;x++){const q=RG.slot[mod(y,CH_N)*CH_N+mod(x,CH_N)];if(!q||q[0]!==x||q[1]!==y||q[2]!==id||q[3]!==PL.h)L.push([x,y,(x-a)**2+(y-b)**2])}
  if(L.length){L.sort((p,q)=>p[2]-q[2]);const fresh=!RG.slot.length||RG.slot.some(q=>q&&(q[2]!==id||q[3]!==PL.h));if(!fresh)L.length=Math.min(2,L.length);for(const[x,y]of L)rgUp(x,y,id);G.activeTexture(G.TEXTURE0)}
  else{ // time to spare: work out the land just beyond the loaded ring, so crossing into another chunk stays smooth
-  const k=a+','+b+id;if(RG.warm!==k){RG.warm=k;RG.wl=[];const R=CH_LAND+1;for(let y=-R;y<=R;y++)for(let x=-R;x<=R;x++)if(Math.max(Math.abs(x),Math.abs(y))===R)RG.wl.push([a+x,b+y])}const t=performance.now();while(RG.wl.length&&performance.now()-t<2)rgWarm(...RG.wl.pop())}
+  const k=a+','+b+id;if(RG.warm!==k){const o=RG.at||[a,b],u=a-o[0],v=b-o[1];RG.at=[a,b];RG.warm=k;RG.wl=[];RG.wg=null;const R=CH_LAND+1;for(let y=-R;y<=R;y++)for(let x=-R;x<=R;x++)if(Math.max(Math.abs(x),Math.abs(y))===R)RG.wl.push([a+x,b+y,x*u+y*v]);RG.wl.sort((p,q)=>p[2]-q[2]); // the way you are going comes first
+   if(RG.land.size>1000)for(const q of RG.land.keys()){const f=typeof q==='string'?q[0]:'',c=f?+q.slice(1):q,m=f&&'bwsk'.includes(f)?2:1,y=Math.round(c/65536),x=c-y*65536;if(Math.max(Math.abs(x*m-a),Math.abs(y*m-b))>CH_LAND+3)RG.land.delete(q)}} // forget what is far behind, never everything at once
+  const t=performance.now();while((RG.wg||RG.wl.length)&&performance.now()-t<2){if(!RG.wg)RG.wg=rgWarm(...RG.wl.pop());if(RG.wg.next().done)RG.wg=null}}
  for(const[k,m]of RG.mesh)if(m.id!==id||Math.abs(m.cx-a)>CH_SEEN||Math.abs(m.cy-b)>CH_SEEN){G.deleteVertexArray(m.vao);G.deleteBuffer(m.vb);G.deleteBuffer(m.ib);RG.mesh.delete(k)}}
-function rgWarm(cx,cy){rgLand(cx,cy);chNodes(cx,cy)}
+function*rgWarm(cx,cy){if(!RG.land.has(chK(cx,cy)))yield*rgLandG(cx,cy);yield;chNodes(cx,cy)}
 const rgUb=new Float32Array(CM*CM),rgUc=new Float32Array(CM*CM*2),rgU1=new Uint8Array(RG_WT*RG_WT*4),rgU2=new Uint8Array(RG_WT*RG_WT*4);
 function rgUp(cx,cy,id){const G=gl,x=mod(cx,CH_N),y=mod(cy,CH_N),home=rgHome(cx,cy),L=home?null:rgLand(cx,cy);
  if(home){const x0=(cx*CS+FM)*2,y0=(cy*CS+FM)*2;for(let j=0;j<CM;j++)rgUb.set(PL.h.subarray((y0+j)*PL.nx+x0,(y0+j)*PL.nx+x0+CM),j*CM)}else if(L)for(let j=0;j<CM;j++)rgUb.set(L.h.subarray(j*(CM+1),j*(CM+1)+CM),j*CM);else rgUb.fill(-PL.H);

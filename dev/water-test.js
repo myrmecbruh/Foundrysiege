@@ -1,4 +1,4 @@
-// lakes, ponds, valleys and streams (v2.27): the land, wading and swimming, building in shallows, pumps, older saves.
+// lakes, ponds, valleys and streams (v2.29): the land, wading and swimming, building in shallows, pumps, older saves.
 // usage: node dev/water-test.js [game dir]
 const {chromium}=require('playwright'),fs=require('fs'),path=require('path'),http=require('http');const dir=path.resolve(process.argv[2]||'.');
 const T={'.html':'text/html','.js':'text/javascript','.css':'text/css','.webp':'image/webp'};
@@ -6,7 +6,7 @@ const srv=http.createServer((q,r)=>{let u=q.url.split('?')[0];if(u==='/')u='/ind
  const b=await chromium.launch();const pg=await b.newPage({viewport:{width:480,height:270}});const errs=[];pg.on('pageerror',e=>errs.push(e.stack||e.message));pg.on('console',m=>{if(m.type()==='error'&&!/GL Driver/.test(m.text()))errs.push(m.text())});
  let fail=0;const ck=(l,ok,x)=>{if(!ok)fail++;console.log((ok?'ok   ':'FAIL ')+l+(x!==undefined?' ['+JSON.stringify(x)+']':''))};
  await pg.addInitScript(()=>{localStorage.setItem('fs-tut','skip');window.requestAnimationFrame=(r=>f=>window.__stop?0:r(f))(window.requestAnimationFrame.bind(window))});
- await pg.goto(`http://localhost:${srv.address().port}/`,{waitUntil:'domcontentloaded',timeout:120000});await pg.waitForFunction(()=>typeof TXR!=='undefined'&&TXR.pend===0&&!document.getElementById('load'),null,{timeout:120000});
+ await pg.goto(`http://localhost:${srv.address().port}/?all`,{waitUntil:'domcontentloaded',timeout:120000});await pg.waitForFunction(()=>typeof TXR!=='undefined'&&TXR.pend===0&&!document.getElementById('load'),null,{timeout:120000});
  const r=await pg.evaluate(()=>{window.__stop=1;document.getElementById('go').click();paused=true;const o={bad:[],n:{v:0,l:0,p:0},kinds:{},sh:[0,0],side:[0,0],ms:0},bad=t=>{if(o.bad.length<8)o.bad.push(t)};
   for(const seed of[13,7919330,-55123]){mapSeed=seed;plMake(true);RG.on=true;chNdS=null;for(let y=-8;y<11;y++)for(let x=-8;x<11;x++){if(rgHome(x,y))continue;const t=performance.now(),L=rgLand(x,y);o.ms=Math.max(o.ms,performance.now()-t);if(!L||!L.dig)continue;o.n[L.dig]++;const at=seed+': '+x+','+y;
      for(let i=0;i<CS*CS;i++){const X=x*CS+i%CS,Y=y*CS+Math.floor(i/CS),k=L.k[i];if(k===5){o.sh[0]++;const h=gY(X*S+.2,Y*S+.2);for(const[a,c]of[[1.8,.2],[.2,1.8],[1,1]])if(Math.abs(gY(X*S+a,Y*S+c)-h)>1e-3)bad('shallows not flat '+at)}if(k===2)o.side[0]++;if(k===4&&!rgLiqKind(X,Y))o.side[1]++;const q=rgLiqKind(X,Y);if(q){o.kinds[q]=(o.kinds[q]||0)+1;if(isRock(X,Y)&&!rgFoot(X,Y))bad('stone in liquid '+at);if(q===6&&k!==4)bad('lava one can build in '+at)}}
