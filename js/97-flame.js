@@ -1,4 +1,4 @@
-// ---------- flamethrower: a turret that burns resin fuel (v2.22) [the user asked for a "fueled flamethrower"; that it is a turret, its fuel, every number and the look are Claude's] ----------
+// ---------- flamethrower: a turret that burns resin fuel (v2.23) [the user asked for a "fueled flamethrower"; that it is a turret, its fuel, every number and the look are Claude's] ----------
 // Sits where a gun sits. Its lance turns to the nearest enemy it can see, and burns everything in a cone in front of it. What it touches goes on burning for a while.
 // 'fire' and 'burn' are kinds of damage of their own: neither armour plates (guns) nor spikes (lightning) in 85-evolve.js weaken them. Numbers: TUR.flame in 00-core.js.
 // Model: 97-flame-data.js (bed, turntable, lance), pictures tx/flame_*, made by models/flame. Flames and smoke: the simulated strips of 58-wrecks.js.

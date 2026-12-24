@@ -30,9 +30,14 @@ const evDesigns=()=>[...evUsed(1)].filter(t=>EN[t]&&EN[t].g).map(t=>[t,EN[t].g,E
 function evDrop(t){foeFree(t);for(const o of[EN,EH,FOE_KIND,DL_FOE,EF_SET,EF_FEET,EF_STAIN,MK_SH,FXD_HEAD.anim])delete o[t];EVD.ask.delete(t)}
 function evTidy(){const u=evUsed();for(const t in EN)if(EN[t].g&&!u.has(t))evDrop(t)}
 function evRestore(L){for(const t in EN)if(EN[t].g)evDrop(t);if(typeof EF!=='undefined')EF.dead=[];for(const[t,g,a]of L||[])if(Array.isArray(g)&&g.length===EV_GN.length){evAdd(t,g,a);EVD.n=Math.max(EVD.n,+t.slice(1)||0)}}
-// ---- bodies: grown by a worker while you play, long before they are needed. Until one is ready the nearest old body stands in ----
-function evBody(t,b){if(!EN[t]||!EN[t].g||FOE.K[t])return;foeGrown(t,b);const s=EN[t],k=s.z,big=k>1.45,L=FOE_KIND[s.like],q=EF_STAIN[L],z0={stalker:.78,wraith:1,colossus:2.2}[L],pk=Math.max(.45,k/z0);
- FXD_HEAD.anim[t]=b.anim;EF_FEET[t]=b.feet;EF_SET[t]={half:big?.5*k:.38*k,big,life:big?45:16,stay:8+3.5*k,sink:.05+.06*k,sz:.65*k,puddle:'puddle_'+L,pk};EF_STAIN[t]=[q[0]*pk,q[1]*pk,q[2]*pk];
+// saves from before v2.12: the three old kinds become the designs the families start from
+function evModern(){const m={};for(const q of[...enemies,...spawnQ])if(q.t==='crawl'||q.t==='fly'||q.t==='brute'){q.t=m[q.t]||(m[q.t]=evNew(EV_OLD[{crawl:0,fly:1,brute:2}[q.t]],''));delete q.g;delete q.sp}}
+// ---- bodies: grown by a worker while you play, long before they are needed. Until one is ready a drop of metal stands in ----
+const EV_LIKE={crawl:'stalker',fly:'wraith',brute:'colossus'}; // whose puddle and shadow picture it borrows
+function evBody(t,b){if(!EN[t]||!EN[t].g||FOE.K[t])return;foeGrown(t,b);const s=EN[t],k=s.z,o=evO(s.g),L=EV_LIKE[s.like],q=EF_STAIN[L],z0={stalker:.78,wraith:1,colossus:2.2}[L],pk=Math.max(.45,k/z0),n=b.feet.length;
+ // prints: how thick the foot is and how much weight stands on it. Legless bodies draw a trail as wide as their belly
+ const load=n?evC((s.hp/30/n*4-.35)/9):evC((k-.5)/2),th=k*(.028+.075*o.legW),pr=!n?2:th*(1+load)>.13?1:0,half=pr===2?k*(.15+.2*o.bulk)*2:pr?Math.max(.34,Math.min(1.25,5*th*(1+.35*load))):Math.max(.17,Math.min(.55,8.6*th));
+ FXD_HEAD.anim[t]=b.anim;EF_FEET[t]=b.feet;EF_SET[t]={pr,half,load,step:b.walk*.5,life:pr===2?16:16+34*load,stay:8+3.5*k,sink:.05+.06*k,sz:.65*k,puddle:'puddle_'+L,pk};EF_STAIN[t]=[q[0]*pk,q[1]*pk,q[2]*pk];
  MK_SH[t]=[MK_SH[L][0]*pk,MK_SH[L][1],L];FOE_KIND[t]=t}
 function evGrow(){if(!FOE.ok)return;for(const n of nests)if(n.ev)for(const q of n.ev.next||[])evAsk(q.t);for(const q of spawnQ)evAsk(q.t);for(const e of enemies)evAsk(e.t)}
 function evAsk(t){const s=EN[t];if(!s||!s.g||FOE.K[t]||EVD.ask.has(t))return;if(EVD.wk===null)try{EVD.wk=new Worker('js/88-grow.js');EVD.wk.onmessage=e=>evBody(e.data.id,e.data.b);EVD.wk.onerror=e=>{console.warn('body worker off:',e.message);EVD.wk=false;EVD.ask.clear()}}catch(e){EVD.wk=false}
