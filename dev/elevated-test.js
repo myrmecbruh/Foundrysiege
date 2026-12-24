@@ -33,6 +33,7 @@ const srv=http.createServer((q,r)=>{let u=q.url.split('?')[0];if(u==='/')u='/ind
   p0.it='gear';p0.p=0;gb[0].it='fe';gb[0].p=0;run(9);ok('items pass over each other',over[over.length-1].it==='gear'&&gb[4].it==='fe');
   ok('no building fits under a belt that is too low ('+canPlace('wall',X+4,Y+8,0)+')',canPlace('wall',X+4,Y+8,0)==='Elevated belt in the way');
   ok('supports stand under it: '+over.filter(q=>q._m).map(q=>q._m).join(' '),over.filter(q=>q._m).length>=2);
+  ok('a ramp is never swapped for a junction',toJunc(row[12],false)===null&&laneIn(row[12].lx,row[12].ly,evIn(row[12]))===row[12]);
   // walking: up the ramp, along the top, down the other end
   {P.x=p0.lx+.1;P.z=p0.ly+.5;P.y=0;let top=0,air=0;keys.clear&&keys.clear();for(let i=0;i<200;i++){P.x+=.07;P.y=Math.max(P.y,0);const h=evFloor(P.x,P.z,P.y+.45);if(h>P.y-.5&&h)P.y=h;else if(!h)P.y=0;top=Math.max(top,P.y)}ok('you can walk up it (to '+top.toFixed(2)+' m)',top>2.1&&top<2.4)}
   {P.x=over[5].lx+.5;P.z=p0.ly-1.5;P.y=0;ok('a belt 2 m up lets you walk below',evPen(over[5].lx+.5,p0.ly+.5)<0||!!over[5]._m);ok('a ramp at body height stops you',evPen(over[1].lx+.5,p0.ly+.5)>0)}

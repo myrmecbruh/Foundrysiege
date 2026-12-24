@@ -14,7 +14,7 @@ const evY=b=>{ITS=b.sl||0;return .25+evIn(b)+(b.sl||0)*b.p};
 function evErr(x,y,lv,sl,skip){const lo=Math.min(lv,lv+sl),hi=Math.max(lv,lv+sl)+1,tx=x>>1,ty=y>>1,i=ty*W+tx;if(lo<0||hi>EVMAX+1)return 'Too high';
  for(const b of[LG.get(y*LW+x),...evLst(x,y)])if(b&&!(skip&&skip.has(b))&&evLow(b)<hi&&evHigh(b)+1>lo)return b.t==='pipe'?'Pipe in the way':'Another belt in the way';
  const g=grid.get(i);if(g&&!BELTY[g.t]&&(g===hq?BH.hq:BH[g.t]+(g.up||0)+(g.t==='wall'?0:1))>lo)return 'Occupied';
- const st=plErr('belt',tx,ty);if(st)return st;if((rock.get(i)||ore.get(i)||RG.on&&!inHome(tx,ty)||nodeBy(tx,ty))&&terrH(x+.5,y+.5)>Math.max(.3,lo-.2))return 'Something tall is in the way';if(!lo&&(rock.get(i)||ore.get(i)))return 'Rock in the way';
+ const st=plErr('belt',tx,ty);if(st)return st;const own=LG.get(y*LW+x);if(!(skip&&own&&skip.has(own))&&(rock.get(i)||ore.get(i)||RG.on&&!inHome(tx,ty))&&terrH(x+.5,y+.5)>Math.max(.3,lo-.2))return 'Something tall is in the way';if(!lo&&(rock.get(i)||ore.get(i)))return 'Rock in the way';
  for(const n of nests)if(n.x>=tx-2&&n.x<tx+3&&n.y>=ty-2&&n.y<ty+3)return 'Too close to a fabricator';return null}
 function evMove(b,lv,sl){laneOff(b);b.lv=lv;b.sl=sl;laneOn(b);b._m=0;orderDirty=true;flowDirty=true}
 // nothing may be built up into a belt overhead

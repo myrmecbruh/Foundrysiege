@@ -19,7 +19,7 @@ const _lnPlace=place;place=function(t,x,y,d,quiet){
  const ev=t==='belt'&&EVP,e=ev?evErr(Math.round(x*2),Math.round(y*2),ev[0],ev[1]):laneErr(t,x,y);if(e){if(!quiet)toast(e,1);return null}const c=laneCost(t);if(!LGH[t])payParts(c,true);if(t==='belt')beltHalf=!beltHalf;
  const b=mk(t,x,y,d);b.cost=Object.assign({},c);if(LGH[t]){b.ghost=1;b.wp=0;b.paid=0;b.wt=LGH_WT;b.hp=b.mhp*.15}if(ev){b.lv=ev[0];b.sl=ev[1]}if(!evLow(b))wrecks.delete(laneKey(x,y));laneOn(b);blds.push(b);flowDirty=true;orderDirty=true;P.kick=.6;return b};
 // swap a belt for a junction or router ghost; what lay on the belt stays on it
-function laneSwap(ex,t,first){const{x,y,d,it,iv,p}=ex;remove(ex);const b=place(t,x,y,t==='junc'?0:d,!first);if(!b)return null;b.und=d;b.hp=Math.min(b.mhp,DEF.belt.hp*2);if(it){if(t==='junc')b.ln[d%2]={it,d,p,iv};else{b.it=it;b.iv=iv;b.p=p;b.td=d}}return b}
+function laneSwap(ex,t,first){if(ex.lv||ex.sl)return null;const{x,y,d,it,iv,p}=ex;remove(ex);const b=place(t,x,y,t==='junc'?0:d,!first);if(!b)return null;b.und=d;b.hp=Math.min(b.mhp,DEF.belt.hp*2);if(it){if(t==='junc')b.ln[d%2]={it,d,p,iv};else{b.it=it;b.iv=iv;b.p=p;b.td=d}}return b}
 toJunc=(ex,first)=>laneSwap(ex,'junc',first);
 const lgOver=b=>b.ghost&&b.und!==undefined&&LGH[b.t];
 const _lnAcc=accept;accept=function(t,item,sx,sy){if(!lgOver(t))return _lnAcc(t,item,sx,sy);if(ghostAccept(t,item))return true;const d=t.und;
@@ -58,6 +58,7 @@ const _lnPaint=doPaint;doPaint=function(first){if(tool!=='belt'){if(first&&tool=
  if(!G.n){const a=Math.abs(u),b=Math.abs(v),h=a===b?G.d0%2===0:a>b;if(!Math.max(a,b)||(G.d0%2===0)!==h&&Math.max(a,b)<2)return;G.d=h?(u>0?0:2):v>0?1:3}
  const d=G.d,far=u*DX[d]+v*DY[d];let at=(G.end[0]-G.o[0])*DX[d]+(G.end[1]-G.o[1])*DY[d];
  while(at<far){const e_=evLay(d);if(e_<0)return;if(e_){at++;continue}const x=(G.end[0]+DX[d])/2,y=(G.end[1]+DY[d])/2,pb=laneB(G.end[0]/2,G.end[1]/2),ex0=laneB(x,y),ex=ex0&&ex0.t==='pipe'&&flDuck(ex0,d)?null:ex0;if(pb&&pb.t==='belt'&&G.mine.has(pb)&&pb.d!==d){pb.d=d;orderDirty=true}
+  if(ex&&ex.sl&&ex.d%2!==d%2){if(G.told!=='r'){G.told='r';toast('A ramp is in the way: cross where that belt is level, or go over it at a height',1)}return}
   if(G.pend){const q=G.pend;G.pend=null;if(!q.b.dead&&q.b.d%2!==d%2&&toJunc(q.b,false)&&!G.xt){G.xt=1;toast('Belts cross here: weld the junction ghost with the Zapper ('+costStr(DEF.junc.cost)+')',1)}}
   if(!(ex&&BELTY[ex.t]&&ex.t!=='pipe')){const e=ex&&ex.t==='pipe'?'Pipe in the way':laneErr('belt',x,y);if(e){if((!ex||ex.t==='pipe')&&G.told!==e){G.told=e;toast(e+': the belt stops here',1)}return}}
   const b=ex&&ex.t==='split'?null:act(x,y,false,d);if(b)G.mine.add(b);G.end=[x*2,y*2];G.n++;at++}};
