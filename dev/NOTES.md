@@ -717,3 +717,12 @@ Test: node dev/world-test.js [dir] [screenshot prefix].
 - Day: GRS.daylen 720, DAWN 7.5 h. Saves keep the hour (SV_W.hour); a stored 480 is replaced once.
 - dpAim() in 90-views.js: the deposit under the crosshair, shown in the same box as the Power view's text.
 - Test: node dev/lane-ghost-test.js . [picture prefix]
+
+## v2.22 – flamethrower (user asked for a "fueled flamethrower" [gospel]; turret, resin, numbers and look are [slop], three looks wait on the model picker)
+- 97-flame.js: module flame, top layer like the gun (motor 2, steel 4, copper 4, 2 MW). Burns resin from the machine's storage: m.fuel = seconds left of the piece in use (saved), only while it fires. Numbers in TUR.flame: 12 m, cone, 70 a second to everything in it, then 14 a second for 4 s (e.burn). Walls block it (sees).
+- Damage kinds 'fire' and 'burn': 85-evolve.js knows neither, so armour and spikes don't help and enemies don't learn from it. fltHurt keeps the white hit flash off, it would stay lit.
+- isTur(m) in 00-core.js: gun, arc or flame. Use it wherever turrets are counted.
+- Resin rides belts in by itself (frameUses, frameIns); by hand with the Zapper up to 20 pieces, as ammo.
+- Stream and burning enemies use the fire strips of 58-wrecks.js; c of a fire sprite now tints it, c[3] = how far along the strip it starts.
+- Art: models/flame (A is in the game; flame.py holds B and C). Sound: g_flame (loop), g_flame_on, scripts/sounds.py.
+- Test: node dev/flame-test.js . [picture prefix] [day|night]. In test pages `look` is the game's own function, don't name a helper that.
