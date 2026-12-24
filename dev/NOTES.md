@@ -717,3 +717,12 @@ Test: node dev/world-test.js [dir] [screenshot prefix].
 - Day: GRS.daylen 720, DAWN 7.5 h. Saves keep the hour (SV_W.hour); a stored 480 is replaced once.
 - dpAim() in 90-views.js: the deposit under the crosshair, shown in the same box as the Power view's text.
 - Test: node dev/lane-ghost-test.js . [picture prefix]
+
+## v2.22 – farming (user: "farming" as a future resource [gospel]; how it works, all amounts and all looks are [slop])
+- js/97-farm.js, data js/97-farm-data.js, models/farm. Module bed (Grow bed, top layer); items sdp, sdm, sdg (seeds). Test: node dev/farm-test.js
+- Plants give what the ground gives (sap, copper ore, quartz): no new product, no recipe changed. CROP and FARM hold the amounts. One seed plants a bed for good; every 4th harvest leaves another seed, a machine keeps 3.
+- Bed: m.cr = its seed, m.p = growth, m.n = harvests (saved). 10 water a minute through FLU.bed. Day is skyState(time).day above FARM.day; otherwise 4 MW of lamps, only through a power hookup. Dry or dark: it stands still, nothing dies.
+- Seeds count as used by the frame (frameUses), so output ports leave them alone unless set to a seed. A seed in store plants itself in an empty bed before the ports run, or an empty frame would send it straight out again. frameTakes lets in one seed per empty bed.
+- Wild plants: zhPlant now also returns x and z; fmHit counts hits, fmPick sets the plant's size to 0 in its chunk. Not saved, so plants are back after loading. Lantern pods have seeds only in Parasol Reef, glass needles only in Glass Surf, so sap and quartz still have to be found first. With ground plants switched off in the options there is nothing to pick.
+- Two crop meshes each: young (scaled up to 80%), then ripe. Six a bed, drawn up to 60 m. Their glow is kept near 0.2, or bloom turns the pods white.
+- Option pictures A, B, C of the bed and the seeds: farm.py with all=1. finish_farm.py puts the screen pictures into the shared sheet tx/scr3_c.jpg (places 5 to 7, counted from 0).
