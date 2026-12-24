@@ -12,7 +12,16 @@ def pair(k, c, e, steel, chip, metal, rough, erough=None): M[k] = wear('mt_'+k, 
 pair('sap', '#ea8014', '#f59a2a', '#ffc052', .95, 0, .20)
 pair('nacre', '#aab0c4', '#cfcad6', '#bcd3e6', .95, .1, .34); pair('nacre2', '#bda6b2', '#d2c4ca', '#bcd3e6', .95, .1, .34); pair('nacre3', '#98b2b8', '#bfcfd2', '#bcd3e6', .95, .1, .34)
 pair('quartz', '#8fdccb', '#d2f7ec', '#c4f2e6', .95, 0, .18)
-pair('salt', '#e8b9ae', '#f8ddd4', '#fff0ea', .95, 0, .42)
+def clear(n, lo, hi, rough):
+    """Clear salt without real transparency: dim and glassy in the middle of a face, bright towards its edges, a little cloud inside."""
+    m = plain(n, hi, 0, rough); N = m.node_tree.nodes; L = m.node_tree.links.new; b = N['Principled BSDF']; tc = N.new('ShaderNodeTexCoord').outputs['Object']
+    def mth(op, x, y): q = N.new('ShaderNodeMath'); q.operation = op; [L(v, q.inputs[i]) if hasattr(v, 'links') else setattr(q.inputs[i], 'default_value', v) for i, v in enumerate((x, y))]; return q.outputs[0]
+    ao = N.new('ShaderNodeAttribute'); ao.attribute_name = 'tint'      # 1 at the edges of a block, 0 in the middle of a face: see terrace()
+    z = N.new('ShaderNodeTexNoise'); z.inputs['Scale'].default_value = .9; z.inputs['Detail'].default_value = 3; L(tc, z.inputs['Vector']); x = mth('ADD', ao.outputs['Fac'], mth('MULTIPLY', mth('SUBTRACT', z.outputs[0], .5), .55))
+    r = N.new('ShaderNodeMapRange'); r.interpolation_type = 'SMOOTHSTEP'; r.inputs[1].default_value = -.1; r.inputs[2].default_value = 1.05; L(x, r.inputs[0]); c = N.new('ShaderNodeMix'); c.data_type = 'RGBA'; c.inputs[6].default_value = (*lin(lo), 1); c.inputs[7].default_value = (*lin(hi), 1); L(r.outputs[0], c.inputs[0]); L(c.outputs[2], b.inputs['Base Color']); return m
+
+
+M['salt'] = clear('mt_salt', '#7f99a4', '#fbfdfd', .06); M['salt_e'] = clear('mt_salt_e', '#e3ebee', '#ffffff', .12)
 pair('lode', '#5557bd', '#989cec', '#9fb0f0', .95, .85, .24)
 pair('blue', '#71839a', '#b4c4d6', '#c3cfda', .60, .85, .28)
 M['ember'] = wear('mt_ember', '#6b5416', steel='#a8842a', chip=.55, metal=.5, rough=.32); M['ember_e'] = plain('hot_ember', '#ffb84a', 0, .5, 3); M['volt'] = plain('cool_volt', '#ff9f80', 0, .5, 1.4); M['iris'] = plain('cool_iris', '#7dffd8', 0, .5, 1.6)
@@ -86,12 +95,42 @@ def quartz():   # one big crystal, pointed at both ends, lying on small ones; no
     return sit(pile(B(), [(xt(.5, 1.85, (90, 0, 82)), -.15, -.95, 'quartz', .045), (xt(.46, 1.65, (90, 0, 97)), .25, .92, 'quartz', .045), (xt(1.05, 2.35, (0, 83, 6)), 0, 0, 'quartz', .05), (xt(.3, 1.0, (90, 0, 64)), -1.0, -1.95, 'quartz', .04), (xt(.34, 1.1, (90, 0, 118)), 1.0, 1.95, 'quartz', .04)]))
 
 
-def salt():     # grown-together cubes with sunken faces
-    b = B()
-    for s, at, rot in ((.95, (-.35, .2, .95), (3, -4, 12)), (.72, (1.1, -.45, .72), (0, 5, 38)), (.62, (-1.35, -.95, .62), (4, 0, -20)), (.55, (.75, 1.15, .55), (0, 0, 25)), (.46, (.25, -.45, 2.0), (12, 16, 30)), (.40, (-.35, -1.45, .4), (0, 0, 8)), (.36, (1.75, .75, .36), (0, 0, 60))):
-        b.hull(turn([(x, y, z) for x in (-s, s) for y in (-s, s) for z in (-s, s)], at, rot), 'salt', .07, 'salt_e', ins=.2, dep=-.07, minA=.55)
-    for f in b.bm.faces:
-        if f.material_index == MI['steel_e']: f.material_index = MI['salt']
+def terrace(b, c, h, steps, rot=0):
+    """A clear block with low growth steps on its faces, as salt grows. c = middle of its foot, h = half sizes (x, y) and height. The tint of a corner says how near it is to an edge."""
+    x, y, z0 = c; hx, hy, H = h; t = bmesh.new(); T_ = t.verts.layers.float.new('tint'); mid = V((0, 0, H/2)); D_ = V((hx, hy, H/2)); e = .03
+    def new(v, g): q = t.verts.new(mid+v); q[T_] = g; return q
+    def sq(ax, s, off, ins, g):     # a square ring of corners on face (ax, s), ins in from its edges, off out of it
+        u, w = [i for i in range(3) if i != ax]; o = []
+        for p, q in ((-1, -1), (1, -1), (1, 1), (-1, 1)): v = V((0, 0, 0)); v[ax] = s*(D_[ax]+off); v[u] = p*(D_[u]-ins); v[w] = q*(D_[w]-ins); o.append(new(v, g))
+        return o
+    for ax, s in ((0, -1), (0, 1), (1, -1), (1, 1), (2, 1), (2, -1)):
+        low = min(D_[i] for i in range(3) if i != ax); R = [sq(ax, s, 0, e, 1)]
+        if not (ax == 2 and s < 0):
+            if steps: R += [sq(ax, s, 0, low*.17, .62), sq(ax, s, -.03, low*.17+.03, .8)]
+            if steps > 1: R += [sq(ax, s, -.03, low*.40, .28), sq(ax, s, -.055, low*.40+.025, .42)]
+            R.append(sq(ax, s, -.055 if steps > 1 else -.03 if steps else 0, low*.66, 0))
+        for p, q in zip(R, R[1:]):
+            for k in range(4): t.faces.new((p[k], p[(k+1) % 4], q[(k+1) % 4], q[k])).material_index = MI['salt']
+        t.faces.new(R[-1]).material_index = MI['salt']
+    P_ = {}         # bright cut edges and corners between the six faces
+    for s in ((sx, sy, sz) for sx in (-1, 1) for sy in (-1, 1) for sz in (-1, 1)):
+        for ax in range(3): P_[s, ax] = new(V([s[i]*(D_[i]-(0 if i == ax else e)) for i in range(3)]), 1)
+        t.faces.new([P_[s, ax] for ax in range(3)]).material_index = MI['salt_e']
+    for ax in range(3):
+        u, w = [i for i in range(3) if i != ax]
+        for su in (-1, 1):
+            for sw in (-1, 1): k = [0]*3; k[u] = su; k[w] = sw; lo, hi = ((*k[:ax], g, *k[ax+1:]) for g in (-1, 1)); t.faces.new((P_[lo, u], P_[hi, u], P_[hi, w], P_[lo, w])).material_index = MI['salt_e']
+    bmesh.ops.remove_doubles(t, verts=t.verts, dist=.001); bmesh.ops.recalc_face_normals(t, faces=t.faces); q = Mx.Translation((x, y, z0)) @ Mx.Rotation(rot*D2R, 4, 'Z')
+    L_ = b.bm.verts.layers.float.get('tint') or b.bm.verts.layers.float.new('tint'); mp = {}
+    for v in t.verts: mp[v] = b.bm.verts.new(q @ v.co); mp[v][L_] = v[T_]
+    for f in t.faces: b.bm.faces.new([mp[v] for v in f.verts]).material_index = f.material_index
+    t.free(); return b
+
+
+def salt():     # clear cubes of table salt, grown side by side, with low growth steps on their faces [the user's reference: grown table salt crystals]
+    b = B(); L = [((-.35, .3, 0), (1.0, .92, 1.75), 2), ((1.12, .02, 0), (.47, .72, 1.15), 1), ((-.62, -1.12, 0), (.62, .5, 1.05), 2), ((.36, -.98, 0), (.36, .36, .62), 0), ((-.72, .62, 1.75), (.52, .5, .72), 1), ((.2, .1, 1.75), (.4, .44, .4), 0), ((1.02, .3, 1.15), (.34, .36, .55), 0), ((.75, 1.02, 0), (.34, .3, .5), 0), ((-1.63, .5, 0), (.28, .42, .8), 0), ((-.78, -1.1, 1.05), (.3, .32, .38), 0)]
+    for q in L: terrace(b, *q)
+    for x, y, r, w in ((1.55, -1.25, .4, 28), (.45, -1.85, .27, 55), (-1.72, -.75, .3, 38), (1.75, .98, .24, 12)): terrace(b, (x, y, 0), (r, r*.9, r*1.8), 0, w)
     return sit(b)
 
 

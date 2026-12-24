@@ -5,3 +5,4 @@ These are drafts to choose from: not unwrapped, not baked, moving parts not spli
 
 Picked on Dec 24 and built into the game's own sources (pipes/scripts/fluid.py, bottles/scripts/bottles.py, gases/scripts/gases.py, region_items/scripts/mats.py). Those now hold the picked looks, so the first option A pictures can only be drawn again from the history before v2.37.
 Second round (turbine, healing armour, salt): scripts/opt2_mods.py and scripts/opt2_salt.py.
+Picked Dec 24: turb2 A (wheel visible in the drum), harm2 B, salt after the user's own reference; built into gases.py and mats.py for v2.39.

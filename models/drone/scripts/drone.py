@@ -1,17 +1,25 @@
-"""The player's collector drone and its bay, three looks (A is in the game). Built with the zapper's kit (zt.py), the helpers of pipes/fluid.py and bottles/bottles.py.
+"""The player's collector drone and its bay, six looks (D with the bay of B is in the game). Built with the zapper's kit (zt.py), the helpers of pipes/fluid.py and bottles/bottles.py.
 Drone: decimetres, x right, y forward, z up, its feet at 0. Pieces: body, one duct and one rotor (used at every place in SPEC, their middle at 0), the probe (its hinge at 0, pointing down), the liquid in the tank (grows along y from its back end).
 Bay: slot space x 10, two slots wide and deep, one high; the drone's feet stand at DECK. Bay piece 1 slides along y."""
 import math
 _b = open(os.path.join(ROOT, 'bottles/scripts/bottles.py'), encoding='utf-8').read(); exec(compile(_b.split('# ---------- modules')[0], 'bottles_head', 'exec'), globals())
-M['lmet'] = plain('lmet', '#a99fc0', 1, .06); M['eye'] = plain('hot_eye', '#ffd98a', 0, .4, 4); M['strip'] = plain('cool_strip', '#cfeaff', 0, .4, 2)
+M['lmet'] = plain('lmet', '#4a4163', 1, .08); M['eye'] = plain('hot_eye', '#ffd98a', 0, .4, 4); M['strip'] = plain('cool_strip', '#cfeaff', 0, .4, 2)
 GLOW = ('cool', 'hot', 'cool_water', 'cool_volt', 'hot_charge', 'hot_eye', 'cool_strip')
 ML[:] = list(M); MI.clear(); MI.update({k: i for i, k in enumerate(ML)})
 DECK = 4.3
+_L, _R = B.lathe, B.rod       # turned shapes get enough sides to shade smoothly (user, Dec 24: "a lot of those need face smoothing")
+B.lathe = lambda s, prof, m='steel', seg=8, **k: _L(s, prof, m, max(seg, 24), **k)
+B.rod = lambda s, p, q, r, m='steel', seg=8, r2=None: _R(s, p, q, r, m, max(seg, 14), r2)
+
+
+def shade(o, deg=32):       # smooth where faces meet at a small angle, crisp at every edge sharper than that
+    for f in o.data.polygons: f.use_smooth = True
+    o.data.set_sharp_from_angle(angle=deg*D2R); return o
 
 
 def ring(b, prof, seg=20, c=(0, 0, 0), ax='z'):
     """A turned shape with a hole: prof is a closed way of (along, radius, material)."""
-    t = bmesh.new(); R = []
+    t = bmesh.new(); R = []; seg = max(seg, 36)
     for a, r, _ in prof:
         R.append([t.verts.new(V(c)+V(dict(z=(r*C_(q), r*S1(q), a), y=(r*S1(q), a, r*C_(q)), x=(a, r*C_(q), r*S1(q)))[ax])) for q in ((k+.5)*math.tau/seg for k in range(seg))])
     for j in range(len(R)):
@@ -145,7 +153,7 @@ def b_bay():        # a round dish; the drone sits on its rim's three saddles, a
     return lampb(b, (18.5, 19.3, 3.4), (0, 1, 0))
 
 
-def b_bay1(): return B().lathe([(2.4, 1.2, 'steel'), (4.6, 1.2, 'steel_e'), (5.0, .8, 'copper_e'), (5.8, .7, 'copper')], seg=12, ax='z', c=(10, 10, 0))
+def b_bay1(): return B().lathe([(.05, 1.0, 'steel_e'), (2.55, 1.0, 'steel_e'), (2.6, 1.2, 'steel'), (4.6, 1.2, 'steel_e'), (5.0, .8, 'copper_e'), (6.0, .7, 'copper')], seg=12, ax='z', c=(10, 10, 0))      # rises 2.5 into the parked drone's belly, so its foot reaches far down
 
 
 # ---------- C: a flat beetle under plates, four small ducts, a tank on each flank, a scoop in front ----------
@@ -185,10 +193,139 @@ def c_bay():        # an open drawer with two rails, a ramped lip and side locke
 def c_bay1(): b = B(); b.box(8.6, 11.4, 1.0, 2.4, 7.0, 8.0, 'steel', .15); b.rod((10, 1.6, 7.5), (10, 3.8, 7.5), .6, 'copper_e', 10); return b
 
 
+# ---------- D, E, F: tri-copters for bay B (user, Dec 24: "tri-copter with folding hybrid landing gear/pickup claw (no suction cup)") ----------
+# Two rotors in front, one behind, over the bay's three saddles. The legs stand 4.6 out from the middle; folded in, they are the claw that holds the liquid metal.
+# A leg piece has its hinge at 0, y points outward, and is drawn the way it stands; `shut` in SPEC says how far it turns inward (degrees).
+A3 = [30, 150, 270]; U3 = [V((C_(a*D2R), S1(a*D2R), 0)) for a in A3]
+
+
+def arc(b, c, R, th, a0, a1, w, m, n=8, k=9, e=None):
+    """A piece of a hollow ball: from polar angle a0 (0 = down) to a1, w = half its width in degrees at both, th thick."""
+    t = bmesh.new(); G = []; P = lambda r, p, q: t.verts.new(V(c)+V((r*S1(p)*S1(q), r*S1(p)*C_(q), -r*C_(p))))
+    for r in (R, R-th): G.append([[P(r, (a0+(a1-a0)*i/n)*D2R, (w[0]+(w[1]-w[0])*i/n)*(2*j/k-1)*D2R) for j in range(k+1)] for i in range(n+1)])
+    def f(v, mm): t.faces.new(v).material_index = MI[mm]
+    for i in range(n):
+        for j in range(k): f((G[0][i][j], G[0][i][j+1], G[0][i+1][j+1], G[0][i+1][j]), m); f((G[1][i][j], G[1][i+1][j], G[1][i+1][j+1], G[1][i][j+1]), 'gun')
+        for j in (0, k): f((G[0][i][j], G[0][i+1][j], G[1][i+1][j], G[1][i][j]), 'steel_e')
+    for i in (0, n):
+        for j in range(k): f((G[0][i][j], G[0][i][j+1], G[1][i][j+1], G[1][i][j]), 'steel_e')
+    bmesh.ops.recalc_face_normals(t, faces=t.faces); return b.add(t)
+
+
+def ball_(r): n = 12; return B().lathe([(r-r*C_(math.pi*(i+.02)/(n+.04)), r*S1(math.pi*(i+.02)/(n+.04)), 'lmet') for i in range(n+1)], seg=24, ax='z')     # stands on 0, so it grows upward
+
+
+def at(b, t, a, loc=(0, 0, 0)): bmesh.ops.transform(t.bm, matrix=Mx.Translation(loc) @ Mx.Rotation((a-90)*D2R, 4, 'Z'), verts=t.bm.verts); return b.add(t.bm)     # a part drawn along +y, turned to look along angle a
+
+
+def yoke_(b, r, z, w=1.0):      # hinge lugs for the three legs
+    for a in A3:
+        t = B()
+        for s in (-1, 1): t.hull([(s*x, y, q) for x in (w, w+.32) for y, q in ((r-1.3, z+1.0), (r+.35, z+1.0), (r+.55, z+.1), (r+.2, z-.5), (r-.3, z-.5))], 'steel', .09)
+        at(b, t, a)
+    return b
+
+
+def eyes_(b, y, z): b.hull([(x*s, y+q, z+h) for s in (-1, 1) for x, q, h in ((1.0, -1.0, -.5), (1.0, -1.0, .75), (.8, .1, -.35), (.8, .1, .45))], 'steel', .12); b.box(-.6, .6, y+.02, y+.2, z-.16, z+.24, 'eye', .04); return b
+
+
+# D: a round hub with an orange-peel grab: three curved shells stand on their points and close into a bowl
+def d_body():
+    b = B(); b.lathe([(4.3, 1.5, 'steel_e'), (4.5, 2.3, 'gun'), (5.0, 2.75, 'steel_e'), (6.2, 2.75, 'dark'), (6.5, 2.6, 'green'), (6.9, 2.45, 'green_e'), (7.25, 2.0, 'steel_e'), (7.65, 1.1, 'steel'), (7.8, .5, 'gun')], ax='z')
+    for a in A3:
+        t = B(); t.hull([(s*x, y, z) for s in (-1, 1) for x, y, z in ((1.0, 2.2, 5.4), (1.0, 2.2, 6.5), (.55, 3.6, 5.75), (.55, 3.6, 6.4))], 'steel', .12); t.rod((.95, 2.0, 7.0), (.55, 3.5, 6.55), .16, 'copper', 8); at(b, t, a)
+    yoke_(b, 2.7, 4.0, 1.15); eyes_(b, 3.3, 5.6); return lampb(b, (0, -2.85, 5.9), (0, -1, 0))
+
+
+def d_duct(): return duct_(2.15, .95)
+
+
+def d_rot(): return rot_(1.75, 5)
+
+
+def d_leg():       # drawn shut round the bowl's middle, then turned out to where it stands
+    b = B(); arc(b, (0, -2.7, -.9), 2.62, .22, 4, 78, (34, 57), 'steel'); arc(b, (0, -2.7, -.9), 2.72, .12, 34, 48, (50, 50), 'green', 2)
+    b.hull([(s*x, y, z) for s in (-1, 1) for x, y, z in ((.95, .25, .3), (.95, -.45, .3), (.7, -.02, -1.5), (.7, -.35, -1.5), (.95, .35, -.5))], 'dark', .1); b.rod((-1.5, 0, 0), (1.5, 0, 0), .42, 'steel_e', 14)
+    b.hull([(s*x, y, z) for s in (-1, 1) for x, y, z in ((.5, -2.05, -3.25), (.5, -2.0, -3.62), (.16, -2.75, -3.5), (.16, -2.7, -3.75))], 'steel_e', .05)
+    bmesh.ops.transform(b.bm, matrix=Mx.Rotation(63*D2R, 4, 'X'), verts=b.bm.verts); return b
+
+
+def d_liq(): return ball_(2.25)
+
+
+d_bay, d_bay1 = b_bay, b_bay1       # the user's picks, Dec 24: this drone on bay B; both are in the game
+
+
+# E: a slim hull with a nose and tail, three jointed talons with two hooked fingers each
+def e_body():
+    b = B(); b.hull([(x*s, y, z) for s in (-1, 1) for x, y, z in ((.8, 5.2, 4.9), (1.0, 4.9, 6.0), (1.7, 1.8, 7.2), (1.9, 1.8, 4.4), (1.7, -2.2, 4.4), (1.4, -2.4, 7.1), (.8, -4.0, 6.5), (.8, -4.0, 5.2))], 'dark', .2, 'gun', ins=.3, dep=-.1, minA=8)
+    b.hull([(x*s, y, z) for s in (-1, 1) for x, y, z in ((1.0, 1.7, 7.1), (.7, 1.3, 7.9), (.7, -1.7, 7.9), (1.0, -2.2, 7.0))], 'steel', .14); b.hull([(x*s, y, z) for s in (-1, 1) for x, y, z in ((1.02, .9, 7.1), (.78, .8, 8.0), (.78, .2, 8.0), (1.04, .1, 7.1))], 'green', .06)
+    b.hull([(x*s, y, z) for s in (-1, 1) for x, y, z in ((1.0, 5.6, 5.0), (.95, 5.5, 5.6), (1.15, 4.1, 6.15), (1.15, 4.1, 4.9))], 'steel', .12); b.box(-.7, .7, 5.45, 5.7, 5.12, 5.4, 'eye', .04)
+    for a in A3: t = B(); t.hull([(s*x, y, z) for s in (-1, 1) for x, y, z in ((.8, .8, 5.6), (.8, .8, 6.7), (.45, 3.7, 6.2), (.45, 3.7, 6.75))], 'steel', .12); at(b, t, a)
+    b.lathe([(3.7, 1.0, 'gun'), (4.0, 1.8, 'steel_e'), (4.6, 1.9, 'steel')], ax='z'); yoke_(b, 1.75, 4.55, .62)
+    for s in (-1, 1): b.rod((s*.95, -2.0, 6.6), (s*.7, -3.9, 6.2), .3, 'copper', 10)
+    return lampb(b, (0, -4.1, 5.8), (0, -1, 0))
+
+
+def e_duct(): return duct_(2.1, 1.0)
+
+
+def e_rot(): return rot_(1.7, 4)
+
+
+def e_leg():       # thigh: hinge to knee, with its ram
+    b = B(); b.rod((-.95, 0, 0), (.95, 0, 0), .4, 'steel_e', 14); b.hull([(s*x, y, z) for s in (-1, 1) for x, y, z in ((.55, -.1, .5), (.55, 0, -.45), (.5, 2.6, -.6), (.5, 2.5, -1.35), (.5, 1.4, .25))], 'steel', .13)
+    b.hull([(s*x, y, z) for s in (-1, 1) for x, y, z in ((.36, .7, .5), (.36, 1.5, .32), (.36, 2.2, -.12), (.36, 2.0, -.4), (.36, .7, .1))], 'green', .06); b.rod((-.8, 2.65, -.95), (.8, 2.65, -.95), .46, 'steel_e', 14); return b
+
+
+def e_claw():      # shin with two hooked fingers; the knee is at 0
+    b = B(); b.hull([(s*x, y, z) for s in (-1, 1) for x, y, z in ((.46, -.42, .1), (.46, .42, .15), (.72, .34, -1.5), (.72, -.35, -1.5))], 'dark', .1); b.rod((-1.0, .02, -1.5), (1.0, .02, -1.5), .36, 'steel_e', 14)
+    for s in (-1, 1):
+        W = [(.05, -1.3, .42), (.38, -2.1, .4), (.3, -2.85, .32), (0, -3.45, .16), (-.15, -3.62, .06)]
+        for (y0, z0, r0), (y1, z1, r1) in zip(W, W[1:]): b.hull([(s*.72+q*w, y+h, z) for y, z, h0, w in ((y0, z0, r0, .24), (y1, z1, r1, .24 if r1 > .1 else .1)) for h in (-h0, h0) for q in (-1, 1)], 'steel', .06)
+        b.hull([(s*.72+q*.3, y, z) for q in (-1, 1) for y, z in ((.82, -1.75), (.86, -2.5), (.62, -1.7), (.6, -2.55))], 'green', .05)
+    return b
+
+
+def e_liq(): return ball_(1.75)
+
+
+# F: one armoured clover leaf, the rotors sunk into it; three ladles fold up flat under its belly
+def f_body():
+    b = B(); H = 5.7; R = 2.55; c = 4.75
+    for u in U3: ring(b, [(H-.75, R-.3, 'steel_e'), (H-.75, R+.1, 'steel'), (H-.3, R+.45, 'dark'), (H+.55, R+.45, 'dark_e'), (H+.7, R+.5, 'green'), (H+1.0, R+.35, 'green_e'), (H+1.1, R+.05, 'steel_e'), (H+.85, R-.25, 'gun'), (H, R-.38, 'gun')], 36, tuple(u*c))
+    for u in U3:
+        for k in range(3): a = math.atan2(u.y, u.x)+k*math.tau/3; w = V((C_(a), S1(a), 0)); strut(b, u*c+w*.3+V((0, 0, H-.55)), u*c+w*(R-.2)+V((0, 0, H-.55)), .26, .45, 'steel', .05)
+        b.lathe([(H-.9, .42, 'steel_e'), (H-.75, .68, 'gun'), (H-.1, .68, 'steel_e')], ax='z', c=tuple(u*c))
+    b.lathe([(4.7, 1.6, 'gun'), (4.9, 2.1, 'steel_e'), (6.3, 2.1, 'dark'), (6.9, 1.95, 'steel_e'), (7.4, 1.5, 'steel'), (7.7, .8, 'steel_e'), (7.8, .3, 'gun')], ax='z')
+    for a in (90, 210, 330): t = B(); t.hull([(s*x, y, z) for s in (-1, 1) for x, y, z in ((1.7, 1.2, 4.9), (1.7, 1.2, 6.6), (2.1, 2.9, 5.0), (2.1, 2.9, 6.2), (1.2, 3.7, 5.2), (1.2, 3.7, 5.9))], 'steel', .18, 'dark', ins=.3, dep=-.1, minA=3); at(b, t, a)
+    for a in A3:
+        t = B()
+        for s in (-1, 1): t.hull([(s*x, y, z) for x in (.5, .85) for y, z in ((4.7, 5.2), (6.4, 5.2), (6.2, 4.2), (5.4, 4.2))], 'steel', .08)
+        at(b, t, a)
+    eyes_(b, 4.4, 5.55); return lampb(b, (0, -3.0, 6.9), (0, 0, 1)) if False else b
+
+
+def f_duct(): return B().lathe([(-.1, .5, 'steel'), (.1, .5, 'steel_e')], ax='z')
+
+
+def f_rot(): return rot_(2.1, 6)
+
+
+def f_leg():       # hinge out under the rotor, shank down, a deep ladle at the end that is also the foot
+    b = B(); b.rod((-1.0, 0, 0), (1.0, 0, 0), .4, 'steel_e', 14); b.hull([(s*x, y, z) for s in (-1, 1) for x, y, z in ((.42, .35, .1), (.42, -.35, .1), (.36, -.65, -2.6), (.36, -1.25, -2.4))], 'steel', .1); b.hull([(s*.47, y, z) for s in (-1, 1) for y, z in ((.28, -.9), (-.42, -.9), (-.5, -1.4), (.12, -1.4))], 'green', .05)
+    t = B(); arc(t, (0, 0, 0), 1.45, .2, 1, 88, (180, 180), 'steel', 6, 24); ring(t, [(-.12, 1.2, 'gun'), (-.12, 1.56, 'steel'), (.12, 1.56, 'steel_e'), (.12, 1.2, 'steel_e')], 24)
+    bmesh.ops.transform(t.bm, matrix=Mx.Translation((0, -1.35, -3.15)) @ Mx.Rotation(50*D2R, 4, 'X'), verts=t.bm.verts); b.add(t.bm); return b
+
+
+def f_liq(): return ball_(1.05)
+
+
 # where the pieces go: ducts [x, y, z], hinge of the probe [x, y, z], how far it is folded up (degrees), back ends of the liquid
 SPEC = dict(A=dict(ducts=[(-5.45, 0, 5.3), (5.45, 0, 5.3)], probe=(0, 5.6, 4.1), up=104, liq=[(0, -3.2, 2.7)]), B=dict(ducts=[(0, 0, 5.75)], probe=(0, 0, 2.2), up=0, liq=[(0, 0, 2.55)]), C=dict(ducts=[(s*5.3, y, 4.6) for s in (-1, 1) for y in (4.5, -4.5)], probe=(0, 6.2, 2.0), up=100, liq=[(-3.75, -1.6, 3.1), (3.75, -1.6, 3.1)]))
+TRI = dict(D=dict(r=5.15, z=6.2, hinge=(2.7, 4.0), shut=63, liq=(0, 0, .75)), E=dict(r=5.2, z=6.4, hinge=(1.75, 4.55), shut=36, knee=(2.65, -.95), curl=26, liq=(0, 0, .35)), F=dict(r=4.75, z=5.7, hinge=(5.8, 4.55), shut=50, liq=None))      # tri-copters: how far out and high the rotors are, the legs' hinge (out, up), angles
 PART = ('body', 'duct', 'rot', 'probe', 'liq', 'bay', 'bay1')
-LOOKS = opt.get('looks', 'A').split(','); ITEMS = [f'{q.lower()}_{p}' for q in LOOKS for p in PART]
+LOOKS = opt.get('looks', 'A').split(','); ITEMS = [f'{q.lower()}_{p}' for q in LOOKS for p in (PART if q in SPEC else ('body', 'duct', 'rot', 'leg', 'liq', 'bay', 'bay1'))]
 
 
 def whole(q, bay=True, fold=True):       # one look put together, for stills and the picker page
@@ -207,6 +344,22 @@ def whole(q, bay=True, fold=True):       # one look put together, for stills and
     return b
 
 
-if 'whole' in opt: ITEMS = [f'{k}{q}' for q in LOOKS for k in ('set', 'fly')]; FN = {**{f'set{q}': (lambda q: lambda: whole(q))(q) for q in LOOKS}, **{f'fly{q}': (lambda q: lambda: whole(q, False, False))(q) for q in LOOKS}}
+def tri(q, grip=0., bay=True, load=1.):
+    """A tri-copter put together. grip 0 = standing on its legs, 1 = claw shut round its load."""
+    S = TRI[q]; f = lambda p: globals()[f'{q.lower()}_{p}'](); b = B(); o = Mx.Translation((10, 10, DECK) if bay else (0, 0, 0))
+    def put(t, m): bmesh.ops.transform(t.bm, matrix=m, verts=t.bm.verts); b.add(t.bm)
+    put(f('body'), o)
+    for i, a in enumerate(A3):
+        T = Mx.Rotation((a-90)*D2R, 4, 'Z'); d = o @ Mx.Translation(U3[i]*S['r']+V((0, 0, S['z']))); put(f('duct'), d); put(f('rot'), d @ Mx.Rotation(25*i*D2R, 4, 'Z'))
+        L = o @ T @ Mx.Translation((0, *S['hinge'])) @ Mx.Rotation(-S['shut']*grip*D2R, 4, 'X'); put(f('leg'), L)
+        if 'knee' in S: put(f('claw'), L @ Mx.Translation((0, *S['knee'])) @ Mx.Rotation(-S['curl']*grip*D2R, 4, 'X'))
+        if load and grip and not S['liq']: put(f('liq'), L @ Mx.Translation((0, -1.35, -3.15)) @ Mx.Rotation(S['shut']*D2R, 4, 'X') @ Mx.Translation((0, 0, -1.15)))
+    if load and grip and S['liq']: put(f('liq'), o @ Mx.Translation(S['liq']))
+    if bay: put(b_bay(), Mx()); put(b_bay1(), Mx())
+    return b
+
+
+if 'tri' in opt: ITEMS = [f'{k}{q}' for q in LOOKS for k in ('grip', 'stand', 'land')]; FN = {f'{k}{q}': (lambda q, g, h: lambda: tri(q, g, h))(q, g, h) for q in LOOKS for k, g, h in (('grip', 1, False), ('stand', 0, False), ('land', 0, True))}
+elif 'whole' in opt: ITEMS = [f'{k}{q}' for q in LOOKS for k in ('set', 'fly')]; FN = {**{f'set{q}': (lambda q: lambda: whole(q))(q) for q in LOOKS}, **{f'fly{q}': (lambda q: lambda: whole(q, False, False))(q) for q in LOOKS}}
 else: FN = {k: globals()[k] for k in ITEMS}
-for i_ in ITEMS: CON[i_] = (lambda f: lambda: part('m', f()))(FN[i_]); RIG[i_] = lambda a, b, t: None
+for i_ in ITEMS: CON[i_] = (lambda f: lambda: shade(part('m', f())))(FN[i_]); RIG[i_] = lambda a, b, t: None

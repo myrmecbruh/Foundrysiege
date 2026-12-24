@@ -1,7 +1,7 @@
 """drone/bake_A -> game files: c/n/m .png pictures and 97-drones-data.js in drone/out_A; drone.jsx turns them into the game's jpgs in Photoshop. python drone_pack.py [look]"""
 import os, sys, json, base64, struct, zlib
 import numpy as np
-Q = sys.argv[-1] if sys.argv[-1] in "ABC" else "A"; B = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))+"/"; D = f"{B}bake_{Q}/"; G = f"{B}out_{Q}/"; os.makedirs(G, exist_ok=True)
+Q = sys.argv[-1] if sys.argv[-1] in "ABCDEF" else "D"; B = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))+"/"; D = f"{B}bake_{Q}/"; G = f"{B}out_{Q}/"; os.makedirs(G, exist_ok=True)
 L = lambda n: np.load(D+n+'.npy').astype(np.float32); sr = lambda c: np.where(c <= .0031308, c*12.92, 1.055*np.maximum(c, 1e-6)**(1/2.4)-.055)
 
 
