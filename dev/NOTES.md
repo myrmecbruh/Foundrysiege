@@ -688,3 +688,4 @@ Test: node dev/world-test.js [dir] [screenshot prefix].
 - RG_THIN: models of needles and strands are drawn two cells wider into the collision grid, or bodies slip between the places rgSolid looks at. An open pipe end above the ground spoils that grid (it fills whole rows), so close both ends of a strand; dev/regions-test.js finds it ("what is blocked is what is drawn").
 - "room to build" allows 24% under landmarks over the whole map (labyrinths and rings count with their walls); the glades themselves stay under 1% blocked.
 - GEN_V 10. Densities and sizes are [slop].
+- Timed on Gladiator (RTX 2080 Super, 2534 x 1347): the region adds 0.6-2.2 ms a frame (11 ms in all).
