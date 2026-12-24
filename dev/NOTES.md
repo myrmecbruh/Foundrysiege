@@ -807,3 +807,6 @@ Test: node dev/world-test.js [dir] [screenshot prefix].
 - HQ panel buttons grow with two-line names (style.css .seg).
 - Open, not changed: the HQ smelts 15 ore/min, the longest wait in the tutorial.
 - Test: node dev/novice-test.js . and three new cases in dev/belt-line-test.js.
+
+## v2.31 – HQ guns back to 28 m (user, Dec 24: "Early raid should be early warnings. No need to lower range")
+- TUR.hq.R is 14 tiles again, undoing the 14 m of v2.21. Early raids are warnings [gospel], they don't need to hurt the HQ. Start card and turret step say so.

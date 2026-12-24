@@ -9,7 +9,7 @@ const srv=http.createServer((q,r)=>{let u=q.url.split('?')[0];if(u==='/')u='/ind
   for(let y=-3;y<8;y++)for(let x=-3;x<12;x++){rock.set((Y+y)*W+X+x,0);ore.set((Y+y)*W+X+x,null)}
   const go=t=>{TUT.i=TUT_STEPS.findIndex(s=>s.t===t);return TUT_STEPS[TUT.i]};
   const wrong=place('fr2',X,Y,0,true);ck('turret step names the wrong shape',/That is a .*1×2×1.*needs a .*1×1×1/.test(go('tuf').txt()),go('tuf').txt().slice(-200));ck('smelter step too',/needs a .*1×1×2/.test(go('smf').txt()),1);ck('assembler step too',/needs a .*1×2×2/.test(go('asf').txt()),1);
-  remove(wrong);ck('no hint without a wrong frame',!/needs a/.test(go('tuf').txt()),1);
+  remove(wrong);ck('no hint without a wrong frame',!/this needs a/.test(go('tuf').txt()),1);
   const t=place('fr1',X+3,Y,0,true);t.ghost=0;t.paid=1;t.hp=t.mhp;tutLay('turret');for(const m of t.mods){m.ghost=0;m.paid=1;m.p=1}frameCalc(t);ck('laid out a turret',t.mods.length===4,t.mods.map(m=>m.k));
   t.st.am=15;ck('15 ammo is not yet loaded',!tutArmed(),t.st.am);t.st.am=20;ck('20 is, and it fits',tutArmed()&&t.fx.cap>=20,t.fx.cap);
   said.length=0;step(.05);t.st.am=0;step(.05);step(.05);ck('says once that it is empty',said.filter(m=>/out of ammo/.test(m)).length===1,said.join('|'));ck('and the raid warning counts it',/No loaded turret/.test(raidGuard()),raidGuard());
