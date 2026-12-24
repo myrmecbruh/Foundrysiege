@@ -734,7 +734,38 @@ Test: node dev/world-test.js [dir] [screenshot prefix].
 - Every foot, extra legs too, is in b.feet. GROW.plan(o): xl = extra leg pairs, X = the live parts, walk = has legs that carry it.
 - Tests: node dev/evolve-parts-test.js . (movement, children, prices, breeding, saves), dev/evolve-test.js. Pictures: node dev/evolve-look.js . out.jpg [seed] [parts or 'made'].
 
-## v2.24 – lakes, ponds, valleys and streams (user, Dec 24: "we'll want pits (and valleys, ponds later to-do)", "bodies of water/liquids", "begin work as slop": every shape, size, name and rule here is Claude's choice)
+## v2.24 – ground cover of the six regions, big props checked for holes (user, Dec 24: "Add all"; "Check big props for water tightness")
+- 24 new plants, four a region: meshes dev/flora/region_geo.py, packed by `python3 dev/flora/pack_game.py -- js/55-flora-data.js regions` (keeps the 18 others; a list of kinds works too). Looks are the FLORA lines in js/16-grass.js, who grows where is HAB 5 to 10. No pictures: patterns from js/56-flora-patterns.js.
+- floraH: in a region its own kinds grow everywhere, also round stone and ore; the plateau's kinds no longer mix in.
+- `tide` on a kind turns it the way the frozen sea ran (rgTide), give or take that much: Glass Surf's blades, drops and wavelets.
+- `fade` is the height over which a foot melts into the soil. Low kinds need a small one (.01 to .02 m), or they vanish as a whole.
+- Holes: models/regions/check_tight.py now looks at every model, the light and the far ones too (434). Models for the far distance (_f, never seen from nearer than about 55 m) may have up to 10% of rays end inside, the others 6% as before; the highest far one is a shell's open mouth (rgsD_f, 9.3%).
+- Real faults found: the vase sponges' inner wall cut through the flared rim (grow_reef.py, now under .4%), and three breaking waves whose foot hung over a whirlpool or slope by up to 5.8 m (rgRests in js/86-landmarks.js turns such places down).
+- `python3 models/regions/finish_regions.py <dir> . mesh` swaps in new meshes and leaves the pictures alone.
+- Error fixed (since v2.18, the frame broke off half drawn): the rising drops of Lodestone Thicket (rgRise) were drawn before their picture (rge) was asked for, 45 to 75 m from a pool. Whatever is drawn with another letter's model must ask rgPics for that letter first.
+- Timed on Gladiator (RTX 2080 Super, 2534 x 1347): the plants of a region cost .2 to .4 ms a frame (11 to 20 ms in all at one spot in each region).
+- Two tests sit near their limits on random maps, with and without this version: regions-test's rgtA (small model, few tiles) and world-test's worst frame while walking (110 to 180 ms in the cloud).
+
+## v2.25 – farming (user: "farming" as a future resource [gospel]; how it works, all amounts and all looks are [slop])
+- js/97-farm.js, data js/97-farm-data.js, models/farm. Module bed (Grow bed, top layer); items sdp, sdm, sdg (seeds). Test: node dev/farm-test.js
+- Plants give what the ground gives (sap, copper ore, quartz): no new product, no recipe changed. CROP and FARM hold the amounts. One seed plants a bed for good; every 4th harvest leaves another seed, a machine keeps 3.
+- Bed: m.cr = its seed, m.p = growth, m.n = harvests (saved). 10 water a minute through FLU.bed. Day is skyState(time).day above FARM.day; otherwise 4 MW of lamps, only through a power hookup. Dry or dark: it stands still, nothing dies.
+- Seeds count as used by the frame (frameUses), so output ports leave them alone unless set to a seed. A seed in store plants itself in an empty bed before the ports run, or an empty frame would send it straight out again. frameTakes lets in one seed per empty bed.
+- Wild plants: zhPlant now also returns x and z; fmHit counts hits, fmPick sets the plant's size to 0 in its chunk. Not saved, so plants are back after loading. Lantern pod seeds come from polyp (Parasol Reef), glass needle seeds from tide (Glass Surf); bulb and needle on the plateau only say where to look (dry). Sap and quartz still have to be found first. With ground plants switched off in the options there is nothing to pick.
+- Two crop meshes each: young (scaled up to 80%), then ripe. Six a bed, drawn up to 60 m. Their glow is kept near 0.2, or bloom turns the pods white.
+- Option pictures A, B, C of the bed and the seeds: farm.py with all=1. finish_farm.py puts the screen pictures into the shared sheet tx/scr3_c.jpg (places 5 to 7, counted from 0).
+
+## v2.26 – player drones (user [gospel]: collecting what enemies drop is a top job of player drones; look, numbers and rules are [slop])
+- js/97-drones.js, data js/97-drones-data.js, models/drone. Module bay (Logistics, tier 2, slab in the top layer, open sky, 6 MW). Test: node dev/drones-test.js . [picture prefix]
+- One drone per bay, in m.dr, saved with the module. States dock, go, load, give, back. Numbers in DR: reach 80 m, 8 aboard, 10 m/s, flies 150 s on a 30 s charge.
+- It takes heaps from LQ.L (q._by = the module that claimed it) and pours into inv.lm at the HQ. Stays 16 m from living enemies; enemies ignore it. Heaps under a landmark's roof are left to the player.
+- drTop(x,z) = true height of whatever stands there, landmarks included. The drone climbs first, then crosses.
+- Drone meshes stand at true heights: keys that begin with 'drone' get _lf 0 in 32-textured.js, like cables.
+- A bay that is lost drops its drone's load as a heap. The hum is m_fan played faster; it has no recording of its own.
+- New jobs for drones: add a state beside go/load in drOne, and a reason in W_ for the Power view.
+- dev/icons.mjs draws the bay with its drone on it.
+
+## v2.27 – lakes, ponds, valleys and streams (user, Dec 24: "we'll want pits (and valleys, ponds later to-do)", "bodies of water/liquids", "begin work as slop": every shape, size, name and rule here is Claude's choice)
 - js/01-water.js = the land, js/97-water.js = moving, building, looks, map. All from the seed, only beyond the plateau map.
 - A block of 2 x 2 chunks is a valley ('v', wtBlock, slow noise so that they join), a lake ('l', WT.lake) or table mountains; a chunk with nothing in it may hold a pond (WT.pond). wtDig(cx,cy) gives rgLand's h and k, plus e (metres inside the shore), lv (true height of the surface), wet, dig.
 - Valleys: 6 m deep (WT.deep), flat floor of kind 0 (ore, landmarks and machines as on the plain), sides mostly kind 2, so belts and pipes go down. Links between blocks are drawn from the shared edge, so both sides agree. A stream runs down the middle. Total depth must stay under 14 m (the slab under everything).

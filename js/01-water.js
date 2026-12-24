@@ -1,10 +1,10 @@
-// ---------- lakes, ponds, valleys and streams (v2.24) [gospel: valleys, ponds, bodies of water and other liquids; shapes, sizes and amounts are Claude's] ----------
+// ---------- lakes, ponds, valleys and streams (v2.27) [gospel: valleys, ponds, bodies of water and other liquids; shapes, sizes and amounts are Claude's] ----------
 // Like the rest of the land it all comes from the map's seed alone, and only stands beyond the plateau map.
 //   A block of 2 x 2 chunks is one of: table mountains (rgBlock), a stretch of valley, or a lake. Neighbouring valley blocks join, so valleys run on for hundreds of metres. A chunk with nothing in it may hold a pond.
 //   wtDig(cx,cy) = the land of such a chunk, in the form rgLand gives out, plus: e = metres inside the shore for each height (below 0 = on land), lv = the true height of the liquid's surface.
 // Tile kinds: 0 the valley floor (build as anywhere), 2 gentle sides and shores (belts, pipes and walls), 5 shallows (flat, a hand's breadth of liquid: anything can be built, pumps work), 4 steep or deep (one can go there, nothing is built).
 // What the liquid is depends on the region (WLQ). rgLiq(x,z) = metres of liquid at a place in metres, 0 = dry; rgLiqKind(x,y) = the number in WLQ at a tile, 0 = dry.
-// Nothing here changes a block somebody had built in before v2.24 (RG.spare).
+// Nothing here changes a block somebody had built in before v2.27 (RG.spare).
 const WT={deep:6,lvl:.25,shelf:.5,lake:.2,pond:.3,float:1.15,on:true}; // deep: valley floor below the plain; lvl: surface below the ground beside it; shelf: bed of the shallows; float: where the bottom is further down than this below the surface, you swim
 // by region: n name, map colour, pump: it can be pumped as water, bld: one can build in its shallows
 const WLQ=[null,{n:'Reef water',m:'#3f7d5a',pump:1,bld:1},{n:'Bone milk',m:'#8fa39a',pump:1,bld:1},{n:'Old sea',m:'#1f7f93',pump:1,bld:1},{n:'Brine',m:'#b5705c',pump:1,bld:1},{n:'Ferrofluid',m:'#17131c',bld:1},{n:'Lava',m:'#e8641c'}];

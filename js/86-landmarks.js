@@ -95,7 +95,10 @@ function rgRow(m,K,a){const[n,gap,wide]=K.row,c=Math.cos(a),d=Math.sin(a),[,X,Z,
  for(let i=0;i<n;i++)for(const e of[1,-1]){if(!i&&e>0||h(i*4+e+2)<.3)continue;const v=i*gap*s*(1+.3*(h(i+60)-.5)),u=(e>0?0:-2*wide*s)+bend*v*v/(s*1.5)+(h(i*3+e+90)-.5)*s*.08,g=s*(1-.09*i)*(.82+.3*h(i*5+e+30)),x=X+c*u+d*v,z=Z-d*u+c*v,k=K.m[Math.floor(h(i*7+e+120)*K.m.length)];
   o.push(rgLay({t:m.t,s:g,feet:[[x,z,K.f[0][2]*g]],parts:[[k,x,z,g,a+(e>0?0:PI)+(h(i*9+e+150)-.5)*.5]],free:K.free,roof:0,wall:true},K.pose,h(i*11+e+180)))}return o}
 // all it blocks lies in its own chunk, on level land and clear of ore
-function rgFits(m,cx,cy,N,L){for(const[x,y]of rgTiles(m)){const i=x-cx*CS,j=y-cy*CS;if(i<0||j<0||i>=CS||j>=CS)return false;if(L){const k=L.k[j*CS+i];if(k===1||k===2||k===4)return false}for(const n of N)if(Math.abs(n[0]-x)<=3&&Math.abs(n[1]-y)<=3)return false}return true}
+// the foot of a model as 32 points round its middle, how far it reaches near the ground: what blocks nobody (thin edges) must still lie on something, and beside a whirlpool the ground falls away
+const RG_RIM={};function rgRests(m){const[k,x,z,s,a]=m.parts[0],h=gY(m.feet[0][0],m.feet[0][1]),c=Math.cos(a),d=Math.sin(a);let R=RG_RIM[k];if(!R){const{v}=rgTri(k);R=RG_RIM[k]=[];for(let i=0;i<v.length;i+=3)if(v[i+1]<.05){const n=Math.floor((Math.atan2(v[i+2],v[i])/(2*PI)+1)*32)%32;if(!R[n]||Math.hypot(v[i],v[i+2])>Math.hypot(...R[n]))R[n]=[v[i],v[i+2]]}}
+ return R.every(q=>gY(x+(c*q[0]+d*q[1])*s,z+(-d*q[0]+c*q[1])*s)>h-.5)}
+function rgFits(m,cx,cy,N,L){if(L&&m.t===3&&!rgRests(m))return false;for(const[x,y]of rgTiles(m)){const i=x-cx*CS,j=y-cy*CS;if(i<0||j<0||i>=CS||j>=CS)return false;if(L){const k=L.k[j*CS+i];if(k===1||k===2||k===4)return false}for(const n of N)if(Math.abs(n[0]-x)<=3&&Math.abs(n[1]-y)<=3)return false}return true}
 // ---- what a landmark blocks, read from its model (v2.04) ----
 // rgGrid(k): a model once, in its own sizes: for each cell of a fine grid which of 40 level slices lie inside it (bits a, b) and how high it reaches (hi).
 // In a slice, whatever the walls go round is inside, so hollow stems, open undersides and overhangs all come out right.
