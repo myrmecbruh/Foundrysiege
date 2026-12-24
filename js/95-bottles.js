@@ -40,7 +40,7 @@ function btWork(b,m,f){if(!m.held){let k=null;if(m.k==='fill')k=btKs(b).filter(k
   return _p.apply(this,arguments)}}
 // ---------- looks: meshes 95-bottles-data.js, pictures tx/bott_* (models/bottles) ----------
 try{if(gl&&TXR.P){const K={};setInit('bott',BTM,BTB64,K,'bottles and cells');for(const k of['bot','botw','celc'])ITK[k]=K[k];fabHeights({bot:BTM.bot,botw:BTM.botw,celc:BTM.celc},BTB64);
- for(const k in BOT_K){const a='m_'+k,b=a+'1';TXR.vao[k+'0']=TXR.vao[K[a]];if(BTM[b])TXR.vao[k+'1']=TXR.vao[K[b]];TXM[k]={m:[BTM[a],BTM[b]||[0,0]]};Object.defineProperty(TXR.tex,k,{get:()=>TXR.tex.bott,enumerable:false})}}}catch(e){console.error('bottle models off:',e)}
+ for(const k in BOT_K){const a='m_'+k,b=a+'1';TXR.vao[k+'0']=TXR.vao[K[a]];if(BTM[b])TXR.vao[k+'1']=TXR.vao[K[b]];TXM[k]={m:[BTM[a],BTM[b]||[0,0]]};TXL.of[k]='bott';Object.defineProperty(TXR.tex,k,{get:()=>TXR.tex.bott,enumerable:false})}}}catch(e){console.error('bottle models off:',e)}
 {const _l=txLook;txLook=(b,m)=>{if(!BOT_K[m.k])return _l(b,m);const pw=b.npf>0,s=m.k==='sock'?(m.held?.25+.75*m.e/BOT.mj:.04):m.k==='charg'?(m.held?.1+.9*m.p:.04):m.on?1:.3;return[s,m.on?2:m.k==='drain'||pw?1:0]};
  // the filling head and the contacts come down while they work; the emptier's valve wheel turns. m._dn follows softly
  const _t=txTurn;txTurn=(m,A,T)=>{if(m.k==='drain')return txSpin(A,1,[.5,0,.54],m.on?T*3:0);if(m.k!=='fill'&&m.k!=='charg')return _t(m,A,T);if(!paused)m._dn=(m._dn||0)+((m.on&&m.p<.92?1:0)-(m._dn||0))*.18;return txAdd(A,[0,0,m.k==='fill'?.15-.17*(m._dn||0):-.13*(m._dn||0)])}}

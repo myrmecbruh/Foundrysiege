@@ -61,7 +61,7 @@ const _lnPaint=doPaint;doPaint=function(first){if(tool!=='belt')return _lnPaint(
   if(G.pend){const q=G.pend;G.pend=null;if(!q.b.dead&&q.b.d%2!==d%2&&toJunc(q.b,false)&&!G.xt){G.xt=1;toast('Belts cross here: weld the junction ghost with the Zapper ('+costStr(DEF.junc.cost)+')',1)}}
   if(!(ex&&BELTY[ex.t]&&ex.t!=='pipe')){const e=ex&&ex.t==='pipe'?'Pipe in the way':laneErr('belt',x,y);if(e){if((!ex||ex.t==='pipe')&&G.told!==e){G.told=e;toast(e+': the belt stops here',1)}return}}
   const b=ex&&ex.t==='split'?null:act(x,y,false,d);if(b)G.mine.add(b);G.end=[x*2,y*2];G.n++;at++}};
-// a short drag held on purpose (v2.28): one lane across the arrow counts once you let go, and a belt you only pressed on during a failed drag gets its old way back.
+// a short drag held on purpose (v2.29): one lane across the arrow counts once you let go, and a belt you only pressed on during a failed drag gets its old way back.
 // Quicker than this is a click with a wobble: it turns the belt or lays one, as before
 const DRAG_HELD=300,_lnUp=actUp;actUp=function(){const g=G;if(tool==='belt'&&g&&g.o&&!g.n&&performance.now()-g.t0>DRAG_HELD){doAim();const c=groundCell();
   if(c&&(Math.round(c[0]*2)!==g.o[0]||Math.round(c[1]*2)!==g.o[1])){g.up=1;doPaint(false);if(!g.n&&g.b0&&!g.b0.dead){g.b0.d=g.od;orderDirty=true}}}

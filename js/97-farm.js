@@ -48,7 +48,7 @@ function fmHit(p){const w=FLORA[p.k].k,s=Object.keys(CROP).find(k=>CROP[k].wild=
  if(FMW.x!==p.x||FMW.z!==p.z||!(time-FMW.t<8&&time>=FMW.t)){FMW.x=p.x;FMW.z=p.z;FMW.n=0}FMW.t=time;if(++FMW.n<FARM.hits)return;
  if(packRoom(s)<1){say('Backpack full');return}if(!fmPick(p.k,p.x,p.z))return;packAdd(s,1);FMW.n=0;FMW.said=time;toast(IT[s].n+' found. Plant it in a grow bed')}
 // ---------- looks: meshes 97-farm-data.js, pictures tx/farm_* (models/farm) ----------
-const FMK={};try{if(gl&&TXR.P){setInit('farm',FMM,FMB64,FMK,'grow beds');const H={};for(const k in CROP){ITK[k]=FMK[k];H[k]=FMM[k]}fabHeights(H,FMB64);TXR.vao.bed0=TXR.vao[FMK.m_bed];TXM.bed={m:[FMM.m_bed,[0,0]]};Object.defineProperty(TXR.tex,'bed',{get:()=>TXR.tex.farm,enumerable:false})}}catch(e){console.error('farm models off:',e)}
+const FMK={};try{if(gl&&TXR.P){setInit('farm',FMM,FMB64,FMK,'grow beds');const H={};for(const k in CROP){ITK[k]=FMK[k];H[k]=FMM[k]}fabHeights(H,FMB64);TXR.vao.bed0=TXR.vao[FMK.m_bed];TXL.of.bed='farm';TXM.bed={m:[FMM.m_bed,[0,0]]};Object.defineProperty(TXR.tex,'bed',{get:()=>TXR.tex.farm,enumerable:false})}}catch(e){console.error('farm models off:',e)}
 {const _l=txLook;txLook=(b,m)=>m.k==='bed'?[m._lit?1:.04,m.on?2:m.cr?0:1]:_l(b,m);
  const _f=frame3;frame3=function(b,T){_f(b,T);if(!GH&&!b.ghost&&b.mods&&b.fx)for(const m of b.mods)if(m.k==='bed'&&m.cr&&!m.ghost)fmDraw(b,m,T)}}
 // six plants a bed: the young shape grows, then the ripe one takes over and starts to glow

@@ -5,7 +5,7 @@ const srv=http.createServer((q,r)=>{let u=decodeURIComponent(q.url.split('?')[0]
  const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
  const pg=await b.newPage({viewport:{width:1280,height:700}});const errs=[];pg.on('pageerror',e=>errs.push(e.stack));pg.on('console',m=>{if(m.type()==='error')errs.push(m.text())});
  let bad=0;const ok=(c,l)=>{console.log((c?'ok   ':'FAIL ')+l);if(!c)bad++};
- await pg.goto(`http://localhost:${srv.address().port}/`,{waitUntil:'commit'});await pg.waitForFunction(()=>!document.getElementById('load'),null,{timeout:120000});
+ await pg.goto(`http://localhost:${srv.address().port}/?all`,{waitUntil:'commit'});await pg.waitForFunction(()=>!document.getElementById('load'),null,{timeout:120000});
  // drive frames by hand: stop the loop, draw only when asked
  await pg.evaluate(()=>{localStorage.setItem('fs-tut','skip');localStorage.removeItem('fs-bp');window.requestAnimationFrame=()=>0;document.exitPointerLock&&document.exitPointerLock()});
  await pg.evaluate(()=>{$('go').click();waveT=1e9;window.draw=()=>{doAim();hud();render(time,.016)}});

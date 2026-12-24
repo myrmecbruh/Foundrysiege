@@ -5,7 +5,7 @@ const T={'.html':'text/html','.js':'text/javascript','.css':'text/css','.webp':'
 const srv=http.createServer((q,r)=>{let u=decodeURIComponent(q.url.split('?')[0]);if(u==='/')u='/index.html';fs.readFile(path.join(dir,u),(e,d)=>{if(e){r.writeHead(404);r.end();return}r.writeHead(200,{'content-type':T[path.extname(u)]||'text/plain'});r.end(d)})}).listen(0,async()=>{
  const errs=[],b=await chromium.launch(),pg=await b.newPage({viewport:{width:600,height:400}});pg.on('pageerror',e=>errs.push(e.stack));
  await pg.addInitScript(()=>{localStorage.setItem('fs-tut','skip');const r=window.requestAnimationFrame.bind(window);window.requestAnimationFrame=c=>window.__hold?0:r(c)});
- await pg.goto(`http://localhost:${srv.address().port}/`,{waitUntil:'domcontentloaded',timeout:120000});await pg.waitForFunction(()=>typeof TXR!=='undefined'&&TXR.pend===0&&!document.getElementById('load'),null,{timeout:180000});
+ await pg.goto(`http://localhost:${srv.address().port}/?all`,{waitUntil:'domcontentloaded',timeout:120000});await pg.waitForFunction(()=>typeof TXR!=='undefined'&&TXR.pend===0&&!document.getElementById('load'),null,{timeout:180000});
  const r=await pg.evaluate(()=>{window.__hold=1;document.getElementById('go').click();paused=true;const o={};evGrow=()=>{};
   const G=(ch,x=[])=>{const g=EV_OLD[0].slice();for(const k in ch)g[EV_GN.indexOf(k)]=ch[k];return evNew(g.concat(x),'')};
   o.ramps=PL.ramps.length;o.nests=nests.map(n=>[n.cx|0,n.cy|0]);o.hq=[hq.cx,hq.cy];buildFlow();

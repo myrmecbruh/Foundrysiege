@@ -4,7 +4,7 @@ const dir=path.resolve(process.argv[2]||'.'),T={'.html':'text/html','.js':'text/
 const srv=http.createServer((q,r)=>{let u=decodeURIComponent(q.url.split('?')[0]);if(u==='/')u='/index.html';fs.readFile(path.join(dir,u),(e,d)=>{if(e){r.writeHead(404);r.end();return}r.writeHead(200,{'content-type':T[path.extname(u)]||'application/octet-stream'});r.end(d)})}).listen(0,async()=>{
  const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']}),cx=await b.newContext({viewport:{width:393,height:660},hasTouch:true,isMobile:true}),pg=await cx.newPage();pg.setDefaultTimeout(120000);
  let bad=0;const ok=(c,l)=>{console.log((c?'ok   ':'FAIL ')+l);if(!c)bad++};pg.on('pageerror',e=>ok(0,e.stack));
- await pg.goto(`http://localhost:${srv.address().port}/`,{waitUntil:'commit'});await pg.waitForFunction(()=>!document.getElementById('load'));
+ await pg.goto(`http://localhost:${srv.address().port}/?all`,{waitUntil:'commit'});await pg.waitForFunction(()=>!document.getElementById('load'));
  await pg.evaluate(()=>{localStorage.setItem('fs-tut','skip');window.requestAnimationFrame=()=>0;OPT.res=.2;resize()});
  const cd=await cx.newCDPSession(pg),W=393,at=(x,y)=>({x:W-y,y:x}),touch=(t,p)=>cd.send('Input.dispatchTouchEvent',{type:t,touchPoints:p?[at(...p)]:[]}); // x, y as the player sees them, sideways
  ok(await pg.evaluate(()=>SCR.rot&&VW===660&&VH===393&&gc.width>gc.height),'upright phone: picture is 660 x 393');

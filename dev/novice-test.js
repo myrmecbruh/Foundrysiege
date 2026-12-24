@@ -1,9 +1,9 @@
-// v2.28: what a new player is told: empty turret, wrong frame shape, parts still in the HQ. usage: node dev/novice-test.js [game dir]
+// v2.29: what a new player is told: empty turret, wrong frame shape, parts still in the HQ. usage: node dev/novice-test.js [game dir]
 const {chromium}=require('playwright'),fs=require('fs'),path=require('path'),http=require('http');const dir=path.resolve(process.argv[2]||'.');
 const T={'.html':'text/html','.js':'text/javascript','.css':'text/css','.webp':'image/webp'};
 const srv=http.createServer((q,r)=>{let u=q.url.split('?')[0];if(u==='/')u='/index.html';fs.readFile(path.join(dir,u),(e,d)=>{if(e){r.writeHead(404);r.end();return}r.writeHead(200,{'content-type':T[path.extname(u)]||'application/octet-stream'});r.end(d)})}).listen(0,async()=>{
  const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']}),pg=await b.newPage({viewport:{width:1280,height:720}}),errs=[];pg.on('pageerror',e=>errs.push(e.stack));
- await pg.goto(`http://localhost:${srv.address().port}/`,{waitUntil:'domcontentloaded',timeout:120000});await pg.waitForFunction(()=>typeof TXR!=='undefined'&&TXR.pend===0,null,{timeout:90000});
+ await pg.goto(`http://localhost:${srv.address().port}/?all`,{waitUntil:'domcontentloaded',timeout:120000});await pg.waitForFunction(()=>typeof TXR!=='undefined'&&TXR.pend===0,null,{timeout:90000});
  const out=await pg.evaluate(()=>{window.requestAnimationFrame=()=>0;const out=[],ck=(l,ok,x)=>out.push((ok?'ok   ':'FAIL ')+l+' ['+x+']'),said=[],_t=toast;toast=(m,r)=>{said.push(m);_t(m,r)};
   document.getElementById('go').click();enemies=[];waveT=9999;for(const k in inv)inv[k]=500;TUT.on=true;TUT.seed=hq;TUT.shown=-1;const X=hq.x+9,Y=hq.y+2;
   for(let y=-3;y<8;y++)for(let x=-3;x<12;x++){rock.set((Y+y)*W+X+x,0);ore.set((Y+y)*W+X+x,null)}

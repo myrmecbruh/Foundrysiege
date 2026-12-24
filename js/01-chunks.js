@@ -48,12 +48,13 @@ function chDrop(c){chOre(c,oreD);for(const i of c.tiles)rock.set(i,0);c.rocks.fo
 // stone cleared away for good (a fabricator lands on it)
 function rockClear(x,y){const i=y*W+x;if(!rock.get(i))return;rock.set(i,0);const c=chAt(x,y);if(!c)return;c.tiles=c.tiles.filter(t=>t!==i);c.rocks=c.rocks.filter(r=>r[9]!==i||(rockOut(r),false));rocksL=rocksL.filter(r=>r[9]!==i)}
 const chHere=(x,y)=>!!chAt(x,y);
-let homeN=[],chLast='';
+let homeN=[],chLast='',chQ=[]; // chQ: chunks of the outermost ring still to be loaded, one a frame (v2.27)
 // a new map: forget every chunk. rock, ore and nodes hold the starting area
-function chReset(od){homeN=nodes.slice();chunks=new Map();oreD=od||new Map();gvSlots=[];nodeB=new Map();rockB=new Map();chLast='';for(let y=-1;y<=HH/CS;y++)for(let x=-1;x<=HW/CS;x++)chLoad(x,y)}
+function chReset(od){homeN=nodes.slice();chunks=new Map();oreD=od||new Map();gvSlots=[];nodeB=new Map();rockB=new Map();chLast='';chQ=[];for(let y=-1;y<=HH/CS;y++)for(let x=-1;x<=HW/CS;x++)chLoad(x,y)}
 // call it as often as you like: it only works when somebody has crossed into another chunk
-function chTick(){const F=chFocus().map(p=>[Math.floor(p[0]/CM),Math.floor(p[1]/CM)]),k=F.join(';');if(k===chLast)return;chLast=k;
- for(const[a,b]of F)for(let y=b-CH_LAND;y<=b+CH_LAND;y++)for(let x=a-CH_LAND;x<=a+CH_LAND;x++)chLoad(x,y);
+function chTick(){const F=chFocus().map(p=>[Math.floor(p[0]/CM),Math.floor(p[1]/CM)]),k=F.join(';');if(k===chLast){if(chQ.length)chLoad(...chQ.pop());return}chLast=k;chQ=[];
+ // walking on: the outermost ring can wait, it is nowhere near being seen. Somewhere new: everything at once
+ for(const[a,b]of F){const far=[];for(let y=b-CH_LAND;y<=b+CH_LAND;y++)for(let x=a-CH_LAND;x<=a+CH_LAND;x++)if(!chunks.has(chK(x,y))){if(Math.max(Math.abs(x-a),Math.abs(y-b))===CH_LAND)far.push([x,y]);else chLoad(x,y)}if(far.length>4*CH_LAND+2)for(const q of far)chLoad(...q);else chQ.push(...far)}
  const keep=new Set();for(const b of blds)for(const[x,y]of[[b.x,b.y],[b.x+b.fw,b.y+b.fh]])keep.add(chK(Math.floor(x/CS),Math.floor(y/CS)));for(const w of wrecks.values())keep.add(chK(Math.floor(w.x/CS),Math.floor(w.y/CS)));
  for(const c of[...chunks.values()])if(!(c.cx>=-1&&c.cy>=-1&&c.cx<=HW/CS&&c.cy<=HH/CS)&&!keep.has(c.k)&&F.every(([a,b])=>Math.max(Math.abs(a-c.cx),Math.abs(b-c.cy))>CH_LAND+2))chDrop(c);
  const[a,b]=F[0];rocksL=[];for(let y=b-2;y<=b+2;y++)for(let x=a-2;x<=a+2;x++){const c=chunks.get(chK(x,y));if(c)for(const r of c.rocks)rocksL.push(r)}gvDirty=true} // rocksL: the stones near you, for drawing
