@@ -10,7 +10,7 @@ function drawRot(){const c=rotB.querySelector('canvas').getContext('2d');c.clear
 const isTouch=()=>document.body.classList.contains('touch');
 function setTool(t){tool=t;actUp();for(const k in tbs)tbs[k].classList.toggle('on',k===t);
  $('act').textContent=t==='gun'?'FIRE':t==='del'?'DISASSEMBLE':'BUILD';$('act').classList.toggle('sm',t==='del');
- const tc=isTouch();$('hint').textContent=t==='gun'?'Zapper — '+(tc?'hold the button':'click / hold')+' to shoot drones and fabricators, weld ghost frames, or zap an ore node to hand-mine it. '+(tc?'Tap':'Click')+' the HQ workbench or a ghost to open crafting, or one of your machines for its controls.':t==='del'?'Disassemble — every part comes back. Aim at a module to take just that one apart, or at a frame edge to take the whole machine apart.':DEF[t].n+' — '+DEF[t].d+(rotOff?' (rotated +'+rotOff*90+'°)':'')}
+ const tc=isTouch();$('hint').textContent=t==='gun'?'Zapper — '+(tc?'hold the button':'click / hold')+' to shoot enemies and fabricators, weld ghost frames, or zap an ore node to hand-mine it. '+(tc?'Tap':'Click')+' the HQ workbench or a ghost to open crafting, or one of your machines for its controls.':t==='del'?'Disassemble — every part comes back. Aim at a module to take just that one apart, or at a frame edge to take the whole machine apart.':DEF[t].n+' — '+DEF[t].d+(rotOff?' (rotated +'+rotOff*90+'°)':'')}
 function rotBld(b){if(!b||b===hq)return;if(b.t==='belt'){b.straight=false;lastInfo=''}const f=FP[b.t];b.d=(b.d+(f&&f[0]!==f[1]?2:1))%4;orderDirty=true}
 function rotate(){const b=infoB;if(sel&&b===sel&&b!==hq&&tool==='gun'){rotBld(b);return}rotOff=(rotOff+1)%4;drawRot();setTool(tool)}
 const seg=(k,opts,cur)=>`<div class="seg">${opts.map(([v,l])=>`<button data-a="set" data-k="${k}" data-v="${v}" class="${String(cur)===String(v)?'on':''}">${l}</button>`).join('')}</div>`;
@@ -42,7 +42,7 @@ $('info').addEventListener('click',e=>{const bt=e.target.closest('button');const
 function hud(){const st=(id,html,cls)=>{const e=$(id);e.innerHTML=html;e.className='chip '+(cls||'')};
  st('hFe',ic('fe')+' '+inv.fe);st('hCu',ic('cu')+' '+inv.cu);st('hIc',ic('ic')+' '+inv.ic);st('hPw',ic('pow')+' '+supply+'/'+demand+' MW',pf<1?'bad':'');
  {const t=threat(),f=v=>Math.round(v).toLocaleString('en'),h=`<div><span>Threat</span><b>${f(t)}</b></div><div><span>Best survived</span><i>${TH.best?f(TH.best):'–'}</i></div>`+(TH.home>=1||TH.out>=1?`<small>${[TH.home>=1?'Plateau +'+f(TH.home):'',TH.out>=1?'Outposts +'+f(TH.out):''].filter(Boolean).join(' · ')}</small>`:'');if(h!==hud.h){hud.h=h;$('thv').innerHTML=h}}
- st('hWv',enemies.length?'Raid '+waveN+' · '+enemies.length+' drones':'Raid '+(waveN+1)+' in '+Math.floor(waveT/60)+':'+String(Math.floor(waveT%60)).padStart(2,'0'),enemies.length?'bad':waveT<60?'warn':'');
+ st('hWv',enemies.length?'Raid '+waveN+' · '+enemies.length+' enemies':'Raid '+(waveN+1)+' in '+Math.floor(waveT/60)+':'+String(Math.floor(waveT%60)).padStart(2,'0'),enemies.length?'bad':waveT<60?'warn':'');
  st('hPk','Pack '+packUsed()+'/'+PACK_STACKS);st('hHq','HQ '+Math.ceil(hq.hp),hq.hp<hq.mhp*.4?'bad':'');st('hYou','You '+Math.ceil(P.hp),P.hp<40?'bad':'');
  const g=TIERS[tier];$('goal').innerHTML=g?`Tier ${tier+1}: deliver ${Object.keys(g).map(k=>ic(k)+Math.min(deliv[k]||0,g[k])+'/'+g[k]).join(' · ')}`:'Final: build an Uplink and belt '+WIN+' '+ic('ic')+' into it';
  for(const k in tbs)if(DEF[k])tbs[k].classList.toggle('lock',(DEF[k].tier||1)>tier);

@@ -1,4 +1,4 @@
-// ---------- pipes and water (v2.12) [gospel: pipes that share one tank and leak until welded, water cooling; amounts and shapes are Claude's] ----------
+// ---------- pipes and water (v2.13) [gospel: pipes that share one tank and leak until welded, water cooling; amounts and shapes are Claude's] ----------
 // A pipe is a lane piece like a belt (35-lanes.js), laid by dragging. Pipes that touch, and the machines on them, are one network with one shared amount of one fluid: no flow to work out.
 // A pipe line that meets belts arches over them (b.hop = {way: lanes to the other end}); a belt dragged across a straight pipe lifts it into an arch.
 // A pipe with no health left stays as a torn piece (b.brk) that drains its network until the Zapper has welded it.

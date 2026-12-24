@@ -5,7 +5,7 @@ const CLK={t0:0,b:null};
 function clickTarget(){if(!aim.hit||aim.t>18||!aim.b||aim.b.dead)return null;const b=aim.b;
  if(b===hq){const x=aim.p[0]-hq.cx*S,z=aim.p[2]-hq.cy*S;return x>1.6&&x<3.8&&Math.abs(z)<2.3&&aim.p[1]<3?hq:null}return b}
 const isGhost=b=>!!b&&(b.ghost||(b.mods&&b.mods.some(m=>m.ghost)));
-function enemyInFront(){const o=eye(),f=fwd();for(const e of enemies){const q=raySph(o,f,[e.x*S,EH[e.t],e.y*S],EN[e.t].r*S*1.4);if(q>0&&q<aim.t)return true}return false}
+function enemyInFront(){const o=eye(),f=fwd();for(const e of enemies){const q=raySph(o,f,[e.x*S,EH[e.t],e.y*S],EN[e.t].hr);if(q>0&&q<aim.t)return true}return false}
 function openPanel(b){sel=b;lastInfo='';
  // crafting needs the mouse: free it so the buttons can be clicked (a click on the world grabs it again)
  if((b===hq||isGhost(b))&&locked)try{document.exitPointerLock()}catch(e){}}

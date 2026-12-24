@@ -1,4 +1,4 @@
-// ---------- machine temperature (v2.12) [gospel: every machine has a temperature; which machines heat up and all numbers are Claude's] ----------
+// ---------- machine temperature (v2.13) [gospel: every machine has a temperature; which machines heat up and all numbers are Claude's] ----------
 // Furnaces and generators warm up while they work: m.T, 0 = cold, 1 = as hot as it can stand. A fan touching them holds them at a safe .5; a water jacket with water (93-pipes.js) at .35, and they run at 1.5 times the speed.
 // With neither they reach .6 after about 40 seconds of work, slow down to half until 1 (under two minutes), and above that lose 2 health a second until they are knocked out.
 const HEAT={hot:{furnace:1,gencore:1},slow:.6,to:{f:.5,w:.35,n:1.2},warm:60,cool:20,rest:40,burn:2,wet:1.5,told:-1e9};

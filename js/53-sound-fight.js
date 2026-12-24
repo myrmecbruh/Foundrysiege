@@ -8,17 +8,17 @@ const fgE=e=>[e.x*S,EH[e.t]||1,e.y*S],fgN=n=>[n.cx*S,2,n.cy*S];
 // ---------- drones ----------
  const _h=hurt;hurt=function(t,d){const was=t.dead,live=!t.nest||nests.includes(t);_h.apply(this,arguments);if(!live||was)return;
   if(t.nest){if(!nests.includes(t))snd('e_fabdie',{at:fgN(t)});else if(!ZS.firing&&wkGap('fab',.12))snd('e_fabhit',{at:fgN(t)});return}
-  const n=acNow();if(t.dead)snd('e_'+t.t+'_d',{at:fgE(t)});else if(n-(t._ht||-9)>.35){t._ht=n;snd('e_'+t.t+'_h',{at:fgE(t)})}};
+  const n=acNow();if(t.dead)snd('e_'+enS(t.t)+'_d',{at:fgE(t)});else if(n-(t._ht||-9)>.35){t._ht=n;snd('e_'+enS(t.t)+'_h',{at:fgE(t)})}};
  const _s=spawn;spawn=function(t,n){_s.apply(this,arguments);if(started&&n&&n.cx!==undefined&&wkGap('spawn',.5))snd('e_make',{at:fgN(n)})};
 // ---------- damage ----------
  const ko=b=>{let k=0;if(b.mods)for(const m of b.mods)if(m.ko)k++;return k};
- const _d=damage;damage=function(b,d,src){const k=ko(b),live=!b.dead;_d.apply(this,arguments);if(!live||!(d>0))return;const at=[b.cx*S,b.t==='hq'?2:1,b.cy*S];if(src)snd('e_'+src.t+'_a',{at:fgE(src)});
+ const _d=damage;damage=function(b,d,src){const k=ko(b),live=!b.dead;_d.apply(this,arguments);if(!live||!(d>0))return;const at=[b.cx*S,b.t==='hq'?2:1,b.cy*S];if(src)snd('e_'+enS(src.t)+'_a',{at:fgE(src)});
   if(b.t==='hq'){if(wkGap('hqhit',.25))snd('h_hit',{at})}else if(!b.dead){const p=b.t==='wall'||(b.mods&&b.mods.some(m=>m.k==='armor'&&m.hit===.2));if(wkGap('dmg',.07))snd(p?'d_plate':'d_mod',{at});if(ko(b)>k)snd('d_ko',{at})}};
  const _x=destroy;destroy=function(b,silent){const live=!b.dead,big=!!FR[b.t]&&wkBig(b);_x.apply(this,arguments);if(live&&!silent&&b.t!=='hq'&&started)snd(big?'d_boom_l':'d_boom_s',{at:acAt(b),vol:FR[b.t]?1:.55,rate:FR[b.t]?1:1.25})};
- const _p=hurtPlayer;hurtPlayer=function(d){const up=P.dead<=0;_p.apply(this,arguments);if(!up)return;if(P.dead<=0)snd('p_hit');let e=null,bd=9;for(const q of enemies){const k=Math.hypot(q.x*S-P.x,q.y*S-P.z);if(!q.dead&&k<bd){bd=k;e=q}}if(e)snd('e_'+e.t+'_a',{at:fgE(e)})}}
+ const _p=hurtPlayer;hurtPlayer=function(d){const up=P.dead<=0;_p.apply(this,arguments);if(!up)return;if(P.dead<=0)snd('p_hit');let e=null,bd=9;for(const q of enemies){const k=Math.hypot(q.x*S-P.x,q.y*S-P.z);if(!q.dead&&k<bd){bd=k;e=q}}if(e)snd('e_'+enS(e.t)+'_a',{at:fgE(e)})}}
 const FG_KIND={crawl:'e_crawl',brute:'e_brute',fly:'e_fly'};
-function fgFoes(){const o={};for(const e of enemies){if(e.dead)continue;const p=fgE(e),d=Math.hypot(p[0]-P.x,p[2]-P.z);if(d<45)wkAdd(o,FG_KIND[e.t],p,.96+.08*((e.ph0??(e.ph0=Math.random()))));
-  if(!e._no&&P.dead<=0&&d<(e.t==='fly'?3:5)*S){e._no=1;if(wkGap('no'+e.t,2.5))snd('e_note_'+e.t,{at:p})}else if(e._no&&d>20)e._no=0}
+function fgFoes(){const o={};for(const e of enemies){if(e.dead)continue;const p=fgE(e),d=Math.hypot(p[0]-P.x,p[2]-P.z);if(d<45)wkAdd(o,FG_KIND[enS(e.t)],p,.96+.08*((e.ph0??(e.ph0=Math.random()))));
+  if(!e._no&&P.dead<=0&&d<(EN[e.t].fly?3:5)*S){e._no=1;if(wkGap('no'+enS(e.t),2.5))snd('e_note_'+enS(e.t),{at:p})}else if(e._no&&d>20)e._no=0}
  wkLoops('e',o,['e_crawl','e_brute','e_fly'],3);
  // the hum is only heard within 60 m of a Fabricator and swells to full at 30 m, so it warns that a base is close
  const f={},w={};let fd=60;for(const n of nests){const d=Math.hypot(n.cx*S-P.x,n.cy*S-P.z);if(d<60){fd=Math.min(fd,d);wkAdd(f,'e_fab',fgN(n),1)}}if(plan&&waveT<60)for(const n of hotNests())wkAdd(w,'e_warn',fgN(n),1);

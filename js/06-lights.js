@@ -15,7 +15,7 @@ function dlHold(p,r,c,k){DL.now.push({T:SPT,p,r,c,k})}
 const DL_FOE={crawl:[.75,6.5,2.1],fly:[-.3,9,2.6],brute:[1.7,11,2.9],nest:[3.2,20,3.8]},DL_MAG=[1,.2,.86];
 // once a frame, before anything is drawn
 function dlPick(T,rdt){const L=DL.now;DL.now=[];const dt=paused?0:Math.min(.1,rdt||0);for(const q of DL.fl){const a=q.t/q.t0;L.push({T:q.T,p:q.p,r:q.r,c:q.c,k:q.k*a*a});q.t-=dt}DL.fl=DL.fl.filter(q=>q.t>0);
- if(grid&&typeof FOE!=='undefined'&&FOE.ok){for(const e of enemies){if(e.dead)continue;const f=DL_FOE[e.t],x=(e.vx??e.x*S),z=(e.vz??e.y*S);L.push({p:[x,f[0]+(e.t==='fly'?EH.fly:0),z],r:f[1],c:DL_MAG,k:f[2]*foeGlow(e.hp/e.mhp,T,e.ph)})}
+ if(grid&&typeof FOE!=='undefined'&&FOE.ok){for(const e of enemies){if(e.dead)continue;const f=DL_FOE[e.t],x=(e.vx??e.x*S),z=(e.vz??e.y*S);L.push({p:[x,f[0]+(EN[e.t].fly?EH.fly:0),z],r:f[1],c:DL_MAG,k:f[2]*foeGlow(e.hp/e.mhp,T,e.ph)})}
   if(nests.length){const hot=hotNests();for(const n of nests){const f=DL_FOE.nest;L.push({p:[n.cx*S,f[0],n.cy*S],r:f[1],c:DL_MAG,k:f[2]*(hot.has(n)?.75+.35*Math.sin(T*9):foeGlow(n.hp/n.mhp,T,n.x))})}}}
  const e=eye(),f=fwd();let A=[];for(const q of L){if(q.k<=.004)continue;if(!q.T&&PL.on)q.p=[q.p[0],q.p[1]+gY(q.p[0],q.p[2]),q.p[2]];const x=q.p[0]-e[0],y=q.p[1]-e[1],z=q.p[2]-e[2],d=x*x+y*y+z*z;if(d>16900||x*f[0]+y*f[1]+z*f[2]<-q.r)continue;q.s=q.k*q.r*q.r/(d+q.r*q.r*.25);A.push(q)}
  A.sort((a,b)=>b.s-a.s);const cut=A.length>DL_N?A[DL_N].s:0;A.length=Math.min(A.length,DL_N);

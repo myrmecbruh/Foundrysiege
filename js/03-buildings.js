@@ -61,7 +61,7 @@ function accept(t,item,sx,sy){if(t.ghost)return ghostAccept(t,item);if(FR[t.t])r
 // iv: the item's own number, handed on so an ore chunk keeps its shape belt to belt (see item3)
 let IVC=null;function give(b,item,dir,iv){if(!BELTY[b.t])return false;const t=laneAt(b.lx+DX[dir],b.ly+DY[dir]);IVC=iv??null;const ok=!!t&&t!==b&&accept(t,item,b.lx,b.ly);IVC=null;return ok}
 // the best target the barrels can see: walls, machines, rock and ore crystals block shots (sees() in 68-stilts.js). b.blk = something is in range but nothing is in view
-function findTarget(b,R,pri,mh){const c=[];for(const e of enemies){const d=(e.x-b.cx)**2+(e.y-b.cy)**2;if(d<=R*R)c.push([pri==='tough'?e.hp:pri==='fly'?(e.t==='fly'?1e6:0)-d:-d,e])}
+function findTarget(b,R,pri,mh){const c=[];for(const e of enemies){const d=(e.x-b.cx)**2+(e.y-b.cy)**2;if(d<=R*R)c.push([pri==='tough'?e.hp:pri==='fly'?(EN[e.t].fly?1e6:0)-d:-d,e])}
  c.sort((p,q)=>q[0]-p[0]);const n=[];for(const t of nests){const d=(t.cx-b.cx)**2+(t.cy-b.cy)**2;if(d<R*R)n.push([-d,t])}n.sort((p,q)=>q[0]-p[0]);
  b.blk=false;for(const[,t]of c.concat(n)){if(sees(b,mh,t))return t;b.blk=true}return null}
 function hurt(t,d){t.hp-=d;t.hit=.1;if(t.hp>0)return;if(t.nest){const k=nests.indexOf(t);if(k>=0){nests.splice(k,1);inv.kit+=2;inv.motor+=2;inv.gear+=6;inv.fe+=40;inv.cu+=40;toast('Fabricator destroyed! +2'+ic('kit')+' +2'+ic('motor')+' +6'+ic('gear')+' +40'+ic('fe')+' +40'+ic('cu'));groundDirty=true}}

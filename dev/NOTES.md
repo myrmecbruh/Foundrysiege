@@ -636,7 +636,15 @@ Test: node dev/world-test.js [dir] [screenshot prefix].
 - When a view jumps far (tests, pictures), the from-above ground pictures lag for some 60 frames and feet look brown until then.
 - Timed on Gladiator (RTX 2080 Super, 2534 x 1347): the glass adds 0.3-1.9 ms a frame (9.6-12.4 ms in all); the light through it costs nothing that can be measured.
 
-## v2.12 – pipes, water cooling and machine temperature (user's ticks on the Production chain page: pipes, "every machine has a temperature", water; order picked Dec 24; amounts [slop])
+## v2.12 Enemies without classes
+- [gospel, Dec 24]: no enemy classes, enemies made dynamically; several designs in every raid so survival can be compared; every trait costs Threat, fabricators spend on what worked and save on what did not; results persist but fade continuously ("don't do steps, keep it flowing"); bodies are procedural liquid grown between raids. "I really want an alife evolution".
+- [slop], all in js/85-evolve.js: the 16 genes, prices (evParts), effects (evStats), EV: half 900 s, about 6 kinds, 25% for the experiment, dearest design 40% of a share, up to 1 point saved.
+- A design is an entry of EN/EH under its own name (d1...), with cost, fly, like ('crawl' | 'brute' | 'fly': whose sound, shadow, puddle, map mark it borrows), hr (hit ball), tall (highest slot it reaches), gun/arc (damage let through). New code: use EN[e.t].fly and enS(e.t), never e.t==='fly'. The three old kinds stay for older saves and as stand-ins until a body is ready.
+- Results: n.ev.obs = {t,g,a,W,A}: Threat spent and achievement, both fading each step. evGuess compares by likeness, pulled to the family average; plus what armour would have done against remembered weapons.
+- Bodies: js/88-grow.js (page, worker and node). foeGrown/foeFree in 34-enemies.js; walk 24 frames, dying 32 frames made from the same skeleton. Bodies no longer used are freed by evTidy.
+- Saved: world.designs (evDesigns/evRestore). Tests: node dev/evolve-test.js . , threat-test, plateau-test.
+
+## v2.13 – pipes, water cooling and machine temperature (user's ticks on the Production chain page: pipes, "every machine has a temperature", water; order picked Dec 24; amounts [slop])
 - js/93-pipes.js. A pipe is a BELTY lane piece (t 'pipe'), so everything that walks BELTY must decide about it. Joined pipes and machines are one network N with one amount N.vol (FLN.list, b._fl), rebuilt by flBuild once a second and whenever something is placed, removed or a frame changes (FLN.dirty). Each member's share is b.vol: that is what gets saved. flGive / flTake / flHas for machines.
 - b.hop {way: lanes} = an arch over up to 3 belts, on both ends. flLay lays a dragged line, flDuck lifts a pipe when a belt is dragged across it.
 - A pipe at 0 health becomes b.brk = 1 (torn, leaks FL.leak a second), never a wreck. Enemies walk over it (enB in 02-flow.js). The Zapper welds it through frameNeedsWork / modWeld.

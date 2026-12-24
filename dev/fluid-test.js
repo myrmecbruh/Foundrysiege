@@ -1,4 +1,4 @@
-// pipes, water and machine temperature (v2.12): laying, joining, arches, leaks, welding, water machines, heat, saves, looks.
+// pipes, water and machine temperature (v2.13): laying, joining, arches, leaks, welding, water machines, heat, saves, looks.
 // usage: node dev/fluid-test.js [game dir] [screenshot prefix]
 const {chromium}=require('playwright'),fs=require('fs'),path=require('path'),http=require('http');const dir=path.resolve(process.argv[2]||'.'),shot=process.argv[3];
 const T={'.html':'text/html','.js':'text/javascript','.css':'text/css','.webp':'image/webp','.png':'image/png','.jpg':'image/jpeg'};

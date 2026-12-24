@@ -77,7 +77,7 @@ function mapDraw(){const g=mapC,D=Math.min(2,window.devicePixelRatio||1),z=MP.z,
  const k=Math.max(.62,Math.min(1.3,.55+z/12));mpMark(0,X(hq.cx),Y(hq.cy),Math.max(34,(hq.fw+2.2)*z));
  for(const b of blds)if(b.fx&&b.fx.beacon&&!b.dead){g.strokeStyle='#7ff0ff';g.lineWidth=2;g.beginPath();g.arc(X(b.cx),Y(b.cy),Math.max(6,1.6*z),0,7);g.stroke()}
  const hot=hotNests(),on=Math.floor(now/350)%2;for(const n of nests){if(!mpSeen(n.cx,n.cy)||!see(n.cx,n.cy,9))continue;const s=Math.max(38*k,6*z);if(hot.has(n)){g.strokeStyle=on?'#ff3b2f':'#ffd23a';g.lineWidth=3;g.beginPath();g.arc(X(n.cx),Y(n.cy),s*(on?.56:.48),0,7);g.stroke()}mpMark(1,X(n.cx),Y(n.cy),s)}
- for(const e of enemies){if(!MP.lit.has(mpCell(e.x,e.y))||!see(e.x,e.y,5))continue;const i=e.t==='fly'?3:e.t==='brute'?4:2,s=(i===4?46:i===3?36:32)*k;g.fillStyle='#ff3b2f70';g.beginPath();g.arc(X(e.x),Y(e.y),s*.36,0,7);g.fill();mpMark(i,X(e.x),Y(e.y),s)}
+ for(const e of enemies){if(!MP.lit.has(mpCell(e.x,e.y))||!see(e.x,e.y,5))continue;const i=EN[e.t].fly?3:enS(e.t)==='brute'?4:2,s=(i===4?46:i===3?36:32)*k;g.fillStyle='#ff3b2f70';g.beginPath();g.arc(X(e.x),Y(e.y),s*.36,0,7);g.fill();mpMark(i,X(e.x),Y(e.y),s)}
  const f=fwd();mpMark(5,X(P.x/S),Y(P.z/S),36,Math.atan2(f[2],f[0]))}
 // ---- input ----
 function mpZoom(f,sx,sy){const a=(sx-VW/2)/MP.z,b=(sy-VH/2)/MP.z,z=Math.max(MP.ZMIN,Math.min(MP.ZMAX,MP.z*f));MP.x+=a-(sx-VW/2)/z;MP.y+=b-(sy-VH/2)/z;MP.z=z}

@@ -1,49 +1,91 @@
-// ---------- breeding fabricators (v1.91) ----------
-// [gospel] every fabricator breeds its own family from the drones that hurt your factory most. The genes and numbers are Claude's proposal, all in EV.
-// A drone carries e.g={shell,limb,app} and e.fam (its family's number); a fabricator keeps its family in n.ev. Both are saved by themselves (78-save.js).
-//   shell 0..1  shots from guns do less, but it is slower. Arc towers and the Zapper ignore it: that is the counter
-//   limb  0..1  faster, but less health
-//   app         what it goes for: '' = as its kind always did, 'power', 'guns', 'belts'
-// Raids are too small to learn from alone, so between raids a family also tries out made-up drones against what it remembers: which weapons hurt it and which targets paid off.
-// Destroy a fabricator and its family is gone. Raid sizes are not touched (RAID in 04-enemies.js).
-const EV={shell:.5,shellSlow:.25,limb:.4,limbFrail:.3,plain:.2,brood:16,keep:14,dream:40,mut:.2,rate:.4,appMut:.12,cap0:.25,capUp:.12,fade:.6};
-const EV_APP=['','power','guns','belts'],evR=Math.random,evC=(v,m=1)=>Math.max(0,Math.min(m,v)),evN=()=>{let u=0;for(let i=0;i<6;i++)u+=evR();return(u-3)/.707};
-const evFirst=()=>({shell:evR()*.1,limb:evR()*.1,app:''});
-function evFam(n){if(!n.ev)n.ev={id:1+nests.reduce((m,q)=>Math.max(m,q.ev?q.ev.id:0),enemies.reduce((m,e)=>Math.max(m,e.fam||0),0)),gen:0,brood:Array.from({length:EV.brood},evFirst),pop:[],mem:{gun:0,arc:0,zap:0},pay:{},out:0,said:{shell:0,limb:0,app:''}};return n.ev}
-const evPace=g=>(1+EV.limb*g.limb)*(1-EV.shellSlow*g.shell);
-{const _s=spawn;spawn=function(t,n){_s(t,n);const e=enemies[enemies.length-1];if(!n||!n.nest)return;const v=evFam(n);v.out++;e.fam=v.id;e.d0=Math.max(1,Math.hypot(e.x-hq.cx,e.y-hq.cy));
-  if(evR()<EV.plain)return; // some always come plain
-  const g=v.brood[evR()*v.brood.length|0];e.g={shell:g.shell,limb:g.limb,app:g.app};e.sp=evPace(g);e.hp=e.mhp=e.mhp*(1-EV.limbFrail*g.limb)}}
-// ---- what a drone achieves: damage that matters to the factory, and how close it came ----
-const evWorth=b=>b.ghost?0:b.t==='wall'?.2:BELTY[b.t]?.5:1;
+// ---------- evolving enemies without classes ----------
+// [gospel, Dec 24] No enemy classes: every enemy is a design made of traits, and every trait costs Threat. A fabricator spends its Threat on the traits that did well
+//   and saves by giving up the ones that did not. Several designs in every raid, so there is something to compare. Results count for less and less as they age, without steps.
+//   Bodies are grown from the genes between raids (88-grow.js). The gene list, prices and all numbers are Claude's proposal, all in EV, evStats and evParts.
+// A design is an entry of EN like any other kind ({hp,spd,...}) under its own name (d1, d2...), so e.t, spawnQ and the rest of the game need no special case. It is saved with the world.
+//   g    16 genes 0..1 in the order of GROW.GENES. arch, front and splay are looks only: they cost nothing and drift
+//   app  what it goes for: '' = nearest way to the HQ (flyers: generators, then guns), 'power', 'guns', 'belts', 'ghosts'
+// A fabricator keeps its family in n.ev: {id, gen, obs, mem, next, bank, said}
+//   obs  what designs achieved: W = Threat spent on it, A = what it achieved, both fading. A/W is what one point brought
+//   mem  damage taken from guns, arc towers and the Zapper, fading too
+const EV={half:900,kinds:6,lab:.25,cap:.4,capMin:1.3,mut:.3,step:.14,appMut:.1,trust:2,kin:.3};
+const EV_APP=['','power','guns','belts','ghosts'],EV_GN=GROW.GENES,evR=Math.random,evC=(v,m=1)=>Math.max(0,Math.min(m,v)),evN=()=>{let u=0;for(let i=0;i<6;i++)u+=evR();return(u-3)/.707},evO=g=>Object.fromEntries(EV_GN.map((k,i)=>[k,g[i]]));
+// what the first fabricators start from: roughly the old Stalker, Wraith and Colossus
+//          size long bulk front arch neck tail legs legL legW splay wing jaw arm spike plate
+const EV_OLD=[[.33,.45,.35,.5,.35,.3,.3,.75,.5,.25,.5,0,.5,0,0,0],[.36,.55,.15,.4,.1,.4,.55,0,.4,.2,.4,.8,.4,0,0,0],[.86,.3,.75,.75,.6,.15,0,.5,.45,.8,.35,0,.35,.5,0,.25]];
+// ---- what traits do and what they cost ----
+// a trait too small to be seen on the body does nothing and costs nothing (the limits are the grower's)
+const evT=(v,min)=>v>min?v:0;
+function evParts(o){const p=GROW.plan(o),k=p.z/.78,a=k**1.35;return{body:.5*a*(.5+.55*o.bulk+.3*o.long+.2*o.legW),legs:p.fly?0:.055*p.legs*(.5+o.legL)*a,wings:p.fly?(1.3+.6*o.wing)*k:.4*o.wing*a,jaws:.4*evT(o.jaw,.25)*a,'blade arms':.6*evT(o.arm,.3)*a,'armour plates':.55*evT(o.plate,.2)*a,'lightning spikes':.45*evT(o.spike,.3)*a,tails:.25*evT(o.tail,.2)*a,necks:.12*o.neck*a}}
+function evStats(g,app){const o=evO(g),p=GROW.plan(o),k=p.z/.78,parts=evParts(o),jaw=evT(o.jaw,.25),arm=evT(o.arm,.3),plate=evT(o.plate,.2),fly=p.fly,walk=p.legs?(.66+.08*Math.min(3,p.legs))*(.7+.4*o.legL):.62;
+ return{hp:30*k*k*(.55+.7*o.bulk+.3*o.long+.25*o.legW),spd:(fly?2.3+.8*o.wing:2.65*walk)*k**-.45*(1-.25*plate)*(1.06-.16*o.bulk),dmg:8*k**1.6*(.45+1.1*jaw+1.3*arm),rate:.6*k**.55*(1-.3*evT(o.tail,.2)),
+  r:.3*k**.67+.22*arm*p.z,k:fly?1.2+.4*p.z:.5+.75*p.z,hr:.45+.62*p.z,h:fly?EH.fly:Math.max(.35,p.H+p.R*.4),fly:fly?1:0,tall:Math.max(1,Math.min(6,Math.round((p.H+p.R+(.5*o.neck+.7*arm)*p.z)*1.35))),
+  gun:1-.6*plate,arc:1-.65*evT(o.spike,.3),like:fly?'fly':p.z>1.45?'brute':'crawl',parts,cost:Math.max(.3,Object.values(parts).reduce((a,b)=>a+b,0)),g,app,z:p.z}}
+// ---- the designs in the game ----
+const EVD={n:0,ask:new Set,wk:null};
+function evAdd(id,g,app){const s=EN[id]=evStats(g,app);EH[id]=s.h;const L=s.like,big=L==='brute',b=DL_FOE[L];FOE_KIND[id]=FOE_KIND[L];DL_FOE[id]=[s.fly?-.3:s.h*.9,b[1]*(.7+.3*s.z),b[2]];return id}
+const evNew=(g,app)=>{while(EN['d'+(++EVD.n)]||nests.some(n=>n.ev&&n.ev.obs&&n.ev.obs.some(o=>o.t==='d'+EVD.n)));return evAdd('d'+EVD.n,g.map(v=>Math.round(v*100)/100),app)};
+const evUsed=alive=>{const u=new Set;for(const e of enemies)u.add(e.t);for(const q of spawnQ)u.add(q.t);for(const n of nests)if(n.ev&&n.ev.next)for(const q of n.ev.next)u.add(q.t);if(!alive&&typeof EF!=='undefined')for(const c of EF.dead)u.add(c.k);return u};
+const evDesigns=()=>[...evUsed(1)].filter(t=>EN[t]&&EN[t].g).map(t=>[t,EN[t].g,EN[t].app]);
+function evDrop(t){foeFree(t);for(const o of[EN,EH,FOE_KIND,DL_FOE,EF_SET,EF_FEET,EF_STAIN,MK_SH,FXD_HEAD.anim])delete o[t];EVD.ask.delete(t)}
+function evTidy(){const u=evUsed();for(const t in EN)if(EN[t].g&&!u.has(t))evDrop(t)}
+function evRestore(L){for(const t in EN)if(EN[t].g)evDrop(t);if(typeof EF!=='undefined')EF.dead=[];for(const[t,g,a]of L||[])if(Array.isArray(g)&&g.length===EV_GN.length){evAdd(t,g,a);EVD.n=Math.max(EVD.n,+t.slice(1)||0)}}
+// ---- bodies: grown by a worker while you play, long before they are needed. Until one is ready the nearest old body stands in ----
+function evBody(t,b){if(!EN[t]||!EN[t].g||FOE.K[t])return;foeGrown(t,b);const s=EN[t],k=s.z,big=k>1.45,L=FOE_KIND[s.like],q=EF_STAIN[L],z0={stalker:.78,wraith:1,colossus:2.2}[L],pk=Math.max(.45,k/z0);
+ FXD_HEAD.anim[t]=b.anim;EF_FEET[t]=b.feet;EF_SET[t]={half:big?.5*k:.38*k,big,life:big?45:16,stay:8+3.5*k,sink:.05+.06*k,sz:.65*k,puddle:'puddle_'+L,pk};EF_STAIN[t]=[q[0]*pk,q[1]*pk,q[2]*pk];
+ MK_SH[t]=[MK_SH[L][0]*pk,MK_SH[L][1],L];FOE_KIND[t]=t}
+function evGrow(){if(!FOE.ok)return;for(const n of nests)if(n.ev)for(const q of n.ev.next||[])evAsk(q.t);for(const q of spawnQ)evAsk(q.t);for(const e of enemies)evAsk(e.t)}
+function evAsk(t){const s=EN[t];if(!s||!s.g||FOE.K[t]||EVD.ask.has(t))return;if(EVD.wk===null)try{EVD.wk=new Worker('js/88-grow.js');EVD.wk.onmessage=e=>evBody(e.data.id,e.data.b);EVD.wk.onerror=e=>{console.warn('body worker off:',e.message);EVD.wk=false;EVD.ask.clear()}}catch(e){EVD.wk=false}
+ if(EVD.wk){EVD.ask.add(t);EVD.wk.postMessage({id:t,g:evO(s.g)})}else if(!EVD.busy){EVD.busy=1;setTimeout(()=>{EVD.busy=0;if(EN[t])evBody(t,GROW.grow(evO(EN[t].g)))},30)}} // no worker: here, one at a time
+// ---- a family ----
+function evFam(n){if(!n.ev||!n.ev.obs){n.ev={id:1+nests.reduce((m,q)=>Math.max(m,q.ev?q.ev.id:0),enemies.reduce((m,e)=>Math.max(m,e.fam||0),0)),gen:0,obs:[],mem:{gun:0,arc:0,zap:0},next:null,bank:0,said:null}}return n.ev}
+{const _s=spawn;spawn=function(t,n){_s(t,n);if(!n||!n.nest||!EN[t].g)return;const e=enemies[enemies.length-1];e.fam=evFam(n).id;e.d0=Math.max(1,Math.hypot(e.x-hq.cx,e.y-hq.cy))}}
+// ---- what one achieves: damage that matters to the factory, and how much bite it brought how close ----
+const evWorth=b=>b.ghost?.2:b.t==='wall'?.2:BELTY[b.t]?.5:1;
+const evGot=e=>{const s=EN[e.t];return Math.min(3*s.cost,(e.did||0)/100)+evC(1-(e.near??e.d0)/e.d0)*.5*s.dmg/s.rate/13.3};
 {const _d=damage;damage=function(b,d,src){if(src&&src.fam&&d>0&&!b.dead)src.did=(src.did||0)+d*evWorth(b);return _d.apply(this,arguments)};
  const _p=hurtPlayer;hurtPlayer=function(d,e){if(e&&e.fam&&P.dead<=0)e.did=(e.did||0)+d;return _p.apply(this,arguments)};
  const _u=updEnemy;updEnemy=function(e,dt){_u(e,dt);if(e.fam){const d=Math.hypot(e.x-hq.cx,e.y-hq.cy);if(!(e.near<d))e.near=d}};
- const _h=hurt;hurt=function(t,d,src){if(t.nest||!t.fam)return _h.apply(this,arguments);if(t.g&&src==='gun')d*=1-EV.shell*t.g.shell;const was=t.dead,n=nests.find(n=>n.ev&&n.ev.id===t.fam);
-  if(!was&&n&&n.ev.mem[src]!==undefined)n.ev.mem[src]+=Math.min(d,Math.max(0,t.hp));_h.call(this,t,d,src);if(t.dead&&!was&&n)evScore(t,n.ev)}}
-function evScore(e,v){if(e.done)return;e.done=1;if(!e.g)return;const s=Math.min(2,(e.did||0)/(EN[e.t].dmg*12))+evC(1-(e.near??e.d0)/e.d0)*.5;v.pop.push({g:e.g,s});if(v.pop.length>EV.keep)v.pop.shift();
- const p=v.pay[e.g.app]||(v.pay[e.g.app]=[s,0]);p[1]++;p[0]+=(s-p[0])/Math.min(p[1],8)}
-// ---- appetites: a target its kind would not have picked, else what it always did ----
-{const _t=prefTarget;prefTarget=function(e){const a=e.g&&e.g.app;if(!a)return _t(e);const R=e.t==='fly'?60:14;let best=null,bd=R;
-  for(const b of blds){if(b.dead||b.ghost||b.brk)continue;const d=Math.hypot(b.cx-e.x,b.cy-e.y);if(d>=bd)continue;const has=(...k)=>b.mods&&b.mods.some(m=>k.includes(m.k)&&!m.ghost&&!m.ko);
-   if(!(a==='power'?b.t==='gen'||has('gencore'):a==='guns'?b.t==='turret'||b.t==='tesla'||has('gun','arc'):BELTY[b.t]))continue;if(e.t!=='fly'&&plCross(e.x,e.y,b.cx,b.cy))continue;bd=d;best=b}
-  return best||_t(e)}}
-// ---- breeding ----
-// how far a body gets under the fire this family remembers, 1 = a plain one
-function evTough(g,mem){const all=mem.gun+mem.arc+mem.zap,k=all?mem.gun/all:0;return(1-EV.limbFrail*g.limb)*evPace(g)/(1-k*EV.shell*g.shell)}
-function evKids(S,n,cap){const pick=()=>{let b=null;for(let i=0;i<3;i++){const c=S[evR()*S.length|0];if(!b||c.s>b.s)b=c}return b.g},mix=(a,b)=>evC((evR()<.5?a:b)+(evR()<EV.rate?evN()*EV.mut:0),cap);
- return Array.from({length:n},()=>{const a=pick(),b=pick();return{shell:mix(a.shell,b.shell),limb:mix(a.limb,b.limb),app:evR()<EV.appMut?EV_APP[evR()*EV_APP.length|0]:evR()<.5?a.app:b.app}})}
-function evBreed(n){const v=evFam(n);v.out=0;if(v.pop.length<2)return false;v.gen++;const cap=Math.min(1,EV.cap0+EV.capUp*v.gen),R=v.pop,avg=f=>R.reduce((a,q)=>a+f(q),0)/R.length,ms=avg(q=>q.s),mt=avg(q=>evTough(q.g,v.mem));
- const dream=evKids(R,EV.dream,cap).map(g=>({g,s:ms+(evTough(g,v.mem)-mt)*1.5+(v.pay[g.app]?(v.pay[g.app][0]-ms)*.5:0)+evN()*.15}));
- v.brood=evKids(R.concat(dream),EV.brood,cap);for(const q of v.pop)q.s*=.7;for(const k in v.mem)v.mem[k]*=EV.fade;evTell(n);return true}
-const evMean=v=>{const m={shell:0,limb:0,app:''},c={};for(const g of v.brood){m.shell+=g.shell/v.brood.length;m.limb+=g.limb/v.brood.length;c[g.app]=(c[g.app]||0)+1}for(const a in c)if(c[a]>v.brood.length*.45)m.app=a;return m};
+ const _h=hurt;hurt=function(t,d,src){const s=!t.nest&&EN[t.t];if(!s||!s.g)return _h.apply(this,arguments);const n=nests.find(n=>n.ev&&n.ev.id===t.fam),was=t.dead;
+  if(!was&&n&&n.ev.mem&&n.ev.mem[src]!==undefined)n.ev.mem[src]+=Math.min(d,Math.max(0,t.hp));if(src==='gun')d*=s.gun;else if(src==='arc')d*=s.arc;_h.call(this,t,d,src);if(t.dead&&!was&&n)evScore(t,n.ev)}}
+function evScore(e,v){const s=EN[e.t];if(e.done||!s||!s.g||!v.obs)return;e.done=1;let o=v.obs.find(o=>o.t===e.t);if(!o)v.obs.push(o={t:e.t,g:s.g,a:s.app,W:0,A:0});o.W+=s.cost;o.A+=evGot(e)}
+// results fade all the time, by half every EV.half seconds: the older, the less they say
+function evFade(v,dt){const f=2**(-dt/EV.half);for(const o of v.obs){o.W*=f;o.A*=f}for(const k in v.mem)v.mem[k]*=f;v.obs=v.obs.filter(o=>o.W>.02)}
+// ---- where it goes ----
+{const _t=prefTarget;prefTarget=function(e){const s=EN[e.t],a=s.app;if(!a)return s.g&&!s.fly?null:_t(e);let best=null,bd=s.fly?60:14;
+  for(const b of blds){if(b.dead||b.brk||!!b.ghost!==(a==='ghosts'))continue;const d=Math.hypot(b.cx-e.x,b.cy-e.y);if(d>=bd)continue;const has=(...k)=>b.mods&&b.mods.some(m=>k.includes(m.k)&&!m.ghost&&!m.ko);
+   if(!(a==='ghosts'||(a==='power'?b.t==='gen'||has('gencore'):a==='guns'?b.t==='turret'||b.t==='tesla'||has('gun','arc'):BELTY[b.t])))continue;if(!s.fly&&plCross(e.x,e.y,b.cx,b.cy))continue;bd=d;best=b}
+  return best||(s.fly?_t(e):null)}}
+// ---- choosing the next designs ----
+// how unlike two designs are, by what shows
+const evFar=(g,a,h,b)=>{let d=0;for(let i=0;i<g.length;i++){const w=i===3||i===4||i===10?.15:i===0||i===11?2:1;d+=w*(g[i]-h[i])**2}return d+(a===b?0:.12)};
+// what a point spent on this design should bring: the results of designs like it, pulled towards the family's average while there are few
+function evGuess(g,a,v){let W=0,A=0,w=0,s=0;for(const o of v.obs){W+=o.W;A+=o.A;const k=Math.exp(-evFar(g,a,o.g,o.a)/EV.kin);w+=o.W*k;s+=o.A*k}const m=W?A/W:.3;
+ // and what armour would have done against the weapons it remembers
+ const M=v.mem,all=M.gun+M.arc+M.zap,q=evStats(g,a),sh=all?(M.gun*(1-q.gun)+M.arc*(1-q.arc))/all:0;return{s:(s+m*EV.trust)/(w+EV.trust)+.5*m*sh,cost:q.cost}}
+function evKid(L,wild){const pick=()=>{let b=null;for(let i=0;i<3;i++){const c=L[evR()*L.length|0];if(!b||c.s>b.s)b=c}return b},a=pick(),b=evR()<.5?a:pick(),g=a.g.map((x,i)=>{if(wild&&evR()<.25)return evR();const y=evR()<.7?x:b.g[i];return evC(y+(evR()<EV.mut?evN()*EV.step*(wild?2:1):0))});return{g,a:evR()<(wild?.4:EV.appMut)?EV_APP[evR()*EV_APP.length|0]:evR()<.7?a.a:b.a}}
+// n designs, none dearer than cap: the best guesses that are not all alike, and the last one always an experiment
+function evPick(v,n,cap){const L=[...v.obs.map(o=>({g:o.g,a:o.a,t:o.t})),...EV_OLD.map(g=>({g:g.map(x=>evC(x+(x?evN()*.06:0))),a:''}))].map(o=>({...o,...evGuess(o.g,o.a,v)})),C=L.filter(o=>o.cost<=cap);
+ for(let i=0,k=0;i<600&&k<70;i++){const c=evKid(L);Object.assign(c,evGuess(c.g,c.a,v));if(c.cost>cap){c.g[0]*=.6;Object.assign(c,evGuess(c.g,c.a,v))}if(c.cost<=cap){C.push(c);k++}}
+ const out=[],near=c=>out.reduce((m,o)=>Math.min(m,evFar(c.g,c.a,o.g,o.a)),9);while(out.length<n-1&&C.length){let b=null,bs=-1e9;for(const c of C){const s=c.s*(.45+.55*Math.min(1,near(c)/.25));if(s>bs){bs=s;b=c}}C.splice(C.indexOf(b),1);out.push(b)}
+ for(let i=0;i<300;i++){const c=evKid(L,true);c.cost=evStats(c.g,c.a).cost;if(c.cost>cap){c.g[0]*=.5;c.cost=evStats(c.g,c.a).cost}if(c.cost<=cap&&(near(c)>.2||i>250)){c.lab=1;c.s=0;out.push(c);break}}
+ return out}
+const evKinds=()=>{const k=Math.max(1,Math.min(nests.length,1+Math.floor((waveN+1)/3)));return Math.max(2,Math.round(EV.kinds*(k>1?1.2:.8)/k))};
+// next raid's designs. Called when the last raid's results are in, so the bodies have minutes to grow
+function evPlan(n){const v=evFam(n),share=threat()/Math.max(1,Math.min(nests.length,1+Math.floor((waveN+1)/3)));v.next=evPick(v,evKinds(),Math.max(EV.capMin,share*EV.cap)).map(c=>({t:c.t&&EN[c.t]?c.t:evNew(c.g,c.a),s:c.s,lab:c.lab||0}));v.gen++;evTidy();evTell(n)}
+// ---- buying: the share of a design follows what it promises, a quarter goes to the experiment. What is left over is kept for the next raid ----
+function evBuy(src,T){const out=[];for(const n of src){const v=evFam(n);if(!v.next)evPlan(n);let b=T/src.length+Math.min(v.bank,1);const top=Math.max(1e-6,...v.next.map(q=>q.s)),D=v.next.map(q=>({t:q.t,c:EN[q.t].cost,w:q.lab?0:.15+(q.s/top)**3,x:0,lab:q.lab})),sum=D.reduce((a,q)=>a+q.w,0);for(const q of D)q.w=q.lab?EV.lab:(1-EV.lab)*q.w/sum;
+  const mine=[];for(;;){let k=null;for(const q of D)if(q.c<=b+1e-9&&(!k||(q.x+q.c*.5)/q.w<(k.x+k.c*.5)/k.w))k=q;if(!k)break;b-=k.c;k.x+=k.c;mine.push([k.t,n])}
+  v.bank=b;for(let i=mine.length-1;i>0;i--){const j=evR()*(i+1)|0;[mine[i],mine[j]]=[mine[j],mine[i]]}out.push(...mine);v.out=1}
+ return out}
+// ---- telling the player ----
 // north = -y, as on the compass
 const evSide=n=>{const x=n.cx-hq.cx,y=n.cy-hq.cy;return Math.abs(x)>Math.abs(y)?x>0?'east':'west':y>0?'south':'north'};
-// says what changed since the last time it said something
-function evTell(n){const v=n.ev,m=evMean(v),o=v.said,w=[];if(Math.abs(m.shell-o.shell)>.12){w.push(m.shell>o.shell?'thicker shells against guns':'thinner shells, quicker steps');o.shell=m.shell}
- if(Math.abs(m.limb-o.limb)>.12){w.push(m.limb>o.limb?'longer, faster limbs':'shorter, sturdier limbs');o.limb=m.limb}
- if(m.app!==o.app){w.push(m.app?'a taste for '+{power:'generators',guns:'turrets',belts:'belts'}[m.app]:'no favourite target');o.app=m.app}
- if(w.length)toast('The '+evSide(n)+' fabricator is breeding: '+w.join(', '),1)}
-// a family breeds once its last drone of a raid is gone, or at the latest when the next raid starts
-const evAll=(n,force)=>{const v=n.ev;if(!v||!v.out)return;const L=enemies.filter(e=>!e.dead&&e.fam===v.id);if(!force&&(L.length||spawnQ.some(q=>q.n===n)))return;for(const e of L)evScore(e,v);evBreed(n)};
-{let t=0;const _s=step;step=function(dt){_s(dt);if(over||(t-=dt)>0)return;t=1;for(const n of nests)evAll(n)};const _w=startWave;startWave=function(){for(const n of nests)evAll(n,true);return _w.apply(this,arguments)}}
+// what part of its Threat goes into each trait, experiments left out
+function evSpend(v){const m={};let all=0;for(const q of v.next)if(!q.lab){const s=EN[q.t],w=q.s+.01;for(const k in s.parts){m[k]=(m[k]||0)+w*s.parts[k]/s.cost}all+=w}for(const k in m)m[k]/=all||1;return m}
+function evTell(n){const v=n.ev,m=evSpend(v),o=v.said;if(!o){v.said=m;return}let up=null,dn=null;for(const k in m){if(k==='body'||k==='legs')continue;const d=m[k]-(o[k]||0);if(d>.09&&(!up||d>m[up]-o[up]))up=k;if(d<-.09&&(!dn||d<m[dn]-o[dn]))dn=k}
+ if(!up&&!dn)return;v.said=m;toast('The '+evSide(n)+' fabricator now spends '+[up&&'more on '+up,dn&&'less on '+dn].filter(Boolean).join(' and '),1)}
+// a raid is judged once its last enemy is gone, or at the latest when the next raid starts
+const evAll=(n,force)=>{const v=evFam(n);if(!v.next&&!force)return evPlan(n);if(!v.out)return;const L=enemies.filter(e=>!e.dead&&e.fam===v.id);if(!force&&(L.length||spawnQ.some(q=>q.n===n)))return;for(const e of L)evScore(e,v);v.out=0;evPlan(n)};
+{let t=0;const _s=step;step=function(dt){_s(dt);if(over)return;for(const n of nests)if(n.ev&&n.ev.obs)evFade(n.ev,dt);if((t-=dt)>0)return;t=1;for(const n of nests)evAll(n);evGrow()};
+ const _w=startWave;startWave=function(){for(const n of nests)evAll(n,true);const r=_w.apply(this,arguments);evGrow();return r};const _n=newGame;newGame=function(){evRestore();return _n.apply(this,arguments)}}
