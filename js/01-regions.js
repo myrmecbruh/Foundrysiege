@@ -51,7 +51,7 @@ function rgBlock(bx,by){const key='b'+chK(bx,by);let l=RG.land.get(key);if(l)ret
   l.push(m);return 1};
  const x0=bx*2*CS,y0=by*2*CS;let home=false;for(let j=0;j<2;j++)for(let i=0;i<2;i++)if(rgHome(bx*2+i,by*2+j))home=true;
  if(home||!add(x0,y0,2*CS))for(let j=0;j<2;j++)for(let i=0;i<2;i++)if(!rgHome(bx*2+i,by*2+j))add(x0+i*CS,y0+j*CS,CS);return l}
-function rgLand(cx,cy){if(!RG.on||rgHome(cx,cy))return null;if(cx===RG.lx&&cy===RG.ly&&RG.seed===mapSeed)return RG.ll;rgFresh();const key=chK(cx,cy);let L=RG.land.get(key);if(L===undefined){L=null;const x=cx*CS,y=cy*CS;for(const m of rgBlock(Math.floor(cx/2),Math.floor(cy/2)))if(x>=m.box[0]&&x<m.box[2]&&y>=m.box[1]&&y<m.box[3])L=rgMake(cx,cy,m);RG.land.set(key,L)}RG.lx=cx;RG.ly=cy;return RG.ll=L}
+function rgLand(cx,cy){if(!RG.on||rgHome(cx,cy))return null;if(cx===RG.lx&&cy===RG.ly&&RG.seed===mapSeed)return RG.ll;rgFresh();const key=chK(cx,cy);let L=RG.land.get(key);if(L===undefined){L=null;const x=cx*CS,y=cy*CS;for(const m of rgBlock(Math.floor(cx/2),Math.floor(cy/2)))if(x>=m.box[0]&&x<m.box[2]&&y>=m.box[1]&&y<m.box[3])L=rgMake(cx,cy,m);if(!L){const p=rgPit(cx,cy);if(p)L=rgSink(cx,cy,p)}RG.land.set(key,L)}RG.lx=cx;RG.ly=cy;return RG.ll=L}
 // where brine stands (below .4) and where the ground cracks glow (above .6), at a tile place
 const rgWet=(x,y)=>{const o=Math.abs(mapSeed)%7919;return rgNs(x+o+1300,y+o,15)*.7+rgNs(x+o,y+o+1700,5.5)*.3},rgHot=(x,y)=>{const o=Math.abs(mapSeed)%7919;return rgNs(x+o+2300,y+o,17)*.7+rgNs(x+o,y+o+2700,7)*.3};
 const rgPool=(x,y)=>RG.on&&!rgHome(Math.floor(x/CS),Math.floor(y/CS))&&rgW(x,y)[4]>.3&&rgWet(x,y)<.42;
@@ -104,7 +104,7 @@ function rgUp(cx,cy,id){const G=gl,x=mod(cx,CH_N),y=mod(cy,CH_N),home=rgHome(cx,
 function rgMesh(L,id){const key=chK(L.cx,L.cy);if(RG.mesh.has(key)&&RG.mesh.get(key).id===id)return;const h=L.h,nx=CM+1,ny=nx,H=PL.H,X=L.cx*CM,Z=L.cy*CM,ids=new Int32Array(nx*ny).fill(-1),v=[],ix=[];let top=-H;
  const at=(i,j)=>{const a=j*nx+i;if(ids[a]<0){ids[a]=v.length/6;const n=[(h[a-(i>0?1:0)]-h[a+(i<nx-1?1:0)])/2,1,(h[a-(j>0?nx:0)]-h[a+(j<ny-1?nx:0)])/2],l=Math.hypot(...n);top=Math.max(top,h[a]);v.push(i+X,h[a],j+Z,n[0]/l,n[1]/l,n[2]/l)}return ids[a]};
  const quad=(i,j,s)=>{const a=at(i,j),b=at(i+s,j),c=at(i+s,j+s),d=at(i,j+s);if(s===1&&Math.abs(h[j*nx+i]-h[(j+1)*nx+i+1])>Math.abs(h[j*nx+i+1]-h[(j+1)*nx+i]))ix.push(a,d,b,b,d,c);else ix.push(a,c,b,a,d,c)};
- for(let y=0;y<CS;y++)for(let x=0;x<CS;x++){const i=2*x,j=2*y,k=L.k[y*CS+x];if(k===0||k===3){if(h[j*nx+i]>-H+.5)quad(i,j,2);continue}for(let b=0;b<2;b++)for(let a=0;a<2;a++){const q=(j+b)*nx+i+a;if(Math.max(h[q],h[q+1],h[q+nx],h[q+nx+1])>-H)quad(i+a,j+b,1)}}
+ for(let y=0;y<CS;y++)for(let x=0;x<CS;x++){const i=2*x,j=2*y,k=L.k[y*CS+x];if(k===0||k===3){if(h[j*nx+i]>-H+.5)quad(i,j,2);continue}for(let b=0;b<2;b++)for(let a=0;a<2;a++){const q=(j+b)*nx+i+a;if(Math.max(h[q],h[q+1],h[q+nx],h[q+nx+1])>-H||k===4&&Math.min(h[q],h[q+1],h[q+nx],h[q+nx+1])<-H)quad(i+a,j+b,1)}}
  const G=gl,m={id,cx:L.cx,cy:L.cy,vao:G.createVertexArray(),vb:G.createBuffer(),ib:G.createBuffer(),n:ix.length};G.bindVertexArray(m.vao);G.bindBuffer(G.ARRAY_BUFFER,m.vb);G.bufferData(G.ARRAY_BUFFER,new Float32Array(v),G.STATIC_DRAW);for(const l of[0,1]){G.enableVertexAttribArray(l);G.vertexAttribPointer(l,3,G.FLOAT,false,24,l*12)}G.bindBuffer(G.ELEMENT_ARRAY_BUFFER,m.ib);G.bufferData(G.ELEMENT_ARRAY_BUFFER,new Uint32Array(ix),G.STATIC_DRAW);G.bindVertexArray(null);RG.mesh.set(key,m)}
 // is a ball behind you?
 const rgBehind=(x,z,r)=>{const f=fwd();return(x-P.x)*f[0]+(z-P.z)*f[2]<-r};

@@ -53,7 +53,7 @@ def grid(q,nu,nv,fine):
 def tris(q,X):
     F=grid_faces(*X.shape[:2]);T=np.concatenate([F[:,[0,1,2]],F[:,[0,2,3]]]);V=X.reshape(-1,3);n=np.cross(V[T[:,1]]-V[T[:,0]],V[T[:,2]]-V[T[:,0]]);keep=np.linalg.norm(n,axis=1)>1e-10
     if q['face'] is not None:s=(n@np.asarray(q['face'],float)).sum()
-    else:c=X[:-1].mean(0);C=np.broadcast_to(c[None],X.shape).reshape(-1,3);s=((V[T].mean(1)-C[T].mean(1))*n).sum()*(-1 if q['inside'] else 1)
+    else:c=X[:-1].mean(0);C=np.broadcast_to(c[None],X.shape).reshape(-1,3);d=((V[T].mean(1)-C[T].mean(1))*n).sum(1);s=(d if not q.get('half') else d[(T%X.shape[1]).max(1)<q['half']*X.shape[1]]).sum()*(-1 if q['inside'] else 1)   # half: a sheet that goes up outside and down inside; only this share of it, from its start, tells which side is out
     return (T if s>=0 else T[:,[0,2,1]])[keep]
 def pack(res,mg=3):
     """every patch gets a rectangle (or a square, for a disc) as big as it is on the model, all to one scale, on shelves"""
