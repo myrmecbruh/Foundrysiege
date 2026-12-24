@@ -17,7 +17,7 @@ def tankb(m):       # a ball of gas, the square crate frame tight on it, so the 
         for y in (-c, c): b.box(x-h, x+h, y-h, y+h, 0, z+c+h, 'steel', .06)
     for q in (z-c, z+c):
         for s in (-1, 1): b.box(-c+h, c-h, s*c-h, s*c+h, q-h, q+h, 'dark', .05); b.box(s*c-h, s*c+h, -c+h, c-h, q-h, q+h, 'dark', .05)
-    b.lathe([(z+r-.12, .42, 'steel_e'), (z+r+.12, .42, 'steel_e'), (z+r+.15, .62, 'green_e'), (z+r+.45, .62, 'green'), (z+r+.52, .5, 'green_e')], seg=10, ax='z'); return b
+    b.lathe([(z+r-.12, .42, 'steel_e'), (z+r+.07, .42, 'steel_e'), (z+r+.1, .62, 'green_e'), (z+r+.34, .62, 'green'), (z+r+.42, .5, 'green_e')], seg=10, ax='z'); return b
 
 
 def tank(): return tankb('gun_')

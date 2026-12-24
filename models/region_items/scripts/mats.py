@@ -54,10 +54,10 @@ def pile(b, L):
     return b
 
 
-def melt(b, balls, m, vox=.075, tris=1200):
+def melt(b, balls, m, vox=.075, tris=1500):
     """Balls run together into one skin without seams or hidden faces: (centre, radius, squash)."""
     t = B(); [ball(t, c, r, s, m) for c, r, s in balls]; me = bpy.data.meshes.new('melt'); t.bm.to_mesh(me); t.bm.free(); o = bpy.data.objects.new('melt', me); scn.collection.objects.link(o)
-    q = o.modifiers.new('r', 'REMESH'); q.mode = 'VOXEL'; q.voxel_size = vox; q = o.modifiers.new('s', 'SMOOTH'); q.factor = .6; q.iterations = 4
+    q = o.modifiers.new('r', 'REMESH'); q.mode = 'VOXEL'; q.voxel_size = vox; q = o.modifiers.new('s', 'SMOOTH'); q.factor = .6; q.iterations = 24; q = o.modifiers.new('r2', 'REMESH'); q.mode = 'VOXEL'; q.voxel_size = .13; q = o.modifiers.new('s2', 'SMOOTH'); q.factor = .6; q.iterations = 10     # wide smoothing, or steps and dents show in the gloss
     n = len(o.evaluated_get(bpy.context.evaluated_depsgraph_get()).data.polygons)*2; q = o.modifiers.new('d', 'DECIMATE'); q.ratio = min(1, tris/n)
     t = bmesh.new(); t.from_mesh(o.evaluated_get(bpy.context.evaluated_depsgraph_get()).data); bpy.data.objects.remove(o, do_unlink=True)
     for f in t.faces: f.material_index = MI[m]; f.smooth = True
@@ -69,7 +69,7 @@ hexa = lambda r, n=6, a=0: [(r*C_(a+k*math.tau/n), r*S1(a+k*math.tau/n)) for k i
 
 # ---------- raw materials ----------
 def sap():      # a drip that set while it ran: a leaning spire over its own puddle [picked: option B]
-    L = [((-.7+f*1.0, .3-f*.4, .5+f*2.5), 1.25*(1-f)**.7+.28, 1.05) for f in [i/6 for i in range(7)]]+[((.9, -.9, .1), .9, .6), ((-1.3, -.9, .1), .75, .6), ((1.2, .9, .05), .7, .6), ((.1, 1.4, .05), .6, .6), ((1.35, -.2, .8), .42, 1.6)]
+    L = [((-.7+f*1.0, .3-f*.4, .5+f*2.5), 1.25*(1-f)**.7+.28, 1.05) for f in [i/14 for i in range(15)]]+[((.9, -.9, .1), .9, .6), ((-1.3, -.9, .1), .75, .6), ((1.2, .9, .05), .7, .6), ((.1, 1.4, .05), .6, .6), ((1.35, -.2, .8), .42, 1.6)]
     return sit(melt(B(), L, 'sap'))
 
 

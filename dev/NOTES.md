@@ -828,3 +828,9 @@ Test: node dev/world-test.js [dir] [screenshot prefix].
 - Picks: grow bed A, sdg A, sdm C, sdp = A's pod with C's leaf. The old ones are sdp_A and sdm_A in models/farm/scripts/farm.py.
 - smooth_ in farm.py: edges between faces of round things (lathe, rod, sweep, ball, shell) are soft up to 75 degrees, blocks stay crisp from 40, glass needles always. It runs before triangulating; farm_look.py uses it too, so previews shade like the game.
 - shell(grid, depth): one closed skin instead of rows of hulls, for leaves and husks. Rows of hulls never shade smoothly and show seams.
+
+## v2.37 – picked looks for pipes, bottles, gases and region items (user, Dec 24: picks, and "a lot of those need face smoothing")
+- Built from the picks: pport B with the wheel on the front, cond B, pump B, sep C with A's turbine, burn A with a round mouth, charg B, sock C, tank C with frames tight to the spheres; sap B, quartz B and ember A without crystals growing through each other, lode B, steel C, resin C, lam B. The rest stays A. salt, harm and turb had no pick: their old looks, smoothed, stay until the second round (picker, keys salt2, harm2, turb2) is answered.
+- zt.py: part() shades smooth with edges over 40 degrees sharp; fine() gives round things of more than 6 sides more of them. mats.py: pile() lays pieces by an exact test so none cuts another; melt() needs its wide smoothing, or dents show in the gloss.
+- Moving parts: the pump's beam rocks (js/93-pipes.js), the separator's wheel turns about the frame's depth (js/96-gases.js). Centres are in slots: after changing a model, change both.
+- tx/scr3_c.jpg is shared with the farm (places 6-8): paste only places 1-5 from models/gases.
