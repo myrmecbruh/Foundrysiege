@@ -11,7 +11,7 @@ const srv=http.createServer((q,r)=>{let u=decodeURIComponent(q.url.split('?')[0]
   // the notch: Chromium has none, so its env() values are swapped for numbers in the stylesheet
   if(s.ins)await pg.route('**/style.css',async r=>{const N=['top','right','bottom','left'];let c=fs.readFileSync(path.join(dir,'style.css'),'utf8');N.forEach((k,i)=>c=c.split(`env(safe-area-inset-${k},0px)`).join(s.ins[i]+'px'));r.fulfill({contentType:'text/css',body:c})});
   await pg.addInitScript(()=>{localStorage.clear()});
-  await pg.goto(`http://localhost:${srv.address().port}/`,{waitUntil:'commit'});if(out){await pg.waitForSelector('#lchg');await pg.waitForTimeout(700);await pg.screenshot({path:out+s.n+'-0load.jpg',quality:80,type:'jpeg'})}
+  await pg.goto(`http://localhost:${srv.address().port}/?all`,{waitUntil:'commit'});if(out){await pg.waitForSelector('#lchg');await pg.waitForTimeout(700);await pg.screenshot({path:out+s.n+'-0load.jpg',quality:80,type:'jpeg'})}
   await pg.waitForFunction(()=>!document.getElementById('load'),null,{timeout:180000});
   const step=async(n,f)=>{try{await pg.evaluate(f)}catch(e){errs.push(n+': '+e.message)}
    const r=await pg.evaluate(()=>{const Q=['#hud .chip','#ctl button','.tutg','#goal','#mm','#thr','#fps','#vmb','#vml','#needs','#bpl','#info','#act','#hint','#bar','#bm','.toast','#vmw','#sndp','#mix','#dbg','#om .oc','#ov .card','#map .mpb','#map .mpk'],L=[],R=[];

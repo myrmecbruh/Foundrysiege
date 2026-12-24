@@ -6,7 +6,7 @@ const srv=http.createServer((q,r)=>{let u=q.url.split('?')[0];if(u==='/')u='/ind
  const b=await chromium.launch();const pg=await b.newPage({viewport:{width:1100,height:650}});const errs=[];pg.on('pageerror',e=>errs.push(e.stack));pg.on('console',m=>{if(m.type()==='error'&&!/GL Driver/.test(m.text()))errs.push(m.text())});
  let fail=0;const ck=(l,ok,x)=>{if(!ok)fail++;console.log((ok?'ok   ':'FAIL ')+l+(x!==undefined?' ['+x+']':''))};
  await pg.addInitScript(()=>{window.requestAnimationFrame=(r=>f=>window.__stop?0:r(f))(window.requestAnimationFrame.bind(window))});
- await pg.goto(`http://localhost:${srv.address().port}/`,{waitUntil:'domcontentloaded',timeout:90000});await pg.evaluate(()=>localStorage.setItem('fs-snd','{"mute":true}'));await pg.waitForFunction(()=>typeof TXR!=='undefined'&&TXR.pend===0&&!document.getElementById('load'),null,{timeout:120000});
+ await pg.goto(`http://localhost:${srv.address().port}/?all`,{waitUntil:'domcontentloaded',timeout:90000});await pg.evaluate(()=>localStorage.setItem('fs-snd','{"mute":true}'));await pg.waitForFunction(()=>typeof TXR!=='undefined'&&TXR.pend===0&&!document.getElementById('load'),null,{timeout:120000});
  const r=await pg.evaluate(()=>{window.__stop=1;document.getElementById('go').click();paused=true;const o={};
   // ---- many seeds: the starting area is whole, every ramp is walkable, every fabricator can reach the HQ
   const keep=mapSeed,bad=[],R0=rock;rock=new TileMap();for(let y=0;y<HH;y++)for(let x=0;x<HW;x++)if(R0.get(y*W+x))rock.set(y*W+x,1); // this game's loaded stones out there belong to another seed

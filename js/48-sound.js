@@ -2,6 +2,7 @@
 // snd(name,{at,vol,rate}) plays one take; sndLoop(id,name,on,{at,vol,rate}) keeps a loop running while on is true. Files: snd/<name>_<take>.mp3.
 // Everything fails quietly: no Web Audio, a missing file or a refused start only means silence.
 // Optional per sound: ref = metres before it starts to fade (default 4), far = skipped beyond this many metres (default 90), in = heard clearly inside the closed HQ.
+// f = use the files of another sound. A call may add o.eq = [[filter type, Hz, gain dB, Q], ..] and, for loops, o.am = {hz, d}: swells hz times a second by d 0..1 (53-sound-fight.js)
 // SFX: n takes, bus (z zapper, m machines, e enemies, w world, u menus), pri 0 belts .. 4 danger, vol, pit = random pitch spread, max = same sound at once, loop
 const SFX={
  z_shot:{n:4,bus:'z',pri:3,vol:.62,pit:.03,max:5},
@@ -34,7 +35,7 @@ function sndInit(){if(SND.ctx||SND.off)return;const AC=window.AudioContext||wind
   B.all.gain.value=0;sndMix();sndLoad()}catch(e){SND.ctx=null;SND.off=true;console.warn('sound off:',e.message)}}
 // the press that starts the shift is also the one that switches sound on: that sound loads first and plays as soon as it is there
 const sndFirst=n=>n==='u_start'?0:n[0]==='z'||n[0]==='u'?1:n[0]==='p'||n[0]==='c'?2:3;
-async function sndLoad(){const q=[],t0=performance.now();for(const n of Object.keys(SFX).sort((a,b)=>sndFirst(a)-sndFirst(b))){SND.buf[n]=[];for(let i=1;i<=SFX[n].n;i++)q.push([n,i])}
+async function sndLoad(){const q=[],t0=performance.now();for(const n in SFX)if(SFX[n].f)SND.buf[n]=SND.buf[SFX[n].f]=[];for(const n of Object.keys(SFX).sort((a,b)=>sndFirst(a)-sndFirst(b))){if(SFX[n].f)continue;SND.buf[n]=SND.buf[n]||[];for(let i=1;i<=SFX[n].n;i++)q.push([n,i])}
  const one=async()=>{while(q.length){const[n,i]=q.shift();try{const r=await fetch('snd/'+n+'_'+i+'.mp3');if(!r.ok)throw Error(r.status);
   const d=await r.arrayBuffer();SND.buf[n][i-1]=await new Promise((a,b)=>{const p=SND.ctx.decodeAudioData(d,a,b);if(p&&p.catch)p.catch(b)})}catch(e){SND.miss=(SND.miss||0)+1}if(SND.want===n&&performance.now()-t0<1500){SND.want='';snd(n)}}};
  await Promise.all([one(),one(),one(),one()]);SND.ready=true}
@@ -46,9 +47,10 @@ function sndRoom(n,d){const S_=SFX[n],L=SND.voices.filter(v=>!v.dead),same=L.fil
  if(L.filter(v=>!v.dead).length<SND.max)return true;let w=null;for(const v of L)if(!v.dead&&!v.loop&&(!w||v.pri<w.pri))w=v;if(!w||w.pri>S_.pri)return false;sndStop(w);return true}
 function sndMake(n,o,loop){const c=SND.ctx,S_=SFX[n],b=sndPick(n);if(!b)return null;const s=c.createBufferSource(),g=c.createGain();s.buffer=b;s.playbackRate.value=(o.rate||1)*(1+(Math.random()*2-1)*(loop?0:S_.pit||0));
  let e=g,p=null;if(o.at){p=c.createPanner();p.panningModel='equalpower';p.distanceModel='inverse';p.refDistance=S_.ref||4;p.rolloffFactor=1.1;p.maxDistance=S_.far||90;if(p.positionX){p.positionX.value=o.at[0];p.positionY.value=o.at[1];p.positionZ.value=o.at[2]}else p.setPosition(o.at[0],o.at[1],o.at[2]);g.connect(p);e=p}
- if(o.test){const q=c.createGain();q.gain.value=sndGain(SND.vol[S_.bus]);e.connect(q);q.connect(SND.bus.all);e=q}else e.connect(SND.bus[S_.in?'mi':S_.bus]);s.connect(g);const v={n,s,g,p,pri:S_.pri,loop:!!loop,t:c.currentTime,ov:o.vol??1};
+ if(o.test){const q=c.createGain();q.gain.value=sndGain(SND.vol[S_.bus]);e.connect(q);q.connect(SND.bus.all);e=q}else e.connect(SND.bus[S_.in?'mi':S_.bus]);let hd=s,osc=null,od=null;const ex=[];for(const[ty,hz,db,q]of o.eq||[]){const f=c.createBiquadFilter();f.type=ty;f.frequency.value=Math.max(30,Math.min(16000,hz));if(db)f.gain.value=db;if(q)f.Q.value=q;hd.connect(f);hd=f;ex.push(f)}
+ if(o.am){const a=c.createGain();osc=c.createOscillator();od=c.createGain();osc.frequency.value=o.am.hz;a.gain.value=1-o.am.d*.5;od.gain.value=o.am.d*.5;osc.connect(od);od.connect(a.gain);hd.connect(a);hd=a;osc.start();ex.push(a,od)}hd.connect(g);const v={n,s,g,p,osc,od,pri:S_.pri,loop:!!loop,t:c.currentTime,ov:o.vol??1};
  if(loop){s.loop=true;if(b._ls===undefined)sndSeam(b);s.loopStart=b._ls;s.loopEnd=b._le;g.gain.value=0;g.gain.setValueAtTime(0,c.currentTime);g.gain.setTargetAtTime(sndV(n)*(o.vol??1),c.currentTime,o.fade||.025)}else g.gain.value=sndV(n)*(o.vol??1);
- s.onended=()=>{v.dead=true;v.end=true;try{g.disconnect();if(p)p.disconnect()}catch(e){}const i=SND.voices.indexOf(v);if(i>=0)SND.voices.splice(i,1)};s.start(0,loop?s.loopStart:0);SND.voices.push(v);return v}
+ s.onended=()=>{v.dead=true;v.end=true;try{if(osc)osc.stop();for(const x of ex)x.disconnect();g.disconnect();if(p)p.disconnect()}catch(e){}const i=SND.voices.indexOf(v);if(i>=0)SND.voices.splice(i,1)};s.start(0,loop?s.loopStart:0);SND.voices.push(v);return v}
 // MP3 adds a little silence at the ends, so a loop file carries LAP extra seconds: its last LAP is the same sound as its first. The jump lands inside that overlap
 const SND_LAP=.25;
 function sndSeam(b){const d=b.getChannelData(0),r=b.sampleRate,W_=2048;let i0=0;while(i0<d.length&&Math.abs(d[i0])<1e-4)i0++;const a=i0+Math.round(SND_LAP*.4*r);
@@ -62,6 +64,7 @@ function snd(n,o){o=o||{};if(!SND.ctx||SND.off||!SFX[n])return null;if(SFX[n].bu
 function sndLoop(id,n,on,o){o=o||{};let v=SND.loops[id];if(!on||(v&&v.n!==n)){if(v){sndStop(v,Math.max(.06,(o.fade||0)*3));delete SND.loops[id]}if(!on)return null;v=null}
  if(!SND.ctx||SND.off)return null;try{if(!v||v.dead){if(!sndRoom(n,0))return null;v=sndMake(n,o,true);if(!v)return null;SND.loops[id]=v}
   else{if(o.vol!==undefined)v.g.gain.setTargetAtTime(sndV(n)*(v.ov=o.vol),SND.ctx.currentTime,v.q>SND.ctx.currentTime?.03:o.fade||.05);if(o.at&&v.p&&v.p.positionX){const t=SND.ctx.currentTime;v.p.positionX.setTargetAtTime(o.at[0],t,.12);v.p.positionY.setTargetAtTime(o.at[1],t,.12);v.p.positionZ.setTargetAtTime(o.at[2],t,.12)}
+   if(o.am&&v.osc){v.osc.frequency.setTargetAtTime(o.am.hz,SND.ctx.currentTime,.15);v.od.gain.setTargetAtTime(o.am.d*.5,SND.ctx.currentTime,.15)}
    if(o.rate)v.s.playbackRate.setTargetAtTime(o.rate,SND.ctx.currentTime,.08)}return v}catch(e){return null}}
 function sndFrame(){const c=SND.ctx;if(!c)return;const q=!!(paused||!started||over);if(q!==SND.pz){SND.pz=q;sndTo(SND.bus.game.gain,q?0:1,.04)}
  const L=c.listener,e=[P.x,P.y+1.7,P.z],f=fwd();if(L.positionX){L.positionX.value=e[0];L.positionY.value=e[1];L.positionZ.value=e[2];L.forwardX.value=f[0];L.forwardY.value=f[1];L.forwardZ.value=f[2]}else{L.setPosition(e[0],e[1],e[2]);L.setOrientation(f[0],f[1],f[2],0,1,0)}}

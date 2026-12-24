@@ -10,10 +10,7 @@ function bpInit(){const raw=atob(BPB64),u8=new Uint8Array(raw.length);for(let i=
  Object.keys(BPM).forEach((k,i)=>{const[off,n]=BPM[k],a=gl.createVertexArray();gl.bindVertexArray(a);gl.bindBuffer(gl.ARRAY_BUFFER,vb);for(const[l,c,t,nr,o]of[[0,3,gl.SHORT,false,0],[1,1,gl.UNSIGNED_BYTE,false,6],[2,3,gl.BYTE,true,8],[3,2,gl.UNSIGNED_SHORT,true,12]]){gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,c,t,nr,16,off+o)}
   gl.bindBuffer(gl.ARRAY_BUFFER,TXR.ib);for(let j=0;j<5;j++){gl.enableVertexAttribArray(4+j);gl.vertexAttribPointer(4+j,4,gl.FLOAT,false,80,j*16);gl.vertexAttribDivisor(4+j,1)}gl.bindVertexArray(null);
   BP.key[k]='bpack'+String.fromCharCode(97+i);TXR.vao[BP.key[k]]=[a,n]});
- const an=gl.getExtension('EXT_texture_filter_anisotropic'),small=matchMedia('(pointer:coarse)').matches;
- const load=s=>new Promise((ok,no)=>{const i=new Image();i.crossOrigin='anonymous';i.onload=()=>{const t=gl.createTexture();let src=i;if(small){const q=s==='m'?512:1024;src=document.createElement('canvas');src.width=src.height=q;src.getContext('2d').drawImage(i,0,0,q,q)}
-  gl.activeTexture(gl.TEXTURE7);gl.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,src);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);if(an)gl.texParameteri(gl.TEXTURE_2D,an.TEXTURE_MAX_ANISOTROPY_EXT,8);gl.activeTexture(gl.TEXTURE0);ok(t)};i.onerror=()=>no(new Error('missing picture pack_'+s));i.src='tx/pack_'+s+'.jpg'});
- txWait(txRetry(()=>Promise.all(['c','n','m'].map(load)),'backpack').then(t=>{TXR.tex.bpack=t;BP.ok=true}))}
+ txSet('bpack',()=>txRetry(()=>Promise.all(['c','n','m'].map(s=>txPic('tx/pack_'+s+'.jpg',TX_SMALL?s==='m'?512:1024:0))),'backpack').then(t=>{if(t){TXR.tex.bpack=t;BP.ok=true}}))}
 // overlay with the item pictures, one cell per bay
 function bpEl(){if(BP.el)return BP.el;const d=document.createElement('div');d.id='bpk';d.innerHTML='<div class="bpt"></div>'+Array.from({length:BP.COLS*BP.ROWS},()=>'<div class="bpc"><span></span><b></b></div>').join('');document.body.appendChild(d);BP.el=d;BP.cells=[...d.querySelectorAll('.bpc')];return d}
 function bpToggle(on){BP.want=on===undefined?(BP.want?0:1):on?1:0;if(BP.want)bpEl()}

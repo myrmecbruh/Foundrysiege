@@ -19,13 +19,13 @@ Object.assign(MOD,{
  pport:{n:'Pipe port',v:[[0,0,0]],cost:{fe:2,cu:1},rule:'port',c:'#6a9c12',d:'Joins the machine to the pipe on the side it faces. Bottom layer.'},
  jacket:{n:'Water jacket',v:MOD.fan.or[0],cost:{cu:6,fe:4},c:'#2d8fc6',d:'Cools the furnace or generator it touches with water, and lets it run at 1.5 times its speed. Uses 10 water a minute while the machine works. It replaces the fan and needs no outer face, but the machine needs a pipe port.'},
  cond:{n:'Condenser',v:CUBE,cost:{motor:1,fe:8,cu:8},pow:20,c:'#5f7f9a',d:'Pulls water out of the air anywhere: 30 a minute, for a lot of power. Enough for three water jackets.'},
- pump:{n:'Water pump',v:SLAB,cost:{motor:2,gear:2,fe:6},rule:'bottom',pow:10,c:'#5f7f9a',d:'Bottom layer, on a brine pool of the Brine Stairs: 240 water a minute.'}});
+ pump:{n:'Water pump',v:SLAB,cost:{motor:2,gear:2,fe:6},rule:'bottom',pow:10,c:'#5f7f9a',d:'Bottom layer, in the shallows of a lake, pond or stream, or on a brine pool: 240 water a minute.'}});
 MOD.pport.or=MOD.power.or;MOD.jacket.or=MOD.fan.or;MOD.cond.or=[CUBE.map(v=>v.slice())];MOD.pump.or=MOD.drill.or;WORK.cond=WORK.pump=1;
 for(const k of FLM_K){MODS.push(k);MC[k]=hx(MOD[k].c);BM_ICON.push(k)}BM_ICON.push('pipe');
 BM_FAM.find(f=>f.n==='Logistics').k.push('pport');BM_FAM.find(f=>f.n==='Environment').k.splice(1,0,'jacket','cond','pump');
 {const _f=modFit;modFit=function(b,k,vx,face){const e=_f(b,k,vx,face);if(e)return e;
   if(k==='pport'){if(vx[0][2])return 'Pipe ports go on the bottom layer';if(b.up)return 'Pipes can\'t reach a machine on legs'}
-  if(k==='pump'&&!vx.every(v=>rgPool(b.x+(v[0]>>1),b.y+(v[1]>>1))))return 'The whole pump must stand on a brine pool';return null}}
+  if(k==='pump'&&!vx.every(v=>wtPump(b.x+(v[0]>>1),b.y+(v[1]>>1))))return 'The whole pump must stand in shallow water or on a brine pool';return null}}
 // ---------- networks ----------
 const flPipe=b=>!!b&&b.t==='pipe'&&!b.dead,flAt=(x,y)=>{const b=LG.get(y*LW+x);return flPipe(b)?b:null};
 // what a pipe joins on side d: [kind, the other one], kind 1 pipe, 2 pipe at the far end of an arch, 3 machine; null = nothing
@@ -106,7 +106,7 @@ function flDuck(ex,d){if(!flPipe(ex)||ex.brk)return false;const L=[0,1,2,3].map(
  const pic=()=>{const n=BM_ICON.indexOf('pipe'),w=bmImg.naturalWidth/BM_COLS,c=b.querySelector('canvas').getContext('2d');c.clearRect(0,0,56,56);c.drawImage(bmImg,(n%BM_COLS)*w,(n/BM_COLS|0)*w,w,w,0,0,56,56)};if(bmImg.complete&&bmImg.naturalWidth)pic();else bmImg.addEventListener('load',pic)}
 // ---------- looks: meshes 92-pipes-data.js, pictures tx/fluid_* (models/pipes) ----------
 const FLK={};Object.assign(TXV,{pport:[[0,0,0]],jacket:TXV.fan,cond:CUBE,pump:SLAB});TXFRONT.jacket=1;TXPORT.pport=1;
-try{if(gl&&TXR.P){setInit('fluid',FLM,FLB64,FLK,'pipes');for(const[k,a,b]of[['pport','m_port'],['jacket','m_jacket'],['cond','m_cond','m_cond1'],['pump','m_pump','m_pump1']]){TXR.vao[k+'0']=TXR.vao[FLK[a]];if(b)TXR.vao[k+'1']=TXR.vao[FLK[b]];TXM[k]={m:[FLM[a],b?FLM[b]:[0,0]]};Object.defineProperty(TXR.tex,k,{get:()=>TXR.tex.fluid,enumerable:false})}}}catch(e){console.error('pipe models off:',e)}
+try{if(gl&&TXR.P){setInit('fluid',FLM,FLB64,FLK,'pipes');for(const[k,a,b]of[['pport','m_port'],['jacket','m_jacket'],['cond','m_cond','m_cond1'],['pump','m_pump','m_pump1']]){TXR.vao[k+'0']=TXR.vao[FLK[a]];if(b)TXR.vao[k+'1']=TXR.vao[FLK[b]];TXM[k]={m:[FLM[a],b?FLM[b]:[0,0]]};TXL.of[k]='fluid';Object.defineProperty(TXR.tex,k,{get:()=>TXR.tex.fluid,enumerable:false})}}}catch(e){console.error('pipe models off:',e)}
 // glow and lamp of the water machines; their moving part
 txLook=(b,m)=>{if(!FLM_K.includes(m.k))return null;const w=!!b._fl&&b._fl.vol>.5;return WORK[m.k]?[m.on?1:w?.5:.08,m.on?2:b.npf>0?1:0]:[w?1:.08,w?2:3]};
 txTurn=(m,A,T)=>m.k==='cond'?txSpin(A,2,[1,1,1],m.on?T*7:0):m.k==='pump'?txSpin(A,0,[0,.51,.5],m.on?T*6:0):A;

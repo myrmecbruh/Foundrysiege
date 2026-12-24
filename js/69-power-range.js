@@ -28,7 +28,7 @@ function pwPlan(){const src=pwSources();if(tool==='module'){const c=modAim;if(!c
  return Math.max(...gs)<=0?[1,'In power range']:lo<=0?[2,'Edge of power range: put the hookup on the near side']:[0,'No power here: '+pwFar(lo)]}
 const _pwOver=overlay;overlay=function(T){_pwOver(T);if(!grid||!started||over||P.dead>0)return;
  for(const b of blds)if(b.mods&&!b.ghost&&!b.dead&&!(b.npf>0)&&!(b.age0>time-1)){const d=Math.hypot(b.cx*S-P.x,b.cy*S-P.z);if(d>40||!pwNodes(b).length)continue;const q=proj(b.cx*S,BH[b.t]+(b.up||0)+2.1,b.cy*S);if(q)rich([{i:'pow'},pwDead(b)],q[0],q[1],'#ff8a7a')}
- if(pwPlanning()){const r=pwPlan();if(r)rich([{i:'pow'},r[1]],VW/2,VH/2+50,['#ff8a7a','#8dffa0','#ffd23a'][r[0]])}};
+ if(pwPlanning()){const r=pwPlan();const o=aim.hit&&!aim.b&&!aim.rock&&nodeBy(...aim.cell),q=o&&ore.get(o[1]*W+o[0]);if(r)rich([{i:'pow'},r[1],...(q?[' · ',{i:q.t},IT[q.t].n]:[])],VW/2,VH/2+50,['#ff8a7a','#8dffa0','#ffd23a'][r[0]])}};
 // say so the moment a relay or hookup is finished out of reach
 const _pwWeld=modWeld;modWeld=function(b,dt){const was=new Set(b.mods.filter(m=>m.ghost)),r=_pwWeld.apply(this,arguments);
  for(const m of was)if(!m.ghost&&(m.k==='relay'||m.k==='power')&&!(b.npf>0)){b.age0=time;const w=slotW(b,m.vx[0]),g=pwGap(w[0],w[2],m.k==='relay',pwSources(b));if(g>0)toast(MOD[m.k].n+' has no power: '+pwFar(g)+' of the nearest relay or the HQ',1)}return r};

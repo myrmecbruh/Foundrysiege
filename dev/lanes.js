@@ -1,9 +1,9 @@
 // 1 m lanes and the build menu: in + out ports on one side, corners, routers, junctions, sweeping, refunds, rubble, menu picks
 const {chromium}=require('playwright'),http=require('http');
-const srv=http.createServer(()=>{}).listen(0,async()=>{const b=await chromium.launch({});const pg=await b.newPage({});await pg.goto(`http://localhost:${srv.address().port}/`);await pg.click('#go');await pg.waitForTimeout(300);
+const srv=http.createServer(()=>{}).listen(0,async()=>{const b=await chromium.launch({});const pg=await b.newPage({});await pg.goto(`http://localhost:${srv.address().port}/?all`);await pg.click('#go');await pg.waitForTimeout(300);
  const r=await pg.evaluate(()=>{paused=true;tier=3;waveT=9999;const out=[],ok=(n,v,x)=>out.push((v?'ok   ':'FAIL ')+n+(x!==undefined?' '+x:''));for(const k of PARTS.concat(['am','fe','cu','ic']))inv[k]=9000;
   const X=hq.cx+12|0,Y=hq.cy-14|0;for(let y=-3;y<16;y++)for(let x=-3;x<16;x++){const i=(Y+y)*W+X+x;rock.set(i,0);ore.set(i,null)}rocksL=[];nests.length=0;P.x=-50*S;P.z=-50*S;
-  const run=s=>{for(let i=0;i<s*30;i++){for(const q of blds)if(q.t==='belt')q.cv=curveOf(q);step(1/30)}},clear=()=>{for(const q of blds.slice())if(q!==hq)destroy(q,true);wrecks.clear()},B=(x,y,d,t)=>place(t||'belt',X+x,Y+y,d,true);
+  const run=s=>{for(let i=0;i<s*30;i++){for(const q of blds)if(q.t==='belt')q.cv=curveOf(q);step(1/30)}},clear=()=>{for(const q of blds.slice())if(q!==hq)destroy(q,true);wrecks.clear()},B=(x,y,d,t)=>{const b=place(t||'belt',X+x,Y+y,d,true);if(b)b.ghost=0;return b};
   // 1) one frame, input and output on the same side, each with its own belt
   for(let d=0;d<4;d++){clear();const f=place('fr1',X+4,Y+4,0,true);f.ghost=0;f.hp=f.mhp;const u=d%2?[[0,d===1?1:0,0],[1,d===1?1:0,0]]:[[d===0?1:0,0,0],[d===0?1:0,1,0]];f.mods=[{k:'in',vx:[u[0]],face:d,ghost:0,paid:1},{k:'out',vx:[u[1]],face:d,ghost:0,paid:1}];frameCalc(f);
    const li=portLane(f,f.mods[0]),lo=portLane(f,f.mods[1]);for(let i=0;i<4;i++){place('belt',(li[0]+DX[d]*i)/2,(li[1]+DY[d]*i)/2,(d+2)%4,true);place('belt',(lo[0]+DX[d]*i)/2,(lo[1]+DY[d]*i)/2,d,true)}

@@ -3,7 +3,7 @@ const {chromium}=require('playwright'),fs=require('fs'),path=require('path'),htt
 const dir=path.resolve(process.argv[2]||'src'),T={'.html':'text/html','.js':'text/javascript','.css':'text/css'};
 const srv=http.createServer((q,r)=>{let u=q.url.split('?')[0];if(u==='/')u='/index.html';fs.readFile(path.join(dir,u),(e,d)=>{if(e){r.writeHead(404);r.end();return}r.writeHead(200,{'content-type':T[path.extname(u)]||'text/plain'});r.end(d)})}).listen(0,async()=>{
  const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']}),pg=await b.newPage({viewport:{width:640,height:400}});const errs=[];pg.on('pageerror',e=>errs.push(e.stack));
- await pg.goto(`http://localhost:${srv.address().port}/`);await pg.waitForTimeout(500);await pg.click('#go');await pg.waitForTimeout(300);
+ await pg.goto(`http://localhost:${srv.address().port}/?all`);await pg.waitForTimeout(500);await pg.click('#go');await pg.waitForTimeout(300);
  console.log(await pg.evaluate(()=>{paused=true;tier=3;const out=[],ok=(n,c,x)=>out.push((c?'ok   ':'FAIL ')+n+(x===undefined?'':' '+x)),ox=hq.cx*S,oz=hq.cy*S,k=keys;for(const i in k)k[i]=false;
   const put_=(x,z)=>{P.x=ox+x;P.z=oz+z;P.y=0;P.vy=0},walk=(yaw,s)=>{P.yaw=yaw;k.w=true;let top=0;for(let i=0;i<s*60;i++){movePlayer(1/60);top=Math.max(top,P.y)}k.w=false;return top},at=(x,y,z)=>{const e=eye(),d=[ox+x-e[0],y-e[1],oz+z-e[2]];P.yaw=Math.atan2(-d[0],-d[2]);P.pitch=Math.atan2(d[1],Math.hypot(d[0],d[2]));doAim()};
   // walking

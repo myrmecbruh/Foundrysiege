@@ -2,7 +2,7 @@
 const {chromium}=require('playwright'),fs=require('fs'),path=require('path'),http=require('http'),dir=path.resolve(process.argv[2]||'.'),T={'.html':'text/html','.js':'text/javascript','.css':'text/css','.mp3':'audio/mpeg'};
 const srv=http.createServer((q,r)=>{let u=q.url.split('?')[0];if(u==='/')u='/index.html';fs.readFile(path.join(dir,u),(e,d)=>{if(e){r.writeHead(404);r.end();return}r.writeHead(200,{'content-type':T[path.extname(u)]||'application/octet-stream'});r.end(d)})}).listen(0,async()=>{
  const b=await chromium.launch({args:['--use-angle='+(process.env.GPU||'swiftshader'),'--autoplay-policy=no-user-gesture-required']}),pg=await b.newPage({viewport:{width:320,height:200}});
- await pg.goto(`http://localhost:${srv.address().port}/`,{timeout:120000});await pg.evaluate(()=>window.dispatchEvent(new Event('pointerup')));await pg.waitForFunction(()=>SND.ready,null,{timeout:60000});await pg.evaluate(()=>document.getElementById('go').click());
+ await pg.goto(`http://localhost:${srv.address().port}/?all`,{timeout:120000});await pg.evaluate(()=>window.dispatchEvent(new Event('pointerup')));await pg.waitForFunction(()=>SND.ready,null,{timeout:60000});await pg.evaluate(()=>document.getElementById('go').click());
  const r=await pg.evaluate(async()=>{tutEnd('skip');waveT=1e9;tier=3;for(const k of Object.keys(IT))inv[k]=9999;P.hp=1e9;let n=0;
   for(let y=2;y<HH-4;y+=3)for(let x=2;x<HW-4;x+=2)if(n<120&&Math.hypot(x-hq.cx,y-hq.cy)<22&&!canPlace('smelter',x,y,0)){const q=place('smelter',x,y,0,true);if(q){q.ghost=0;for(const m of q.mods)m.ghost=0;frameCalc(q);q.st.io=20;n++}}
   let k=0;for(let y=1;y<HH-1;y++)for(let x=1;x<HW-1;x++)if(k<900&&Math.hypot(x-hq.cx,y-hq.cy)<30&&!canPlace('belt',x,y,0)){const q=place('belt',x,y,0,true);if(q){q.it='io';k++}}

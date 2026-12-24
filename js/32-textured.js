@@ -30,6 +30,27 @@ function txFit(b,m,arm){const base=TXV[m.k];if(!arm&&base.length!==m.vx.length)r
 // every set of model pictures goes through these: up to 4 tries, and the loading screen stays up until all have settled (v1.65)
 async function txRetry(f,name){for(let t=0;;t++){try{return await f()}catch(e){if(t>=3){console.error('model pictures failed: '+name,e);return undefined}console.warn(e.message+', retrying');await new Promise(r=>setTimeout(r,1500*(t+1)))}}}
 function txWait(p){TXR.pend++;Promise.resolve(p).catch(()=>{}).then(()=>{TXR.pend--;if(!TXR.pend)TXR.done=true;if(window.__ldCheck)window.__ldCheck()})}
+// ---- what can wait (v2.27) ----
+// The loading screen only waits for what stands there at the start (TXL.first). Every other set of pictures (txSet), and the data files given to txLateJs, come while you play:
+// in the order they were asked for, two at a time, and at once as soon as something wants to draw them (txOK). A saved game's own machines count as first.
+// With ?all in the address everything is waited for, as the tests do. n: how many are still to come, v: goes up with each that arrives, of: module -> set, where the names differ.
+const TXL={on:false,all:/[?&]all\b/.test(location.search),n:0,v:0,busy:0,q:[],j:{},of:{},up:Promise.resolve(),first:new Set(['frame','belt','curve','port_in','port_out','drill','power','furnace','gun','fab','scr']),sv:''};
+try{TXL.sv=localStorage.getItem('fs-save1')||''}catch(e){}
+function txLate(name,f){if(TXL.all)return txWait(f());TXL.n++;const j=TXL.j[name]={name,f,st:0};TXL.q.push(j);if(TXL.on)txNext()}
+function txRun(j){j.st=1;TXL.busy++;Promise.resolve().then(j.f).catch(e=>console.error('late files:',e)).then(()=>{j.st=2;TXL.busy--;TXL.n--;TXL.v++;txNext()})}
+function txNext(){while(TXL.busy<2){const j=TXL.q.shift();if(!j)return;if(!j.st)txRun(j)}}
+function txWant(k){if(!TXL.on)return;const j=TXL.j[TXL.of[k]||k];if(j&&!j.st)txRun(j)}
+function txSet(name,f,keys=[name]){if(TXL.first.has(name)||keys.some(k=>TXL.sv.includes('"'+k+'"')))txWait(f());else txLate(name,f)}
+function txLateJs(src,f){txLate(src,()=>txRetry(()=>new Promise((ok,no)=>{const e=document.createElement('script');e.src=src;e.onload=ok;e.onerror=()=>{e.remove();no(new Error('missing '+src))};document.head.appendChild(e)}).then(()=>TXL.turn()).then(f),src))}
+// one big upload to the graphics card at a time, with a few frames between them
+TXL.turn=()=>TXL.up=TXL.up.then(()=>new Promise(r=>setTimeout(r,50)));
+// the loading screen is gone (index.html)
+window.__ldDone=()=>{if(TXL.on)return;TXL.on=true;TXL.sv='';const o=['items','cable','stilts','bpack','wall'],p=j=>j.name.startsWith('tx/')?-1:o.includes(j.name)?o.indexOf(j.name):9;TXL.q.sort((a,b)=>p(a)-p(b));txNext()};
+// one picture as a texture. size(s): shrink to this on phones. Late ones are decoded off the main thread, so they don't stop the game
+function txPic(url,cap,unit){const an=gl.getExtension('EXT_texture_filter_anisotropic'),up=(src,flip)=>{const t=gl.createTexture();gl.activeTexture(unit||gl.TEXTURE7);gl.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,flip);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,src);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);if(an)gl.texParameteri(gl.TEXTURE_2D,an.TEXTURE_MAX_ANISOTROPY_EXT,8);gl.activeTexture(gl.TEXTURE0);return t};
+ if(TXL.on)return fetch(url).then(r=>{if(!r.ok)throw new Error('missing picture '+url);return r.blob()}).then(b=>createImageBitmap(b,Object.assign({premultiplyAlpha:'none',imageOrientation:'flipY'},cap?{resizeWidth:cap,resizeHeight:cap}:{}))).then(b=>TXL.turn().then(()=>{const t=up(b,false);b.close();return t}));
+ return new Promise((ok,no)=>{const i=new Image();i.crossOrigin='anonymous';i.onload=()=>{let src=i;if(cap){src=document.createElement('canvas');src.width=src.height=cap;src.getContext('2d').drawImage(i,0,0,cap,cap)}ok(up(src,true))};i.onerror=()=>no(new Error('missing picture '+url));i.src=url})}
+const TX_SMALL=matchMedia('(pointer:coarse)').matches;
 function txInit(){
  const raw=atob(TXB64),u8=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)u8[i]=raw.charCodeAt(i);
  const vb=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,vb);gl.bufferData(gl.ARRAY_BUFFER,u8,gl.STATIC_DRAW);TXR.ib=gl.createBuffer();
@@ -68,11 +89,8 @@ void main(){if(vP>3.5&&vP<4.5&&vW.y>vDk.x)discard;if(vC>.5&&vC<1.5&&(vQ.y<0.||vQ
  const sh=(t,s)=>{const x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(x));return x};
  const p=gl.createProgram();gl.attachShader(p,sh(gl.VERTEX_SHADER,VS));gl.attachShader(p,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(p));
  TXR.u={};for(const n of['uVP','uL','uLC','uCam','uFog','uSky','uGnd','uFD','uC','uNr','uM','uPn','uPp','uPc'])TXR.u[n]=gl.getUniformLocation(p,n);TXR.P=p;
- const an=gl.getExtension('EXT_texture_filter_anisotropic'),small=matchMedia('(pointer:coarse)').matches;
- const load=(k,s)=>new Promise((ok,no)=>{const i=new Image();i.crossOrigin='anonymous';i.onload=()=>{const t=gl.createTexture();let src=i;if(small&&s!=='m'){src=document.createElement('canvas');src.width=src.height=512;src.getContext('2d').drawImage(i,0,0,512,512)}
-  gl.activeTexture(gl.TEXTURE7);gl.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,src);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);if(an)gl.texParameteri(gl.TEXTURE_2D,an.TEXTURE_MAX_ANISOTROPY_EXT,8);gl.activeTexture(gl.TEXTURE0);ok(t)};i.onerror=()=>no(new Error('missing picture '+k+'_'+s));i.src='tx/'+k+'_'+s+'.jpg'});
- const ks=['frame','belt','curve','port_in','port_out',...Object.keys(TXM)].filter((k,i,a)=>a.indexOf(k)===i);let at_=0;const next=async()=>{while(at_<ks.length){const k=ks[at_++];TXR.tex[k]=await txRetry(()=>Promise.all(['c','n','m'].map(s=>load(k,s))),k)}};txWait(Promise.all([0,1,2,3].map(()=>next())))}
-const txOK=k=>!!TXR.tex[k];
+ const ks=['frame','belt','curve','port_in','port_out',...Object.keys(TXM)].filter((k,i,a)=>a.indexOf(k)===i);for(const k of ks)txSet(k,async()=>{TXR.tex[k]=await txRetry(()=>Promise.all(['c','n','m'].map(s=>txPic('tx/'+k+'_'+s+'.jpg',TX_SMALL&&s!=='m'?512:0))),k)},[k,k.replace('port_','')])}
+const txOK=k=>!!TXR.tex[k]||(txWant(k),false);
 // ghost tint for txPut: 0 = solid; else -(colour + alpha): colour 1 cyan (ghost), 2 green (preview fits), 3 red (preview doesn't fit)
 let TXG=0;const txTint=(G,a)=>-((G[0]>.8?3:G[2]>.8&&G[1]<.95?1:2)+Math.min(.95,Math.max(.05,a)));
 // queue one copy. A = three column vectors (slot x, y, up) + origin, all in world space
@@ -87,7 +105,7 @@ const _txFlush=flush;flush=function(L,tr,scr=false){_txFlush(L,tr,scr);if(L!==''
 function txDraw(w){if(!TXR.P)return;let any=false;if(w!==2)for(const k in TXR.q)if(TXR.q[k].n)any=true;if(w!==1)for(const k in TXR.qg)if(TXR.qg[k].n)any=true;if(!any)return;
  const th=haze(),k=Math.min(1,th/80),SKY=skyState(time),u=TXR.u,fog=lerp3(SKY.hor,[SKY.hor[0]*.7+.08,SKY.hor[1]*.75+.1,SKY.hor[2]*.4+.02],k),amb=.35+.65*SKY.day;gl.useProgram(TXR.P);dlSet(u);gl.uniformMatrix4fv(u.uVP,false,VP);gl.uniform3f(u.uL,SKY.L[0],Math.max(.05,SKY.L[1]),SKY.L[2]);gl.uniform3fv(u.uLC,SKY.LC.map(x=>x*(1-k*.3)));gl.uniform3fv(u.uCam,eye());gl.uniform3fv(u.uFog,fog);
  gl.uniform3f(u.uSky,Math.max(.12,SKY.zen[0]*1.4+.1*amb),Math.max(.14,SKY.zen[1]*1.3+.1*amb),Math.max(.2,SKY.zen[2]*1.2+.1*amb));gl.uniform3f(u.uGnd,.3*amb+.06,.27*amb+.06,.24*amb+.08);gl.uniform1f(u.uFD,VIS.fog?.0055+Math.min(th,150)*.00012:0);gl.uniform1i(u.uC,7);gl.uniform1i(u.uNr,8);gl.uniform1i(u.uM,9);
- const pass=Q=>{for(const key in Q){const q=Q[key];if(!q.n)continue;const v=TXR.vao[key],t=TXR.tex[key.slice(0,-1)];if(v&&t){gl.uniform1f(u._lf,key.startsWith('cable')?0:LV);t.forEach((x,i)=>{gl.activeTexture(gl.TEXTURE7+i);gl.bindTexture(gl.TEXTURE_2D,x)});gl.bindVertexArray(v[0]);gl.bindBuffer(gl.ARRAY_BUFFER,TXR.ib);gl.bufferData(gl.ARRAY_BUFFER,q.a.subarray(0,q.n*20),gl.DYNAMIC_DRAW);gl.drawArraysInstanced(gl.TRIANGLES,0,v[1],q.n)}q.n=0}};
+ const pass=Q=>{for(const key in Q){const q=Q[key];if(!q.n)continue;const v=TXR.vao[key],t=TXR.tex[key.slice(0,-1)];if(v&&t){gl.uniform1f(u._lf,key.startsWith('cable')||key.startsWith('drone')?0:LV);t.forEach((x,i)=>{gl.activeTexture(gl.TEXTURE7+i);gl.bindTexture(gl.TEXTURE_2D,x)});gl.bindVertexArray(v[0]);gl.bindBuffer(gl.ARRAY_BUFFER,TXR.ib);gl.bufferData(gl.ARRAY_BUFFER,q.a.subarray(0,q.n*20),gl.DYNAMIC_DRAW);gl.drawArraysInstanced(gl.TRIANGLES,0,v[1],q.n)}q.n=0}};
  if(w!==2)pass(TXR.q);let g=false;if(w!==1)for(const k in TXR.qg)if(TXR.qg[k].n)g=true;
  if(g){const bl=gl.isEnabled(gl.BLEND);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);pass(TXR.qg);gl.depthMask(true);if(!bl)gl.disable(gl.BLEND)}
  gl.activeTexture(gl.TEXTURE0);gl.bindVertexArray(null);gl.useProgram(prog)}
@@ -117,11 +135,12 @@ function txMod(b,m,T){const k=txName(m.k);if(!txOK(k)||!txR(b,m))return;const[nx
   if(port&&(m.vx[0][2]>0||b.up)&&m.face>=0&&m.face<4)lfDraw(b,m,h)}}; // the conveyor lift: 77-lift.js
 let liftLane=b=>false;
 // belts, corners, routers and junctions: one 1 m lane each, the size they were modelled at
-const _txBld3=bld3;bld3=function(b,T){const k=b.t==='belt'?(b.cv?'curve':'belt'):b.t==='split'?'router':b.t==='junc'?'junc':'';if(!k){_txBld3(b,T);return}if(!txOK(k))return;TXG=GH?txTint(GH,GH[3]+.2):b.ghost?txTint([.45,.85,1],.25+.35*(b.wp||0)):0;
+const _txBld3=bld3;bld3=function(b,T){// junctions and routers: a stronger ghost, or it is lost between the solid belts
+ const k=b.t==='belt'?(b.cv?'curve':'belt'):b.t==='split'?'router':b.t==='junc'?'junc':'';if(!k){_txBld3(b,T);return}if(!txOK(k))return;TXG=GH?txTint(GH,GH[3]+(b.ghost?.42:.2)):b.ghost?txTint([.45,.85,1],.25+.35*(b.wp||0)):0;
  const hit=b.hit>0?.55:0,cx=b.cx*S,cz=b.cy*S,dx=DX[b.d],dz=DY[b.d];let X,Y; // X = model's right, Y = slot y (opposite to the belt's flow for straights)
  if(k==='curve'){X=[dx,dz];const q=b.cv>0?1:-1;Y=[-dz*q,dx*q]}else{X=[-dz,dx];Y=[-dx,-dz]}
- const A=[X[0],0,X[1],Y[0],0,Y[1],0,1,0,cx-(X[0]+Y[0])/2,0,cz-(X[1]+Y[1])/2];txPut(k+'0',A,1,1,hit,2);
+ const lv=evOut(b),A=[X[0],0,X[1],Y[0],-(b.sl||0),Y[1],0,1,0,cx-(X[0]+Y[0])/2,lv,cz-(X[1]+Y[1])/2];txPut(k+'0',A,1,1,hit,2);if(b.lv||b.sl)evBits(b,A,k==='curve',hit);
  if(k==='belt'||k==='curve'){const ph=paused?0:(T*BS)%1,c=k==='belt'?1:2;if(!liftLane(b)){txPut(k+'1',A,1,1,hit,2,c,ph);txPut(k+'1',A,1,1,hit,2,c,ph-1)}
   // something feeding this belt from the side gets a short bridge over the side rail
-  if(k==='belt')for(const sd of[1,3]){const d=(b.d+sd)%4,ux=DX[d],uz=DY[d],n=laneNb(b,d);if(!feeds(n,b)||FR[n.t]&&(n.up||!n.mods.some(m=>m.k==='out'&&!m.vx[0][2]&&portLane(n,m).join()===b.lx+','+b.ly)))continue;const w=.85,l=.21,tx=-uz,tz=ux;txPut('belt0',[tx*w,0,tz*w,ux*l,0,uz*l,0,.55,0,cx+ux*.31-tx*w/2,.2,cz+uz*.31-tz*w/2],1,1,hit,2);txPut('belt1',[tx*w,0,tz*w,ux*l,0,uz*l,0,.55,0,cx+ux*.31-tx*w/2,.2,cz+uz*.31-tz*w/2],1,1,hit,2,1,0)}}TXG=0};
+  if(k==='belt')for(const sd of[1,3]){const d=(b.d+sd)%4,ux=DX[d],uz=DY[d],n=laneNb(b,d);if(!feeds(n,b)||FR[n.t]&&n.mods.some(m=>m.lift&&m.k==='out'&&portLane(n,m).join()===b.lx+','+b.ly))continue;const w=.85,l=.21,tx=-uz,tz=ux;txPut('belt0',[tx*w,0,tz*w,ux*l,0,uz*l,0,.55,0,cx+ux*.31-tx*w/2,.2+lv,cz+uz*.31-tz*w/2],1,1,hit,2);txPut('belt1',[tx*w,0,tz*w,ux*l,0,uz*l,0,.55,0,cx+ux*.31-tx*w/2,.2+lv,cz+uz*.31-tz*w/2],1,1,hit,2,1,0)}}TXG=0};
 try{if(gl)txInit()}catch(e){console.error('textured models failed:',e);TXR.P=null;TXR.done=true;if(window.__ldCheck)window.__ldCheck()}

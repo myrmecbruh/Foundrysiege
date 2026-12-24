@@ -7,7 +7,7 @@ const srv=http.createServer((q,r)=>{let u=q.url.split('?')[0];if(u==='/')u='/ind
  let fail=0;const ck=(l,ok,x)=>{if(!ok)fail++;console.log((ok?'ok   ':'FAIL ')+l+(x!==undefined?' ['+x+']':''))};
  const ready=()=>pg.waitForFunction(()=>typeof TXR!=='undefined'&&TXR.pend===0&&!document.getElementById('load'),null,{timeout:120000});
  await pg.addInitScript(()=>{window.requestAnimationFrame=(r=>f=>window.__stop?0:r(f))(window.requestAnimationFrame.bind(window))});
- await pg.goto(`http://localhost:${srv.address().port}/`,{waitUntil:'domcontentloaded',timeout:90000});await pg.evaluate(()=>{localStorage.setItem('fs-snd','{"mute":true}')});await ready();
+ await pg.goto(`http://localhost:${srv.address().port}/?all`,{waitUntil:'domcontentloaded',timeout:90000});await pg.evaluate(()=>{localStorage.setItem('fs-snd','{"mute":true}')});await ready();
  ck('no Continue button without a save',await pg.evaluate(()=>!document.getElementById('cont')));
  // a factory with a bit of everything
  const a=await pg.evaluate(()=>{window.__stop=1;document.getElementById('go').click();paused=true;tier=3;waveT=9999;for(const k in WB)inv[k]=9999;inv.fe=inv.cu=99999;
@@ -26,7 +26,7 @@ const srv=http.createServer((q,r)=>{let u=q.url.split('?')[0];if(u==='/')u='/ind
  const sim=()=>pg.evaluate(()=>{let q=7;const R=Math.random;Math.random=()=>(q=q*16807%2147483647)/2147483647;for(let i=0;i<900;i++)step(1/30);Math.random=R;const c={};for(const b of blds)for(const k in b.st||{})c[k]=(c[k]||0)+b.st[k];return JSON.stringify([inv,deliv,c,enemies.length,blds.length,Math.round(time)])});
  const live=await sim();
  await pg.evaluate(()=>{started=false});await pg.reload({waitUntil:'domcontentloaded',timeout:90000});await ready();const ui=await pg.evaluate(()=>document.getElementById('cont')&&document.getElementById('cont').textContent);ck('Continue button',!!ui,ui);if(shot)await pg.screenshot({path:shot+'_start.png'});
- const c=await pg.evaluate(()=>{window.__stop=1;document.getElementById('go').click();const asked=!started;document.getElementById('cont').click();paused=true;const s=svMake();return{asked,s:JSON.stringify([s.world,s.players]),tut:TUT.i,x:P.x,kit:inv.kit,bp:localStorage.getItem('fs-bp'),lanes:blds.filter(b=>BELTY[b.t]).every(b=>LG.get(b.ly*LW+b.lx)===b),grid:blds.every(b=>grid.get(Math.floor(b.y)*W+Math.floor(b.x)))}});
+ const c=await pg.evaluate(()=>{window.__stop=1;document.getElementById('go').click();const asked=!started;document.getElementById('cont').click();paused=true;const s=svMake();return{asked,s:JSON.stringify([s.world,s.players]),tut:TUT.i,x:P.x,kit:inv.kit,bp:localStorage.getItem('fs-bp'),lanes:blds.filter(b=>BELTY[b.t]).every(b=>[LG.get(b.ly*LW+b.lx),...evLst(b.lx,b.ly)].includes(b)),grid:blds.filter(b=>!evLow(b)).every(b=>grid.get(Math.floor(b.y)*W+Math.floor(b.x)))}});
  ck('starting over asks first',c.asked);ck('everything is back',c.s===a.s,c.s===a.s?'':(()=>{let i=0;while(c.s[i]===a.s[i])i++;return a.s.slice(i-90,i+60)+'  <>  '+c.s.slice(i-90,i+60)})());ck('player, tutorial and stock',c.x===50&&c.tut===4&&c.kit===77,[c.x,c.tut,c.kit].join());ck('blueprints untouched',c.bp===a.bp);ck('belts and machines on the grid',c.lanes&&c.grid);
  const back=await sim();// a few shots may differ: which drone a turret had picked isn't saved
  const near=(a,b)=>typeof a==='number'?Math.abs(a-b)<=9:a&&typeof a==='object'?Object.keys({...a,...b}).every(k=>near(a[k]||0,b[k]||0)):a===b,same=near(JSON.parse(live),JSON.parse(back));ck('30 s later both games agree',same,same?'':live+' <> '+back);

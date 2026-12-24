@@ -30,24 +30,26 @@ function chSplat(ch){const K=SPK,w=gSpRaw.width,c=gSpRaw.getContext('2d'),g=gSpl
  if(VIS.clut)chAround(ch,q=>{for(const cl of floraClusters(q))blob(cl.x/S,cl.z/S,Math.max(.2,cl.rad+GRD.floraM)/S,'#00ff00')});
  chAround(ch,q=>{for(const n of q.nodes)if(ore.get(n[1]*W+n[0]))blob(n[0]+.5,n[1]+.5,GRD.oreM/S,'#0000ff')});
  g.clearRect(0,0,CS*K,CS*K);g.filter='blur(3px)';g.drawImage(gSpRaw,-SPM*K,-SPM*K);g.filter='none'}
-// ---- keeps the ground pictures up to date: all of them for a new map, later one chunk a frame, nearest first ----
+// ---- keeps the ground pictures up to date: all of them for a new map, later a third of a chunk a frame, nearest first ----
 let gvVer=0,gvSlots=[],gvKey='',gvDirty=true; // gvSlots: which chunk each square of the textures shows, and what it looked like when it was drawn
 function chSig(c){let s=c.tiles.length+'';chAround(c,q=>{for(const n of q.nodes)if(chNear(c,n[0],n[1],10)&&ore.get(n[1]*W+n[0]))s+=','+n[0]+'.'+n[1]});return s}
 function groundTick(){if(!splatTex){splatTex=gl.createTexture();MG.sp=gl.createTexture();for(const[u,t,f]of[[gl.TEXTURE14,splatTex,gl.LINEAR],[gl.TEXTURE12,MG.sp,gl.LINEAR],[gl.TEXTURE0,tex,gl.LINEAR]]){gl.activeTexture(u);gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,CH_N*CS*SPK,CH_N*CS*SPK,0,gl.RGBA,gl.UNSIGNED_BYTE,null);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,f);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,f);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.REPEAT);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.REPEAT)}}
  if(!gBase){gBase=1;groundDirty=true;for(const c of chunks.values())c.base=null}
  if(groundDirty||gvDirty){gvDirty=false;gvKey=[GSTYLE,VIS.clut,GRD.floraM,GRD.oreM,GRD.minM,GRS.clusters,GRS.csize,GRS.colA,GRS.colB].join();if(groundDirty)for(const c of chunks.values())c.sig=null;groundDirty=false;
   const a=Math.floor(P.x/CM),b=Math.floor(P.z/CM);gvTodo=[];for(let y=b-CH_SEEN;y<=b+CH_SEEN;y++)for(let x=a-CH_SEEN;x<=a+CH_SEEN;x++){const c=chunks.get(chK(x,y));if(!c)continue;c.sig=c.sig||chSig(c);const k=gvKey+'|'+c.sig+'|'+nests.filter(n=>chNear(c,n.cx,n.cy,5)).length,q=gvSlots[mod(y,CH_N)*CH_N+mod(x,CH_N)];if(!q||q[0]!==c||q[1]!==k)gvTodo.push([c,k,Math.hypot(x-a,y-b)])}gvTodo.sort((p,q)=>p[2]-q[2])}
- for(let n=gvSlots.length?1:99;n>0&&gvTodo.length;n--){const[c,k]=gvTodo.shift();chSplat(c);chColour(c);const x=mod(c.cx,CH_N),y=mod(c.cy,CH_N),put=(u,t,cv)=>{gl.activeTexture(u);gl.bindTexture(gl.TEXTURE_2D,t);gl.texSubImage2D(gl.TEXTURE_2D,0,x*CS*SPK,y*CS*SPK,gl.RGBA,gl.UNSIGNED_BYTE,cv)};put(gl.TEXTURE14,splatTex,gSplat);put(gl.TEXTURE12,MG.sp,mgSplat(c));if(!GSTYLE)put(gl.TEXTURE0,tex,c.cv);gvSlots[y*CH_N+x]=[c,k,++gvVer]}
+ const all=!gvSlots.length;if(!all&&gvTodo.length&&(chQ.length||VIS.clut&&!floraClReady(gvTodo[0][0],performance.now()+3)))return gl.activeTexture(gl.TEXTURE0),gl.bindTexture(gl.TEXTURE_2D,tex); // walking on: first the land beyond it, then its plants, then its pictures, one a frame (v2.27)
+ for(let n=all?999:1;n>0&&gvTodo.length;n--){const q=gvTodo[0],[c,k]=q,i=q[3]=(q[3]||0)+1;if(i===3)gvTodo.shift();const x=mod(c.cx,CH_N),y=mod(c.cy,CH_N),put=(u,t,cv)=>{gl.activeTexture(u);gl.bindTexture(gl.TEXTURE_2D,t);gl.texSubImage2D(gl.TEXTURE_2D,0,x*CS*SPK,y*CS*SPK,gl.RGBA,gl.UNSIGNED_BYTE,cv)};if(i===1){chSplat(c);put(gl.TEXTURE14,splatTex,gSplat)}else if(i===2)put(gl.TEXTURE12,MG.sp,mgSplat(c));else{chColour(c);if(!GSTYLE)put(gl.TEXTURE0,tex,c.cv);gvSlots[y*CH_N+x]=[c,k,++gvVer]}}
  gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,tex)}
 let gvTodo=[];
 // does n push items into belt b? A frame does through an output port that faces b's lane.
-function feeds(n,b,dp){if(!n||n.dead)return false;if(n.t==='belt')return n.lx+DX[n.d]===b.lx&&n.ly+DY[n.d]===b.ly;
- if(FR[n.t])return !n.ghost&&n.mods.some(m=>m.k==='out'&&!m.ghost&&portLane(n,m).join()===b.lx+','+b.ly);
- if(n.t!=='junc'&&n.t!=='split')return false;const dx=b.lx-n.lx,dy=b.ly-n.ly;if(Math.abs(dx)+Math.abs(dy)!==1||(b.t==='belt'&&b.lx+DX[b.d]===n.lx&&b.ly+DY[b.d]===n.ly))return false;
+function feeds(n,b,dp){if(!n||n.dead)return false;const h=evIn(b);if(b.sl&&(b.lx-DX[b.d]!==n.lx||b.ly-DY[b.d]!==n.ly)&&!FR[n.t])return false; // a ramp only takes from behind
+ if(n.t==='belt')return n.lx+DX[n.d]===b.lx&&n.ly+DY[n.d]===b.ly&&evOut(n)===h;
+ if(FR[n.t])return !n.ghost&&n.mods.some(m=>m.k==='out'&&!m.ghost&&portH(n,m)===h&&!(b.sl&&m.face!==b.d)&&portLane(n,m).join()===b.lx+','+b.ly);
+ if(h||n.t!=='junc'&&n.t!=='split')return false;const dx=b.lx-n.lx,dy=b.ly-n.ly;if(Math.abs(dx)+Math.abs(dy)!==1||(b.t==='belt'&&b.lx+DX[b.d]===n.lx&&b.ly+DY[b.d]===n.ly))return false;
  return n.t==='split'||((dp|0)<=3&&feeds(laneAt(n.lx-dx,n.ly-dy),n,(dp|0)+1))}
 // the lane in front of a port
 const portLane=(b,m)=>[b.x*2+m.vx[0][0]+DX[m.face],b.y*2+m.vx[0][1]+DY[m.face]];
-const laneNb=(b,d)=>laneAt(b.lx+DX[d],b.ly+DY[d]);
+const laneNb=(b,d)=>d===b.d?laneIn(b.lx+DX[d],b.ly+DY[d],evOut(b)):laneOut(b.lx+DX[d],b.ly+DY[d],evIn(b));
 function curveOf(b){if(b.straight||feeds(laneNb(b,(b.d+2)%4),b))return 0;const fl=feeds(laneNb(b,(b.d+3)%4),b),fr=feeds(laneNb(b,(b.d+1)%4),b);return fl&&!fr?-1:fr&&!fl?1:0}
 // where an item sits on a belt, in tiles; p runs 0-1 over one lane
 function beltPtV(b,p){if(!b.cv){const bk=laneNb(b,(b.d+2)%4),fr=laneNb(b,b.d),a=bk&&FR[bk.t]&&feeds(bk,b)?-.25:0,z=fr&&FR[fr.t]?1.25:fr&&fr.t==='belt'&&fr.d%2!==b.d%2&&!fr.cv?1.5:1,u=(a+p*(z-a)-.5)/2;return[b.cx+DX[b.d]*u,b.cy+DY[b.d]*u]}return beltPt(b,p)}

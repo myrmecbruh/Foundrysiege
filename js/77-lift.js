@@ -1,4 +1,5 @@
 // ---------- conveyor lifts on raised ports (v1.82) ----------
+// Since v2.22 raised ports are served by elevated belts (97-elevated.js). A lift is left only where an older save has one and there is no room for a ramp (m.lift).
 // A port above the ground (upper slots, or a frame on legs) carries its items on a lift made of the belt's own blades: they leave the belt one by one, spread out,
 // rise or sink level like elevator floors between two rails, and slide back into line at the other end. Every item rides on one blade and really takes the trip:
 // it leaves the belt (or the store) when it gets on and is handed over when it gets off. When it can't be handed over, the whole lift waits.
@@ -36,11 +37,11 @@ const lfEnd=r=>r.out?r.p.end+(r.p.k==='drop'?LF_SLIDE:0):(r.p.k==='drop'?LF_SLID
 // blade places repeat every .25; this is where they start so that they line up with the belts
 const lfBase=r=>r.out&&r.p.k!=='drop'?LFBL+r.p.end-r.p.q:LFBL;
 // what a port's lift looks like now, or null if the port needs none
-function lfOf(b,m){if((m.k!=='in'&&m.k!=='out')||!(m.face>=0&&m.face<4)||!lfUp(b,m))return null;const l=portLane(b,m),t=laneAt(l[0],l[1]);if(t&&!BELTY[t.t])return null; // machine to machine: straight through
+function lfOf(b,m){if((m.k!=='in'&&m.k!=='out')||!m.lift||!(m.face>=0&&m.face<4)||!lfUp(b,m))return null;const l=portLane(b,m),t=laneAt(l[0],l[1]);if(t&&!BELTY[t.t])return null; // machine to machine: straight through
  const out=m.k==='out',i=l[1]*LW+l[0],r={b,m,out,t,l,i,f:m.face,h:lfUp(b,m),g:0};r.sh=lfShape(t,out,m.face);return r}
 const lfSet=r=>{const o=(r.out?LFM.in:LFM.out).get(r.i);r.p=lfPath(r.sh.k,r.h,r.sh.z||0,!!(o&&o.sh.k==='run'&&r.sh.k==='run'));return r};
 function lfScan(){LFM={in:new Map(),out:new Map(),all:[]};for(const b of blds)if(b.mods&&!b.ghost&&!b.dead)for(const m of b.mods){if(m.ghost)continue;const r=lfOf(b,m);if(!r)continue;LFM.all.push(r);const M=r.out?LFM.out:LFM.in,o=M.get(r.i);
-  if(!m.ko&&!o&&!b.mods.some(n=>n!==m&&n.k===m.k&&!n.ghost&&!n.ko&&!lfUp(b,n)&&n.face===m.face&&portLane(b,n).join()===r.l.join()))M.set(r.i,r)} // a port of the same kind on the ground goes first
+  if(!m.ko&&!o&&!b.mods.some(n=>n!==m&&n.k===m.k&&!n.ghost&&!n.ko&&!portH(b,n)&&n!==m&&!n.lift&&n.face===m.face&&portLane(b,n).join()===r.l.join()))M.set(r.i,r)} // a port of the same kind on the ground goes first
  for(const r of LFM.all){lfSet(r);const L=r.m.lf||(r.m.lf={ph:time*BS,q:[]});r.L=L;L.r=r;r.g=LFM}}
 const lfLive=m=>m.lf&&m.lf.r&&m.lf.r.g===LFM&&m.lf.r.m===m?m.lf.r:null;
 // ---------- the trip ----------
@@ -66,7 +67,7 @@ const lfActive=r=>(r.out?LFM.out:LFM.in).get(r.i)===r;
   if(b.t==='belt'&&b.it&&!b.ghost){const r=LFM.in.get(b.ly*LW+b.lx);if(r&&r.t===b&&!r.b.dead&&b.d===(r.f+2)%4){if(lfRoom(r,b.p)&&frameTakes(r.b,b.it)){lfPut(r,b.it,b.p,b.iv);b.it=null;b.p=0}return}}
   _up(b,dt);if(b.mods&&!b.ghost&&!b.dead)for(const m of b.mods){const r=lfLive(m);if(r&&!m.ghost)lfStep(r,dt)}};
  // routers and junctions hand over through frameAccept
- const _fa=frameAccept;frameAccept=function(b,item,sx,sy){const r=lfPass?null:LFM.in.get(sy*LW+sx);if(!r||r.b!==b)return _fa(b,item,sx,sy);if(!lfRoom(r,0)||!frameTakes(b,item))return false;lfPut(r,item,0,IVC);return true};
+ const _fa=frameAccept;frameAccept=function(b,item,sx,sy){const r=lfPass||IVH?null:LFM.in.get(sy*LW+sx);if(!r||r.b!==b)return _fa(b,item,sx,sy);if(!lfRoom(r,0)||!frameTakes(b,item))return false;lfPut(r,item,0,IVC);return true};
  // output ports load their lift instead of the belt
  const _op=outPut;outPut=function(b,p,t,k,l){const r=LFM.out.get(l[1]*LW+l[0]);if(p.lf&&!t.ghost&&lfOf(b,p)){if(!r||r.m!==p||(t.t==='belt'&&t.d===(p.face+2)%4)||!lfRoom(r,0))return false;lfPut(r,k,0);return true}return _op(b,p,t,k,l)};
  // taking a port apart puts what is on its lift back into the machine's store
