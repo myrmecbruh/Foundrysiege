@@ -46,7 +46,7 @@ const tutChips=(f,ks)=>ks.map(k=>`<button class="tutmk" data-mk="${k}">${tutChk(
 const tutLayBtn=w=>`<button class="tutmk" data-lay="${w}">Lay them out for me</button>`;
 const oreN=t=>t==='io'?'iron':'copper';
 const tutCraft=()=>tK(` Short of parts? <b>Craft missing (${KL('c')})</b> queues them at the HQ workbench, <b>Pack them (${KL('g')})</b> takes them from there.`,' Short of parts? <b>Craft missing</b> in the list on the right queues them.');
-// an empty frame of another shape than the step asks for doesn't count: say so instead of waiting in silence (v2.25)
+// an empty frame of another shape than the step asks for doesn't count: say so instead of waiting in silence (v2.26)
 const tutWrong=t=>{const f=blds.filter(b=>tutLive(b)&&!b.mods.length&&(b.t!==t||t==='fr1'&&onOre(b))).pop();return !f?'':` <b>${f.t===t?'That frame stands on ore: this one goes on open ground.':`That is a ${DEF[f.t].n}, this needs a ${DEF[t].n}.`}</b> Take it back with Disassemble${tK(` (${KL('x')})`,'')}${f.t===t?'':', then press Frame again until the shape is right'}.`};
 const tutWeldTxt=(f,ks)=>{const n=f?f.mods.filter(m=>!m.ghost).length:0,all=Math.max(ks.length,f?f.mods.length:0);return `${f&&f.ghost?'Weld the frame, then e':'E'}ach module: hold the Zapper on it until it is solid, in any order. <b>${n}/${all}</b>`};
 const TUT_STEPS=[
