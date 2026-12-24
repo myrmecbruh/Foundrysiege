@@ -634,3 +634,4 @@ Test: node dev/world-test.js [dir] [screenshot prefix].
 - growlib: q['half'] for sheets that go up outside and down inside. Offset such a sheet along its own normal, never along the radius: leaning walls cross themselves otherwise (black shards).
 - GEN_V 8; older saves as in v2.05, and no pit in a chunk where something is built.
 - When a view jumps far (tests, pictures), the from-above ground pictures lag for some 60 frames and feet look brown until then.
+- Timed on Gladiator (RTX 2080 Super, 2534 x 1347): the glass adds 0.3-1.9 ms a frame (9.6-12.4 ms in all); the light through it costs nothing that can be measured.
