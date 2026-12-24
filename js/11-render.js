@@ -26,7 +26,7 @@ const WHITE=[1,1,1],near=(x,z,r)=>(x-P.x)**2+(z-P.z)**2<(r||190)**2;
  if(typeof zhDraw==='function')zhDraw(T);
  MKD=null;if(started&&!over&&P.dead<=0){
   portPreviewAll(T);if(tool==='module')modPreview();
-  if(DEF[tool]){const sp=spec();if(sp){const c=lineEnd()?[sp.x,sp.y]:curCell()||[sp.x,sp.y],ex=BELTY[tool]?laneAt(c[0]*2,c[1]*2):cellB(c[0],c[1]),swap=(tool==='split'||tool==='junc')&&ex&&ex.t==='belt',bad=swap?null:canPlace(tool,sp.x,sp.y,sp.d),ok=!bad||(tool==='belt'&&ex&&ex.t==='belt')||(swap&&afford(DEF[tool].cost));
+  if(DEF[tool]){const sp=spec();if(sp){const c=lineEnd()?[sp.x,sp.y]:curCell()||[sp.x,sp.y],ex=BELTY[tool]?laneAt(c[0]*2,c[1]*2):cellB(c[0],c[1]),swap=(tool==='split'||tool==='junc')&&ex&&ex.t==='belt',bad=swap?null:canPlace(tool,sp.x,sp.y,sp.d),ok=!bad||((tool==='belt'||tool==='pipe')&&ex&&ex.t===tool)||(swap&&afford(DEF[tool].cost));
    GH=ok?[.4,1,.5,.38]:[1,.3,.25,.38];const g=PRESET[tool]?prevFrame(tool,sp.x,sp.y,sp.d):mk(tool,sp.x,sp.y,swap?ex.d:sp.d);if(tool==='turret')g.ang=sp.d*PI/2;bld3(g,T);GH=null;if(tool==='belt')beltArrow(g.cx*S,g.cy*S,g.d,T,ok);if(g.mods)portPreview(g,T);
    const gm=k=>g.mods&&g.mods.some(m=>m.k===k),R=gm('gun')?TUR.gun.R:gm('arc')?TUR.arc.R:0;if(R)markRing(g.cx*S,g.cy*S,R*S,[1,.8,.3])}}
   else if((tool==='del'||tool==='inspect')&&aim.hit){const b=aim.b||aim.w;if(b&&!(b===hq&&hqIn(2))){const md=tool==='del'&&aim.b?delMod(aim.b):null;if(md){const lo=[0,1,2].map(i=>Math.min(...md.vx.map(v=>v[i]))),hi=[0,1,2].map(i=>Math.max(...md.vx.map(v=>v[i])));MKD={b,m:md};markBox(b.x*S+(lo[0]+hi[0]+1)/2,(lo[2]+hi[2]+1)/2+(b.up||0),b.y*S+(lo[1]+hi[1]+1)/2,(hi[0]-lo[0]+1.1)/2,(hi[2]-lo[2]+1.1)/2,(hi[1]-lo[1]+1.1)/2,[1,.25,.2])}else{const fw=b.fw||1,fh=b.fh||1,h=(aim.b?BH[aim.b.t]+(aim.b.up||0):.8)+.1;if(tool==='del')MKD={b};markBox((b.x+fw/2)*S,h/2,(b.y+fh/2)*S,fw*S/2+.06,h/2,fh*S/2+.06,tool==='del'?[1,.25,.2]:[1,.8,.3])}}}}
@@ -65,7 +65,7 @@ function minimap(){if(!grid)return;const k=2,ox=Math.round(144-P.x/S*k),oy=Math.
  for(let y=Math.floor(-oy/k/CS);y*CS*k<192-oy;y++)for(let x=Math.floor(-ox/k/CS);x*CS*k<288-ox;x++){const c=chunks.get(chK(x,y));if(c&&c.cv)mc.drawImage(c.cv,x*CS*k,y*CS*k,CS*k,CS*k)}
  if(PL.on)mc.drawImage(plMap(),-FM*k,-FM*k);
  mc.fillStyle='#00000030';mc.fillRect(-ox,-oy,288,192);
- for(const b of blds){mc.fillStyle=b===hq?'#f2b33d':BELTY[b.t]?'#8b95a3':b.t==='wall'?'#c9c5bd':b.mods&&b.mods.some(m=>(m.k==='gun'||m.k==='arc')&&!m.ghost)?'#7fe07a':b.ghost?'#5fa8ff80':'#5fa8ff';mc.fillRect(b.x*k,b.y*k,b.fw*k,b.fh*k)}
+ for(const b of blds){mc.fillStyle=b===hq?'#f2b33d':b.t==='pipe'?'#5aa9d6':BELTY[b.t]?'#8b95a3':b.t==='wall'?'#c9c5bd':b.mods&&b.mods.some(m=>(m.k==='gun'||m.k==='arc')&&!m.ghost)?'#7fe07a':b.ghost?'#5fa8ff80':'#5fa8ff';mc.fillRect(b.x*k,b.y*k,b.fw*k,b.fh*k)}
  mc.fillStyle='#7a2a1a';for(const w of new Set(wrecks.values()))mc.fillRect(w.x*k,w.y*k,w.fw*k,w.fh*k);
  for(const n of nodes){const o=ore.get(n[1]*W+n[0]);if(!o)continue;mc.fillStyle=o.t==='coal'?'#000':IT[o.t].c;mc.beginPath();mc.arc((n[0]+.5)*k,(n[1]+.5)*k,3.5,0,7);mc.fill();mc.strokeStyle='#fffa';mc.lineWidth=1;mc.stroke()}
  mc.fillStyle='#c25cff';for(const n of nests){mc.beginPath();mc.arc(n.cx*k,n.cy*k,5,0,7);mc.fill()}

@@ -32,7 +32,7 @@ const acPk=()=>{let n=0;for(const k in pack)n+=pack[k];return n};
 const _acHq=hqAction;hqAction=function(){const n=acPk(),r=_acHq.apply(this,arguments);if(acPk()!==n){AC.uiT=acNow();snd('p_item')}return r};
 // ---------- building ----------
 const _acPlace=place;place=function(t,x,y,d,quiet){AC.place++;let b=null;try{b=_acPlace.apply(this,arguments)}finally{AC.place--}
- if(b&&started&&!AC.place){const n=acNow(),at=acAt(b);if(t==='belt'){AC.row=n-AC.rowT<.45?Math.min(12,AC.row+1):0;AC.rowT=n;snd('c_belt',{at,rate:Math.pow(2,AC.row/24)})}else if(b.ghost){snd('c_ghost',{at});AC.uiT=n}else snd('c_block',{at})}return b};
+ if(b&&started&&!AC.place){const n=acNow(),at=acAt(b);if(t==='belt'||t==='pipe'){AC.row=n-AC.rowT<.45?Math.min(12,AC.row+1):0;AC.rowT=n;snd('c_belt',{at,rate:Math.pow(2,AC.row/24)})}else if(b.ghost){snd('c_ghost',{at});AC.uiT=n}else snd('c_block',{at})}return b};
 const _acMod=modPlace;modPlace=function(){AC.place++;const c=()=>{let n=0;for(const b of blds)if(b.mods)n+=b.mods.length;return n},n0=c();try{_acMod.apply(this,arguments)}finally{AC.place--}if(c()>n0)snd('c_gmod')};
 const _acWeld=weld;weld=function(b,dt){const g=b.ghost;const r=_acWeld.apply(this,arguments);if(g&&!b.ghost)snd('c_frame',{at:acAt(b)});return r};
 const _acModWeld=modWeld;modWeld=function(b,dt){const c=()=>{let g=0,k=0;for(const m of b.mods){if(m.ghost)g++;if(m.ko)k++}return[g,k]},a=c(),r=_acModWeld.apply(this,arguments),e=c();if(e[0]<a[0])snd('c_fit',{at:acAt(b)});if(e[1]<a[1])snd('c_fix',{at:acAt(b)});return r};

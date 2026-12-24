@@ -36,7 +36,7 @@ const _hqCur=curCell;curCell=function(){const c=_hqCur();if(!hq||tool==='del'||t
 function hqGuns(b,dt){const tl=b.tl||(b.tl=[-1,1].map(s=>({cx:b.cx+s*2.35/S,cy:b.cy,cd:s>0?.25:0,tc:s>0?.1:0,tgt:null,ang:s>0?0:PI,va:s>0?0:PI})));
  for(const t of tl)if(gun(t,TUR.hq.R,inv.am,dt,TUR.hq.dmg,7.18)){inv.am--;t.cd=TUR.hq.cd}b.ang=tl[0].ang}
 // drones only follow you into the bay through an open side; the others go for the hull instead of walking through it
-const _hqUpd=updEnemy;updEnemy=function(e,dt){if(P.dead<=0&&hqBay()&&(e.t!=='crawl'||Math.abs(e.x*S-hq.cx*S)>3.2)){const d=P.dead;P.dead=1;try{_hqUpd(e,dt)}finally{P.dead=d}}else _hqUpd(e,dt)};
+const _hqUpd=updEnemy;updEnemy=function(e,dt){if(P.dead<=0&&hqBay()&&(enS(e.t)!=='crawl'||Math.abs(e.x*S-hq.cx*S)>3.2)){const d=P.dead;P.dead=1;try{_hqUpd(e,dt)}finally{P.dead=d}}else _hqUpd(e,dt)};
 // ---------- drawing ----------
 function hqInit(){const raw=atob(HQB64),u8=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)u8[i]=raw.charCodeAt(i);const vb=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,vb);gl.bufferData(gl.ARRAY_BUFFER,u8,gl.STATIC_DRAW);
  for(const k in HQM)HQM[k].forEach(([off,n],i)=>{const a=gl.createVertexArray();gl.bindVertexArray(a);gl.bindBuffer(gl.ARRAY_BUFFER,vb);for(const[l,c,t,nr,o]of[[0,3,gl.SHORT,false,0],[1,1,gl.UNSIGNED_BYTE,false,6],[2,3,gl.BYTE,true,8],[3,2,gl.UNSIGNED_SHORT,true,12]]){gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,c,t,nr,16,off+o)}

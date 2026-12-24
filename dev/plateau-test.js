@@ -46,7 +46,7 @@ const srv=http.createServer((q,r)=>{let u=q.url.split('?')[0];if(u==='/')u='/ind
  const f=x=>JSON.stringify(x);
  ck('60 seeds: starting area whole, ramps open, fabricators reach the HQ',!r.bad.length,r.bad.join('; '));ck('made quickly',r.tm<400&&r.tf<250,`map ${r.tm.toFixed(0)} ms, way-finding ${r.tf.toFixed(0)} ms`);
  ck('fabricators stand below, one a ramp',r.nests===3&&r.low);ck('raids come up the ramps, never the cliffs',r.raid[0]===r.raid[1]&&r.raid[2]===r.nests*2&&!r.raid[3],f(r.raid));
- ck('raids stay small',r.size.every(v=>v===6)&&r.gap>=240&&r.fab<=3,r.size.join()+' points, '+r.gap+' s apart');
+ ck('raids stay small',r.size.every(v=>v>3.6&&v<=9)&&r.gap>=240&&r.fab<=3,r.size.join()+' points, '+r.gap+' s apart');
  ck('five machines below make them bigger',r.more>=11&&r.more<=14,r.more);
  ck('you can walk up a ramp',Math.abs(r.up[0]+12)<.01&&Math.abs(r.up[1])<.01&&r.up[2]<.1,f(r.up));ck('not up a cliff',r.cliff<-8,r.cliff);ck('over the edge you fall, unhurt',Math.abs(r.fall[0])<.01&&r.fall[1]<-11&&r.fall[2]<.6&&r.hp===100,f(r.fall));
  ck('aiming down and below',r.aimDown<.6&&r.aimLow<.3&&r.cell<1,f([r.aimDown,r.aimLow,r.cell]));ck('building rules',/steep/.test(r.place[0])&&/steep/.test(r.place[1])&&/ramp/.test(r.place[2])&&!r.place[3]&&!r.place[4]&&!r.place[5],f(r.place));

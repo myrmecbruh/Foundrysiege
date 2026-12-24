@@ -36,7 +36,7 @@ function wrPose(A,M,p,d){const B=A.slice();for(let c=0;c<3;c++){const v=wrMul(M,
  const o=wrMul(M,[A[9]-p[0],A[10]-p[1],A[11]-p[2]]);B[9]=o[0]+p[0]+d[0];B[10]=o[1]+p[1]+d[1];B[11]=o[2]+p[2]+d[2];return B}
 function wrTurn(seed,lo,hi){const a=hash(seed)*6.283;return wrRot([Math.cos(a),(hash(seed+7)-.5)*.6,Math.sin(a)],(lo+(hi-lo)*hash(seed+3))*(hash(seed+5)<.5?-1:1))}
 // a module's placement, the same sum as frame3 in 32-textured.js
-function wrModA(b,m){const r=txR(b,m);if(!r)return null;const{R,cb,cw}=r,[nx,ny,nz]=fdim(b),x0=b.x*S,z0=b.y*S,port=m.k==='in'||m.k==='out',sc=port?[1,1,1]:[1-.12/nx,1-.12/ny,1-.11/nz],A=new Array(12);
+function wrModA(b,m){const r=txR(b,m);if(!r)return null;const{R,cb,cw}=r,[nx,ny,nz]=fdim(b),x0=b.x*S,z0=b.y*S,port=!!TXPORT[m.k],sc=port?[1,1,1]:[1-.12/nx,1-.12/ny,1-.11/nz],A=new Array(12);
  const fr=q=>[x0+nx/2+(q[0]-nx/2)*sc[0],(port?0:.05)+(b.up||0)+q[2]*sc[2],z0+ny/2+(q[1]-ny/2)*sc[1]],O=rv(R,[-cb[0],-cb[1],-cb[2]]).map((v,i)=>v+cw[i]),o=fr(O);
  for(let a=0;a<3;a++){const e=fr([0,1,2].map(i=>O[i]+R[i][a]));for(let i=0;i<3;i++)A[a*3+i]=e[i]-o[i]}for(let i=0;i<3;i++)A[9+i]=o[i];return A}
 // build the frozen pose once per wreck: list of [key, A, burnt?] plus burning spots

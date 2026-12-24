@@ -19,7 +19,8 @@ const TOOLS=['gun','belt','miner','smelter','asm','gen','turret','wall','split',
 const REC=[{n:'Ammo',in:{fe:1,cu:1},out:'am',k:8,tm:4},{n:'Circuit',in:{fe:1,wire:3},out:'ic',k:1,tm:6}];
 // guns: damage a shot, seconds between shots, reach in tiles (v1.79: about twice as strong). arc: damage to each drone it jumps to
 const TUR={gun:{dmg:45,cd:.4,R:15},hq:{dmg:14,cd:.5,R:14},arc:{dmg:60,cd:1.2,R:10}};
-const EN={crawl:{hp:30,spd:2.2,dmg:8,rate:.6,r:.3,c:'#e04848',cost:1,k:1.4},brute:{hp:220,spd:1.1,dmg:45,rate:1.1,r:.6,c:'#b02a6e',cost:4,k:2.6},fly:{hp:45,spd:2.8,dmg:9,rate:.5,r:.35,c:'#ff9a2e',cost:3,k:1.6}};
+const EN={crawl:{hp:30,spd:2.2,dmg:8,rate:.6,r:.3,c:'#e04848',cost:1,k:1.4},brute:{hp:220,spd:1.1,dmg:45,rate:1.1,r:.6,c:'#b02a6e',cost:4,k:2.6,tall:4},fly:{hp:45,spd:2.8,dmg:9,rate:.5,r:.35,c:'#ff9a2e',cost:3,k:1.6,fly:1}};
+const enS=t=>EN[t]&&EN[t].like||t; // which of the three old kinds an enemy sounds and moves the air like (bred enemies: 85-evolve.js)
 const EH={crawl:.6,brute:1.4,fly:5};
 const FP={belt:[.5,.5],split:[.5,.5],junc:[.5,.5],wall:[1,1],miner:[3,3],smelter:[3,4],asm:[5,5],gen:[3,4],turret:[2,2],tesla:[2,2],scrub:[3,3],uplink:[6,6],hq:[6,6]};
 const BH={belt:.25,split:.5,junc:.6,miner:7,smelter:6,asm:7,gen:6,turret:3.2,wall:3,tesla:6,scrub:5,uplink:14,hq:7.6};

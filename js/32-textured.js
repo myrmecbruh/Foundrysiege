@@ -12,6 +12,10 @@ const TXV={power:[[0,0,0]],relay:[[0,0,0]],battery:[[0,0,0],[0,0,1]],in:[[0,0,0]
  const rz=v=>[-v[1],v[0],v[2]],nrm=vs=>MODNORM(vs);let v=TXV.arm;MOD.arm.v=TXV.arm;MOD.arm.or=[nrm(v),nrm(v.map(rz))];MOD.arm.d='Builds parts, ammo and circuits (click it to pick the recipe). A gantry bench: the gap under it stays free for other modules.';
  PRESET.asm.m=[['in',[[0,0,0]],'back'],['in',[[1,0,0]],'back'],['power',[[0,0,1]]],['arm',TXV.arm.map(c=>[c[0],c[1]+1,c[2]])],['out',[[1,3,2]],'front']]}
 const txName=k=>k==='in'?'port_in':k==='out'?'port_out':k;
+// modules whose mouth is flush with the frame's side
+const TXPORT={in:1,out:1};
+// set by 93-pipes.js and 94-heat.js: [glow, lamp] of a water module, how its moving part turns, how red a hot machine is
+let txLook=()=>null,txTurn=(m,A)=>A,txHeat=()=>0;
 const TXFRONT={power:1,in:1,out:1,armor:1,sw:1,filter:1,fan:1,battery:1,repair:1,beacon:1};
 // how this module is turned: the turn that covers its slots, keeps it upright if it can, faces outwards and is not mirrored if there is a choice
 // turns plus their mirror images: a flipped frame mirrors handed shapes like the furnace, which no turn alone can match (v1.62)
@@ -94,14 +98,15 @@ frame3=function(b,T){if(!txOK('frame'))return;const G0=GH?txTint(GH,GH[3]+.2):b.
  for(const m of b.mods||[]){TXG=G0||(m.ghost?txTint([.45,.85,1],.3+.5*(m.wp||0)):0);txMod(b,m,T)}TXG=0};
 // one module, drawn with its Blender model (nothing if its outline can't hold the model; blueprints are brought up to date when loaded)
 function txMod(b,m,T){const k=txName(m.k);if(!txOK(k)||!txR(b,m))return;const[nx,ny,nz]=fdim(b),x0=b.x*S,z0=b.y*S,hit=b.hit>0?.55:0;
- {const{R,cb,cw}=txR(b,m),port=m.k==='in'||m.k==='out',out2=m.k==='out',n=[nx,ny,nz],sc=port?[1,1,1]:[1-.12/nx,1-.12/ny,1-.11/nz],A=new Array(12);
+ {const{R,cb,cw}=txR(b,m),port=!!TXPORT[m.k],out2=m.k==='out',n=[nx,ny,nz],sc=port?[1,1,1]:[1-.12/nx,1-.12/ny,1-.11/nz],A=new Array(12);
   // slot point p -> frame point q = R(p-cb)+cw, squeezed 6 cm in from the frame's outer bars; world = (q.x, q.z, q.y)
   const fr=q=>[x0+nx/2+(q[0]-nx/2)*sc[0],(port?0:.05)+(b.up||0)+q[2]*sc[2],z0+ny/2+(q[1]-ny/2)*sc[1]],O=rv(R,[-cb[0],-cb[1],-cb[2]]).map((v,i)=>v+cw[i]),o=fr(O);for(let a=0;a<3;a++){const e=fr([0,1,2].map(i=>O[i]+R[i][a]));for(let i=0;i<3;i++)A[a*3+i]=e[i]-o[i]}for(let i=0;i<3;i++)A[9+i]=o[i];
-  const live=!TXG,on=live&&!!m.on&&!m.ko,pw=live&&b.npf>0&&!m.ko,h=m.hit>0?.55:hit;if(m.hit>0)m.hit-=.016;let br=m.ko?.35:m.k==='armor'&&m.hp!==undefined?.55+.45*m.hp/modMax(m):1,g=m.ko?0:pw?1:.12;
+  const live=!TXG,on=live&&!!m.on&&!m.ko,pw=live&&b.npf>0&&!m.ko,h=Math.max(m.hit>0?.55:hit,live?txHeat(b,m):0);if(m.hit>0)m.hit-=.016;let br=m.ko?.35:m.k==='armor'&&m.hp!==undefined?.55+.45*m.hp/modMax(m):1,g=m.ko?0:pw?1:.12;
   if(m.k==='furnace'||m.k==='gencore')g=on?.85+.15*Math.sin(T*7):.1;else if(m.k==='battery')g=m.ko?0:b.fx&&b.fx.bat?Math.min(1,.1+(b.batE||0)/(400*b.fx.bat)):.1;else if(m.k==='beacon')g=m.ko?0:.75+.25*Math.sin(T*3);else if(m.k==='store'||m.k==='repair')g=m.ko?0:1;else if(m.k==='arc'&&on)g=.5+.5*Math.random();
-  const ls=m.ko?3:on?2:WORK[m.k]?(pw?1:0):(m.k==='sw'?(swOK(b)?2:3):live&&!pw&&(m.k==='relay'||m.k==='power')?3:(pw||m.k==='store'||m.k==='armor')?2:0);const KA=m.ko&&TXR.vao[k+'A'];if(KA)txPut(k+'A',A,.85,.35+.25*Math.sin(T*6+m.vx[0][0]*3)*Math.sin(T*3.7+m.vx[0][1]),h,10.55);else txPut(k+'0',A,br,g,h,ls);
+  const lk=live&&!m.ko?txLook(b,m):null;if(lk)g=lk[0];
+  const ls=m.ko?3:lk?lk[1]:on?2:WORK[m.k]?(pw?1:0):(m.k==='sw'?(swOK(b)?2:3):live&&!pw&&(m.k==='relay'||m.k==='power')?3:(pw||m.k==='store'||m.k==='armor')?2:0);const KA=m.ko&&TXR.vao[k+'A'];if(KA)txPut(k+'A',A,.85,.35+.25*Math.sin(T*6+m.vx[0][0]*3)*Math.sin(T*3.7+m.vx[0][1]),h,10.55);else txPut(k+'0',A,br,g,h,ls);
   if(k==='store'&&live&&!m.ko)stoShow(b,m,A); // what is in it: 70-fab.js
-  if(!KA&&TXM[k].m[1][1]){let B=A;if(m.k==='fan')B=txSpin(A,1,[1,.67,1],m.ko?0:T*(pw?12:0));else if(m.k==='drill')B=drillPose(b,m,A,T,on,pw,[br,g,h,ls]);
+  if(!KA&&TXM[k].m[1][1]){let B=txTurn(m,A,T);if(m.k==='fan')B=txSpin(A,1,[1,.67,1],m.ko?0:T*(pw?12:0));else if(m.k==='drill')B=drillPose(b,m,A,T,on,pw,[br,g,h,ls]);
    else if(m.k==='press')B=txAdd(A,[0,on?-.12-.12*Math.sin(T*6):-.2,0]);else if(m.k==='arm')B=txAdd(A,[on?.34*Math.sin(T*1.7):0,0,0]);
    else if(m.k==='gun'){const p=fr([cw[0],cw[1],cw[2]]),c=Math.cos(b.ang||0),s=Math.sin(b.ang||0),e=.94;B=[-s*e,0,c*e,c*e,0,s*e,0,e,0,0,0,0];const y=fr([cw[0],cw[1],cw[2]-.5])[1];B[9]=p[0]-B[0]-B[3];B[10]=y;B[11]=p[2]-B[2]-B[5];gunTilt(B,b,[br,g,h,ls])}
    txPut(k+'1',B,br,g,h,ls)}

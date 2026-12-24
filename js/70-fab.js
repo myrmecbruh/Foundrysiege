@@ -91,7 +91,7 @@ function scrSpot(b){const[nx,ny,nz]=fdim(b),occ=fOcc(b);let best=null,bs=-6;
  return best}
 function scrDraw(b,T){if(!b.fx||!txOK('fab'))return;const d2=(b.cx*S-P.x)**2+(b.cy*S-P.z)**2;if(d2>10000)return;
  // look for a better corner now and then, and at once when the machine changes
- const sig=b.mods.length*64+b.fx.work.length*8+b.d;if(b._scS!==sig||!(T<b._scT)||T<b._scT-9){b._scS=sig;b._scT=T+2+hash(b.x*31+b.y);const makes=b.fx.work.some(m=>m.k!=='gun'&&m.k!=='gencore'&&m.k!=='arc'&&m.k!=='fan'),o=b._sc;b._sc=makes?scrSpot(b):null;if(b._sc)b._sc.a=o&&o.a===o.a?o.a??b._sc.out:b._sc.out}
+ const sig=b.mods.length*64+b.fx.work.length*8+b.d;if(b._scS!==sig||!(T<b._scT)||T<b._scT-9){b._scS=sig;b._scT=T+2+hash(b.x*31+b.y);const makes=b.fx.work.some(m=>m.k!=='gun'&&m.k!=='gencore'&&m.k!=='arc'&&m.k!=='fan'&&m.k!=='cond'&&m.k!=='pump'),o=b._sc;b._sc=makes?scrSpot(b):null;if(b._sc)b._sc.a=o&&o.a===o.a?o.a??b._sc.out:b._sc.out}
  const c=b._sc;if(!c)return;const g=scrGoods(b);if(!g.length)return;const q=g[Math.floor(T/3)%g.length],pw=b.npf>0&&!b.off&&b.fx.power;
  const dx=P.x-c.x,dz=P.z-c.z,dh=Math.hypot(dx,dz),K=c.y>4.5?.16:c.y>2?.13:.1,want=dh<32&&dh>.4?Math.atan2(-dx,dz):c.out,dt=paused?0:Math.max(0,Math.min(.1,T-(c.t??T)));c.t=T;let e=((want-c.a)%(2*PI)+3*PI)%(2*PI)-PI;if(pw)c.a+=Math.max(-2.4*dt,Math.min(2.4*dt,e*Math.min(1,dt*6)));
  const hit=b.hit>0?.55:0,A=[Math.cos(c.a)*K,0,Math.sin(c.a)*K,Math.sin(c.a)*K,0,-Math.cos(c.a)*K,0,K,0,c.x,c.y,c.z],M=[K,0,0,0,0,-K,0,K,0,c.x,c.y,c.z];fbDraw('mast',M,0,hit);
