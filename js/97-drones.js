@@ -1,9 +1,9 @@
 // ---------- the player's own drones (v2.26) [gospel, Dec 23: collecting what enemies drop is a top job of player drones; everything else here is Claude's proposal] ----------
-// A Drone bay (module bay, top layer) holds one drone. It flies on two ducted rotors, sucks up heaps of liquid metal (LQ.L, 87-liquid.js) round its bay, pours them into the HQ, and charges at the bay.
+// A Drone bay (module bay, top layer) holds one drone. It flies on three ducted rotors, grabs heaps of liquid metal (LQ.L, 87-liquid.js) round its bay, pours them into the HQ, and charges at the bay.
 // m.dr = the drone, in metres at true heights, saved with its module: s what it does (dock, go, load, give, back), x y z, vx vy vz, h its heading ((cos h, sin h) in x, z), lm aboard, e charge 0..1, n brought home so far.
 // Names with _ are worked out again after loading: _q the heap it is after (that heap's _by = the drone).
 const DR={R:80,cap:8,v:10,acc:7,climb:6,fly:150,chg:30,low:.3,go:.95,suck:4,pour:5,safe:16,L:[],t:0}; // reach of a bay, load, m/s, m/s2, m/s; seconds a full charge flies and takes to fill; heads home below; leaves from; pieces a second in and out; metres it keeps from enemies
-const DR_P={duct:[[-.545,0,.53],[.545,0,.53]],probe:[0,.56,.41],up:104*PI/180,liq:[0,-.32,.27],deck:.43}; // where its parts sit: SPEC in models/drone/scripts/drone.py
+const DR_P={duct:[30,150,270].map(a=>[.515*Math.cos(a*Math.PI/180),.515*Math.sin(a*Math.PI/180),.62]),leg:[0,.27,.4],shut:63*Math.PI/180,liq:[0,0,.075],deck:.43}; // where its parts sit: TRI in models/drone/scripts/drone.py. Its three legs are also its claw: 0 = standing on them, 1 = shut into a bowl
 Object.assign(MOD,{bay:{n:'Drone bay',v:SLAB,cost:{motor:4,gear:4,ic:4,cu:8},rule:'top',pow:6,tier:2,c:'#538200',d:'Top layer, under open sky. Its drone collects the liquid metal enemies leave within '+DR.R+' m, '+DR.cap+' at a time, and pours it into the HQ. It keeps away from living enemies and charges here.'}});
 MOD.bay.or=[SLAB.map(v=>v.slice())];WORK.bay=1;TXV.bay=SLAB;TXFRONT.bay=1;MODS.push('bay');MC.bay=hx(MOD.bay.c);BM_ICON.push('bay');BM_FAM.find(f=>f.n==='Logistics').k.push('bay');
 const drRoof=(x,z)=>RG.on&&rgRoom(Math.floor(x/S),Math.floor(z/S))<Infinity;
@@ -36,8 +36,7 @@ function drOne(b,m,dt){const d=m.dr,H=drHome(b,m);if(d.s==='dock'){d.x=H[0];d.y=
   d._w=(d._w||0)-dt;if(d.e>=DR.go&&!m.ko&&!b.off&&b.npf>0&&d._w<=0){d._w=.5;drTake(b,m)}return}
  d.e=Math.max(0,d.e-dt/DR.fly);
  if(d.s==='go'||d.s==='load'){const q=d._q;if(!q||!LQ.L.includes(q)||q.f||d.e<DR.low||(d._sf=(d._sf||0)-dt)<=0&&(d._sf=.4,!drSafe(q.x*S,q.y*S))){if(!drTake(b,m))drGoal(d,d.lm?'give':'back');return}
-  // the mouth of the probe hangs in front of it, over the heap
-  const x=q.x*S,z=q.y*S,f=DR_P.probe[1],at=drFly(d,x-Math.cos(d.h)*f,gY(x,z)+.12+lqSize(q.n)*.45,z-Math.sin(d.h)*f,dt);if(d.s==='go'){if(at)d.s='load';return}
+  const x=q.x*S,z=q.y*S,at=drFly(d,x,gY(x,z)+.08+lqSize(q.n)*.4,z,dt);if(d.s==='go'){if(at)d.s='load';return}
   d.a+=dt*DR.suck;while(d.a>=1&&q.n>0&&d.lm<DR.cap){d.a--;q.n--;d.lm++}if(q.n<=0||d.lm>=DR.cap)if(!drTake(b,m))drGoal(d,'give');return}
  if(d.s==='give'){const hx_=hq.cx*S,hz=hq.cy*S;if(drFly(d,hx_,gY(hx_,hz)+BH.hq+.75,hz,dt)||d._po){d._po=1;d.a+=dt*DR.pour;while(d.a>=1&&d.lm>0){d.a--;d.lm--;d.n++;inv.lm=(inv.lm||0)+1}if(d.lm<=0){d._po=0;if(!drTake(b,m))drGoal(d,'back')}}return}
  if(drFly(d,H[0],H[1],H[2],dt,H[3])){d.s='dock';d.vx=d.vy=d.vz=0;return}
@@ -49,23 +48,25 @@ function drStep(dt){const L=[];for(const b of blds){if(!b.mods||b.dead||b.ghost)
 {const _s=step;step=function(dt){_s(dt);if(!over)drStep(dt)};const _n=newGame;newGame=function(){DR.L=[];return _n.apply(this,arguments)};const _a=svApply;svApply=function(){DR.L=[];return _a.apply(this,arguments)};
  const _u=frameUpd;frameUpd=function(b,dt){_u.apply(this,arguments);for(const m of b.fx.work){if(m.k!=='bay')continue;const d=m.dr,pw=!b.off&&b.fx.power&&!(b.fx.sw&&!swOK(b))?b.npf??0:0;let c=false;if(d&&d.s==='dock'&&d.e<1&&pw>0){d.e=Math.min(1,d.e+dt/DR.chg*m.mult*pw);c=true;b.fpw+=MOD.bay.pow*m.mult}m._ch=c;m.on=!!d&&(c||d.s!=='dock');if(m.on)b.work=true}}}
 // ---------- looks: meshes 97-drones-data.js, pictures tx/drone_* (models/drone) ----------
-const DRK={};try{if(gl&&TXR.P){setInit('drone',DRM,DRB64,DRK,'drones');TXR.vao.bay0=TXR.vao[DRK.a_bay];TXR.vao.bay1=TXR.vao[DRK.a_bay1];TXL.of.bay='drone';TXM.bay={m:[DRM.a_bay,DRM.a_bay1]};Object.defineProperty(TXR.tex,'bay',{get:()=>TXR.tex.drone,enumerable:false})}}catch(e){console.error('drone models off:',e)}
-// the whole drone; A = right, forward, up, origin at its feet, at true height (32-textured.js adds no ground to these). tilt of the ducts, turn of the rotors, probe 0 folded .. 1 down, share of the tank that is full
-function drPut(A,tilt,rot,pr,fill,hit,far){if(!txOK('drone'))return;const p=(k,B,g=1)=>txPut(DRK['a_'+k],B,1,g,hit,2);p('body',A);DR_P.duct.forEach((c,i)=>{const B=txSpin(txAdd(A,c),0,[0,0,0],tilt);p('duct',B);if(!far)p('rot',txSpin(B,2,[0,0,0],i?rot:-rot))});if(far)return;
- p('probe',txSpin(txAdd(A,DR_P.probe),0,[0,0,0],DR_P.up*(1-pr)));if(fill>.01){const B=txAdd(A,DR_P.liq);for(let i=3;i<6;i++)B[i]*=fill;p('liq',B)}}
+const DRK={};try{if(gl&&TXR.P){setInit('drone',DRM,DRB64,DRK,'drones');TXR.vao.bay0=TXR.vao[DRK.d_bay];TXR.vao.bay1=TXR.vao[DRK.d_bay1];TXL.of.bay='drone';TXM.bay={m:[DRM.d_bay,DRM.d_bay1]};Object.defineProperty(TXR.tex,'bay',{get:()=>TXR.tex.drone,enumerable:false})}}catch(e){console.error('drone models off:',e)}
+// the whole drone; A = right, forward, up, origin at its feet, at true height (32-textured.js adds no ground to these). tilt of the ducts, turn of the rotors, claw 0 standing on its legs .. 1 shut, share of a full load it holds
+function drPut(A,tilt,rot,claw,fill,hit,far){if(!txOK('drone'))return;const p=(k,B,g=1)=>txPut(DRK['d_'+k],B,1,g,hit,2);p('body',A);DR_P.duct.forEach((c,i)=>{const B=txSpin(txAdd(A,c),0,[0,0,0],tilt);p('duct',B);if(!far)p('rot',txSpin(B,2,[0,0,0],i?rot:-rot));
+  p('leg',txSpin(txAdd(txSpin(A,2,[0,0,0],(i*120-60)*Math.PI/180),DR_P.leg),0,[0,0,0],-DR_P.shut*claw))});
+ if(!far&&fill>.01){const B=txAdd(A,DR_P.liq),k=Math.cbrt(Math.min(1,fill));for(let i=0;i<9;i++)B[i]*=k;p('liq',B)}}
 {const _l=txLook;txLook=(b,m)=>m.k==='bay'?[m._ch?.6+.4*Math.sin(time*5):b.npf>0?1:.05,m.on?2:b.npf>0?1:0]:_l(b,m);
- // the plug at the back slides into the parked drone. The parked drone, also of a ghost or a preview, is drawn here, with the bay's own frame of reference
+ // the plug in the middle rises into the parked drone's belly. The parked drone, also of a ghost or a preview, is drawn here, with the bay's own frame of reference
  const _t=txTurn;txTurn=(m,A,T)=>{if(m.k!=='bay')return _t(m,A,T);const d=m.dr,in_=!d||d.s==='dock';if(!paused||m._pl===undefined)m._pl=(m._pl??1)+((in_?1:0)-(m._pl??1))*.12;
-  if(in_&&(d||TXG)){const B=txAdd(A,[1,1,DR_P.deck]);B[10]+=gY(B[9],B[11]);if(d&&!paused)d._r=(d._r||0)+(d._rv=(d._rv||0)*.96);drPut(B,0,d&&d._r||0,0,d?d.lm/DR.cap:0,0,(A[9]-P.x)**2+(A[11]-P.z)**2>3600)}return txAdd(A,[0,-.14+.17*m._pl,0])}}
+  if(in_&&(d||TXG)){const B=txAdd(A,[1,1,DR_P.deck]);B[10]+=gY(B[9],B[11]);if(d&&!paused)d._r=(d._r||0)+(d._rv=(d._rv||0)*.96);drPut(B,0,d&&d._r||0,0,d?d.lm/DR.cap:0,0,(A[9]-P.x)**2+(A[11]-P.z)**2>3600)}return txAdd(A,[0,0,.25*m._pl])}}
 function drDraw(T){for(const{b,m}of DR.L){const d=m.dr;if(!d||d.s==='dock')continue;const D=Math.hypot(d.x-P.x,d.z-P.z);if(D>190)continue;const k=paused?0:.12,c=Math.cos(d.h),s=Math.sin(d.h),vf=d.vx*c+d.vz*s;
   // it leans into the way it goes, the ducts tilt further; a slow sway while it hovers
   const lx=d.vx*.028+Math.sin(T*1.7+d.x)*.012,lz=d.vz*.028+Math.sin(T*1.3+d.z)*.012;d._lx=(d._lx||0)+(lx-(d._lx||0))*k;d._lz=(d._lz||0)+(lz-(d._lz||0))*k;const n=Math.hypot(d._lx,1,d._lz),U=[d._lx/n,1/n,d._lz/n],q=c*U[0]+s*U[2],F=zhN([c-U[0]*q,-U[1]*q,s-U[2]*q]),R=[U[1]*F[2]-U[2]*F[1],U[2]*F[0]-U[0]*F[2],U[0]*F[1]-U[1]*F[0]];
-  d._ti=(d._ti||0)+(vf*.045-(d._ti||0))*k;d._rv=.62;d._r=(d._r||0)+(paused?0:.62);const low=d._q&&Math.hypot(d._q.x*S-d.x,d._q.y*S-d.z)<2.5||d.s==='give'&&d._po;d._pr=(d._pr||0)+((low?1:0)-(d._pr||0))*k*.6;d._fl=(d._fl||0)+(d.lm/DR.cap-(d._fl||0))*k;
+  d._ti=(d._ti||0)+(vf*.045-(d._ti||0))*k;d._rv=.62;d._r=(d._r||0)+(paused?0:.62);// the claw: open to land and over a heap (not wide while it holds something), shut round its load
+  const near=d._q&&d.s==='go'&&Math.hypot(d._q.x*S-d.x,d._q.y*S-d.z)<3,H=d.s==='back'&&drHome(b,m),claw=H&&Math.hypot(H[0]-d.x,H[2]-d.z)<3?0:near?d.lm?.6:0:d.s==='give'&&d._po?.6:1;d._pr=(d._pr||0)+(claw-(d._pr||0))*k*.6;d._fl=(d._fl||0)+(d.lm/DR.cap-(d._fl||0))*k;
   const y=d.y+Math.sin(T*2.1+d.z)*.02;drPut([...R,...F,...U,d.x,y,d.z],-d._ti,d._r,d._pr,d._fl,0,D>70);
   const g=gY(d.x,d.z),up=y-g;if(up<14)mkShade('drone',d.x,d.z,d.h,Math.max(0,1-up/14),1+up*.05);
   if(D<60)dlHold([d.x+c*.8,y+.5,d.z+s*.8],4,[1,.85,.55],.5);
-  // drops climb into the mouth, or fall from it into the HQ
-  if(D<60&&FOE.ok&&FOE.K.lm&&(d.s==='load'||d.s==='give'&&d._po)&&!paused){const x=d.x+c*DR_P.probe[1],z=d.z+s*DR_P.probe[1],gg=gY(x,z);for(let i=0;i<4;i++){const t=(T*2.6+i/4)%1,a=i*2.4+T*3,w=d.s==='load'?t:1-t,r=.16*(1-w);foeAdd('lm',x+Math.cos(a)*r,y-gg-(d.s==='load'?.22:.55)*(1-w)+.02,z+Math.sin(a)*r,a,1.5,0,0,0,0,-.075*(1.2-w*.5))}}
+  // drops climb into the claw, or fall from it into the HQ
+  if(D<60&&FOE.ok&&FOE.K.lm&&(d.s==='load'||d.s==='give'&&d._po)&&!paused){const x=d.x,z=d.z,gg=gY(x,z);for(let i=0;i<4;i++){const t=(T*2.6+i/4)%1,a=i*2.4+T*3,w=d.s==='load'?t:1-t,r=.16*(1-w);foeAdd('lm',x+Math.cos(a)*r,y-gg-(d.s==='load'?.22:.55)*(1-w)+.02,z+Math.sin(a)*r,a,1.5,0,0,0,0,-.075*(1.2-w*.5))}}
   // downwash stirs up dust close to the ground
   if(!paused&&up<2.2&&D<45&&Math.random()<.16){const a=Math.random()*6.283;buDust([d.x+Math.cos(a)*1.1,.1,d.z+Math.sin(a)*1.1],1,.5,ZH_DUST,.22)}}}
 MK_SH.drone=[1.6,.75];
