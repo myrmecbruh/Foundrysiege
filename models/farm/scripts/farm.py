@@ -1,6 +1,6 @@
 """Farming (v2.25): the grow bed, three crops (young and ripe) and their seeds. Built with the zapper's kit (zt.py) and the helpers of pipes/fluid.py and bottles/bottles.py.
 Bed and crops: slot space x 10, front = far y end; a crop stands on the origin. Seeds: decimetres, x along the belt, z up, base at 0.
-_A is what the game has; _B and _C are for the model picker."""
+The plain names are what the game has; those ending in _A, _B, _C are looks that were not picked."""
 import math
 _b = open(os.path.join(ROOT, 'bottles/scripts/bottles.py'), encoding='utf-8').read(); exec(compile(_b.split('# ---------- items')[0], 'bottles_head', 'exec'), globals())
 pair('oran', '#b5560c', '#e07a1c', '#8d9297', .61, None, .46)
@@ -12,13 +12,55 @@ ML[:] = list(M); MI.clear(); MI.update({k: i for i, k in enumerate(ML)})
 TAU = math.tau
 
 
+# ---------- smooth faces: whatever is turned, swept or grown shades as one round surface; blocks and glass keep crisp edges ----------
+def soft(t):
+    for f in t.faces: f.smooth = ML[f.material_index] not in ('need', 'tip')
+    return t
+
+
+def softly(fn):
+    def g(b, *a, **k):
+        n = len(b.bm.faces); q = fn(b, *a, **k); b.bm.faces.ensure_lookup_table()
+        for f in b.bm.faces[n:]: f.smooth = ML[f.material_index] not in ('need', 'tip')
+        return q
+    return g
+
+
+B.lathe = softly(B.lathe); B.rod = softly(B.rod); sweep = softly(sweep)
+
+
+def smooth_(o):     # before triangulating: hard edges where a block or a rim turns, soft ones on round faces; then normals weighted by area
+    me = o.data; q = bmesh.new(); q.from_mesh(me)
+    for e in q.edges:
+        L = e.link_faces; e.smooth = len(L) == 2 and L[0].normal.angle(L[1].normal, 0) < (75 if L[0].smooth and L[1].smooth else 40)*D2R
+    for f in q.faces: f.smooth = True
+    q.to_mesh(me); q.free(); bpy.context.view_layer.objects.active = o; w = o.modifiers.new('w', 'WEIGHTED_NORMAL'); w.keep_sharp = True; w.weight = 60
+    with bpy.context.temp_override(object=o, active_object=o): bpy.ops.object.modifier_apply(modifier='w')
+
+
+def shell(b, G, th, m):       # one closed skin over a grid of points, th = how much deeper the other side lies
+    t = bmesh.new(); a = [[t.verts.new(V(p)) for p in r_] for r_ in G]; c = [[t.verts.new(V(p)+V(th)) for p in r_] for r_ in G]; n, k = len(G), len(G[0]); fs = []
+    for i in range(n-1):
+        for j in range(k-1): fs += [(a[i][j], a[i+1][j], a[i+1][j+1], a[i][j+1]), (c[i][j], c[i][j+1], c[i+1][j+1], c[i+1][j])]
+    for i in range(n-1): fs += [(a[i][0], c[i][0], c[i+1][0], a[i+1][0]), (a[i][-1], a[i+1][-1], c[i+1][-1], c[i][-1])]
+    for j in range(k-1): fs += [(a[0][j], a[0][j+1], c[0][j+1], c[0][j]), (a[-1][j], c[-1][j], c[-1][j+1], a[-1][j+1])]
+    for f in fs: t.faces.new(f).material_index = MI[m]
+    bmesh.ops.recalc_face_normals(t, faces=t.faces); return b.add(soft(t))
+
+
+def leaf(b, x0, z0):        # the wing of a seed, a little hollow, from x0 outwards
+    G = []
+    for i in range(9): q = i/8; k = math.sin(.15+q*2.8); lo, hi = -.12-1.15*k, .12+.68*k; G.append([(x0+2.3*q+.28*q*(1-w*w), lo+(hi-lo)*(w+1)/2, z0+.5*q*q+.13*w*w) for w in (-1, -.5, 0, .5, 1)])
+    return shell(b, G, (0, 0, .1), 'leaf')
+
+
 def rot_to(d): return V(d).normalized().to_track_quat('Z', 'Y').to_matrix()
 
 
 def turned(b, prof, seg, at, d):     # a turned shape whose axis points along d; prof = (along, radius, material)
     t = B(); t.lathe(prof, seg=seg, ax='z'); R = rot_to(d)
     for v in t.bm.verts: v.co = R @ v.co+V(at)
-    return b.add(t.bm)
+    return b.add(soft(t.bm))
 
 
 def ball(b, c, r, sz, m, seg=9, d=(0, 0, 1)): return turned(b, [(-r*sz, .02, m), (-r*sz*.72, r*.68, m), (-r*sz*.1, r, m), (r*sz*.55, r*.8, m), (r*sz, .05, m)], seg, c, d)
@@ -50,9 +92,9 @@ def m_bed():        # A: a deep steel trough, a drip line down the middle, lamp 
     for y in (.3, 18.4): b.box(1.5, 18.5, y, y+1.3, 3.6, 5.6, 'steel', .22)
     for x in (.35, 17.65):
         for y in (.35, 17.65): b.box(x, x+2, y, y+2, .1, 5.0, 'gun', .25)
-    earth(b, 1.5, 18.5, 1.5, 18.5, 4.5); sweep(b, [(10, .9, 5.9), (10, 19.1, 5.9)], .62, 'coil', 8)
+    earth(b, 1.5, 18.5, 1.5, 18.5, 4.5); sweep(b, [(10, .9, 5.9), (10, 19.1, 5.9)], .62, 'coil', 12)
     for y in (3.6, 10, 16.4):
-        b.lathe([(y-.55, .66, 'steel_e'), (y-.45, 1.0, 'steel'), (y+.45, 1.0, 'steel_e'), (y+.55, .66, 'steel')], seg=8, ax='y', c=(10, 0, 5.9))
+        b.lathe([(y-.55, .66, 'steel_e'), (y-.45, 1.0, 'steel'), (y+.45, 1.0, 'steel_e'), (y+.55, .66, 'steel')], seg=12, ax='y', c=(10, 0, 5.9))
         for s in (-1, 1): sweep(b, bend([(10+s*.6, y, 5.9), (10+s*3.0, y, 6.3), (10+s*3.2, y, 5.0)], .7, 2), .26, 'coil', 6)
     for s, x in ((-1, .9), (1, 19.1)):
         for y in (3.2, 16.8): b.hull([(x+a, y+c, z) for a in (-.35, .35) for c in (-.5, .5) for z in (5.4,)]+[(x-s*.5+a, y+c, 8.6) for a in (-.3, .3) for c in (-.4, .4)], 'steel', .1)
@@ -91,17 +133,17 @@ def pod(ripe):      # lantern pods: a rosette of straps, stems that arch over an
     b = B(); rr = random.Random(4)
     for i in range(7):
         a = i*TAU/7+rr.uniform(-.2, .2); L = rr.uniform(2.6, 3.5); u = V((C_(a), S1(a), 0)); w = V((-u.y, u.x, 0)); q = [(0, .3, 0), (L*.45, .62, 1.35), (L*.85, .42, 1.2), (L, .06, .75)]
-        for (r0, w0, z0), (r1, w1, z1) in zip(q, q[1:]): b.hull([u*r+w*s*h+V((0, 0, z+d)) for r, h, z in ((r0, w0, z0), (r1, w1, z1)) for s in (-1, 1) for d in (0, .14)], 'leaf', 0)
+        shell(b, [[u*r+w*s*h+V((0, 0, z+.12*abs(s))) for s in (-1, 0, 1)] for r, h, z in q], (0, 0, .14), 'leaf')
     for i in range(4 if ripe else 3):
         a = i*TAU/4+.5; h = (8.6, 6.6, 7.7, 5.6)[i]; r = (1.7, 2.1, 2.3, 2.0)[i]; u = V((C_(a), S1(a), 0)); W = bend([V((0, 0, -.2)), V((0, 0, h*.55))+u*.3, V((0, 0, h))+u*r*.7, V((0, 0, h-1.1))+u*r], 2.4, 4); sweep(b, W, [.34-.2*k/(len(W)-1) for k in range(len(W))], 'stem', 5)
-        e = W[-1]; s = 1.05 if ripe else .5; turned(b, [(-.1, .12, 'stem'), (.05, .5*s, 'husk'), (.35, .72*s, 'husk')], 8, e, (0, 0, -1)); ball(b, e+V((0, 0, -.3-s*1.05)), s, 1.15, 'pod' if ripe else 'podg', 9)
+        e = W[-1]; s = 1.05 if ripe else .5; turned(b, [(-.1, .12, 'stem'), (.05, .5*s, 'husk'), (.35, .72*s, 'husk')], 9, e, (0, 0, -1)); ball(b, e+V((0, 0, -.3-s*1.05)), s, 1.15, 'pod' if ripe else 'podg', 10)
     return b
 
 
 def moss(ripe):     # coil moss: tendrils of copper wound like springs, green with verdigris at the root
     b = B(); rr = random.Random(9); ball(b, (0, 0, .1), 1.5, .5, 'verd', 9)
     for i in range(5 if ripe else 3):
-        a = i*2.4; d = 0 if i == 0 else 1.75; h = (7.8, 5.6, 6.4, 4.6, 5.2, 4.0)[i]; r = (1.0, .72, .8, .62, .7, .55)[i]; c = (d*C_(a), d*S1(a)); p = coilw(b, c, r*.35, r, 0, h, 3.2 if ripe else 2.6, .3, .16, 'cop' if ripe else 'verd', 7, 4, rr.uniform(0, 6))
+        a = i*2.4; d = 0 if i == 0 else 1.75; h = (7.8, 5.6, 6.4, 4.6, 5.2, 4.0)[i]; r = (1.0, .72, .8, .62, .7, .55)[i]; c = (d*C_(a), d*S1(a)); p = coilw(b, c, r*.35, r, 0, h, 3.2 if ripe else 2.6, .3, .16, 'cop' if ripe else 'verd', 7, 5, rr.uniform(0, 6))
         if ripe: ball(b, V(p)+V((0, 0, .2)), .52, 1, 'cop', 7)
     return b
 
@@ -124,17 +166,17 @@ def m_glass1(): return glass(1)
 
 # ---------- seeds ----------
 def halfhusk(b, c, r, L, s, m='husk'):      # one valve of a pod, s = which side it opens to
-    P = []
-    for i in range(6):
-        f = i/5; q = r*math.sin(math.pi*(.08+.84*f))
-        for k in range(5): a = math.pi*(k/4)*.9+.16; P.append((i, k, V((c[0]-L/2+L*f, c[1]+s*q*S1(a)*1.0+s*.25, c[2]+q*C_(a)))))
-    D = {(i, k): p for i, k, p in P}
-    for i in range(5):
-        for k in range(4): b.hull([D[i+x, k+y]+V((0, -s*z, 0)) for x in (0, 1) for y in (0, 1) for z in (0, .16)], m, 0)
-    return b
+    G = []
+    for i in range(9): f = i/8; q = r*math.sin(math.pi*(.08+.84*f)); G.append([(c[0]-L/2+L*f, c[1]+s*q*S1(a)+s*.25, c[2]+q*C_(a)) for a in [math.pi*(k/6)*.9+.16 for k in range(7)]])
+    return shell(b, G, (0, -s*.16, 0), m)
 
 
-def sdp():          # A: an amber kernel in a split husk
+def sdp():          # in the game (picked Dec 24: "A's pod, C's leaf"): the split husk of A with the wing of C
+    b = B(); c = (-.85, 0, 1.0); ball(b, c, .9, 1.55, 'pod', 14, (1, 0, 0)); halfhusk(b, c, 1.08, 3.1, 1); halfhusk(b, c, 1.08, 3.1, -1); b.rod((.45, 0, 1.0), (.95, 0, 1.08), .2, 'stem', 5)
+    return leaf(b, .55, 1.0)
+
+
+def sdp_A():        # A: an amber kernel in a split husk
     b = B(); ball(b, (0, 0, 1.0), .92, 1.75, 'pod', 10, (1, 0, 0)); halfhusk(b, (0, 0, 1.0), 1.1, 3.6, 1); halfhusk(b, (0, 0, 1.0), 1.1, 3.6, -1); return b.rod((-1.7, 0, 1.0), (-2.3, 0, 1.25), .18, 'stem', 5)
 
 
@@ -150,7 +192,7 @@ def sdp_C():        # a winged seed
     return b
 
 
-def sdm():          # A: a tight copper spiral, like a rolled fern
+def sdm_A():        # A: a tight copper spiral, like a rolled fern
     b = B(); P = []; R = []
     for i in range(37): f = i/36; a = f*TAU*2.6; r = 1.75*(1-f)**.8+.12; P.append((r*C_(a), r*S1(a), .5+f*.75)); R.append(.46*(1-f*.55))
     sweep(b, P, R, 'cop', 6); ball(b, P[-1], .42, 1, 'verd', 7); return ball(b, P[0], .5, 1, 'verd', 7)
@@ -163,8 +205,8 @@ def sdm_B():        # a ball of wound tendrils
     return b
 
 
-def sdm_C():        # a short spring on a mossy foot
-    b = B(); ball(b, (0, 0, .4), 1.35, .4, 'verd', 9); coilw(b, (0, 0), 1.2, .5, .5, 2.4, 3, .3, .2, 'cop', 10, 6); return ball(b, (0, 0, 1.5), .4, 1.6, 'cop', 7)
+def sdm():          # C, in the game (picked Dec 24): a short spring on a mossy foot
+    b = B(); ball(b, (0, 0, .4), 1.35, .4, 'verd', 14); coilw(b, (0, 0), 1.2, .5, .5, 2.4, 3, .3, .2, 'cop', 14, 7); return ball(b, (0, 0, 1.5), .4, 1.6, 'cop', 7)
 
 
 def sdg():          # A: a burr, glass needles all round a dark core
@@ -185,6 +227,7 @@ def sdg_C():        # a fan of needles
 
 
 SMALL = ('sdp', 'sdm', 'sdg'); ITEMS = list(SMALL)+['m_bed', 'm_pod0', 'm_pod1', 'm_moss0', 'm_moss1', 'm_glass0', 'm_glass1']
-if 'all' in opt: ITEMS += ['bed_B', 'bed_C']+[k+o for k in SMALL for o in ('_B', '_C')]; SMALL += tuple(k+o for k in ('sdp', 'sdm', 'sdg') for o in ('_B', '_C'))
+OLD = ['sdp_A', 'sdp_B', 'sdp_C', 'sdm_A', 'sdm_B', 'sdg_B', 'sdg_C']      # looks that were not picked
+if 'all' in opt: ITEMS += ['bed_B', 'bed_C']+OLD; SMALL += tuple(OLD)
 FN = {k: globals()[k] for k in ITEMS}
 for i_ in ITEMS: CON[i_] = (lambda f: lambda: part('m', f()))(FN[i_]); RIG[i_] = lambda a, b, t: None

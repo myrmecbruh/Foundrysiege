@@ -823,3 +823,8 @@ Test: node dev/world-test.js [dir] [screenshot prefix].
 
 ## v2.34 – flamethrower smoothed (user, Dec 24: picked look A; "a lot of those need face smoothing")
 - models/flame/scripts/flame.py: smooth(me) = smooth faces, edges over 40 degrees sharp. A round part with 8 sides or fewer turns 45 degrees at each side and stays faceted, so hoses, rods, knobs and rings now have 10 to 24. 3244 -> 4620 triangles.
+
+## v2.36 – picked farm looks, smooth faces (user, Dec 24: picks, and "a lot of those need face smoothing")
+- Picks: grow bed A, sdg A, sdm C, sdp = A's pod with C's leaf. The old ones are sdp_A and sdm_A in models/farm/scripts/farm.py.
+- smooth_ in farm.py: edges between faces of round things (lathe, rod, sweep, ball, shell) are soft up to 75 degrees, blocks stay crisp from 40, glass needles always. It runs before triangulating; farm_look.py uses it too, so previews shade like the game.
+- shell(grid, depth): one closed skin instead of rows of hulls, for leaves and husks. Rows of hulls never shade smoothly and show seams.

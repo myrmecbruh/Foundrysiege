@@ -1,4 +1,4 @@
-// draws every frame shape and module with the game's own shader into tx/icons.webp (8 per row, order of BM_ICON)
+// draws every frame shape and module with the game's own shader into tx/icons.webp (8 per row, order of BM_ICON). Open the game with ?all, or late models are missing
 import fs from 'node:fs';
 export default async({ev,sl,rest})=>{await ev(`localStorage.setItem('fs-tut','skip');$('go').click()`);for(let i=0;i<60&&await ev('Object.keys(TXR.tex).length')<27;i++)await sl(300);
 const u=await ev(`(()=>{paused=true;const N=640,O=160,list=BM_ICON,cols=8,rows=Math.ceil(list.length/cols),sh=document.createElement('canvas');sh.width=cols*O;sh.height=rows*O;const sc=sh.getContext('2d');sc.imageSmoothingQuality='high';
