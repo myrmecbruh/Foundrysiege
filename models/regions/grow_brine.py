@@ -38,9 +38,9 @@ def m_(k):
 def stairs(name,seed,steps,H,spur,top=.10,w=1.,lods=(84,42,18)):
     M=Model(name,w);M.cage=.03;r=np.random.default_rng(seed);a0=r.uniform(0,6.28);K=5;KN=steps*K;NA=1440;A=np.arange(NA)/NA*2*pi;ca,sa=np.cos(A),np.sin(A)
     # how the land under it falls: a few spurs and gullies, one flank steep, the other broad. The steps follow that, each with basins of its own that bulge out
-    side=.5+.5*np.cos(A-a0);foot=.80*(1+.16*fbm(ca*1.2,sa*1.2,.3,3,seed)+.05*np.cos(A-a0));pw=.55+1.0*(1-side)+.35*fbm(ca*1.6,sa*1.6,5.,2,seed);dh=r.uniform(.6,1.25,steps);Z=np.concatenate([[0],np.cumsum(dh)/dh.sum()*H]);RR=[];tt=np.linspace(0,1,steps)+np.concatenate([[0],r.uniform(-.38,.38,max(0,steps-2)),[0]])[:steps]/steps
+    side=.5+.5*np.cos(A-a0);foot=.80*(1+.16*fbm(ca*1.2,sa*1.2,.3,3,seed)+.05*np.cos(A-a0));pw=.55+1.0*(1-side)+.35*fbm(ca*1.6,sa*1.6,5.,2,seed);dh=r.uniform(.6,1.25,steps);Z=np.concatenate([[0],np.cumsum(dh)/dh.sum()*H]);RR=[];wt=r.permutation(np.resize([.3,.45,1.,2.4],steps-1));tt=np.concatenate([[0],np.cumsum(wt)/wt.sum()])   # wide benches beside bundles of narrow ones
     for k in range(steps):
-        q=top+(foot-top)*np.clip(1-tt[k],0,1)**np.clip(pw,.4,2.2);q=q*(1+spur*fbm(ca*2.3,sa*2.3,k*.16,3,seed+9));m=q.mean();n=max(3,int(round(m*r.uniform(7,11))));e=np.sort(r.uniform(0,1,n)*.65/n+np.arange(n)/n)*2*pi;d=np.min(np.abs((A[:,None]-e[None]+pi)%(2*pi)-pi),1);gap=np.minimum(d*n/pi,1);q=q*(1+.22*min(1,.22/m)*0+.0)+(.075+.03*r.random())*np.sqrt(np.clip(1-(1-gap)**2,0,1))*min(1,m*2.6)-.045
+        q=top+(foot-top)*np.clip(1-tt[k],0,1)**np.clip(pw,.4,2.2);q=q*(1+spur*fbm(ca*1.7,sa*1.7,k*.22,3,seed+9));m=q.mean();n=max(3,int(round(m*r.uniform(7,11))));e=np.sort(r.uniform(0,1,n)*.65/n+np.arange(n)/n)*2*pi;d=np.min(np.abs((A[:,None]-e[None]+pi)%(2*pi)-pi),1);gap=np.minimum(d*n/pi,1);q=q*(1+.22*min(1,.22/m)*0+.0)+(.075+.03*r.random())*np.sqrt(np.clip(1-(1-gap)**2,0,1))*min(1,m*2.6)-.045
         if RR:q=np.minimum(q,RR[-1]-(.030+.022*(1+fbm(ca*3,sa*3,k*1.7,2,seed+3))))
         RR.append(np.maximum(q,.035))
     f1=lambda k,a:np.interp(a%(2*pi),np.append(A,2*pi),np.append(RR[k],RR[k][0]))
@@ -141,7 +141,7 @@ def bits():
     M=Model('rgqE');M.cage=.03   # a drift
     M.add(lambda u,v,fine:(lambda a,q:np.stack([np.cos(a)*q*.5*(1+.2*np.cos(a)),np.sin(a)*q*.36,.12*np.cos(np.clip(q,0,1)*pi/2)**1.3*(1+.3*np.cos(a))+(.006*np.sin(np.cos(a)*q*40+3*np.sin(a)*q) if fine else 0)-.03*q**4],-1))(u*2*pi,(1-v)*(1+.12*fbm(np.cos(u*2*pi)*2,np.sin(u*2*pi)*2,3,3,1))),m_('snd'),(1.,1.),((14,5),(8,2)),(160,70),True,(0,0,1.))
 if SET=='m':   # no step may be higher than a jump (1.28 m) at the size they stand in the world
-    stairs('rgmA',2,12,.52,.30,lods=(76,36,16));stairs('rgmB',5,6,.24,.34);stairs('rgmC',9,9,.36,.36);stairs('rgmD',14,3,.13,.30,.30,.8,(56,28,14));stairs('rgmE',22,4,.20,.34,.16,.8,(56,28,14))
+    stairs('rgmA',2,12,.50,.50,lods=(76,36,16));stairs('rgmB',5,6,.24,.46);stairs('rgmC',9,9,.36,.50);stairs('rgmD',14,3,.13,.30,.30,.8,(56,28,14));stairs('rgmE',22,4,.20,.34,.16,.8,(56,28,14))
 if SET=='y':
     chimneys('rgyA',3,[(0,0,.95,.150,.05,1),(-.21,.10,.70,.115,.05,1),(.20,.12,.60,.105,-.03,0),(.06,-.24,.44,.10,.03,1)],9);chimneys('rgyB',8,[(.05,0,.72,.17,-.05,1),(-.24,-.08,.46,.13,-.04,0),(.22,.17,.38,.11,.04,1)],8);chimneys('rgyC',13,[(0,0,.90,.105,.10,1),(.14,.10,.52,.08,.04,0)],6,.8)
     arch('rgyD',4,.80,.66,.150,52);arch('rgyE',11,.84,.52,.125,44);arch('rgyF',17,.80,.62,.150,40,(.40,.64),.9)

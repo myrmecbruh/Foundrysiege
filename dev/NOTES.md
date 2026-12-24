@@ -654,3 +654,11 @@ Test: node dev/world-test.js [dir] [screenshot prefix].
 - New hooks in 32-textured.js: TXPORT (mouth flush with the frame), txLook, txTurn, txHeat. A module set made with setInit can stand in for TXM entries, see the end of the looks part in 93.
 - Art: models/pipes (Blender + Photoshop), tx/fluid_*, js/92-pipes-data.js. Test: `node dev/fluid-test.js . [screenshot prefix]` (1 min).
 - Next: gas tanks and charged batteries on belts, steam, oxygen and nitrogen, liquid metal.
+
+## v2.14 – Brine Stairs grown anew (user, Dec 24: 4A pools, 4B chimneys, 4D arch refined; 4F heaved crust and 4G salt blades in place of 4C)
+- models/regions/grow_brine.py, sheets m hills of pools (A-C large, D E low), y chimneys A-C and arches D-F (F has fallen in), f heaved crust A-C and salt blades D-F, q crumbs, chips and drifts. The old rg4 models, pictures and recipe are gone.
+- The hills are climbed by jumping (1.28 m): no step may come out higher at the largest size in RG_KIND (dh and steps in stairs()). regions-test climbs a large one from four sides.
+- A kind's `gate`: an arch may span a way as long as both feet stay this far out of it (metres in rgOpen), on ground of one height. That is what makes the gates over the narrow ways.
+- Salt (matOf's ss below 0, uSS < 0 in 07-gl.js): warm light through thin edges, and a shoulder on bright light, so that pale salt in full sun keeps its bands instead of burning out. No extra passes.
+- "room to build" in regions-test now allows 22% under landmarks (was 18): hills are solid but climbable, and the glade checks look at the room itself.
+- Densities, sizes and which arches stand over ways are [slop]. GEN_V 9; older saves as in v2.05.

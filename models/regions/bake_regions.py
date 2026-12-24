@@ -1,6 +1,6 @@
 # Foundry Siege region landmarks, step 1 (Blender): the giant things of each region, modelled, reduced, unwrapped and baked.
-# blender -b --factory-startup --python bake_regions.py -- <work folder> <set 2-6> [picture size, 2048] [draft]
-#   2 shells and ribs   3 glass waves   4 brine terraces   5 spine stacks and arches   6 columns
+# blender -b --factory-startup --python bake_regions.py -- <work folder> <set 5 or 6> [picture size, 2048] [draft]
+#   5 spine stacks and arches   6 columns
 # Writes <work>/rg<set>_mesh.npz and the raw pictures <work>/ps/rg<set>_*.png: col, ao, edge and top for Photoshop (region_ps.jsx), nrm and misc for finish_regions.py.
 # Every model is 1 high or wide (game: sized in js/86-landmarks.js), Blender z is up. hi: the sculpted model, lo: what the game draws. Models without hi are baked from their own surface.
 import sys,os;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))

@@ -2,7 +2,7 @@
 // Models and pictures: 86-region-data.js and tx/rg<region>_*, made by models/regions in Blender and Photoshop.
 // rgMarks(cx,cy) says what stands in a chunk; like the rest of the land it comes from the map's seed alone. Each stands on level ground, clear of ore, ramps and cliffs, with its feet inside its own chunk.
 // What it blocks comes from the model itself (rgSolid): nothing is built and nobody walks where it stands; under caps and arches there is room as far as they are high. Small ones (below RG_WALL) give way to buildings, like plants.
-// a kind: open/in: how far from the thicket's edge it may stand (rgOpen), roof: how wide its canopy is, sink: how deep it may be buried (shares of its size); free below 0: may grow into its neighbours
+// a kind: open/in: how far from the thicket's edge it may stand (rgOpen), roof: how wide its canopy is, sink: how deep it may be buried (shares of its size); gate: an arch, may span a way as long as its feet stay this far out; free below 0: may grow into its neighbours
 // a kind: m models, n how many tries a chunk, s size in metres (from, to; most are small), y how deep it is sunk (share of its size), f feet [x, z, radius] in sizes, tilt, free: metres to keep from the next one
 const RG_L=(c,v)=>[...c].flatMap(a=>[...v].map(b=>'rg'+a+b));
 const RG_KIND=[null,
@@ -19,9 +19,9 @@ const RG_KIND=[null,
   {m:RG_L('h','ABCD'),n:11,s:[8,21],f:[[.05,0,.24]],free:-1,open:-1,tide:.3},{m:RG_L('w','EFGHABCD'),n:46,s:[7,20],f:[[-.08,-.24,.15],[-.08,0,.2],[-.08,.24,.15]],free:-.4,open:0,tide:.25,front:15},{m:RG_L('h','ABCDE'),n:54,s:[2.6,8],f:[[.05,0,.26]],free:-.6,open:0,in:-12,tide:.4},
   {m:RG_L('h','ABCDE'),n:26,s:[.9,2.39],f:[[0,0,.25]],free:.4,open:2,tide:.5},{m:RG_L('w','ABCD'),n:34,s:[1.2,2.39],f:[[0,0,.4]],free:.2,open:12,tide:.2,front:7},{m:RG_L('g','ABCDE'),n:60,s:[1,3.2],f:[[0,0,.3]],tilt:.1,free:.2,open:4,sink:.03,low:1,tide:.6}],
  // Brine Stairs, grown by models/regions/grow_brine.py: m hills of pools (A-C large, D E low), y chimneys A-C and arches D-F, f heaved crust A-C and salt blades D-F, q crumbs, chips and drifts. The hills can be climbed, the arches walked through
- [{m:RG_L('m','AC'),n:9,s:[12,22],f:[[0,0,.86]],free:.5,open:0},{m:RG_L('y','DEF'),n:7,s:[11,21],f:[[-.8,0,.2],[.8,0,.2]],free:-.5,open:4,in:-5},{m:RG_L('m','ABCE'),n:16,s:[6,13],f:[[0,0,.88]],free:-.6,open:0},
+ [{m:RG_L('m','AC'),n:9,s:[12,22],f:[[0,0,.86]],free:.5,open:0},{m:RG_L('y','DE'),n:12,s:[13,21],f:[[-.8,0,.2],[.8,0,.2]],free:-.5,open:9,in:3,gate:1.2},{m:RG_L('y','DEF'),n:6,s:[11,21],f:[[-.8,0,.2],[.8,0,.2]],free:-.5,open:3,in:-7,gate:1.2},{m:RG_L('m','ABCE'),n:11,s:[6,13],f:[[0,0,.88]],free:-.6,open:0},
   {m:RG_L('y','ABC'),n:12,s:[9,20],f:[[0,0,.3]],free:-.6,open:-1},{m:RG_L('f','DEF'),n:16,s:[9,19],f:[[0,0,.42]],free:-.6,open:-1},{m:RG_L('f','ABC'),n:18,s:[8,18],f:[[0,-.4,.3],[0,0,.36],[0,.4,.3]],free:-.6,open:0,in:-20},
-  {m:RG_L('f','ABCDEF'),n:70,s:[3,8],f:[[0,0,.44]],free:-.8,open:0,in:-16,sink:.04},{m:RG_L('y','ABC'),n:40,s:[3,8],f:[[0,0,.34]],free:-.6,open:0,in:-10,sink:.05},{m:RG_L('m','DE'),n:16,s:[2.4,5],f:[[0,0,.8]],free:-.2,open:2,in:-14},
+  {m:RG_L('f','ABCDEF'),n:54,s:[3,8],f:[[0,0,.44]],free:-.8,open:0,in:-16,sink:.04},{m:RG_L('y','ABC'),n:40,s:[3,8],f:[[0,0,.34]],free:-.6,open:0,in:-10,sink:.05},{m:RG_L('m','DE'),n:16,s:[2.4,5],f:[[0,0,.8]],free:-.2,open:2,in:-14},
   {m:[...RG_L('f','ABCDEF'),...RG_L('y','ABC')],n:44,s:[1,2.39],f:[[0,0,.4]],free:.2,open:3},{m:RG_L('q','ABCDE'),n:60,s:[1,3.2],f:[[0,0,.3]],tilt:.1,free:.2,open:3,sink:.03,low:1}],
  [{m:['rg5a','rg5b'],n:3,s:[12,21],f:[[0,0,.33]],free:5},{m:['rg5c'],n:2,s:[13,22],f:[[-.99,0,.09],[.99,0,.09]],free:2},{m:['rg5a','rg5b'],n:4,s:[3.5,7],f:[[0,0,.33]],free:2},{m:['rg5s'],n:26,s:[.8,2.4],f:[],free:.4}],
  [{m:['rg6a'],n:3,s:[10,18],f:[[0,0,.72]],free:3},{m:['rg6b'],n:3,s:[9,16],f:[[-.55,0,.36],[0,0,.38],[.55,0,.36]],free:2},{m:['rg6s'],n:9,s:[2.5,6.5],f:[[0,0,.5]],free:1}]];
@@ -45,7 +45,7 @@ function rgMarks(cx,cy){if(!RG.on||rgHome(cx,cy))return[];rgFresh();const key='m
  for(let t=1;t<=RG_N;t++){if(wl[t]<=.6)continue;for(const K of RG_KIND[t])for(let n=0;n<K.n;n++){const u=r(),s=K.s[0]+(K.s[1]-K.s[0])*u*u,a0=r()*2*PI,mi=Math.floor(r()*K.m.length),q1=r(),q2=r();let a=a0,c=Math.cos(a),d=Math.sin(a),put=null;
    for(let tr=0;tr<(K.front===46?16:9)&&!put;tr++){let x=(x0+(K.open===undefined?2+r()*(CS-4):r()*CS))*S,z=(y0+(K.open===undefined?2+r()*(CS-4):r()*CS))*S;if(K.tide){a=-rgTide(x,z)+(a0/PI-1)*K.tide;c=Math.cos(a);d=Math.sin(a);if(K.front){const e=rgFront(x,z,K.front);x+=e[0];z+=e[1]}}if(rgW(x/S,z/S)[t]<.7)continue;if(K.open!==undefined){const e=rgOpen(x,z)+K.f[0][2]*s*(s>=RG_WALL?1:0);if(e>K.open||e<K.in)continue;if(s>6&&l.some(o=>{const D=Math.hypot(o.parts[0][1]-x,o.parts[0][2]-z);return o.roof>D&&s>o.s*.6||K.roof*s>D&&o.s>s*.6}))continue}let feet,parts;
     feet=K.f.map(f=>[x+(c*f[0]+d*f[1])*s,z+(-d*f[0]+c*f[1])*s,f[2]*s]);parts=[[K.m[mi],x,z,s,a]];if(!feet.length)feet=[[x,z,.2]];
-    if(K.tide&&K.f.length>1&&s>=RG_WALL&&feet.some(f=>rgOpen(f[0],f[1])+f[2]*1.3>K.open))continue;
+    if((K.tide||K.gate)&&K.f.length>1&&s>=RG_WALL&&feet.some(f=>rgOpen(f[0],f[1])+f[2]*1.3>(K.gate||K.open)))continue;if(K.gate&&feet.some(f=>Math.abs(gY(f[0],f[1])-gY(x,z))>.01))continue;
     if(!feet.every(f=>level(f[0],f[1],f[2],K.open===undefined?1.2:.1)))continue;
     if(l.some(o=>o.feet.some(g=>feet.some(f=>Math.hypot(f[0]-g[0],f[1]-g[1])<f[2]+g[2]+(K.free<0||o.free<0?Math.min(K.free,o.free):Math.max(K.free,o.free))))))continue;
     put={t,s,feet,parts,free:K.free,roof:K.roof?K.roof*s:0,dy:K.sink?-s*K.sink*q1:0,wall:!K.low&&s>=RG_WALL&&(K.f.length>0||parts.length>1),tilt:K.tilt?[(q1-.5)*2*K.tilt,(q2-.5)*2*K.tilt]:[0,0]};if(K.pose)rgLay(put,K.pose,q1)}
@@ -139,7 +139,7 @@ const RG_SURF=[null,null,{sp:.35,sh:34,mt:.3,d:[.4,.18],c:[.68,.64,.6]},{sp:.55,
 {const q={sp:.32,sh:30,mt:.16,d:[.35,.2],c:[.8,.79,.76]};RG_SURF.s=q;RG_SURF.j=q;RG_SURF.b={sp:.15,sh:16,mt:.06,d:[.35,.35],c:[.66,.65,.62]}}
 {const q={sp:.25,sh:22,mt:.12,d:[.35,.35],c:[1.04,.97,.86]};for(const k of'pcvtk')RG_SURF[k]=q}
 {const _o=matOf,z=[0,0,0];matOf=function(m){if(m[0]!=='r'||m[1]!=='g'||!RGMIDX[m])return _o(m);const q=RG_SURF[m[2]];return{tx:'rg'+m[2]+(RG_LOW[m[2]]&&m.endsWith('_l')?'_l':''),dt:q.d,rb:1,rs:1,ma:0,mf:0,ms:1,pd:z,pc:z,pl:z,cv:0,sp:q.sp,sh:q.sh,mt:q.mt,ss:q.ss||0,ew:1,es:.35,ec:[.6,.58,.55]}}}
-{const q={sp:.35,sh:40,mt:.2,ss:-1,d:[.4,.2],c:[.74,.62,.54]};RG_SURF.f=RG_SURF.q=q;RG_SURF.y={...q,c:[.60,.50,.44]};RG_SURF.m={sp:.7,sh:80,mt:.6,d:[.4,.2],c:[.76,.64,.56]}}
+{const q={sp:.35,sh:40,mt:.2,ss:-1,d:[.4,.2],c:[.90,.82,.76]};RG_SURF.f=RG_SURF.q=q;RG_SURF.y={...q,c:[.88,.77,.69]};RG_SURF.m={sp:.7,sh:80,mt:.6,ss:-1,d:[.4,.2],c:[.98,.87,.79]}}
 RG_SURF.h=RG_SURF.g={sp:.9,sh:90,mt:.6,ss:1.35,d:[.3,.05],c:[.80,.88,.88]};{const q={sp:.9,sh:120,mt:.75,ss:1,d:[.3,.05],c:[.52,.60,.62]};for(const k of'wo')RG_SURF[k]=q}
 // a small one with something built on it
 function rgUnder(m){const[x,z]=m.feet[0],r=m.s*.3;for(let y=Math.floor((z-r)/S);y<=(z+r)/S;y++)for(let i=Math.floor((x-r)/S);i<=(x+r)/S;i++)if(grid.get(y*W+i))return true;return false}
