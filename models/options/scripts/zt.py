@@ -71,6 +71,11 @@ ML = list(M); MI = {k: i for i, k in enumerate(ML)}
 
 
 # ---------- shapes ----------
+def fine(seg, r):
+    """Round things get enough sides for their size (r in dm) to look smooth; six sides or fewer stay as they are (nuts, bolts, spikes)."""
+    return seg if seg <= 6 else max(seg, 10 if r < .4 else 14 if r < .85 else 18 if r < 1.7 else 24 if r < 3.2 else 32)
+
+
 class B:
     def __init__(s): s.bm = bmesh.new()
 
@@ -99,6 +104,7 @@ class B:
 
     def lathe(s, prof, m='steel', seg=8, c=(0, 0, 0), ax='x', a0=None):
         """Turned shape; prof holds (along, radius[, material])."""
+        if a0 is None: seg = fine(seg, max(q[1] for q in prof))
         t = bmesh.new(); a0 = math.pi/seg if a0 is None else a0; R = []
 
         def P(a, r, i): q = a0+2*math.pi*i/seg; u, w = r*math.cos(q), r*math.sin(q); return V(c)+V(dict(x=(a, u, w), y=(w, a, u), z=(u, w, a))[ax])
@@ -110,7 +116,7 @@ class B:
         bmesh.ops.recalc_face_normals(t, faces=t.faces); return s.add(t)
 
     def rod(s, p, q, r, m='steel', seg=8, r2=None):
-        p, q = V(p), V(q); d = q-p; t = bmesh.new(); bmesh.ops.create_cone(t, cap_ends=True, segments=seg, radius1=r, radius2=r if r2 is None else r2, depth=d.length, matrix=Mx.Translation((p+q)/2) @ d.to_track_quat('Z', 'Y').to_matrix().to_4x4())
+        seg = fine(seg, max(r, r2 or 0)); p, q = V(p), V(q); d = q-p; t = bmesh.new(); bmesh.ops.create_cone(t, cap_ends=True, segments=seg, radius1=r, radius2=r if r2 is None else r2, depth=d.length, matrix=Mx.Translation((p+q)/2) @ d.to_track_quat('Z', 'Y').to_matrix().to_4x4())
         for f in t.faces: f.material_index = MI[m]
         return s.add(t)
 
@@ -131,7 +137,7 @@ def root(n):
 
 def part(name, b=None, parent='root', loc=(0, 0, 0), rot=(0, 0, 0)):
     me = None
-    if b: me = bpy.data.meshes.new(name); [me.materials.append(M[k]) for k in ML]; b.bm.to_mesh(me); b.bm.free()
+    if b: me = bpy.data.meshes.new(name); [me.materials.append(M[k]) for k in ML]; b.bm.to_mesh(me); b.bm.free(); [setattr(f, 'use_smooth', True) for f in me.polygons]; me.set_sharp_from_angle(angle=40*D2R)     # curved faces smooth, edges crisp
     o = bpy.data.objects.new(f'{cur}_{name}', me); COLS[cur].objects.link(o); o.parent = PARTS[cur][parent]; o.location = loc; o.rotation_euler = [r*D2R for r in rot]; PARTS[cur][name] = o; return o
 
 

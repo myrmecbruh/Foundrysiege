@@ -1,6 +1,7 @@
 """Steel, the six region materials and the parts made from them, as belt items. Built with the zapper's kit (zt.py) and the helpers of belt_items/items.py.
 Item space in decimetres: belt runs along +X, Z up, base at z=0, everything inside about 4.6 x 4.6."""
 import math
+from mathutils.bvhtree import BVHTree
 C_, S1 = math.cos, math.sin
 _src = open(os.path.join(ROOT, 'belt_items/scripts/items.py'), encoding='utf-8').read().split('# ---------- iron plate')[0]; exec(compile(_src, 'items_head', 'exec'), globals())
 
@@ -38,11 +39,38 @@ def sit(b):     # lowest point down to the belt
     return b
 
 
-# ---------- raw materials ----------
-def sap():      # set drops, run together
-    b = B()
-    for c, r, s in (((-.45, .25, .25), 1.35, .95), ((1.05, -.55, .15), 1.05, .9), ((.75, 1.05, .1), .8, .85), ((-1.35, -.95, .1), .78, .85), ((.0, -1.45, .05), .62, .8), ((-1.6, .95, .05), .5, .8)): ball(b, c, r, s, 'sap')
+def tree(pts):
+    t = bmesh.new(); [t.verts.new(p) for p in pts]; r = bmesh.ops.convex_hull(t, input=t.verts); bmesh.ops.delete(t, geom=list({v for v in r['geom_interior']+r['geom_unused'] if isinstance(v, bmesh.types.BMVert)}), context='VERTS')
+    q = BVHTree.FromBMesh(t); t.free(); return q
+
+
+def pile(b, L):
+    """Crystals let down one after the other until they rest on the belt or on those before: they touch, none reaches into another. L = (points, x, y, material, bevel)."""
+    put = []
+    for pts, x, y, m, bev in L:
+        P_ = [V(p) for p in pts]; z = -min(p.z for p in P_); P_ = [p+V((x, y, z)) for p in P_]
+        while any(tree(P_).overlap(q) for q in put): P_ = [p+V((0, 0, .015)) for p in P_]
+        put.append(tree(P_)); b.hull([tuple(p) for p in P_], m, bev)
     return b
+
+
+def melt(b, balls, m, vox=.075, tris=1200):
+    """Balls run together into one skin without seams or hidden faces: (centre, radius, squash)."""
+    t = B(); [ball(t, c, r, s, m) for c, r, s in balls]; me = bpy.data.meshes.new('melt'); t.bm.to_mesh(me); t.bm.free(); o = bpy.data.objects.new('melt', me); scn.collection.objects.link(o)
+    q = o.modifiers.new('r', 'REMESH'); q.mode = 'VOXEL'; q.voxel_size = vox; q = o.modifiers.new('s', 'SMOOTH'); q.factor = .6; q.iterations = 4
+    n = len(o.evaluated_get(bpy.context.evaluated_depsgraph_get()).data.polygons)*2; q = o.modifiers.new('d', 'DECIMATE'); q.ratio = min(1, tris/n)
+    t = bmesh.new(); t.from_mesh(o.evaluated_get(bpy.context.evaluated_depsgraph_get()).data); bpy.data.objects.remove(o, do_unlink=True)
+    for f in t.faces: f.material_index = MI[m]; f.smooth = True
+    return b.add(t)
+
+
+hexa = lambda r, n=6, a=0: [(r*C_(a+k*math.tau/n), r*S1(a+k*math.tau/n)) for k in range(n)]
+
+
+# ---------- raw materials ----------
+def sap():      # a drip that set while it ran: a leaning spire over its own puddle [picked: option B]
+    L = [((-.7+f*1.0, .3-f*.4, .5+f*2.5), 1.25*(1-f)**.7+.28, 1.05) for f in [i/6 for i in range(7)]]+[((.9, -.9, .1), .9, .6), ((-1.3, -.9, .1), .75, .6), ((1.2, .9, .05), .7, .6), ((.1, 1.4, .05), .6, .6), ((1.35, -.2, .8), .42, 1.6)]
+    return sit(melt(B(), L, 'sap'))
 
 
 def shell():    # loose stack of mother-of-pearl tablets
@@ -53,11 +81,9 @@ def shell():    # loose stack of mother-of-pearl tablets
     b.hull(turn([(x, y, z) for x, y in ((-.9, -.5), (.8, -.65), (1.0, .3), (.1, .75), (-.8, .5)) for z in (0, .26)], (1.35, -1.25, .22), (14, 24, 30)), 'nacre', .06); return sit(b)
 
 
-def quartz():   # six-sided points fanning out of one foot
-    b = B()
-    for at, rot, r, L in (((0, 0, .5), (8, 12, 0), .58, 2.7), ((.5, -.3, .4), (28, 34, 10), .46, 2.3), ((-.5, .2, .4), (-20, -38, 0), .50, 2.2), ((.1, .5, .3), (-46, 14, 20), .42, 2.0), ((-.2, -.5, .3), (50, -18, 0), .40, 2.0), ((.7, .4, .3), (-26, 62, 0), .34, 1.8), ((-.7, -.3, .3), (24, -66, 0), .34, 1.7)):
-        b.hull(turn([(r*C_(k*math.pi/3), r*S1(k*math.pi/3), z) for k in range(6) for z in (-.3, L-r*1.5)]+[(r*.12, 0, L)], at, rot), 'quartz', .05)
-    b.hull([(1.15*C_(k*math.tau/7), 1.05*S1(k*math.tau/7), z) for k in range(7) for z in (.0, .42)], 'quartz', .1); return sit(b)
+def quartz():   # one big crystal, pointed at both ends, lying on small ones; none grows through another [picked: option B, no clipping]
+    def xt(r, L, rot): return turn([(x, y, z) for x, y in hexa(r) for z in (-L+r*1.4, L-r*1.4)]+[(r*.12, 0, L), (-r*.1, 0, -L)], (0, 0, 0), rot)
+    return sit(pile(B(), [(xt(.5, 1.85, (90, 0, 82)), -.15, -.95, 'quartz', .045), (xt(.46, 1.65, (90, 0, 97)), .25, .92, 'quartz', .045), (xt(1.05, 2.35, (0, 83, 6)), 0, 0, 'quartz', .05), (xt(.3, 1.0, (90, 0, 64)), -1.0, -1.95, 'quartz', .04), (xt(.34, 1.1, (90, 0, 118)), 1.0, 1.95, 'quartz', .04)]))
 
 
 def salt():     # grown-together cubes with sunken faces
@@ -69,47 +95,48 @@ def salt():     # grown-together cubes with sunken faces
     return sit(b)
 
 
-def lode():     # sharp eight-sided iron crystals
-    b = B()
-    for s, at, rot in ((1.45, (-.2, .1, 1.0), (24, 10, 20)), (1.05, (1.15, -.7, .7), (50, 20, 50)), (.95, (-1.3, -.85, .62), (12, 40, 0)), (.8, (.85, 1.1, .55), (30, 60, 10)), (.62, (-1.35, .95, .45), (70, 10, 30))):
-        b.hull(turn([(s, 0, 0), (-s, 0, 0), (0, s, 0), (0, -s, 0), (0, 0, s), (0, 0, -s)], at, rot), 'lode', .05)
+def lode():     # a lump bristling with iron filings [picked: option B]
+    b = B(); n = 46; b.hull([(1.05*math.sqrt(1-u*u)*C_(k*2.4), 1.05*math.sqrt(1-u*u)*S1(k*2.4), 1.7+1.0*u) for k in range(22) for u in (1-2*(k+.5)/22,)], 'lode', .05)
+    for k in range(n):
+        u = 1-2*(k+.5)/n; w = math.sqrt(1-u*u); d = V((w*C_(k*2.4), w*S1(k*2.4), u)); L = 1.95+.25*math.sin(k*1.7); b.rod(V((0, 0, 1.7))+d*.8, V((0, 0, 1.7))+d*L, .27, 'lode_e' if k % 3 else 'lode', 5, .02)
+    for v in b.bm.verts: v.co *= .88       # inside the 4 dm the game's data can hold
     return sit(b)
 
 
-def ember():    # dark cells with the heat showing in the seams
-    b = B()
-    for i, (s, at) in enumerate(((1.35, (-.35, .15, 1.2)), (.95, (1.15, -.55, .85)), (.85, (-1.0, -1.2, .75)), (.75, (.65, 1.15, .7)), (.55, (.45, -1.5, .5)))):
+def ember():    # dark cells with the heat showing in the seams, lying against each other; none reaches into another [picked: option A, no clipping]
+    L = []
+    for i, (s, x, y) in enumerate(((1.18, -.72, .42), (.9, 1.27, .1), (.78, -.35, -1.45), (.66, .72, 1.5), (.5, .98, -1.28), (.62, .3, -.35))):
         rr = random.Random(20+i); pts = []
-        for k in range(15): u = 1-2*(k+.5)/15; a = k*2.4+i; w = math.sqrt(1-u*u); q = s*rr.uniform(.9, 1.05); pts.append((at[0]+q*w*C_(a), at[1]+q*w*S1(a), at[2]+q*u*1.02))
-        b.hull(pts, 'ember', .032)
-    return sit(b)
+        for k in range(15): u = 1-2*(k+.5)/15; a = k*2.4+i; w = math.sqrt(1-u*u); q = s*rr.uniform(.9, 1.05); pts.append((q*w*C_(a), q*w*S1(a), q*u*1.02))
+        L.append((pts, x, y, 'ember', .032))
+    return sit(pile(B(), L))
 
 
 # ---------- made ----------
-def steel():    # three cast bars, strapped
-    b = B(); bar = lambda y, z: b.hull([(x*f, y+s*w, zz) for x in (-2.2, 2.2) for f, w, zz in ((1, .72, z), (1, .72, z+.18), (.93, .5, z+.78)) for s in (-1, 1)], 'blue', .08, 'blue_e', ins=.14, dep=-.05, minA=1.4)
-    bar(-.8, 0); bar(.8, 0); bar(0, .82)
-    for x in (-1.25, 1.25): b.hull([(x+s*.15, y, z) for s in (-1, 1) for y, z in ((-1.62, 0), (1.62, 0), (1.6, .25), (.66, 1.70), (-.66, 1.70), (-1.6, .25))], 'gun', .05)
+def steel():    # three rolled beams [picked: option C]
+    b = B()
+    for y, z in ((-1.15, 0), (1.15, 0), (0, 1.55)):
+        P = [(.95, 0), (.95, .26), (.32, .36), (.2, .5), (.2, 1.0), (.32, 1.14), (.95, 1.24), (.95, 1.5)]; o = [(y+a, z+q) for a, q in P]+[(y-a, z+q) for a, q in P[::-1]]
+        loft(b, [[(x, yy, zz) for yy, zz in o] for x in (-2.25, 2.25)], ['blue'], caps=('blue_e', 'blue_e'))
     return b
 
 
-def resin():    # cast amber fuel block in a steel cage
-    b = B(); q = math.pi/8
-    b.lathe([(0, 1.7, 'steel_e'), (.12, 1.9, 'dark'), (.42, 1.9, 'steel_e'), (.52, 1.7, 'gun')], seg=8, ax='z', a0=q)
-    b.lathe([(.45, 1.42, 'sap'), (.95, 1.62, 'sap_e'), (1.65, 1.62, 'sap'), (2.15, 1.42, 'sap')], seg=16, ax='z')
-    b.lathe([(2.05, 1.7, 'steel_e'), (2.15, 1.9, 'dark'), (2.42, 1.9, 'steel_e'), (2.54, 1.7, 'dark'), (2.54, .8, 'steel_e'), (2.4, .7, 'sap_e')], seg=8, ax='z', a0=q)
-    for i in range(4): a = i*math.pi/2+math.pi/4; u = V((C_(a), S1(a), 0)); w = V((-u.y, u.x, 0)); b.hull([u*r+w*s*.24+V((0, 0, z)) for r in (1.55, 1.98) for s in (-1, 1) for z in (.2, 2.35)], 'steel', .07)
+def resin():    # flat briquettes on a steel tray [picked: option C]
+    b = B(); b.box(-2.1, 2.1, -1.7, 1.7, 0, .35, 'dark', .1)
+    for i in range(3):
+        for s in (-1, 1): x, y, w, d = (s*1.02, 0, .96, 1.5) if i % 2 == 0 else (0, s*.8, 1.9, .74); z = .38+i*.8; b.hull([(x+u*w*f, y+v*d*f, zz) for u in (-1, 1) for v in (-1, 1) for f, zz in ((1, z), (1, z+.5), (.84, z+.74))], 'sap', .09)
+    for x in (-1.9, 1.9): b.box(x-.2, x+.2, -.5, .5, .2, 2.0, 'steel', .07)
     return b
 
 
-def lam():      # pearl scales riveted over a steel plate
-    b = B(); slab(b, 2.25, 1.95, 0, .42, .45, 'dark', .1)
-    for r in range(3):
-        for i in range(3 if r % 2 == 0 else 2):
-            y = (i-(1 if r % 2 == 0 else .5))*1.18; x = 1.15-r*1.15
-            b.hull(turn([(-.95, -.5, 0), (-.95, .5, 0), (.35, -.6, 0), (.35, .6, 0), (.85, -.28, 0), (.85, .28, 0), (-.95, -.5, .24), (-.95, .5, .24), (.35, -.6, .3), (.35, .6, .3), (.85, -.28, .26), (.85, .28, .26)], (x, y, .62), (0, 13, 0)), ('nacre', 'nacre2', 'nacre3')[(i+2*r) % 3], .07)
-    for y in (-1.78, 1.78): b.box(-2.1, 2.1, y-.16, y+.16, .3, .78, 'steel', .07)
-    b.bolts([(x, y, .78) for x in (-1.6, 0, 1.6) for y in (-1.78, 1.78)], (0, 0, 1), .15, .10); return b
+def lam():      # curved plate tiled with pearl hexagons [picked: option B]
+    def arch(x0, x1, r0, r1, w, m, n=14): A_ = [-w+2*w*k/n for k in range(n+1)]; return loft(b, [[(x, r1*S1(a), r1*C_(a)-1.9) for a in A_]+[(x, r0*S1(a), r0*C_(a)-1.9) for a in A_[::-1]] for x in (x0, x0+.06, x1-.06, x1)], [m], caps=(m, m))
+    b = B(); arch(-2.1, 2.1, 2.55, 2.85, .74, 'dark'); n = 0
+    for i in range(3):
+        for j in range(3 if i % 2 else 4):
+            a = (j-(1 if i % 2 else 1.5))*.37; x = (i-1)*1.3; u = V((0, S1(a), C_(a))); w = V((0, C_(a), -S1(a))); n += 1; b.hull([V((x+p*s_, 0, -1.9))+w*(v*s_)+u*r for p, v in hexa(.68, 6, .52) for r, s_ in ((2.8, 1), (3.0, 1), (3.12, .7))], ('nacre', 'nacre2', 'nacre3')[n % 3], .04)
+    for x in (-2.15, 2.15): arch(x-.15, x+.15, 2.45, 3.05, .77, 'steel_e')
+    return sit(b)
 
 
 def cell():     # glowing salt rods between two terminals

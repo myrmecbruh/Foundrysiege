@@ -109,7 +109,7 @@ const FLK={};Object.assign(TXV,{pport:[[0,0,0]],jacket:TXV.fan,cond:CUBE,pump:SL
 try{if(gl&&TXR.P){setInit('fluid',FLM,FLB64,FLK,'pipes');for(const[k,a,b]of[['pport','m_port'],['jacket','m_jacket'],['cond','m_cond','m_cond1'],['pump','m_pump','m_pump1']]){TXR.vao[k+'0']=TXR.vao[FLK[a]];if(b)TXR.vao[k+'1']=TXR.vao[FLK[b]];TXM[k]={m:[FLM[a],b?FLM[b]:[0,0]]};TXL.of[k]='fluid';Object.defineProperty(TXR.tex,k,{get:()=>TXR.tex.fluid,enumerable:false})}}}catch(e){console.error('pipe models off:',e)}
 // glow and lamp of the water machines; their moving part
 txLook=(b,m)=>{if(!FLM_K.includes(m.k))return null;const w=!!b._fl&&b._fl.vol>.5;return WORK[m.k]?[m.on?1:w?.5:.08,m.on?2:b.npf>0?1:0]:[w?1:.08,w?2:3]};
-txTurn=(m,A,T)=>m.k==='cond'?txSpin(A,2,[1,1,1],m.on?T*7:0):m.k==='pump'?txSpin(A,0,[0,.51,.5],m.on?T*6:0):A;
+txTurn=(m,A,T)=>m.k==='cond'?txSpin(A,2,[1,1,1],m.on?T*7:0):m.k==='pump'?txSpin(A,0,[0,1,.8],m.on?.085*Math.sin(T*3.4):0):A; // the pump's beam rocks
 function flPut(k,x,z,d,hit){const X=[DX[d],DY[d]];txPut(FLK[k],[X[0],0,X[1],-X[1],0,X[0],0,1,0,x,0,z],1,1,hit,2)}
 {const _b=bld3;bld3=function(b,T){if(b.t!=='pipe')return _b(b,T);if(!txOK('fluid'))return;TXG=GH?txTint(GH,GH[3]+.2):0;const x=b.cx*S,z=b.cy*S,h=b.hit>0?.55:b._fl&&b._fl.k==='heat'&&!GH?Math.min(.2,b._fl.vol/b._fl.cap*.5):0,L=(b._ln||[]).slice(),hd=GH?-1:b._fl&&b._fl.hq?flHq(b):-1;if(hd>=0)L[hd]=[1,hq];const g=[0,1,2,3].filter(d=>L[d]&&L[d][0]!==2),up=[0,1,2,3].filter(d=>L[d]&&L[d][0]===2);
   if(b.brk){for(const d of g.length?g:up.length?[]:[b.d,(b.d+2)%4])flPut('p_torn',x,z,d,h);if(up.length)flPut('p_joint',x,z,0,h);flSpray(b)}
