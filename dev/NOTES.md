@@ -746,7 +746,16 @@ Test: node dev/world-test.js [dir] [screenshot prefix].
 - Timed on Gladiator (RTX 2080 Super, 2534 x 1347): the plants of a region cost .2 to .4 ms a frame (11 to 20 ms in all at one spot in each region).
 - Two tests sit near their limits on random maps, with and without this version: regions-test's rgtA (small model, few tiles) and world-test's worst frame while walking (110 to 180 ms in the cloud).
 
-## v2.25 – player drones (user [gospel]: collecting what enemies drop is a top job of player drones; look, numbers and rules are [slop])
+## v2.25 – farming (user: "farming" as a future resource [gospel]; how it works, all amounts and all looks are [slop])
+- js/97-farm.js, data js/97-farm-data.js, models/farm. Module bed (Grow bed, top layer); items sdp, sdm, sdg (seeds). Test: node dev/farm-test.js
+- Plants give what the ground gives (sap, copper ore, quartz): no new product, no recipe changed. CROP and FARM hold the amounts. One seed plants a bed for good; every 4th harvest leaves another seed, a machine keeps 3.
+- Bed: m.cr = its seed, m.p = growth, m.n = harvests (saved). 10 water a minute through FLU.bed. Day is skyState(time).day above FARM.day; otherwise 4 MW of lamps, only through a power hookup. Dry or dark: it stands still, nothing dies.
+- Seeds count as used by the frame (frameUses), so output ports leave them alone unless set to a seed. A seed in store plants itself in an empty bed before the ports run, or an empty frame would send it straight out again. frameTakes lets in one seed per empty bed.
+- Wild plants: zhPlant now also returns x and z; fmHit counts hits, fmPick sets the plant's size to 0 in its chunk. Not saved, so plants are back after loading. Lantern pod seeds come from polyp (Parasol Reef), glass needle seeds from tide (Glass Surf); bulb and needle on the plateau only say where to look (dry). Sap and quartz still have to be found first. With ground plants switched off in the options there is nothing to pick.
+- Two crop meshes each: young (scaled up to 80%), then ripe. Six a bed, drawn up to 60 m. Their glow is kept near 0.2, or bloom turns the pods white.
+- Option pictures A, B, C of the bed and the seeds: farm.py with all=1. finish_farm.py puts the screen pictures into the shared sheet tx/scr3_c.jpg (places 5 to 7, counted from 0).
+
+## v2.26 – player drones (user [gospel]: collecting what enemies drop is a top job of player drones; look, numbers and rules are [slop])
 - js/97-drones.js, data js/97-drones-data.js, models/drone. Module bay (Logistics, tier 2, slab in the top layer, open sky, 6 MW). Test: node dev/drones-test.js . [picture prefix]
 - One drone per bay, in m.dr, saved with the module. States dock, go, load, give, back. Numbers in DR: reach 80 m, 8 aboard, 10 m/s, flies 150 s on a 30 s charge.
 - It takes heaps from LQ.L (q._by = the module that claimed it) and pours into inv.lm at the HQ. Stays 16 m from living enemies; enemies ignore it. Heaps under a landmark's roof are left to the player.
