@@ -718,7 +718,14 @@ Test: node dev/world-test.js [dir] [screenshot prefix].
 - dpAim() in 90-views.js: the deposit under the crosshair, shown in the same box as the Power view's text.
 - Test: node dev/lane-ghost-test.js . [picture prefix]
 
-## v2.22 – ground cover of the six regions, big props checked for holes (user, Dec 24: "Add all"; "Check big props for water tightness")
+## v2.22 – tracks, dust and voices from the body (user, Dec 24: "appropriate footprints", "particle dust to their steps as appropriate per biome", "dynamic sounds by tuning based on traits", "find assets that are no longer called")
+- 72-enemy-fx.js: evBody fills EF_SET[design] (pr print size, load 0..1 weight on a foot, sink, step, puddle). One atlas tx/fx_prints.webp: light foot, heavy pointed foot, trail for the legless (models/enemy_fx: prints2.py in Blender, make_prints2.ps1 in Photoshop, pack_prints.py). EF_GR = what each ground does: dust colour and amount, clods, how clear a print stays, an extra (spores, glints, splash, filings, embers) and the step sound. efGround(x,z) looks for ore first, then the region. A new region or ore needs a line there.
+- 53-sound-fight.js: fgVoice(design) = speed, loudness and filters worked out once from the genes; fgSay plays attack, hurt, death and notice with it; fgStep is a footfall. Movement loops are one per design (en_<design>, three at most, two on phones; ed_ = dragging), swelling at the gait's own rate. No new sound files: SFX entries with f borrow another sound's recordings. snd and sndLoop take eq and am. Which trait does what is [slop].
+- The three modelled bodies (Stalker, Wraith, Colossus) are out of 33-enemies-data.js and 71-enemy-death-data.js (1.9 MB); sources stay in models/enemies. A design whose body isn't grown yet is drawn as a drop. Old saves: evModern turns the three into designs.
+- Looked for other files nothing uses: none left in tx, snd or the data files (shot.png is not loaded by the game).
+- dev/enemyfx-test.js grows the three starting families itself.
+
+## v2.23 – ground cover of the six regions, big props checked for holes (user, Dec 24: "Add all"; "Check big props for water tightness")
 - 24 new plants, four a region: meshes dev/flora/region_geo.py, packed by `python3 dev/flora/pack_game.py -- js/55-flora-data.js regions` (keeps the 18 others; a list of kinds works too). Looks are the FLORA lines in js/16-grass.js, who grows where is HAB 5 to 10. No pictures: patterns from js/56-flora-patterns.js.
 - floraH: in a region its own kinds grow everywhere, also round stone and ore; the plateau's kinds no longer mix in.
 - `tide` on a kind turns it the way the frozen sea ran (rgTide), give or take that much: Glass Surf's blades, drops and wavelets.
@@ -728,3 +735,4 @@ Test: node dev/world-test.js [dir] [screenshot prefix].
 - `python3 models/regions/finish_regions.py <dir> . mesh` swaps in new meshes and leaves the pictures alone.
 - Error fixed (since v2.18, the frame broke off half drawn): the rising drops of Lodestone Thicket (rgRise) were drawn before their picture (rge) was asked for, 45 to 75 m from a pool. Whatever is drawn with another letter's model must ask rgPics for that letter first.
 - Timed on Gladiator (RTX 2080 Super, 2534 x 1347): the plants of a region cost .2 to .4 ms a frame (11 to 20 ms in all at one spot in each region).
+- Two tests sit near their limits on random maps, with and without this version: regions-test's rgtA (small model, few tiles) and world-test's worst frame while walking (110 to 180 ms in the cloud).
