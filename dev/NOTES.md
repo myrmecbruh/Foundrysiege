@@ -820,3 +820,6 @@ Test: node dev/world-test.js [dir] [screenshot prefix].
 
 ## v2.32 – HQ guns back to 28 m (user, Dec 24: "Early raid should be early warnings. No need to lower range")
 - TUR.hq.R is 14 tiles again, undoing the 14 m of v2.21. Early raids are warnings [gospel], they don't need to hurt the HQ. Start card and turret step say so.
+
+## v2.34 – flamethrower smoothed (user, Dec 24: picked look A; "a lot of those need face smoothing")
+- models/flame/scripts/flame.py: smooth(me) = smooth faces, edges over 40 degrees sharp. A round part with 8 sides or fewer turns 45 degrees at each side and stays faceted, so hoses, rods, knobs and rings now have 10 to 24. 3244 -> 4620 triangles.
