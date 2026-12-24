@@ -19,7 +19,7 @@ function foeInit(){const bin=Uint8Array.from(atob(FOE_BIN),c=>c.charCodeAt(0));
  const VS=`#version 300 es
 precision highp float;precision highp int;precision highp sampler2D;
 layout(location=0)in vec4 aP;layout(location=1)in vec4 aN;layout(location=2)in uvec4 aJ;layout(location=3)in vec4 aW;layout(location=4)in vec4 iA;layout(location=5)in vec4 iB;layout(location=6)in vec2 iC;layout(location=7)in vec2 iD;
-uniform mat4 uVP;uniform sampler2D uB;uniform float uS,uF,uD,uDB,uSw;uniform vec2 uGe;out vec3 vN,vW;out float vM,vE;flat out vec2 vI;
+uniform mat4 uVP;uniform sampler2D uB;uniform float uS,uF,uD,uDB,uSw;uniform vec2 uGe;uniform float uNv;out vec3 vN,vW;out float vM,vE,vS;flat out vec2 vI;
 ${LIFT_GLSL}
 mat3x4 bone(int i,int f){return mat3x4(texelFetch(uB,ivec2(i*3,f),0),texelFetch(uB,ivec2(i*3+1,f),0),texelFetch(uB,ivec2(i*3+2,f),0));}
 mat3x4 pose(int f){return bone(int(aJ.x),f)*aW.x+bone(int(aJ.y),f)*aW.y+bone(int(aJ.z),f)*aW.z+bone(int(aJ.w),f)*aW.w;}
@@ -37,9 +37,9 @@ void main(){vec3 p,n;vE=0.;if(iC.y<0.){p=aP.xyz*uS*-iC.y;p.y*=iB.x;n=normalize(v
  float c=cos(iB.z),s=sin(iB.z);p.yz=vec2(c*p.y-s*p.z,s*p.y+c*p.z);n.yz=vec2(c*n.y-s*n.z,s*n.y+c*n.z);
  c=cos(iB.y);s=sin(iB.y);p.xy=vec2(c*p.x-s*p.y,s*p.x+c*p.y);n.xy=vec2(c*n.x-s*n.y,s*n.x+c*n.y);
  c=cos(iA.w);s=sin(iA.w);p.xz=vec2(c*p.x-s*p.z,s*p.x+c*p.z);n.xz=vec2(c*n.x-s*n.z,s*n.x+c*n.z);
- vW=p+iA.xyz;vW.y+=gH(iA.xz);vN=n;vM=aP.w*32767.;vI=vec2(iB.w,iC.x);gl_Position=uVP*vec4(vW,1.);}`;
+ vW=p+iA.xyz;vW.y+=gH(iA.xz);vN=n;vM=uNv>0.?0.:aP.w*32767.;vS=aP.w*4.096;vI=vec2(iB.w,iC.x);gl_Position=uVP*vec4(vW,1.);}`;
  const FS=`#version 300 es
-precision highp float;in vec3 vN,vW;in float vM,vE;flat in vec2 vI;out vec4 o;
+precision highp float;in vec3 vN,vW;in float vM,vE,vS;uniform float uNv;flat in vec2 vI;out vec4 o;
 uniform vec3 uCam,uL,uLC,uHor,uZen,uFog,uGl;uniform float uFD,uDay,uLandOK;uniform sampler2D uLand;
 ${DL_GLSL}// what the mirror sees: sky, painted horizon, sun or moon, dark ground
 vec3 env(vec3 r){float el=r.y,h=max(el,0.);vec3 c=mix(uHor,uZen,pow(h,.45));
@@ -52,11 +52,13 @@ void main(){vec3 V=normalize(uCam-vW),N=normalize(vN);if(dot(N,V)<0.)N=normalize
  vec3 c=env(R)*mix(vec3(.42,.41,.47),vec3(1.),fr)+uLC*(pow(max(dot(R,uL),0.),420.)*5.+pow(max(dot(R,uL),0.),28.)*.22);
  c+=uGl*.10*(1.-nv)*(1.-nv);                                         // faint spill of its own light along the rim
  if(uPn>0){vec3 ps;vec3 pd=ptL(vW,N,V,60.,ps);c+=pd*.10+ps*1.1;}                 // flashes and its neighbours' glow
- vec3 e=vM>1.5?vec3(1.,.80,.98):uGl;if(vM>.5)c=e*vI.y+vec3(1.,.62,.97)*vE*2.2;c=mix(c,vec3(1.),vI.x);
+ vec3 e=vM>1.5?vec3(1.,.80,.98):uGl;if(vM>.5)c=e*vI.y+vec3(1.,.62,.97)*vE*2.2;
+ if(uNv>0.){float a=abs(vS),w=fwidth(vS);c=mix(c,mix(uGl,vec3(1.,.80,.98),.55*smoothstep(uNv*.5,0.,a))*vI.y,(1.-smoothstep(uNv,uNv+max(w,uNv*.3),a))*min(1.,uNv/max(w,1e-5)));c+=uGl*.16*vI.y*exp(-a/uNv*.45);} // grown bodies (88-grow.js): the nerve is a distance, so it stays a clean line
+c=mix(c,vec3(1.),vI.x);
  float f=1.-exp(-pow(uFD*length(uCam-vW),2.));o=vec4(mix(c,uFog,clamp(f*(vM>.5?.7:1.),0.,1.)),1.);}`;
  const sh=(t,src)=>{const x=gl.createShader(t);gl.shaderSource(x,src);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(x));return x};
  const p=FOE.p=gl.createProgram();gl.attachShader(p,sh(gl.VERTEX_SHADER,VS));gl.attachShader(p,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(p));
- FOE.u={};for(const n of['uVP','uB','uS','uF','uD','uDB','uSw','uGe','uCam','uL','uLC','uHor','uZen','uFog','uGl','uFD','uDay','uLandOK','uLand','uPn','uPp','uPc'])FOE.u[n]=gl.getUniformLocation(p,n);
+ FOE.u={};for(const n of['uVP','uB','uS','uF','uD','uDB','uSw','uGe','uNv','uCam','uL','uLC','uHor','uZen','uFog','uGl','uFD','uDay','uLandOK','uLand','uPn','uPp','uPc'])FOE.u[n]=gl.getUniformLocation(p,n);
  FOE.ib=gl.createBuffer();FOE.ia=new Float32Array(12*64);gl.activeTexture(gl.TEXTURE5);
  for(const k in FOE_HEAD){const h=FOE_HEAD[k],t=gl.createTexture(),D=typeof FXD_HEAD!=='undefined'&&FXD_HEAD.anim[k],w=h.nb*12,B=new Uint16Array(w*(h.F+(D?D.F:0)));B.set(new Uint16Array(bin.buffer,h.b,w*h.F));if(D){h.D=D.F;B.set(new Uint16Array(FXD_BIN.buffer,D.b,w*D.F),w*h.F)}h.B=B;gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA16F,h.nb*3,h.F+(h.D||0),0,gl.RGBA,gl.HALF_FLOAT,B);
   for(const[a,b]of[[gl.TEXTURE_MIN_FILTER,gl.NEAREST],[gl.TEXTURE_MAG_FILTER,gl.NEAREST],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,a,b);
@@ -80,7 +82,7 @@ const _fab3=fab3;fab3=function(n,T,rdt){if(!FOE.ok)return;const x=n.cx*S,z=n.cy*
 // all queued enemies, one draw per kind and level; runs with the other solid things, just before the plants
 function drawFoes(SKY,fog,fd){const l=FOE.list;FOE.stats.calls=FOE.stats.tris=0;if(!FOE.ok||!Object.values(l).some(a=>a.length))return;const u=FOE.u,L=SKY.L;
  gl.useProgram(FOE.p);dlSet(u);gl.uniformMatrix4fv(u.uVP,false,VP);gl.uniform3fv(u.uCam,eye());gl.uniform3f(u.uL,L[0],Math.max(.05,L[1]),L[2]);gl.uniform3fv(u.uLC,SKY.LC);gl.uniform3fv(u.uHor,SKY.hor);gl.uniform3fv(u.uZen,SKY.zen);gl.uniform3fv(u.uFog,fog);gl.uniform3f(u.uGl,1,.27,.92);gl.uniform1f(u.uFD,fd);gl.uniform1f(u.uDay,SKY.day);gl.uniform1f(u.uLandOK,landOK);gl.uniform1i(u.uLand,3);gl.uniform1i(u.uB,5);
- gl.activeTexture(gl.TEXTURE5);for(const k in FOE.K){const K=FOE.K[k];let first=true;for(let i=0;i<4;i++){const a=l[k+i];if(!a||!a.length)continue;if(first){gl.bindTexture(gl.TEXTURE_2D,K.t);gl.uniform1f(u.uS,K.h.scale);gl.uniform1f(u.uF,K.h.F);gl.uniform1f(u.uD,K.h.D||1);gl.uniform1f(u.uDB,5.);gl.uniform1f(u.uSw,.032*(FOE_SET[k].r||1)**.7);gl.uniform2fv(u.uGe,FOE_SET[k].gene||[0,0]);first=false}
+ gl.activeTexture(gl.TEXTURE5);for(const k in FOE.K){const K=FOE.K[k];let first=true;for(let i=0;i<4;i++){const a=l[k+i];if(!a||!a.length)continue;if(first){gl.bindTexture(gl.TEXTURE_2D,K.t);gl.uniform1f(u.uS,K.h.scale);gl.uniform1f(u.uF,K.h.F);gl.uniform1f(u.uD,K.h.D||1);gl.uniform1f(u.uDB,5.);gl.uniform1f(u.uSw,.032*(FOE_SET[k].r||1)**.7);gl.uniform2fv(u.uGe,FOE_SET[k].gene||[0,0]);gl.uniform1f(u.uNv,K.nerve||0);first=false}
   if(FOE.ia.length<a.length)FOE.ia=new Float32Array(a.length*2);FOE.ia.set(a);gl.bindVertexArray(K.L[i].vao);gl.bindBuffer(gl.ARRAY_BUFFER,FOE.ib);gl.bufferData(gl.ARRAY_BUFFER,FOE.ia.subarray(0,a.length),gl.DYNAMIC_DRAW);
   gl.drawElementsInstanced(gl.TRIANGLES,K.L[i].n,gl.UNSIGNED_SHORT,0,a.length/12);FOE.stats.calls++;FOE.stats.tris+=K.L[i].n/3*a.length/12;a.length=0}}
  gl.activeTexture(gl.TEXTURE0);gl.bindVertexArray(null);gl.useProgram(prog)}
@@ -92,3 +94,7 @@ const _raySph=raySph;raySph=function(o,f,c,r){o=[o[0],o[1]-gY(c[0],c[2]),o[2]]; 
  if(r===1.5&&c[1]===.6){let b=-1;for(const[y,q]of[[.6,3],[3.2,2.3],[5.6,1.7]]){const t=_raySph(o,f,[c[0],y,c[2]],q);if(t>0&&(b<0||t<b))b=t}return b}
  return _raySph(o,f,c,c[1]===EH.brute?2.3:c[1]===EH.fly?1.25:.95)};
 try{foeInit()}catch(e){console.warn('new enemies off:',e);FOE.ok=false;try{gl.activeTexture(gl.TEXTURE0);gl.bindVertexArray(null)}catch(_){}}
+// a grown body (88-grow.js) takes its place among the kinds
+function foeGrown(k,b){const t=gl.createTexture(),h={...b.h,B:b.bones};gl.activeTexture(gl.TEXTURE5);gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA16F,h.nb*3,h.F,0,gl.RGBA,gl.HALF_FLOAT,b.bones);
+ for(const[a,c]of[[gl.TEXTURE_MIN_FILTER,gl.NEAREST],[gl.TEXTURE_MAG_FILTER,gl.NEAREST],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,a,c);gl.activeTexture(gl.TEXTURE0);
+ FOE.K[k]={h,t,L:h.lods.map(l=>foeVao(b.bin,l)),seams:[],nerve:b.nerve};FOE_SET[k]={walk:b.walk,loop:b.loop,lod:[8+6*b.z,20+12*b.z,50+22*b.z],r:h.scale,reach:.3*b.z,dip:.1}}
