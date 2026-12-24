@@ -28,9 +28,9 @@ function beltArrow(x,z,d,T,ok,up){const e=eye(),sg=mkSigns.has(x+','+z),q=sg?.62
 function markNest(n,T,blink){const x=n.cx*S,z=n.cy*S,c=blink?[1,.2,.15]:[1,.8,.2],N=16;for(let i=0;i<N;i++){const a=i/N*2*PI+T*.12,X=x+Math.cos(a)*8,Z=z+Math.sin(a)*8;mkPut('warn',X,terrH(X,Z)+.02,Z,-a-PI/2,0,1.25,1.5,1.25,c,blink?.85:.5)}
  MK.pil=MK.pil||[];MK.pil.push([x,z,c,blink?1.25:.75]);dlHold([x,2.5,z],16,c,blink?1.5:.8)}
 // ---------- pictures: shadows on the ground, light pillars. Same small shader as the hit sprites ----------
-const MK_SH={stalker:[2.2,.72],wraith:[3.2,.5],colossus:[4.6,.85],fabricator:[6.4,.85]}; // half size of the picture in metres, strength
+const MK_SH={drop0:[1.3,.6,'stalker'],stalker:[2.2,.72],wraith:[3.2,.5],colossus:[4.6,.85],fabricator:[6.4,.85]}; // half size of the picture in metres, strength
 function mkShade(k,x,z,h,a,s=1){if((x-P.x)**2+(z-P.z)**2<13000)MK.sh.push([k,x,z,h,a,s])}
-{const _e=enemy3;enemy3=function(e,T){_e(e,T);if(FOE.ok&&e.vh!==undefined)mkShade(FOE_KIND[e.t],e.vx,e.vz,e.vh,1)};
+{const _e=enemy3;enemy3=function(e,T){_e(e,T);if(FOE.ok&&e.vh!==undefined)mkShade(MK_SH[FOE_KIND[e.t]]?FOE_KIND[e.t]:'drop0',e.vx,e.vz,e.vh,1)};
  const _f=fab3;fab3=function(n,T,rdt){_f(n,T,rdt);if(FOE.ok)mkShade('fabricator',n.cx*S,n.cy*S,-n.x*.7,1)}}
 function mkQuads(k,add,g,off){if(!g.length||!ZH.tex[k])return;gl.uniform1f(ZH.u.add,add?1:0);gl.blendFunc(add?gl.ONE:gl.SRC_ALPHA,add?gl.ONE:gl.ONE_MINUS_SRC_ALPHA);gl.bindTexture(gl.TEXTURE_2D,ZH.tex[k]);if(off){gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(-2,-2)}
  gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(g),gl.STREAM_DRAW);gl.drawArrays(gl.TRIANGLES,0,g.length/9);if(off)gl.disable(gl.POLYGON_OFFSET_FILL)}

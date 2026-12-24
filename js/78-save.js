@@ -49,7 +49,7 @@ function svApply(s){s=svUpgrade(s);const w=s.world;mapSeed=w.mapSeed;const old=!
  blds=L.filter(Boolean);for(const b of blds){if(b===hq)continue;svMods(b);
   if(BELTY[b.t])laneOn(b);else for(let j=b.y;j<b.y+b.fh;j++)for(let i=b.x;i<b.x+b.fw;i++)grid.set(j*W+i,b)}
  for(const[o,c]of w.wrecks){if(!DEF[o.of])continue;const src=o.src&&svNewB(o.src);delete o.src;const k=svDec(o);if(src){src.dead=true;k.src=svMods(src)}if(k.mods)k.mods=k.mods.filter(m=>MOD[m.k]);if(BELTY[k.of])wrecks.set(laneKey(k.x,k.y),k);for(const[x,y]of c)wrecks.set(y*W+x,k)}
- TH.raid=0;LQ.L=[];for(const k in SV_W)if(k in w)SV_W[k][1](svDec(w[k]));if(!('hour'in w))grsSetHour(DAWN);for(const k in WB)inv[k]=inv[k]||0;spawnQ=spawnQ.filter(q=>EN[q.t]);if(plan&&!plan.length)plan=null;if(adopt)plAdopt();
+ TH.raid=0;LQ.L=[];for(const k in SV_W)if(k in w)SV_W[k][1](svDec(w[k]));if(!('hour'in w))grsSetHour(DAWN);for(const k in WB)inv[k]=inv[k]||0;spawnQ=spawnQ.filter(q=>EN[q.t]);evModern();if(plan&&!plan.length)plan=null;if(adopt)plAdopt();
  const p=s.players[0];Object.assign(P,svDec(p.P));pack=svDec(p.pack);tutInit();Object.assign(TUT,svDec(p.tut),{on:TUT.on,shown:-1});
  pnets=[];pnLinks=[];pnetT=0;sel=null;orderDirty=flowDirty=groundDirty=true;flowT=0;chLast='';chTick();if(!w.ev)evAdopt();lfScan()}
 // ---- storage ----
