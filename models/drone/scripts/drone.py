@@ -1,4 +1,4 @@
-"""The player's collector drone and its bay, three looks (A is in the game). Built with the zapper's kit (zt.py), the helpers of pipes/fluid.py and bottles/bottles.py.
+"""The player's collector drone and its bay, six looks (D with the bay of B is in the game). Built with the zapper's kit (zt.py), the helpers of pipes/fluid.py and bottles/bottles.py.
 Drone: decimetres, x right, y forward, z up, its feet at 0. Pieces: body, one duct and one rotor (used at every place in SPEC, their middle at 0), the probe (its hinge at 0, pointing down), the liquid in the tank (grows along y from its back end).
 Bay: slot space x 10, two slots wide and deep, one high; the drone's feet stand at DECK. Bay piece 1 slides along y."""
 import math
@@ -153,7 +153,7 @@ def b_bay():        # a round dish; the drone sits on its rim's three saddles, a
     return lampb(b, (18.5, 19.3, 3.4), (0, 1, 0))
 
 
-def b_bay1(): return B().lathe([(2.4, 1.2, 'steel'), (4.6, 1.2, 'steel_e'), (5.0, .8, 'copper_e'), (5.8, .7, 'copper')], seg=12, ax='z', c=(10, 10, 0))
+def b_bay1(): return B().lathe([(.05, 1.0, 'steel_e'), (2.55, 1.0, 'steel_e'), (2.6, 1.2, 'steel'), (4.6, 1.2, 'steel_e'), (5.0, .8, 'copper_e'), (6.0, .7, 'copper')], seg=12, ax='z', c=(10, 10, 0))      # rises 2.5 into the parked drone's belly, so its foot reaches far down
 
 
 # ---------- C: a flat beetle under plates, four small ducts, a tank on each flank, a scoop in front ----------
@@ -253,6 +253,9 @@ def d_leg():       # drawn shut round the bowl's middle, then turned out to wher
 def d_liq(): return ball_(2.25)
 
 
+d_bay, d_bay1 = b_bay, b_bay1       # the user's picks, Dec 24: this drone on bay B; both are in the game
+
+
 # E: a slim hull with a nose and tail, three jointed talons with two hooked fingers each
 def e_body():
     b = B(); b.hull([(x*s, y, z) for s in (-1, 1) for x, y, z in ((.8, 5.2, 4.9), (1.0, 4.9, 6.0), (1.7, 1.8, 7.2), (1.9, 1.8, 4.4), (1.7, -2.2, 4.4), (1.4, -2.4, 7.1), (.8, -4.0, 6.5), (.8, -4.0, 5.2))], 'dark', .2, 'gun', ins=.3, dep=-.1, minA=8)
@@ -322,7 +325,7 @@ def f_liq(): return ball_(1.05)
 SPEC = dict(A=dict(ducts=[(-5.45, 0, 5.3), (5.45, 0, 5.3)], probe=(0, 5.6, 4.1), up=104, liq=[(0, -3.2, 2.7)]), B=dict(ducts=[(0, 0, 5.75)], probe=(0, 0, 2.2), up=0, liq=[(0, 0, 2.55)]), C=dict(ducts=[(s*5.3, y, 4.6) for s in (-1, 1) for y in (4.5, -4.5)], probe=(0, 6.2, 2.0), up=100, liq=[(-3.75, -1.6, 3.1), (3.75, -1.6, 3.1)]))
 TRI = dict(D=dict(r=5.15, z=6.2, hinge=(2.7, 4.0), shut=63, liq=(0, 0, .75)), E=dict(r=5.2, z=6.4, hinge=(1.75, 4.55), shut=36, knee=(2.65, -.95), curl=26, liq=(0, 0, .35)), F=dict(r=4.75, z=5.7, hinge=(5.8, 4.55), shut=50, liq=None))      # tri-copters: how far out and high the rotors are, the legs' hinge (out, up), angles
 PART = ('body', 'duct', 'rot', 'probe', 'liq', 'bay', 'bay1')
-LOOKS = opt.get('looks', 'A').split(','); ITEMS = [f'{q.lower()}_{p}' for q in LOOKS for p in PART]
+LOOKS = opt.get('looks', 'A').split(','); ITEMS = [f'{q.lower()}_{p}' for q in LOOKS for p in (PART if q in SPEC else ('body', 'duct', 'rot', 'leg', 'liq', 'bay', 'bay1'))]
 
 
 def whole(q, bay=True, fold=True):       # one look put together, for stills and the picker page
