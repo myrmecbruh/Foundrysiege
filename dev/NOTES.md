@@ -662,3 +662,4 @@ Test: node dev/world-test.js [dir] [screenshot prefix].
 - Salt (matOf's ss below 0, uSS < 0 in 07-gl.js): warm light through thin edges, and a shoulder on bright light, so that pale salt in full sun keeps its bands instead of burning out. No extra passes.
 - "room to build" in regions-test now allows 22% under landmarks (was 18): hills are solid but climbable, and the glade checks look at the room itself.
 - Densities, sizes and which arches stand over ways are [slop]. GEN_V 9; older saves as in v2.05.
+- Timed on Gladiator (RTX 2080 Super, 2534 x 1347): the region adds 0.7-4.8 ms a frame (7-11 ms in all). Soil heaps, not triangles, were what cost most (up to 3.7 ms), so RG_SEAM's `bank` is now the size in metres from which a landmark gets them.
