@@ -8,7 +8,7 @@ const srv=http.createServer((q,r)=>{let u=decodeURIComponent(q.url.split('?')[0]
  // everything asked for once the loading screen is gone is held back until we say so
  await pg.exposeFunction('__held',()=>{hold=[]});
  await pg.addInitScript(()=>{window.requestAnimationFrame=(r=>f=>window.__stop?0:r(f))(window.requestAnimationFrame.bind(window));localStorage.setItem('fs-snd','{"mute":true}');let d;Object.defineProperty(window,'__ldDone',{configurable:true,get:()=>d&&(async()=>{window.__stop=1;await window.__held();d()}),set:v=>d=v})});
- await pg.goto(`http://localhost:${srv.address().port}/`,{waitUntil:'domcontentloaded',timeout:90000});await pg.waitForFunction(()=>typeof TXL!=='undefined'&&TXL.on,null,{timeout:120000});
+ await pg.goto(`http://localhost:${srv.address().port}/`,{waitUntil:'domcontentloaded',timeout:90000});await pg.waitForFunction(()=>typeof TXL!=='undefined'&&TXL.on,null,{timeout:120000,polling:200});
  const mb=sum();ck('fetched before you can start, MB (js as gzip)',mb<62,mb.toFixed(1));
  const E=f=>pg.evaluate(f);
  const a=await E(()=>{document.getElementById('go').click();paused=true;tier=3;for(const k in WB)inv[k]=999;const need=['frame','belt','curve','port_in','port_out','drill','power','furnace','gun','hqhull','hqbay','zapper','fab'];

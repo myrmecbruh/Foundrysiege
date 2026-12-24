@@ -864,3 +864,11 @@ Test: node dev/world-test.js [dir] [screenshot prefix].
 
 ## v2.42 – stuck joystick on iPhone (user, Dec 24, Firefox on iOS)
 - iOS can lose the pointerup of a finger. touchSync (js/14-input.js) compares `touches` with the native TouchEvent list on every touch event and drops fingers that are gone; FIRE and the map too. Test: node dev/turn-test.js (it swallows pointerup on purpose). The cause on the real phone is inferred, not reproduced.
+
+## v2.43 – faster on phones (user, Dec 24: "15-20fps on iPhone 13 pro", 100 on the PC; how it is solved is [slop])
+- Before: 1.7 million triangles a frame, in every direction and down to rocks of a dot or two. Now camSees (js/10-camera.js) is asked by put(), txPut() and the plants (floraSee): nothing outside the picture or under about 2 dots wide is drawn. Same picture on the PC. A model needs its reach for it: MESH[..].R (names in mesh(), js/08-geom.js) or TXR.R (txReach); without one it is always drawn. Never move a vertex further than R*1.3+.5 m in a shader.
+- Rocks of 7 dots or less use name+'_f' (rockFar, js/41-minerals.js), banks of soil further off name+'_l' (mgLight).
+- The sky is drawn after everything solid, before plants and see-through things. New see-through passes must come after drawSky (js/11-render.js).
+- Phones and tablets only (pointer: coarse): js/06-lean-ground.js draws the ground from the pictures of it (GC, now three rings and one for what glows) instead of working it out for every dot; new squares are drawn after the frame, 3 near ones at most. Anything new in the ground shader shows up there by itself if it changes colour, relief, shine or glow (o1 to o3 in js/07-gl.js), but nothing in it can move with time. ?lean=1 shows it on a PC, ?lean=0 the full one on a phone.
+- Also there: lighter models from half the distance (LODK), two layers of noise on rocks, 2x edge smoothing as the standard, and autoStep: under 27 a second for 3 seconds makes the 3D picture coarser, twice at most.
+- Not measured on a real phone. Software rendering of the same two views: 1210 -> 450 ms and 1514 -> 800 ms.
