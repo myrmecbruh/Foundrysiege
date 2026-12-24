@@ -24,7 +24,9 @@ function uiPlace(){const B=document.body.classList,ph=SCR.ph,H=SCR.H,W=SCR.W,hud
  const lt=ph?left:y,act=!ph&&lyOn($('act'))?$('act').offsetHeight+24:0;for(const e of[needsEl,bpl]){lySet(e,'top',lt);lySet(e,'maxHeight',H-lt-bh-act-(ph?hintH:0)-8)}
  // messages: the free strip between the left panels and the right ones, centred on the screen while that fits
  const L=[info,...(ph?[needsEl,bpl]:[])].filter(lyOn),x0=Math.max(8,...L.map(e=>e.offsetLeft+e.offsetWidth+8)),R=[vmEl,vmLg,...(ph?[fps]:[])].filter(lyOn),x1=Math.min(W-8,...R.map(e=>e.offsetLeft-8)),t=$('toasts'),half=Math.min(W/2-x0,x1-W/2);
- const a=half>150?W/2-half:x0,b=half>150?W/2+half:x1;lySet(t,'left',a);lySet(t,'width',Math.max(120,b-a));lySet(t,'top',ph?left+2:Math.max(left,c)+8)}
+ const a=half>150?W/2-half:x0,b=half>150?W/2+half:x1;lySet(t,'left',a);lySet(t,'width',Math.max(120,b-a));
+ // under the compass (its marks end at about .27 of the height), but clear of the crosshair
+ const t0=ph?left+2:Math.max(left,c)+8;lySet(t,'top',VIS.comp&&CP.ok?Math.max(t0,Math.min(H*.27+CP.dy/SCR.ui,H*.5-(ph?64:100))):t0)}
 {const _h=hud;hud=function(){_h();uiPlace()}}
 addEventListener('resize',()=>{if(started)uiPlace()});
 {const _t=toast;toast=function(m,r){_t(m,r);if(started)uiPlace()}}
