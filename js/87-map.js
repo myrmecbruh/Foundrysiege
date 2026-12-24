@@ -81,10 +81,10 @@ function mapDraw(){const g=mapC,D=Math.min(2,window.devicePixelRatio||1),z=MP.z,
  const f=fwd();mpMark(5,X(P.x/S),Y(P.z/S),36,Math.atan2(f[2],f[0]))}
 // ---- input ----
 function mpZoom(f,sx,sy){const a=(sx-VW/2)/MP.z,b=(sy-VH/2)/MP.z,z=Math.max(MP.ZMIN,Math.min(MP.ZMAX,MP.z*f));MP.x+=a-(sx-VW/2)/z;MP.y+=b-(sy-VH/2)/z;MP.z=z}
-mapCv.addEventListener('pointerdown',e=>{e.preventDefault();mapCv.setPointerCapture(e.pointerId);MP.ptr.set(e.pointerId,[e.clientX,e.clientY])});
-mapCv.addEventListener('pointermove',e=>{const p=MP.ptr.get(e.pointerId);if(!p)return;const n=MP.ptr.size;MP.x-=(e.clientX-p[0])/n/MP.z;MP.y-=(e.clientY-p[1])/n/MP.z;const q=n===2&&[...MP.ptr.values()].find(v=>v!==p),d0=q&&Math.hypot(p[0]-q[0],p[1]-q[1]);p[0]=e.clientX;p[1]=e.clientY;if(q&&d0>8)mpZoom(Math.hypot(p[0]-q[0],p[1]-q[1])/d0,(p[0]+q[0])/2,(p[1]+q[1])/2)});
+mapCv.addEventListener('pointerdown',e=>{e.preventDefault();mapCv.setPointerCapture(e.pointerId);MP.ptr.set(e.pointerId,evP(e))});
+mapCv.addEventListener('pointermove',e=>{const p=MP.ptr.get(e.pointerId);if(!p)return;const n=MP.ptr.size,[ex,ey]=evP(e);MP.x-=(ex-p[0])/n/MP.z;MP.y-=(ey-p[1])/n/MP.z;const q=n===2&&[...MP.ptr.values()].find(v=>v!==p),d0=q&&Math.hypot(p[0]-q[0],p[1]-q[1]);p[0]=ex;p[1]=ey;if(q&&d0>8)mpZoom(Math.hypot(p[0]-q[0],p[1]-q[1])/d0,(p[0]+q[0])/2,(p[1]+q[1])/2)});
 for(const t of['pointerup','pointercancel'])mapCv.addEventListener(t,e=>MP.ptr.delete(e.pointerId));
-mapEl.addEventListener('wheel',e=>{e.preventDefault();mpZoom(Math.exp(-Math.max(-120,Math.min(120,e.deltaMode?e.deltaY*30:e.deltaY))*.0018),e.clientX,e.clientY)},{passive:false});
+mapEl.addEventListener('wheel',e=>{e.preventDefault();mpZoom(Math.exp(-Math.max(-120,Math.min(120,e.deltaMode?e.deltaY*30:e.deltaY))*.0018),...evP(e))},{passive:false});
 mapEl.addEventListener('contextmenu',e=>e.preventDefault());
 mapEl.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const m=b.dataset.m;b.blur();if(m==='x')mapToggle(0);else if(m==='me'){MP.x=P.x/S;MP.y=P.z/S}else mpZoom(m==='in'?1.5:1/1.5,VW/2,VH/2)});
 addEventListener('keydown',e=>{if(e.repeat||e.target&&e.target.tagName==='INPUT')return;const k=e.key.toLowerCase();if(k==='m')mapToggle();else if(k==='escape'&&MP.open)mapToggle(0)});

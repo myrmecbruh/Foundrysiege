@@ -32,5 +32,5 @@ function cpDraw(){if(!CP.ok||!VIS.comp)return;let n=0;n=cpMark(n,hq.cx*S,hq.cy*S
 // drawn last, over the zapper too, so the whole arc can be read; plain boxes the zapper queues (its cable) still draw after it
 {const _cpZ=zapDraw;zapDraw=function(T){const r=_cpZ(T);cpDraw();return r}}
 // slides down clear of the tutorial line while that is showing
-{const _cpH=hud;hud=function(){_cpH();CP.dy=TUT.on?Math.max(0,$('hud').getBoundingClientRect().bottom-48):0}}
+{const _cpH=hud;hud=function(){_cpH();CP.dy=TUT.on?Math.max(0,$('hud').offsetHeight-48)*SCR.ui:0}}
 try{if(gl&&TXR.P)cpInit()}catch(e){console.error('compass off:',e)}

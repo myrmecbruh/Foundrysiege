@@ -37,16 +37,17 @@ function bpStep(){const now=performance.now()/1000,dt=Math.min(.05,now-(BP.last|
  if(BP.want){BP.v=Math.min(1,BP.v+dt/.5);if(BP.v>.5)BP.o=Math.min(1,BP.o+dt/.8)}else{BP.o=Math.max(0,BP.o-dt/.5);if(BP.o<=0)BP.v=Math.max(0,BP.v-dt/.5)}}
 const bpLerp=(a,b,t)=>a.map((x,i)=>x+(b[i]-x)*t);
 // where the zapper is while carrying (eye space dm + its three angles): down out of view to fetch it (v<.35), then up to hold it in front of you
-function bpPath(){const v=BP.v,W_=VW/VH,side=Math.max(.42,Math.min(1,W_/1.5)),H=BP.HOLD.slice();H[1]/=side;
+function bpPath(){const v=BP.v,W_=VW/VH,side=Math.max(.42,Math.min(1,W_/1.5)),H=BP.HOLD.slice();H[1]/=side;if(SCR.ph)for(let i=0;i<3;i++)H[i]*=.72; // nearer on a phone, so the bays can be read
+ 
  if(v<.35)return bpLerp(BP.rest,BP.OFF,zSm(v/.35));const u=zSm((v-.35)/.65),p=bpLerp(BP.OFF,H,u),b=Math.sin(PI*u);p[0]-=1.2*b;p[2]+=1*b;p[5]+=-12*b;return p}
 // queue the pack's parts with pack->world matrix R; item pictures over the bays once the rack is out
-function bpPut(R){const parts=bpParts(BP.o),el=BP.el;for(const k in parts)txPut(BP.key[k],zM(R,parts[k]),.74,.6,0,0);
+function bpPut(R){const parts=bpParts(BP.o),el=BP.el,u=SCR.ui;for(const k in parts)txPut(BP.key[k],zM(R,parts[k]),.74,.6,0,0);
  if(el){const show=BP.o>.62;el.style.display=show?'block':'none';if(show){const st=bpStacks(),rx=parts.rack[9],al=Math.min(1,(BP.o-.62)/.3);el.style.opacity=al;
    const P0=zAp(R,[rx-1.05,0,0]),P1=zAp(R,[rx-1.05,BP.BW,0]),s0=projT(...P0),s1=projT(...P1),cw=s0&&s1?Math.hypot(s1[0]-s0[0],s1[1]-s0[1]):40;
    for(let i=0;i<BP.cells.length;i++){const c=i%BP.COLS,r=(i/BP.COLS)|0,y=2.7-BP.BW*(c+.5),z=2.1-BP.BH*(r+.5),q=projT(...zAp(R,[rx-.9,y,z])),d=BP.cells[i],it=st[i];
-    if(!q){d.style.display='none';continue}d.style.display='flex';d.style.left=q[0]+'px';d.style.top=q[1]+'px';d.style.width=d.style.height=(cw*.92|0)+'px';
+    if(!q){d.style.display='none';continue}d.style.display='flex';d.style.left=q[0]/u+'px';d.style.top=q[1]/u+'px';d.style.width=d.style.height=(cw*.92/u|0)+'px';
     const sig=it?it[0]+':'+it[1]:'';if(d._s!==sig){d._s=sig;d.firstChild.innerHTML=it?ic(it[0]):'';d.lastChild.textContent=it?it[1]:'';d.title=it?(IT[it[0]]?IT[it[0]].n:it[0])+' ×'+it[1]:'empty'}}
-   const tq=projT(...zAp(R,[rx-1.05,0,-2.5]));const t=el.firstChild;if(tq){t.style.display='block';t.style.left=tq[0]+'px';t.style.top=(tq[1]+28)+'px';t.textContent='Backpack '+packUsed()+'/'+PACK_STACKS+' stacks'+(nearHQ()?' · at the HQ: swap in the HQ panel':'')}else t.style.display='none'}}}
+   const tq=projT(...zAp(R,[rx-1.05,0,-2.5]));const t=el.firstChild;if(tq){t.style.display='block';t.style.left=tq[0]/u+'px';t.style.top=Math.min(SCR.H-8,tq[1]/u+28)+'px';t.textContent='Backpack '+packUsed()+'/'+PACK_STACKS+' stacks'+(nearHQ()?' · at the HQ: swap in the HQ panel':'')}else t.style.display='none'}}}
 // without the zapper model: the pack just sits in front of you
 function bpAlone(){const a=BP.AT,W_=VW/VH,f=.5+.5*Math.min(1,W_/1.3);let M=zM(zT(a[0]*.1,a[1]*.1,a[2]*.1),zM(zR(2,a[5]),zM(zR(1,a[4]),zR(0,a[3]))));for(let i=0;i<9;i++)M[i]*=BP.K;for(let i=0;i<12;i++)M[i]*=f;
  const e=eye(),fw=fwd(),cy=Math.cos(P.yaw),sy=Math.sin(P.yaw),cp=Math.cos(P.pitch),sp=Math.sin(P.pitch);return zM([...fw,-cy,0,sy,sy*sp,cp,cy*sp,...e],M)}

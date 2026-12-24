@@ -655,7 +655,25 @@ Test: node dev/world-test.js [dir] [screenshot prefix].
 - Art: models/pipes (Blender + Photoshop), tx/fluid_*, js/92-pipes-data.js. Test: `node dev/fluid-test.js . [screenshot prefix]` (1 min).
 - Next: gas tanks and charged batteries on belts, steam, oxygen and nitrogen, liquid metal.
 
-## v2.14 – Brine Stairs grown anew (user, Dec 24: 4A pools, 4B chimneys, 4D arch refined; 4F heaved crust and 4G salt blades in place of 4C)
+## v2.14 – bottles of water and charged cells on belts (user: canisters on belts beside pipes, "don't forget liquid bottles", batteries as an option beside wires; amounts and recipes [slop])
+- js/95-bottles.js. Items bot, botw, cell, celc; machines fill, drain, charg, sock (BOT_K: what goes in, what comes out, BOT: amounts). Nothing is used up: every full one turns into an empty one that has to travel back. New item: bottle (1 iron + 1 copper plate, assembler or bench). The power cell from v2.02 is the battery, so it has a use now.
+- m.held = the one a machine holds, m.p its progress, m.e MJ left in a socket's cell. btWork is the shared take, work, give back. modGrind returns what is held.
+- fill and drain are members of the pipe network of their frame (FLM_K), with or without a port. drain works without power.
+- Sockets add to b.fsup in a wrap of powerStep: only what generators leave open, before batteries. An idle network with a charged cell gets .001 MW, because a network with sup 0 and nothing stored counts as dead and its machines would never start.
+- MATS (18-parts.js) got three more entries: they take the last places of the second screen sheet (tx/scr2_c.jpg is full now, the next item needs a third sheet).
+- An uncharged cell is drawn dark (glow .1 in itPut and fabItem).
+- Art: models/bottles (Blender + Photoshop), tx/bott_*, js/95-bottles-data.js. Test: `node dev/bottles-test.js . [screenshot prefix]`.
+- Gas tanks come with the first gas (oxygen, nitrogen): same machines, a second kind in BOT_K and a kind on the network N. After that: burner and heat lines (only steel and hotter recipes need heat [gospel]), steam, air, liquid metal.
+
+
+## v2.15 – screen layout for phones and big screens (user, Dec 24: force landscape on mobile, no overlaps, readable on PC and phone)
+- lay() in index.html sets SCR: W x H in layout units, ui (big PC screens are enlarged, 1.29 at 3440 x 1290), rot (touch screen held upright: the body is turned 90 degrees, because an iPhone page can't lock its orientation). VW, VH stay screen pixels = SCR.W, SCR.H x SCR.ui.
+- Rules for new UI: pointer positions through evP(e), never clientX / clientY; offsetTop / offsetHeight, never getBoundingClientRect; in CSS no @media sizes, vw, vh or env(), but html.ph / .low / .mid / .nar, var(--W), var(--H), var(--st/sr/sb/sl). Text drawn on the picture: fpx(size).
+- js/96-layout.js uiPlace() stacks the panels (5 times a second and on resize). A new panel gets its place there. Body classes: ip / io machine or blueprint panel open, lp left side taken, rp sound panel open, pk backpack open, tt tutorial on.
+- Phone (html.ph, at most 500 high): the machine panel takes the toolbar's place, the parts list starts folded, one-line help is cut at 3 lines and hidden in the tutorial; sound and save are in the menu.
+- Tests: node dev/ui-audit.js . [picture prefix] [size] (every screen at 6 sizes: overlaps, off screen, small text and buttons), node dev/turn-test.js (touches while turned). Run both after any UI change. Not tested on a real iPhone.
+
+## v2.16 – Brine Stairs grown anew (user, Dec 24: 4A pools, 4B chimneys, 4D arch refined; 4F heaved crust and 4G salt blades in place of 4C)
 - models/regions/grow_brine.py, sheets m hills of pools (A-C large, D E low), y chimneys A-C and arches D-F (F has fallen in), f heaved crust A-C and salt blades D-F, q crumbs, chips and drifts. The old rg4 models, pictures and recipe are gone.
 - The hills are climbed by jumping (1.28 m): no step may come out higher at the largest size in RG_KIND (dh and steps in stairs()). regions-test climbs a large one from four sides.
 - A kind's `gate`: an arch may span a way as long as both feet stay this far out of it (metres in rgOpen), on ground of one height. That is what makes the gates over the narrow ways.

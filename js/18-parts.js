@@ -3,8 +3,8 @@ Object.assign(IT,{rod:{n:'Rod',c:'#9aa6b4'},gear:{n:'Gear',c:'#c3cad3'},wire:{n:
 for(const k of['rod','gear','wire','kit','motor','arm'])COL[k]=hx(IT[k].c);
 // steel and the six region materials (v2.02): RAWS are dug in the regions (keys = ore types, any drill), MADE come from the furnace (steel, resin: FURN in 19-frames.js) and the assembler (REC below). Looks: 88-materials.js
 Object.assign(IT,{sap:{n:'Sap',c:'#e8790f'},shell:{n:'Shell',c:'#d9dbe6'},quartz:{n:'Quartz',c:'#8fdccb'},salt:{n:'Salt',c:'#e8b9ae'},lode:{n:'Lodestone',c:'#5a5cc4'},ember:{n:'Ember crystal',c:'#ffc65c'},
- steel:{n:'Steel',c:'#7d90a8'},resin:{n:'Resin fuel',c:'#f59a2a'},lam:{n:'Shell plate',c:'#cfc4dc'},cell:{n:'Power cell',c:'#ff9f80'},proc:{n:'Processor',c:'#7dffd8'},servo:{n:'Heavy motor',c:'#7277c9'},core:{n:'Ember core',c:'#ffe28a'}});
-const RAWS=['sap','shell','quartz','salt','lode','ember'],MADE=['steel','resin','lam','cell','proc','servo','core'],MATS=RAWS.concat(MADE);for(const k of MATS)COL[k]=hx(IT[k].c);
+ steel:{n:'Steel',c:'#7d90a8'},resin:{n:'Resin fuel',c:'#f59a2a'},lam:{n:'Shell plate',c:'#cfc4dc'},cell:{n:'Power cell',c:'#ff9f80'},proc:{n:'Processor',c:'#7dffd8'},servo:{n:'Heavy motor',c:'#7277c9'},core:{n:'Ember core',c:'#ffe28a'},bot:{n:'Empty bottle',c:'#4d6a5a'},botw:{n:'Bottle of water',c:'#3fa9e0'},celc:{n:'Charged cell',c:'#ffe88a'}}); // the last three: 95-bottles.js
+const RAWS=['sap','shell','quartz','salt','lode','ember'],MADE=['steel','resin','lam','cell','proc','servo','core','bot','botw','celc'],MATS=RAWS.concat(MADE);for(const k of MATS)COL[k]=hx(IT[k].c);
 const PARTS=['fe','cu','rod','gear','wire','kit','motor','ic','arm',...MATS];
 // buildings that go down as a ghost and are welded; small blocks are placed instantly
 const BIG={miner:1,smelter:1,asm:1,gen:1,turret:1,tesla:1,scrub:1,uplink:1};
@@ -16,9 +16,9 @@ for(const k in BIG)DEF[k].d+=' Places a ghost frame: weld it with the Zapper.';
 // assembler gains part recipes (ammo and circuit keep indices 0 and 1). old: the press or the drawer makes it now; only assemblers from older saves still carry on with one until it is changed. Every item has one recipe, the same at the HQ bench (WB)
 REC.push({n:'Rod',in:{fe:1},out:'rod',k:2,tm:1,old:'press'},{n:'Gear',in:{fe:2},out:'gear',k:1,tm:1,old:'press'},{n:'Wire',in:{cu:1},out:'wire',k:2,tm:1,old:'drawer'},{n:'Armour plate',in:{fe:3},out:'arm',k:1,tm:1.5,old:'press'},{n:'Frame kit',in:{rod:4,fe:2},out:'kit',k:1,tm:3},{n:'Motor',in:{gear:2,wire:3,fe:1},out:'motor',k:1,tm:3},
  // region parts; new recipes go at the end, saves and blueprints store the index
- {n:'Shell plate',in:{shell:2,steel:1},out:'lam',k:1,tm:6},{n:'Power cell',in:{salt:2,cu:1,resin:1},out:'cell',k:1,tm:6},{n:'Processor',in:{ic:2,quartz:2},out:'proc',k:1,tm:12},{n:'Heavy motor',in:{motor:1,lode:2,steel:1},out:'servo',k:1,tm:12},{n:'Ember core',in:{ember:1,cell:1,lam:1},out:'core',k:1,tm:30});
+ {n:'Shell plate',in:{shell:2,steel:1},out:'lam',k:1,tm:6},{n:'Power cell',in:{salt:2,cu:1,resin:1},out:'cell',k:1,tm:6},{n:'Processor',in:{ic:2,quartz:2},out:'proc',k:1,tm:12},{n:'Heavy motor',in:{motor:1,lode:2,steel:1},out:'servo',k:1,tm:12},{n:'Ember core',in:{ember:1,cell:1,lam:1},out:'core',k:1,tm:30},{n:'Bottle',in:{fe:1,cu:1},out:'bot',k:1,tm:2});
 // HQ workbench (hand-craft from HQ stock)
-const WB={rod:{in:{fe:1},k:2,tm:1},gear:{in:{fe:2},k:1,tm:2},wire:{in:{cu:1},k:2,tm:1},kit:{in:{rod:4,fe:2},k:1,tm:4},motor:{in:{gear:2,wire:3,fe:1},k:1,tm:6},ic:{in:{wire:3,fe:1},k:1,tm:5},arm:{in:{fe:3},k:1,tm:3}};
+const WB={rod:{in:{fe:1},k:2,tm:1},gear:{in:{fe:2},k:1,tm:2},wire:{in:{cu:1},k:2,tm:1},kit:{in:{rod:4,fe:2},k:1,tm:4},motor:{in:{gear:2,wire:3,fe:1},k:1,tm:6},ic:{in:{wire:3,fe:1},k:1,tm:5},arm:{in:{fe:3},k:1,tm:3},bot:{in:{fe:1,cu:1},k:1,tm:3}};
 let pack={},wbQ=[],wbP=-1,hqF=0,weldMsgT=0;const PACK_STACKS=20,STACK=50,HQ_REACH=16;
 const packUsed=()=>Object.values(pack).reduce((s,n)=>s+Math.ceil(n/STACK),0);
 const nearHQ=()=>Math.hypot(P.x-hq.cx*S,P.z-hq.cy*S)<HQ_REACH;

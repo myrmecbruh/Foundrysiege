@@ -10,7 +10,7 @@ function fbDraw(k,A,lamp,hit,glow){A=A.map((v,i)=>i<9?v*10:v);txPut(FBK[k],A,1,g
 // matrices are 12 numbers: three columns and the origin (32-textured.js); this one adds a turn, a size and a place inside A
 const fabAt=(A,p,turn,k)=>{let B=txAdd(A,p);if(turn)B=txSpin(B,2,[0,0,0],turn);if(k)for(let i=0;i<9;i++)B[i]*=k;return B};
 // an item standing in the space of A. unit = item decimetres in units of A; top = world height it is built up to so far (undefined: finished)
-function fabItem(it,A,p,turn,unit,lamp,top){const key=ITK[it];if(!key||!txOK(key.slice(0,-1)))return;const B=fabAt(A,p,turn,unit);txPut(key,B,1,1,0,0);fabPut(key,B,top===undefined?3:4,lamp,top)}
+function fabItem(it,A,p,turn,unit,lamp,top){const key=ITK[it];if(!key||!txOK(key.slice(0,-1)))return;const B=fabAt(A,p,turn,unit);txPut(key,B,1,it==='cell'?.1:1,0,0);fabPut(key,B,top===undefined?3:4,lamp,top)}
 // one screen face. A: x = right, z = up, y = into the screen; w x h in units of A. fill 0-1 = how much of the picture is lit, br = brightness (0 = off)
 function scrPut(it,A,w,h,fill,br){const i=SCR_CELL.indexOf(it),two=i>=SCR_ONE,B=A.slice(),K=two?SCK2.face:SCK.face;if(!txOK(two?'scr2':'scr'))return;for(let j=0;j<3;j++){B[j]*=w;B[6+j]*=h}
  const c=i<0?15:two?i-SCR_ONE:i;txPut(K,B,i<0?0:br,fill,0,0);fabPut(K,B,5,0,c%4,3-(c>>2))}
@@ -91,7 +91,7 @@ function scrSpot(b){const[nx,ny,nz]=fdim(b),occ=fOcc(b);let best=null,bs=-6;
  return best}
 function scrDraw(b,T){if(!b.fx||!txOK('fab'))return;const d2=(b.cx*S-P.x)**2+(b.cy*S-P.z)**2;if(d2>10000)return;
  // look for a better corner now and then, and at once when the machine changes
- const sig=b.mods.length*64+b.fx.work.length*8+b.d;if(b._scS!==sig||!(T<b._scT)||T<b._scT-9){b._scS=sig;b._scT=T+2+hash(b.x*31+b.y);const makes=b.fx.work.some(m=>m.k!=='gun'&&m.k!=='gencore'&&m.k!=='arc'&&m.k!=='fan'&&m.k!=='cond'&&m.k!=='pump'),o=b._sc;b._sc=makes?scrSpot(b):null;if(b._sc)b._sc.a=o&&o.a===o.a?o.a??b._sc.out:b._sc.out}
+ const sig=b.mods.length*64+b.fx.work.length*8+b.d;if(b._scS!==sig||!(T<b._scT)||T<b._scT-9){b._scS=sig;b._scT=T+2+hash(b.x*31+b.y);const makes=b.fx.work.some(m=>m.k!=='gun'&&m.k!=='gencore'&&m.k!=='arc'&&m.k!=='fan'&&m.k!=='cond'&&m.k!=='pump'&&m.k!=='drain'&&m.k!=='sock'),o=b._sc;b._sc=makes?scrSpot(b):null;if(b._sc)b._sc.a=o&&o.a===o.a?o.a??b._sc.out:b._sc.out}
  const c=b._sc;if(!c)return;const g=scrGoods(b);if(!g.length)return;const q=g[Math.floor(T/3)%g.length],pw=b.npf>0&&!b.off&&b.fx.power;
  const dx=P.x-c.x,dz=P.z-c.z,dh=Math.hypot(dx,dz),K=c.y>4.5?.16:c.y>2?.13:.1,want=dh<32&&dh>.4?Math.atan2(-dx,dz):c.out,dt=paused?0:Math.max(0,Math.min(.1,T-(c.t??T)));c.t=T;let e=((want-c.a)%(2*PI)+3*PI)%(2*PI)-PI;if(pw)c.a+=Math.max(-2.4*dt,Math.min(2.4*dt,e*Math.min(1,dt*6)));
  const hit=b.hit>0?.55:0,A=[Math.cos(c.a)*K,0,Math.sin(c.a)*K,Math.sin(c.a)*K,0,-Math.cos(c.a)*K,0,K,0,c.x,c.y,c.z],M=[K,0,0,0,0,-K,0,K,0,c.x,c.y,c.z];fbDraw('mast',M,0,hit);

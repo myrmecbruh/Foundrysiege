@@ -17,6 +17,6 @@ function itDir(b){if(b.t!=='belt'||!b.cv)return[DX[b.d],DY[b.d]];const p=Math.mi
 function itPut(it,x,z,y,iv,dir){const key=ITK[it];if(!key||!txOK(key.slice(0,-1)))return;
  // each one lies a little askew (its own number iv decides how much), as if dropped on the belt
  const a=Math.atan2(dir?dir[1]:0,dir?dir[0]:1)+((iv??.5)*7919%1-.5)*.3,k=.1,c=Math.cos(a)*k,s=Math.sin(a)*k;
- txPut(key,[c,0,s,s,0,-c,0,k,0,x,y+.005,z],1,1,0,0);
+ txPut(key,[c,0,s,s,0,-c,0,k,0,x,y+.005,z],1,it==='cell'?.1:1,0,0); // a power cell that isn't charged stays dark
  const q=TXR.q[key],o=(q.n-1)*20;q.a[o+15]=3;q.a[o+3]=DK?DK[0]:0;q.a[o+7]=DK?DK[1]:0} // 3 = belt item: the two spare numbers say where a port's dark starts
 try{if(gl&&TXR.P)setInit('items',ITM,ITB64,ITK,'belt items')}catch(e){console.error('belt item models off:',e)}

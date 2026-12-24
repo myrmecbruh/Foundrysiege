@@ -1,0 +1,32 @@
+// ---------- places of the panels ----------
+// Stacks what is on screen so that nothing overlaps, whatever is open and however long the texts are. All in layout units (SCR.W x SCR.H, see lay() in index.html);
+// offsetTop / offsetHeight are in them too, getBoundingClientRect is not (the body may be turned or enlarged).
+// PC: right column = minimap, Threat, fps, then parts list or blueprints. Left = machine panel. Phone: the lists move to the left side, one at a time.
+const LY={v:new Map()};
+function lySet(e,k,v){if(!e)return;v=typeof v==='number'?Math.round(v)+'px':v;let o=LY.v.get(e);if(!o)LY.v.set(e,o={});if(o[k]!==v){o[k]=v;e.style[k]=v}}
+const lyOn=e=>!!e&&e.offsetWidth>0;
+function uiPlace(){const B=document.body.classList,ph=SCR.ph,H=SCR.H,W=SCR.W,hud_=$('hud'),mm=$('mm'),thr=$('thr'),fps=$('fps'),info=$('info'),hint=$('hint'),bar_=$('bar');
+ if(!started)return;const bpl=bpList,exp=lyOn(needsEl)&&!needsMin;
+ B.toggle('rp',lyOn($('sndp'))||lyOn($('mix')));B.toggle('ip',lyOn(info)||lyOn(bpl));B.toggle('lp',lyOn(info)||lyOn(bpl)||exp);B.toggle('pk',BP.v>0);
+ const io=ph&&lyOn(info),chips=[...hud_.querySelectorAll('.chip')],cb=Math.max(...chips.map(e=>e.offsetTop+e.offsetHeight))+5,side=io&&hud_.clientWidth-206-info.offsetWidth>280;B.toggle('io',io); // an open machine on a phone takes the toolbar's place too, and the tutorial moves beside it if there is room
+ for(const e of[$('goal'),tutEl])lySet(e,'marginLeft',side?info.offsetWidth+8:0);
+ // the tutorial line may grow until the toolbar or the view's legend; longer texts scroll
+ B.toggle('tt',TUT.on);if(ph){const v=Math.round(H-bar_.offsetHeight-tutEl.offsetTop-(lyOn(vmLg)?vmLg.offsetHeight+13:46))+'px';if(LY.th!==v){LY.th=v;hud_.style.setProperty('--th',v)}}
+ const hb=hud_.offsetHeight,bh=bar_.offsetHeight,left=hb+(ph?2:8),hintH=lyOn(hint)?hint.offsetHeight+6:0;
+ lySet(hint,'bottom',bh+5);lySet($('act'),'bottom',bh+(ph?4:24));
+ const it=side?cb:left;lySet(info,'top',it);lySet(info,'maxHeight',ph?H-it-(bh-bar_.firstChild.offsetHeight-6):H-it-bh-hintH-6);
+ let y=ph?$('ctl').offsetTop+$('ctl').offsetHeight+5:hb+8;const c=y;
+ lySet(mm,'top',y);y+=mm.offsetHeight+(ph?2:4);lySet(thr,'top',y);y+=thr.offsetHeight+6;
+ lySet(vmEl,'top',c);let ly=c;
+ if(ph){ly=c+vmEl.offsetHeight+4;if(lyOn(fps)){lySet(fps,'top',ly);ly+=fps.offsetHeight+4}ly=Math.max(ly,left)}else if(lyOn(fps)){lySet(fps,'top',y);y+=fps.offsetHeight+6}
+ if(!ph&&W<=600)ly=c+vmEl.offsetHeight+4; // a narrow window has one view button, the legend goes under it
+ lySet(vmLg,'top',ly);if(ph)lySet(hint,'right',lyOn(vmLg)?W-vmLg.offsetLeft+8:'');
+ const lt=ph?left:y,act=!ph&&lyOn($('act'))?$('act').offsetHeight+24:0;for(const e of[needsEl,bpl]){lySet(e,'top',lt);lySet(e,'maxHeight',H-lt-bh-act-(ph?hintH:0)-8)}
+ // messages: the free strip between the left panels and the right ones, centred on the screen while that fits
+ const L=[info,...(ph?[needsEl,bpl]:[])].filter(lyOn),x0=Math.max(8,...L.map(e=>e.offsetLeft+e.offsetWidth+8)),R=[vmEl,vmLg,...(ph?[fps]:[])].filter(lyOn),x1=Math.min(W-8,...R.map(e=>e.offsetLeft-8)),t=$('toasts'),half=Math.min(W/2-x0,x1-W/2);
+ const a=half>150?W/2-half:x0,b=half>150?W/2+half:x1;lySet(t,'left',a);lySet(t,'width',Math.max(120,b-a));lySet(t,'top',ph?left+2:Math.max(left,c)+8)}
+{const _h=hud;hud=function(){_h();uiPlace()}}
+addEventListener('resize',()=>{if(started)uiPlace()});
+{const _t=toast;toast=function(m,r){_t(m,r);if(started)uiPlace()}}
+// phones start with the parts list folded up
+try{if(SCR.ph&&localStorage.getItem('fs-needs')===null)needsMin=true}catch(e){}

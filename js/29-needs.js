@@ -12,7 +12,6 @@ function packThem(){if(!nearHQ()){toast('Get within '+HQ_REACH+' m of the HQ to 
  if(ghostNeeds().n)hqAction('tkg');else if(TUT.on&&TUT.i<=2)hqAction('tutt');else toast('No ghosts waiting for parts',1);needsHTML=''}
 function needsUpdate(){const{need,n}=ghostNeeds(),keys=Object.keys(need),bp=document.getElementById('bpl'),hide=!started||over||!n||(bp&&bp.style.display==='block');
  needsEl.style.display=hide?'none':'block';if(hide){needsHTML='';return}
- const mm=$('mm').getBoundingClientRect();needsEl.style.top=Math.round(mm.bottom+30)+'px';
  const near=nearHQ();let short=0;const rows=keys.map(k=>{const p=pack[k]||0,h=inv[k]||0,v=need[k],st=p>=v?'ok':(near?p+h:p+h)>=v?'hq':'no';if(st==='no')short++;
   return `<tr class="${st}"><td>${ic(k)} ${escN(IT[k]?IT[k].n:k)}</td><td>${v}</td><td>${p}</td><td>${h}</td></tr>`}).join('');
  const wb=wbQ.length?`Workbench: ${wbQ.length} queued`+(wbP>=0?' '+pgBar('wb'):(()=>{const m=wbMissing();return m?' · waiting for '+costStr(m):''})()):'Workbench idle';
