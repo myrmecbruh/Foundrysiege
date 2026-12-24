@@ -83,7 +83,7 @@ void main(){if(vP>3.5&&vP<4.5&&vW.y>vDk.x)discard;if(vC>.5&&vC<1.5&&(vQ.y<0.||vQ
  if(vP<3.5&&vDk.x!=0.){float q=(abs(vDk.x)<1.5?vW.x:vW.z)-vDk.y;c*=1.-smoothstep(.06,.42,q*sign(vDk.x));} // a belt item inside a port, as in 07-gl.js
  if(vP>1.5&&vP<2.5&&vQ.x>.1&&vQ.x<.9&&vQ.z>.16&&vQ.z<.8&&vQ.y>.38)c*=1.-smoothstep(.06,.42,1.-vQ.y); // the tunnel of a port fades to black
  c=mix(c,vec3(1.,.31,.25)*(.4+.6*dot(c,vec3(.33))+.2),vA.z>.9?0.:max(vA.z,0.));if(dm>0.)c+=vec3(1.,.3,.05)*em*vA.y*2.2;float f=1.-exp(-pow(uFD*length(uCam-vW),2.)),al=1.;
- if(vA.z<-.5){float g=-vA.z,id=floor(g);al=fract(g);vec3 tc=id<1.5?vec3(.45,.85,1.):id<2.5?vec3(.4,1.,.5):vec3(1.,.3,.25);c=mix(c,tc*(.5+.8*dot(c,vec3(.33))),.6)+tc*.12;} // ghost / preview tint
+ if(vA.z<-.5){float g=-vA.z,id=floor(g);al=fract(g);vec3 tc=id<1.5?vec3(.6,.76,.9):id<2.5?vec3(.4,1.,.5):id<3.5?vec3(1.,.3,.25):id<4.5?vec3(1.,.84,.2):id<5.5?vec3(.46,.86,.08):id<6.5?vec3(.16,.6,1.):id<7.5?vec3(.62,.26,1.):id<8.5?vec3(.92,.02,.22):id<9.5?vec3(1.,.5,.05):vec3(1.);c=mix(c,tc*(.5+.8*dot(c,vec3(.33))),.6)+tc*.12;} // ghost / preview tint
  if(vA.z>.9){al=0.;f=0.;if(vA.z>1.5){vec3 tc=vA.z<2.5?vec3(.22,1.,.4):vA.z<3.5?vec3(1.,.64,.12):vA.z<4.5?vec3(1.,.2,.14):vA.z<5.5?vec3(.36,.56,1.):vec3(1.,.86,.2);c=tc*(.16+1.1*dot(c,vec3(.33))+.35*pow(1.-max(dot(n,V),0.),3.));}} // view modes: 90-views.js
  o=vec4(mix(c,uFog,clamp(f,0.,1.)),al);}`;
  const sh=(t,s)=>{const x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(x));return x};
@@ -91,8 +91,10 @@ void main(){if(vP>3.5&&vP<4.5&&vW.y>vDk.x)discard;if(vC>.5&&vC<1.5&&(vQ.y<0.||vQ
  TXR.u={};for(const n of['uVP','uL','uLC','uCam','uFog','uSky','uGnd','uFD','uC','uNr','uM','uPn','uPp','uPc'])TXR.u[n]=gl.getUniformLocation(p,n);TXR.P=p;
  const ks=['frame','belt','curve','port_in','port_out',...Object.keys(TXM)].filter((k,i,a)=>a.indexOf(k)===i);for(const k of ks)txSet(k,async()=>{TXR.tex[k]=await txRetry(()=>Promise.all(['c','n','m'].map(s=>txPic('tx/'+k+'_'+s+'.jpg',TX_SMALL&&s!=='m'?512:0))),k)},[k,k.replace('port_','')])}
 const txOK=k=>!!TXR.tex[k]||(txWant(k),false);
-// ghost tint for txPut: 0 = solid; else -(colour + alpha): colour 1 cyan (ghost), 2 green (preview fits), 3 red (preview doesn't fit)
-let TXG=0;const txTint=(G,a)=>-((G[0]>.8?3:G[2]>.8&&G[1]<.95?1:2)+Math.min(.95,Math.max(.05,a)));
+// ghost tint for txPut: 0 = solid; else -(colour + alpha): colour 1 steel (ghost frame), 2 green (preview fits), 3 red (preview doesn't fit), 4.. module families
+let TXG=0;// built ghosts wear the colour of their module's family: 4.. in 98-hookups.js
+let txFam=k=>1;const txTintF=(k,a)=>-(txFam(k)+Math.min(.95,Math.max(.05,a)));
+const txTint=(G,a)=>-((G[0]>.8?3:G[2]>.8&&G[1]<.95?1:2)+Math.min(.95,Math.max(.05,a)));
 // queue one copy. A = three column vectors (slot x, y, up) + origin, all in world space
 function txPut(key,A,bright,glow,hit,lampS,clip,off){const Q=TXG?TXR.qg:TXR.q;if(TXG){hit=TXG;lampS=0}let q=Q[key];if(!q)q=Q[key]={a:new Float32Array(20*32),n:0};if((q.n+1)*20>q.a.length){const n=new Float32Array(q.a.length*2);n.set(q.a);q.a=n}const o=q.n++*20,a=q.a;
  a[o]=A[0];a[o+1]=A[1];a[o+2]=A[2];a[o+3]=clip||0;a[o+4]=A[3];a[o+5]=A[4];a[o+6]=A[5];a[o+7]=off||0;a[o+8]=A[6];a[o+9]=A[7];a[o+10]=A[8];a[o+11]=0;a[o+12]=A[9];a[o+13]=A[10];a[o+14]=A[11];a[o+15]=key==='port_in0'||key==='port_out0'?2:1;a[o+16]=bright;a[o+17]=glow;a[o+18]=hit;a[o+19]=lampS}
@@ -113,7 +115,7 @@ function txDraw(w){if(!TXR.P)return;let any=false;if(w!==2)for(const k in TXR.q)
 // ghost frames and placement previews (GH set) draw tinted and see-through; ghost modules in a built frame draw cyan, fuller as they are welded
 frame3=function(b,T){if(!txOK('frame'))return;const G0=GH?txTint(GH,GH[3]+.2):b.ghost?txTint([.45,.85,1],.25+.35*(b.wp||0)):0;TXG=G0;
  const[nx,ny,nz]=fdim(b),x0=b.x*S,z0=b.y*S,hit=b.hit>0?.55:0;for(let h=0;h<nz;h+=2)for(let i=0;i<nx;i+=2)for(let j=0;j<ny;j+=2){const A=[1,0,0,0,0,1,0,1,0,x0+i,h+(b.up||0),z0+j];txPut('frame0',A,1,0,hit,0);if(!h)txPut(b.up&&b.hole.has((i>>1)+','+(j>>1))&&txOK('stilts')?STK.hatch:'frame1',A,1,0,hit,0)}if(b.up)stiltsDraw(b,hit);
- for(const m of b.mods||[]){TXG=G0||(m.ghost?txTint([.45,.85,1],.3+.5*(m.wp||0)):0);txMod(b,m,T)}TXG=0};
+ for(const m of b.mods||[]){TXG=G0<=-2&&m.auto?txTintF(m.k,.75):G0<=-2?G0:G0?txTintF(m.k,-G0%1):m.ghost?txTintF(m.k,.3+.5*(m.wp||0)):0;txMod(b,m,T)}TXG=0};
 // one module, drawn with its Blender model (nothing if its outline can't hold the model; blueprints are brought up to date when loaded)
 function txMod(b,m,T){const k=txName(m.k);if(!txOK(k)||!txR(b,m))return;const[nx,ny,nz]=fdim(b),x0=b.x*S,z0=b.y*S,hit=b.hit>0?.55:0;
  {const{R,cb,cw}=txR(b,m),port=!!TXPORT[m.k],out2=m.k==='out',n=[nx,ny,nz],sc=port?[1,1,1]:[1-.12/nx,1-.12/ny,1-.11/nz],A=new Array(12);
@@ -122,7 +124,7 @@ function txMod(b,m,T){const k=txName(m.k);if(!txOK(k)||!txR(b,m))return;const[nx
   const live=!TXG,on=live&&!!m.on&&!m.ko,pw=live&&b.npf>0&&!m.ko,h=Math.max(m.hit>0?.55:hit,live?txHeat(b,m):0);if(m.hit>0)m.hit-=.016;let br=m.ko?.35:isArm(m)&&m.hp!==undefined?.55+.45*m.hp/modMax(m):1,g=m.ko?0:pw?1:.12;
   if(m.k==='furnace'||m.k==='gencore')g=on?.85+.15*Math.sin(T*7):.1;else if(m.k==='battery')g=m.ko?0:b.fx&&b.fx.bat?Math.min(1,.1+(b.batE||0)/(400*b.fx.bat)):.1;else if(m.k==='beacon')g=m.ko?0:.75+.25*Math.sin(T*3);else if(m.k==='store'||m.k==='repair')g=m.ko?0:1;else if(m.k==='arc'&&on)g=.5+.5*Math.random();
   const lk=live&&!m.ko?txLook(b,m):null;if(lk)g=lk[0];
-  const ls=m.ko?3:lk?lk[1]:on?2:WORK[m.k]?(pw?1:0):(m.k==='sw'?(swOK(b)?2:3):live&&!pw&&(m.k==='relay'||m.k==='power')?3:(pw||m.k==='store'||isArm(m))?2:0);const KA=m.ko&&TXR.vao[k+'A'];if(KA)txPut(k+'A',A,.85,.35+.25*Math.sin(T*6+m.vx[0][0]*3)*Math.sin(T*3.7+m.vx[0][1]),h,10.55);else txPut(k+'0',A,br,g,h,ls);
+  const ls=m.ko?3:lk?lk[1]:on?2:WORK[m.k]?(pw?1:0):(m.k==='sw'?(swOK(b)?2:3):live&&!pw&&(m.k==='relay'||m.k==='power')?(ahBlink(b)?3:0):(pw||m.k==='store'||isArm(m))?2:0);const KA=m.ko&&TXR.vao[k+'A'];if(KA)txPut(k+'A',A,.85,.35+.25*Math.sin(T*6+m.vx[0][0]*3)*Math.sin(T*3.7+m.vx[0][1]),h,10.55);else txPut(k+'0',A,br,g,h,ls);
   if(k==='store'&&live&&!m.ko)stoShow(b,m,A); // what is in it: 70-fab.js
   if(!KA&&TXM[k].m[1][1]){let B=txTurn(m,A,T);if(m.k==='fan')B=txSpin(A,1,[1,.67,1],m.ko?0:T*(pw?12:0));else if(m.k==='drill')B=drillPose(b,m,A,T,on,pw,[br,g,h,ls]);
    else if(m.k==='press')B=txAdd(A,[0,on?-.12-.12*Math.sin(T*6):-.2,0]);else if(m.k==='arm')B=txAdd(A,[on?.34*Math.sin(T*1.7):0,0,0]);
@@ -136,7 +138,7 @@ function txMod(b,m,T){const k=txName(m.k);if(!txOK(k)||!txR(b,m))return;const[nx
 let liftLane=b=>false;
 // belts, corners, routers and junctions: one 1 m lane each, the size they were modelled at
 const _txBld3=bld3;bld3=function(b,T){// junctions and routers: a stronger ghost, or it is lost between the solid belts
- const k=b.t==='belt'?(b.cv?'curve':'belt'):b.t==='split'?'router':b.t==='junc'?'junc':'';if(!k){_txBld3(b,T);return}if(!txOK(k))return;TXG=GH?txTint(GH,GH[3]+(b.ghost?.42:.2)):b.ghost?txTint([.45,.85,1],.25+.35*(b.wp||0)):0;
+ const k=b.t==='belt'?(b.cv?'curve':'belt'):b.t==='split'?'router':b.t==='junc'?'junc':'';if(!k){_txBld3(b,T);return}if(!txOK(k))return;TXG=GH?b.ghost&&GH[2]>.8?txTintF(b.t,GH[3]+.42):txTint(GH,GH[3]+(b.ghost?.42:.2)):b.ghost?txTintF(b.t,.25+.35*(b.wp||0)):0;
  const hit=b.hit>0?.55:0,cx=b.cx*S,cz=b.cy*S,dx=DX[b.d],dz=DY[b.d];let X,Y; // X = model's right, Y = slot y (opposite to the belt's flow for straights)
  if(k==='curve'){X=[dx,dz];const q=b.cv>0?1:-1;Y=[-dz*q,dx*q]}else{X=[-dz,dx];Y=[-dx,-dz]}
  const lv=evOut(b),A=[X[0],0,X[1],Y[0],-(b.sl||0),Y[1],0,1,0,cx-(X[0]+Y[0])/2,lv,cz-(X[1]+Y[1])/2];txPut(k+'0',A,1,1,hit,2);if(b.lv||b.sl)evBits(b,A,k==='curve',hit);

@@ -845,7 +845,17 @@ Test: node dev/world-test.js [dir] [screenshot prefix].
 - turb: option A "with turbine visible inside cylinder": the drum is a cage of staves, open between them (module pictures have no transparency, so no panes); m_turb1 = ball, nozzles, shaft and both bladed wheels, axis y .5, z .57 in slots (js/96-gases.js).
 - harm: option B. salt: the user linked grown table salt crystals; terrace() in mats.py builds clear blocks that touch, never cut, each other. They only look clear: the vertex layer `tint` makes faces dim in the middle and bright at the edges.
 
-## v2.40 – the Conveyor lift as a part (user [gospel], Dec 24: "keep conveyor lifts as unlockable tech"; tier 2, its cost and how it is fitted are [slop])
+## v2.40 – frames and their power (user, Dec 24: a playtester didn't see that frames side by side share no power; "2&3 - experienced players can move or delete the hookup if needed before welding"; "color-code ghosts")
+- The rule stays: every frame needs its own hookup. js/98-hookups.js.
+- place() by the player (not quiet) of a frame, preset or blueprint beside a frame that has power, or will have once its ghosts are welded, adds a power hookup ghost where it links (ahPlan). If no slot reaches, the neighbour gets one too (m.for = 'x,y' of the new frame) and loses it when that frame or its hookup goes. Nothing is added when what it has already links, or when none of its modules use power.
+- m.auto: until paid it moves when you click elsewhere with Module > Power hookup (in an unwelded frame too), steps aside for other modules, and Disassemble takes it off. Code that asks "is this frame empty" must allow for it: b.mods.every(m=>m.auto).
+- Ghost colours: txFam(k) = tint number of the family, colours in the shader of 32-textured.js. In hand it is still green = fits, red = doesn't. Built ghost frames are steel. New families need a line in GHF and a colour in the shader.
+- No power: ahScan lists built frames without power and why; an open plug (models/plug, Blender + Photoshop) hangs on two corner posts, at the seam to a powered neighbour, its lamp blinks (ahBlink; relays and hookups without power blink too), and a line says what to do. An empty frame only counts beside a powered one.
+- models/plug/scripts: plug.py uses cable.py's materials and bake; make_plug.ps1 runs all (needs cable.py, cable_pack.py, cable_ps.jsx beside it). Layered file on the PC: foundry-siege-models/plug/ps/plug.psd.
+- Which slot, the plug's look, words and colours' exact shades are [slop].
+- Test: node dev/hookup-test.js . [screenshot prefix] (40 s).
+
+## v2.41 – the Conveyor lift as a part (user [gospel], Dec 24: "keep conveyor lifts as unlockable tech"; tier 2, its cost and how it is fitted are [slop])
 - Ramps stay the default. MOD.lift (js/97-liftpart.js, Logistics, tier 2, 1 motor 2 gears 2 iron plates, no power) is fitted by aiming at an input or output port above the ground.
 - While waiting for the Zapper it is a ghost module {k:'lift'} in the port's own slot; fOcc skips it, so the slot still belongs to the port. Welded, it stops being a module and its port gets m.lift = 2. m.lift = 1 is a lift of an old save, which evLifts still turns into a ramp when there is room.
 - portH is 0 for a port with a lift, so belts meet it on the ground. On welding, evFit(line, ports, 1) lets the old ramp down; where something is below, the line keeps its height and a message says so.

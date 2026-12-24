@@ -1,4 +1,4 @@
-// ---------- the Conveyor lift as a part to unlock (v2.38) [gospel, Dec 24: "keep conveyor lifts as unlockable tech"; tier, cost and how it is fitted are Claude's proposal] ----------
+// ---------- the Conveyor lift as a part to unlock (v2.41) [gospel, Dec 24: "keep conveyor lifts as unlockable tech"; tier, cost and how it is fitted are Claude's proposal] ----------
 // Belts make ramps to raised ports by themselves (97-elevated.js). From tier 2 a port can get a lift instead: the belt stays on the ground right below it. How the lift runs and looks: 77-lift.js.
 // While it waits for the Zapper the lift is a ghost module of its own that shares the port's slot. Once welded it is no module any more but a property of its port: m.lift=2.
 Object.assign(MOD,{lift:{n:'Conveyor lift',v:[[0,0,0]],cost:{motor:1,gear:2,fe:2},rule:'port',pow:0,tier:2,c:'#538200',d:'Aim at an input or output port above the ground: carries items straight up or down between it and a belt on the ground, where a ramp has no room. Needs no power.'}});
