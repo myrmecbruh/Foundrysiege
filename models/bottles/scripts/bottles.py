@@ -78,31 +78,25 @@ def m_drain1():      # wheel round (5, y, 5.4)
     return b.rod((5, 8.9, 5.4), (5, 9.6, 5.4), .5, 'steel_e', 8)
 
 
-def m_charg():       # a cell on the tray under a transformer; the contact yoke (m_charg1) comes down on it
-    b = base(B()); b.box(1.2, 8.8, 3.0, 9.2, 2.4, 3.6, 'yel', .3); celb(b, True, (5, 6.0, 3.6), 1.6)
-    b.box(1.4, 8.6, .8, 2.9, 2.4, 13.4, 'gun', .25)
-    b.box(1.1, 8.9, 1.4, 8.8, 12.6, 14.0, 'dark', .3); b.box(1.1, 8.9, 1.4, 8.8, 18.0, 19.4, 'dark', .3)
-    for x in (3.0, 7.0):
-        b.lathe([(14.0, 1.6, 'steel'), (18.0, 1.6, 'steel')], seg=12, ax='z', c=(x, 5.1, 0))
-        for i in range(5): b.lathe([(14.1+i*.78, 1.6, 'copper'), (14.2+i*.78, 1.9, 'copper_e'), (14.7+i*.78, 1.9, 'copper_e'), (14.8+i*.78, 1.6, 'copper')], seg=12, ax='z', c=(x, 5.1, 0))
-    b.box(4.5, 5.5, 8.3, 9.0, 14.4, 17.6, 'yel', .15); return lampb(b, (8.9, 9.2, 1.5), (0, 1, 0))
+def m_charg():       # copper jaws round a cell, a tall coil on top; the contact yoke (m_charg1) comes down on the cell [picked: option B]
+    b = B(); b.box(.4, 9.6, .4, 9.6, .1, 1.8, 'dark', .3); celb(b, True, (5, 5, 1.9), 1.5)
+    for x, s in ((.4, 1), (9.6, -1)): b.hull([(x+s*a, y, z) for a, z in ((0, 1.6), (1.4, 1.6), (1.4, 6.0), (0, 9.4), (2.0, 8.4)) for y in (2.2, 7.8)], 'copper', .22); b.box(min(x, x+s*1.9), max(x, x+s*1.9), 3.2, 6.8, 3, 4.6, 'yel', .2)
+    b.hull([(x, y, z) for x in (.8, 9.2) for y in (1, 9) for z in (8.9, 10.4)], 'steel', .3); b.lathe([(10.4, 2.0, 'gun'), (17.6, 2.0, 'gun')], seg=12, ax='z', c=(5, 5, 0))
+    for i in range(6): ring(b, (5, 5, 0), 'z', 1.9, 3.7, 10.7+i*1.17, 11.4+i*1.17, 'copper', 14)
+    b.lathe([(17.6, 3.2, 'yel'), (18.6, 3.4, 'yel_e'), (19.6, 1.8, 'charge')], seg=12, ax='z', c=(5, 5, 0)); return lampb(b, (5, 9.0, 9.6), (0, 1, 0))
 
 
-def m_charg1():      # yoke with two contacts, sliding along z
-    b = B(); b.box(2.2, 7.8, 5.3, 6.7, 10.4, 11.4, 'yel', .2); b.rod((5, 6, 11.2), (5, 6, 14.2), .55, 'steel_e', 8)
-    for x in (3.32, 6.68): b.lathe([(9.3, .7, 'copper_e'), (9.6, .95, 'copper'), (10.5, .95, 'copper_e')], seg=8, ax='z', c=(x, 6, 0))
+def m_charg1():      # yoke with two contacts, sliding 1.3 down along z
+    b = B(); b.box(2.7, 7.3, 4.4, 5.6, 7.9, 8.7, 'yel', .18); b.rod((5, 5, 8.6), (5, 5, 10.2), .55, 'steel_e', 8)
+    for x in (3.42, 6.58): b.lathe([(7.25, .6, 'copper_e'), (7.45, .8, 'copper'), (8.0, .8, 'copper_e')], seg=8, ax='z', c=(x, 5, 0))
     return b
 
 
-def m_sock():        # two cells plugged in one over the other, feeding heavy bus bars down the sides
-    b = base(B()); b.box(1.2, 8.8, .8, 3.0, 2.4, 19.0, 'gun', .3)
-    for z in (3.2, 11.0):
-        b.box(1.0, 9.0, 2.8, 9.0, z, z+1.1, 'yel', .25); celb(b, True, (5, 6.0, z+1.1), 1.5); b.box(1.6, 8.4, 2.8, 7.4, z+6.0, z+6.9, 'steel', .2)
-        for x in (3.4, 6.6): b.box(x-.55, x+.55, 5.4, 6.6, z+5.0, z+6.2, 'copper', .12)
-    for x in (.35, 8.75): b.box(x, x+.9, 3.4, 5.0, 2.6, 18.6, 'copper', .15)
-    b.box(.9, 9.1, 1.0, 8.4, 18.0, 19.5, 'dark', .35)
-    for x in (2.6, 5, 7.4): b.box(x-.5, x+.5, 8.2, 8.7, 18.3, 19.2, 'yel', .1)
-    return lampb(b, (8.9, 9.2, 1.5), (0, 1, 0))
+def m_sock():        # the cell stands in a cup; two heavy cables climb over it into the back [picked: option C]
+    b = B(); b.lathe([(.1, 4.6, 'steel_e'), (.5, 4.8, 'dark'), (3.0, 4.8, 'steel_e'), (3.4, 4.3, 'yel'), (4.2, 4.3, 'yel_e'), (4.3, 3.6, 'gun')], seg=8, ax='z', c=(5, 5, 0)); celb(b, True, (5, 5, 4), 1.75)
+    b.hull([(x, y, z) for x in (.8, 9.2) for y, z in ((.4, 2), (2.0, 2), (2.0, 13), (7.6, 14.6), (7.6, 17.4), (3, 19.6), (.4, 19.6))], 'steel', .35)
+    for x in (3.2, 6.8): sweep(b, bend([(x, 5, 8.6), (x, 5, 11.2), (x, 8.4, 11.2), (x, 8.4, 16), (x, 7, 16)], 1.3, 6), .65, 'gun', 8); b.lathe([(8.2, .95, 'copper_e'), (9.4, .95, 'copper')], seg=8, ax='z', c=(x, 5, 0))
+    b.box(2.0, 8.0, 7.4, 8.0, 14.9, 17.0, 'yel', .15); return lampb(b, (5, 4.9, 18.7), (0, .75, .65))
 
 
 ITEMS = ['bot', 'botw', 'celc', 'm_fill', 'm_fill1', 'm_drain', 'm_drain1', 'm_charg', 'm_charg1', 'm_sock']

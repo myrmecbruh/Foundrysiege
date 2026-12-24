@@ -815,8 +815,22 @@ Test: node dev/world-test.js [dir] [screenshot prefix].
 - By hand: E, or Conveyor again, sets a height (EVB.z); evLay lays the next lane at it. Highest level 6 m (EVMAX). Routers and junctions stay on the ground, a ramp is never swapped for one.
 - evErr = what fits where. canPlace refuses buildings that would reach a belt overhead. Supports are drawn only (evMasts) and block nothing being built; you bump into them.
 - Older saves (no world.ev): evAdopt turns lifts into ramps; where there is no room the lift stays (m.lift, js/77-lift.js) and changes as soon as there is. New ports never get one.
-- Look: models/elevated, look A; B and C are on the model picker. Since v2.33 baked at 2048 and finished in Photoshop on the PC (layered file there: foundry-siege-models/elevated/ps/elev.psd).
+- Look: models/elevated, support A with girder and hinge B (user's picks, v2.35); round parts need 14 sides or more to shade smooth. Since v2.33 baked at 2048 and finished in Photoshop on the PC (layered file there: foundry-siege-models/elevated/ps/elev.psd).
 - Test: node dev/elevated-test.js . (30 s). tutorial-test.js takes a map seed as second argument.
 
 ## v2.32 – HQ guns back to 28 m (user, Dec 24: "Early raid should be early warnings. No need to lower range")
 - TUR.hq.R is 14 tiles again, undoing the 14 m of v2.21. Early raids are warnings [gospel], they don't need to hurt the HQ. Start card and turret step say so.
+
+## v2.34 – flamethrower smoothed (user, Dec 24: picked look A; "a lot of those need face smoothing")
+- models/flame/scripts/flame.py: smooth(me) = smooth faces, edges over 40 degrees sharp. A round part with 8 sides or fewer turns 45 degrees at each side and stays faceted, so hoses, rods, knobs and rings now have 10 to 24. 3244 -> 4620 triangles.
+
+## v2.36 – picked farm looks, smooth faces (user, Dec 24: picks, and "a lot of those need face smoothing")
+- Picks: grow bed A, sdg A, sdm C, sdp = A's pod with C's leaf. The old ones are sdp_A and sdm_A in models/farm/scripts/farm.py.
+- smooth_ in farm.py: edges between faces of round things (lathe, rod, sweep, ball, shell) are soft up to 75 degrees, blocks stay crisp from 40, glass needles always. It runs before triangulating; farm_look.py uses it too, so previews shade like the game.
+- shell(grid, depth): one closed skin instead of rows of hulls, for leaves and husks. Rows of hulls never shade smoothly and show seams.
+
+## v2.37 – picked looks for pipes, bottles, gases and region items (user, Dec 24: picks, and "a lot of those need face smoothing")
+- Built from the picks: pport B with the wheel on the front, cond B, pump B, sep C with A's turbine, burn A with a round mouth, charg B, sock C, tank C with frames tight to the spheres; sap B, quartz B and ember A without crystals growing through each other, lode B, steel C, resin C, lam B. The rest stays A. salt, harm and turb had no pick: their old looks, smoothed, stay until the second round (picker, keys salt2, harm2, turb2) is answered.
+- zt.py: part() shades smooth with edges over 40 degrees sharp; fine() gives round things of more than 6 sides more of them. mats.py: pile() lays pieces by an exact test so none cuts another; melt() needs its wide smoothing, or dents show in the gloss.
+- Moving parts: the pump's beam rocks (js/93-pipes.js), the separator's wheel turns about the frame's depth (js/96-gases.js). Centres are in slots: after changing a model, change both.
+- tx/scr3_c.jpg is shared with the farm (places 6-8): paste only places 1-5 from models/gases.

@@ -14,18 +14,18 @@ GLOW = ('cool', 'hot', 'cool_water'); LAMP = 'lampm'
 ML[:] = list(M); MI.clear(); MI.update({k: i for i, k in enumerate(ML)})
 
 
-def bend(pts, rad, n=5):
+def bend(pts, rad, n=8):
     """Corner points -> the same way with rounded corners."""
     P = [V(p) for p in pts]; out = [P[0]]
     for a, b, c in zip(P, P[1:], P[2:]):
-        u, w = (a-b).normalized(), (c-b).normalized(); r = min(rad, (a-b).length*.5, (c-b).length*.5); s, e = b+u*r, b+w*r
+        u, w = (a-b).normalized(), (c-b).normalized(); n = max(n, 6); r = min(rad, (a-b).length*.5, (c-b).length*.5); s, e = b+u*r, b+w*r
         for i in range(n+1): t = i/n; out.append(s*(1-t)**2+b*2*t*(1-t)*.98+e*t*t+b*2*t*(1-t)*.02)
     return out+[P[-1]]
 
 
 def sweep(b, pts, r, m, seg=12, caps=True):
     """Tube along a way; r is one radius or one per point."""
-    P = [V(p) for p in pts]; t = bmesh.new(); R = []; up = None
+    P = [V(p) for p in pts]; seg = fine(seg, max(r) if isinstance(r, (list, tuple)) else r); t = bmesh.new(); R = []; up = None
     for i, p in enumerate(P):
         d = (P[min(i+1, len(P)-1)]-P[max(i-1, 0)]).normalized()
         if up is None: up = V((0, 0, 1)) if abs(d.z) < .9 else V((0, 1, 0))
@@ -35,6 +35,17 @@ def sweep(b, pts, r, m, seg=12, caps=True):
         for k in range(seg): f = t.faces.new((A_[k], A_[(k+1) % seg], B_[(k+1) % seg], B_[k])); f.material_index = MI[m]
     if caps:
         for q in (R[0], R[-1]): t.faces.new(q).material_index = MI[m]
+    bmesh.ops.recalc_face_normals(t, faces=t.faces); return b.add(t)
+
+
+def ring(b, c, ax, r0, r1, a0, a1, m, seg=16):       # a thick hoop along an axis
+    seg = fine(seg, r1); t = bmesh.new(); pr = ((a0, r0), (a0, r1), (a1, r1), (a1, r0)); R = []
+    for a, r in pr:
+        row = []
+        for k in range(seg): q = 2*math.pi*(k+.5)/seg; u, w = r*C_(q), r*S1(q); row.append(t.verts.new(V(c)+V(dict(x=(a, u, w), y=(w, a, u), z=(u, w, a))[ax])))
+        R.append(row)
+    for j in range(4):
+        for k in range(seg): t.faces.new((R[j][k], R[j][(k+1) % seg], R[(j+1) % 4][(k+1) % seg], R[(j+1) % 4][k])).material_index = MI[m+'_e' if j in (0, 2) and m+'_e' in MI else m]
     bmesh.ops.recalc_face_normals(t, faces=t.faces); return b.add(t)
 
 
@@ -109,14 +120,17 @@ def gauge(b, c, d, r=.75):      # sight glass: a lit window in a steel ring
 def lampb(b, c, d): c, d = V(c), V(d); b.rod(c, c+d*.25, .55, 'gun', 8); return b.rod(c+d*.2, c+d*.6, .36, 'lampm', 8)
 
 
-def m_port():        # one slot: a pump-house block with the pipe's mouth in front, meeting the bore of the pipe outside
-    b = B(); b.hull([(x, y, z) for x in (.5, 9.5) for y in (.6, 6.6) for z in (.4, 7.2)]+[(x, y, 9.0) for x in (1.8, 8.2) for y in (1.4, 5.6)], 'dark', .35, 'gun', ins=.7, dep=-.25, minA=14)
-    for x in (.35, 8.75): b.box(x, x+.9, 1.6, 5.6, .8, 8.0, 'steel', .18)
-    b.hull([(5+x, y, Z0+z) for x, z in ((-2.6, -1.3), (-1.3, -2.4), (1.3, -2.4), (2.6, -1.3), (2.6, 1.3), (1.3, 2.6), (-1.3, 2.6), (-2.6, 1.3)) for y in (6.2, 7.9)], 'green', .22)
-    t = B(); sweep(t, [(7.6, 0, Z0), (10, 0, Z0)], R0, 'pipe', caps=False); flange(t, 10)
+def m_port():        # one slot, a wellhead: a fat valve barrel, its hand wheel on the front over the pipe's mouth, which meets the bore of the pipe outside [picked: option B, valve on the front]
+    b = B(); b.box(.6, 9.4, .6, 8.6, .2, 1.3, 'dark', .25)
+    t = B(); sweep(t, [(6.4, 0, Z0), (10, 0, Z0)], R0, 'pipe', caps=False); flange(t, 10)
     for v in t.bm.verts: v.co = V((5-v.co.y, v.co.x, v.co.z))
-    b.add(t.bm); b.rod((5, 3.4, 8.8), (5, 3.4, 9.35), .5, 'steel_e', 8); b.lathe([(9.2, 1.9, 'green_e'), (9.32, 2.15, 'green'), (9.62, 2.15, 'green_e'), (9.72, 1.9, 'green')], seg=14, ax='z', c=(5, 3.4, 0))
-    gauge(b, (2.2, 6.5, 6.0), (0, 1, 0), .62); return lampb(b, (7.8, 6.5, 6.0), (0, 1, 0))
+    b.add(t.bm); b.lathe([(1.2, 3.3, 'steel_e'), (1.7, 3.3, 'steel'), (1.8, 2.7, 'pipe'), (6.9, 2.9, 'pipe_e'), (7.1, 3.4, 'steel_e'), (7.9, 3.4, 'steel'), (8.1, 2.6, 'pipe'), (9.1, 1.7, 'pipe_e'), (9.5, .9, 'steel_e')], seg=14, ax='z', c=(5, 4.2, 0))
+    b.bolts([(5+2.98*C_(k*math.pi/4+.39), 4.2+2.98*S1(k*math.pi/4+.39), 7.9) for k in range(8)], (0, 0, 1), .32, .3)
+    b.lathe([(6.2, 1.5, 'steel'), (7.3, 1.5, 'steel_e'), (7.5, .9, 'gun'), (8.2, .9, 'gun')], seg=12, ax='y', c=(5, 0, 6.6)); b.rod((5, 8.0, 6.6), (5, 9.5, 6.6), .38, 'steel_e', 8)
+    W = [V((5+2.15*C_(k*math.tau/24), 9.1, 6.6+2.15*S1(k*math.tau/24))) for k in range(25)]; sweep(b, W, .36, 'green', 8, caps=False)
+    for k in range(4): a = k*math.pi/2+.785; b.rod((5, 9.1, 6.6), (5+2.1*C_(a), 9.1, 6.6+2.1*S1(a)), .24, 'steel', 8)
+    for x in (.9, 7.7): b.hull([(x+a, y, z) for a in (0, 1.4) for y, z in ((1, 1.2), (7.6, 1.2), (5.4, 5), (3, 5))], 'green', .2)
+    return lampb(b, (8.4, 7.7, 1.9), (0, 1, 0))
 
 
 def m_jacket():      # two slots wide, one deep, two high: a steel plate wound with a coil that hugs the hot machine
@@ -131,47 +145,34 @@ def m_jacket():      # two slots wide, one deep, two high: a steel plate wound w
     b.box(8.2, 11.8, 6.4, 9.4, 17.0, 19.8, 'blue', .3); gauge(b, (9.2, 9.3, 18.5), (0, 1, 0), .6); return lampb(b, (11.0, 9.3, 18.5), (0, 1, 0))
 
 
-def m_cond():        # a full cube: finned cold stack over a catch basin; the draught fan on top turns (m_cond1)
-    b = B(); b.hull([(x, y, z) for x in (.5, 19.5) for y in (.5, 19.5) for z in (.4, 3.4)], 'dark', .45)
-    b.box(1.4, 18.6, 1.4, 18.6, 3.2, 4.3, 'steel', .22); b.box(3.0, 17.0, 3.0, 17.0, 4.2, 14.6, 'gun', .3)
-    for i in range(6): z = 5.2+i*1.55; b.box(2.0, 18.0, 2.0, 18.0, z, z+.42, 'coil', .08)
-    for x in (1.0, 17.2):
-        for y in (1.0, 17.2): b.box(x, x+1.8, y, y+1.8, 3.0, 15.6, 'steel', .3)
-    b.hull([(10+a*C_(k*math.pi/4+.3927), 10+a*S1(k*math.pi/4+.3927), z) for k in range(8) for a, z in ((9.6, 14.6), (9.6, 15.9))], 'dark', .3)
-    seg = 24; t = bmesh.new(); pr = ((8.7, 15.6, 'dark'), (8.7, 18.3, 'blue'), (8.9, 18.5, 'blue'), (8.9, 19.3, 'blue_e'), (8.2, 19.6, 'blue_e'), (7.8, 19.3, 'steel'), (7.6, 15.6, 'gun')); R = [[t.verts.new((10+r*C_(2*math.pi*k/seg), 10+r*S1(2*math.pi*k/seg), z)) for k in range(seg)] for r, z, _ in pr]
-    for j in range(len(pr)-1):
-        for k in range(seg): t.faces.new((R[j][k], R[j][(k+1) % seg], R[j+1][(k+1) % seg], R[j+1][k])).material_index = MI[pr[j][2]]
-    bmesh.ops.recalc_face_normals(t, faces=t.faces); b.add(t)
-    for a in range(3): u = V((C_(a*math.tau/3), S1(a*math.tau/3), 0)); b.rod(V((10, 10, 16.2))+u*1.2, V((10, 10, 16.2))+u*7.8, .28, 'steel', 6)
-    b.lathe([(15.8, 1.7, 'gun'), (16.9, 1.7, 'steel_e')], seg=10, ax='z', c=(10, 10, 0)); sweep(b, bend([(10, 18.4, 10), (10, 19.2, 10), (10, 19.2, 2.2), (10, 18.2, 2.2)], .8, 3), .55, 'coil', 8)
-    b.box(6.2, 8.4, 18.4, 19.4, 5.4, 12.2, 'steel', .2); b.box(6.7, 7.9, 19.3, 19.55, 6.0, 11.6, 'water', .04); return lampb(b, (13.4, 19.3, 1.9), (0, 1, 0))
+def m_cond():        # a full cube: louvred cooling tower on a round tank; the draught fan in its mouth turns (m_cond1) [picked: option B]
+    b = B(); b.lathe([(.2, 9.2, 'steel_e'), (.6, 9.5, 'pipe'), (4.6, 9.5, 'pipe_e'), (5.2, 8.6, 'steel_e')], seg=16, ax='z', c=(10, 10, 0)); ring(b, (10, 10, 0), 'z', 9.3, 9.8, 2, 2.9, 'blue')
+    b.lathe([(5, 5.0, 'gun'), (17.6, 3.6, 'gun')], seg=10, ax='z', c=(10, 10, 0))
+    for i in range(7): z = 6+i*1.75; r = 8.4-i*.42; b.lathe([(z, r, 'steel_e'), (z+.25, r+.2, 'steel'), (z+1.0, r-1.6, 'steel'), (z+1.05, r-2.2, 'gun')], seg=10, ax='z', c=(10, 10, 0))
+    b.lathe([(17.5, 4.3, 'blue_e'), (19.5, 5.4, 'blue_e'), (19.75, 5.3, 'blue_e'), (19.75, 4.9, 'steel'), (18.0, 4.5, 'black')], seg=10, ax='z', c=(10, 10, 0))
+    for k in range(5): a = k*math.tau/5+.3; b.hull([(10+r*C_(a+w), 10+r*S1(a+w), z) for w in (-.07, .07) for r, z in ((8.0, 5), (9.4, 5), (5.5, 18.6), (6.6, 18.6))], 'dark', .15)
+    b.box(8.2, 11.8, 18.6, 19.6, 1.4, 4.2, 'water', .1); return lampb(b, (15.6, 17.6, 3.6), (.5, .85, 0))
 
 
-def m_cond1():       # its rotor, round (10, 10)
-    b = B(); b.lathe([(16.9, 1.5, 'steel_e'), (17.2, 1.7, 'blue'), (18.3, 1.5, 'blue_e'), (18.7, .8, 'steel_e')], seg=10, ax='z', c=(10, 10, 0))
-    for k in range(7):
-        a = k*math.tau/7; u = V((C_(a), S1(a), 0)); w = V((-u.y, u.x, 0)); c = V((10, 10, 17.7))
-        b.hull([c+u*r+w*s*h+V((0, 0, s*q+e)) for r, h, q in ((1.2, .8, .5), (7.2, 1.55, .42)) for s in (-1, 1) for e in (-.09, .09)], 'steel', 0)
+def m_cond1():       # its fan, round (10, 10)
+    b = B(); b.lathe([(18.05, 1.0, 'gun'), (18.9, 1.1, 'blue_e'), (19.4, .7, 'steel_e')], seg=10, ax='z', c=(10, 10, 0))
+    for k in range(6):
+        a = k*math.tau/6; u = V((C_(a), S1(a), 0)); w = V((-u.y, u.x, 0)); c = V((10, 10, 18.8))
+        b.hull([c+u*r+w*s*h+V((0, 0, s*q+e)) for r, h, q in ((.8, .5, .35), (4.3, 1.1, .3)) for s in (-1, 1) for e in (-.07, .07)], 'steel', 0)
     return b
 
 
-def m_pump():        # bottom slab, 2 x 2 x 1: motor and pump house; the flywheel on the side turns (m_pump1)
-    b = B(); b.hull([(x, y, z) for x in (.5, 19.5) for y in (.5, 19.5) for z in (.2, 1.4)], 'dark', .3)
-    b.lathe([(1.4, 3.0, 'steel_e'), (1.8, 3.5, 'dark'), (8.0, 3.5, 'steel_e'), (8.4, 3.0, 'steel')], seg=14, ax='y', c=(12.6, 0, 5.0))
-    for k in range(4): b.lathe([(2.6+k*1.35, 3.5, 'steel'), (2.65+k*1.35, 3.85, 'steel_e'), (3.15+k*1.35, 3.85, 'steel_e'), (3.2+k*1.35, 3.5, 'steel')], seg=14, ax='y', c=(12.6, 0, 5.0))
-    b.box(10.2, 15.0, 2.4, 7.6, 1.2, 2.6, 'steel', .2); b.rod((12.6, 8.2, 5.0), (12.6, 10.6, 5.0), .8, 'steel_e', 8)
-    b.hull([(12.6+4.1*C_(k*math.pi/5), y, 5.1+4.1*S1(k*math.pi/5)) for k in range(10) for y in (10.4, 13.6)], 'blue', .3); b.lathe([(13.4, 3.0, 'steel_e'), (13.9, 3.0, 'steel'), (14.3, 2.2, 'steel_e'), (14.4, 1.6, 'gun')], seg=12, ax='y', c=(12.6, 0, 5.1)); b.bolts([(12.6+2.6*C_(k*math.pi/4), 13.85, 5.1+2.6*S1(k*math.pi/4)) for k in range(8)], (0, 1, 0), .26, .25)
-    sweep(b, bend([(12.6, 14.0, 5.1), (12.6, 17.0, 5.1), (12.6, 17.0, .4)], 2.2, 5), 1.55, 'pipe', 12); b.lathe([(.3, 2.4, 'pipe_e'), (1.0, 2.4, 'pipe_e'), (1.2, 1.6, 'pipe')], seg=12, ax='z', c=(12.6, 17.0, 0))
-    sweep(b, bend([(9.6, 12.0, 6.6), (4.4, 12.0, 6.6), (4.4, 17.2, 6.6), (4.4, 17.2, 1.0)], 2.0, 5), 1.15, 'coil', 10); b.box(2.6, 6.2, 15.4, 19.0, 1.0, 3.6, 'steel', .3)
-    b.box(1.4, 5.0, 1.6, 8.6, 1.2, 4.0, 'steel', .28); b.box(15.6, 18.8, 16.4, 18.9, 1.2, 4.6, 'dark', .25); gauge(b, (16.5, 18.8, 3.0), (0, 1, 0), .55); return lampb(b, (18.0, 18.8, 3.0), (0, 1, 0))
+def m_pump():        # bottom slab, 2 x 2 x 1: two plungers; the beam over them rocks (m_pump1) [picked: option B]
+    b = B(); b.box(.5, 19.5, .5, 19.5, .1, 1.3, 'dark', .3)
+    for y in (4.4, 15.6): b.lathe([(1.2, 3.4, 'steel_e'), (1.8, 3.4, 'steel'), (2.0, 2.8, 'pipe'), (5.2, 2.8, 'pipe_e'), (5.6, 3.2, 'blue'), (6.2, 3.0, 'blue_e'), (6.3, 1.25, 'steel_e'), (6.3, .95, 'black'), (5.4, .95, 'black')], seg=14, ax='z', c=(12.4, y, 0))
+    for x in (10.6, 13.6): b.hull([(x+a, y, z) for a in (0, .7) for y, z in ((7.4, 1.2), (12.6, 1.2), (11, 8.6), (9, 8.6))], 'steel', .15)
+    b.rod((10.2, 10, 8.0), (14.7, 10, 8.0), .8, 'gun', 10)
+    sweep(b, bend([(9.6, 4.4, 2.8), (5.6, 4.4, 2.8), (5.6, 15.6, 2.8), (9.6, 15.6, 2.8)], 2, 5), 1.2, 'coil', 10); b.box(1.4, 4.2, 7, 13, 1.2, 5.8, 'steel', .35); gauge(b, (5.6, 16.7, 2.8), (0, 1, 0), .6); return lampb(b, (17.6, 19.2, 1.0), (0, 1, 0))
 
 
-def m_pump1():       # flywheel on the motor's far end, turning round x = 7.2, axis along x at y 5.1, z 5.0
-    b = B(); c = (0, 5.1, 5.0); seg = 20; t = bmesh.new(); pr = ((6.1, 3.0, 'steel'), (6.1, 3.9, 'blue_e'), (7.3, 3.9, 'blue_e'), (7.3, 3.0, 'steel')); R = [[t.verts.new((x, 5.1+r*C_(2*math.pi*k/seg), 5.0+r*S1(2*math.pi*k/seg))) for k in range(seg)] for x, r, _ in pr]
-    for j in range(4):
-        for k in range(seg): t.faces.new((R[j][k], R[j][(k+1) % seg], R[(j+1) % 4][(k+1) % seg], R[(j+1) % 4][k])).material_index = MI[pr[j][2]]
-    bmesh.ops.recalc_face_normals(t, faces=t.faces); b.add(t); b.rod((5.8, 5.1, 5.0), (9.3, 5.1, 5.0), .8, 'steel_e', 8)
-    for k in range(5): a = k*math.tau/5; b.rod((6.7, 5.1, 5.0), (6.7, 5.1+3.2*C_(a), 5.0+3.2*S1(a)), .38, 'steel', 6)
+def m_pump1():       # the beam with its two plunger rods, rocking round x at y 10, z 8.0
+    b = B(); b.hull([(x, y, z) for x in (11.5, 13.4) for y, z in ((3.4, 7.3), (16.6, 7.3), (16.6, 8.3), (3.4, 8.3), (10, 9.3))], 'blue', .2)
+    for y in (4.4, 15.6): b.rod((12.45, y, 5.6), (12.45, y, 7.6), .6, 'steel_e', 10)
     return b
 
 

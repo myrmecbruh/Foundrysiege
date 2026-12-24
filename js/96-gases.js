@@ -36,7 +36,7 @@ function turbGen(b,m){return b.mods.find(g=>g.k==='gencore'&&!g.ghost&&!g.ko&&ht
 try{if(gl&&TXR.P){const K={},I=['tank','tanko','tankn','botl','amp'],H={};setInit('gas',GSM,GSB64,K,'gases');setInit('scr3',SCRM,SCRB64,SCK3,'screen pictures 3');for(const k of I){ITK[k]=K[k];H[k]=GSM[k]}fabHeights(H,GSB64);
  for(const k of GAS_K){const a='m_'+k,b=a+'1';TXR.vao[k+'0']=TXR.vao[K[a]];if(GSM[b])TXR.vao[k+'1']=TXR.vao[K[b]];TXM[k]={m:[GSM[a],GSM[b]||[0,0]]};TXL.of[k]='gas';Object.defineProperty(TXR.tex,k,{get:()=>TXR.tex.gas,enumerable:false})}}}catch(e){console.error('gas models off:',e)}
 {const _l=txLook;txLook=(b,m)=>m.k==='burn'?[m.on?.85+.15*Math.sin(time*8+m.vx[0][0]):m.fuel>0?.25:.03,m.on?2:0]:m.k==='turb'?[m.on?1:.1,m.on?2:0]:m.k==='sep'?[m.on?1:.15,m.on?2:b.npf>0?1:0]:_l(b,m);
- const _t=txTurn;txTurn=(m,A,T)=>m.k==='turb'||m.k==='sep'?(m._w=(m._w||0)+((m.on?1:0)-(m._w||0))*.03,m._a=paused?m._a||0:(m._a||0)+m._w*.35,m.k==='turb'?txSpin(A,0,[0,.5,.53],m._a):txSpin(A,1,[1.34,0,.7],m._a)):_t(m,A,T)}
+ const _t=txTurn;txTurn=(m,A,T)=>m.k==='turb'||m.k==='sep'?(m._w=(m._w||0)+((m.on?1:0)-(m._w||0))*.03,m._a=paused?m._a||0:(m._a||0)+m._w*.35,m.k==='turb'?txSpin(A,0,[0,.5,.53],m._a):txSpin(A,1,[.5,0,.62],m._a)):_t(m,A,T)}
 // ---------- panels and the Power view ----------
 const flMiss=(b,m)=>{const r=flRec(b,m.k),k=r&&r.fl&&Object.keys(r.fl).find(k=>!flHas(b,k));return k?k==='heat'?'needs heat. Fit a burner in this frame, or pipe heat in from one':'needs '+FLUID[k].n.toLowerCase()+' from its pipes. '+(k==='lm'?'Run a pipe from the hull of the HQ, or bring bottles to an emptier':''):null};
 {const _i=vmIdle;vmIdle=function(b,m){if(m.on)return null;const n=MOD[m.k].n,s=b.st;

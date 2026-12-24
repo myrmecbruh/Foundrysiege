@@ -1,6 +1,7 @@
 """Pictures of the designs for the model picker, front and back: designs=flame.py extra=flame_look.py views=x. Same view and light as options/scripts/opt_look.py."""
 for c in list(TG.values())+[WL, FX, VM]: c.hide_render = True
 O_ = os.path.join(os.path.dirname(BASE), 'look'); os.makedirs(O_, exist_ok=True); import json
+for k in ITEMS: smooth(PARTS[k]['m'].data)
 print('RES', json.dumps({d: [sum(len(p.vertices)-2 for q in '012' for p in PARTS[d+q]['m'].data.polygons)]+[[round(f(v.co[i] for q in '012' for v in PARTS[d+q]['m'].data.vertices), 1) for f in (min, max)] for i in range(3)] for d in 'ABC'}))
 scn.world = W_st; ST.hide_render = False; scn.render.film_transparent = True; scn.render.use_compositing = False; scn.render.image_settings.color_mode = 'RGBA'; scn.render.resolution_x = scn.render.resolution_y = 560
 for o in ST.objects: o.data.energy *= .6; o['m0'] = [x for r in o.matrix_world for x in r]
