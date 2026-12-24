@@ -12,36 +12,36 @@ box8 = lambda x0, x1, y0, y1, z0, z1, c=1: [(x, y, z) for z in (z0, z1) for x, y
 
 def bed(b, m='dark'):       # chamfered plate that fits the frame's top, with a bearing ring
     b.hull(box8(.6, 19.4, .6, 19.4, .3, 2.3, 2.2), m, .35, 'gun', ins=.8, dep=-.2, minA=60)
-    b.lathe([(2.2, 7.6, 'steel_e'), (2.7, 7.9, 'steel'), (3.7, 7.9, 'steel_e'), (4.1, 7.2, 'gun')], seg=20, ax='z', c=(10, 10, 0)); return b
+    b.lathe([(2.2, 7.6, 'steel_e'), (2.7, 7.9, 'steel'), (3.7, 7.9, 'steel_e'), (4.1, 7.2, 'gun')], seg=24, ax='z', c=(10, 10, 0)); return b
 
 
 # ---------- A: twin tanks and a long lance ----------
 def A0():
     b = bed(B())
-    for x, y in ((3.1, 3.1), (16.9, 3.1), (3.1, 16.9), (16.9, 16.9)): b.lathe([(2.0, 1.75, 'steel_e'), (2.3, 1.75, 'red'), (4.0, 1.75, 'red_e'), (4.5, 1.2, 'steel_e'), (4.9, .5, 'steel_e')], seg=6, ax='z', c=(x, y, 0))
+    for x, y in ((3.1, 3.1), (16.9, 3.1), (3.1, 16.9), (16.9, 16.9)): b.lathe([(2.0, 1.75, 'steel_e'), (2.3, 1.75, 'red'), (4.0, 1.75, 'red_e'), (4.5, 1.2, 'steel_e'), (4.9, .5, 'steel_e')], seg=12, ax='z', c=(x, y, 0))
     return lampb(b, (10, 19.2, 1.3), (0, 1, 0))
 
 
 def A1():
-    b = B(); b.lathe([(4.0, 6.9, 'gun'), (4.3, 7.1, 'dark'), (5.3, 7.1, 'dark_e'), (5.6, 6.6, 'dark')], seg=18, ax='z', c=(10, 10, 0))
+    b = B(); b.lathe([(4.0, 6.9, 'gun'), (4.3, 7.1, 'dark'), (5.3, 7.1, 'dark_e'), (5.6, 6.6, 'dark')], seg=24, ax='z', c=(10, 10, 0))
     for s in (-1, 1):       # cheeks that carry the hinge
         b.hull([(10+s*x, y, z) for x in (3.7, 5.3) for y, z in ((6.4, 5.4), (15.2, 5.4), (15.0, 7.6), (13.2, 13.0), (10.0, 13.6), (7.4, 11.0))], 'red', .28, 'red', ins=.5, dep=-.16, minA=14)
-        b.rod((10+s*5.1, HY, HZ), (10+s*6.0, HY, HZ), 1.35, 'steel_e', 10); b.rod((10+s*5.9, HY, HZ), (10+s*6.3, HY, HZ), .6, 'gun', 6)
+        b.rod((10+s*5.1, HY, HZ), (10+s*6.0, HY, HZ), 1.35, 'steel_e', 16); b.rod((10+s*5.9, HY, HZ), (10+s*6.3, HY, HZ), .6, 'gun', 6)
         c = (10+s*3.45, 4.9, 0)     # resin tanks
-        b.lathe([(5.4, 2.2, 'steel_e'), (6.0, 3.0, 'gun_'), (14.6, 3.0, 'gun__e'), (15.8, 2.1, 'gun_'), (16.3, .9, 'steel_e'), (16.9, .8, 'brass')], seg=12, ax='z', c=c)
-        for z in (7.0, 12.8): b.lathe([(z, 3.0, 'steel'), (z+.1, 3.28, 'steel_e'), (z+.9, 3.28, 'steel'), (z+1.0, 3.0, 'steel')], seg=12, ax='z', c=c)
+        b.lathe([(5.4, 2.2, 'steel_e'), (6.0, 3.0, 'gun_'), (14.6, 3.0, 'gun__e'), (15.8, 2.1, 'gun_'), (16.3, .9, 'steel_e'), (16.9, .8, 'brass')], seg=18, ax='z', c=c)
+        for z in (7.0, 12.8): b.lathe([(z, 3.0, 'steel'), (z+.1, 3.28, 'steel_e'), (z+.9, 3.28, 'steel'), (z+1.0, 3.0, 'steel')], seg=18, ax='z', c=c)
         b.box(10+s*3.45-.55, 10+s*3.45+.55, 1.5, 2.3, 8.4, 12.4, 'resin', .1)
         for z in (8.1, 12.4): b.box(10+s*3.45-.85, 10+s*3.45+.85, 1.35, 2.4, z, z+.4, 'steel', .08)
-        sweep(b, bend([(10+s*3.45, 4.9, 16.6), (10+s*3.45, 4.9, 18.0), (10+s*1.3, 8.0, 18.0), (10+s*1.3, 9.6, 13.6)], 1.6, 3), .5, 'coil', 6)
+        sweep(b, bend([(10+s*3.45, 4.9, 16.6), (10+s*3.45, 4.9, 18.0), (10+s*1.3, 8.0, 18.0), (10+s*1.3, 9.6, 13.6)], 1.6, 5), .5, 'coil', 10)
     b.box(7.2, 12.8, 6.6, 9.4, 5.4, 9.2, 'dark', .3); return b
 
 
 def A2():
-    b = B(); b.hull(box8(6.9, 13.1, 8.6, 14.4, 9.7, 13.7, .8), 'dark', .25, 'gun', ins=.5, dep=-.15, minA=8); b.rod((5.6, HY, HZ), (14.4, HY, HZ), .95, 'steel', 10)
-    c = (10, 0, HZ); b.lathe([(14.2, 2.1, 'steel_e'), (14.9, 2.1, 'steel'), (15.0, 1.55, 'gun'), (22.6, 1.45, 'gun'), (22.8, 1.8, 'steel_e'), (23.6, 1.9, 'blued'), (26.4, 2.7, 'blued_e'), (26.7, 2.6, 'blued'), (25.0, 1.5, 'black'), (24.2, .7, 'pilot')], seg=12, ax='y', c=c)
-    for y in (16.2, 18.5, 20.8): b.lathe([(y, 1.5, 'steel'), (y+.1, 2.15, 'steel_e'), (y+.9, 2.15, 'steel'), (y+1.0, 1.5, 'steel')], seg=10, ax='y', c=c)
+    b = B(); b.hull(box8(6.9, 13.1, 8.6, 14.4, 9.7, 13.7, .8), 'dark', .25, 'gun', ins=.5, dep=-.15, minA=8); b.rod((5.6, HY, HZ), (14.4, HY, HZ), .95, 'steel', 14)
+    c = (10, 0, HZ); b.lathe([(14.2, 2.1, 'steel_e'), (14.9, 2.1, 'steel'), (15.0, 1.55, 'gun'), (22.6, 1.45, 'gun'), (22.8, 1.8, 'steel_e'), (23.6, 1.9, 'blued'), (26.4, 2.7, 'blued_e'), (26.7, 2.6, 'blued'), (25.0, 1.5, 'black'), (24.2, .7, 'pilot')], seg=18, ax='y', c=c)
+    for y in (16.2, 18.5, 20.8): b.lathe([(y, 1.5, 'steel'), (y+.1, 2.15, 'steel_e'), (y+.9, 2.15, 'steel'), (y+1.0, 1.5, 'steel')], seg=18, ax='y', c=c)
     b.hull([(x, y, z) for x, z in ((8.0, 14.0), (12.0, 14.0), (8.6, 14.9), (11.4, 14.9)) for y in (13.0, 21.6)], 'red', .18); b.hull([(10+s*x, y, z) for s in (-1, 1) for x, z in ((.3, 13.4), (.3, 14.2)) for y in (15, 21)], 'steel', .06)
-    b.rod((10, 13.6, 8.9), (10, 25.4, 8.9), .5, 'brass', 8); b.rod((10, 25.2, 8.9), (10, 26.2, 9.3), .72, 'steel_e', 8); b.rod((10, 26.0, 9.2), (10, 26.5, 9.4), .4, 'pilot', 8)
+    b.rod((10, 13.6, 8.9), (10, 25.4, 8.9), .5, 'brass', 10); b.rod((10, 25.2, 8.9), (10, 26.2, 9.3), .72, 'steel_e', 10); b.rod((10, 26.0, 9.2), (10, 26.5, 9.4), .4, 'pilot', 10)
     for y in (17.0, 22.4): b.box(9.4, 10.6, y, y+.7, 8.4, 10.4, 'steel', .1)
     return b
 
@@ -99,3 +99,8 @@ def C2():
 ITEMS = [d+p for d in 'ABC' for p in '012']; SMALL = ()
 FN = {k: globals()[k] for k in ITEMS}
 for i_ in ITEMS: CON[i_] = (lambda f: lambda: part('m', f()))(FN[i_]); RIG[i_] = lambda a, b, t: None
+
+
+def smooth(me):     # round surfaces run smoothly, edges over 40 degrees stay crisp: every round part needs 10 sides or more
+    for f in me.polygons: f.use_smooth = True
+    me.set_sharp_from_angle(angle=40*D2R)
