@@ -3,7 +3,7 @@ Drone: decimetres, x right, y forward, z up, its feet at 0. Pieces: body, one du
 Bay: slot space x 10, two slots wide and deep, one high; the drone's feet stand at DECK. Bay piece 1 slides along y."""
 import math
 _b = open(os.path.join(ROOT, 'bottles/scripts/bottles.py'), encoding='utf-8').read(); exec(compile(_b.split('# ---------- modules')[0], 'bottles_head', 'exec'), globals())
-M['lmet'] = plain('lmet', '#a99fc0', 1, .06); M['eye'] = plain('hot_eye', '#ffd98a', 0, .4, 4); M['strip'] = plain('cool_strip', '#cfeaff', 0, .4, 2)
+M['lmet'] = plain('lmet', '#4a4163', 1, .08); M['eye'] = plain('hot_eye', '#ffd98a', 0, .4, 4); M['strip'] = plain('cool_strip', '#cfeaff', 0, .4, 2)
 GLOW = ('cool', 'hot', 'cool_water', 'cool_volt', 'hot_charge', 'hot_eye', 'cool_strip')
 ML[:] = list(M); MI.clear(); MI.update({k: i for i, k in enumerate(ML)})
 DECK = 4.3

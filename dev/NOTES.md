@@ -834,3 +834,9 @@ Test: node dev/world-test.js [dir] [screenshot prefix].
 - zt.py: part() shades smooth with edges over 40 degrees sharp; fine() gives round things of more than 6 sides more of them. mats.py: pile() lays pieces by an exact test so none cuts another; melt() needs its wide smoothing, or dents show in the gloss.
 - Moving parts: the pump's beam rocks (js/93-pipes.js), the separator's wheel turns about the frame's depth (js/96-gases.js). Centres are in slots: after changing a model, change both.
 - tx/scr3_c.jpg is shared with the farm (places 6-8): paste only places 1-5 from models/gases.
+
+## v2.38 – tri-copter and bay B (user's picks, Dec 24: bay B; drone "tri-copter with folding hybrid landing gear/pickup claw (no suction cup)", then version A, the orange peel; "a lot of those need face smoothing")
+- models/drone look D: body, three ducts and rotors, three legs (curved shells). DR_P in 97-drones.js places them; drPut's `claw` 0 = standing on the shells' points, 1 = shut into a bowl round the load (piece liq, scaled evenly).
+- Claw: open over a heap and to land, shut otherwise, half open to pour. The drone now hovers right above its heap (no probe in front).
+- Bay piece 1 is the plug in the middle: it rises .25 m into the parked drone's belly.
+- Smooth surfaces: turned shapes have 24 sides or more, edges under 32 degrees are shaded smooth.
