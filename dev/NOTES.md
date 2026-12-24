@@ -834,3 +834,13 @@ Test: node dev/world-test.js [dir] [screenshot prefix].
 - zt.py: part() shades smooth with edges over 40 degrees sharp; fine() gives round things of more than 6 sides more of them. mats.py: pile() lays pieces by an exact test so none cuts another; melt() needs its wide smoothing, or dents show in the gloss.
 - Moving parts: the pump's beam rocks (js/93-pipes.js), the separator's wheel turns about the frame's depth (js/96-gases.js). Centres are in slots: after changing a model, change both.
 - tx/scr3_c.jpg is shared with the farm (places 6-8): paste only places 1-5 from models/gases.
+
+## v2.40 – frames and their power (user, Dec 24: a playtester didn't see that frames side by side share no power; "2&3 - experienced players can move or delete the hookup if needed before welding"; "color-code ghosts")
+- The rule stays: every frame needs its own hookup. js/98-hookups.js.
+- place() by the player (not quiet) of a frame, preset or blueprint beside a frame that has power, or will have once its ghosts are welded, adds a power hookup ghost where it links (ahPlan). If no slot reaches, the neighbour gets one too (m.for = 'x,y' of the new frame) and loses it when that frame or its hookup goes. Nothing is added when what it has already links, or when none of its modules use power.
+- m.auto: until paid it moves when you click elsewhere with Module > Power hookup (in an unwelded frame too), steps aside for other modules, and Disassemble takes it off. Code that asks "is this frame empty" must allow for it: b.mods.every(m=>m.auto).
+- Ghost colours: txFam(k) = tint number of the family, colours in the shader of 32-textured.js. In hand it is still green = fits, red = doesn't. Built ghost frames are steel. New families need a line in GHF and a colour in the shader.
+- No power: ahScan lists built frames without power and why; an open plug (models/plug, Blender + Photoshop) hangs on two corner posts, at the seam to a powered neighbour, its lamp blinks (ahBlink; relays and hookups without power blink too), and a line says what to do. An empty frame only counts beside a powered one.
+- models/plug/scripts: plug.py uses cable.py's materials and bake; make_plug.ps1 runs all (needs cable.py, cable_pack.py, cable_ps.jsx beside it). Layered file on the PC: foundry-siege-models/plug/ps/plug.psd.
+- Which slot, the plug's look, words and colours' exact shades are [slop].
+- Test: node dev/hookup-test.js . [screenshot prefix] (40 s).
