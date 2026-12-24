@@ -717,3 +717,13 @@ Test: node dev/world-test.js [dir] [screenshot prefix].
 - Day: GRS.daylen 720, DAWN 7.5 h. Saves keep the hour (SV_W.hour); a stored 480 is replaced once.
 - dpAim() in 90-views.js: the deposit under the crosshair, shown in the same box as the Power view's text.
 - Test: node dev/lane-ghost-test.js . [picture prefix]
+
+## v2.22 – player drones (user [gospel]: collecting what enemies drop is a top job of player drones; look, numbers and rules are [slop])
+- js/97-drones.js, data js/97-drones-data.js, models/drone. Module bay (Logistics, tier 2, slab in the top layer, open sky, 6 MW). Test: node dev/drones-test.js . [picture prefix]
+- One drone per bay, in m.dr, saved with the module. States dock, go, load, give, back. Numbers in DR: reach 80 m, 8 aboard, 10 m/s, flies 150 s on a 30 s charge.
+- It takes heaps from LQ.L (q._by = the module that claimed it) and pours into inv.lm at the HQ. Stays 16 m from living enemies; enemies ignore it. Heaps under a landmark's roof are left to the player.
+- drTop(x,z) = true height of whatever stands there, landmarks included. The drone climbs first, then crosses.
+- Drone meshes stand at true heights: keys that begin with 'drone' get _lf 0 in 32-textured.js, like cables.
+- A bay that is lost drops its drone's load as a heap. The hum is m_fan played faster; it has no recording of its own.
+- New jobs for drones: add a state beside go/load in drOne, and a reason in W_ for the Power view.
+- dev/icons.mjs draws the bay with its drone on it.

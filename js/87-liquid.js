@@ -12,7 +12,7 @@ function lqDrop(x,y,n,at,h){[x,y]=lqSpot(x,y);let q=null,bd=LQ.L.length>=LQ.max?
 function lqDie(t){const n=t.nest?LQ.nest:Math.floor(EN[t.t].cost+Math.random());if(!n)return;const k=t.nest?'fabricator':FOE_KIND[t.t],h=t.nest?-t.x*.7:t.vh??t.hd??0,s=EF_STAIN[k],[x,z]=efAt((t.nest?t.cx:t.x)*S,(t.nest?t.cy:t.y)*S,h,s[0],s[1]);lqDrop(x/S,z/S,n,time+FXD_HEAD.anim[k].melt[1]-.4,h)}
 {const _h=hurt;hurt=function(t){const was=t.dead||(t.nest&&!nests.includes(t));_h.apply(this,arguments);if(!was&&(t.nest?!nests.includes(t):t.dead&&t.t in EN))lqDie(t)}}
 function lqStep(dt){if(P.dead>0)return;for(const q of LQ.L){if(q.at>time)continue;if(!q.f){if(Math.hypot(q.x*S-P.x,q.y*S-P.z)>LQ.near||P.y>3)continue;if(packRoom('lm')<1){if(time-LQ.said>8){LQ.said=time;toast('Backpack full: the liquid metal stays where it is',1)}continue}q.f=1e-3}
-  q.f+=dt/LQ.fly;if(q.f<1)continue;const m=packAdd('lm',q.n);q.n-=m;q.f=0;if(m){snd('p_item',{rate:.8});if(!LQ.told){LQ.told=1;toast(ic('lm')+' Liquid metal. Only enemies leave it behind. Store it in the HQ: a pipe that ends at its hull draws it out, for piercing rounds')}}}
+  q.f+=dt/LQ.fly;if(q.f<1)continue;const m=packAdd('lm',q.n);q.n-=m;q.f=0;if(m){snd('p_item',{rate:.8});if(!LQ.told){LQ.told=1;toast(ic('lm')+' Liquid metal. Only enemies leave it behind. Store it in the HQ (from tier 2 on, a Drone bay\'s drone fetches it for you): a pipe that ends at its hull draws it out, for piercing rounds')}}}
  LQ.L=LQ.L.filter(q=>q.n>0)}
 {const _s=step;step=function(dt){_s(dt);if(!over)lqStep(dt)};const _n=newGame;newGame=function(){LQ.L=[];LQ.told=0;return _n.apply(this,arguments)}}
 SV_W.liquid=[()=>LQ.L.map(({x,y,n,at,h})=>({x,y,n,at,h})),v=>LQ.L=(v||[]).map(q=>({...q,f:0}))];
@@ -21,6 +21,6 @@ const lqSize=n=>Math.min(1.2,.37*Math.cbrt(n));
 function lqDraw(T){if(!FOE.ok)return;if(!FOE.K.lm){const u=Uint8Array.from(atob(LQ_B64),c=>c.charCodeAt(0)),v=foeVao(u,LQ_HEAD);FOE.K.lm={h:{scale:LQ_HEAD.scale,F:1},t:FOE.K.stalker.t,L:[v,v,v,v]};FOE_SET.lm={lod:[1e9,1e9,1e9],r:1.4}}
  for(const q of LQ.L){if(q.at>T)continue;let x=q.x*S,z=q.y*S,y=.012;if(Math.hypot(x-P.x,z-P.z)>130)continue;const up=Math.min(1,(T-q.at)/1.4),e=up*up*(3-2*up),s=lqSize(q.n)*(.6+.4*e),w=Math.sin(T*1.7+q.x*3)*.05;let f=Math.max(.03,e*(1+w)),k=s*(1-w*.4);
   if(q.f>0){const a=q.f*q.f;x+=(P.x-x)*a;z+=(P.z-z)*a;y+=Math.sin(q.f*PI*.6)*.9;k*=1-.75*a;f=1+q.f}
-  if(Math.hypot(x-P.x,z-P.z)<45)dlHold([x,y+.35+k*.5,z],2.2+2.2*s,DL_MAG,(1.3+.25*Math.sin(T*2.3+q.y))*e); // a faint light, so it can be found at night
+  if(Math.hypot(x-P.x,z-P.z)<45)dlHold([x,y+.35+k*.5,z],2.2+2.2*s,DL_MAG,(1.3+.25*Math.sin(T*2.3+q.y))*e*(q._by&&q._by.dr&&q._by.dr.s==='load'?.4:1)); // a faint light (fainter under a drone, which it would flood), so it can be found at night
   foeAdd('lm',x,y,z,q.h+(q.f||0)*4,f,0,0,0,0,-k)}}
 {const _z=zhDraw;zhDraw=function(T){_z(T);lqDraw(T)}}

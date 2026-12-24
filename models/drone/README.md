@@ -1,0 +1,10 @@
+# Player drone and Drone bay
+
+Three looks, all [slop]: A twin-duct gunship (in the game), B one great ring round a tank, C flat beetle with four ducts.
+
+1. `scripts/drone.py` builds the pieces (body, duct, rot, probe, liq, bay, bay1). `python3 -W ignore -I scripts/zt.py -- key=val…` with `whole=1` also gives the drone on its bay and the drone alone.
+2. `scripts/drone_bake.py`, `drone_pack.py` in Blender, then `make_drone.ps1` (runs `drone.jsx` in Photoshop).
+3. Results: `97-drones-data.js` to js/, `drone_c/n/m.jpg` to tx/. Redraw `tx/icons.webp` with `dev/icons.mjs`.
+4. Shadow: `scripts/drone_shade.py`, then `models/enemy_fx/fx_shadow.jsx`, to `tx/fx_shade_drone.png`.
+
+To put another look in the game: bake it with its letter, and change `DR_P` in js/97-drones.js to that look's SPEC (places of the ducts and the probe).
