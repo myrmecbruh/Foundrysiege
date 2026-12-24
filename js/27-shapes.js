@@ -10,7 +10,7 @@
  Object.assign(MOD.filter,{v:box(0,1,0,2,0,1),rule:'outer',d:'An air handler on an outer face. Cleans smoke out of the air and lowers Threat while it runs (half the cleaning without a fan touching it).'});
  Object.assign(MOD.furnace,{v:box(0,1,0,1,0,0).concat([[0,0,1],[1,0,1],[0,1,1],[1,0,2]]),d:'Stepped furnace with a chimney. Ore to plates, 15/min. Half speed unless a fan touches it.'});
  Object.assign(MOD.gencore,{v:box(0,1,0,1,0,0).concat([[0,0,1],[0,1,1]]),d:'Engine block with a raised head. Burns 15 coal/min for 40 MW (half without a fan). Needs a power hookup to export.'});
- Object.assign(MOD.power,{rule:'outer',d:'Any outer face. Connects the frame to the power grid; every powered module needs one.'});
+ Object.assign(MOD.power,{rule:'outer',d:'Any outer face. Gives this frame power; every frame with powered modules needs its own. Links to the HQ within 34 m, a relay within 12 m, or the hookup of another frame within 3 m. Touching frames do not share power without it.'});
  Object.assign(MOD.repair,{v:[[0,0,0],[0,0,1],[0,0,2]],d:'A docking mast for a repair drone: heals the frame and its modules 5 HP/s, using 1 iron plate per 25 HP from storage.'});
  Object.assign(MOD.sw,{rule:'outer',d:'Any outer face. Runs the frame only when its rule is true (click it to set it).'});
  // one model for both ports: same housing, opposite markings and belt direction
