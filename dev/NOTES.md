@@ -717,3 +717,14 @@ Test: node dev/world-test.js [dir] [screenshot prefix].
 - Day: GRS.daylen 720, DAWN 7.5 h. Saves keep the hour (SV_W.hour); a stored 480 is replaced once.
 - dpAim() in 90-views.js: the deposit under the crosshair, shown in the same box as the Power view's text.
 - Test: node dev/lane-ghost-test.js . [picture prefix]
+
+## v2.22 – ground cover of the six regions, big props checked for holes (user, Dec 24: "Add all"; "Check big props for water tightness")
+- 24 new plants, four a region: meshes dev/flora/region_geo.py, packed by `python3 dev/flora/pack_game.py -- js/55-flora-data.js regions` (keeps the 18 others; a list of kinds works too). Looks are the FLORA lines in js/16-grass.js, who grows where is HAB 5 to 10. No pictures: patterns from js/56-flora-patterns.js.
+- floraH: in a region its own kinds grow everywhere, also round stone and ore; the plateau's kinds no longer mix in.
+- `tide` on a kind turns it the way the frozen sea ran (rgTide), give or take that much: Glass Surf's blades, drops and wavelets.
+- `fade` is the height over which a foot melts into the soil. Low kinds need a small one (.01 to .02 m), or they vanish as a whole.
+- Holes: models/regions/check_tight.py now looks at every model, the light and the far ones too (434). Models for the far distance (_f, never seen from nearer than about 55 m) may have up to 10% of rays end inside, the others 6% as before; the highest far one is a shell's open mouth (rgsD_f, 9.3%).
+- Real faults found: the vase sponges' inner wall cut through the flared rim (grow_reef.py, now under .4%), and three breaking waves whose foot hung over a whirlpool or slope by up to 5.8 m (rgRests in js/86-landmarks.js turns such places down).
+- `python3 models/regions/finish_regions.py <dir> . mesh` swaps in new meshes and leaves the pictures alone.
+- Error fixed (since v2.18, the frame broke off half drawn): the rising drops of Lodestone Thicket (rgRise) were drawn before their picture (rge) was asked for, 45 to 75 m from a pool. Whatever is drawn with another letter's model must ask rgPics for that letter first.
+- Timed on Gladiator (RTX 2080 Super, 2534 x 1347): the plants of a region cost .2 to .4 ms a frame (11 to 20 ms in all at one spot in each region).
