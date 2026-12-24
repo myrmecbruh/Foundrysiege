@@ -83,7 +83,7 @@ def vases(name,seed,n,small=False,spread=.27):
         big=h>.6 and not small;To=Tube(pt,rad,pr,0);M.add(To,m_('vas'),(2*pi*R,To.len),((14,11),(8,5),(5,2)) if big else ((11,7),(6,3),(4,1)),(130,150),a1=lambda u,v:v,a2=tone)
         def ins(u,v,fine,To=To,pr=pr):   # over the rim and down inside
             w=1-.62*v;X=To(u,w,fine);w1=np.asarray(w);C=To.i(To.p,w1);k=1-.12*np.clip(v/.05,0,1)-.16*np.clip((v-.05)/.25,0,1)*np.sqrt(np.clip(1-np.clip((v-.9)/.1,0,1)**2,0,1));return C+(X-C)*k[...,None]
-        M.add(ins,m_('inn'),(2*pi*R*.9,To.len*.62),((14,4),(8,2),(5,2)) if big else ((11,3),(6,2),(4,2)),(90,60),a1=lambda u,v:v,w=.7,inside=True)
+        M.add(ins,m_('inn'),(2*pi*R*.9,To.len*.62),((14,4),(8,2),(5,2)) if big else ((11,3),(6,2),(4,2)),(90,60),a1=lambda u,v:v,w=.7,inside=True);M.q[-1]['pw']=1.9   # first step down close to the rim: a long one cuts through the flare
 def coral(name,seed,stems,small=False,tone=0.,depth=4,tall=1.):
     r=np.random.default_rng(seed);T=[]
     def limb(p,d,l,rad,k,roll):

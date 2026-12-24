@@ -7,16 +7,24 @@ const FLY=4.85; // how high above the ground a flyer is drawn
 const V=(x,y,z)=>[x,y,z],add=(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]],sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],mul=(a,k)=>[a[0]*k,a[1]*k,a[2]*k],dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],
  cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],len=a=>Math.hypot(a[0],a[1],a[2]),nrm=a=>mul(a,1/(len(a)||1)),mix=(a,b,t)=>a+(b-a)*t,mixV=(a,b,t)=>[mix(a[0],b[0],t),mix(a[1],b[1],t),mix(a[2],b[2],t)],cl=(v,a,b)=>Math.max(a,Math.min(b,v)),TAU=Math.PI*2;
 // genes, all 0..1. Whole numbers come from rounding, so a leg pair can appear or vanish in one generation
-const GENES=['size','long','bulk','front','arch','neck','tail','legs','legL','legW','splay','wing','jaw','arm','spike','plate'];
+// the last three are behaviour, not shape (85-evolve.js): they cost nothing here
+const GENES=['size','long','bulk','front','arch','neck','tail','legs','legL','legW','splay','wing','jaw','arm','spike','plate','pack','wary','hunt'];
+// ---- parts that can grow anywhere (g.x), any number of them, also on each other ----
+// kind  a quarter each: a string of segments, a head on a neck, a leg, a limb with a blade     on  what it grows from: 0 the trunk, n the n-th part
+// at    where along that    sym  below .3 one on the midline, above .93 one on one side, else a pair    up, back  which way it points    size, len
+// A part smaller than PMIN is not grown (nor what sits on it), costs nothing and does nothing, but is still inherited and can come back.
+const PKEY=['kind','on','at','sym','up','back','size','len'],PMIN=.15,PMAX=14,PBONES=120;
+const live=g=>{const o=[],L=g.x||[];let nb=0;L.forEach((q,i)=>{const p=q.on>0?o.find(r=>r.i===q.on-1):null;if(q.size<PMIN||q.on>0&&!p||p&&p.k===2)return;const k=Math.min(3,q.kind*4|0),one=q.sym<.3,odd=q.sym>.93,n=(p?p.n:1)*(one||odd?1:2),c=n*[2+Math.round(q.len*2),6,2,3][k];
+ if(nb+c>PBONES||n>8)return;nb+=c;o.push({...q,i,p,k,one,odd,n})});return o};
 const FRAMES=24,DEATH=32;
 const STRIDE=1.9; // metres walked per loop, in leg lengths
-const plan=g=>{const z=.55+2.1*g.size*g.size,n=2+Math.round(g.long*4),legs=Math.round(g.legs*4),fly=g.wing>.45,R=z*(.15+.2*g.bulk),L=z*(.5+1.1*g.long),leg=z*(.5+1.1*g.legL);return{z,n,legs,fly,R,L,leg,H:fly?0:legs?leg*.62+R*.3:R*.85}};
+const plan=g=>{const X=live(g),xl=X.reduce((a,q)=>a+(q.k===2?q.n/2:0),0),z=.55+2.1*g.size*g.size,n=2+Math.round(g.long*4),legs=Math.round(g.legs*4),fly=g.wing>.45,R=z*(.15+.2*g.bulk),L=z*(.5+1.1*g.long),leg=z*(.5+1.1*g.legL);const walk=!fly&&(legs>0||xl>0);return{z,n,legs,fly,R,L,leg,X,xl,walk,H:fly?0:walk?leg*.62+R*.3:R*.85}};
 // two bones from h to f, knee towards pole
 function knee(h,f,a,b,pole){let d=sub(f,h),l=len(d);const m=(a+b)*.995;if(l>m){f=add(h,mul(d,m/l));d=sub(f,h);l=m}const u=mul(d,1/l),x=cl((a*a-b*b+l*l)/(2*l),-a,a),y=Math.sqrt(Math.max(0,a*a-x*x)),p=nrm(sub(pole,mul(u,dot(pole,u))));return[add(h,add(mul(u,x),mul(p,y))),f]}
 // every limb at moment ph of its loop (null = at rest): a, b ends, ra, rb radii, bu bulge, n thin axis, f how thin, k how softly it flows into the rest, s nerve side
-function limbs(g,ph){const P=plan(g),{z,n,R,L,leg,H,fly,legs}=P,o=[],mv=ph!==null,p=ph||0,sn=q=>mv?Math.sin(TAU*q):0;
- const bob=fly?sn(p)*.09*z:legs?Math.abs(sn(p))*-.05*leg:0,wv=legs||fly?.035:.16,sp=[];
- for(let i=0;i<=n;i++){const t=i/n,x=(t-.5)*L,w=(1-t)*.75+.25,up=Math.max(0,t-.6)/.4;sp.push([x,H+bob+g.arch*z*.38*Math.sin(Math.PI*t)+up*up*g.neck*z*.55-(fly?.0:0),sn(p-x/(L*1.15))*wv*z*(legs||fly?w:1)])}
+function limbs(g,ph){const P=plan(g),{z,n,R,L,leg,H,fly,legs,X}=P,step=legs||P.walk,o=[],feet=o.feet=[],mv=ph!==null,p=ph||0,sn=q=>mv?Math.sin(TAU*q):0;
+ const bob=fly?sn(p)*.09*z:step?Math.abs(sn(p))*-.05*leg:0,wv=step||fly?.035:.16,sp=[];
+ for(let i=0;i<=n;i++){const t=i/n,x=(t-.5)*L,w=(1-t)*.75+.25,up=Math.max(0,t-.6)/.4;sp.push([x,H+bob+g.arch*z*.38*Math.sin(Math.PI*t)+up*up*g.neck*z*.55-(fly?.0:0),sn(p-x/(L*1.15))*wv*z*(step||fly?w:1)])}
  const rad=t=>R*(.42+.75*Math.sin(Math.PI*cl(t*.8+.12,0,1))+.5*(g.front-.5)*(t-.4)*2);
  for(let i=0;i<n;i++)o.push({a:sp[i],b:sp[i+1],ra:Math.max(.05*z,rad(i/n)),rb:Math.max(.05*z,rad((i+1)/n)),bu:R*.1,n:[0,1,0],f:1.12,k:R*.55,s:1,body:1});
  const at=t=>{const q=cl(t,0,1)*n,i=Math.min(n-1,q|0);return mixV(sp[i],sp[i+1],q-i)},dir=t=>{const i=Math.min(n-1,cl(t,0,1)*n|0);return nrm(sub(sp[i+1],sp[i]))};
@@ -26,7 +34,7 @@ function limbs(g,ph){const P=plan(g),{z,n,R,L,leg,H,fly,legs}=P,o=[],mv=ph!==nul
  if(g.jaw>.25)for(const s of[-1,1]){const j=z*.62*g.jaw,op=.16+(mv?.07*Math.sin(TAU*p*2):0),q0=add(hd,add(mul(hf,hl*.35),[0,-rh*.25,s*rh*.7])),q1=add(q0,[j*.62,-j*.12,s*j*(.34+op)]),q2=add(q1,[j*.62,-j*.1,-s*j*(.42-op*.4)]);
   o.push({a:q0,b:q1,ra:rh*.34+.02*z,rb:rh*.24+.018*z,bu:0,n:[0,1,0],f:1.5,k:rh*.3,s:0},{a:q1,b:q2,ra:rh*.24+.018*z,rb:.012*z,bu:0,n:[0,1,0],f:1.7,k:rh*.12,s:0})}
  // tail
- if(g.tail>.2){let a=sp[0],r=Math.max(.05*z,rad(0))*.95;const T=z*1.25*g.tail,c=3;for(let i=1;i<=c;i++){const t=i/c,b=[sp[0][0]-T*t*(1-.12*t),Math.max(r*.3,sp[0][1]+T*(.42*t*t-.12*t)*(legs||fly?1:.25)),sp[0][2]+sn(p-.35-t*.35)*.17*T*t],q=mix(r,.016*z,Math.pow(t,.8));o.push({a,b,ra:i===1?r:mix(r,.016*z,Math.pow((i-1)/c,.8)),rb:q,bu:0,n:[0,0,1],f:1.25,k:r*.35,s:i<3?1:0});a=b}}
+ if(g.tail>.2){let a=sp[0],r=Math.max(.05*z,rad(0))*.95;const T=z*1.25*g.tail,c=3;for(let i=1;i<=c;i++){const t=i/c,b=[sp[0][0]-T*t*(1-.12*t),Math.max(r*.3,sp[0][1]+T*(.42*t*t-.12*t)*(step||fly?1:.25)),sp[0][2]+sn(p-.35-t*.35)*.17*T*t],q=mix(r,.016*z,Math.pow(t,.8));o.push({a,b,ra:i===1?r:mix(r,.016*z,Math.pow((i-1)/c,.8)),rb:q,bu:0,n:[0,0,1],f:1.25,k:r*.35,s:i<3?1:0});a=b}}
  // legs: opposite feet swing in turn; the stance foot slides back exactly as fast as the body goes on
  const duty=.5,st=leg*STRIDE*duty;
  if(!fly||legs)for(let i=0;i<legs;i++)for(const s of[-1,1]){const t=legs===1?.55:mix(.12,.88,i/(legs-1)),h0=at(t),rr=rad(t),hip=add(h0,[0,-rr*.05,s*rr*.62]),w=leg*(.32+.55*g.splay),fx=h0[0]+(t-.5)*leg*.75,lt=leg*.03;
@@ -40,6 +48,23 @@ function limbs(g,ph){const P=plan(g),{z,n,R,L,leg,H,fly,legs}=P,o=[],mv=ph!==nul
  // blade arms
  if(g.arm>.3)for(const s of[-1,1]){const h0=at(.93),rr=rad(.93),l=z*(.3+.75*g.arm),sw=mv?Math.sin(TAU*(p+(s>0?.5:0)))*.1:0,a=add(h0,[0,rr*.2,s*rr*.7]),b=add(a,[l*(.28+sw),l*.42,s*l*.3]),c=add(b,[l*(.62+sw),-l*.34,-s*l*.12]),t=z*(.03+.035*g.arm);
   o.push({a,b,ra:t*1.5,rb:t,bu:t*.2,n:[0,0,1],f:1.2,k:t*1.3,s:2,z:s},{a:b,b:c,ra:t*1.45,rb:z*.012,bu:t*.6,n:[0,0,1],f:3,k:t*.6,s:0})}
+ // parts anywhere: each copy keeps its own line (pts, r), so the next part can grow from it
+ const made=new Map(),low=(v,r)=>[v[0],fly?v[1]:Math.max(r,v[1]),v[2]],trunk={at,dir,r:rad,s:0};
+ const line=(pts,r,s)=>{const m=pts.length-1,f=t=>{const q=cl(t,0,1)*m,i=Math.min(m-1,q|0);return[i,q-i]};return{at:t=>{const[i,u]=f(t);return mixV(pts[i],pts[i+1],u)},dir:t=>{const[i]=f(t);return nrm(sub(pts[i+1],pts[i]))},r,s}};
+ for(const q of X){const mine=[];made.set(q.i,mine);for(const h of q.p?made.get(q.p.i):[trunk])for(const s of q.one?[h.s]:q.odd?[q.up>.5?1:-1]:[-1,1]){
+  const t=.04+.92*q.at,h0=h.at(t),d=h.dir(t),rr=h.r(t),w=q.i*.37+(s>0?.5:0);let sd=cross(d,[0,1,0]);sd=len(sd)<.2?[0,0,1]:nrm(sd);const uv=nrm(cross(sd,d)),e=(q.up-.4)*2.6,b=(q.back-.5)*2.2,th=(q.up*1.5-.25)*Math.PI,
+   v=q.one?add(mul(d,Math.cos(th)),mul(uv,Math.sin(th))):nrm(add(mul(add(mul(sd,s*Math.cos(e)),mul(uv,Math.sin(e))),Math.cos(b)),mul(d,Math.sin(b)))),a=add(h0,mul(v,rr*.55)),z1=s||1;
+  if(q.k===0){const c=2+Math.round(q.len*2),l=z*(.3+.95*q.len)*(.6+.5*q.size)/c,r0=Math.min(rr*.95,R*(.35+.75*q.size)),pts=[a],rs=[r0*.8];let u=v;for(let i=1;i<=c;i++){const y=i/c;u=nrm(add(u,[0,.1,sn(p-y*.4+w)*.16*y]));pts.push(low(add(pts[i-1],mul(u,l)),r0*.4));rs.push(r0*(.72+.42*Math.sin(Math.PI*cl(y*.95,0,1))-.35*y))}
+   for(let i=0;i<c;i++)o.push({a:pts[i],b:pts[i+1],ra:rs[i],rb:rs[i+1],bu:r0*.12,n:[0,1,0],f:1.12,k:r0*.55,s:1,body:1});mine.push(line(pts,y=>{const m=y*c,i=Math.min(c-1,m|0);return mix(rs[i],rs[i+1],m-i)},s))}
+  else if(q.k===1){const r0=Math.min(rr*.8,z*(.05+.1*q.size)),l=z*(.16+.6*q.len),m=low(add(a,add(mul(v,l*.55),[0,0,sn(p+w)*.03*z])),r0),u=nrm(add(mul(v,.55),[.75,.25,0])),e1=low(add(m,add(mul(u,l*.5),[0,sn(p*2+w)*.02*z,sn(p+w-.1)*.05*z])),r0*1.2),f=nrm([1,-.32,v[2]*.3]),hl=z*(.16+.2*q.size),rh=r0*1.35,no=add(e1,mul(f,hl)),fs=nrm(cross(f,[0,1,0]));
+   o.push({a,b:m,ra:r0*1.15,rb:r0*.8,bu:0,n:[0,1,0],f:1.1,k:r0*.8,s:1,body:1},{a:m,b:e1,ra:r0*.8,rb:rh*.95,bu:0,n:[0,1,0],f:1.1,k:r0*.6,s:1,body:1},{a:e1,b:no,ra:rh,rb:rh*.28,bu:rh*.12,n:[0,1,0],f:1.3,k:rh*.5,s:1});
+   const j=z*(.12+.42*q.size),op=.05*Math.sin(TAU*p*2)*(mv?1:0);for(const c of[-1,1]){const q0=add(e1,add(mul(f,hl*.35),mul(fs,c*rh*.65))),q1=add(q0,add(mul(f,j),mul(fs,-c*j*(.12-op))));o.push({a:q0,b:q1,ra:rh*.3+.012*z,rb:.012*z,bu:j*.05,n:[0,1,0],f:1.5,k:rh*.25,s:0})}
+   mine.push(line([a,m,e1],y=>r0*(1.1-.2*y),s))}
+  else if(q.k===2){const reach=leg*(.75+.5*q.len),wd=reach*(.25+.5*q.up),tw=z*(.03+.06*q.size),lt=leg*.03,fx=a[0]+(q.back-.5)*reach*.9,fz=a[2]+(q.one?(q.back-.5)*.02*z:s*wd),far=Math.max(reach*1.28,fly?0:Math.hypot(a[1]-lt,wd)*1.12),ph0=q.i*.31+(s>0?.5:0);let fo;
+   if(fly)fo=add(a,[-reach*.4,-reach*.5+sn(p+w)*.04*leg,(q.one?0:s)*wd*.4]);else{let x=0,y=lt;if(mv){const u=(((p+ph0)%1)+1)%1;if(u<duty)x=st*(.5-u/duty);else{const v=(u-duty)/(1-duty);x=st*(v*v*(3-2*v)-.5);y+=Math.sin(Math.PI*v)*leg*.24}}else feet.push([fx+st*.5,fz,ph0]);fo=[fx+x,y,fz]}
+   const[kn,f2]=knee(a,fo,far*.46,far*.58,[(q.back-.5)*.6,1,(q.one?0:s)*.6+.01]),sd2=nrm(cross(nrm(sub(kn,a)),[.01,1,.02]));o.push({a,b:kn,ra:tw*1.4,rb:tw*.75,bu:tw*.3,n:sd2,f:1.25,k:tw*1.5,s:2,z:z1},{a:kn,b:f2,ra:tw*.85,rb:Math.max(.011*z,tw*.13),bu:tw*.1,n:sd2,f:1.35,k:tw*.5,s:0})}
+  else{const l=z*(.25+.85*q.len),tw=z*(.022+.045*q.size),b1=low(add(a,add(mul(v,l*.42),[0,l*.08,0])),tw),b2=low(add(b1,add(mul(v,l*.2),[l*(.2+.07*sn(p+w)),l*.12,0])),tw),b3=low(add(b2,[l*(.42+.07*sn(p+w)),-l*.2,-v[2]*l*.12]),z*.012);
+   o.push({a,b:b1,ra:tw*1.5,rb:tw,bu:tw*.2,n:[0,0,1],f:1.2,k:tw*1.3,s:2,z:z1},{a:b1,b:b2,ra:tw,rb:tw*1.1,bu:0,n:[0,0,1],f:1.4,k:tw,s:2,z:z1},{a:b2,b:b3,ra:tw*1.5,rb:z*.01,bu:tw*.5,n:[0,0,1],f:2.8,k:tw*.6,s:0});mine.push(line([a,b1,b2],y=>tw*1.1,s))}}}
  // plates over the back, then spikes
  if(g.plate>.2){const c=Math.max(2,n);for(let i=0;i<c;i++){const t=(i+.5)/c,q=at(t),d=dir(t),rr=rad(t),w=rr*(.75+.75*g.plate),e=add(q,[0,rr*(.42+.3*g.plate),0]);o.push({a:add(e,mul(d,-L/c*.62)),b:add(e,add(mul(d,L/c*.3),[0,rr*.12,0])),ra:w*.9,rb:w*.72,bu:w*.1,n:[0,1,0],f:2.1,k:rr*.1,s:0,on:Math.min(n-1,t*n|0)})}}
  if(g.spike>.3){const c=2+Math.round(g.spike*3);for(let i=0;i<c;i++){const t=mix(.1,.92,i/(c-1)),q=at(t),rr=rad(t),l=z*(.12+.42*g.spike)*(.55+.45*Math.sin(Math.PI*t)),a=add(q,[0,rr*(.55+.3*g.plate),0]);o.push({a,b:add(a,[-l*.75,l*.8,0]),ra:z*(.03+.045*g.spike),rb:z*.01,bu:0,n:[0,0,1],f:1.9,k:z*.05,s:0,on:Math.min(n-1,t*n|0)})}}
@@ -62,11 +87,12 @@ function mesh(R,cell){let lo=[1e9,1e9,1e9],hi=[-1e9,-1e9,-1e9];for(const q of R)
  for(let k=1;k<nz-1;k++)for(let j=1;j<ny-1;j++)for(let i=1;i<nx-1;i++){const m=id(i,j,k),s=F[m]<0;if(s!==F[m+1]<0)quad(vi[m],vi[m-nx],vi[m-nx-nx*ny],vi[m-nx*ny],s);if(s!==F[m+nx]<0)quad(vi[m],vi[m-nx*ny],vi[m-1-nx*ny],vi[m-1],s);if(s!==F[m+nx*ny]<0)quad(vi[m],vi[m-1],vi[m-1-nx],vi[m-nx],s)}
  return{P,T,vol:vol*cell**3}}
 // the whole body: levels of detail, bones per frame, what its shape can do
-function grow(g,q=1){const pl=plan(g),R=prep(limbs(g,null)),nb=R.length,span=Math.max(pl.L+(g.tail>.2?pl.z*g.tail:0),pl.legs&&!pl.fly?pl.leg*2.2:0,pl.fly?pl.z*(1.4+2*g.wing):0),cell=cl(span/72,.02*pl.z,.07)/q;
+function grow(g,q=1){const pl=plan(g),R0=limbs(g,null),R=prep(R0),nb=R.length,span=Math.max(pl.L+(g.tail>.2?pl.z*g.tail:0),pl.walk?pl.leg*2.2:0,pl.fly?pl.z*(1.4+2*g.wing):0,pl.X.length?Math.max(...[0,1,2].map(i=>Math.max(...R.map(q=>Math.max(q.a[i],q.b[i])))-Math.min(...R.map(q=>Math.min(q.a[i],q.b[i])))))*.8:0);let cell=cl(span/72,.02*pl.z,.07)/q;
  let Q=R;const near=(x,y,z,D)=>{let f=9;for(let i=0;i<nb;i++){const d=D[i]=dist(Q[i],x,y,z);if(d<R[i].k*1.5+cell*2)f=f>8?d:smin(f,d,R[i].k)}return f},D=new Float32Array(nb),lods=[],parts=[];
  // nothing may get thinner than the grid can hold, so each coarser level has thicker tips
- const thick=c=>R.map(o=>{const r={...o},m=c*.85;r.ra=Math.max(r.ra,m*(r.f>2?1.6:1));r.rb=Math.max(r.rb,m);r.f=Math.min(r.f,Math.max(1,Math.max(r.ra,r.rb)/(c*.75)));r.R=Math.max(r.ra,r.rb)+r.bu+r.k*1.5;return r}),KS=[1,1.7,3,5],RL=KS.map(k=>thick(cell*k));let off=0,vol=0,mx=0,low=1e9;
- const M=KS.map((k,i)=>mesh(RL[i],cell*k));vol=M[0].vol;for(let i=0;i<M[0].P.length;i+=3){low=Math.min(low,M[0].P[i+1]);for(let r=0;r<3;r++)mx=Math.max(mx,Math.abs(M[0].P[i+r]))}mx*=1.06;
+ const thick=c=>R.map(o=>{const r={...o},m=c*.85;r.ra=Math.max(r.ra,m*(r.f>2?1.6:1));r.rb=Math.max(r.rb,m);r.f=Math.min(r.f,Math.max(1,Math.max(r.ra,r.rb)/(c*.75)));r.R=Math.max(r.ra,r.rb)+r.bu+r.k*1.5;return r}),KS=[1,1.7,3,5],mk=()=>{RL=KS.map(k=>thick(cell*k));return KS.map((k,i)=>mesh(RL[i],cell*k))};let RL,off=0,vol=0,mx=0,low=1e9;
+ let M=mk();while(M[0].P.length>18e4){cell*=1.25;M=mk()} // corners are counted in 16 bits
+ vol=M[0].vol;for(let i=0;i<M[0].P.length;i+=3){low=Math.min(low,M[0].P[i+1]);for(let r=0;r<3;r++)mx=Math.max(mx,Math.abs(M[0].P[i+r]))}mx*=1.06;
  for(const m of M){Q=RL[lods.length];const nv=m.P.length/3,B=new ArrayBuffer(nv*20),I=new Int16Array(B),N=new Int8Array(B),U=new Uint8Array(B),e=cell*.5;
   for(let i=0;i<nv;i++){let x=m.P[i*3],y=m.P[i*3+1],z=m.P[i*3+2];let nx=0,ny=0,nz=0;for(let it=0;it<2;it++){const f=near(x,y,z,D);nx=near(x+e,y,z,D)-near(x-e,y,z,D);ny=near(x,y+e,z,D)-near(x,y-e,z,D);nz=near(x,y,z+e,D)-near(x,y,z-e,D);const l=Math.hypot(nx,ny,nz)||1;nx/=l;ny/=l;nz/=l;if(it===0&&Math.abs(f)<cell*2){const s=cl(f/(l/(2*e)),-cell,cell);x-=nx*s;y-=ny*s;z-=nz*s}}
    near(x,y,z,D);let b=0;for(let j=1;j<nb;j++)if(D[j]<D[b])b=j;const w=[];for(let j=0;j<nb;j++){const c=R[j].on??j,v=Math.exp(-(D[j]-D[b])/(.35*R[j].k+.012*pl.z));if(v>.02){const o=w.find(q=>q[0]===c);o?o[1]+=v:w.push([c,v])}}w.sort((a,b)=>b[1]-a[1]);w.length=Math.min(4,w.length);const s=w.reduce((a,q)=>a+q[1],0);
@@ -85,8 +111,8 @@ function grow(g,q=1){const pl=plan(g),R=prep(limbs(g,null)),nb=R.length,span=Mat
    const u=nrm(d),n0=q.n,ny=nrm(sub(n0,mul(u,dot(n0,u)))),x=[u,ny,cross(u,ny)],b=add(a,mul(u,L));fr.push({a,x});nw.set(q.b,b);if(!nw.has(q.a))nw.set(q.a,a);
    const o=(f*nb+j)*12,H=rest[j];for(let r2=0;r2<3;r2++){const e=r2===1?1-.965*m:1+.3*m,c0=r2===1?G*(1-e):0;let tr=a[r2];for(let c=0;c<3;c++){const v=x[0][r2]*H[0][c]+x[1][r2]*H[1][c]+x[2][r2]*H[2][c];tr-=v*r.a[c];B2[o+r2*4+c]=toHalf(v*e)}B2[o+r2*4+3]=toHalf(tr*e+c0)}}}
  const all=new Uint16Array(A.length+B2.length);all.set(A);all.set(B2,A.length);
- const legs=pl.legs&&!pl.fly,feet=[];if(legs)for(let i=0;i<pl.legs;i++)for(const s of[-1,1]){const t=pl.legs===1?.55:mix(.12,.88,i/(pl.legs-1)),rr=pl.R*(.42+.75*Math.sin(Math.PI*cl(t*.8+.12,0,1)));feet.push([(t-.5)*pl.L+(t-.5)*pl.leg*.75+pl.leg*STRIDE*.25,s*(rr*.62+pl.leg*(.32+.55*g.splay)),i*.5+(s>0?.5:0)])}
+ const legs=pl.walk,feet=[];if(legs)for(let i=0;i<pl.legs;i++)for(const s of[-1,1]){const t=pl.legs===1?.55:mix(.12,.88,i/(pl.legs-1)),rr=pl.R*(.42+.75*Math.sin(Math.PI*cl(t*.8+.12,0,1)));feet.push([(t-.5)*pl.L+(t-.5)*pl.leg*.75+pl.leg*STRIDE*.25,s*(rr*.62+pl.leg*(.32+.55*g.splay)),i*.5+(s>0?.5:0)])}feet.push(...R0.feet);
  return{bin,bones:all,h:{scale:mx,F:FRAMES,D:DEATH,nb,lods},anim:{F:DEATH,T,melt:[m0,m1],ground:G,hits:[[pl.fly?1:.42,0,0,.35*pl.z]]},feet,walk:legs?pl.leg*STRIDE:pl.fly?0:pl.L*1.7,loop:.55+.35*pl.z*.5,fly:pl.fly,vol,low,z:pl.z,nerve:.007+.006*pl.z}}
-return{GENES,plan,grow,limbs}})();
+return{GENES,PKEY,PMIN,PMAX,plan,grow,limbs}})();
 if(typeof document==='undefined'&&typeof self!=='undefined'&&self.postMessage)self.onmessage=e=>{const b=GROW.grow(e.data.g,e.data.q);self.postMessage({id:e.data.id,b},[b.bin.buffer,b.bones.buffer])};
 if(typeof module!=='undefined')module.exports=GROW;

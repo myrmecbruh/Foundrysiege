@@ -6,7 +6,8 @@ const distAt=(x,y)=>{const i=fI(x,y);return i<0?1e9:dist[i]};
 const enB=i=>{const b=grid.get(i);return b&&b.brk?tileLanes(tX(i),tY(i)).find(q=>!q.brk)||null:b};
 function solid(x,y){const i=y*W+x,b=enB(i);return!!rock.get(i)||plK(x,y)===1||!!(b&&b.t!=='hq')}
 function tcost(i){const b=enB(i);if(!b||b.t==='hq')return 1;return b.t==='wall'?16:b.t==='belt'||b.t==='junc'||b.t==='pipe'?2.5:5}
-function buildFlow(){dist=new Float64Array(FW*FHH).fill(1e9);const cost=new Uint8Array(FW*FHH);for(let y=0,i=0;y<FHH;y++)for(let x=0;x<FW;x++,i++){const w=(y-FM)*W+x-FM;cost[i]=rock.get(w)||plK(x-FM,y-FM)===1?0:2*tcost(w)}const free=(x,y)=>cost[y*FW+x]===2; // cost: twice tcost, 0 = stone
+// add = extra cost per tile (enemies that avoid turrets, 85-evolve.js)
+function buildFlow(add){dist=new Float64Array(FW*FHH).fill(1e9);const cost=new Uint8Array(FW*FHH);for(let y=0,i=0;y<FHH;y++)for(let x=0;x<FW;x++,i++){const w=(y-FM)*W+x-FM;cost[i]=rock.get(w)||plK(x-FM,y-FM)===1?0:2*tcost(w)}const free=(x,y)=>cost[y*FW+x]===2; // cost: twice tcost, 0 = stone
 const hi=[],hd=[];
  const sw=(a,b)=>{let t=hi[a];hi[a]=hi[b];hi[b]=t;t=hd[a];hd[a]=hd[b];hd[b]=t};
  const push=(i,d)=>{hi.push(i);hd.push(d);let k=hi.length-1;while(k>0){const p=(k-1)>>1;if(hd[p]<=hd[k])break;sw(p,k);k=p}};
@@ -14,5 +15,5 @@ const hi=[],hd=[];
  for(let y=hq.y;y<hq.y+hq.fh;y++)for(let x=hq.x;x<hq.x+hq.fw;x++){dist[fI(x,y)]=0;push(fI(x,y),0)}
  while(hi.length){const[i,d]=pop();if(d>dist[i])continue;const x=i%FW,y=i/FW|0;
   for(let k=0;k<8;k++){const nx=x+N8x[k],ny=y+N8y[k];if(nx<0||ny<0||nx>=FW||ny>=FHH)continue;const ni=ny*FW+nx;if(!cost[ni])continue;
-   if(k>=4&&(!free(nx,y)||!free(x,ny)))continue;const nd=d+cost[ni]/2*(k>=4?1.42:1);if(nd<dist[ni]){dist[ni]=nd;push(ni,nd)}}}}
+   if(k>=4&&(!free(nx,y)||!free(x,ny)))continue;const nd=d+(cost[ni]/2+(add?add[ni]:0))*(k>=4?1.42:1);if(nd<dist[ni]){dist[ni]=nd;push(ni,nd)}}}}
 

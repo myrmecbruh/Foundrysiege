@@ -40,7 +40,7 @@ function prefTarget(e){let best=null,bs=0;const R=EN[e.t].fly?60:14;
   if(EN[e.t].fly){if(b.mods&&b.mods.some(m=>m.k==='gencore'&&!m.ghost&&!m.ko))s=20;else if(b.mods&&b.mods.some(m=>isTur(m)&&!m.ghost&&!m.ko))s=10;else if(b.t==='tesla'||b.t==='turret')s=10}
   if(s>0){s-=d*.01;if(s>bs&&(EN[e.t].fly||!plCross(e.x,e.y,b.cx,b.cy))){bs=s;best=b}}}return best}
 const _updEnemy=updEnemy;updEnemy=function(e,dt){e.rt=(e.rt||0)-dt;if(e.rt<=0){e.rt=1+Math.random();e.pt=prefTarget(e)}
- const t=e.pt;if(t&&!t.dead&&!t.brk&&P.dead<=0&&Math.hypot(P.x/S-e.x,P.z/S-e.y)>(EN[e.t].fly?3:5)){if(e.hit>0)e.hit-=dt;
+ const t=e.pt;if(t&&!t.dead&&!t.brk&&P.dead<=0&&Math.hypot(P.x/S-e.x,P.z/S-e.y)>foeSee(e)){if(e.hit>0)e.hit-=dt;
   if(!EN[e.t].fly){const ci=Math.floor(e.y)*W+Math.floor(e.x),here=enB(ci);if(here&&here!==t)return bite(e,here,dt)}
   const q=rectD(e,t);if(q[2]<(EN[e.t].fly?.6:.4+EN[e.t].r))return bite(e,t,dt);return moveTo(e,q[0],q[1],dt)}
  _updEnemy(e,dt)};
