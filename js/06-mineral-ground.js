@@ -48,7 +48,7 @@ function gcTick(){const G=gl;if(TXR.pend)return;if(!GC.T)gcInit();const base=[JS
   for(const[x,y,i,k]of todo){const X=(x+.5)*L.c,Z=(y+.5)*L.c,s=2/L.c,vx=mod(x,L.n)*L.px,vy=mod(y,L.n)*L.px,cx=Math.floor(X/CM),cy=Math.floor(Z/CM);T.slot[i]=k;G.viewport(vx,vy,L.px,L.px);G.scissor(vx,vy,L.px,L.px);
    LV=0;dlSet(UG);G.uniformMatrix4fv(UG.uVP,false,[s,0,0,0, 0,0,.001,0, 0,s,0,0, -X*s,-Z*s,0,1]);G.uniform3f(UG.uCam,X,li?40:4,Z);
    G.bindVertexArray(MESH.ground.vao);G.drawArraysInstanced(G.TRIANGLES,0,MESH.ground.count,1);
-   let up=0;for(let v=Math.floor((Z-L.c/2)/S);v<=(Z+L.c/2)/S&&!up;v++)for(let u=Math.floor((X-L.c/2)/S);u<=(X+L.c/2)/S;u++)if(plK(u,v)===1||plK(u,v)===2){up=1;break}
+   let up=0;for(let v=Math.floor((Z-L.c/2)/S);v<=(Z+L.c/2)/S&&!up;v++)for(let u=Math.floor((X-L.c/2)/S);u<=(X+L.c/2)/S;u++)if(plK(u,v)===1||plK(u,v)===2||plK(u,v)===4){up=1;break}
    if(up){const home=rgHome(cx,cy),m=home?{vao:PL.vao,n:PL.n}:RG.mesh.get(chK(cx,cy));if(m&&m.n){const A=(l,a,b,c,d)=>G.vertexAttrib4f(l,a,b,c,d);A(2,0,0,0,0);A(3,1,0,0,0);A(4,0,1,0,0);A(5,0,0,1,0);A(6,0,0,0,1);A(7,1,1,1,0);for(const l of[8,9,10])A(l,0,0,0,0);G.bindVertexArray(m.vao);G.drawElements(G.TRIANGLES,m.n,G.UNSIGNED_INT,0)}}}});
  if(on){G.bindVertexArray(null);G.disable(G.SCISSOR_TEST);G.enable(G.DEPTH_TEST);G.bindFramebuffer(G.FRAMEBUFFER,BL.on?BL.ms.f:null);G.viewport(0,0,gc.width,gc.height)}}
 // binds the pictures for the program in use; u = its table of uniform places
@@ -66,7 +66,7 @@ const WHITE1=[1,1,1];
 // the j-th loose piece of an ore
 const orePc=(t,j)=>MESH['m_'+t+'k0']?'m_'+t+'k'+j%CHUNKS:'m_'+t+'r'+j%2;
 // soil banked up round something with a foot of R metres and size s; left out where anything is built. Returns how high it stands at that foot
-function mgHeap(x,z,R,s){const d=Math.hypot(x-P.x,z-P.z);if(d>70||GRD.heap<=0||GSTYLE<.5)return 0;const r=R*1.55+.25;for(let v=Math.floor((z-r)/S);v<=(z+r)/S;v++)for(let u=Math.floor((x-r)/S);u<=(x+r)/S;u++)if(grid.get(v*W+u)||plK(u,v)===1||plK(u,v)===2)return 0;
+function mgHeap(x,z,R,s){const d=Math.hypot(x-P.x,z-P.z);if(d>70||GRD.heap<=0||GSTYLE<.5)return 0;const r=R*1.55+.25;for(let v=Math.floor((z-r)/S);v<=(z+r)/S;v++)for(let u=Math.floor((x-r)/S);u<=(x+r)/S;u++)if(grid.get(v*W+u)||plK(u,v)===1||plK(u,v)===2||plK(u,v)===4)return 0;
  const i=Math.round(x*13+z*7),h=Math.min(.5,.10+s*.085)*GRD.heap/100*Math.min(1,(70-d)/20),q=GB;GB=50;if(!rgBehind(x,z,r+1))put('heap'+(i&3),x,0,z,hash(i)*6.28,0,0,r,h,r,WHITE1,0);GB=q;return h*.4}
 // the heaps are drawn by the ground shader, just before the ground (what they cover isn't worked out twice), so they are the same ground, only higher
 function mgHeaps(){LV=PL.on?-999:0;dlSet(UG);for(let k=0;k<4;k++){const b=BT['heap'+k];if(!b||!b.n)continue;const M=MESH['heap'+k];gl.bindVertexArray(M.vao);gl.bindBuffer(gl.ARRAY_BUFFER,IB);gl.bufferData(gl.ARRAY_BUFFER,b.arr.subarray(0,b.n*20),gl.DYNAMIC_DRAW);gl.drawArraysInstanced(gl.TRIANGLES,0,M.count,b.n)}}

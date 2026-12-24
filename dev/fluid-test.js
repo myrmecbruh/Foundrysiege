@@ -40,6 +40,8 @@ const srv=http.createServer((q,r)=>{let u=decodeURIComponent(q.url.split('?')[0]
   // the pump needs a pool; pipe ports the bottom layer
   o.pump=[modFit(frame('fr1',X+20,Y+11,0,[]),'pump',MOD.pump.or.find(v=>v.every(q=>q[2]===0)),-1),modFit(f3,'pport',[[5,0,1]],0)];
   {const _r=Object.getOwnPropertyNames(window).includes('rgPool');o.pool=0;const R0=RG.on;for(let t=0;t<40000&&!o.pool;t++){const x=(hash(t)*4000-2000)|0,y=(hash(t+9e5)*4000-2000)|0;if(rgPool(x,y)){o.pool=[x,y]}}}
+  // the real mouse way: press, drag, let go
+  {const c0=curCell,g0=groundCell,x=P.x,z=P.z;P.x=LX+30;P.z=LY+4;setTool('pipe');curCell=()=>[(LX+28)/2,(LY+2)/2];groundCell=()=>[(LX+28)/2,(LY+2)/2];paused=false;actDown();groundCell=()=>[(LX+34)/2,(LY+3)/2];doPaint(false);const e=lineEnd();actUp();paused=true;curCell=c0;groundCell=g0;P.x=x;P.z=z;o.drag=[[...Array(8)].filter((_,i)=>flAt(LX+28+i,LY+2)).length,e&&e[0]-LX]}
   // saved and loaded
   flBuild();f1._fl.vol=77;br.dead;const pb=flAt(LX+4,LY+6);damage(flAt(LX+20,LY+3),999);flBuild();const vols=FLN.list.map(n=>Math.round(n.vol)).sort().join();flShare();svRefs();const s=blds.filter(b=>b!==hq).map(svB).map(d=>JSON.parse(JSON.stringify(d)));const q=s.filter(d=>d.t==='pipe').map(svNewB);o.save=[q.length===blds.filter(b=>b.t==='pipe').length,q.some(b=>b.hop),q.some(b=>b.brk),Math.round(q.concat(s.filter(d=>FR[d.t]).map(svNewB)).reduce((a,b)=>a+(b.vol||0),0)),FLN.list.reduce((a,n)=>a+Math.round(n.vol),0)];
   o.menu=[BM_FAM.map(f=>f.k.filter(k=>FLM_K.includes(k)).length).join(''),!!tbs.pipe,HOTBAR.length];
@@ -51,6 +53,7 @@ const srv=http.createServer((q,r)=>{let u=decodeURIComponent(q.url.split('?')[0]
  ck('machines join through pipe ports',r.join[0],r.join);ck('condenser: 10 water in 20 s for 20 MW',Math.abs(r.cond[0]-10)<.3&&r.cond[1]===20,r.cond);ck('jacket: 1.5 times the plates, cool',r.wet[0]>=21&&r.wet[0]<=23&&r.wet[1]<.36&&r.wet[2]==='w',r.wet);ck('and about 10 water a minute',Math.abs(r.used-10)<=1,r.used);ck('no water, no cooling',r.dry==='n',r.dry);
  ck('uncooled: full speed at first',r.hot[0][1]===1&&r.hot[0][0]<.6,r.hot);ck('then slower, then damage',r.hot[1][1]<.65&&r.hot[2][0]>1&&r.hot[2][2]>0,r.hot);ck('its panel and the Power view say so',r.panel[0]&&r.panel[1]&&/overheating/.test(r.panel[2]),r.panel);ck('burns out in the end',r.out[0]===1&&r.out[1]>60&&!r.out[2],r.out);ck('cools down and can be repaired',r.cold<.5&&!r.fixed[0],[r.cold,r.fixed]);ck('a fan keeps it safe at normal speed',r.fan[0]>=48&&r.fan[1]<=.5&&r.fan[2]===1,r.fan);
  ck('pump only on a pool, port on the bottom',/brine pool/.test(r.pump[0])&&/bottom layer/.test(r.pump[1]),r.pump);ck('pools exist',!!r.pool,r.pool);ck('saves pipes, arches, tears and water',r.save[0]&&r.save[1]&&r.save[2]&&Math.abs(r.save[3]-r.save[4])<=2,r.save);ck('build menu, toolbar, key 8',r.menu.join()==='00130000,true,8',r.menu);
+ ck('press and drag lays 7 pipes in a line',r.drag.join()==='7,34',r.drag);
  // the whole game runs with it
  const s=await pg.evaluate(()=>{const e=[];try{for(let i=0;i<400;i++)step(.05)}catch(x){e.push(x.stack)}return e});ck('20 s of the whole game',!s.length,s);
  if(shot){await pg.evaluate(()=>{window.__o.f2.mods.find(m=>m.k==='furnace').T=1.05;const[X,Y]=__f;timeOfDay=0;setTool('gun');P.x=(X+5)*S;P.z=(Y+7)*S+8;P.y=6;P.yaw=0;P.pitch=-.5;hud()});

@@ -74,7 +74,7 @@ const _enemy3=enemy3;enemy3=function(e,T){if(!FOE.ok)return;const k=FOE_KIND[e.t
  if(dt>0){e.vs+=((go>.002?0:1)-e.vs)*(1-Math.exp(-dt*8));e.vb+=((Math.max(-1,Math.min(1,turn/dt*.22)))-e.vb)*(1-Math.exp(-dt*5))} // vs 1 = standing still, vb = bank into turns
  e.vp+=s.walk?Math.min(go,1)/s.walk+dt*.22*e.vs:dt/s.loop;
  const b=Math.max(0,Math.min(1,(e.ac||0)/EN[e.t].rate))**2*e.vs,fx=Math.cos(e.vh),fz=Math.sin(e.vh);
- foeAdd(k,x+fx*s.reach*b,e.t==='fly'?EH.fly-.15-b*.5:0,z+fz*s.reach*b,e.vh,e.vp,(e.t!=='fly'&&plK(Math.floor(e.x),Math.floor(e.y))===2?Math.atan((gY(x+fx*.8,z+fz*.8)-gY(x-fx*.8,z-fz*.8))/1.6):0)-s.dip*b,e.t==='fly'?e.vb*.6:0,e.hit>0?.45:0,foeGlow(e.hp/e.mhp,T,e.ph),0,e.g?e.g.limb:0,e.g?e.g.shell:0);};
+ foeAdd(k,x+fx*s.reach*b,e.t==='fly'?EH.fly-.15-b*.5:0,z+fz*s.reach*b,e.vh,e.vp,(e.t!=='fly'&&[2,4].includes(plK(Math.floor(e.x),Math.floor(e.y)))?Math.atan((gY(x+fx*.8,z+fz*.8)-gY(x-fx*.8,z-fz*.8))/1.6):0)-s.dip*b,e.t==='fly'?e.vb*.6:0,e.hit>0?.45:0,foeGlow(e.hp/e.mhp,T,e.ph),0,e.g?e.g.limb:0,e.g?e.g.shell:0);};
 const _fab3=fab3;fab3=function(n,T,rdt){if(!FOE.ok)return;const x=n.cx*S,z=n.cy*S;
  foeAdd('fabricator',x,0,z,-n.x*.7,T/FOE_SET.fabricator.loop+n.y*.13,0,0,n.hit>0?.35:0,hotNests().has(n)?.75+.35*Math.sin(T*9):foeGlow(n.hp/n.mhp,T,n.x));if(n.hit>0)n.hit-=rdt};
 // all queued enemies, one draw per kind and level; runs with the other solid things, just before the plants

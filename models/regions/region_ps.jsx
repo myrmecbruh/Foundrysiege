@@ -47,6 +47,7 @@
   LOOK.s = LOOK.j = { dirt: [30, 24, 18], dust: [126, 116, 92], worn: [236, 226, 206], op: [40, 30, 24], grit: 16 };
   LOOK.b = { dirt: [26, 19, 12], dust: [118, 104, 76], worn: [226, 212, 182], op: [36, 26, 18], grit: 20 };
   LOOK.k = { dirt: [22, 20, 12], dust: [104, 116, 44], worn: [206, 186, 130], op: [45, 24, 16], grit: 18 };
+  LOOK.w = LOOK.h = LOOK.o = LOOK.g = { dirt: [8, 34, 40], dust: [118, 116, 88], worn: [206, 240, 228], op: [34, 14, 26], grit: 8 };   // Glass Surf (grow_surf.py)
   function finish() {
     var K = LOOK[SET], c = function (a) { return col(a[0], a[1], a[2]); };
     var first = app.open(new File(DIR + "rg" + SET + "_col.png")), W = first.width.value; first.close(SaveOptions.DONOTSAVECHANGES);

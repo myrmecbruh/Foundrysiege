@@ -16,8 +16,11 @@ precision highp float;in vec3 vL;flat in vec3 vD;flat in vec3 vE;in vec3 vN;in v
 #ifndef GROUND
 uniform float uPl,uTex,uTr,uMoss,uVM;
 #endif
-uniform vec3 uPC,uPD,uPE;uniform float uCv,uMt;uniform vec3 uEC;uniform sampler2D uS,uXC,uXN,uXM,uXD;uniform vec2 uDt;uniform sampler2D uSp;uniform vec4 uG0,uG1,uG2,uG3;uniform int uN;layout(location=0)out vec4 o;
-${g?'layout(location=1)out vec4 o1;layout(location=2)out vec4 o2;':LIFT_GLSL+GC_GLSL}
+uniform vec3 uPC,uPD,uPE;uniform float uCv,uMt,uSS;uniform vec3 uEC;uniform sampler2D uS,uXC,uXN,uXM,uXD;uniform vec2 uDt;uniform sampler2D uSp;uniform vec4 uG0,uG1,uG2,uG3;uniform int uN;layout(location=0)out vec4 o;
+uniform float uPit;
+${LIFT_GLSL}${g?'layout(location=1)out vec4 o1;layout(location=2)out vec4 o2;':GC_GLSL}
+/* the big flat square of ground is open where the land goes below it (hollows, 86-landmarks.js) */
+bool pit(vec2 p){vec2 q=abs(p-uLc);if(max(q.x,q.y)>${(CH_N*CM/2-1).toFixed(1)})return false;q=floor(p);ivec2 i=ivec2(mod(q,${RG_NM.toFixed(1)})),j=ivec2(mod(q+1.,${RG_NM.toFixed(1)}));return min(min(texelFetch(uHt,i,0).r,texelFetch(uHt,ivec2(j.x,i.y),0).r),min(texelFetch(uHt,ivec2(i.x,j.y),0).r,texelFetch(uHt,j,0).r))<${(-PL.H-.001).toFixed(3)};}
 ${DL_GLSL}
 float h3(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
 float vn(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}
@@ -51,7 +54,7 @@ vec3 gnd(vec2 p0,float dist,out float h,out vec2 sp,out vec3 em,out vec3 gn){gn=
  if(nt>1){float D=.15*uG0.y;gn=normalize(vec3(-(hx.x/tw-h)/e*D,1.,-(hx.y/tw-h)/e*D));} /* real surface normal from the height field, ~15 cm deep at 100% */
  h*=uG0.y;c=mix(vec3(dot(c,vec3(.3,.59,.11))),c,uG2.w)*uG2.z*vec3(1.+.15*uG3.y,1.-.04*uG3.y,1.-.12*uG3.y);return max(c,0.);}
 ${RG_GLSL}${MG_GLSL()}#endif
-void main(){vec3 Vv=normalize(uCam-vW),fn=normalize(cross(dFdx(vW),dFdy(vW)));if(dot(fn,Vv)<0.)fn=-fn;float ndv=dot(fn,Vv);vec3 n=normalize(vN+vec3(0.,1e-5,0.));if(dot(n,fn)<0.&&(ndv>.2||dot(n,Vv)<-.05))n=-n;vec3 gn0=n,b=vC.rgb,xm=vec3(1.,0.,0.);if(uTex>.5)b*=texture(uS,vW.xz/${(CH_N*CM).toFixed(2)}).rgb;
+void main(){if(uPit>.5&&pit(vW.xz))discard;vec3 Vv=normalize(uCam-vW),fn=normalize(cross(dFdx(vW),dFdy(vW)));if(dot(fn,Vv)<0.)fn=-fn;float ndv=dot(fn,Vv);vec3 n=normalize(vN+vec3(0.,1e-5,0.));if(dot(n,fn)<0.&&(ndv>.2||dot(n,Vv)<-.05))n=-n;vec3 gn0=n,b=vC.rgb,xm=vec3(1.,0.,0.);if(uTex>.5)b*=texture(uS,vW.xz/${(CH_N*CM).toFixed(2)}).rgb;
  float dist=length(uCam-vW),fade=1.-smoothstep(25.,90.,dist),dt=0.,dk=0.,gw=0.;
  if(uMoss>.5){float fr=step(1.5,vU.x);vec2 mU=vU-vec2(2.*fr,0.);b*=texture(uXC,mU).rgb*(1.+.12*fr);vec4 xt=texture(uXM,mU);gw=(1.-xt.a)*2.*(1.-fr);xm=mix(xt.rgb,vec3(1.,.15,.75),fr);vec3 q=normalize(texture(uXN,mU).rgb*2.-1.),lz=cross(vD,vE),lp=vW-vO;lp=vec3(dot(lp,vD),dot(lp,vE),dot(lp,lz))*uDt.x;vec3 px=dFdx(lp),py=dFdy(lp);
   if(dist<24.&&uBump>.5){vec3 w=pow(abs(q),vec3(5.));w/=w.x+w.y+w.z;vec3 a=textureGrad(uXD,lp.zy,px.zy,py.zy).rgb-.5,e=textureGrad(uXD,lp.xz+.37,px.xz,py.xz).rgb-.5,g=textureGrad(uXD,lp.xy+.71,px.xy,py.xy).rgb-.5;float k=1.-smoothstep(14.,24.,dist);dk=k;dt=(a.r*w.x+e.r*w.y+g.r*w.z)*k;vec3 s=(vec3(0.,a.b,a.g)*w.x+vec3(e.g,0.,e.b)*w.y+vec3(g.g,g.b,0.)*w.z)*4.*k*uDt.y;q=normalize(q-(s-dot(s,q)*q));b*=1.+dt*1.35;xm.g=clamp(xm.g+dt*1.1*smoothstep(.02,.3,xm.g),0.,1.);xm.b=clamp(xm.b+dt*.8,0.,1.);}
@@ -78,14 +81,16 @@ void main(){vec3 Vv=normalize(uCam-vW),fn=normalize(cross(dFdx(vW),dFdy(vW)));if
   b=mix(b,q.rgb,gk);vec2 g=w.rg*2.-1.;vec3 gn_=vec3(g.x,sqrt(max(.1,1.-dot(g,g))),g.y);n=normalize(mix(n,gn_,gk*(1.-.45*smoothstep(0.,vGb,ab))));gcS=vec2(w.b*(1.-.75*smoothstep(0.,vGb,ab)),w.a*100.);xm.b*=1.-gk;xm.g*=1.-gk;gw*=1.-gk;moss*=1.-gk;}}}
 #endif
  float d=max(dot(n,uL),0.);vec3 V=normalize(uCam-vW),Hh=normalize(uL+V);float spS=(uGS>.5&&uTex>.5?gSp.x*uG3.z:uTex>.5?.08:uMoss>.5?uSpS*(.3+1.2*xm.b):.35)*(1.-moss*.8),sh_=uGS>.5&&uTex>.5?max(1.,gSp.y*uG3.w):uTex>.5?12.:uMoss>.5?uSpH:40.;spS=mix(spS,gcS.x,gk);sh_=mix(sh_,max(1.,gcS.y),gk);float sp=pow(max(dot(n,Hh),0.),sh_)*spS*d;
- vec3 c=b*(mix(uGnd,uSky,n.y*.5+.5)*.8+d*uLC)+sp*uLC+gE+b*gw*2.2;if(uMoss>.5&&uMt>0.){vec3 rf=reflect(-V,n);c+=(b*.9+.012)*uMt*(1.-gk)*(.3+xm.b)*(1.-moss)*(1.-cav*.8)*mix(uGnd*.5,uSky*1.4+uFog*.5,smoothstep(-.15,.5,rf.y));}
+ vec3 c=b*(mix(uGnd,uSky,n.y*.5+.5)*.8+d*uLC)+sp*uLC+gE+b*gw*2.2*(1.-uSS);
+ /* glass the light goes into (Glass Surf): gw is how thin it is there, baked in Blender. It comes out again where the sun stands behind, a little all round, the sky's too; thick parts swallow all but the deep colours */
+ float fz=.3+xm.b;if(uSS>0.){float th=gw*(1.-gk),bk=pow(max(dot(V,-normalize(uL+n*.35)),0.),2.5),wr=max(.55-.45*dot(n,uL),0.);vec3 tn=mix(vec3(.004,.045,.075),vec3(.10,.40,.42),th)*(.4+.8*min(b.g,.7));c+=tn*((bk*.95+wr*.30)*th*uLC+(.16+.8*th)*mix(uGnd,uSky,.6-.4*n.y))*uSS;vec3 rd=normalize(-V-n*.4);c=mix(c,mix(uGnd*.6,uSky*1.1+uFog*.4,smoothstep(-.2,.45,rd.y))*mix(vec3(.18,.55,.62),vec3(.6,.93,.92),th),min(th*th*.55*uSS,.6)*(1.-gk));fz=mix(fz,(.2+2.1*pow(1.-max(dot(n,V),0.),4.))*(.3+xm.b),uSS);}if(uMoss>.5&&uMt>0.){vec3 rf=reflect(-V,n);c+=(b*.9+.012)*uMt*(1.-gk)*fz*(1.-moss)*(1.-cav*.8)*mix(uGnd*.5,uSky*1.4+uFog*.5,smoothstep(-.15,.5,rf.y));}
  if(uPn>0&&uVM<.5){vec3 ps;c+=b*ptL(vW,n,V,uTex>.5?14.:36.,ps);c+=ps*spS;} /* flashes and glowing enemies: 06-lights.js */
  float vm=uTr<.5&&vC.a>1.5?1.:0.,e=uTr>.5?.35:vC.a-2.*vm; /* view modes: 90-views.js */ c=mix(c,b*1.25,e);if(vDk.x!=0.){float q=(abs(vDk.x)<1.5?vW.x:vW.z)-vDk.y;c*=1.-smoothstep(.06,.42,q*sign(vDk.x));} /* inside a port: see 39-dark.js */ float f=1.-exp(-pow(uFD*length(uCam-vW),2.));vec3 oc_=mix(c,uFog,clamp(f,0.,1.));if(uWire>.5){float e_=min(vB.x,min(vB.y,vB.z)),w_=1.-smoothstep(0.,fwidth(e_)*1.5,e_);oc_=mix(oc_*.35,vec3(.4,1.,.6),w_);}o=vec4(oc_,uTr>.5?vC.a:1.-vm);}`;
  const sh=(t,src)=>{const s=gl.createShader(t);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(s));return s};
  const vs=sh(gl.VERTEX_SHADER,VS),mk=g=>{const p=gl.createProgram(),f=gl.createShader(gl.FRAGMENT_SHADER);gl.shaderSource(f,FSof(g));gl.compileShader(f);gl.attachShader(p,vs);gl.attachShader(p,f);gl.linkProgram(p);return[p,f]};
  const ok=([p,f])=>{if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error(gl.getShaderInfoLog(f)||gl.getProgramInfoLog(p));return p};
  const pm=mk(0),pg=mk(1);prog=ok(pm);progG=ok(pg); /* both start compiling before either is waited for */
- for(const[p,T]of[[prog,U],[progG,UG]]){gl.useProgram(p);for(const u of['uVP','uL','uCam','uFog','uSky','uGnd','uFD','uTex','uTr','uS','uMoss','uVM','uRB','uRS','uMA','uMS','uMF','uEW','uES','uWA','uWL','uPl','uTm','uWire','uBump','uLC','uSpS','uSpH','uPC','uPD','uPE','uCv','uMt','uEC','uXC','uXN','uXM','uXD','uDt','uSp','uG0','uG1','uG2','uG3','uN','uMgC','uMgN','uMgS','uMgA','uPn','uPp','uPc'])T[u]=gl.getUniformLocation(p,u)}gl.uniform1i(UG.uN,3);gl.useProgram(prog);
+ for(const[p,T]of[[prog,U],[progG,UG]]){gl.useProgram(p);for(const u of['uVP','uL','uCam','uFog','uSky','uGnd','uFD','uTex','uTr','uS','uMoss','uVM','uRB','uRS','uMA','uMS','uMF','uEW','uES','uWA','uWL','uPl','uTm','uWire','uBump','uLC','uSpS','uSpH','uPC','uPD','uPE','uCv','uMt','uSS','uPit','uEC','uXC','uXN','uXM','uXD','uDt','uSp','uG0','uG1','uG2','uG3','uN','uMgC','uMgN','uMgS','uMgA','uPn','uPp','uPc'])T[u]=gl.getUniformLocation(p,u)}gl.uniform1i(UG.uN,3);gl.useProgram(prog);
  IB=gl.createBuffer();
  tex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tex);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
  buildMeshes();initSky();gl.enable(gl.DEPTH_TEST);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);return true}
