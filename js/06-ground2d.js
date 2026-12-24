@@ -41,13 +41,14 @@ function groundTick(){if(!splatTex){splatTex=gl.createTexture();MG.sp=gl.createT
  gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,tex)}
 let gvTodo=[];
 // does n push items into belt b? A frame does through an output port that faces b's lane.
-function feeds(n,b,dp){if(!n||n.dead)return false;if(n.t==='belt')return n.lx+DX[n.d]===b.lx&&n.ly+DY[n.d]===b.ly;
- if(FR[n.t])return !n.ghost&&n.mods.some(m=>m.k==='out'&&!m.ghost&&portLane(n,m).join()===b.lx+','+b.ly);
- if(n.t!=='junc'&&n.t!=='split')return false;const dx=b.lx-n.lx,dy=b.ly-n.ly;if(Math.abs(dx)+Math.abs(dy)!==1||(b.t==='belt'&&b.lx+DX[b.d]===n.lx&&b.ly+DY[b.d]===n.ly))return false;
+function feeds(n,b,dp){if(!n||n.dead)return false;const h=evIn(b);if(b.sl&&(b.lx-DX[b.d]!==n.lx||b.ly-DY[b.d]!==n.ly)&&!FR[n.t])return false; // a ramp only takes from behind
+ if(n.t==='belt')return n.lx+DX[n.d]===b.lx&&n.ly+DY[n.d]===b.ly&&evOut(n)===h;
+ if(FR[n.t])return !n.ghost&&n.mods.some(m=>m.k==='out'&&!m.ghost&&portH(n,m)===h&&!(b.sl&&m.face!==b.d)&&portLane(n,m).join()===b.lx+','+b.ly);
+ if(h||n.t!=='junc'&&n.t!=='split')return false;const dx=b.lx-n.lx,dy=b.ly-n.ly;if(Math.abs(dx)+Math.abs(dy)!==1||(b.t==='belt'&&b.lx+DX[b.d]===n.lx&&b.ly+DY[b.d]===n.ly))return false;
  return n.t==='split'||((dp|0)<=3&&feeds(laneAt(n.lx-dx,n.ly-dy),n,(dp|0)+1))}
 // the lane in front of a port
 const portLane=(b,m)=>[b.x*2+m.vx[0][0]+DX[m.face],b.y*2+m.vx[0][1]+DY[m.face]];
-const laneNb=(b,d)=>laneAt(b.lx+DX[d],b.ly+DY[d]);
+const laneNb=(b,d)=>d===b.d?laneIn(b.lx+DX[d],b.ly+DY[d],evOut(b)):laneOut(b.lx+DX[d],b.ly+DY[d],evIn(b));
 function curveOf(b){if(b.straight||feeds(laneNb(b,(b.d+2)%4),b))return 0;const fl=feeds(laneNb(b,(b.d+3)%4),b),fr=feeds(laneNb(b,(b.d+1)%4),b);return fl&&!fr?-1:fr&&!fl?1:0}
 // where an item sits on a belt, in tiles; p runs 0-1 over one lane
 function beltPtV(b,p){if(!b.cv){const bk=laneNb(b,(b.d+2)%4),fr=laneNb(b,b.d),a=bk&&FR[bk.t]&&feeds(bk,b)?-.25:0,z=fr&&FR[fr.t]?1.25:fr&&fr.t==='belt'&&fr.d%2!==b.d%2&&!fr.cv?1.5:1,u=(a+p*(z-a)-.5)/2;return[b.cx+DX[b.d]*u,b.cy+DY[b.d]*u]}return beltPt(b,p)}

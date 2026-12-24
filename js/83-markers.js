@@ -16,11 +16,11 @@ let MKD=null;
 // a sign at a port: ground frame, post with a sloping guide rail, two arrows riding along it. d = way the items go. The rail's high end with the gate is at the
 // machine, so arrows climb into an input and slide down out of an output: that shows at eye level from the front as well as from the side (v1.89)
 const MK_SL=40*PI/180;const mkSigns=new Set;
-function portSign(x,z,d,c,T,busy,out){const m=out?(d+2)%4:d,ph=(T*.9)%1,y=terrH(x,z);if(mkSigns.add(x+','+z)&&!busy)mkPut('pad',x,y+.02,z,0,0,1,1,1,c,.45);mkPut('post',x,y,z,-m*PI/2,0,1,1,1,c,.3);
+function portSign(x,z,d,c,T,busy,out,up){const m=out?(d+2)%4:d,ph=(T*.9)%1,y=up||terrH(x,z);if(mkSigns.add(x+','+z)&&!busy)mkPut('pad',x,y+.02,z,0,0,1,1,1,c,.45);mkPut('post',x,y,z,-m*PI/2,0,1,1,1,c,.3);
  for(let k=0;k<2;k++){const o=((k*.5+ph)%1-.5)*1.04,s=Math.min(1,(.52-Math.abs(o))*8),h=o*(out?-1:1);put('hfx_arrow',x+DX[d]*o*Math.cos(MK_SL)-DX[m]*.1,y+1.3+h*Math.sin(MK_SL)+.12,z+DY[d]*o*Math.cos(MK_SL)-DY[m]*.1,-d*PI/2,out?-MK_SL:MK_SL,0,.92*s,s,s,c,.75)}}
 // the big arrow over a conveyor preview. It leans towards you when you look at it flat, so its shape is always in view: up the screen = away from you.
 // Smaller and lower where a port's sign stands in the same lane (mkSigns: the signs drawn so far this frame)
-function beltArrow(x,z,d,T,ok){const e=eye(),sg=mkSigns.has(x+','+z),q=sg?.62:.9,y=terrH(x,z)+(sg?.55:.8),o=((T*1.1)%1-.5)*.36,X=x+DX[d]*o,Z=z+DY[d]*o,D=Math.hypot(X-e[0],Z-e[2])||1,v=[(X-e[0])/D,(Z-e[2])/D],t=Math.max(0,Math.min(1,.95-Math.atan2(e[1]-gY(X,Z)-y,D))),
+function beltArrow(x,z,d,T,ok,up){const e=eye(),sg=mkSigns.has(x+','+z),q=sg?.62:.9,y=(up||terrH(x,z))+(sg?.55:.8),o=((T*1.1)%1-.5)*.36,X=x+DX[d]*o,Z=z+DY[d]*o,D=Math.hypot(X-e[0],Z-e[2])||1,v=[(X-e[0])/D,(Z-e[2])/D],t=Math.max(0,Math.min(1,.95-Math.atan2(e[1]-gY(X,Z)-y,D))),
  a=DX[d]*v[0]+DY[d]*v[1],C=Math.cos(t),s=Math.sin(t),f=[DX[d]+a*v[0]*(C-1),a*s,DY[d]+a*v[1]*(C-1)],n=[-v[0]*s,C,-v[1]*s],ry=Math.atan2(-f[2],f[0]),rz=Math.asin(Math.max(-1,Math.min(1,f[1]))),
  rx=Math.atan2(n[0]*Math.sin(ry)+n[2]*Math.cos(ry),-n[0]*Math.cos(ry)*Math.sin(rz)+n[1]*Math.cos(rz)+n[2]*Math.sin(ry)*Math.sin(rz));
  put('hfx_arrow',X,y,Z,ry,rz,rx,2*q,1.6*q,1.75*q,ok?[.5,.62,.5]:[.8,.14,.1],.4);mkSigns.clear()}
