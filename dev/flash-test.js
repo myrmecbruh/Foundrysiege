@@ -6,7 +6,7 @@ const srv=http.createServer((q,r)=>{let u=decodeURIComponent(q.url.split('?')[0]
  await pg.addInitScript(()=>{localStorage.setItem('fs-tut','skip');const p=performance.now.bind(performance);window.__now=null;performance.now=()=>window.__now??p();const r=window.requestAnimationFrame.bind(window);window.requestAnimationFrame=c=>window.__hold?0:r(c)});
  await pg.goto(`http://localhost:${srv.address().port}/`,{waitUntil:'domcontentloaded',timeout:90000});await pg.waitForFunction(()=>typeof TXR!=='undefined'&&TXR.done&&typeof ZH!=='undefined'&&ZH.ok&&typeof EF!=='undefined'&&EF.ok&&!TXR.pend&&ZP.ok&&ZH.tex.dust&&ZH.tex.mz_shot&&ZH.tex.mz_jet&&ZH.tex.mz_star&&ZH.tex.mz_arc,null,{timeout:120000});
  await pg.evaluate(()=>{document.getElementById('go').click();window.__hold=true;window.__now=performance.now()});await pg.waitForTimeout(400);
- const r=await pg.evaluate(night=>{const L=[],ok=(n,v)=>L.push((v?'ok   ':'FAIL ')+n);window.__L=L;window.ok=ok;GRS.freeze=0;tod0=(night?.75:.2)-time/480;tier=3;P.hp=1e9;enemies=[];spawnQ=[];waveT=raidT=1e9;for(const k in IT)inv[k]=9999;
+ const r=await pg.evaluate(night=>{const L=[],ok=(n,v)=>L.push((v?'ok   ':'FAIL ')+n);window.__L=L;window.ok=ok;GRS.freeze=0;tod0=(night?.75:.2)-time/GRS.daylen;tier=3;P.hp=1e9;enemies=[];spawnQ=[];waveT=raidT=1e9;for(const k in IT)inv[k]=9999;
   window.tick=(n,sim=true)=>{for(let i=0;i<n;i++){__now+=33.3;if(sim)step(1/30);else time+=1/30;}};
   window.shot=()=>{render(time,.0333);return gl.canvas.toDataURL('image/jpeg',.9)};
   window.look=(x,y,z)=>{const e=eye();P.yaw=Math.atan2(e[0]-x,e[2]-z);P.pitch=Math.atan2(y-e[1],Math.hypot(x-e[0],z-e[2]));doAim()};

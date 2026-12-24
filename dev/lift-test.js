@@ -29,7 +29,7 @@ const srv=http.createServer((q,r)=>{let u=q.url.split('?')[0];if(u==='/')u='/ind
   {Bf.fx.cap=0;A.st={fe:60};run(25);const o=A.mods.find(m=>m.k==='out'&&!m.ko).lf,r=o.r,q=o.q[0],s=lfU(r,q)-r.p.end+r.p.q;ok('a full belt stops the lift with room between items ('+(row[0].p-s).toFixed(2)+' m)',!!row[0].it&&row[0].p-s>=.7);Bf.fx.cap=1e4;run(4)}
   const al=A.mods.find(m=>m.k==='out'&&!m.ko),m0=A.st.fe,k0=al.lf.q.length;modGrind(A,al);ok('taking the port apart puts its items back',A.st.fe===m0+k0);A.mods.push(al);A.mods.forEach(m=>m.ko=0);frameCalc(A);
   // onto a passing belt and from a router
-  const C=fr('fr5',X+1,Y-4,[['store',bay],['out',[[0,1,3]],1]]),D=fr('fr5',X+4,Y-4,[['store',bay],['in',[[0,1,1]],1]]);window.C=C;const cy=(Y-4)*2+2,cx=(X+1)*2;for(let i=-2;i<6;i++)belt(cx+i,cy,0);place('split',(cx+6)/2,cy/2,0,true);C.st={am:12,rod:6};frameCalc(C);run(26);
+  const C=fr('fr5',X+1,Y-4,[['store',bay],['out',[[0,1,3]],1]]),D=fr('fr5',X+4,Y-4,[['store',bay],['in',[[0,1,1]],1]]);window.C=C;const cy=(Y-4)*2+2,cx=(X+1)*2;for(let i=-2;i<6;i++)belt(cx+i,cy,0);place('split',(cx+6)/2,cy/2,0,true).ghost=0;C.st={am:12,rod:6};frameCalc(C);run(26);
   ok('drops onto a passing belt and climbs from a router ('+stN(D)+' of 18)',stN(D)===18);
   window.reload=()=>{A.st={fe:60,gear:60};C.st={am:30,rod:30};Bf.st={};D.st={}};reload();run(9);
   const sky=window.SKY0;skyState=()=>sky;if(typeof zapDraw==='function')zapDraw=()=>{};window.shot=(ex,ey,ez,tx,ty,tz)=>{P.x=ex;P.z=ez;P.y=0;const h=eye()[1];P.y=ey-h;P.yaw=Math.atan2(ex-tx,ez-tz);P.pitch=Math.atan2(ty-ey,Math.hypot(ex-tx,ez-tz));for(const e of document.body.children)if(e.tagName!=='CANVAS')e.style.visibility='hidden';render(time,.016);return gc.toDataURL('image/jpeg',.9)};window.O=[X*2,Y*2];return L});

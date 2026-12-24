@@ -707,3 +707,13 @@ Test: node dev/world-test.js [dir] [screenshot prefix].
 - GEN_V 11: saves from before keep clear what is built out there. Lava does nothing to whoever walks in it.
 - Timed on Gladiator (2560x1440): adds 2.8 to 3.7 ms a frame, 13 to 19 ms in all, before bank went from 6 to 9 m (heaps were 0.7 to 1.2 ms of it).
 - world-test's walk now includes plTick: it works out the land ahead (rgWarm), as in every real frame. Without it the test timed a whole row of chunks at once.
+
+## v2.21 – after the novice playthrough (user, Dec 24: junction ghosts go in by themselves when belts cross, router ghosts too; raids should encourage building turrets and add tension; 12-minute day, new games start in the morning; aiming at a deposit shows its name; the long last message becomes short steps)
+- Junctions and routers are ghosts (LGH in 35-lanes.js): no parts needed to place them, .8 s of welding [slop]. Over a belt b.und keeps that belt's way: its items keep running under the ghost, a crossing belt waits. In tests, set b.ghost=0 after place('junc' or 'split').
+- The assembler arm: when plates filled the storage and there was no room for the product, it stopped for good. It now makes one batch as long as none of its product is stored.
+- HQ roof guns: TUR.hq.R 7 tiles (14 m, was 28) [slop]. With 28 m raids 1 to 3 never touched anything with or without a turret; with 14 m they scratch the HQ (up to 150 of 3000) unless a turret stands.
+- Raid warnings at 3 minutes and 1 minute, and they say when no loaded turret stands (raidGuard in 05-sim.js).
+- Tutorial: 29 steps. New: tuf, tufit, tuweld, tuload after the second miner; tufeed (router), coal (power), goal (tier 2) at the end. Coal no longer counts as ore in step 1.
+- Day: GRS.daylen 720, DAWN 7.5 h. Saves keep the hour (SV_W.hour); a stored 480 is replaced once.
+- dpAim() in 90-views.js: the deposit under the crosshair, shown in the same box as the Power view's text.
+- Test: node dev/lane-ghost-test.js . [picture prefix]

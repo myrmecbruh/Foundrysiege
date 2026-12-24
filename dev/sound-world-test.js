@@ -5,7 +5,7 @@ const H=()=>{window.out=[];window.ok=(n,c,x)=>out.push([n,!!c,x]);window.wait=t=
  window.heard=async(n,want,f,ms)=>{SND.log.length=0;for(const v of SND.voices.slice())if(!v.loop)sndStop(v);let e='';try{await f()}catch(x){e=x.message}await wait(ms||120);ok(n,SND.log.includes(want)&&!e,SND.log.join(' ')+' '+e)};
  window.loop=async(n,w,ms)=>{await wait(ms||500);ok(n,Object.values(SND.loops).some(v=>v.n===w),Object.values(SND.loops).map(v=>v.n).join(' '))};
  window.free=(w,h,R=13)=>{for(let r=0;r<20000;r++){const x=4+Math.random()*(HW-12)|0,y=4+Math.random()*(HH-12)|0;let k=1;for(let j=-1;j<h+1&&k;j++)for(let i=-1;i<w+1;i++){const q=(y+j)*W+x+i;if(grid.get(q)||rock.get(q)||ore.get(q)){k=0;break}}if(k&&nests.every(n=>Math.hypot(n.x-x,n.y-y)>12)&&Math.hypot(hq.cx-x,hq.cy-y)<R)return[x,y]}throw Error('no room')};window.H_=H;
- window.put_=(t,x,y)=>{const b=place(t,x,y,0,true);if(!b)throw Error('cannot place '+t+': '+canPlace(t,x,y,0));return b};
+ window.put_=(t,x,y)=>{const b=place(t,x,y,0,true);if(b&&BELTY[t])b.ghost=0;if(!b)throw Error('cannot place '+t+': '+canPlace(t,x,y,0));return b};
  window.done=b=>{if(b.ghost){b.paid=1;b.ghost=0;b.hp=b.mhp}for(const m of b.mods||[])m.ghost=0;if(b.mods)frameCalc(b);pnetT=0;return b};
  window.foe=(t,x,y)=>{const e={t,x,y,hp:EN[t].hp,mhp:EN[t].hp,ac:0,ox:0,oy:0,ph:0,hd:0,hit:0,tg:null};enemies.push(e);return e};
  window.go_=(x,y)=>{P.x=(x+.5)*S;P.z=(y+.5)*S;P.y=0;P.vy=0};window.H=undefined;window.H=H_;waveT=1e9;tier=3;for(const k of Object.keys(IT))inv[k]=9999;window.base=[P.x,P.z]};
