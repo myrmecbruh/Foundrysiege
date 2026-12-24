@@ -1,4 +1,4 @@
-// ---------- farming (v2.22) [gospel: farming; everything about how it works is Claude's] ----------
+// ---------- farming (v2.23) [gospel: farming; everything about how it works is Claude's] ----------
 // The plants of this planet gather minerals. A grow bed (bed) grows one of three kinds, over and over, from a single seed, and hands over what the plant gathered: slow, but endless and without smoke.
 // It drinks from its frame's pipes, grows by daylight, and at night under its lamps if the frame has power. Dry or dark it only stands still, nothing dies.
 // Seeds come from wild plants (hit one a few times with the Zapper) and now and then from a harvest. m.cr = the seed that grows in a bed, m.p = how far it is (1 = ripe), m.n = harvests so far. All three are saved.
