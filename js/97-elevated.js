@@ -16,7 +16,7 @@ function evErr(x,y,lv,sl,skip){const lo=Math.min(lv,lv+sl),hi=Math.max(lv,lv+sl)
  const g=grid.get(i);if(g&&!BELTY[g.t]&&(g===hq?BH.hq:BH[g.t]+(g.up||0)+(g.t==='wall'?0:1))>lo)return 'Occupied';
  const st=plErr('belt',tx,ty);if(st)return st;const own=LG.get(y*LW+x);if(!(skip&&own&&skip.has(own))&&(rock.get(i)||ore.get(i)||RG.on&&!inHome(tx,ty))&&terrH(x+.5,y+.5)>Math.max(.3,lo-.2))return 'Something tall is in the way';if(!lo&&(rock.get(i)||ore.get(i)))return 'Rock in the way';
  for(const n of nests)if(n.x>=tx-2&&n.x<tx+3&&n.y>=ty-2&&n.y<ty+3)return 'Too close to a fabricator';return null}
-function evMove(b,lv,sl){laneOff(b);b.lv=lv;b.sl=sl;laneOn(b);b._m=0;orderDirty=true;flowDirty=true}
+function evBend(b,lv,sl){laneOff(b);b.lv=lv;b.sl=sl;laneOn(b);b._m=0;orderDirty=true;flowDirty=true}
 // nothing may be built up into a belt overhead
 {const _c=canPlace;canPlace=function(t,x,y,d){const e=_c(t,x,y,d);if(BELTY[t]||!EVL.size||e&&!String(e).startsWith('Need '))return e;const[fw,fh]=fpOf(t,d);let lo=99,up=0;for(let j=y;j<y+fh;j++)for(let i=x;i<x+fw;i++){if((FR[t]||PRESET[t])&&ore.get(j*W+i))up=UPH;for(let k=0;k<4;k++)for(const b of evLst(i*2+(k&1),j*2+(k>>1)))lo=Math.min(lo,evLow(b))}
   return BH[t]+up>lo?'Elevated belt in the way':e};
@@ -87,7 +87,7 @@ function evBegin(){const q=evTop(),go=(b,z)=>{G.last=[b.x,b.y];G.o=G.end=[b.lx,b
 function evLay(d){const z=G.z||0,to=EVB.z<0?G.tz||0:EVB.z;if(!z&&!to)return 0;const s=Math.sign(to-z),stop=e=>{if(e&&G.told!==e){G.told=e;toast(e+': the belt stops here',1)}return -1};let pb=laneOut(G.end[0],G.end[1],z),h=z;
  if(pb&&pb.t==='belt'&&G.mine.has(pb)&&pb.d!==d){if(pb.sl)return stop('A ramp can\'t turn');if((pb.d+2)%4===d&&!z)return 0;pb.d=d;orderDirty=true}
  // the first belt of the line climbs or drops already, if it is new and nothing joins it from the side
- if(!G.n&&s&&pb&&pb.t==='belt'&&G.mine.has(pb)&&!pb.sl&&!pb.it&&!evFeed(pb).some(n=>n.t!=='belt'&&!n.mods||n.t==='belt'&&n.d!==d)&&!(evPorts().O.get(pb.ly*LW+pb.lx)||[]).some(q=>q[2]===z&&q[1].face!==d)&&!evErr(pb.lx,pb.ly,z,s,new Set([pb]))){evMove(pb,z,s);h=G.z=z+s}
+ if(!G.n&&s&&pb&&pb.t==='belt'&&G.mine.has(pb)&&!pb.sl&&!pb.it&&!evFeed(pb).some(n=>n.t!=='belt'&&!n.mods||n.t==='belt'&&n.d!==d)&&!(evPorts().O.get(pb.ly*LW+pb.lx)||[]).some(q=>q[2]===z&&q[1].face!==d)&&!evErr(pb.lx,pb.ly,z,s,new Set([pb]))){evBend(pb,z,s);h=G.z=z+s}
  const x=G.end[0]+DX[d],y=G.end[1]+DY[d],on=b=>{G.mine.add(b);G.end=[x,y];G.z=evOut(b);G.n++;return 1};let e=null;
  const ex=h?laneIn(x,y,h):null;if(ex&&ex.t==='belt')return ex.d===d?on(ex):-1;if(ex)return -1;
  for(const k of s&&h!==to?[Math.sign(to-h),0]:[0]){if(!h&&!k)return 0;e=evErr(x,y,h,k);if(!e){const c=laneCost('belt');if(!affordP(c))return stop('Need '+costStr(c));const b=evPlace(x,y,d,h,k);return b?on(b):-1}}

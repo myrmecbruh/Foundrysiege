@@ -4,9 +4,12 @@ function moveTo(e,tx,ty,dt){const dx=tx-e.x,dy=ty-e.y,d=Math.hypot(dx,dy)||1,s=M
 function bite(e,b,dt){e.ac-=dt;if(e.ac<=0){e.ac=EN[e.t].rate;damage(b,EN[e.t].dmg)}}
 function hurtPlayer(d){if(P.dead>0)return;P.hp-=d;P.hurtT=0;P.hurtFx=1;if(P.hp<=0){P.dead=6;P.hp=0;toast('You went down. Respawning at HQ…',1)}}
 function rectD(e,b){const tx=Math.max(b.x,Math.min(b.x+b.fw,e.x)),ty=Math.max(b.y,Math.min(b.y+b.fh,e.y));return[tx,ty,Math.hypot(tx-e.x,ty-e.y)]}
+// how near you must be for it to come after you, in tiles; hunters see further (85-evolve.js)
+const foeSee=e=>(EN[e.t].fly?3:5)+(EN[e.t].see||0);
 function updEnemy(e,dt){if(e.hit>0)e.hit-=dt;
- const px=P.x/S,py=P.z/S,pw=P.dead>0?99:Math.hypot(px-e.x,py-e.y),pd=pw<5&&!EN[e.t].fly&&plCross(e.x,e.y,px,py)?99:pw; // not up or down a cliff
- if(pd<(EN[e.t].fly?3:5)){if(pd<.45+EN[e.t].r){e.ac-=dt;e.hd=Math.atan2(py-e.y,px-e.x);if(e.ac<=0){e.ac=EN[e.t].rate;hurtPlayer(EN[e.t].dmg*.6,e)}}else moveTo(e,px,py,dt);return}
+ const px=P.x/S,py=P.z/S,pw=P.dead>0?99:Math.hypot(px-e.x,py-e.y),see=foeSee(e),pd=pw<see&&!EN[e.t].fly&&plCross(e.x,e.y,px,py)?99:pw; // not up or down a cliff
+ const far=pd>=5&&pd<see&&!EN[e.t].fly?Math.floor(e.y+(py-e.y)/pd*.8)*W+Math.floor(e.x+(px-e.x)/pd*.8):-1; // a hunter's next tile: rock sends it the usual way, a machine is bitten
+ if(pd<see&&!(far>=0&&rock.get(far))){const w=far>=0&&enB(far);if(w)return bite(e,w,dt);if(pd<.45+EN[e.t].r){e.ac-=dt;e.hd=Math.atan2(py-e.y,px-e.x);if(e.ac<=0){e.ac=EN[e.t].rate;hurtPlayer(EN[e.t].dmg*.6,e)}}else moveTo(e,px,py,dt);return}
  if(EN[e.t].fly){if(!e.tg||e.tg.dead){let best=hq,bd=1e9;for(const b of blds)if(b.t==='turret'||b.t==='tesla'){const d=(b.cx-e.x)**2+(b.cy-e.y)**2;if(d<bd){bd=d;best=b}}e.tg=best}
   if(rectD(e,e.tg)[2]<.6)bite(e,e.tg,dt);else moveTo(e,e.tg.cx,e.tg.cy,dt);return}
  const cx=Math.floor(e.x),cy=Math.floor(e.y),ci=cy*W+cx,here=enB(ci);if(here)return bite(e,here,dt);
@@ -20,7 +23,7 @@ function updEnemy(e,dt){if(e.hit>0)e.hit-=dt;
 const RAID={first:6,home:6,half:.5,smoke:4,far:200,gap:240,tough:10,alive:150};
 const TH={v:RAID.first,home:0,out:0,t:-9,n:-1,hq:null,raid:0,best:0};try{TH.best=+localStorage.getItem('fs-best')||0}catch(e){}
 const thBelow=b=>PL.on?b.cx<-FM||b.cy<-FM||b.cx>=HW+FM||b.cy>=HH+FM||gY(b.cx*S,b.cy*S)<-PL.H/2:!inHome(b.cx,b.cy); // table mountains out in the regions are not the plateau
-function thOf(b){if(!b.mods||b.ghost||b.dead)return 0;const M=b.mods.filter(m=>!m.ghost);if(!M.length||M.some(m=>m.k==='gun'||m.k==='arc'))return 0;let s=0;for(const m of M)s+=m.k==='filter'?m.on&&!b.off?-8:0:Math.max(0,MOD[m.k].pol||0);return 1+s/RAID.smoke}
+function thOf(b){if(!b.mods||b.ghost||b.dead)return 0;const M=b.mods.filter(m=>!m.ghost);if(!M.length||M.some(isTur))return 0;let s=0;for(const m of M)s+=m.k==='filter'?m.on&&!b.off?-8:0:Math.max(0,MOD[m.k].pol||0);return 1+s/RAID.smoke}
 function thCalc(){let up=0,out=0;const e=(PL.on&&PL.ramps.length?Math.max(...PL.ramps.map(r=>{const p=plXY(r,PL.E+PL.L,0);return Math.hypot(p[0]-hq.cx,p[1]-hq.cy)})):HW/2)*S;for(const b of blds){const w=thOf(b);if(!w)continue;if(thBelow(b))out+=w*(w>0?1+Math.max(0,Math.hypot(b.cx-hq.cx,b.cy-hq.cy)*S-e)/RAID.far:1);else up+=w}
  TH.home=Math.max(0,Math.min(RAID.home,up*RAID.half));TH.out=Math.max(0,out+Math.min(0,up));TH.v=Math.floor(RAID.first+TH.home+TH.out+1e-6);TH.t=time;TH.n=blds.length;TH.hq=hq;return TH.v}
 const threat=()=>Math.abs(time-TH.t)>.5||TH.n!==blds.length||TH.hq!==hq?thCalc():TH.v;

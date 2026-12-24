@@ -2,7 +2,7 @@ const {chromium}=require('playwright'),fs=require('fs'),path=require('path'),htt
 const T={'.html':'text/html','.js':'text/javascript','.css':'text/css','.webp':'image/webp'};
 const srv=http.createServer((q,r)=>{let u=q.url.split('?')[0];if(u==='/')u='/index.html';fs.readFile(path.join(dir,u),(e,d)=>{if(e){r.writeHead(404);r.end();return}r.writeHead(200,{'content-type':T[path.extname(u)]||'text/plain'});r.end(d)})}).listen(0,async()=>{
  const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});const pg=await b.newPage({viewport:{width:400,height:300}});const errs=[];pg.on('pageerror',e=>errs.push(e.message));
- await pg.goto(`http://localhost:${srv.address().port}/`);await pg.waitForTimeout(500);await pg.evaluate(()=>localStorage.setItem('fs-tut','skip'));await pg.click('#go');await pg.waitForTimeout(500);
+ await pg.goto(`http://localhost:${srv.address().port}/?all`);await pg.waitForTimeout(500);await pg.evaluate(()=>localStorage.setItem('fs-tut','skip'));await pg.click('#go');await pg.waitForTimeout(500);
  console.log(await pg.evaluate(()=>{paused=true;const o=[],run=s=>{for(let i=0;i<s*30;i++)step(1/30)},T=()=>[...document.querySelectorAll('.toast')].map(t=>t.textContent).slice(-1)[0];
   // 1 frame kit with no rods: rods queued first, kit finishes
   wbQ=[];inv.rod=0;inv.kit=0;inv.fe=40;hqAction('craft','kit');o.push('kit queue: '+wbQ.join(',')+' | '+T());run(30);o.push('after 30 s kit '+inv.kit+' queue '+wbQ.length);

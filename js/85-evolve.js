@@ -3,24 +3,30 @@
 //   and saves by giving up the ones that did not. Several designs in every raid, so there is something to compare. Results count for less and less as they age, without steps.
 //   Bodies are grown from the genes between raids (88-grow.js). The gene list, prices and all numbers are Claude's proposal, all in EV, evStats and evParts.
 // A design is an entry of EN like any other kind ({hp,spd,...}) under its own name (d1, d2...), so e.t, spawnQ and the rest of the game need no special case. It is saved with the world.
-//   g    16 genes 0..1 in the order of GROW.GENES. arch, front and splay are looks only: they cost nothing and drift
+//   g    19 genes 0..1 in the order of GROW.GENES. arch, front and splay are looks only: they cost nothing and drift. pack, wary and hunt are behaviour
+//        after them any number of parts, 8 numbers each (GROW.PKEY): segments, heads, legs and limbs that can grow anywhere, also on each other
 //   app  what it goes for: '' = nearest way to the HQ (flyers: generators, then guns), 'power', 'guns', 'belts', 'ghosts'
 // A fabricator keeps its family in n.ev: {id, gen, obs, mem, next, bank, said}
 //   obs  what designs achieved: W = Threat spent on it, A = what it achieved, both fading. A/W is what one point brought
 //   mem  damage taken from guns, arc towers and the Zapper, fading too
-const EV={half:900,kinds:6,lab:.25,cap:.4,capMin:1.3,mut:.3,step:.14,appMut:.1,trust:2,kin:.3};
-const EV_APP=['','power','guns','belts','ghosts'],EV_GN=GROW.GENES,evR=Math.random,evC=(v,m=1)=>Math.max(0,Math.min(m,v)),evN=()=>{let u=0;for(let i=0;i<6;i++)u+=evR();return(u-3)/.707},evO=g=>Object.fromEntries(EV_GN.map((k,i)=>[k,g[i]]));
+const EV={half:900,kinds:6,lab:.25,cap:.4,capMin:1.3,mut:.3,step:.14,appMut:.1,trust:2,kin:.3,add:.1,dup:.1,del:.14,see:.3};
+const EV_APP=['','power','guns','belts','ghosts'],EV_GN=GROW.GENES,evR=Math.random,evC=(v,m=1)=>Math.max(0,Math.min(m,v)),evN=()=>{let u=0;for(let i=0;i<6;i++)u+=evR();return(u-3)/.707},EV_N=EV_GN.length,EV_P=GROW.PKEY.length;
+const evX=g=>{const o=[];for(let i=EV_N;i+EV_P<=g.length;i+=EV_P)o.push(g.slice(i,i+EV_P));return o},evFix=g=>g.length<EV_N?g.concat(Array(EV_N-g.length).fill(0)):g; // designs from before v2.22 have 16 genes
+const evO=g=>{const o=Object.fromEntries(EV_GN.map((k,i)=>[k,g[i]||0]));o.x=evX(g).map(q=>Object.fromEntries(GROW.PKEY.map((k,i)=>[k,q[i]])));return o};
 // what the first fabricators start from: roughly the old Stalker, Wraith and Colossus
 //          size long bulk front arch neck tail legs legL legW splay wing jaw arm spike plate
-const EV_OLD=[[.33,.45,.35,.5,.35,.3,.3,.75,.5,.25,.5,0,.5,0,0,0],[.36,.55,.15,.4,.1,.4,.55,0,.4,.2,.4,.8,.4,0,0,0],[.86,.3,.75,.75,.6,.15,0,.5,.45,.8,.35,0,.35,.5,0,.25]];
+const EV_OLD=[[.33,.45,.35,.5,.35,.3,.3,.75,.5,.25,.5,0,.5,0,0,0],[.36,.55,.15,.4,.1,.4,.55,0,.4,.2,.4,.8,.4,0,0,0],[.86,.3,.75,.75,.6,.15,0,.5,.45,.8,.35,0,.35,.5,0,.25]].map(evFix);
 // ---- what traits do and what they cost ----
 // a trait too small to be seen on the body does nothing and costs nothing (the limits are the grower's)
 const evT=(v,min)=>v>min?v:0;
-function evParts(o){const p=GROW.plan(o),k=p.z/.78,a=k**1.35;return{body:.5*a*(.5+.55*o.bulk+.3*o.long+.2*o.legW),legs:p.fly?0:.055*p.legs*(.5+o.legL)*a,wings:p.fly?(1.3+.6*o.wing)*k:.4*o.wing*a,jaws:.4*evT(o.jaw,.25)*a,'blade arms':.6*evT(o.arm,.3)*a,'armour plates':.55*evT(o.plate,.2)*a,'lightning spikes':.45*evT(o.spike,.3)*a,tails:.25*evT(o.tail,.2)*a,necks:.12*o.neck*a}}
-function evStats(g,app){const o=evO(g),p=GROW.plan(o),k=p.z/.78,parts=evParts(o),jaw=evT(o.jaw,.25),arm=evT(o.arm,.3),plate=evT(o.plate,.2),fly=p.fly,walk=p.legs?(.66+.08*Math.min(3,p.legs))*(.7+.4*o.legL):.62;
- return{hp:30*k*k*(.55+.7*o.bulk+.3*o.long+.25*o.legW),spd:(fly?2.3+.8*o.wing:2.65*walk)*k**-.45*(1-.25*plate)*(1.06-.16*o.bulk),dmg:8*k**1.6*(.45+1.1*jaw+1.3*arm),rate:.6*k**.55*(1-.3*evT(o.tail,.2)),
-  r:.3*k**.67+.22*arm*p.z,k:fly?1.2+.4*p.z:.5+.75*p.z,hr:.45+.62*p.z,h:fly?EH.fly:Math.max(.35,p.H+p.R*.4),fly:fly?1:0,tall:Math.max(1,Math.min(6,Math.round((p.H+p.R+(.5*o.neck+.7*arm)*p.z)*1.35))),
-  gun:1-.6*plate,arc:1-.65*evT(o.spike,.3),like:fly?'fly':p.z>1.45?'brute':'crawl',parts,cost:Math.max(.3,Object.values(parts).reduce((a,b)=>a+b,0)),g,app,z:p.z}}
+// what the free parts add up to: s segments, h heads, l legs (pairs), b limbs, r how far the longest limb reaches
+const evSum=p=>{const m={s:0,h:0,l:p.xl,lc:0,b:0,r:0};for(const q of p.X){if(q.k===0)m.s+=q.n*q.size*(.5+.5*q.len);else if(q.k===1)m.h+=q.n*q.size;else if(q.k===2)m.lc+=q.n/2*(.5+q.len);else{m.b+=q.n*q.size*(.75+.4*q.len);m.r=Math.max(m.r,q.len*(.4+.6*q.size))}}return m};
+function evParts(o){const p=GROW.plan(o),k=p.z/.78,a=k**1.35,x=evSum(p),mind=a**.7;return{'extra segments':.19*x.s*a,'extra heads':.34*x.h*a,'extra legs':.055*x.lc*a,'extra limbs':.3*x.b*a,'moving in packs':.16*evT(o.pack,EV.see)*mind,'avoiding turrets':.2*evT(o.wary,EV.see)*mind,'hunting you':.14*evT(o.hunt,EV.see)*mind,body:.5*a*(.5+.55*o.bulk+.3*o.long+.2*o.legW),legs:p.fly?0:.055*p.legs*(.5+o.legL)*a,wings:p.fly?(1.3+.6*o.wing)*k:.4*o.wing*a,jaws:.4*evT(o.jaw,.25)*a,'blade arms':.6*evT(o.arm,.3)*a,'armour plates':.55*evT(o.plate,.2)*a,'lightning spikes':.45*evT(o.spike,.3)*a,tails:.25*evT(o.tail,.2)*a,necks:.12*o.neck*a}}
+function evStats(g,app){const o=evO(g),p=GROW.plan(o),k=p.z/.78,parts=evParts(o),jaw=evT(o.jaw,.25),arm=evT(o.arm,.3),plate=evT(o.plate,.2),fly=p.fly,x=evSum(p),L=p.legs+x.l,walk=L?(.66+.08*Math.min(3,L)+.03*Math.min(4,Math.max(0,L-3)))*(.7+.4*o.legL):.62;
+ return{hp:30*k*k*(.55+.7*o.bulk+.3*o.long+.25*o.legW+.45*x.s+.03*x.l),spd:(fly?2.3+.8*o.wing:2.65*walk)*k**-.45*(1-.25*plate)*(1.06-.16*o.bulk)/(1+.05*x.s+.03*x.h),dmg:8*k**1.6*(.45+1.1*jaw+1.3*arm+.8*x.h+.6*x.b),rate:.6*k**.55*(1-.3*evT(o.tail,.2)),
+  r:.3*k**.67+.22*Math.max(arm,x.r)*p.z,k:fly?1.2+.4*p.z:.5+.75*p.z,hr:.45+(.62+.05*Math.min(4,x.s+x.h))*p.z,h:fly?EH.fly:Math.max(.35,p.H+p.R*.4),fly:fly?1:0,tall:Math.max(1,Math.min(6,Math.round((p.H+p.R+(.5*o.neck+.7*arm)*p.z)*1.35))),
+  gun:1-.6*plate,arc:1-.65*evT(o.spike,.3),like:fly?'fly':p.z>1.45?'brute':'crawl',parts,cost:Math.max(.3,Object.values(parts).reduce((a,b)=>a+b,0)),g,app,z:p.z,
+  pack:evT(o.pack,EV.see),wary:evT(o.wary,EV.see),see:12*evT(o.hunt,EV.see)}}
 // ---- the designs in the game ----
 const EVD={n:0,ask:new Set,wk:null};
 function evAdd(id,g,app){const s=EN[id]=evStats(g,app);EH[id]=s.h;const L=s.like,big=L==='brute',b=DL_FOE[L];FOE_KIND[id]=FOE_KIND[L];DL_FOE[id]=[s.fly?-.3:s.h*.9,b[1]*(.7+.3*s.z),b[2]];return id}
@@ -29,7 +35,7 @@ const evUsed=alive=>{const u=new Set;for(const e of enemies)u.add(e.t);for(const
 const evDesigns=()=>[...evUsed(1)].filter(t=>EN[t]&&EN[t].g).map(t=>[t,EN[t].g,EN[t].app]);
 function evDrop(t){foeFree(t);for(const o of[EN,EH,FOE_KIND,DL_FOE,EF_SET,EF_FEET,EF_STAIN,MK_SH,FXD_HEAD.anim])delete o[t];EVD.ask.delete(t)}
 function evTidy(){const u=evUsed();for(const t in EN)if(EN[t].g&&!u.has(t))evDrop(t)}
-function evRestore(L){for(const t in EN)if(EN[t].g)evDrop(t);if(typeof EF!=='undefined')EF.dead=[];for(const[t,g,a]of L||[])if(Array.isArray(g)&&g.length===EV_GN.length){evAdd(t,g,a);EVD.n=Math.max(EVD.n,+t.slice(1)||0)}}
+function evRestore(L){for(const t in EN)if(EN[t].g)evDrop(t);if(typeof EF!=='undefined')EF.dead=[];for(const[t,g,a]of L||[])if(Array.isArray(g)&&g.length>=16){evAdd(t,evFix(g),a);EVD.n=Math.max(EVD.n,+t.slice(1)||0)}}
 // saves from before v2.12: the three old kinds become the designs the families start from
 function evModern(){const m={};for(const q of[...enemies,...spawnQ])if(q.t==='crawl'||q.t==='fly'||q.t==='brute'){q.t=m[q.t]||(m[q.t]=evNew(EV_OLD[{crawl:0,fly:1,brute:2}[q.t]],''));delete q.g;delete q.sp}}
 // ---- bodies: grown by a worker while you play, long before they are needed. Until one is ready a drop of metal stands in ----
@@ -43,32 +49,54 @@ function evGrow(){if(!FOE.ok)return;for(const n of nests)if(n.ev)for(const q of 
 function evAsk(t){const s=EN[t];if(!s||!s.g||FOE.K[t]||EVD.ask.has(t))return;if(EVD.wk===null)try{EVD.wk=new Worker('js/88-grow.js');EVD.wk.onmessage=e=>evBody(e.data.id,e.data.b);EVD.wk.onerror=e=>{console.warn('body worker off:',e.message);EVD.wk=false;EVD.ask.clear()}}catch(e){EVD.wk=false}
  if(EVD.wk){EVD.ask.add(t);EVD.wk.postMessage({id:t,g:evO(s.g)})}else if(!EVD.busy){EVD.busy=1;setTimeout(()=>{EVD.busy=0;if(EN[t])evBody(t,GROW.grow(evO(EN[t].g)))},30)}} // no worker: here, one at a time
 // ---- a family ----
-function evFam(n){if(!n.ev||!n.ev.obs){n.ev={id:1+nests.reduce((m,q)=>Math.max(m,q.ev?q.ev.id:0),enemies.reduce((m,e)=>Math.max(m,e.fam||0),0)),gen:0,obs:[],mem:{gun:0,arc:0,zap:0},next:null,bank:0,said:null}}return n.ev}
+function evFam(n){if(!n.ev||!n.ev.obs){n.ev={id:1+nests.reduce((m,q)=>Math.max(m,q.ev?q.ev.id:0),enemies.reduce((m,e)=>Math.max(m,e.fam||0),0)),gen:0,obs:[],mem:{gun:0,arc:0,zap:0},next:null,bank:0,said:null}}for(const o of n.ev.obs)o.g=evFix(o.g);return n.ev}
 {const _s=spawn;spawn=function(t,n){_s(t,n);if(!n||!n.nest||!EN[t].g)return;const e=enemies[enemies.length-1];e.fam=evFam(n).id;e.d0=Math.max(1,Math.hypot(e.x-hq.cx,e.y-hq.cy))}}
 // ---- what one achieves: damage that matters to the factory, and how much bite it brought how close ----
 const evWorth=b=>b.ghost?.2:b.t==='wall'?.2:BELTY[b.t]?.5:1;
 const evGot=e=>{const s=EN[e.t];return Math.min(3*s.cost,(e.did||0)/100)+evC(1-(e.near??e.d0)/e.d0)*.5*s.dmg/s.rate/13.3};
 {const _d=damage;damage=function(b,d,src){if(src&&src.fam&&d>0&&!b.dead)src.did=(src.did||0)+d*evWorth(b);return _d.apply(this,arguments)};
  const _p=hurtPlayer;hurtPlayer=function(d,e){if(e&&e.fam&&P.dead<=0)e.did=(e.did||0)+d;return _p.apply(this,arguments)};
- const _u=updEnemy;updEnemy=function(e,dt){_u(e,dt);if(e.fam){const d=Math.hypot(e.x-hq.cx,e.y-hq.cy);if(!(e.near<d))e.near=d}};
+ const _u=updEnemy;updEnemy=function(e,dt){evMove(e,_u,dt);if(e.fam){const d=Math.hypot(e.x-hq.cx,e.y-hq.cy);if(!(e.near<d))e.near=d}};
  const _h=hurt;hurt=function(t,d,src){const s=!t.nest&&EN[t.t];if(!s||!s.g)return _h.apply(this,arguments);const n=nests.find(n=>n.ev&&n.ev.id===t.fam),was=t.dead;
   if(!was&&n&&n.ev.mem&&n.ev.mem[src]!==undefined)n.ev.mem[src]+=Math.min(d,Math.max(0,t.hp));if(src==='gun')d*=s.gun;else if(src==='arc')d*=s.arc;_h.call(this,t,d,src);if(t.dead&&!was&&n)evScore(t,n.ev)}}
 function evScore(e,v){const s=EN[e.t];if(e.done||!s||!s.g||!v.obs)return;e.done=1;let o=v.obs.find(o=>o.t===e.t);if(!o)v.obs.push(o={t:e.t,g:s.g,a:s.app,W:0,A:0});o.W+=s.cost;o.A+=evGot(e)}
 // results fade all the time, by half every EV.half seconds: the older, the less they say
 function evFade(v,dt){const f=2**(-dt/EV.half);for(const o of v.obs){o.W*=f;o.A*=f}for(const k in v.mem)v.mem[k]*=f;v.obs=v.obs.filter(o=>o.W>.02)}
+// ---- how it moves ----
+// packs: those ahead slow down and those behind hurry, until the middle of the pack is EV_RUSH tiles from the HQ. They never stop, so a raid always arrives
+const EV_RUSH=20,EV_SK={t:-9,L:[],flow:null,of:null,key:''};
+function evPacks(){const m=new Map;for(const e of enemies){const p=EN[e.t].pack;e.sp=1;if(!p||e.dead||!e.fam)continue;const q=m.get(e.fam)||[];q.push([e,p,Math.hypot(e.x-hq.cx,e.y-hq.cy)]);m.set(e.fam,q)}
+ for(const q of m.values()){const c=q.reduce((a,r)=>a+r[2],0)/q.length;if(c>EV_RUSH)for(const[e,p,d]of q)e.sp=Math.max(1-.65*p,Math.min(1+.15*p,1+p*(d-c)*.06))}}
+// avoiding turrets: the way to the HQ once more, but every tile a standing turret covers is dear. Each one decides at birth, as likely as its gene is strong
+const evGuns=()=>{const o=[];for(const b of blds)if(b.mods&&!b.ghost&&!b.dead){const a=k=>b.mods.some(m=>m.k===k&&!m.ghost&&!m.ko),R=a('gun')?TUR.gun.R:a('arc')?TUR.arc.R:a('flame')?TUR.flame.R:0;if(R)o.push([b.cx,b.cy,R])}return o};
+function evShy(){const S1=EV_SK;if(Math.abs(time-S1.t)>1){S1.t=time;S1.L=evGuns();const k=S1.L.join(';');if(k!==S1.key){S1.key=k;S1.flow=null}}if(!S1.L.length)return dist;
+ if(!S1.flow||S1.of!==dist){const add=new Float32Array(FW*FHH);for(const[x,y,R]of S1.L)for(let j=Math.max(0,Math.floor(y-R)+FM);j<=Math.min(FHH-1,y+R+FM);j++)for(let i=Math.max(0,Math.floor(x-R)+FM);i<=Math.min(FW-1,x+R+FM);i++)if((i-FM+.5-x)**2+(j-FM+.5-y)**2<=R*R)add[j*FW+i]+=3;
+  const d=dist;S1.of=d;buildFlow(add);S1.flow=dist;dist=d}return S1.flow}
+// in the air and far out, where there is no such map: round the nearest turret in the way, unless it covers the goal itself
+{const _m=moveTo;moveTo=function(e,x,y,dt){if(e.shy&&(EN[e.t].fly||distAt(Math.floor(e.x),Math.floor(e.y))>=1e9)){evShy();const dx=x-e.x,dy=y-e.y,l=dx*dx+dy*dy;let b=null,bd=1e9;if(l>9)for(const g of EV_SK.L){if(Math.hypot(x-g[0],y-g[1])<g[2])continue;const t=evC(((g[0]-e.x)*dx+(g[1]-e.y)*dy)/l),px=e.x+dx*t-g[0],py=e.y+dy*t-g[1],d=Math.hypot(px,py),q=Math.hypot(e.x-g[0],e.y-g[1]);if(d<g[2]&&q<bd){bd=q;b=[g,d>.1?px/d:-dy/Math.sqrt(l),d>.1?py/d:dx/Math.sqrt(l)]}}
+  if(b){x=b[0][0]+b[1]*(b[0][2]+2);y=b[0][1]+b[2]*(b[0][2]+2)}}return _m(e,x,y,dt)}}
+function evMove(e,go,dt){if(!e.fam)return go(e,dt);if(e.shy===undefined)e.shy=Math.random()<EN[e.t].wary?1:0;if(!e.shy||EN[e.t].fly)return go(e,dt);const d=dist,f=evShy();dist=f;try{go(e,dt)}finally{if(dist===f)dist=d}}
 // ---- where it goes ----
 {const _t=prefTarget;prefTarget=function(e){const s=EN[e.t],a=s.app;if(!a)return s.g&&!s.fly?null:_t(e);let best=null,bd=s.fly?60:14;
   for(const b of blds){if(b.dead||b.brk||!!b.ghost!==(a==='ghosts'))continue;const d=Math.hypot(b.cx-e.x,b.cy-e.y);if(d>=bd)continue;const has=(...k)=>b.mods&&b.mods.some(m=>k.includes(m.k)&&!m.ghost&&!m.ko);
-   if(!(a==='ghosts'||(a==='power'?b.t==='gen'||has('gencore'):a==='guns'?b.t==='turret'||b.t==='tesla'||has('gun','arc'):BELTY[b.t])))continue;if(!s.fly&&plCross(e.x,e.y,b.cx,b.cy))continue;bd=d;best=b}
+   if(!(a==='ghosts'||(a==='power'?b.t==='gen'||has('gencore'):a==='guns'?b.t==='turret'||b.t==='tesla'||has('gun','arc','flame'):BELTY[b.t])))continue;if(!s.fly&&plCross(e.x,e.y,b.cx,b.cy))continue;bd=d;best=b}
   return best||(s.fly?_t(e):null)}}
 // ---- choosing the next designs ----
 // how unlike two designs are, by what shows
-const evFar=(g,a,h,b)=>{let d=0;for(let i=0;i<g.length;i++){const w=i===3||i===4||i===10?.15:i===0||i===11?2:1;d+=w*(g[i]-h[i])**2}return d+(a===b?0:.12)};
+const EV_XS=new WeakMap,evXs=g=>{let r=EV_XS.get(g);if(!r){const m=evSum(GROW.plan(evO(g)));EV_XS.set(g,r=[m.s,m.h,m.l*.5,m.b])}return r};
+const evFar=(g,a,h,b)=>{let d=0;if(g.length>EV_N||h.length>EV_N){const p=evXs(g),q=evXs(h);for(let i=0;i<4;i++)d+=.4*Math.min(1.5,Math.abs(p[i]-q[i]))**2}for(let i=0;i<EV_N;i++){const w=i===3||i===4||i===10?.15:i===0||i===11?2:1;d+=w*(g[i]-h[i])**2}return d+(a===b?0:.12)};
 // what a point spent on this design should bring: the results of designs like it, pulled towards the family's average while there are few
 function evGuess(g,a,v){let W=0,A=0,w=0,s=0;for(const o of v.obs){W+=o.W;A+=o.A;const k=Math.exp(-evFar(g,a,o.g,o.a)/EV.kin);w+=o.W*k;s+=o.A*k}const m=W?A/W:.3;
  // and what armour would have done against the weapons it remembers
  const M=v.mem,all=M.gun+M.arc+M.zap,q=evStats(g,a),sh=all?(M.gun*(1-q.gun)+M.arc*(1-q.arc))/all:0;return{s:(s+m*EV.trust)/(w+EV.trust)+.5*m*sh,cost:q.cost}}
-function evKid(L,wild){const pick=()=>{let b=null;for(let i=0;i<3;i++){const c=L[evR()*L.length|0];if(!b||c.s>b.s)b=c}return b},a=pick(),b=evR()<.5?a:pick(),g=a.g.map((x,i)=>{if(wild&&evR()<.25)return evR();const y=evR()<.7?x:b.g[i];return evC(y+(evR()<EV.mut?evN()*EV.step*(wild?2:1):0))});return{g,a:evR()<(wild?.4:EV.appMut)?EV_APP[evR()*EV_APP.length|0]:evR()<.7?a.a:b.a}}
+// the free parts of a child: one parent's, sometimes with one of the other's, then small changes, and now and then a part copied, added or lost
+function evLimbs(g,h,wild){const X=evX(evR()<.7?g:h).map(q=>q.slice()),Y=evX(h),m=wild?2.5:1,put=q=>{if(X.length<GROW.PMAX)X.push(q)},root=()=>X.length&&evR()<.35?1+(evR()*X.length|0):0;
+ if(evR()<EV.del*m&&X.length){const k=evR()*X.length|0,on=X[k][1];X.splice(k,1);for(const q of X)if(q[1]===k+1)q[1]=on;else if(q[1]>k+1)q[1]--}
+ if(evR()<.1&&Y.length){const q=Y[evR()*Y.length|0].slice();q[1]=root();put(q)}
+ if(evR()<EV.dup*m&&X.length){const q=X[evR()*X.length|0].slice();q[2]=evR();put(q)}
+ if(evR()<EV.add*m)put([evR(),root(),evR(),evR(),evR(),evR(),.2+.45*evR(),evR()]);
+ return X.flatMap(q=>q.map((x,i)=>i===1?x:evC(x+(evR()<EV.mut?evN()*EV.step*(wild?2:1)*(i===0?.5:1):0))))}
+function evKid(L,wild){const pick=()=>{let b=null;for(let i=0;i<3;i++){const c=L[evR()*L.length|0];if(!b||c.s>b.s)b=c}return b},a=pick(),b=evR()<.5?a:pick(),g=a.g.slice(0,EV_N).map((x,i)=>{if(wild&&evR()<.25)return evR();const y=evR()<.7?x:b.g[i];return evC(y+(evR()<EV.mut?evN()*EV.step*(wild?2:1):0))});g.push(...evLimbs(a.g,b.g,wild));return{g,a:evR()<(wild?.4:EV.appMut)?EV_APP[evR()*EV_APP.length|0]:evR()<.7?a.a:b.a}}
 // n designs, none dearer than cap: the best guesses that are not all alike, and the last one always an experiment
 function evPick(v,n,cap){const L=[...v.obs.map(o=>({g:o.g,a:o.a,t:o.t})),...EV_OLD.map(g=>({g:g.map(x=>evC(x+(x?evN()*.06:0))),a:''}))].map(o=>({...o,...evGuess(o.g,o.a,v)})),C=L.filter(o=>o.cost<=cap);
  for(let i=0,k=0;i<600&&k<70;i++){const c=evKid(L);Object.assign(c,evGuess(c.g,c.a,v));if(c.cost>cap){c.g[0]*=.6;Object.assign(c,evGuess(c.g,c.a,v))}if(c.cost<=cap){C.push(c);k++}}
@@ -92,5 +120,5 @@ function evTell(n){const v=n.ev,m=evSpend(v),o=v.said;if(!o){v.said=m;return}let
  if(!up&&!dn)return;v.said=m;toast('The '+evSide(n)+' fabricator now spends '+[up&&'more on '+up,dn&&'less on '+dn].filter(Boolean).join(' and '),1)}
 // a raid is judged once its last enemy is gone, or at the latest when the next raid starts
 const evAll=(n,force)=>{const v=evFam(n);if(!v.next&&!force)return evPlan(n);if(!v.out)return;const L=enemies.filter(e=>!e.dead&&e.fam===v.id);if(!force&&(L.length||spawnQ.some(q=>q.n===n)))return;for(const e of L)evScore(e,v);v.out=0;evPlan(n)};
-{let t=0;const _s=step;step=function(dt){_s(dt);if(over)return;for(const n of nests)if(n.ev&&n.ev.obs)evFade(n.ev,dt);if((t-=dt)>0)return;t=1;for(const n of nests)evAll(n);evGrow()};
+{let t=0;const _s=step;step=function(dt){_s(dt);if(over)return;for(const n of nests)if(n.ev&&n.ev.obs)evFade(n.ev,dt);if((t-=dt)>0)return;t=1;for(const n of nests)evAll(n);evPacks();evGrow()};
  const _w=startWave;startWave=function(){for(const n of nests)evAll(n,true);const r=_w.apply(this,arguments);evGrow();return r};const _n=newGame;newGame=function(){evRestore();return _n.apply(this,arguments)}}

@@ -14,7 +14,7 @@ function canStep(nx,nz,cur){const d=penAt(nx,nz);return d<=0||(cur>0&&d<=cur+1e-
 function movePlayer(dt){if(P.dead>0){P.dead-=dt;if(P.dead<=0)respawn();return}
  let f=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0),s=(keys.d?1:0)-(keys.a?1:0);for(const t of touches.values())if(t.kind==='joy'){const l=Math.max(50,Math.hypot(t.x-t.sx,t.y-t.sy));f=-(t.y-t.sy)/l;s=(t.x-t.sx)/l}
  if(keys.arrowleft)P.yaw+=2*dt;if(keys.arrowright)P.yaw-=2*dt;
- const sp=(keys.shift?12:7),c=Math.cos(P.yaw),sn=Math.sin(P.yaw),l=Math.max(1,Math.hypot(f,s));mvx=(-sn*f+c*s)/l*sp;mvz=(-c*f-sn*s)/l*sp;
+ const sp=(keys.shift?12:7)*wtSlow(),c=Math.cos(P.yaw),sn=Math.sin(P.yaw),l=Math.max(1,Math.hypot(f,s));mvx=(-sn*f+c*s)/l*sp;mvz=(-c*f-sn*s)/l*sp;
  const x0=P.x,z0=P.z,nx=P.x+mvx*dt;if(canStep(nx,P.z,penAt(P.x,P.z))&&plStep(P.x,P.z,nx,P.z))P.x=nx;const nz=P.z+mvz*dt;if(canStep(P.x,nz,penAt(P.x,P.z))&&plStep(P.x,P.z,P.x,nz))P.z=nz;
  {const dg=gY(P.x,P.z)-gY(x0,z0);if(dg&&!(P.ground&&Math.abs(dg)<=Math.hypot(P.x-x0,P.z-z0)*.8))P.y=Math.max(0,P.y-dg)} // feet stay on a slope; over an edge you keep your height and fall
  chTick(); // the world grows with you (01-chunks.js)

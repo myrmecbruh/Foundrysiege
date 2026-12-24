@@ -7,7 +7,7 @@ const dir=path.resolve(process.argv[2]||'.'),T={'.html':'text/html','.js':'text/
 const srv=http.createServer((q,r)=>{let u=decodeURIComponent(q.url.split('?')[0]);if(u==='/')u='/index.html';fs.readFile(path.join(dir,u),(e,d)=>{if(e){r.writeHead(404);r.end();return}r.writeHead(200,{'content-type':T[path.extname(u)]||'application/octet-stream'});r.end(d)})}).listen(0,async()=>{
  const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
  const pg=await b.newPage({viewport:{width:1100,height:700}});const errs=[];pg.on('pageerror',e=>errs.push(e.stack));pg.on('console',m=>{if(m.type()==='error')errs.push(m.text())});
- await pg.goto(`http://localhost:${srv.address().port}/`,{waitUntil:'domcontentloaded',timeout:180000});await pg.waitForTimeout(500);await pg.evaluate(()=>{localStorage.removeItem('fs-tut');localStorage.removeItem('fs-bp')});await pg.reload({waitUntil:'domcontentloaded',timeout:90000});await pg.waitForTimeout(800);
+ await pg.goto(`http://localhost:${srv.address().port}/?all`,{waitUntil:'domcontentloaded',timeout:180000});await pg.waitForTimeout(500);await pg.evaluate(()=>{localStorage.removeItem('fs-tut');localStorage.removeItem('fs-bp')});await pg.reload({waitUntil:'domcontentloaded',timeout:90000});await pg.waitForTimeout(800);
  await pg.evaluate(n=>{const R=Math.random;if(n)Math.random=()=>(n+.5)/1e9;try{document.getElementById('go').click()}finally{Math.random=R}},+process.argv[3]||0);await pg.waitForTimeout(300);
  const r=await pg.evaluate(()=>{const L=[],log=s=>L.push(Math.round(time)+'s '+s);let fail=0;log('map seed '+mapSeed);try{paused=true;waveT=1e9;
   const look=(x,y,z)=>{const e=eye();P.yaw=Math.atan2(e[0]-x,e[2]-z);P.pitch=Math.atan2(y-e[1],Math.hypot(x-e[0],z-e[2]));doAim()};
@@ -94,5 +94,5 @@ const srv=http.createServer((q,r)=>{let u=decodeURIComponent(q.url.split('?')[0]
   expect('coal','turret fed');{const cn=nodeOf('coal');log('coal '+Math.round(dist(cn))+' tiles from the HQ, '+supply+'/'+demand+' MW');const m3=place(bt,cn[0],cn[1],m1.d,true);if(!m3){fail++;log('FAIL coal miner: '+canPlace(bt,cn[0],cn[1],m1.d))}else{build(m3,'coal miner');run(2);log('coal miner npf '+m3.npf);if(!(m3.npf>0))log('needs relays');route(outLane(m3),toHQ,'coal belt to HQ');for(let s=0;s<90&&tick()==='coal';s++)run(2);log('after coal '+supply+'/'+demand+' MW')}}
   expect('goal','coal in the HQ');deliv.rod=10;G('rods');
   if(TUT.on){fail++;log('FAIL tutorial still on')}log('fs-tut='+localStorage.getItem('fs-tut')+' | last toast: '+[...document.querySelectorAll('.toast')].map(t=>t.textContent).slice(-1).join(''));
-  log(fail?fail+' FAILURES':'PASS: tutorial finished in '+Math.round(time)+' game seconds');return L.join('\n')
- }catch(e){return L.join('\n')+'\nEXC '+e.stack}});console.log(r);console.log(errs.join('\n')||'no errors');await b.close();srv.close()});
+  log(fail?fail+' FAILURES on map '+mapSeed+' (maps are random: "no route" can be the script\'s own path finding)':'PASS: tutorial finished in '+Math.round(time)+' game seconds');return L.join('\n')
+ }catch(e){return L.join('\n')+'\nEXC '+e.stack}});console.log(r);console.log(errs.join('\n')||'no errors');await b.close();srv.close();if(errs.length||!/PASS: /.test(r))process.exitCode=1});

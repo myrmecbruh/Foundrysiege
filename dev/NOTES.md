@@ -724,3 +724,96 @@ Test: node dev/world-test.js [dir] [screenshot prefix].
 - The three modelled bodies (Stalker, Wraith, Colossus) are out of 33-enemies-data.js and 71-enemy-death-data.js (1.9 MB); sources stay in models/enemies. A design whose body isn't grown yet is drawn as a drop. Old saves: evModern turns the three into designs.
 - Looked for other files nothing uses: none left in tx, snd or the data files (shot.png is not loaded by the game).
 - dev/enemyfx-test.js grows the three starting families itself.
+
+## v2.23 – open-ended evolution (user, Dec 24: "open threads for all and begin work as slop"; everything here is [slop])
+- A genome is a flat number array: 19 genes (GROW.GENES; the last three are behaviour), then any number of free parts of 8 numbers (GROW.PKEY). evO(g) gives {gene: value, x: [parts]}. Genomes with 16 genes from older saves are filled up by evFix.
+- Free parts (88-grow.js, live() and the loop over X in limbs()): kind = segments, head, leg or limb with a blade; `on` = the trunk (0) or the n-th part, so parts grow on parts. sym: one on the midline, a pair, or one side only. At most 14 parts and 120 extra bones, for speed. Below size .15 a part is hidden: free, no effect, still inherited, and it can come back.
+- Children (evLimbs in 85-evolve.js): parts come from one parent; EV.add / dup / del are the chances that one is new, copied or lost; `on` links are repaired when one is lost.
+- Prices and effects: evSum, evParts, evStats. Segments give health and slow a little, heads and limbs bite, limbs reach further, legs give speed, less from the fourth pair on.
+- Behaviour, all paid for and nothing below .3: pack (evPacks: e.sp, those ahead slow down, those behind hurry, until 20 tiles from the HQ; never a stop), wary (e.shy, decided at birth: a second buildFlow with 3 extra per tile in turret range; flyers and walkers far out steer round), hunt (foeSee(e): how near you must be, 3 or 5 tiles plus up to 12). New code: use foeSee(e), never 3 or 5.
+- Every foot, extra legs too, is in b.feet. GROW.plan(o): xl = extra leg pairs, X = the live parts, walk = has legs that carry it.
+- Tests: node dev/evolve-parts-test.js . (movement, children, prices, breeding, saves), dev/evolve-test.js. Pictures: node dev/evolve-look.js . out.jpg [seed] [parts or 'made'].
+
+## v2.24 – ground cover of the six regions, big props checked for holes (user, Dec 24: "Add all"; "Check big props for water tightness")
+- 24 new plants, four a region: meshes dev/flora/region_geo.py, packed by `python3 dev/flora/pack_game.py -- js/55-flora-data.js regions` (keeps the 18 others; a list of kinds works too). Looks are the FLORA lines in js/16-grass.js, who grows where is HAB 5 to 10. No pictures: patterns from js/56-flora-patterns.js.
+- floraH: in a region its own kinds grow everywhere, also round stone and ore; the plateau's kinds no longer mix in.
+- `tide` on a kind turns it the way the frozen sea ran (rgTide), give or take that much: Glass Surf's blades, drops and wavelets.
+- `fade` is the height over which a foot melts into the soil. Low kinds need a small one (.01 to .02 m), or they vanish as a whole.
+- Holes: models/regions/check_tight.py now looks at every model, the light and the far ones too (434). Models for the far distance (_f, never seen from nearer than about 55 m) may have up to 10% of rays end inside, the others 6% as before; the highest far one is a shell's open mouth (rgsD_f, 9.3%).
+- Real faults found: the vase sponges' inner wall cut through the flared rim (grow_reef.py, now under .4%), and three breaking waves whose foot hung over a whirlpool or slope by up to 5.8 m (rgRests in js/86-landmarks.js turns such places down).
+- `python3 models/regions/finish_regions.py <dir> . mesh` swaps in new meshes and leaves the pictures alone.
+- Error fixed (since v2.18, the frame broke off half drawn): the rising drops of Lodestone Thicket (rgRise) were drawn before their picture (rge) was asked for, 45 to 75 m from a pool. Whatever is drawn with another letter's model must ask rgPics for that letter first.
+- Timed on Gladiator (RTX 2080 Super, 2534 x 1347): the plants of a region cost .2 to .4 ms a frame (11 to 20 ms in all at one spot in each region).
+- Two tests sit near their limits on random maps, with and without this version: regions-test's rgtA (small model, few tiles) and world-test's worst frame while walking (110 to 180 ms in the cloud).
+
+## v2.25 – farming (user: "farming" as a future resource [gospel]; how it works, all amounts and all looks are [slop])
+- js/97-farm.js, data js/97-farm-data.js, models/farm. Module bed (Grow bed, top layer); items sdp, sdm, sdg (seeds). Test: node dev/farm-test.js
+- Plants give what the ground gives (sap, copper ore, quartz): no new product, no recipe changed. CROP and FARM hold the amounts. One seed plants a bed for good; every 4th harvest leaves another seed, a machine keeps 3.
+- Bed: m.cr = its seed, m.p = growth, m.n = harvests (saved). 10 water a minute through FLU.bed. Day is skyState(time).day above FARM.day; otherwise 4 MW of lamps, only through a power hookup. Dry or dark: it stands still, nothing dies.
+- Seeds count as used by the frame (frameUses), so output ports leave them alone unless set to a seed. A seed in store plants itself in an empty bed before the ports run, or an empty frame would send it straight out again. frameTakes lets in one seed per empty bed.
+- Wild plants: zhPlant now also returns x and z; fmHit counts hits, fmPick sets the plant's size to 0 in its chunk. Not saved, so plants are back after loading. Lantern pod seeds come from polyp (Parasol Reef), glass needle seeds from tide (Glass Surf); bulb and needle on the plateau only say where to look (dry). Sap and quartz still have to be found first. With ground plants switched off in the options there is nothing to pick.
+- Two crop meshes each: young (scaled up to 80%), then ripe. Six a bed, drawn up to 60 m. Their glow is kept near 0.2, or bloom turns the pods white.
+- Option pictures A, B, C of the bed and the seeds: farm.py with all=1. finish_farm.py puts the screen pictures into the shared sheet tx/scr3_c.jpg (places 5 to 7, counted from 0).
+
+## v2.26 – player drones (user [gospel]: collecting what enemies drop is a top job of player drones; look, numbers and rules are [slop])
+- js/97-drones.js, data js/97-drones-data.js, models/drone. Module bay (Logistics, tier 2, slab in the top layer, open sky, 6 MW). Test: node dev/drones-test.js . [picture prefix]
+- One drone per bay, in m.dr, saved with the module. States dock, go, load, give, back. Numbers in DR: reach 80 m, 8 aboard, 10 m/s, flies 150 s on a 30 s charge.
+- It takes heaps from LQ.L (q._by = the module that claimed it) and pours into inv.lm at the HQ. Stays 16 m from living enemies; enemies ignore it. Heaps under a landmark's roof are left to the player.
+- drTop(x,z) = true height of whatever stands there, landmarks included. The drone climbs first, then crosses.
+- Drone meshes stand at true heights: keys that begin with 'drone' get _lf 0 in 32-textured.js, like cables.
+- A bay that is lost drops its drone's load as a heap. The hum is m_fan played faster; it has no recording of its own.
+- New jobs for drones: add a state beside go/load in drOne, and a reason in W_ for the Power view.
+- dev/icons.mjs draws the bay with its drone on it.
+
+## v2.27 – flamethrower (user asked for a "fueled flamethrower" [gospel]; turret, resin, numbers and look are [slop], three looks wait on the model picker)
+- 97-flame.js: module flame, top layer like the gun (motor 2, steel 4, copper 4, 2 MW). Burns resin from the machine's storage: m.fuel = seconds left of the piece in use (saved), only while it fires. Numbers in TUR.flame: 12 m, cone, 70 a second to everything in it, then 14 a second for 4 s (e.burn). Walls block it (sees).
+- Damage kinds 'fire' and 'burn': 85-evolve.js knows neither, so armour and spikes don't help and enemies don't learn from it. fltHurt keeps the white hit flash off, it would stay lit.
+- isTur(m) in 00-core.js: gun, arc or flame. Use it wherever turrets are counted.
+- Resin rides belts in by itself (frameUses, frameIns); by hand with the Zapper up to 20 pieces, as ammo.
+- Stream and burning enemies use the fire strips of 58-wrecks.js; c of a fire sprite now tints it, c[3] = how far along the strip it starts.
+- Art: models/flame (A is in the game; flame.py holds B and C). Sound: g_flame (loop), g_flame_on, scripts/sounds.py.
+- Test: node dev/flame-test.js . [picture prefix] [day|night]. In test pages `look` is the game's own function, don't name a helper that.
+
+## v2.28 – less to load before the start, smoother walking (user, Dec 24: "find assets that are no longer called and make sure player doesn't have to load them", performance pass; amounts [slop])
+- Loading: the loading screen waits only for what stands there at the start (TXL.first in 32-textured.js): 44 MB instead of 124 MB. The rest comes while you play, two sets at a time, and at once when something wants to draw it (txOK asks txWant).
+  A new set of pictures: setInit or txSet, nothing else to do; module names that differ from their set go in TXL.of. A big data file: leave it out of index.html and call txLateJs(file, init) (wrecks do). Never read such data outside init. txPic(url, cap, unit) makes one texture; late ones are decoded off the main thread.
+  A saved game's own machines count as first. The address with ?all waits for everything, as before v2.28: every test uses it, except dev/load-test.js, which tests the late loading and lists files nobody asks for.
+- Region shapes (86-region-data.js) are unpacked on first draw (minLazy, 41-minerals.js). The file itself (7.6 MB as gzip) is still needed at the start: rgGrid reads it to know what landmarks block.
+- Land ahead: rgMakeG, rgLandG, rgMarksG, rgWarm and floraClG are generators; rgTick and groundTick give them 2 to 3 ms a frame. rgRun(g) does one in one go. Anything slow added to the land should yield every millisecond or so. The land comes out exactly as before, so GEN_V stays.
+- RG.land was thrown away whole at 700 entries, a few hundred metres apart, and all of it worked out again (up to 0.2 s). Now rgTick forgets only what is far behind.
+- The outermost ring of chunks loads one a frame (chQ, 01-chunks.js); ground pictures are drawn a third of a chunk a frame.
+- Raids: 100 enemies cost 0.3 ms of thinking a frame; above 40 the lighter models start nearer (FOE.crowd, 34-enemies.js).
+
+## v2.29 – lakes, ponds, valleys and streams (user, Dec 24: "we'll want pits (and valleys, ponds later to-do)", "bodies of water/liquids", "begin work as slop": every shape, size, name and rule here is Claude's choice)
+- js/01-water.js = the land, js/97-water.js = moving, building, looks, map. All from the seed, only beyond the plateau map.
+- A block of 2 x 2 chunks is a valley ('v', wtBlock, slow noise so that they join), a lake ('l', WT.lake) or table mountains; a chunk with nothing in it may hold a pond (WT.pond). wtDigG(cx,cy), a generator as v2.28 asks, gives rgLand's h and k, plus e (metres inside the shore), lv (true height of the surface), wet, dig.
+- Valleys: 6 m deep (WT.deep), flat floor of kind 0 (ore, landmarks and machines as on the plain), sides mostly kind 2, so belts and pipes go down. Links between blocks are drawn from the shared edge, so both sides agree. A stream runs down the middle. Total depth must stay under 14 m (the slab under everything).
+- New tile kind 5 = shallows: flat, .25 m of liquid, built on like 0. Deep liquid is 4. All shallows of lava are 4.
+- rgLiq(x,z) = metres of liquid at a place in metres; rgLiqKind(x,y) = number in WLQ at a tile (by region: 1 Reef water, 2 Bone milk, 3 Old sea, 4 Brine, 5 Ferrofluid, 6 Lava). 1 to 4 pump as plain water (wtPump). rgPool is now true for any liquid (plants, map).
+- Swimming: terrH counts the surface less WT.float as ground where it is deeper; wtSlow slows you in it. The eye never goes under.
+- RG.tex has two channels now: height and e (gSho in the ground shader: silt, wet edge, scorched round lava).
+- Surface: one sheet per chunk, blended over the ground after the plants; it knows its depth from RG.tex and its liquid from the region pictures, so borders between liquids need no mesh. Tiles tx/liq_waves, liq_ferro, liq_lava: models/water (Blender ocean and meshes, Photoshop, finish_water.py).
+- GEN_V 12: older saves keep every block they had built in (RG.spare). svSetTerrain now clears the land cache: loading another save of the same seed kept the old land.
+- rgRise waits for its picture sheet (it could stop a frame with an error near Lodestone Thicket).
+- Lava does nothing to whoever wades in it, as with the lava pools. Not timed on Gladiator yet.
+- regions-test "made quickly" (landmarks, 95% under 20 ms) is borderline in the cloud, also before this version.
+- Test: node dev/water-test.js . (1 min)
+
+## v2.30 – small fixes from the second novice playthrough
+- Tutorial: the turret step wants 20 ammo [slop] (10 ran out in raid 1). tutWrong(t) adds a hint to the frame steps when an empty frame of another shape stands around, or a 1×1×1 stands on ore.
+- 22-convert.js: gunEmpty(b); a toast when a turret fires its last round (at most one per 8 s) and when you zap an empty one without ammo at hand. raidGuard() also counts empty turrets when others are loaded.
+- 35-lanes.js: a belt drag of one lane across the arrow counts on release if held over 300 ms (DRAG_HELD). If a held drag lays nothing, the belt it started on gets its old way back. A quick click still turns a belt.
+- 30-workbench.js: wbHave(c) says whether parts are still in the HQ, on the workbench or in the pack, instead of "You already have them".
+- HQ panel buttons grow with two-line names (style.css .seg).
+- Open, not changed: the HQ smelts 15 ore/min, the longest wait in the tutorial.
+- Test: node dev/novice-test.js . and three new cases in dev/belt-line-test.js.
+
+## v2.31 – elevated belts (user [gospel]: elevated belts replace the vertical belts of raised ports; heights, slopes, controls, look and every rule here are [slop])
+- A belt has `lv` (metres above the ground where items get on) and `sl` (+1 climbs, -1 drops 1 m over its lane). evIn/evOut/evLow/evHigh, evLst, laneIn/laneOut(x,y,height), laneNb(b,way), laneOn/laneOff: 03-buildings.js, 06-ground2d.js. The rest: js/97-elevated.js.
+- LG and grid hold only what touches the ground (evLow 0). A belt wholly above it is in EVL (lane number -> list). Code that wants "the belt at this port" must ask laneIn/laneOut with portH(b,m), never LG alone. blds has them all.
+- Nobody builds ramps: evConnect() (each buildOrder) takes the line at a raised port (evPath: up to a merge, router, junction or machine) and bends its straight belts nearest the port (evFit). Corners stay level. Not enough straight belt or something in the way: EVB.far, told at the end of a drag.
+- By hand: E, or Conveyor again, sets a height (EVB.z); evLay lays the next lane at it. Highest level 6 m (EVMAX). Routers and junctions stay on the ground, a ramp is never swapped for one.
+- evErr = what fits where. canPlace refuses buildings that would reach a belt overhead. Supports are drawn only (evMasts) and block nothing being built; you bump into them.
+- Older saves (no world.ev): evAdopt turns lifts into ramps; where there is no room the lift stays (m.lift, js/77-lift.js) and changes as soon as there is. New ports never get one.
+- Look: models/elevated, look A; B and C are on the model picker. Baked in the cloud at 1024, Photoshop finish still to do on the PC.
+- Test: node dev/elevated-test.js . (30 s). tutorial-test.js takes a map seed as second argument.

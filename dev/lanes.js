@@ -1,6 +1,6 @@
 // 1 m lanes and the build menu: in + out ports on one side, corners, routers, junctions, sweeping, refunds, rubble, menu picks
 const {chromium}=require('playwright'),http=require('http');
-const srv=http.createServer(()=>{}).listen(0,async()=>{const b=await chromium.launch({});const pg=await b.newPage({});await pg.goto(`http://localhost:${srv.address().port}/`);await pg.click('#go');await pg.waitForTimeout(300);
+const srv=http.createServer(()=>{}).listen(0,async()=>{const b=await chromium.launch({});const pg=await b.newPage({});await pg.goto(`http://localhost:${srv.address().port}/?all`);await pg.click('#go');await pg.waitForTimeout(300);
  const r=await pg.evaluate(()=>{paused=true;tier=3;waveT=9999;const out=[],ok=(n,v,x)=>out.push((v?'ok   ':'FAIL ')+n+(x!==undefined?' '+x:''));for(const k of PARTS.concat(['am','fe','cu','ic']))inv[k]=9000;
   const X=hq.cx+12|0,Y=hq.cy-14|0;for(let y=-3;y<16;y++)for(let x=-3;x<16;x++){const i=(Y+y)*W+X+x;rock.set(i,0);ore.set(i,null)}rocksL=[];nests.length=0;P.x=-50*S;P.z=-50*S;
   const run=s=>{for(let i=0;i<s*30;i++){for(const q of blds)if(q.t==='belt')q.cv=curveOf(q);step(1/30)}},clear=()=>{for(const q of blds.slice())if(q!==hq)destroy(q,true);wrecks.clear()},B=(x,y,d,t)=>{const b=place(t||'belt',X+x,Y+y,d,true);if(b)b.ghost=0;return b};

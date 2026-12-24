@@ -13,7 +13,7 @@ const WK_NAMES=[...new Set(Object.values(WK_LOOP))];
 function wkMachines(){const o={},far={n:0,x:0,z:0};let hot=0;
  for(const b of blds){if(!b.mods||b.dead)continue;const nr=wkNear(b,WK_R);if(!nr){if(b.work&&!b.ghost){far.n++;far.x+=b.cx*S;far.z+=b.cy*S}WK.seen.delete(b);continue}
   if(b.ghost)continue;const at=acAt(b),pw=b.npf||0,rate=.6+.4*Math.min(1,pw),first=!WK.seen.has(b),s=first?{work:b.work,off:!!b.off,sw:null,n:b.n||0,wt:0,arm:0,spk:1+Math.random()*4,tgt:null,mt:-9,m:new Map()}:WK.seen.get(b);if(first)WK.seen.set(b,s);
-  const F=b.fx,runs=F.work.some(m=>m.k!=='gun'&&m.k!=='arc'&&m.k!=='repair');
+  const F=b.fx,runs=F.work.some(m=>m.k!=='gun'&&m.k!=='arc'&&m.k!=='flame'&&m.k!=='repair');
   // starts and stops: the change has to last a second and a half, a machine waiting for ore would chatter otherwise
   if(b.work!==s.work){s.wt+=.125*speed;if(s.wt>1.5){s.work=b.work;s.wt=0;if(runs&&!!b.off===s.off){const l=wkBig(b);snd((b.work?'m_start_':'m_stop_')+(l?'l':'s'),{at})}}}else s.wt=0;
   if(!!b.off!==s.off){s.off=!!b.off;s.work=b.work;snd(b.off?'m_off':'m_on',{at})}

@@ -5,7 +5,7 @@ const T={'.html':'text/html','.js':'text/javascript','.css':'text/css'};
 const srv=http.createServer((q,r)=>{let u=q.url.split('?')[0];if(u==='/')u='/index.html';fs.readFile(path.join(dir,u),(e,d)=>{if(e){r.writeHead(404);r.end();return}r.writeHead(200,{'content-type':T[path.extname(u)]||'text/plain'});r.end(d)})}).listen(0,async()=>{
  const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
  const pg=await b.newPage({viewport:{width:320,height:200}});const errs=[];pg.on('pageerror',e=>errs.push(e.stack));pg.on('console',m=>{if(m.type()==='error')errs.push(m.text())});
- await pg.goto(`http://localhost:${srv.address().port}/`);await pg.waitForTimeout(500);await pg.click('#go');await pg.waitForTimeout(300);
+ await pg.goto(`http://localhost:${srv.address().port}/?all`);await pg.waitForTimeout(500);await pg.click('#go');await pg.waitForTimeout(300);
  await pg.evaluate(()=>{paused=true;tier=3;for(const k of PARTS.concat(['am']))inv[k]=2000,pack[k]=50;
   // ring of 8 turrets + tesla around HQ, welded and loaded
   let n=0;for(let a=0;a<400&&n<12;a++){const r=6+(a/40|0),x=hq.cx+Math.round(Math.cos(a*.7)*r),y=hq.cy+Math.round(Math.sin(a*.7)*r);P.x=-50*S;P.z=-50*S;const t=place(n%4==3?'tesla':'turret',x,y,0,true);if(t){n++;P.x=t.cx*S;P.z=(t.cy+2)*S;for(let k=0;k<200&&(t.ghost||frameNeedsWork(t));k++){if(t.ghost)weld(t,.2);else modWeld(t,.2)}}}window._n=n+' '+JSON.stringify(inv)+' last:'+canPlace('turret',hq.cx+9,hq.cy+9,0)+' '+JSON.stringify(blds.filter(b=>b.ghost).map(b=>[b.need,b.got]))});
