@@ -1,6 +1,7 @@
 // ---------- camera, aim ----------
 let VW=0,VH=0,pr=1;const VP=new Float32Array(16);
-function resize(){pr=Math.min(1.5,devicePixelRatio||1);VW=innerWidth;VH=innerHeight;gc.width=Math.max(1,VW*pr*OPT.res|0);gc.height=Math.max(1,VH*pr*OPT.res|0);o2.width=VW*pr|0;o2.height=VH*pr|0}
+// VW, VH: the picture in screen pixels, always landscape on touch screens (lay() in index.html). Layout units are SCR.W, SCR.H = VW, VH / SCR.ui
+function resize(){pr=Math.min(1.5,devicePixelRatio||1);VW=SCR.vw;VH=SCR.vh;gc.width=Math.max(1,VW*pr*OPT.res|0);gc.height=Math.max(1,VH*pr*OPT.res|0);o2.width=VW*pr|0;o2.height=VH*pr|0}
 addEventListener('resize',resize);resize();
 const eye=()=>[P.x,P.y+1.7+gY(P.x,P.z),P.z], // true height, see 01-plateau.js
  fwd=()=>{const cp=Math.cos(P.pitch);return[-Math.sin(P.yaw)*cp,Math.sin(P.pitch),-Math.cos(P.yaw)*cp]};

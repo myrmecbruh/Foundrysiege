@@ -102,12 +102,9 @@ const _tutHqAction=hqAction;hqAction=function(a,k){if(a==='tutq'){queueFor(tutOw
 const tutEl=(()=>{const e=document.createElement('div');e.id='tut';$('goal').after(e);return e})();
 tutEl.addEventListener('click',e=>{const bt=e.target.closest('button[data-mk],button[data-lay]');if(!bt)return;e.stopPropagation();if(bt.dataset.lay){tutLay(bt.dataset.lay);TUT.html='';return}modK=bt.dataset.mk;modRot=0;setTool('module')});
 $('info').addEventListener('click',e=>{const bt=e.target.closest('button');if(bt&&(bt.dataset.a==='tutq'||bt.dataset.a==='tutt')){hqAction(bt.dataset.a);lastInfo='';renderInfo()}});
-// push the panels under the HUD down while the tutorial line is showing
-let tutDy=-1;function tutShift(){const h=$('hud').getBoundingClientRect().bottom,dy=TUT.on?Math.max(0,Math.round(h-80)):0;if(dy===tutDy)return;tutDy=dy;
- for(const[id,top]of[['info',84],['mm',84],['fps',216]]){const e=$(id);if(e)e.style.top=dy?`calc(${top+dy}px + env(safe-area-inset-top))`:''}}
 const _tutHud=hud;hud=function(){_tutHud();if(TUT.seed!==hq)tutInit();
  if(TUT.on){while(TUT.i<TUT_STEPS.length&&TUT_STEPS[TUT.i].done())TUT.i++;if(TUT.i>=TUT_STEPS.length)tutEnd('done')}
- $('goal').style.display=TUT.on?'none':'';tutEl.style.display=TUT.on?'':'none';tutShift();if(!TUT.on){TUT.html='';return}
+ $('goal').style.display=TUT.on?'none':'';tutEl.style.display=TUT.on?'':'none';if(!TUT.on){TUT.html='';return}
  const s=TUT_STEPS[TUT.i];if(TUT.shown!==TUT.i){TUT.shown=TUT.i;const B=tutBtns();for(const k in B)if(B[k])B[k].classList.toggle('tut',k===s.hl)}
  const html=`<span class="tutg"><b>Tutorial ${TUT.i+1}/${TUT_STEPS.length} · ${s.c}</b> · ${s.txt()} <button id="tutX" title="Skip tutorial">Skip</button></span>`;
  if(html!==TUT.html){TUT.html=html;tutEl.innerHTML=html;$('tutX').onclick=e=>{e.stopPropagation();tutEnd('skip')}}};

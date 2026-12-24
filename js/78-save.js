@@ -67,6 +67,6 @@ $('bP').addEventListener('click',()=>{if(paused)saveGame()});
 {const b=document.createElement('button');b.id='bSv';b.textContent='Save';b.title='Save now (it also saves by itself every minute)';b.onclick=()=>saveGame(1);$('bP').before(b)}
 // ---- start card: continue, or start over (asks once more, because there is one saved game) ----
 const svAgo=t=>{const m=Math.round((Date.now()-t)/60000);return m<1?'just now':m<60?m+' min ago':m<1440?Math.round(m/60)+' h ago':Math.round(m/1440)+' days ago'};
-function saveUI(){const go=$('go'),s=svRead();if(!go||!s)return;const c=document.createElement('button');c.id='cont';c.innerHTML=`Continue <small>raid ${+s.meta.wave||0} · ${Math.floor(s.meta.time/60)} min played · saved ${svAgo(s.at)}</small>`;c.onclick=()=>begin(svRead());go.before(c);
+function saveUI(){const go=$('go'),s=svRead();if(!go||!s)return;const c=document.createElement('button');c.id='cont';c.innerHTML=`Continue <small>raid ${+s.meta.wave||0} <span class="lg">· ${Math.floor(s.meta.time/60)} min played </span>· saved ${svAgo(s.at)}</small>`;c.onclick=()=>begin(svRead());go.before(c);
  const txt=over?go.textContent:'Start a new game';go.textContent=txt;go.classList.add('alt');let ask=false;go.onclick=()=>{if(!ask){ask=true;go.textContent='Replace your saved game? Press again';setTimeout(()=>{ask=false;go.textContent=txt},4000);return}begin()}}
 {const _so=showOv;showOv=function(){_so.apply(this,arguments);saveUI()}}

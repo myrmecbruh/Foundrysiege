@@ -665,3 +665,10 @@ Test: node dev/world-test.js [dir] [screenshot prefix].
 - Art: models/bottles (Blender + Photoshop), tx/bott_*, js/95-bottles-data.js. Test: `node dev/bottles-test.js . [screenshot prefix]`.
 - Gas tanks come with the first gas (oxygen, nitrogen): same machines, a second kind in BOT_K and a kind on the network N. After that: burner and heat lines (only steel and hotter recipes need heat [gospel]), steam, air, liquid metal.
 
+
+## v2.15 – screen layout for phones and big screens (user, Dec 24: force landscape on mobile, no overlaps, readable on PC and phone)
+- lay() in index.html sets SCR: W x H in layout units, ui (big PC screens are enlarged, 1.29 at 3440 x 1290), rot (touch screen held upright: the body is turned 90 degrees, because an iPhone page can't lock its orientation). VW, VH stay screen pixels = SCR.W, SCR.H x SCR.ui.
+- Rules for new UI: pointer positions through evP(e), never clientX / clientY; offsetTop / offsetHeight, never getBoundingClientRect; in CSS no @media sizes, vw, vh or env(), but html.ph / .low / .mid / .nar, var(--W), var(--H), var(--st/sr/sb/sl). Text drawn on the picture: fpx(size).
+- js/96-layout.js uiPlace() stacks the panels (5 times a second and on resize). A new panel gets its place there. Body classes: ip / io machine or blueprint panel open, lp left side taken, rp sound panel open, pk backpack open, tt tutorial on.
+- Phone (html.ph, at most 500 high): the machine panel takes the toolbar's place, the parts list starts folded, one-line help is cut at 3 lines and hidden in the tutorial; sound and save are in the menu.
+- Tests: node dev/ui-audit.js . [picture prefix] [size] (every screen at 6 sizes: overlaps, off screen, small text and buttons), node dev/turn-test.js (touches while turned). Run both after any UI change. Not tested on a real iPhone.

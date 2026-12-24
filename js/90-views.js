@@ -85,7 +85,7 @@ let VMT=0,VMP=false;
  const _r=render;render=function(T,dt){const on=vmOn();VMD.on=vmMask();VMD.k=Math.max(0,Math.min(1,VMD.k+(on?1:-1)*(dt||0)/.22));if(on&&VMD.m==='ore'&&performance.now()-VMD.oreT>500){VMD.oreT=performance.now();VMD.ore=vmOres()}
   try{return _r(T,dt)}finally{VMD.on=false;VMT=0;VMP=false}}}
 // ---------- labels ----------
-function vmTags(L,max){L.sort((a,b)=>a.d-b.d);const put_=[];for(const l of L){if(put_.length>=max)break;const q=proj(l.x,l.y,l.z);if(!q||q[0]<0||q[0]>VW||q[1]<60||q[1]>VH-90||put_.some(p=>Math.abs(p[0]-q[0])<74&&Math.abs(p[1]-q[1])<22))continue;put_.push(q);rich(l.p,q[0],q[1],l.c)}}
+function vmTags(L,max){L.sort((a,b)=>a.d-b.d);const put_=[];for(const l of L){if(put_.length>=max)break;const q=proj(l.x,l.y,l.z);if(!q||q[0]<0||q[0]>VW||q[1]<60||q[1]>VH-90||put_.some(p=>Math.abs(p[0]-q[0])<74*SCR.ui&&Math.abs(p[1]-q[1])<22*SCR.ui))continue;put_.push(q);rich(l.p,q[0],q[1],l.c)}}
 {const _o=overlay;overlay=function(T){_o(T);if(!vmOn()||P.dead>0||MP.open)return;const L=[],D=(x,z)=>Math.hypot(x-P.x,z-P.z);
  if(VMD.m==='power')for(const b of blds){const d=D(b.cx*S,b.cy*S);if(d>50||b===hq)continue;const v=vmPower(b);if(v&&v[1])L.push({d,x:b.cx*S,z:b.cy*S,y:BH[b.t]+(b.up||0)+.7,p:[{i:'pow'},v[1]],c:VM_H[v[0]]})}
  if(VMD.m==='belts')for(const b of blds){if(!vmLast(b))continue;const d=D(b.cx*S,b.cy*S);if(d>45)continue;const s=vmBelt(b),r=Math.round(vmRate(b)),it=b.it||b._vi;if(b.it)b._vi=b.it;if(s==='idle')continue;L.push({d,x:b.cx*S,z:b.cy*S,y:1.7,p:[...(it?[{i:it}]:[]),s==='bad'?'Stopped':Math.min(120,r)+'/min'],c:VM_H[s]})}

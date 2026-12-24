@@ -5,10 +5,10 @@ const look=(x,y,k)=>{k*=OPT.sens;P.yaw-=x*k;P.pitch-=y*k*(OPT.invert?-1:1)};
 function lockRefused(){const t=performance.now();if(t<lockRetry-1000)return; // the promise and the error event can both report one refusal
  lockFails++;lockRetry=performance.now()+1100;if(lockFails>=4){lockFail=true;toast('Mouse lock unavailable: right-drag or arrow keys to look')}else toast('Click again to grab the mouse')}
 gc.addEventListener('pointerdown',e=>{if(!started)return;
- if(e.pointerType!=='mouse'){document.body.classList.add('touch');gc.setPointerCapture(e.pointerId);const joy=e.clientX<VW*.45&&e.clientY>VH*.35&&![...touches.values()].some(t=>t.kind==='joy');touches.set(e.pointerId,{kind:joy?'joy':'look',sx:e.clientX,sy:e.clientY,x:e.clientX,y:e.clientY});return}
+ if(e.pointerType!=='mouse'){document.body.classList.add('touch');gc.setPointerCapture(e.pointerId);const[ex,ey]=evP(e),joy=ex<VW*.45&&ey>VH*.35&&![...touches.values()].some(t=>t.kind==='joy');touches.set(e.pointerId,{kind:joy?'joy':'look',sx:ex,sy:ey,x:ex,y:ey});return}
  if(!locked&&!lockFail){if(performance.now()>=lockRetry){try{const r=gc.requestPointerLock();if(r&&r.catch)r.catch(lockRefused)}catch(err){lockRefused()}}return}
  if(e.button===0)actDown();else if(e.button===2){if(tool!=='gun'){setTool('gun');actUp()}if(!locked){rdrag={x:e.clientX,y:e.clientY};gc.setPointerCapture(e.pointerId)}}});
-gc.addEventListener('pointermove',e=>{const t=touches.get(e.pointerId);if(t){if(t.kind==='look'){look(e.clientX-t.x,e.clientY-t.y,.006)}t.x=e.clientX;t.y=e.clientY;return}
+gc.addEventListener('pointermove',e=>{const t=touches.get(e.pointerId);if(t){const[ex,ey]=evP(e);if(t.kind==='look'){look(ex-t.x,ey-t.y,.006)}t.x=ex;t.y=ey;return}
  if(rdrag&&!locked){look(e.clientX-rdrag.x,e.clientY-rdrag.y,.005);rdrag.x=e.clientX;rdrag.y=e.clientY}});
 const tUp=e=>{if(touches.delete(e.pointerId))return;if(e.button===0)actUp();if(e.button===2)rdrag=null};
 gc.addEventListener('pointerup',tUp);gc.addEventListener('pointercancel',tUp);
