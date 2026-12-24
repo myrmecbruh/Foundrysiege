@@ -861,3 +861,6 @@ Test: node dev/world-test.js [dir] [screenshot prefix].
 - portH is 0 for a port with a lift, so belts meet it on the ground. On welding, evFit(line, ports, 1) lets the old ramp down; where something is below, the line keeps its height and a message says so.
 - Disassemble takes the lift first, then the port. Blueprints list the lift as a part of its own. Wrecks and frames taken apart give its parts back.
 - Test: node dev/liftpart-test.js . [picture prefix]. dev/icons.mjs draws its icon.
+
+## v2.42 – stuck joystick on iPhone (user, Dec 24, Firefox on iOS)
+- iOS can lose the pointerup of a finger. touchSync (js/14-input.js) compares `touches` with the native TouchEvent list on every touch event and drops fingers that are gone; FIRE and the map too. Test: node dev/turn-test.js (it swallows pointerup on purpose). The cause on the real phone is inferred, not reproduced.

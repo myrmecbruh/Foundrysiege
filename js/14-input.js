@@ -12,13 +12,23 @@ gc.addEventListener('pointermove',e=>{const t=touches.get(e.pointerId);if(t){con
  if(rdrag&&!locked){look(e.clientX-rdrag.x,e.clientY-rdrag.y,.005);rdrag.x=e.clientX;rdrag.y=e.clientY}});
 const tUp=e=>{if(touches.delete(e.pointerId))return;if(e.button===0)actUp();if(e.button===2)rdrag=null};
 gc.addEventListener('pointerup',tUp);gc.addEventListener('pointercancel',tUp);
+// iPhone browsers sometimes swallow the pointerup of a finger while another one taps a button, which left the joystick stuck. So a finger is let go
+// when it ends anywhere (not only over the picture), and every touch event is checked against the list of fingers that are really on the screen
+for(const t of['pointerup','pointercancel','lostpointercapture'])addEventListener(t,e=>{touches.delete(e.pointerId)},true);
+function touchDrop(){touches.clear();if(isTouch())actUp()}
+function touchSync(e){if(!e.touches.length&&typeof MP!=='undefined')MP.ptr.clear();
+ const on=[...e.touches],L=on.filter(t=>t.target===gc).map(evP);if(actT&&!on.some(t=>t.target===ab)){actT=false;actUp()}
+ while(touches.size>L.length){let k=null,far=-1;for(const[i,t]of touches){const d=Math.min(1e9,...L.map(p=>Math.hypot(p[0]-t.x,p[1]-t.y)));if(d>far){far=d;k=i}}touches.delete(k)}}
+for(const t of['touchstart','touchmove','touchend','touchcancel'])addEventListener(t,touchSync,{capture:true,passive:true});
+for(const t of['blur','pagehide','orientationchange'])addEventListener(t,touchDrop);document.addEventListener('visibilitychange',()=>{if(document.hidden)touchDrop()});
 document.addEventListener('mousemove',e=>{if(locked){look(e.movementX,e.movementY,.0024)}});
 document.addEventListener('pointerlockchange',()=>{locked=document.pointerLockElement===gc;if(locked)lockFails=0;else actUp()});
 document.addEventListener('pointerlockerror',lockRefused);
 gc.addEventListener('contextmenu',e=>e.preventDefault());
 gc.addEventListener('wheel',e=>{e.preventDefault();const i=TOOLS.indexOf(tool);setTool(TOOLS[(i+(e.deltaY>0?1:TOOLS.length-1))%TOOLS.length])},{passive:false});
-const ab=$('act');ab.addEventListener('pointerdown',e=>{e.preventDefault();ab.setPointerCapture(e.pointerId);actDown()});
-const abUp=()=>actUp();ab.addEventListener('pointerup',abUp);ab.addEventListener('pointercancel',abUp);
+const ab=$('act');let actT=false; // actT: a finger holds the button
+ab.addEventListener('pointerdown',e=>{e.preventDefault();ab.setPointerCapture(e.pointerId);actT=e.pointerType==='touch';actDown()});
+const abUp=()=>{actT=false;actUp()};ab.addEventListener('pointerup',abUp);ab.addEventListener('pointercancel',abUp);
 addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(k==='`'){dbgToggle();return}keys[k]=1;if(e.shiftKey&&OPT.keys.shift===undefined)keys.shift=1;if(!started)return;
  if(k===' '){e.preventDefault();if(P.ground)P.vy=7.5}else if(k==='r')rotate();else if(k==='x')setTool('del');else if(k==='f')setTool('gun');
  else if(k==='p'||k==='pause'){if(!e.repeat)$('bP').click()}else if(k==='e'){cycleOpt(infoB||aim.b);lastInfo=''}else if(k==='t'){const b=infoB||aim.b;if(b&&OFFABLE[b.t]){b.off=!b.off;lastInfo=''}}/*}}*/
