@@ -2,6 +2,7 @@
 // Plates, rods, gears, wire, ammo, circuits, kits and motors as steel models instead of flat blocks. Meshes: 59-items-data.js, pictures: tx/items_*
 // (one set for all ten), made in Blender by models/belt_items. Drawn with the shader of 32-textured.js; ores stay with 41-minerals.js.
 // Mesh space: decimetres, x along the belt, z up, base at 0.
+let ITS=0; // slope of the belt under the item being drawn
 const ITK={}; // item -> drawing key
 // one model set: meshes IT (name -> [byte offset, corners]) in base64 b64, pictures tx/<set>_c/n/m.jpg; K gets name -> drawing key. Also used by 62-wall.js
 function setInit(set,IT,b64,K,what){const raw=atob(b64),u8=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)u8[i]=raw.charCodeAt(i);const vb=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,vb);gl.bufferData(gl.ARRAY_BUFFER,u8,gl.STATIC_DRAW);
@@ -14,6 +15,6 @@ function itDir(b){if(b.t!=='belt'||!b.cv)return[DX[b.d],DY[b.d]];const p=Math.mi
 function itPut(it,x,z,y,iv,dir){const key=ITK[it];if(!key||!txOK(key.slice(0,-1)))return;
  // each one lies a little askew (its own number iv decides how much), as if dropped on the belt
  const a=Math.atan2(dir?dir[1]:0,dir?dir[0]:1)+((iv??.5)*7919%1-.5)*.3,k=.1,c=Math.cos(a)*k,s=Math.sin(a)*k;
- txPut(key,[c,0,s,s,0,-c,0,k,0,x,y+.005,z],1,it==='cell'?.1:1,0,0); // a power cell that isn't charged stays dark
+ const t=dir?ITS:0;txPut(key,[c,t*(c*dir?.[0]+s*dir?.[1])||0,s,s,t*(s*dir?.[0]-c*dir?.[1])||0,-c,0,k,0,x,y+.005,z],1,it==='cell'?.1:1,0,0); // a power cell that isn't charged stays dark
  const q=TXR.q[key],o=(q.n-1)*20;q.a[o+15]=3;q.a[o+3]=DK?DK[0]:0;q.a[o+7]=DK?DK[1]:0} // 3 = belt item: the two spare numbers say where a port's dark starts
 try{if(gl&&TXR.P)setInit('items',ITM,ITB64,ITK,'belt items')}catch(e){console.error('belt item models off:',e)}

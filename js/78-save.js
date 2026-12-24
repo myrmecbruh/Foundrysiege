@@ -25,7 +25,7 @@ const svBits=a=>{let s='';for(let i=0;i<a.length;i+=8){let c=0;for(let j=0;j<8;j
 // ---- the whole game ----
 const SV_W={mapSeed:[()=>mapSeed,v=>mapSeed=v],seed:[()=>seed,v=>seed=v],time:[()=>time,v=>time=v],hour:[()=>grsHour(),v=>grsSetHour(v)],inv:[()=>inv,v=>inv=v],deliv:[()=>deliv,v=>deliv=v],tier:[()=>tier,v=>tier=v],pollution:[()=>pollution,v=>pollution=v],
  waveN:[()=>waveN,v=>waveN=v],waveT:[()=>waveT,v=>waveT=v],warned:[()=>warned,v=>warned=v],kills:[()=>kills,v=>kills=v],hqBurn:[()=>hqBurn,v=>hqBurn=v],hqF:[()=>hqF,v=>hqF=v],wbQ:[()=>wbQ,v=>wbQ=v.filter(k=>WB[k])],wbP:[()=>wbP,v=>wbP=v],beltHalf:[()=>beltHalf,v=>beltHalf=v],
- spawnQ:[()=>spawnQ,v=>spawnQ=v],plan:[()=>plan,v=>plan=v&&v.filter(Boolean)],raidThreat:[()=>TH.raid,v=>TH.raid=v||0]}; // the first two of these point at fabricators
+ spawnQ:[()=>spawnQ,v=>spawnQ=v],plan:[()=>plan,v=>plan=v&&v.filter(Boolean)],raidThreat:[()=>TH.raid,v=>TH.raid=v||0],ev:[()=>1,()=>{}]}; // the first two of these point at fabricators
 // what one player has: place, health, backpack, tutorial progress
 const svPlayer=()=>{const t=svEnc(TUT);delete t.seed;delete t.html;delete t.shown;return{id:'p1',P:svEnc(P),pack:svEnc(pack),tut:t}};
 // the starting area is saved whole. Further out only what differs from what the seed makes: ore that was mined there, [x, y, left]
@@ -45,13 +45,13 @@ function svApply(s){s=svUpgrade(s);const w=s.world;mapSeed=w.mapSeed;const old=!
  evRestore(w.designs);nests=w.nests.map(svDec);const q=w.hq;delete q.t;blds=[hq];
  // two passes, so that things may point at each other
  const L=w.blds.map(d=>d===0?hq:svNewB(d));Object.assign(hq,svDec(q));enemies=w.enemies.map(e=>EN[e.t]?svDec(e):null).filter(Boolean);const adopt=old&&PL.on;
- grid=new TileMap();LG=new TileMap();for(let y=hq.y;y<hq.y+hq.fh;y++)for(let x=hq.x;x<hq.x+hq.fw;x++)grid.set(y*W+x,hq);
+ grid=new TileMap();LG=new TileMap();EVL.clear();for(let y=hq.y;y<hq.y+hq.fh;y++)for(let x=hq.x;x<hq.x+hq.fw;x++)grid.set(y*W+x,hq);
  blds=L.filter(Boolean);for(const b of blds){if(b===hq)continue;svMods(b);
-  if(BELTY[b.t]){LG.set(b.ly*LW+b.lx,b);const i=Math.floor(b.y)*W+Math.floor(b.x);if(!grid.get(i))grid.set(i,b)}else for(let j=b.y;j<b.y+b.fh;j++)for(let i=b.x;i<b.x+b.fw;i++)grid.set(j*W+i,b)}
+  if(BELTY[b.t])laneOn(b);else for(let j=b.y;j<b.y+b.fh;j++)for(let i=b.x;i<b.x+b.fw;i++)grid.set(j*W+i,b)}
  for(const[o,c]of w.wrecks){if(!DEF[o.of])continue;const src=o.src&&svNewB(o.src);delete o.src;const k=svDec(o);if(src){src.dead=true;k.src=svMods(src)}if(k.mods)k.mods=k.mods.filter(m=>MOD[m.k]);if(BELTY[k.of])wrecks.set(laneKey(k.x,k.y),k);for(const[x,y]of c)wrecks.set(y*W+x,k)}
  TH.raid=0;LQ.L=[];for(const k in SV_W)if(k in w)SV_W[k][1](svDec(w[k]));if(!('hour'in w))grsSetHour(DAWN);for(const k in WB)inv[k]=inv[k]||0;spawnQ=spawnQ.filter(q=>EN[q.t]);evModern();if(plan&&!plan.length)plan=null;if(adopt)plAdopt();
  const p=s.players[0];Object.assign(P,svDec(p.P));pack=svDec(p.pack);tutInit();Object.assign(TUT,svDec(p.tut),{on:TUT.on,shown:-1});
- pnets=[];pnLinks=[];pnetT=0;sel=null;orderDirty=flowDirty=groundDirty=true;flowT=0;chLast='';chTick();lfScan()}
+ pnets=[];pnLinks=[];pnetT=0;sel=null;orderDirty=flowDirty=groundDirty=true;flowT=0;chLast='';chTick();if(!w.ev)evAdopt();lfScan()}
 // ---- storage ----
 function svRead(){try{const s=JSON.parse(localStorage.getItem(SV_KEY)||'null');return s&&s.v>=1&&s.v<=SV_V&&s.world&&s.players?s:null}catch(e){return null}}
 function saveGame(say){if(!started||over||SV.busy)return false;try{localStorage.setItem(SV_KEY,JSON.stringify(svMake()));SV.last=performance.now();SV.full=false;if(say)toast('Game saved');return true}

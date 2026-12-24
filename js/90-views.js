@@ -62,7 +62,7 @@ const vmRate=b=>b._vr?b._vr*Math.exp(-Math.max(0,time-b._vl)/VM_TAU):0;
   const i=b.it,v=b.iv,p=b.p;_u(b,dt);if(!i){b._vw=0;return}if(b.it!==i||b.iv!==v){b._vw=0;vmPass(b)}else b._vw=b.p===p?b._vw||time:0}}
 const vmBelt=b=>b._vw&&time-b._vw>VM_STOP?'bad':b.it||b.ln&&(b.ln[0]||b.ln[1])||vmRate(b)>4?'good':'idle';
 // the last belt of a run carries its label: the next lane is no belt, or a belt that something else feeds too
-function vmLast(b){if(b.t!=='belt')return false;const n=laneAt(b.lx+DX[b.d],b.ly+DY[b.d]);return!n||n.t!=='belt'}
+function vmLast(b){if(b.t!=='belt')return false;const n=laneNb(b,b.d);return!n||n.t!=='belt'}
 // ---------- ore ----------
 // deposits standing close together count as one. Rate: what the drills over it dig a minute right now
 function vmOres(){const L=[];for(const n of nodes){const o=ore.get(n[1]*W+n[0]);if(!o)continue;const x=(n[0]+.5)*S,z=(n[1]+.5)*S;if((x-P.x)**2+(z-P.z)**2>170*170)continue;
@@ -83,7 +83,7 @@ let VMT=0,VMP=false;
  // arrows along the belts and rings round the deposits: the Blender markers of 83-markers.js
  const _d=drawCables;drawCables=function(){_d();if(!VMD.on)return;
   if(VMD.m==='belts')for(const b of blds){if(b.t!=='belt'||b.cv||(b.lx+b.ly)%3||(b.cx*S-P.x)**2+(b.cy*S-P.z)**2>3600)continue;const s=vmBelt(b),o=s==='good'?((time*BS)%1-.5)*.5:0,x=b.cx*S,z=b.cy*S;
-    put('hfx_arrow',x+DX[b.d]*o,terrH(x,z)+.78,z+DY[b.d]*o,-b.d*PI/2,0,0,.95,.8,.8,hx(VM_H[s]),.6)}
+    put('hfx_arrow',x+DX[b.d]*o,(b.lv||b.sl?evIn(b)+(b.sl||0)*(.5+o)+.1:terrH(x,z))+.78,z+DY[b.d]*o,-b.d*PI/2,0,0,.95,.8,.8,hx(VM_H[s]),.6)}
   if(VMD.m==='ore')for(const g of VMD.ore)markRing(g.x,g.z,g.R,vmCol(g.t))};
  const _r=render;render=function(T,dt){const on=vmOn();VMD.on=vmMask();VMD.k=Math.max(0,Math.min(1,VMD.k+(on?1:-1)*(dt||0)/.22));if(on&&VMD.m==='ore'&&performance.now()-VMD.oreT>500){VMD.oreT=performance.now();VMD.ore=vmOres()}
   try{return _r(T,dt)}finally{VMD.on=false;VMT=0;VMP=false}}}

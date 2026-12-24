@@ -8,6 +8,18 @@ const cellB=(x,y)=>grid.get(y*W+x);
 // grid.get() still holds one of a tile's lanes, so walking, enemies, plants and placement see the tile as taken.
 const LW=W*2,LH=H*2;let LG=new TileMap();
 const laneAt=(lx,ly)=>{const l=LG.get(ly*LW+lx);if(l)return l;const b=grid.get((ly>>1)*W+(lx>>1));return b&&!BELTY[b.t]?b:null};
+// ---- heights (v2.22): a belt can run any whole number of metres above the ground. b.lv = height where items get on, b.sl = 1 or -1 on a ramp (one lane, one metre up or down).
+// What touches the ground stands in LG as before, ramps that start or end there too. Belts wholly above it are in EVL: lane number -> list. Laying, ramps, supports: 97-elevated.js
+let EVL=new Map(),IVH=0; // IVH = height an item is handed over at; -1 = any (machine to machine)
+const evIn=b=>b.lv||0,evOut=b=>(b.lv||0)+(b.sl||0),evLow=b=>Math.min(evIn(b),evOut(b)),evHigh=b=>Math.max(evIn(b),evOut(b));
+const evLst=(x,y)=>EVL.size&&EVL.get(y*LW+x)||[];
+// what takes items (laneIn) or hands them on (laneOut) at height h in a lane
+const laneEv=(f,x,y,h)=>{if(!h)return laneAt(x,y);const g=LG.get(y*LW+x);if(g&&g.t==='belt'&&f(g)===h)return g;const e=evLst(x,y).find(b=>f(b)===h);if(e)return e;const b=grid.get((y>>1)*W+(x>>1));return b&&!BELTY[b.t]?b:null};
+const laneIn=(x,y,h)=>laneEv(evIn,x,y,h),laneOut=(x,y,h)=>laneEv(evOut,x,y,h);
+// height of a port's floor; a port that still has its old lift (m.lift, 77-lift.js) meets its belt on the ground
+const portH=(b,m)=>m.lift?0:(b.up||0)+m.vx[0][2];
+function laneOn(b){if(evLow(b)>0){b.up=evLow(b);const i=b.ly*LW+b.lx;EVL.set(i,(EVL.get(i)||[]).concat(b));return}delete b.up;LG.set(b.ly*LW+b.lx,b);const i=Math.floor(b.y)*W+Math.floor(b.x);if(!grid.get(i))grid.set(i,b)}
+function laneOff(b){const i=b.ly*LW+b.lx;if(evLow(b)>0){const L=(EVL.get(i)||[]).filter(q=>q!==b);if(L.length)EVL.set(i,L);else EVL.delete(i);return}LG.set(i,null);const tx=b.lx>>1,ty=b.ly>>1,g=ty*W+tx;if(grid.get(g)===b)grid.set(g,tileLanes(tx,ty)[0]||null)}
 const OUTS={miner:1,smelter:1,asm:1},INS={smelter:[1],asm:[1,3],gen:[1]};
 function inCells(b){const sl=INS[b.t];if(!sl)return[];return sl.map(i=>b.d===0?[b.x-1,b.y+i]:b.d===2?[b.x+b.fw,b.y+i]:b.d===1?[b.x+i,b.y-1]:[b.x+i,b.y+b.fh])}
 function outCell(b){const d=b.d;return d===0?[b.x+b.fw,b.y+(b.fh>>1)]:d===2?[b.x-1,b.y+(b.fh>>1)]:d===1?[b.x+(b.fw>>1),b.y+b.fh]:[b.x+(b.fw>>1),b.y-1]}
@@ -48,8 +60,8 @@ function salvage(x,y){const w=wrecks.get(y*W+x);if(!w)return;const c=DEF[w.of].c
 function remove(b){if(!b||b.t==='hq')return;refundParts(b);destroy(b,true);burst(b.cx,b.cy,.5,8,'scrap',3)}
 function damage(b,d){if(b.ghost)d*=2;b.hp-=d;b.hit=.15;if(b.hp<=0)destroy(b)}
 // sx,sy = the lane the item comes from
-function accept(t,item,sx,sy){if(t.ghost)return ghostAccept(t,item);if(FR[t.t])return frameAccept(t,item,sx,sy);if(INS[t.t]&&!inCells(t).some(c=>c[0]===sx&&c[1]===sy))return false;switch(t.t){
- case 'belt':{if(t.it||(sx===t.lx+DX[t.d]&&sy===t.ly+DY[t.d]))return false;const behind=sx===t.lx-DX[t.d]&&sy===t.ly-DY[t.d],cs=t.cv?(t.cv<0?(t.d+3)%4:(t.d+1)%4):-1,onCurve=cs>=0&&sx===t.lx+DX[cs]&&sy===t.ly+DY[cs];t.it=item;t.iv=IVC??Math.random();t.p=behind||onCurve?0:.5;return true}
+function accept(t,item,sx,sy){if(IVH>0&&t.t!=='belt'&&!FR[t.t])return false;if(t.ghost)return ghostAccept(t,item);if(FR[t.t])return frameAccept(t,item,sx,sy);if(INS[t.t]&&!inCells(t).some(c=>c[0]===sx&&c[1]===sy))return false;switch(t.t){
+ case 'belt':{if(t.it||evIn(t)!==Math.max(0,IVH)||(sx===t.lx+DX[t.d]&&sy===t.ly+DY[t.d]))return false;const behind=sx===t.lx-DX[t.d]&&sy===t.ly-DY[t.d],cs=t.cv?(t.cv<0?(t.d+3)%4:(t.d+1)%4):-1,onCurve=cs>=0&&sx===t.lx+DX[cs]&&sy===t.ly+DY[cs];if(t.sl&&!behind)return false;t.it=item;t.iv=IVC??Math.random();t.p=behind||onCurve?0:.5;return true}
  case 'junc':{const dx=t.lx-sx,dy=t.ly-sy,d=dx>0?0:dx<0?2:dy>0?1:3,a=d%2;if(t.ln[a])return false;t.ln[a]={it:item,d,p:0,iv:IVC??Math.random()};return true}
  case 'split':{if(t.it)return false;const dx=t.lx-sx,dy=t.ly-sy;t.td=dx>0?0:dx<0?2:dy>0?1:3;t.it=item;t.iv=IVC??Math.random();t.p=0;return true}
  case 'smelter':if((item!=='io'&&item!=='co')||(t.sel!=='auto'&&item!==t.sel)||t.n>=20||(t.n>0&&t.in!==item))return false;t.in=item;t.n++;return true;
@@ -59,7 +71,7 @@ function accept(t,item,sx,sy){if(t.ghost)return ghostAccept(t,item);if(FR[t.t])r
  case 'uplink':if(item!=='ic')return false;t.n++;return true;
  case 'hq':if(!hqTake(item,sx,sy))return false;inv[item]=(inv[item]||0)+1;deliv[item]=(deliv[item]||0)+1;return true}return false}
 // iv: the item's own number, handed on so an ore chunk keeps its shape belt to belt (see item3)
-let IVC=null;function give(b,item,dir,iv){if(!BELTY[b.t])return false;const t=laneAt(b.lx+DX[dir],b.ly+DY[dir]);IVC=iv??null;const ok=!!t&&t!==b&&accept(t,item,b.lx,b.ly);IVC=null;return ok}
+let IVC=null;function give(b,item,dir,iv){if(!BELTY[b.t])return false;const h=b.t==='belt'?evOut(b):0,t=laneIn(b.lx+DX[dir],b.ly+DY[dir],h);IVC=iv??null;IVH=h;const ok=!!t&&t!==b&&accept(t,item,b.lx,b.ly);IVC=null;IVH=0;return ok}
 // the best target the barrels can see: walls, machines, rock and ore crystals block shots (sees() in 68-stilts.js). b.blk = something is in range but nothing is in view
 function findTarget(b,R,pri,mh){const c=[];for(const e of enemies){const d=(e.x-b.cx)**2+(e.y-b.cy)**2;if(d<=R*R)c.push([pri==='tough'?e.hp:pri==='fly'?(EN[e.t].fly?1e6:0)-d:-d,e])}
  c.sort((p,q)=>q[0]-p[0]);const n=[];for(const t of nests){const d=(t.cx-b.cx)**2+(t.cy-b.cy)**2;if(d<R*R)n.push([-d,t])}n.sort((p,q)=>q[0]-p[0]);

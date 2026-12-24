@@ -808,5 +808,15 @@ Test: node dev/world-test.js [dir] [screenshot prefix].
 - Open, not changed: the HQ smelts 15 ore/min, the longest wait in the tutorial.
 - Test: node dev/novice-test.js . and three new cases in dev/belt-line-test.js.
 
-## v2.31 – HQ guns back to 28 m (user, Dec 24: "Early raid should be early warnings. No need to lower range")
+## v2.31 – elevated belts (user [gospel]: elevated belts replace the vertical belts of raised ports; heights, slopes, controls, look and every rule here are [slop])
+- A belt has `lv` (metres above the ground where items get on) and `sl` (+1 climbs, -1 drops 1 m over its lane). evIn/evOut/evLow/evHigh, evLst, laneIn/laneOut(x,y,height), laneNb(b,way), laneOn/laneOff: 03-buildings.js, 06-ground2d.js. The rest: js/97-elevated.js.
+- LG and grid hold only what touches the ground (evLow 0). A belt wholly above it is in EVL (lane number -> list). Code that wants "the belt at this port" must ask laneIn/laneOut with portH(b,m), never LG alone. blds has them all.
+- Nobody builds ramps: evConnect() (each buildOrder) takes the line at a raised port (evPath: up to a merge, router, junction or machine) and bends its straight belts nearest the port (evFit). Corners stay level. Not enough straight belt or something in the way: EVB.far, told at the end of a drag.
+- By hand: E, or Conveyor again, sets a height (EVB.z); evLay lays the next lane at it. Highest level 6 m (EVMAX). Routers and junctions stay on the ground, a ramp is never swapped for one.
+- evErr = what fits where. canPlace refuses buildings that would reach a belt overhead. Supports are drawn only (evMasts) and block nothing being built; you bump into them.
+- Older saves (no world.ev): evAdopt turns lifts into ramps; where there is no room the lift stays (m.lift, js/77-lift.js) and changes as soon as there is. New ports never get one.
+- Look: models/elevated, look A; B and C are on the model picker. Baked in the cloud at 1024, Photoshop finish still to do on the PC.
+- Test: node dev/elevated-test.js . (30 s). tutorial-test.js takes a map seed as second argument.
+
+## v2.32 – HQ guns back to 28 m (user, Dec 24: "Early raid should be early warnings. No need to lower range")
 - TUR.hq.R is 14 tiles again, undoing the 14 m of v2.21. Early raids are warnings [gospel], they don't need to hurt the HQ. Start card and turret step say so.

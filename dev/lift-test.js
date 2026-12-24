@@ -1,14 +1,14 @@
-// conveyor lifts: every item gets on, rides one blade each, and comes off; a blocked lift waits; nothing is lost. usage: node dev/lift-test.js [game dir] [picture prefix]
+// conveyor lifts (since v2.23 only in saves from before it, where no ramp fits): every item gets on, rides one blade each, and comes off; a blocked lift waits; nothing is lost. usage: node dev/lift-test.js [game dir] [picture prefix]
 const {chromium}=require('playwright'),fs=require('fs'),path=require('path'),http=require('http');const dir=path.resolve(process.argv[2]||'.'),pic=process.argv[3];
 const T={'.html':'text/html','.js':'text/javascript','.css':'text/css','.webp':'image/webp','.png':'image/png','.jpg':'image/jpeg'};
 const srv=http.createServer((q,r)=>{let u=q.url.split('?')[0];if(u==='/')u='/index.html';fs.readFile(path.join(dir,u),(e,d)=>{if(e){r.writeHead(404);r.end();return}r.writeHead(200,{'content-type':T[path.extname(u)]||'application/octet-stream'});r.end(d)})}).listen(0,async()=>{
  const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});const pg=await b.newPage({viewport:pic?{width:900,height:900}:{width:300,height:200}});const errs=[];pg.on('pageerror',e=>errs.push(e.stack));pg.on('console',m=>{if(m.type()==='error')errs.push(m.text())});
  await pg.addInitScript(()=>localStorage.setItem('fs-tut','skip'));await pg.goto(`http://localhost:${srv.address().port}/?all`,{waitUntil:'domcontentloaded',timeout:90000});await pg.waitForFunction(()=>TXR.pend===0&&!document.getElementById('load'),{timeout:100000});await pg.click('#go');
- const r=await pg.evaluate(()=>{window.requestAnimationFrame=()=>0;const L=[],ok=(n,v)=>L.push((v?'ok   ':'FAIL ')+n);window.L_=L;{let t=0;while(t<3000&&skyState(t).day<.95)t+=5;window.SKY0=skyState(t)}tier=3;for(const k in IT)inv[k]=9999;waveT=raidT=1e9;time+=.5;
+ const r=await pg.evaluate(()=>{window.requestAnimationFrame=()=>0;evLifts=()=>{};const L=[],ok=(n,v)=>L.push((v?'ok   ':'FAIL ')+n);window.L_=L;{let t=0;while(t<3000&&skyState(t).day<.95)t+=5;window.SKY0=skyState(t)}tier=3;for(const k in IT)inv[k]=9999;waveT=raidT=1e9;time+=.5;
   window.run=s=>{for(let i=0;i<s*60;i++)step(1/60)};const run=window.run;
   // open ground, 11 x 11 tiles
   let s=null;for(let r=9;r<34&&!s;r++)for(let x=-r;x<r&&!s;x++)for(const sg of[1,-1]){const X=hq.x+x|0,Y=hq.y+r*sg|0;let k=Y>7&&Y<HH-8&&X>7&&X<HW-8;for(let i=-6;i<=6&&k;i++)for(let j=-6;j<=6;j++){const c=(Y+j)*W+X+i;if(grid.get(c)||rock.get(c)||ore.get(c))k=false}if(k){s=[X,Y];break}}
-  const fr=(t,x,y,mods)=>{const f=place(t,x,y,0,true);f.ghost=false;f.wp=f.paid=1;for(const[k,vx,face]of mods)f.mods.push({k,vx,face,ghost:0,paid:1,wp:1,p:0});frameCalc(f);return f};
+  const fr=(t,x,y,mods)=>{const f=place(t,x,y,0,true);f.ghost=false;f.wp=f.paid=1;for(const[k,vx,face]of mods)f.mods.push({k,vx,face,ghost:0,paid:1,wp:1,p:0,lift:vx[0][2]>0&&(k==='in'||k==='out')?1:0});frameCalc(f);return f};
   const belt=(lx,ly,d)=>place('belt',lx/2,ly/2,d,true),bay=[[0,0,2],[1,0,2],[0,1,2],[1,1,2]];
   // A: sends plates from 3 m up, east along a straight belt, up into B; second port turns off south through a corner; third drops onto a passing belt
   const X=s[0]-4,Y=s[1]-1,A=fr('fr5',X,Y,[['store',bay],['out',[[1,0,3]],0],['out',[[0,1,1]],1]]),Bf=fr('fr5',X+5,Y,[['store',bay],['in',[[0,0,3]],2],['in',[[1,1,2]],1]]);window.A=A;window.Bf=Bf;
