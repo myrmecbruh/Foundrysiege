@@ -612,3 +612,9 @@ Test: node dev/world-test.js [dir] [screenshot prefix].
 - Belts keep _vl, _vr, _vw (last handover, rate, standing still since); names with _ are not saved. Rates fade over 12 s, so they swing by a few a minute.
 - No new art: the arrows, rings and range markers are the Blender ones of v1.73 and v1.87.
 - Test: `node dev/views-test.js . [screenshot prefix]` (2-4 min in the cloud; don't run more than two tests at once there, pages time out loading).
+
+## v2.09 – power range tile by tile (user, Dec 24: like the network view of Desynced; "Any time you're building in our game we should be able to see if frame is in power range, tile-by-tile")
+- js/91-power-tiles.js. With a frame, blueprint or module in hand: each tile within 42 m is tested with pwGap at its four slots. Yellow = a hookup anywhere on it links, striped = on part of it, red (only round the spot you aim at) = none. The footprint of what you place is green, amber or red. The Power view shows the yellow ones too.
+- Holding a relay, or a blueprint with one, uses the relay's longer reach. The text under the crosshair stays the final word for a blueprint, because it knows where its hookup is.
+- Tiles are skipped where a frame can't stand. Rebuilt when you change tile or the powered nodes change.
+- Test: `node dev/power-tiles-test.js . [screenshot prefix]`.
