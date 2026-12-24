@@ -12,8 +12,8 @@ const MOD={
  armor:{n:'Armour',v:[[0,0,0],[1,0,0]],cost:{arm:2},rule:'outer',c:'#5c636d',d:'200 HP shield: absorbs hits from its side before they reach what is behind it. Must sit on an outer face.'},
  drill:{n:'Drill head',v:SLAB,cost:{motor:1,gear:2,fe:2},rule:'bottom',pow:8,pol:1,c:'#c48a3a',d:'Bottom layer, whole drill directly over an ore node: 30 ore/min. The frame stands on legs over the ore and the bit reaches down to it.'},
  furnace:{n:'Furnace',v:CUBE,cost:{fe:6,arm:2},pow:10,pol:2,c:'#8a4a2a',d:'Ore to plates, 15/min. Click it to make steel (2 iron plates and 1 coal) or resin fuel (2 sap) instead. Runs at half speed unless a fan touches it.'},
- press:{n:'Press',v:[[0,0,0],[1,0,0],[2,0,0],[1,1,0]],cost:{motor:1,fe:4},pow:6,pol:1,c:'#5f7f9a',d:'Iron plates to rods (30/min), gears (15/min) or armour (10/min); click it to pick.'},
- drawer:{n:'Drawer',v:[[0,0,0],[1,0,0]],cost:{motor:1,fe:2},pow:4,c:'#b0703a',d:'Copper plates to wire, 30 wire/min.'},
+ press:{n:'Press',v:[[0,0,0],[1,0,0],[2,0,0],[1,1,0]],cost:{motor:1,fe:4},pow:6,pol:1,c:'#5f7f9a',d:'Iron plates to rods (60/min), gears (30/min) or armour (20/min); click it to pick.'},
+ drawer:{n:'Drawer',v:[[0,0,0],[1,0,0]],cost:{motor:1,fe:2},pow:4,c:'#b0703a',d:'Copper plates to wire, 60 wire/min.'},
  fan:{n:'Fan',v:[[0,0,0],[1,0,0],[0,0,1],[1,0,1]],cost:{motor:1,fe:2},rule:'fan',pow:2,c:'#9fb0c0',d:'Cools the furnace or generator it touches. Outer face, facing out sideways or up, never down.'},
  gun:{n:'Gun mount',v:SLAB,cost:{motor:1,gear:2,arm:2},rule:'top',pow:4,c:'#454a52',d:'Turret. Top layer with nothing above. Fires ammo from storage: 45 damage a shot, 150 shots a minute, 30 m reach. Walls, machines and rock block its shots, so mount it high.'},
  gencore:{n:'Generator core',v:CUBE,cost:{motor:1,wire:4,arm:4},pol:5,c:'#6a5a4a',d:'Burns 15 coal/min for 40 MW (half without a fan). Resin fuel lasts twice as long and makes half the pollution. Needs a power hookup to export.'},
@@ -50,7 +50,7 @@ const PRESET={
  smelter:{fr:'fr3',m:[['in',[[0,0,0]],'back'],['power',[[1,0,0]],'back'],['furnace',[[0,1,0],[1,1,0],[0,2,0],[1,2,0],[0,1,1],[1,1,1],[0,2,1],[1,2,1]]],['fan',[[1,3,0],[1,4,0],[1,3,1],[1,4,1]]],['out',[[0,5,0]],'front']]},
  gen:{fr:'fr3',m:[['in',[[0,0,0]],'back'],['power',[[1,0,0]],'back'],['gencore',[[0,1,0],[1,1,0],[0,2,0],[1,2,0],[0,1,1],[1,1,1],[0,2,1],[1,2,1]]],['fan',[[1,3,0],[1,4,0],[1,3,1],[1,4,1]]]]},
  press:{fr:'fr2',m:[['in',[[0,0,0]],'back'],['power',[[1,0,0]],'back'],['press',[[0,1,0],[0,2,0],[0,3,0],[1,2,0]]],['drawer',[[0,1,1],[0,2,1]]],['out',[[1,3,0]],'front']]}};
-DEF.press={n:'Parts press',cost:{kit:2},hp:300,d:'Preset: 1×2×1 frame with press + drawer: plates to rods, gears or armour, and copper to wire.'};FP.press=[1,2];
+DEF.press={n:'Parts press',cost:{kit:2},hp:300,d:'Preset: 1×2×1 frame with press + drawer: plates to rods, gears or armour, and copper to wire.'};FP.press=[1,2];BIG.press=1;/* goes down as a ghost like every machine, so its parts are paid once, while welding */
 for(const t in PRESET){const p=PRESET[t];FP[t]=FP[p.fr];BH[t]=BH[p.fr];const c=Object.assign({},DEF[p.fr].cost);for(const[k]of p.m)for(const i in MOD[k].cost)c[i]=(c[i]||0)+MOD[k].cost[i];DEF[t].cost=c;DEF[t].d=`Preset: ${DEF[p.fr].n} frame with `+p.m.map(m=>MOD[m[0]].n.toLowerCase()).join(', ')+'. Place it, then weld the frame and each module with the Zapper.'}
 // make a frame building (from a frame tool or a preset)
 function frameInit(b,preset){b.mods=[];b.st={};b.fin='any';b.fout='any';b.pr='rod';b.fu='plate';b.fx=null;b.am=0;b.ang=-1.57;b.tc=0;b.tgt=null;b.pri='near';
@@ -80,7 +80,7 @@ function frameTakes(b,item){if(b.ghost||!b.fx||(b.fin!=='any'&&item!==b.fin))ret
 let outPut=(b,p,t,k,l)=>accept(t,k,l[0]-DX[p.face],l[1]-DY[p.face]);
 // ingredients the work modules use; with two or more, each gets an equal share of the input room, so a pile of one (iron) can't lock out the other (copper)
 function frameIns(b){const s=new Set();for(const m of b.fx.work){if(m.k==='furnace'){if(FURN[b.fu])for(const i in FURN[b.fu].in)s.add(i);else{s.add('io');s.add('co')}}if(m.k==='press')for(const i in PRESS[b.pr].in)s.add(i);if(m.k==='drawer')s.add('cu');if(m.k==='gencore')s.add('coal');if(m.k==='arm'&&typeof REC!=='undefined')for(const i in REC[b.ar||0].in)s.add(i)}return[...s]}
-const PRESS={rod:{in:{fe:1},k:1,rate:30},gear:{in:{fe:2},k:1,rate:15},arm:{in:{fe:3},k:1,rate:10}};
+const PRESS={rod:{in:{fe:1},k:2,rate:30},gear:{in:{fe:2},k:1,rate:30},arm:{in:{fe:3},k:1,rate:20}};
 // what a furnace can be set to besides plates (b.fu = the item it makes, 'plate' = ore to plates); rates per minute with a fan
 const FURN={steel:{in:{fe:2,coal:1},k:1,rate:15},resin:{in:{sap:2},k:1,rate:15}};
 function frameUpd(b,dt){const F=b.fx;b.work=false;b.fpw=0;b.fsup=0;b.fpol=0;if(b.hit>0)b.hit-=dt;if(b.off)return;const pw=F.power?pf:0;
@@ -92,7 +92,7 @@ function frameUpd(b,dt){const F=b.fx;b.work=false;b.fpw=0;b.fsup=0;b.fpol=0;if(b
    if(m.k==='furnace'&&FURN[b.fu]){const r=FURN[b.fu];if(Object.keys(r.in).every(i=>(b.st[i]||0)>=r.in[i])&&(b.st[b.fu]||0)<F.cap*.25){m.p+=dt*r.rate*rate;on=true;if(m.p>=1){m.p=0;for(const i in r.in)stTake(b,i,r.in[i]);stAdd(b,b.fu,r.k)}}}
    else if(m.k==='furnace'){const lim=F.cap*.125,ok=o=>(b.st[o]||0)>0&&(b.st[o==='io'?'fe':'cu']||0)<lim,k=ok('io')&&(!ok('co')||(b.st.io||0)>=(b.st.co||0))?'io':ok('co')?'co':null;if(k){/* a plate that can't leave pauses that ore, so the other ore still gets smelted */m.p+=dt*15*rate;on=true;if(m.p>=1){m.p=0;stTake(b,k);stAdd(b,k==='io'?'fe':'cu')}}}
    if(m.k==='press'){const r=PRESS[b.pr];if(Object.keys(r.in).every(i=>(b.st[i]||0)>=r.in[i])&&stN(b)<F.cap){m.p+=dt*r.rate*rate;on=true;if(m.p>=1){m.p=0;for(const i in r.in)stTake(b,i,r.in[i]);stAdd(b,b.pr,r.k)}}}
-   if(m.k==='drawer'){if(b.st.cu&&stN(b)<F.cap){m.p+=dt*15*rate;on=true;if(m.p>=1){m.p=0;stTake(b,'cu');stAdd(b,'wire',2)}}}}
+   if(m.k==='drawer'){if(b.st.cu&&stN(b)<F.cap){m.p+=dt*30*rate;on=true;if(m.p>=1){m.p=0;stTake(b,'cu');stAdd(b,'wire',2)}}}}
   m.on=on;if(on){b.work=true;b.fpw+=M.pow||0;b.fpol+=(M.pol||0)*(m.rs?.5:1)}}
  // output ports push products (anything, if the frame makes nothing)
  for(const p of F.outs){p.cd=(p.cd||0)-dt;if(p.cd>0)continue;const l=portLane(b,p),t=laneAt(l[0],l[1]);if(!t||t===b)continue;

@@ -612,3 +612,16 @@ Test: node dev/world-test.js [dir] [screenshot prefix].
 - Belts keep _vl, _vr, _vw (last handover, rate, standing still since); names with _ are not saved. Rates fade over 12 s, so they swing by a few a minute.
 - No new art: the arrows, rings and range markers are the Blender ones of v1.73 and v1.87.
 - Test: `node dev/views-test.js . [screenshot prefix]` (2-4 min in the cloud; don't run more than two tests at once there, pages time out loading).
+
+## v2.09 – power range tile by tile (user, Dec 24: like the network view of Desynced; "Any time you're building in our game we should be able to see if frame is in power range, tile-by-tile")
+- js/91-power-tiles.js. With a frame, blueprint or module in hand: each tile within 42 m is tested with pwGap at its four slots. Yellow = a hookup anywhere on it links, striped = on part of it, red (only round the spot you aim at) = none. The footprint of what you place is green, amber or red. The Power view shows the yellow ones too.
+- Holding a relay, or a blueprint with one, uses the relay's longer reach. The text under the crosshair stays the final word for a blueprint, because it knows where its hookup is.
+- Tiles are skipped where a frame can't stand. Rebuilt when you change tile or the powered nodes change.
+- Test: `node dev/power-tiles-test.js . [screenshot prefix]`.
+
+## v2.10 – one recipe per item, every machine its own job (user's ticks "one" and "job" on the Production chain page)
+- Circuit = 1 iron plate + 3 wire everywhere (was 2 copper plates in the assembler); 1 iron plate = 2 rods everywhere, the bench too.
+- Rods, gears and armour come from the press, wire from the drawer, both twice as fast as before: 60 rods, 30 gears, 20 armour, 60 wire a minute. The assembler only joins two or more different things. Its old single-input recipes stay in REC with `old` (saves store the index): setOpt refuses them, a machine already set to one carries on and its panel says so.
+- A new recipe: give it to one machine only, and add the same one to WB if the bench may make it. dev/materials-test.js compares them all.
+- Bug fixed: the Parts press and Power pole presets were not in BIG, so their parts were taken when placed and again while welding.
+- Next (user, Dec 24): pipes, and also gas tanks and charged batteries on belts as an option; a temperature for every machine; water, steam, oxygen, nitrogen; liquid metal for piercing rounds, self-healing armour and the ember core.

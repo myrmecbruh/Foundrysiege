@@ -22,7 +22,7 @@ const _modFit=modFit;modFit=function(b,k,vx,face){const[nx,ny,nz]=fdim(b);
  return _modFit(b,k,vx,face)};
 // presets: assembler (replaces the old fixed assembler) and power pole
 PRESET.asm={fr:'fr4',m:[['in',[[0,0,0]],'back'],['in',[[1,0,0]],'back'],['power',[[0,0,1]],'back'],['arm',[0,1].flatMap(u=>[1,2,3].flatMap(v=>[0,1].map(z=>[u,v,z]))).filter(c=>!(c[0]===1&&c[1]===3&&c[2]===1))],['out',[[1,3,1]],'front']]};
-DEF.pole={n:'Power pole',cost:{},hp:150,d:''};PRESET.pole={fr:'fr1',m:[['armor',[[0,0,0],[1,0,0]]],['relay',[[0,0,1]]]]};
+DEF.pole={n:'Power pole',cost:{},hp:150,d:''};BIG.pole=1;PRESET.pole={fr:'fr1',m:[['armor',[[0,0,0],[1,0,0]]],['relay',[[0,0,1]]]]};
 for(const t of['asm','pole']){const p=PRESET[t];FP[t]=FP[p.fr];BH[t]=BH[p.fr];const c=Object.assign({},DEF[p.fr].cost);for(const[k]of p.m)for(const i in MOD[k].cost)c[i]=(c[i]||0)+MOD[k].cost[i];DEF[t].cost=c;DEF[t].d=`Preset: ${DEF[p.fr].n} frame with `+p.m.map(m=>MOD[m[0]].n.toLowerCase()).join(', ')+'. Place it, then weld the frame and each module with the Zapper.'}
 delete DEF.asm.pow;delete DEF.asm.pol;
 const _frameInit=frameInit;frameInit=function(b,preset){_frameInit(b,preset);b.ar=0;b.sw='always'};
@@ -69,7 +69,7 @@ for(const t in tbs){const e=tbs[t].querySelector('.k');if(DEF[t])e.innerHTML=cos
 {const nm=tbs.asm&&tbs.asm.querySelector('div');if(nm)nm.textContent='Assembler'}
 const _framePanel=framePanel;framePanel=function(b){let h=_framePanel(b);if(b.ghost)return h;const L=t=>`<div class="lbl">${t}</div>`,F=b.fx;
  const N=b.net;h=(F.power?(N&&b.npf>0?`<div>${ic('pow')} network ${Math.round(N.sup)}/${Math.round(N.dem)} MW${N.cap?' · battery '+Math.round(N.stored)+'/'+N.cap+' MJ':''}${b.npf<1?' · <span style="color:#ffc24a">'+Math.round(b.npf*100)+'%</span>':''}</div>`:'<div style="color:#ff6b5a">'+pwDead(b)+'. Get within '+HQ_R+' m of the HQ, or chain relays '+RELAY_R+' m apart</div>'):'')+h;
- if(b.mods.some(m=>m.k==='arm'&&!m.ghost))h+=L('Assembler makes')+`<div class="seg" style="flex-wrap:wrap">`+REC.map((x,i)=>`<button data-a="set" data-k="ar" data-v="${i}" class="${i===(b.ar||0)?'on':''}">${ic(x.out)} ${x.n}</button>`).join('')+`</div>`;
+ if(b.mods.some(m=>m.k==='arm'&&!m.ghost))h+=L('Assembler makes')+`<div class="seg" style="flex-wrap:wrap">`+REC.map((x,i)=>x.old&&i!==b.ar?'':`<button data-a="set" data-k="ar" data-v="${i}" class="${i===(b.ar||0)?'on':''}">${ic(x.out)} ${x.n}</button>`).join('')+`</div>`+(REC[b.ar||0].old?`<div>The ${REC[b.ar].old} makes ${IT[REC[b.ar].out].n.toLowerCase()} now. This assembler carries on until you change it.</div>`:'');
  if(F.sw)h+=L('Switch: run only when')+seg('sw',[['always','Always'],['notfull','Output not full'],['spare','Spare power'],['wave','During a wave']],b.sw);return h};
-const _setOpt=setOpt;setOpt=function(b,k,v){if(k==='ar'||k==='fu'){if(k==='ar')b.ar=+v;else b.fu=v;for(const m of b.mods)m.p=0;frameCalc(b);return}_setOpt(b,k,v)};
+const _setOpt=setOpt;setOpt=function(b,k,v){if(k==='ar'||k==='fu'){if(k==='ar'){if(REC[+v]?.old)return;b.ar=+v}else b.fu=v;for(const m of b.mods)m.p=0;frameCalc(b);return}_setOpt(b,k,v)};
 const _minimap=minimap;minimap=function(){_minimap();if(!grid)return;const k=2;for(const b of blds)if(b.fx&&b.fx.beacon&&!b.dead){mc.strokeStyle='#7ff0ff';mc.lineWidth=1.5;mc.beginPath();mc.arc(b.cx*k,b.cy*k,5,0,7);mc.stroke()}};
