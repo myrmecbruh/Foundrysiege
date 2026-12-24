@@ -5,7 +5,7 @@ import sys,os,re,json,base64,struct,numpy as np
 from PIL import Image
 W,G=sys.argv[1:3];RAW=len(sys.argv)>3;blob=bytearray();idx={}
 old=open(f'{G}/js/86-region-data.js').read();oi=json.loads(re.search(r'RGMIDX=(\{.*?\});',old).group(1));ob=base64.b64decode(re.search(r'RGMB64="(.*?)"',old).group(1))
-for s in '56pcvtksbjwhogmyfq':   # p c v t k: Parasol Reef (grow_reef.py), a sheet a shape; s b j: Giants' Rest (grow_giants.py); w h o g: Glass Surf (grow_surf.py); m y f q: Brine Stairs (grow_brine.py); 5-6 the other regions (bake_regions.py)
+for s in '6pcvtksbjwhogmyfqudnre':   # p c v t k: Parasol Reef (grow_reef.py), a sheet a shape; s b j: Giants' Rest (grow_giants.py); w h o g: Glass Surf (grow_surf.py); m y f q: Brine Stairs (grow_brine.py); u d n r e: Lodestone Thicket (grow_lode.py); 6 the last old one (bake_regions.py)
     f=f'{W}/rg{s}_mesh.npz'
     if not os.path.exists(f):   # not baked this time: its models stay as they are
         for k,(o,n,c) in oi.items():
@@ -26,4 +26,4 @@ for s in '56pcvtksbjwhogmyfq':   # p c v t k: Parasol Reef (grow_reef.py), a she
         o=len(blob)
         for a in L:blob+=struct.pack('<3h3b x2H',*a)
         blob+=struct.pack(f'<{len(C)}H',*C);blob+=b'\0'*(len(blob)%2);idx[k[5:]]=[o,len(L),len(C)]
-open(f'{G}/js/86-region-data.js','w',newline='\n').write('// Region landmarks from Blender (models/regions). Layout: see 41-minerals.js\nconst RGMIDX='+json.dumps(idx,separators=(',',':'))+';\nconst RGMB64="'+base64.b64encode(bytes(blob)).decode()+'";\n');print('mesh bytes',len(blob),sum(os.path.getsize(f'{G}/tx/rg{s}_{k}.webp') for s in '56pcvtksbjwhogmyfq' for k in 'cnm' if os.path.exists(f'{G}/tx/rg{s}_{k}.webp'))//1024,'kB of pictures')
+open(f'{G}/js/86-region-data.js','w',newline='\n').write('// Region landmarks from Blender (models/regions). Layout: see 41-minerals.js\nconst RGMIDX='+json.dumps(idx,separators=(',',':'))+';\nconst RGMB64="'+base64.b64encode(bytes(blob)).decode()+'";\n');print('mesh bytes',len(blob),sum(os.path.getsize(f'{G}/tx/rg{s}_{k}.webp') for s in '6pcvtksbjwhogmyfqudnre' for k in 'cnm' if os.path.exists(f'{G}/tx/rg{s}_{k}.webp'))//1024,'kB of pictures')

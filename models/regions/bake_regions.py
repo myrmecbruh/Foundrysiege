@@ -1,6 +1,6 @@
 # Foundry Siege region landmarks, step 1 (Blender): the giant things of each region, modelled, reduced, unwrapped and baked.
-# blender -b --factory-startup --python bake_regions.py -- <work folder> <set 5 or 6> [picture size, 2048] [draft]
-#   5 spine stacks and arches   6 columns
+# blender -b --factory-startup --python bake_regions.py -- <work folder> 6 [picture size, 2048] [draft]
+#   6 columns
 # Writes <work>/rg<set>_mesh.npz and the raw pictures <work>/ps/rg<set>_*.png: col, ao, edge and top for Photoshop (region_ps.jsx), nrm and misc for finish_regions.py.
 # Every model is 1 high or wide (game: sized in js/86-landmarks.js), Blender z is up. hi: the sculpted model, lo: what the game draws. Models without hi are baked from their own surface.
 import sys,os;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
@@ -45,35 +45,6 @@ def rings(n,sc_,v=None):return n.a('TexNoise',{'W':n.m('ADD',n.m('MULTIPLY',v if
 # 1 Parasol Reef: grow_reef.py (v2.05)
 # 2 Giants' Rest: grow_giants.py (v2.06)
 # 3 Glass Surf: grow_surf.py (v2.11)
-# ---------------------------------------------------------------- 5 Lodestone Thicket
-if SET==5:
-    def spm(n):
-        b=n.noise(14.,7);c=n.mix(n.sm(.35,.65,b),(.075,.055,.055),(.19,.10,.075));c=n.mix(n.m('MULTIPLY',n.sm(.55,.9,n.nz()),.65),c,(.33,.13,.065));t=n.a('Attribute',attribute_name='tip').outputs['Fac'];c=n.mix(n.m('MULTIPLY',n.sm(.55,1.,t),.8),c,(.34,.33,.38));return c,n.m('ADD',b,n.m('MULTIPLY',n.noise(70.,4),.4)),n.m('ADD',.15,n.m('MULTIPLY',n.sm(.4,1.,t),.8)),0.,.006
-    SP=mat('sp',spm,0.)
-    class Bun:
-        def __init__(s):s.p=[];s.t=[]
-        def spine(s,p,d,l,w,seg=3,ns=4):
-            d=np.asarray(d,float);d/=np.linalg.norm(d);u=np.cross(d,[.3,.2,.9]);u/=np.linalg.norm(u);v=np.cross(d,u);b=rng.normal(size=2)*.08*l;t=np.linspace(0,1,seg+1);ph=rng.random()*6;a=ph+np.arange(ns)*2*np.pi/ns;r=w*(1-t)**.8+w*.02;c=np.asarray(p)+d*(t*l)[:,None]+u*(b[0]*t**2)[:,None]+v*(b[1]*t**2)[:,None]
-            S=c[:,None]+(u*np.cos(a)[None,:,None]*(1+.35*(np.arange(ns)%2))[None,:,None]+v*np.sin(a)[None,:,None])*r[:,None,None];s.p.append((S,False,True,SP));s.t.append(np.repeat(t,ns))
-        def add(s,S,tip=0.):s.p.append((S,False,True,SP));s.t.append(np.full(S.shape[0]*S.shape[1],tip))
-        def done(s,name,light):o=join(s.p,name);at=o.data.attributes.new('tip','FLOAT','POINT');at.data.foreach_set('value',np.concatenate(s.t).astype(np.float32));own(name,o,light,30)
-    def dome(rx,rz,seed,na=14,nr=7):a=np.linspace(0,2*np.pi,na,endpoint=False);e=np.linspace(-.1,1.45,nr);k=1+.2*fbm(np.cos(a)[None]*1.4+seed,np.sin(a)[None]*1.4,e[:,None]*2,3,seed);return np.stack([np.cos(a)[None]*np.cos(e)[:,None]*rx*k,np.sin(a)[None]*np.cos(e)[:,None]*rx*k,np.sin(e)[:,None]*rz*k],-1)
-    B=Bun();B.add(dome(.32,.46,3))
-    for i in range(250):
-        u=rng.normal(size=3);u[2]=abs(u[2]);u/=np.linalg.norm(u);p=u*np.array([.29,.29,.42]);B.spine(p,u+np.array([.12,0,.3])+rng.normal(size=3)*.09,rng.uniform(.2,.5)*(.65+.55*u[2]),.028)
-    B.done('rg5a',1000)
-    B=Bun();B.add(dome(.30,.30,8))
-    for i in range(170):
-        u=rng.normal(size=3);u[2]=abs(u[2]);u/=np.linalg.norm(u);p=u*np.array([.27,.27,.27]);B.spine(p,u+np.array([.75,.1,.45])+rng.normal(size=3)*.09,rng.uniform(.25,.62)*(.6+.5*u[2]),.03)
-    B.done('rg5b',800)
-    B=Bun();t=np.linspace(0,1,34);pt=np.stack([-1.+2*(t*.9+.1*(t*t*(3-2*t))),0*t,-.06+.86*np.sin(np.pi*t)**.72],1)   # a field-line arch, 2 wide
-    for k in range(4):of=rng.normal(size=3)*.035;path=pt+of*np.sin(np.pi*t)[:,None]**.5+np.stack([fbm(t*5+k,t*0,j,3,k)*.05 for j in range(3)],1);B.add(tube(path,.075*(.42+.5*np.abs(1-2*t)**2)*(1+.25*fbm(t*18,t*0+k,0,3,k)),6))
-    T_=np.gradient(pt,axis=0);T_/=np.linalg.norm(T_,axis=1,keepdims=True)
-    for _ in range(230):i=rng.integers(1,33);B.spine(pt[i]+rng.normal(size=3)*.02,T_[i]*(1 if rng.random()<.5 else -1)*.9+rng.normal(size=3)*.42,.09*rng.uniform(.9,2.4)*(.6+.6*abs(1-2*t[i])),.013,2,3)
-    B.done('rg5c',1100)
-    B=Bun()
-    for _ in range(26):q=rng.normal(size=2)*.24;B.spine((q[0],q[1],-.05),np.array([.5+q[0]*.5,q[1]*.5,1.])+rng.normal(size=3)*.16,rng.uniform(.4,1.),.05,2,3)
-    B.done('rg5s',110)
 # ---------------------------------------------------------------- 6 Ember Columns
 if SET==6:
     def cl(n):

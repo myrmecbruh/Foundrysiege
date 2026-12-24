@@ -681,3 +681,10 @@ Test: node dev/world-test.js [dir] [screenshot prefix].
 - "room to build" in regions-test now allows 22% under landmarks (was 18): hills are solid but climbable, and the glade checks look at the room itself.
 - Densities, sizes and which arches stand over ways are [slop]. GEN_V 9; older saves as in v2.05.
 - Timed on Gladiator (RTX 2080 Super, 2534 x 1347): the region adds 0.7-4.8 ms a frame (7-11 ms in all). Soil heaps, not triangles, were what cost most (up to 3.7 ms), so RG_SEAM's `bank` is now the size in metres from which a landmark gets them.
+
+## v2.18 – Lodestone Thicket grown anew (user, Dec 24: the urchin, "more ferro fluid type stuff", "reverse gravity drips", "strange sound vibration pattern type walls"; natural antigravity is accepted here and nowhere else)
+- models/regions/grow_lode.py, sheets u urchins A-D and masses hanging over their mirror image E F, d drips that fall upwards, n sound walls (two standing waves across each other), r rings of teeth A-C and labyrinths D-F (walkable inside when large), e needles, beads, ringed sand; e F is the rising drop. The old rg5 models, pictures, light sheets, recipe and models/lod entry are gone.
+- rgRise: drops leave the ground among the drips and climb out of sight, or into the hanging mass. Drawn only, nothing is simulated or blocked.
+- RG_THIN: models of needles and strands are drawn two cells wider into the collision grid, or bodies slip between the places rgSolid looks at. An open pipe end above the ground spoils that grid (it fills whole rows), so close both ends of a strand; dev/regions-test.js finds it ("what is blocked is what is drawn").
+- "room to build" allows 24% under landmarks over the whole map (labyrinths and rings count with their walls); the glades themselves stay under 1% blocked.
+- GEN_V 10. Densities and sizes are [slop].
