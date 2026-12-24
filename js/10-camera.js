@@ -2,8 +2,8 @@
 let VW=0,VH=0,pr=1,autoRes=1,autoN=0;const VP=new Float32Array(16);
 // VW, VH: the picture in screen pixels, always landscape on touch screens (lay() in index.html). Layout units are SCR.W, SCR.H = VW, VH / SCR.ui
 function resize(){pr=Math.min(1.5,devicePixelRatio||1);VW=SCR.vw;VH=SCR.vh;gc.width=Math.max(1,VW*pr*OPT.res*autoRes|0);gc.height=Math.max(1,VH*pr*OPT.res*autoRes|0);o2.width=VW*pr|0;o2.height=VH*pr|0}
-// phones only: below 27 pictures a second for 3 seconds on end, the 3D picture gets a step coarser, twice at most, until the page is loaded again. fps: counted every half second in 15-loop.js
-function autoStep(fps){if(!SMALL||!started||over||paused||document.hidden){autoN=0;return}autoN=fps<27?autoN+1:0;if(autoN>=6&&autoRes>.7){autoN=-6;autoRes*=.84;resize()}}
+// phones only: once everything is loaded, below 27 pictures a second for 3 seconds on end, the 3D picture gets a step coarser, twice at most, until the page is loaded again. fps: counted every half second in 15-loop.js
+function autoStep(fps){if(!SMALL||!started||over||paused||document.hidden||TXL.n||GL_ON&&!glReady()){autoN=0;return}autoN=fps<27?autoN+1:0;if(autoN>=6&&autoRes>.75){autoN=-6;autoRes*=.84;resize()}}
 addEventListener('resize',resize);resize();
 const eye=()=>[P.x,P.y+1.7+gY(P.x,P.z),P.z], // true height, see 01-plateau.js
  fwd=()=>{const cp=Math.cos(P.pitch);return[-Math.sin(P.yaw)*cp,Math.sin(P.pitch),-Math.cos(P.yaw)*cp]};
