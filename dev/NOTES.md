@@ -625,3 +625,14 @@ Test: node dev/world-test.js [dir] [screenshot prefix].
 - A new recipe: give it to one machine only, and add the same one to WB if the bench may make it. dev/materials-test.js compares them all.
 - Bug fixed: the Parts press and Power pole presets were not in BIG, so their parts were taken when placed and again while welding.
 - Next (user, Dec 24): pipes, and also gas tanks and charged batteries on belts as an option; a temperature for every machine; water, steam, oxygen, nitrogen; liquid metal for piercing rounds, self-healing armour and the ember core.
+
+## v2.12 – pipes, water cooling and machine temperature (user's ticks on the Production chain page: pipes, "every machine has a temperature", water; order picked Dec 24; amounts [slop])
+- js/93-pipes.js. A pipe is a BELTY lane piece (t 'pipe'), so everything that walks BELTY must decide about it. Joined pipes and machines are one network N with one amount N.vol (FLN.list, b._fl), rebuilt by flBuild once a second and whenever something is placed, removed or a frame changes (FLN.dirty). Each member's share is b.vol: that is what gets saved. flGive / flTake / flHas for machines.
+- b.hop {way: lanes} = an arch over up to 3 belts, on both ends. flLay lays a dragged line, flDuck lifts a pipe when a belt is dragged across it.
+- A pipe at 0 health becomes b.brk = 1 (torn, leaks FL.leak a second), never a wreck. Enemies walk over it (enB in 02-flow.js). The Zapper welds it through frameNeedsWork / modWeld.
+- Modules: pport (rule port, bottom layer), cond (30 water a minute, 20 MW), pump (240, only on rgPool tiles), jacket. A frame with any of them is a member of a network even without a port, so a condenser can feed a jacket in its own frame.
+- One kind of fluid for now. For a second one give N a kind and let flSide refuse to join different ones.
+- js/94-heat.js. m.T of furnace and gencore: 0 cold, 1 the limit. Cooling m._c: f fan (.5), w jacket with water (.35, 1.5 times the speed), n none (1.2). Full speed up to .6, half at 1, above that 2 health a second until knocked out. m.m0 = the speed from frameCalc, m.mult = m0 with heat. Replaces "half speed without a fan". Older saves: uncooled machines start cold and a message warns.
+- New hooks in 32-textured.js: TXPORT (mouth flush with the frame), txLook, txTurn, txHeat. A module set made with setInit can stand in for TXM entries, see the end of the looks part in 93.
+- Art: models/pipes (Blender + Photoshop), tx/fluid_*, js/92-pipes-data.js. Test: `node dev/fluid-test.js . [screenshot prefix]` (1 min).
+- Next: gas tanks and charged batteries on belts, steam, oxygen and nitrogen, liquid metal.

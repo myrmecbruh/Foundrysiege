@@ -74,7 +74,7 @@ let VMT=0,VMP=false;
 {const _t=txPut;txPut=function(key,A,br,gl_,hit,ls,cl,off){_t(key,A,br,gl_,VMT&&!TXG?VMT:hit,ls,cl,off)};
  const _p=put;put=function(m,x,y,z,ry,rz,rx,sx,sy,sz,c,a,tr){_p(m,x,y,z,ry,rz,rx,sx,sy,sz,c,VMD.on&&!GH&&!tr&&(VMP||m.startsWith('hfx_')||m==='rangem'||VMD.m==='ore'&&m.startsWith('m_'))?(a||0)+2:a,tr)};
  const as=(c,f)=>{const o=VMT;VMT=c;try{f()}finally{VMT=o}};
- const _b=bld3;bld3=function(b,T){let c=0;if(VMD.on&&!GH&&!b.ghost){const v=VMD.m==='power'?(vmPower(b)||[])[0]:VMD.m==='belts'?BELTY[b.t]&&vmBelt(b):vmDrill(b);if(v)c=VM_C[v]}c?as(c,()=>_b(b,T)):_b(b,T)};
+ const _b=bld3;bld3=function(b,T){let c=0;if(VMD.on&&!GH&&!b.ghost){const v=VMD.m==='power'?(vmPower(b)||[])[0]:VMD.m==='belts'?BELTY[b.t]&&b.t!=='pipe'&&vmBelt(b):vmDrill(b);if(v)c=VM_C[v]}c?as(c,()=>_b(b,T)):_b(b,T)};
  const _i=item3;item3=function(){if(!VMD.on||VMD.m!=='belts')return _i.apply(this,arguments);VMP=true;try{as(VM_C.own,()=>_i.apply(this,arguments))}finally{VMP=false}};
  const _c=cbDraw;cbDraw=function(c){if(!VMD.on||VMD.m!=='power')return _c(c);const n=c.A.b||c.B.b,on=!c.t&&cbPow(c.A)&&cbPow(c.B);as(on?n&&n.npf<.995?VM_C.warn:VM_C.src:VM_C.bad,()=>_c(c))};
  // arrows along the belts and rings round the deposits: the Blender markers of 83-markers.js
@@ -103,7 +103,7 @@ function vmLegend(){const show=started&&!over;vmEl.style.display=show?'':'none';
   if(VMD.m==='power'){for(const b of blds){const v=b!==hq&&vmPower(b);if(v)c[v[0]]++}
    h='<h4>Power</h4>'+vmRow('src','Makes power',c.src)+vmRow('good','Powered',c.good)+(c.warn?vmRow('warn','Not enough power',c.warn):'')+vmRow('bad','No power',c.bad)+(c.idle?vmRow('idle','Switched off',c.idle):'');
    const N=pnets.filter(n=>n.sup>0||n.stored>0);N.sort((a,b)=>b.hq-a.hq);h+=N.slice(0,4).map((n,i)=>`<p>${n.hq?'HQ network':'Network '+(i+1)}: uses ${Math.round(n.dem)} of ${Math.round(n.sup)} MW${n.cap?', battery '+Math.round(n.stored)+'/'+n.cap+' MJ':''}</p>`).join('')}
-  if(VMD.m==='belts'){for(const b of blds)if(BELTY[b.t]&&!b.ghost)c[vmBelt(b)]++;h='<h4>Belts</h4>'+vmRow('good','Moving',c.good+' m')+vmRow('bad','Stopped',c.bad+' m')+vmRow('idle','Empty',c.idle+' m')+'<p>Stopped means no room ahead. A full belt carries 120/min.</p>'}
+  if(VMD.m==='belts'){for(const b of blds)if(BELTY[b.t]&&b.t!=='pipe'&&!b.ghost)c[vmBelt(b)]++;h='<h4>Belts</h4>'+vmRow('good','Moving',c.good+' m')+vmRow('bad','Stopped',c.bad+' m')+vmRow('idle','Empty',c.idle+' m')+'<p>Stopped means no room ahead. A full belt carries 120/min.</p>'}
   if(VMD.m==='ore'){const T={};for(const g of VMD.ore){const t=T[g.t]||(T[g.t]=[0,0]);t[0]+=g.a;t[1]+=g.r}
    h='<h4>Ore nearby</h4>'+(Object.keys(T).map(k=>`<div>${ic(k)}${IT[k].n}<b>${T[k][0].toLocaleString('en')}</b></div>`+(T[k][1]?`<p>digging ${Math.round(T[k][1])}/min</p>`:'')).join('')||'<p>None within 170 m.</p>')+vmRow('good','Drill digging','')+vmRow('bad','Drill standing still','')}}
  if(h!==VMD.html){VMD.html=h;vmLg.innerHTML=h;vmLg.style.display=h?'block':'none'}}

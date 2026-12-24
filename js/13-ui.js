@@ -27,6 +27,7 @@ function renderInfo(){const b=infoB;$('info').style.display=b?'block':'none';if(
  case 'uplink':h+=`<div>${ic('ic')} ${b.n}/${WIN}</div>`;break;
  case 'fr1':case 'fr2':case 'fr3':case 'fr4':case 'fr5':h+=framePanel(b);break;
  case 'belt':h+=`<div>${b.it?ic(b.it):'empty'} · 120/min</div>`+L('Shape')+seg('straight',[[0,'Auto bend'],[1,'Straight']],b.straight?1:0)+`<div class="row"><button data-a="rev">Reverse</button></div>`;break;
+ case 'pipe':h+=pipePanel(b);break;
  case 'junc':h+=`<div>${b.ln.map((l,a)=>(a?'↕ ':'↔ ')+(l?ic(l.it):'—')).join(' · ')} · 180/min each way</div>`;break;
  case 'split':h+=`<div>${b.it?ic(b.it):'empty'}</div>`+L('Mode')+seg('mode',[['even','Round-robin'],['over','Straight first'],['sort','Sort']],b.mode)+(b.mode==='sort'?L('Matching item goes straight through, the rest to the sides')+seg('filt',['fe','cu','ic','am','io','co','coal',...MATS.filter(k=>k===b.filt||k===b.it||deliv[k]||inv[k])].map(k=>[k,ic(k)]),b.filt).replace('class="seg"','class="seg" style="flex-wrap:wrap"'):'');break}
  if(b!==hq&&DEF[b.t].pow)h+=`<div class="lbl">${ic('pow')} ${DEF[b.t].pow} MW${pf<1&&!b.off?' · running at '+Math.round(pf*100)+'%':''}</div>`;

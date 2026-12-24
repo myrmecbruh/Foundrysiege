@@ -9,9 +9,9 @@ function updEnemy(e,dt){if(e.hit>0)e.hit-=dt;
  if(pd<(e.t==='fly'?3:5)){if(pd<.45+EN[e.t].r){e.ac-=dt;e.hd=Math.atan2(py-e.y,px-e.x);if(e.ac<=0){e.ac=EN[e.t].rate;hurtPlayer(EN[e.t].dmg*.6,e)}}else moveTo(e,px,py,dt);return}
  if(e.t==='fly'){if(!e.tg||e.tg.dead){let best=hq,bd=1e9;for(const b of blds)if(b.t==='turret'||b.t==='tesla'){const d=(b.cx-e.x)**2+(b.cy-e.y)**2;if(d<bd){bd=d;best=b}}e.tg=best}
   if(rectD(e,e.tg)[2]<.6)bite(e,e.tg,dt);else moveTo(e,e.tg.cx,e.tg.cy,dt);return}
- const cx=Math.floor(e.x),cy=Math.floor(e.y),ci=cy*W+cx,here=grid.get(ci);if(here)return bite(e,here,dt);
+ const cx=Math.floor(e.x),cy=Math.floor(e.y),ci=cy*W+cx,here=enB(ci);if(here)return bite(e,here,dt);
  let best=null,bd=distAt(cx,cy);for(let k=0;k<8;k++){const nx=cx+N8x[k],ny=cy+N8y[k];const ni=ny*W+nx;if(rock.get(ni))continue;if(k>=4&&(solid(nx,cy)||solid(cx,ny)))continue;const dn=distAt(nx,ny);if(dn<bd){bd=dn;best=ni}}
- if(best===null)return moveTo(e,hq.cx,hq.cy,dt);const b=grid.get(best),bx=tX(best)+.5,by=tY(best)+.5;
+ if(best===null)return moveTo(e,hq.cx,hq.cy,dt);const b=enB(best),bx=tX(best)+.5,by=tY(best)+.5;
  if(b){const q=rectD(e,b);if(q[2]<.4+EN[e.t].r)return bite(e,b,dt);moveTo(e,q[0],q[1],dt)}
  else moveTo(e,bx+e.ox,by+e.oy,dt)}
 // ---- Threat (v1.93) [gospel, Dec 23]: one number for how much the hivemind sends. It starts at RAID.first and grows as you expand; one point makes one Stalker (a Wraith costs 3, a Colossus 4).

@@ -8,8 +8,8 @@
  Object.assign(MOD.dish,{v:box(0,1,1,1,0,1).concat(box(0,1,0,2,2,3)),d:'A pedestal with a big dish head; its top must be the frame\'s top layer. Sends circuits from storage, 120/min: 500 sent wins.'});
  Object.assign(MOD.drawer,{v:[[0,0,0],[1,0,0],[0,0,1]],d:'A small lathe: copper plates to wire, 60 wire/min.'});
  Object.assign(MOD.filter,{v:box(0,1,0,2,0,1),rule:'outer',d:'An air handler on an outer face. Cleans smoke out of the air and lowers Threat while it runs (half the cleaning without a fan touching it).'});
- Object.assign(MOD.furnace,{v:box(0,1,0,1,0,0).concat([[0,0,1],[1,0,1],[0,1,1],[1,0,2]]),d:'Stepped furnace with a chimney. Ore to plates, 15/min. Half speed unless a fan touches it.'});
- Object.assign(MOD.gencore,{v:box(0,1,0,1,0,0).concat([[0,0,1],[0,1,1]]),d:'Engine block with a raised head. Burns 15 coal/min for 40 MW (half without a fan). Needs a power hookup to export.'});
+ Object.assign(MOD.furnace,{v:box(0,1,0,1,0,0).concat([[0,0,1],[1,0,1],[0,1,1],[1,0,2]]),d:'Stepped furnace with a chimney. Ore to plates, 15/min. It gets hot: a fan or a water jacket must touch it, or it slows down and then burns out.'});
+ Object.assign(MOD.gencore,{v:box(0,1,0,1,0,0).concat([[0,0,1],[0,1,1]]),d:'Engine block with a raised head. Burns 15 coal/min for 40 MW and gets hot: a fan or a water jacket must touch it. Needs a power hookup to export.'});
  Object.assign(MOD.power,{rule:'outer',d:'Any outer face. Gives this frame power; every frame with powered modules needs its own. Links to the HQ within 34 m, a relay within 12 m, or the hookup of another frame within 3 m. Touching frames do not share power without it.'});
  Object.assign(MOD.repair,{v:[[0,0,0],[0,0,1],[0,0,2]],d:'A docking mast for a repair drone: heals the frame and its modules 5 HP/s, using 1 iron plate per 25 HP from storage.'});
  Object.assign(MOD.sw,{rule:'outer',d:'Any outer face. Runs the frame only when its rule is true (click it to set it).'});

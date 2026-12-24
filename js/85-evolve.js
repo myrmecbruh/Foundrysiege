@@ -25,7 +25,7 @@ function evScore(e,v){if(e.done)return;e.done=1;if(!e.g)return;const s=Math.min(
  const p=v.pay[e.g.app]||(v.pay[e.g.app]=[s,0]);p[1]++;p[0]+=(s-p[0])/Math.min(p[1],8)}
 // ---- appetites: a target its kind would not have picked, else what it always did ----
 {const _t=prefTarget;prefTarget=function(e){const a=e.g&&e.g.app;if(!a)return _t(e);const R=e.t==='fly'?60:14;let best=null,bd=R;
-  for(const b of blds){if(b.dead||b.ghost)continue;const d=Math.hypot(b.cx-e.x,b.cy-e.y);if(d>=bd)continue;const has=(...k)=>b.mods&&b.mods.some(m=>k.includes(m.k)&&!m.ghost&&!m.ko);
+  for(const b of blds){if(b.dead||b.ghost||b.brk)continue;const d=Math.hypot(b.cx-e.x,b.cy-e.y);if(d>=bd)continue;const has=(...k)=>b.mods&&b.mods.some(m=>k.includes(m.k)&&!m.ghost&&!m.ko);
    if(!(a==='power'?b.t==='gen'||has('gencore'):a==='guns'?b.t==='turret'||b.t==='tesla'||has('gun','arc'):BELTY[b.t]))continue;if(e.t!=='fly'&&plCross(e.x,e.y,b.cx,b.cy))continue;bd=d;best=b}
   return best||_t(e)}}
 // ---- breeding ----
