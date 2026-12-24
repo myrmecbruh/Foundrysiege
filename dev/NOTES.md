@@ -717,3 +717,20 @@ Test: node dev/world-test.js [dir] [screenshot prefix].
 - Day: GRS.daylen 720, DAWN 7.5 h. Saves keep the hour (SV_W.hour); a stored 480 is replaced once.
 - dpAim() in 90-views.js: the deposit under the crosshair, shown in the same box as the Power view's text.
 - Test: node dev/lane-ghost-test.js . [picture prefix]
+
+## v2.22 – tracks, dust and voices from the body (user, Dec 24: "appropriate footprints", "particle dust to their steps as appropriate per biome", "dynamic sounds by tuning based on traits", "find assets that are no longer called")
+- 72-enemy-fx.js: evBody fills EF_SET[design] (pr print size, load 0..1 weight on a foot, sink, step, puddle). One atlas tx/fx_prints.webp: light foot, heavy pointed foot, trail for the legless (models/enemy_fx/prints2.py in Blender, pack_prints.py). EF_GR = what each ground does: dust colour and amount, clods, how clear a print stays, an extra (spores, glints, splash, filings, embers) and the step sound. efGround(x,z) looks for ore first, then the region. A new region or ore needs a line there.
+- 53-sound-fight.js: fgVoice(design) = speed, loudness and filters worked out once from the genes; fgSay plays attack, hurt, death and notice with it; fgStep is a footfall. Movement loops are one per design (en_<design>, three at most, two on phones; ed_ = dragging), swelling at the gait's own rate. No new sound files: SFX entries with f borrow another sound's recordings. snd and sndLoop take eq and am. Which trait does what is [slop].
+- The three modelled bodies (Stalker, Wraith, Colossus) are out of 33-enemies-data.js and 71-enemy-death-data.js (1.9 MB); sources stay in models/enemies. A design whose body isn't grown yet is drawn as a drop. Old saves: evModern turns the three into designs.
+- Looked for other files nothing uses: none left in tx, snd or the data files (shot.png is not loaded by the game).
+- dev/enemyfx-test.js grows the three starting families itself.
+
+## v2.23 – less to load before the start, smoother walking (user, Dec 24: "find assets that are no longer called and make sure player doesn't have to load them", performance pass; amounts [slop])
+- Loading: the loading screen waits only for what stands there at the start (TXL.first in 32-textured.js): 44 MB instead of 124 MB. The rest comes while you play, two sets at a time, and at once when something wants to draw it (txOK asks txWant).
+  A new set of pictures: setInit or txSet, nothing else to do; module names that differ from their set go in TXL.of. A big data file: leave it out of index.html and call txLateJs(file, init) (wrecks do). Never read such data outside init. txPic(url, cap, unit) makes one texture; late ones are decoded off the main thread.
+  A saved game's own machines count as first. The address with ?all waits for everything, as before v2.23: every test uses it, except dev/load-test.js, which tests the late loading and lists files nobody asks for.
+- Region shapes (86-region-data.js) are unpacked on first draw (minLazy, 41-minerals.js). The file itself (7.6 MB as gzip) is still needed at the start: rgGrid reads it to know what landmarks block.
+- Land ahead: rgMakeG, rgLandG, rgMarksG, rgWarm and floraClG are generators; rgTick and groundTick give them 2 to 3 ms a frame. rgRun(g) does one in one go. Anything slow added to the land should yield every millisecond or so. The land comes out exactly as before, so GEN_V stays.
+- RG.land was thrown away whole at 700 entries, a few hundred metres apart, and all of it worked out again (up to 0.2 s). Now rgTick forgets only what is far behind.
+- The outermost ring of chunks loads one a frame (chQ, 01-chunks.js); ground pictures are drawn a third of a chunk a frame.
+- Raids: 100 enemies cost 0.3 ms of thinking a frame; above 40 the lighter models start nearer (FOE.crowd, 34-enemies.js).
