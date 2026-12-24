@@ -1,6 +1,6 @@
 // ---------- liquid metal (v1.96) [gospel, Dec 23: destroyed drones drop a new material that only they give] ----------
 // The body melts into its puddle as before, then what is left gathers into a heap that stays until somebody takes it. Walk near and it flows to you, into the backpack.
-// How much: what the drone cost in Threat (a fraction becomes the chance of one more) and LQ.nest for a fabricator: Claude's proposal. Nothing uses it yet; recipes belong to the production chain.
+// How much: what the drone cost in Threat (a fraction becomes the chance of one more) and LQ.nest for a fabricator: Claude's proposal. What uses it: 96-gases.js.
 // A heap: x, y in tiles, n = amount, at = game time it rises, h = heading, f = 0..1 on its way to the player. The list is saved with the world.
 const LQ={nest:15,near:3.2,merge:1.6,fly:.4,max:300,L:[],told:0,said:-9};
 IT.lm={n:'Liquid metal',c:'#8d86a0'};COL.lm=hx(IT.lm.c);ICON.lm='tx/lm.webp';
@@ -12,7 +12,7 @@ function lqDrop(x,y,n,at,h){[x,y]=lqSpot(x,y);let q=null,bd=LQ.L.length>=LQ.max?
 function lqDie(t){const n=t.nest?LQ.nest:Math.floor(EN[t.t].cost+Math.random());if(!n)return;const k=t.nest?'fabricator':FOE_KIND[t.t],h=t.nest?-t.x*.7:t.vh??t.hd??0,s=EF_STAIN[k],[x,z]=efAt((t.nest?t.cx:t.x)*S,(t.nest?t.cy:t.y)*S,h,s[0],s[1]);lqDrop(x/S,z/S,n,time+FXD_HEAD.anim[k].melt[1]-.4,h)}
 {const _h=hurt;hurt=function(t){const was=t.dead||(t.nest&&!nests.includes(t));_h.apply(this,arguments);if(!was&&(t.nest?!nests.includes(t):t.dead&&t.t in EN))lqDie(t)}}
 function lqStep(dt){if(P.dead>0)return;for(const q of LQ.L){if(q.at>time)continue;if(!q.f){if(Math.hypot(q.x*S-P.x,q.y*S-P.z)>LQ.near||P.y>3)continue;if(packRoom('lm')<1){if(time-LQ.said>8){LQ.said=time;toast('Backpack full: the liquid metal stays where it is',1)}continue}q.f=1e-3}
-  q.f+=dt/LQ.fly;if(q.f<1)continue;const m=packAdd('lm',q.n);q.n-=m;q.f=0;if(m){snd('p_item',{rate:.8});if(!LQ.told){LQ.told=1;toast(ic('lm')+' Liquid metal. Only enemies leave it behind. Nothing uses it yet, so store it in the HQ')}}}
+  q.f+=dt/LQ.fly;if(q.f<1)continue;const m=packAdd('lm',q.n);q.n-=m;q.f=0;if(m){snd('p_item',{rate:.8});if(!LQ.told){LQ.told=1;toast(ic('lm')+' Liquid metal. Only enemies leave it behind. Store it in the HQ: a pipe that ends at its hull draws it out, for piercing rounds')}}}
  LQ.L=LQ.L.filter(q=>q.n>0)}
 {const _s=step;step=function(dt){_s(dt);if(!over)lqStep(dt)};const _n=newGame;newGame=function(){LQ.L=[];LQ.told=0;return _n.apply(this,arguments)}}
 SV_W.liquid=[()=>LQ.L.map(({x,y,n,at,h})=>({x,y,n,at,h})),v=>LQ.L=(v||[]).map(q=>({...q,f:0}))];

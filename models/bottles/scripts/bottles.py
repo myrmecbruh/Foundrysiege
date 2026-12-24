@@ -10,7 +10,7 @@ ML[:] = list(M); MI.clear(); MI.update({k: i for i, k in enumerate(ML)})
 
 # ---------- items ----------
 def bottle(b, full, c=(0, 0, 0), s=1, flip=False):      # thick glass in a steel cage, valve on top
-    t = B(); g = 'aqua' if full else 'glass'
+    t = B(); g = full if isinstance(full, str) else 'aqua' if full else 'glass'     # or the name of what is in it
     t.lathe([(0, 1.35, 'steel_e'), (.12, 1.6, 'dark'), (.5, 1.6, 'steel_e'), (.58, 1.42, g), (2.35, 1.42, g), (2.75, 1.05, g), (3.0, .62, 'steel_e'), (3.12, .8, 'green'), (3.5, .8, 'green_e'), (3.56, .55, 'steel_e'), (3.85, .5, 'steel_e')], seg=12, ax='z')
     for k in range(4):
         a = k*math.pi/2+math.pi/4; u = V((C_(a), S1(a), 0)); w = V((-u.y, u.x, 0)); t.hull([u*r+w*h*.17+V((0, 0, z)) for h in (-1, 1) for r, z in ((1.38, .3), (1.68, .3), (1.68, 2.25), (1.38, 2.25))], 'steel', .06)
