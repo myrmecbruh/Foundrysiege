@@ -1,4 +1,4 @@
-// the player's collector drones (v2.23): bay rules, a whole trip, a full load, several heaps and drones, enemies near, roofs, no power, a lost bay, saves, panel.
+// the player's collector drones (v2.25): bay rules, a whole trip, a full load, several heaps and drones, enemies near, roofs, no power, a lost bay, saves, panel.
 // usage: node dev/drones-test.js [game dir] [screenshot prefix]
 const {chromium}=require('playwright'),fs=require('fs'),path=require('path'),http=require('http');const dir=path.resolve(process.argv[2]||'.'),shot=process.argv[3];
 const T={'.html':'text/html','.js':'text/javascript','.css':'text/css','.webp':'image/webp','.png':'image/png','.jpg':'image/jpeg'};
