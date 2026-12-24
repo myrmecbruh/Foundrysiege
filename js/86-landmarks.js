@@ -27,7 +27,11 @@ const RG_KIND=[null,
  [{m:RG_L('r','DEF'),n:4,s:[14,25],f:[[0,0,.84]],free:.5,open:1},{m:RG_L('r','ABC'),n:4,s:[9,20],f:[[0,0,.88]],free:0,open:0},{m:RG_L('u','EF'),n:7,s:[13,24],f:[[0,0,.42]],free:.3,open:-1},{m:RG_L('d','ABCD'),n:9,s:[10,21],f:[[0,0,.42]],free:-.3,open:-1},
   {m:RG_L('n','ABCD'),n:12,s:[9,19],f:[[-.62,0,.24],[0,0,.24],[.62,0,.24]],free:-.4,open:0,in:-14},{m:RG_L('u','ABCD'),n:13,s:[7,18],f:[[0,0,.40]],free:-.8,open:0,in:-16},{m:RG_L('u','ABCD'),n:22,s:[3,7],f:[[0,0,.38]],free:-.8,open:0,in:-14},
   {m:RG_L('d','ABCD'),n:14,s:[3,8],f:[[0,0,.4]],free:-.5,open:0,in:-12},{m:RG_L('r','ABC'),n:10,s:[2.6,6],f:[[0,0,.86]],free:-.3,open:2,in:-10},{m:[...RG_L('u','ABCD'),...RG_L('d','ABCD'),...RG_L('r','ABC')],n:40,s:[1,2.39],f:[[0,0,.4]],free:.2,open:3},{m:RG_L('e','ABCDE'),n:56,s:[1,3.2],f:[[0,0,.3]],tilt:.1,free:.2,open:3,sink:.03,low:1}],
- [{m:['rg6a'],n:3,s:[10,18],f:[[0,0,.72]],free:3},{m:['rg6b'],n:3,s:[9,16],f:[[-.55,0,.36],[0,0,.38],[.55,0,.36]],free:2},{m:['rg6s'],n:9,s:[2.5,6.5],f:[[0,0,.5]],free:1}]];
+ // Ember Columns, grown by models/regions/grow_ember.py: a caves A B, cliffs with a gap C D and winding stairs E F, i toppled stands A B and stands still up C-E, l lava pools, x vents, z drums, stumps, cinders and ash. The stairs can be climbed, the caves walked through
+ [{m:RG_L('l','ABC'),n:11,s:[11,20],f:[[0,0,.78]],free:.5,open:1},{m:RG_L('a','AB'),n:12,s:[13,22],f:[[-.66,0,.28],[.66,0,.28]],free:-.5,open:9,in:3,gate:1.2},{m:RG_L('a','AB'),n:6,s:[11,21],f:[[-.66,0,.28],[.66,0,.28]],free:-.5,open:3,in:-7,gate:1.2},{m:RG_L('a','EF'),n:7,s:[10,18],f:[[0,0,.62]],free:0,open:0},
+  {m:RG_L('a','CD'),n:18,s:[13,25],f:[[-.66,.05,.28],[0,-.32,.2],[.66,.05,.28]],free:-.6,open:0,in:-18},{m:RG_L('x','AB'),n:9,s:[9,19],f:[[0,0,.56]],free:-.3,open:-1},{m:RG_L('i','AB'),n:16,s:[9,18],f:[[-.25,0,.36],[.38,.05,.34]],free:-.6,open:0,in:-16},
+  {m:RG_L('i','CDE'),n:26,s:[7,17],f:[[0,0,.48]],free:-.8,open:0,in:-16},{m:[...RG_L('i','ABCDE'),...RG_L('a','CDF')],n:62,s:[3,8],f:[[0,0,.5]],free:-.8,open:0,in:-14},{m:[...RG_L('x','ABC'),...RG_L('l','ABC')],n:14,s:[3,7],f:[[0,0,.66]],free:-.3,open:1,in:-12},
+  {m:[...RG_L('i','CDE'),...RG_L('x','ABC')],n:40,s:[1,2.39],f:[[0,0,.4]],free:.2,open:3},{m:RG_L('z','ABCDE'),n:56,s:[1,3.2],f:[[0,0,.3]],tilt:.1,free:.2,open:3,sink:.03,low:1}]];
 const RG_WALL=2.4; // smaller ones than this don't stand in anybody's way
 RG.mk=new Map();
 // ---- glades and ways through (v2.05) ----
@@ -145,11 +149,12 @@ const RG_SURF=[null,null,{sp:.35,sh:34,mt:.3,d:[.4,.18],c:[.68,.64,.6]},{sp:.55,
 {const _o=matOf,z=[0,0,0];matOf=function(m){if(m[0]!=='r'||m[1]!=='g'||!RGMIDX[m])return _o(m);const q=RG_SURF[m[2]];return{tx:'rg'+m[2],dt:q.d,rb:1,rs:1,ma:0,mf:0,ms:1,pd:z,pc:z,pl:z,cv:0,sp:q.sp,sh:q.sh,mt:q.mt,ss:q.ss||0,ew:1,es:.35,ec:[.6,.58,.55]}}}
 {const q={sp:.35,sh:40,mt:.2,ss:-1,d:[.4,.2],c:[.90,.82,.76]};RG_SURF.f=RG_SURF.q=q;RG_SURF.y={...q,c:[.88,.77,.69]};RG_SURF.m={sp:.7,sh:80,mt:.6,ss:-1,d:[.4,.2],c:[.98,.87,.79]}}
 {const q={sp:.9,sh:90,mt:.75,d:[.4,.12],c:[.50,.48,.54]};for(const k of'udnre')RG_SURF[k]=q}
+{const q={sp:.3,sh:26,mt:.18,d:[.4,.2],c:[.95,.93,.95]};for(const k of'ailxz')RG_SURF[k]=q}
 RG_SURF.h=RG_SURF.g={sp:.9,sh:90,mt:.6,ss:1.35,d:[.3,.05],c:[.80,.88,.88]};{const q={sp:.9,sh:120,mt:.75,ss:1,d:[.3,.05],c:[.52,.60,.62]};for(const k of'wo')RG_SURF[k]=q}
 // a small one with something built on it
 function rgUnder(m){const[x,z]=m.feet[0],r=m.s*.3;for(let y=Math.floor((z-r)/S);y<=(z+r)/S;y++)for(let i=Math.floor((x-r)/S);i<=(x+r)/S;i++)if(grid.get(y*W+i))return true;return false}
 // Small growth, rocks and rubble round the feet, so there is no hard line where a landmark meets the soil. The places are read from the model: cells that touch the ground beside cells that don't.
-const RG_SEAM=[null,{p:'k',m:RG_L('k','ABCDEF'),every:.9,s:[.9,2.6]},{p:'j',m:RG_L('j','ABCDEF'),every:1.1,s:[.9,2.8],bank:1},{p:'g',m:RG_L('g','ABCDE'),every:1.2,s:[.8,2.8],bank:1},{p:'q',m:RG_L('q','ABCDE'),every:1.5,s:[.9,2.9],bank:6},{p:'e',m:RG_L('e','ABCDE'),every:1.4,s:[.8,2.6],bank:7}];
+const RG_SEAM=[null,{p:'k',m:RG_L('k','ABCDEF'),every:.9,s:[.9,2.6]},{p:'j',m:RG_L('j','ABCDEF'),every:1.1,s:[.9,2.8],bank:1},{p:'g',m:RG_L('g','ABCDE'),every:1.2,s:[.8,2.8],bank:1},{p:'q',m:RG_L('q','ABCDE'),every:1.5,s:[.9,2.9],bank:6},{p:'e',m:RG_L('e','ABCDE'),every:1.4,s:[.8,2.6],bank:7},{p:'z',m:RG_L('z','ABCDE'),every:1.3,s:[.9,2.8],bank:6}];
 // Lodestone Thicket: drops that let go of the ground and rise. Out of a pool of drips they climb past the necks and are gone; under a hanging mass they climb into it. [share of the size they start within, height they reach, how many, size]
 const RG_RISE={d:[.30,1.55,7,.034],u:[.20,.66,5,.026]};
 function rgRise(m,h){const[k,x,z,s]=m.parts[0],K=k[1]==='g'&&(k[2]==='d'||k==='rguE'||k==='rguF')?RG_RISE[k[2]]:null;if(!K)return;const c=RG_SURF.e.c;for(let i=0;i<K[2];i++){const a=i*2.4+x,r=K[0]*s*Math.sqrt((i+.5)/K[2]),q=hash(i*7.3+x+z),T=(9+7*q)*Math.sqrt(K[1]),t=(time/T+q*9+i/K[2])%1,g=Math.min(1,t*5)*Math.min(1,(1-t)*5),R=K[3]*s*(.6+.7*hash(i+z))*g/.3;if(R<.04)continue;const y=.05*s+t*t*(1.6-.6*t)*K[1]*s;put('rgeF'+(R>.5?'':'_l'),x+Math.cos(a)*r,h+y-R*.5,z+Math.sin(a)*r,a,0,0,R,R*(1+.35*Math.min(1,4*(1-t))*t),R,c,0)}}
@@ -160,7 +165,7 @@ function rgSeam(m){if(m.seam)return m.seam;const K=RG_SEAM[m.t],o=m.seam=[];if(!
 function rgBank(){if(!RG.on)return;const a=Math.floor(P.x/CM),b=Math.floor(P.z/CM);for(let y=b-1;y<=b+1;y++)for(let x=a-1;x<=a+1;x++)for(const m of rgMarks(x,y)){const K=RG_SEAM[m.t];if(!K||!K.bank||!m.wall||m.s<K.bank||Math.hypot(m.feet[0][0]-P.x,m.feet[0][1]-P.z)>m.s*.7+60)continue;const l=rgSeam(m);for(let i=0;i<l.length;i+=4){const q=l[i],R=.8+q[4]*.8;mgHeap(q[1],q[3],R,Math.min(5.2,m.s*.3+q[4]))}}}
 function rgLmDraw(){if(!RG.on)return;const w=RG_TODO.pop();if(w)rgGrid(w[0],rgPose(...w));const a=Math.floor(P.x/CM),b=Math.floor(P.z/CM);LAYER='lm';let any=false;
  for(let y=b-CH_SEEN;y<=b+CH_SEEN;y++)for(let x=a-CH_SEEN;x<=a+CH_SEEN;x++){if(rgBehind((x+.5)*CM,(y+.5)*CM,100))continue;for(const m of rgMarks(x,y)){const d=Math.hypot(m.feet[0][0]-P.x,m.feet[0][1]-P.z);if(d>m.s*28||rgBehind(m.feet[0][0],m.feet[0][1],m.s))continue;const sh=m.parts[0][0][2];if(!rgPics(sh)||!m.wall&&!m.pit&&rgUnder(m))continue;any=true;
-   const h=rgBase(m),far=d>m.s*9+60&&RGMIDX[m.parts[0][0]+'_f'],l=far?'_f':d>m.s*2.6+32?'_l':'',c=RG_SURF[sh].c;GB=m.pit?.16:.15+Math.min(.8,m.s*.05);for(const q of m.parts)put(q[0]+l,q[1],h,q[2],q[4],m.tilt[0],m.tilt[1],q[3],q[3],q[3],c,0);
+   const h=rgBase(m),far=d>m.s*9+60&&RGMIDX[m.parts[0][0]+'_f'],l=far?'_f':d>m.s*2.6+32?'_l':'',c=RG_SURF[sh].c;GB=m.pit?.16:m.t===6&&sh==='l'?.1+m.s*.02:.15+Math.min(.8,m.s*.05);for(const q of m.parts)put(q[0]+l,q[1],h,q[2],q[4],m.tilt[0],m.tilt[1],q[3],q[3],q[3],c,0);
    if(m.wall&&d<m.s+75)rgRise(m,h);
    if(d<m.s+45&&RG_SEAM[m.t]&&rgPics(RG_SEAM[m.t].p)){GB=.22;for(const q of rgSeam(m))if(!grid.get(q[8]))put(d<m.s*.5+18?q[0]:q[0]+'_l',q[1],q[2],q[3],q[5],q[6],q[7],q[4],q[4],q[4],RG_SURF[RG_SEAM[m.t].p].c,0)}}}
  GB=0;if(any){LV=0;dlSet(U);flush('lm',false);LV=-999;dlSet(U)}LAYER=''}

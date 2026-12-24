@@ -10,7 +10,7 @@ def model(k):
     o,nv,ni=I[k];b=np.frombuffer(B,np.uint8,nv*14,o).reshape(nv,14);p=b[:,:6].copy().view('<i2').reshape(nv,3)/16000;n=b[:,6:9].copy().view('i1').reshape(nv,3)/127;T=np.frombuffer(B,'<u2',ni,o+nv*14).reshape(-1,3)
     u,v=np.unique(np.round(p*4000).astype(int),axis=0,return_inverse=True);return p,n,T,v.reshape(-1)
 for k in sys.argv[2:] or [k for k in I if not k.endswith('_l')]:
-    p,n,T,w=model(k);fn=np.cross(p[T[:,1]]-p[T[:,0]],p[T[:,2]]-p[T[:,0]]);sg=np.sign((fn*n[T].sum(1)).sum(1));sg[sg==0]=1;grown=k[2] in 'pcvtksbjwhogmyfqudnre';sg=sg if not grown else np.ones(len(sg));fn=fn*sg[:,None]   # outwards = the way the light sees it
+    p,n,T,w=model(k);fn=np.cross(p[T[:,1]]-p[T[:,0]],p[T[:,2]]-p[T[:,0]]);sg=np.sign((fn*n[T].sum(1)).sum(1));sg[sg==0]=1;grown=k[2] in 'pcvtksbjwhogmyfqudnreailxz';sg=sg if not grown else np.ones(len(sg));fn=fn*sg[:,None]   # outwards = the way the light sees it
     t=BVHTree.FromPolygons([tuple(q) for q in p],[tuple(int(i) for i in q) for q in T]);r=np.random.default_rng(1);R=np.abs(p[:,[0,2]]).max()+.4;top=p[:,1].max();at=[];rec=[]
     par=list(range(w.max()+1))   # loose pieces: one that was turned inside out as a whole is no hole
     def f_(a):

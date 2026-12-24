@@ -4,7 +4,7 @@
 # Set = region + 6. a, b, c are the deposit's three shapes (half a unit in radius, foot just under the soil), d and e are loose pieces for the ground round it.
 # Uses the first and last part of regions/bake_regions.py (helpers; unwrapping, baking, files), so the same Photoshop step (region_ps.jsx) follows. Then finish_deposits.py.
 import sys,os;H=os.path.dirname(os.path.abspath(__file__));RD=os.path.join(H,'..','regions');sys.path.insert(0,RD)
-S_=open(os.path.join(RD,'bake_regions.py'),encoding='utf-8').read();i_=S_.index('# ---------------------------------------------------------------- 1 Parasol Reef');j_=S_.index('# ================================================================ unwrap, bake, write')
+S_=open(os.path.join(RD,'bake_regions.py'),encoding='utf-8').read();i_=S_.index('# what is left here is shared');j_=S_.index('# ================================================================ unwrap, bake, write')
 exec(compile(S_[:i_].replace('os.path.abspath(__file__)','os.path.join(RD,"x")'),'regions_head','exec'),globals())
 import bmesh,itertools
 from mathutils.bvhtree import BVHTree

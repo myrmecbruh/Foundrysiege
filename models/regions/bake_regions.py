@@ -1,6 +1,4 @@
-# Foundry Siege region landmarks, step 1 (Blender): the giant things of each region, modelled, reduced, unwrapped and baked.
-# blender -b --factory-startup --python bake_regions.py -- <work folder> 6 [picture size, 2048] [draft]
-#   6 columns
+# Foundry Siege, shared baking steps (Blender) for models/deposits/bake_deposits.py: models are reduced, unwrapped and baked. Not run by itself: the regions' landmarks come from grow_*.py.
 # Writes <work>/rg<set>_mesh.npz and the raw pictures <work>/ps/rg<set>_*.png: col, ao, edge and top for Photoshop (region_ps.jsx), nrm and misc for finish_regions.py.
 # Every model is 1 high or wide (game: sized in js/86-landmarks.js), Blender z is up. hi: the sculpted model, lo: what the game draws. Models without hi are baked from their own surface.
 import sys,os;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
@@ -42,38 +40,7 @@ def own(name,o,light,sharp=35):
 g=1 if not DRAFT else .5
 R=lambda n:max(8,int(n*g))
 def rings(n,sc_,v=None):return n.a('TexNoise',{'W':n.m('ADD',n.m('MULTIPLY',v if v is not None else n.z(),sc_),n.m('MULTIPLY',n.noise(5.,4),1.6)),'Detail':4.,'Scale':1.},noise_dimensions='1D').outputs[0]
-# 1 Parasol Reef: grow_reef.py (v2.05)
-# 2 Giants' Rest: grow_giants.py (v2.06)
-# 3 Glass Surf: grow_surf.py (v2.11)
-# ---------------------------------------------------------------- 6 Ember Columns
-if SET==6:
-    def cl(n):
-        a=n.noise(2.4,8);b=n.noise(16.,6);t=n.a('Attribute',attribute_name='tone').outputs['Fac'];z=n.a('Attribute',attribute_name='deep').outputs['Fac'];c=n.mix(n.sm(.35,.65,a),(.055,.05,.055),(.105,.092,.09));c=n.mix(n.m('MULTIPLY',t,.6),c,(.19,.155,.14));c=n.mix(n.m('MULTIPLY',n.sm(.55,.72,b),.5),c,(.24,.11,.05));c=n.mix(n.m('MULTIPLY',n.sm(.6,.95,n.nz()),.45),c,(.17,.15,.14));c=n.mix(n.sm(.3,.7,n.noise(90.,4)),n.mix(.5,c,(0.,0.,0.)),c)
-        band=n.a('TexNoise',{'W':n.m('ADD',n.m('MULTIPLY',n.z(),34.),n.m('MULTIPLY',t,40.)),'Detail':2.},noise_dimensions='1D').outputs[0];hot=n.m('MULTIPLY',n.sm(.66,1.,z),n.sm(.35,.6,n.noise(3.,3)));c=n.mix(n.m('MULTIPLY',hot,.85),c,(.95,.42,.08));return c,n.m('ADD',b,n.m('MULTIPLY',n.sm(.5,.56,band),.7)),.15,hot,.006
-    CO=mat('co',cl,0.)
-    def cols(name,Rr,hf,keep,light,st):
-        X=[];n=int(1.1/(Rr*1.5));
-        for I in range(-n,n+1):
-            for J in range(-n,n+1):
-                x=I*Rr*1.5;y=(J+(I%2)*.5)*Rr*math.sqrt(3);h=hf(x,y)
-                h=round(h/st)*st
-                if keep(x,y) and h>.02:X.append((x,y,h+rng.random()*st*.28-(st*.5*rng.random() if rng.random()<.18 else 0)))
-        X=np.array(X);v=[];f=[];f3=[];tn=[];dp=[]
-        for x,y,h in X:
-            tr=rng.random();k=len(v);tl=rng.normal(size=2)*.03;a=np.arange(6)*np.pi/3;I=round(x/(Rr*1.5));J=round(y/(Rr*math.sqrt(3))*2)
-            for s,zz in((1.,-.05),(.97,h-.012),(.90,h)):
-                for i in range(6):px=x+math.cos(a[i])*Rr*s;py=y+math.sin(a[i])*Rr*s;v.append((px,py,zz+((px-x)*tl[0]+(py-y)*tl[1] if zz>0 else 0)));tn.append(tr);dp.append(1. if zz<0 else 0.)
-            for i in range(6):
-                f.append((k+i,k+(i+1)%6,k+6+(i+1)%6,k+6+i))   # every side, also between neighbours: they lean in, so a missing one shows as a slit
-                f.append((k+6+i,k+6+(i+1)%6,k+12+(i+1)%6,k+12+i))
-            f+=[(k+12,k+13,k+14,k+15),(k+12,k+15,k+16,k+17)]
-        o=join([(v,f,None,CO)],name)
-        for nm,q in(('tone',tn),('deep',dp)):at=o.data.attributes.new(nm,'FLOAT','POINT');at.data.foreach_set('value',np.array(q,np.float32))
-        print(name,len(X),'columns');own(name,o,light,25)
-    n1=lambda x,y,s:float(fbm(np.array([x*2.5]),np.array([y*2.5]),0,3,s)[0])
-    cols('rg6a',.062,lambda x,y:max(0,math.exp(-(math.hypot(x,y)/.58)**2.2)*(1+.35*n1(x,y,3))-.04),lambda x,y:math.hypot(x,y)<.95*(1+.2*n1(x,y,5)),1500,.27)
-    cols('rg6b',.07,lambda x,y:max(0,math.exp(-(abs(y-.1*math.sin(x*3))/.34)**2.4)*.62*(1+.6*n1(x*1.4,y,8))*max(0,1-abs(x)**5)),lambda x,y:abs(x)<1.02 and abs(y)<.62,1200,.24)
-    cols('rg6s',.16,lambda x,y:max(0,.75*math.exp(-(math.hypot(x,y)/.42)**2)*(1+.9*n1(x,y,12))),lambda x,y:math.hypot(x,y)<.6,220,.2)
+# what is left here is shared: the regions' own landmarks are grown by grow_*.py; models/deposits/bake_deposits.py puts its deposits in at this place and uses the steps below
 # ================================================================ unwrap, bake, write
 t0=time.time();LO=[q[2] for q in M]
 bpy.ops.object.select_all(action='DESELECT')

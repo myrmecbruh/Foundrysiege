@@ -50,6 +50,7 @@
   LOOK.w = LOOK.h = LOOK.o = LOOK.g = { dirt: [8, 34, 40], dust: [118, 116, 88], worn: [206, 240, 228], op: [34, 14, 26], grit: 8 };   // Glass Surf (grow_surf.py)
   LOOK.m = LOOK.y = LOOK.f = LOOK.q = { dirt: [104, 50, 28], dust: [206, 176, 150], worn: [250, 236, 222], op: [36, 14, 30], grit: 14 };   // Brine Stairs (grow_brine.py)
   LOOK.u = LOOK.d = LOOK.n = LOOK.r = LOOK.e = { dirt: [16, 8, 8], dust: [132, 58, 32], worn: [150, 148, 172], op: [30, 16, 22], grit: 10 };   // Lodestone Thicket (grow_lode.py)
+  LOOK.a = LOOK.i = LOOK.l = LOOK.x = LOOK.z = { dirt: [22, 14, 12], dust: [104, 88, 80], worn: [150, 130, 118], op: [28, 24, 16], grit: 14 };   // Ember Columns (grow_ember.py)
   function finish() {
     var K = LOOK[SET], c = function (a) { return col(a[0], a[1], a[2]); };
     var first = app.open(new File(DIR + "rg" + SET + "_col.png")), W = first.width.value; first.close(SaveOptions.DONOTSAVECHANGES);
