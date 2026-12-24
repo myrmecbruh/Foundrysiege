@@ -603,3 +603,12 @@ Test: node dev/world-test.js [dir] [screenshot prefix].
 - check_tight.py says BAD for rgsD_f (9%): the furthest model of the tall spire, 12 whorls with 7 corners each; only seen beyond 160 m.
 - dev/regions-test.js: solids of tumbled landmarks are checked too; glades and thickets of both regions. dev/world-test.js "walking loads land smoothly" is borderline in the cloud (120-200 ms worst, also before this version).
 - Timed on Gladiator (RTX 2080 Super, 2534 x 1347): the giants add 2.9-3.6 ms a frame, 9.3-10 ms in all.
+
+## v2.07 – view modes (user, Dec 24: "Add 'View Modes'", confirmed as factory overlays such as power, belt flow and ore; then: look at a frame in Power view and be told why it is not working)
+- V or the buttons beside the minimap: Normal, Power, Belts, Ore. js/90-views.js. Touch and small screens get one button that steps through them.
+- The world goes grey in the last step of 17-bloom.js: every pixel with alpha 1. What a view is about writes alpha 0: in txPut set VMT (a colour of VM_C, 1 = own colours), in put VMP = true (adds 2 to the glow number). Blended things over it go grey again. New shaders must write alpha 1.
+- A new view: a line in VM_L, its colouring in the bld3/put wrappers, its labels in the overlay wrapper, its legend in vmLegend, and a check in dev/views-test.js.
+- vmWhy(b) = [colour, headline, advice] for the machine under the crosshair (Power view). A new reason a machine can stand still belongs there or in vmIdle.
+- Belts keep _vl, _vr, _vw (last handover, rate, standing still since); names with _ are not saved. Rates fade over 12 s, so they swing by a few a minute.
+- No new art: the arrows, rings and range markers are the Blender ones of v1.73 and v1.87.
+- Test: `node dev/views-test.js . [screenshot prefix]` (2-4 min in the cloud; don't run more than two tests at once there, pages time out loading).

@@ -17,7 +17,7 @@ let pwLine=[],pwSig='';
 function pwOutline(){const cs=pwSources().filter(s=>s.hq||s.relay).map(s=>[s.p[0],s.p[1],s.hq?HQ_R:RELAY_R]),sig=cs.join('|');if(sig===pwSig)return pwLine;pwSig=sig;pwLine=[];
  for(const c of cs){const n=Math.round(2*PI*c[2]/2.2);for(let i=0;i<n;i++){const a=i/n*2*PI,x=c[0]+Math.cos(a)*c[2],z=c[1]+Math.sin(a)*c[2];
    if(cs.some(o=>o!==c&&(Math.hypot(o[0]-x,o[1]-z)<o[2]-.01)))continue;pwLine.push([x,z,-a-PI/2])}}return pwLine} // the arrow (+z of the model) points at the powered side
-const PW_COL=hx('#fdd343'),_pwCables=drawCables;drawCables=function(){_pwCables();if(!started||over||P.dead>0||!pwPlanning())return;rangeMesh();
+const PW_COL=hx('#fdd343'),_pwCables=drawCables;drawCables=function(){_pwCables();if(!started||over||P.dead>0||!pwPlanning()&&VMD.m!=='power')return;rangeMesh();
  for(const[x,z,a]of pwOutline())if((x-P.x)**2+(z-P.z)**2<14400)put('rangem',x,terrH(x,z),z,a,0,0,1.5,2.2,1.5,PW_COL,.45)};
 // ---------- words: does the thing you are placing get power, and which built frames do not ----------
 function pwPlan(){const src=pwSources();if(tool==='module'){const c=modAim;if(!c||!c.vx||c.err)return null;const w=slotW(c.b,c.vx[0]),g=pwGap(w[0],w[2],modK==='relay',src);return g<=0?[1,'In power range']:[0,'No power here: '+pwFar(g)]}

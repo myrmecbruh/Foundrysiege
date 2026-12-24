@@ -57,8 +57,9 @@ void main(){if(vP>3.5&&vP<4.5&&vW.y>vDk.x)discard;if(vC>.5&&vC<1.5&&(vQ.y<0.||vQ
   s+=vec3(1.,.72,.3)*smoothstep(.014,.0,abs(q.y-vA.y))*step(.01,vA.y)*step(vA.y,.99)*vA.x*.8;s*=(.86+.14*sin(q.y*330.))*(.35+.65*ed);c=mix(vec3(.012,.016,.02),s,on)+env*(.03+fr*.3);} // 70-fab.js: a screen, lit from below up to vA.y
  if(vP<3.5&&vDk.x!=0.){float q=(abs(vDk.x)<1.5?vW.x:vW.z)-vDk.y;c*=1.-smoothstep(.06,.42,q*sign(vDk.x));} // a belt item inside a port, as in 07-gl.js
  if(vP>1.5&&vP<2.5&&vQ.x>.1&&vQ.x<.9&&vQ.z>.16&&vQ.z<.8&&vQ.y>.38)c*=1.-smoothstep(.06,.42,1.-vQ.y); // the tunnel of a port fades to black
- c=mix(c,vec3(1.,.31,.25)*(.4+.6*dot(c,vec3(.33))+.2),max(vA.z,0.));if(dm>0.)c+=vec3(1.,.3,.05)*em*vA.y*2.2;float f=1.-exp(-pow(uFD*length(uCam-vW),2.)),al=1.;
+ c=mix(c,vec3(1.,.31,.25)*(.4+.6*dot(c,vec3(.33))+.2),vA.z>.9?0.:max(vA.z,0.));if(dm>0.)c+=vec3(1.,.3,.05)*em*vA.y*2.2;float f=1.-exp(-pow(uFD*length(uCam-vW),2.)),al=1.;
  if(vA.z<-.5){float g=-vA.z,id=floor(g);al=fract(g);vec3 tc=id<1.5?vec3(.45,.85,1.):id<2.5?vec3(.4,1.,.5):vec3(1.,.3,.25);c=mix(c,tc*(.5+.8*dot(c,vec3(.33))),.6)+tc*.12;} // ghost / preview tint
+ if(vA.z>.9){al=0.;f=0.;if(vA.z>1.5){vec3 tc=vA.z<2.5?vec3(.22,1.,.4):vA.z<3.5?vec3(1.,.64,.12):vA.z<4.5?vec3(1.,.2,.14):vA.z<5.5?vec3(.36,.56,1.):vec3(1.,.86,.2);c=tc*(.16+1.1*dot(c,vec3(.33))+.35*pow(1.-max(dot(n,V),0.),3.));}} // view modes: 90-views.js
  o=vec4(mix(c,uFog,clamp(f,0.,1.)),al);}`;
  const sh=(t,s)=>{const x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(x));return x};
  const p=gl.createProgram();gl.attachShader(p,sh(gl.VERTEX_SHADER,VS));gl.attachShader(p,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(p));

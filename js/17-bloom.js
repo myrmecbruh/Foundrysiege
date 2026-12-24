@@ -10,11 +10,12 @@ precision highp float;in vec2 vU;out vec4 o;uniform sampler2D uS;uniform vec2 uT
  const FB=hd+`uniform float uTh;void main(){vec3 c=(texture(uS,vU+uTx*vec2(-.5,-.5)).rgb+texture(uS,vU+uTx*vec2(.5,-.5)).rgb+texture(uS,vU+uTx*vec2(-.5,.5)).rgb+texture(uS,vU+uTx*vec2(.5,.5)).rgb)*.25;
  float l=dot(c,vec3(.3,.55,.15));o=vec4(c*smoothstep(uTh,uTh+.35,l),1.);}`;
  const FG=hd+`uniform vec2 uD;void main(){vec3 c=texture(uS,vU).rgb*.227;c+=(texture(uS,vU+uD*1.385).rgb+texture(uS,vU-uD*1.385).rgb)*.316;c+=(texture(uS,vU+uD*3.231).rgb+texture(uS,vU-uD*3.231).rgb)*.0703;o=vec4(c,1.);}`;
- const FC=hd+`uniform sampler2D uB1,uB2;uniform float uK1,uK2;void main(){vec3 c=texture(uS,vU).rgb,b=texture(uB1,vU).rgb*uK1+texture(uB2,vU).rgb*uK2;
+ const FC=hd+`uniform sampler2D uB1,uB2;uniform float uK1,uK2,uVw;void main(){vec4 s=texture(uS,vU);vec3 c=s.rgb,b=texture(uB1,vU).rgb*uK1+texture(uB2,vU).rgb*uK2;
+ if(uVw>0.){float g=dot(c,vec3(.3,.55,.15));c=mix(c,vec3(.8,.92,1.1)*(g*.42+.015),uVw*smoothstep(.1,.7,s.a));b*=1.-.6*uVw;} // view modes: 90-views.js
  c=c+b-c*b*.35;float l=dot(c,vec3(.3,.55,.15));c=mix(vec3(l),c,.93);o=vec4(c,1.);}`;
  const sh=(ty,src)=>{const x=gl.createShader(ty);gl.shaderSource(x,src);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(x));return x};
  const pg=(fs,us)=>{const p=gl.createProgram();gl.attachShader(p,sh(gl.VERTEX_SHADER,VS));gl.attachShader(p,sh(gl.FRAGMENT_SHADER,fs));gl.linkProgram(p);const u={};for(const n of us)u[n]=gl.getUniformLocation(p,n);return{p,u}};
- BL.bright=pg(FB,['uS','uTx','uTh']);BL.blur=pg(FG,['uS','uTx','uD']);BL.comp=pg(FC,['uS','uTx','uB1','uB2','uK1','uK2']);
+ BL.bright=pg(FB,['uS','uTx','uTh']);BL.blur=pg(FG,['uS','uTx','uD']);BL.comp=pg(FC,['uS','uTx','uB1','uB2','uK1','uK2','uVw']);
  BL.vao=gl.createVertexArray();gl.bindVertexArray(BL.vao);const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);gl.bindVertexArray(null);
  BL.max=gl.getParameter(gl.MAX_SAMPLES)||0}
 function blTex(w,h){const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,w,h,0,gl.RGBA,gl.UNSIGNED_BYTE,null);
@@ -27,7 +28,7 @@ function blSize(){const w=gc.width,h=gc.height;const s=BL.samples=Math.min(OPT.a
  gl.bindRenderbuffer(gl.RENDERBUFFER,d);s?gl.renderbufferStorageMultisample(gl.RENDERBUFFER,s,gl.DEPTH_COMPONENT24,w,h):gl.renderbufferStorage(gl.RENDERBUFFER,gl.DEPTH_COMPONENT24,w,h);gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.RENDERBUFFER,d);
  BL.ms={f,c,d};BL.scene=blTex(w,h);const q=(n)=>[Math.max(1,w>>n),Math.max(1,h>>n)];BL.a=blTex(...q(1));BL.b1=blTex(...q(2));BL.b2=blTex(...q(2));BL.c1=blTex(...q(3));BL.c2=blTex(...q(3));
  gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.bindTexture(gl.TEXTURE_2D,null)}
-function bloomBegin(){BL.on=false;if((!VIS.bloom&&OPT.aa===4)||BL.ok===false)return;try{if(BL.ok===null){blInit();BL.ok=true}blSize();gl.bindFramebuffer(gl.FRAMEBUFFER,BL.ms.f);BL.on=true}catch(e){console.warn('bloom off:',e);BL.ok=false;gl.bindFramebuffer(gl.FRAMEBUFFER,null)}}
+function bloomBegin(){BL.on=false;if((!VIS.bloom&&OPT.aa===4&&!VMD.k&&!VMD.on)||BL.ok===false)return;try{if(BL.ok===null){blInit();BL.ok=true}blSize();gl.bindFramebuffer(gl.FRAMEBUFFER,BL.ms.f);BL.on=true}catch(e){console.warn('bloom off:',e);BL.ok=false;gl.bindFramebuffer(gl.FRAMEBUFFER,null)}}
 function bloomEnd(T){if(!BL.on)return;BL.on=false;const w=BL.w,h=BL.h;
  gl.bindFramebuffer(gl.READ_FRAMEBUFFER,BL.ms.f);gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,BL.scene.f);gl.blitFramebuffer(0,0,w,h,0,0,w,h,gl.COLOR_BUFFER_BIT,gl.NEAREST);
  gl.disable(gl.DEPTH_TEST);gl.disable(gl.BLEND);gl.bindVertexArray(BL.vao);gl.activeTexture(gl.TEXTURE0);
@@ -36,5 +37,5 @@ function bloomEnd(T){if(!BL.on)return;BL.on=false;const w=BL.w,h=BL.h;
  const blur=(src,tmp,dst)=>{pass(BL.blur,src,tmp,u=>gl.uniform2f(u.uD,1/src.w,0));pass(BL.blur,tmp,dst,u=>gl.uniform2f(u.uD,0,1/tmp.h))};
  blur(BL.a,BL.b1,BL.b2);blur(BL.b2,BL.c1,BL.c2);blur(BL.c2,BL.c1,BL.c2)}
  gl.useProgram(BL.comp.p);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,BL.b2.t);gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,BL.c2.t);gl.activeTexture(gl.TEXTURE0);
- pass(BL.comp,BL.scene,null,u=>{gl.uniform1i(u.uB1,1);gl.uniform1i(u.uB2,2);gl.uniform1f(u.uK1,.65*k);gl.uniform1f(u.uK2,.9*k)});
+ pass(BL.comp,BL.scene,null,u=>{gl.uniform1i(u.uB1,1);gl.uniform1i(u.uB2,2);gl.uniform1f(u.uK1,.65*k);gl.uniform1f(u.uK2,.9*k);gl.uniform1f(u.uVw,VMD.k)});
  gl.enable(gl.DEPTH_TEST);gl.bindVertexArray(null);gl.useProgram(prog);gl.bindTexture(gl.TEXTURE_2D,tex)}
