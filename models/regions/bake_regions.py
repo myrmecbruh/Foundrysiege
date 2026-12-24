@@ -45,22 +45,6 @@ def rings(n,sc_,v=None):return n.a('TexNoise',{'W':n.m('ADD',n.m('MULTIPLY',v if
 # 1 Parasol Reef: grow_reef.py (v2.05)
 # 2 Giants' Rest: grow_giants.py (v2.06)
 # 3 Glass Surf: grow_surf.py (v2.11)
-# ---------------------------------------------------------------- 4 Brine Stairs
-if SET==4:
-    def brn(n):
-        z=n.z();lv=rings(n,26.);nz=n.nz();k=n.a('ValToRGB',{0:lv});e=k.color_ramp;e.elements[0].position=.3;e.elements[0].color=(.50,.38,.28,1);e.elements[1].position=.72;e.elements[1].color=(.62,.53,.44,1)
-        for p,q in((.42,(.50,.27,.14,1)),(.5,(.58,.40,.22,1)),(.6,(.40,.18,.12,1))):e.elements.new(p).color=q
-        b=n.noise(30.,6);c=n.mix(n.sm(.35,.7,b),n.mix(.35,k.outputs[0],(.2,.1,.06)),k.outputs[0]);w=n.a('Attribute',attribute_name='pool').outputs['Fac'];wc=n.mix(n.sm(.35,.65,n.noise(3.,3)),(.06,.27,.29),(.24,.42,.38));rm=n.a('Attribute',attribute_name='rim').outputs['Fac'];c=n.mix(rm,c,(.68,.60,.52));c=n.mix(w,c,wc)
-        dr=n.a('TexNoise',{'Vector':n.a('VectorMath',{0:n.pos(),1:(1.,1.,.12)},operation='MULTIPLY').outputs[0],'Scale':46.,'Detail':5.}).outputs[0];return c,n.m('MULTIPLY',n.m('ADD',n.m('MULTIPLY',dr,1.4),b),n.m('SUBTRACT',1.,w)),n.m('ADD',.12,n.m('MULTIPLY',w,.88)),0.,.008
-    BR=mat('br',brn)
-    def terrace(name,seed,steps,H,pw,tris,light):   # a hill of rimmed pools: rounded basins stepping down from the vent
-        na,nr=R(720),R(360);a=np.linspace(0,2*np.pi,na,endpoint=False);r=np.linspace(.018,1.1,nr);q,AA=np.meshgrid(r,a,indexing='xy');x=np.cos(AA);y=np.sin(AA);lob=1+.42*fbm(x*1.1+seed,y*1.1,0,3,seed);RR=q*lob/(1.1*lob.max())   # q = 1.1, the outer edge, is below ground on every side
-        f=(1-np.clip(q,0,1.2)**pw)*steps;sc_=np.abs(np.sin(AA*11+2.2*fbm(x*2,y*2,q*3,3,seed)))*.33+1.5*fbm(x*q*2.2,y*q*2.2,0,3,seed+3);f=np.maximum(f+sc_*ss(0,.12,q)*ss(1.05,.8,q),0);k=np.floor(f);fr=f-k;st=H/steps
-        w=ss(.24,0,fr)*(k>0);rise=ss(.62,1.,fr);z=(k+rise)*st;rim=np.exp(-((fr-.05)/.045)**2)*(k>0);z=z+rim*st*.2;pool=ss(.13,.19,fr)*ss(.60,.54,fr)*(k>0)*ss(.02,.1,q);z=z-pool*st*.02;z=z+.006*fbm(x*q*20,y*q*20,0,4,seed)*(1-pool);z=np.where(q<.07,z-st*.8*ss(.07,.03,q),z);z=np.where(q>1.05,0,z);z=z-.05*ss(.93,1.05,q);z[:,0]=-.05   # the vent in the middle is a shaft into the ground
-        S=np.stack([x*RR*1.,y*RR*1.,z],-1);hi=join([(S,True,False,BR)],name+'_hi',True)
-        for nm,v in(('pool',pool),('rim',np.clip(rim*.9+.5*w*0,0,1))):at=hi.data.attributes.new(nm,'FLOAT','POINT');at.data.foreach_set('value',v.ravel().astype(np.float32))
-        add(name,hi,tris,light)
-    terrace('rg4a',2,9,.86,.75,6200,900);terrace('rg4b',5,5,.34,.8,4600,800);terrace('rg4c',9,3,.30,.9,1500,300)
 # ---------------------------------------------------------------- 5 Lodestone Thicket
 if SET==5:
     def spm(n):

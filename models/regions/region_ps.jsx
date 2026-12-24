@@ -48,6 +48,7 @@
   LOOK.b = { dirt: [26, 19, 12], dust: [118, 104, 76], worn: [226, 212, 182], op: [36, 26, 18], grit: 20 };
   LOOK.k = { dirt: [22, 20, 12], dust: [104, 116, 44], worn: [206, 186, 130], op: [45, 24, 16], grit: 18 };
   LOOK.w = LOOK.h = LOOK.o = LOOK.g = { dirt: [8, 34, 40], dust: [118, 116, 88], worn: [206, 240, 228], op: [34, 14, 26], grit: 8 };   // Glass Surf (grow_surf.py)
+  LOOK.m = LOOK.y = LOOK.f = LOOK.q = { dirt: [104, 50, 28], dust: [206, 176, 150], worn: [250, 236, 222], op: [36, 14, 30], grit: 14 };   // Brine Stairs (grow_brine.py)
   function finish() {
     var K = LOOK[SET], c = function (a) { return col(a[0], a[1], a[2]); };
     var first = app.open(new File(DIR + "rg" + SET + "_col.png")), W = first.width.value; first.close(SaveOptions.DONOTSAVECHANGES);
