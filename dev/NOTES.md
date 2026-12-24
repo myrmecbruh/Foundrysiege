@@ -654,3 +654,14 @@ Test: node dev/world-test.js [dir] [screenshot prefix].
 - New hooks in 32-textured.js: TXPORT (mouth flush with the frame), txLook, txTurn, txHeat. A module set made with setInit can stand in for TXM entries, see the end of the looks part in 93.
 - Art: models/pipes (Blender + Photoshop), tx/fluid_*, js/92-pipes-data.js. Test: `node dev/fluid-test.js . [screenshot prefix]` (1 min).
 - Next: gas tanks and charged batteries on belts, steam, oxygen and nitrogen, liquid metal.
+
+## v2.14 – bottles of water and charged cells on belts (user: canisters on belts beside pipes, "don't forget liquid bottles", batteries as an option beside wires; amounts and recipes [slop])
+- js/95-bottles.js. Items bot, botw, cell, celc; machines fill, drain, charg, sock (BOT_K: what goes in, what comes out, BOT: amounts). Nothing is used up: every full one turns into an empty one that has to travel back. New item: bottle (1 iron + 1 copper plate, assembler or bench). The power cell from v2.02 is the battery, so it has a use now.
+- m.held = the one a machine holds, m.p its progress, m.e MJ left in a socket's cell. btWork is the shared take, work, give back. modGrind returns what is held.
+- fill and drain are members of the pipe network of their frame (FLM_K), with or without a port. drain works without power.
+- Sockets add to b.fsup in a wrap of powerStep: only what generators leave open, before batteries. An idle network with a charged cell gets .001 MW, because a network with sup 0 and nothing stored counts as dead and its machines would never start.
+- MATS (18-parts.js) got three more entries: they take the last places of the second screen sheet (tx/scr2_c.jpg is full now, the next item needs a third sheet).
+- An uncharged cell is drawn dark (glow .1 in itPut and fabItem).
+- Art: models/bottles (Blender + Photoshop), tx/bott_*, js/95-bottles-data.js. Test: `node dev/bottles-test.js . [screenshot prefix]`.
+- Gas tanks come with the first gas (oxygen, nitrogen): same machines, a second kind in BOT_K and a kind on the network N. After that: burner and heat lines (only steel and hotter recipes need heat [gospel]), steam, air, liquid metal.
+
