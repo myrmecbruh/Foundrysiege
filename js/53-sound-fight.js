@@ -34,7 +34,7 @@ function fgStep(e,x,z,d,g){if(!started||paused||!SND.ctx)return;const n=acNow(),
  const _p=hurtPlayer;hurtPlayer=function(d){const up=P.dead<=0;_p.apply(this,arguments);if(!up)return;if(P.dead<=0)snd('p_hit');let e=null,bd=9;for(const q of enemies){const k=Math.hypot(q.x*S-P.x,q.y*S-P.z);if(!q.dead&&k<bd){bd=k;e=q}}if(e)fgSay(e,'_a')}}
 // the sound of moving: one loop per design, up to three designs at a time, each swelling in its own gait
 function fgFoes(){const o={};for(const e of enemies){if(e.dead)continue;const p=fgE(e),d=Math.hypot(p[0]-P.x,p[2]-P.z);if(d<45){wkAdd(o,e.t,p,1);const q=o[e.t];q.go=(q.go||0)+(1-(e.vs||0))*(1/(d*d+9))}
-  if(!e._no&&P.dead<=0&&d<(EN[e.t].fly?3:5)*S){e._no=1;if(wkGap('no'+enS(e.t),2.5))fgSay(e,'note')}else if(e._no&&d>20)e._no=0}
+  if(!e._no&&P.dead<=0&&d<Math.min(9,foeSee(e))*S){e._no=1;if(wkGap('no'+enS(e.t),2.5))fgSay(e,'note')}else if(e._no&&d>20)e._no=0}
  const L=Object.keys(o).sort((a,b)=>o[b].w*fgVoice(b).vol-o[a].w*fgVoice(a).vol).slice(0,SND.max>30?3:2);for(const id in SND.loops)if(/^e[nd]_/.test(id)&&!L.includes(id.slice(3)))sndLoop(id,SND.loops[id].n,false,{fade:.12});
  for(const t of L){const q=o[t],v=fgVoice(t),s=EN[t],K=FOE_SET[t],go=q.go/q.w,at=[q.x/q.w,q.y/q.w,q.z/q.w],many=Math.min(1.7,Math.sqrt(q.w/q.m)),hz=s.fly?K&&K.loop?1/K.loop:1.6:K&&K.walk?Math.min(9,s.spd*S/K.walk*(v.legs?2:1)):2; // a gait has two beats a loop
   sndLoop('en_'+t,'e_'+v.b,true,{at,vol:many*v.vol*(s.fly?1:.55+.45*go),rate:v.rate*(s.fly?1:.86+.14*go),eq:v.eq,am:{hz:Math.max(.3,hz*(s.fly?1:.25+.75*go)),d:s.fly?.7:(v.legs?.5:.35)*go},fade:.12});

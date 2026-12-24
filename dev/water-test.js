@@ -1,4 +1,4 @@
-// lakes, ponds, valleys and streams (v2.23): the land, wading and swimming, building in shallows, pumps, older saves.
+// lakes, ponds, valleys and streams (v2.24): the land, wading and swimming, building in shallows, pumps, older saves.
 // usage: node dev/water-test.js [game dir]
 const {chromium}=require('playwright'),fs=require('fs'),path=require('path'),http=require('http');const dir=path.resolve(process.argv[2]||'.');
 const T={'.html':'text/html','.js':'text/javascript','.css':'text/css','.webp':'image/webp'};

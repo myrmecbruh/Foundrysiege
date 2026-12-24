@@ -725,7 +725,16 @@ Test: node dev/world-test.js [dir] [screenshot prefix].
 - Looked for other files nothing uses: none left in tx, snd or the data files (shot.png is not loaded by the game).
 - dev/enemyfx-test.js grows the three starting families itself.
 
-## v2.23 – lakes, ponds, valleys and streams (user, Dec 24: "we'll want pits (and valleys, ponds later to-do)", "bodies of water/liquids", "begin work as slop": every shape, size, name and rule here is Claude's choice)
+## v2.23 – open-ended evolution (user, Dec 24: "open threads for all and begin work as slop"; everything here is [slop])
+- A genome is a flat number array: 19 genes (GROW.GENES; the last three are behaviour), then any number of free parts of 8 numbers (GROW.PKEY). evO(g) gives {gene: value, x: [parts]}. Genomes with 16 genes from older saves are filled up by evFix.
+- Free parts (88-grow.js, live() and the loop over X in limbs()): kind = segments, head, leg or limb with a blade; `on` = the trunk (0) or the n-th part, so parts grow on parts. sym: one on the midline, a pair, or one side only. At most 14 parts and 120 extra bones, for speed. Below size .15 a part is hidden: free, no effect, still inherited, and it can come back.
+- Children (evLimbs in 85-evolve.js): parts come from one parent; EV.add / dup / del are the chances that one is new, copied or lost; `on` links are repaired when one is lost.
+- Prices and effects: evSum, evParts, evStats. Segments give health and slow a little, heads and limbs bite, limbs reach further, legs give speed, less from the fourth pair on.
+- Behaviour, all paid for and nothing below .3: pack (evPacks: e.sp, those ahead slow down, those behind hurry, until 20 tiles from the HQ; never a stop), wary (e.shy, decided at birth: a second buildFlow with 3 extra per tile in turret range; flyers and walkers far out steer round), hunt (foeSee(e): how near you must be, 3 or 5 tiles plus up to 12). New code: use foeSee(e), never 3 or 5.
+- Every foot, extra legs too, is in b.feet. GROW.plan(o): xl = extra leg pairs, X = the live parts, walk = has legs that carry it.
+- Tests: node dev/evolve-parts-test.js . (movement, children, prices, breeding, saves), dev/evolve-test.js. Pictures: node dev/evolve-look.js . out.jpg [seed] [parts or 'made'].
+
+## v2.24 – lakes, ponds, valleys and streams (user, Dec 24: "we'll want pits (and valleys, ponds later to-do)", "bodies of water/liquids", "begin work as slop": every shape, size, name and rule here is Claude's choice)
 - js/01-water.js = the land, js/97-water.js = moving, building, looks, map. All from the seed, only beyond the plateau map.
 - A block of 2 x 2 chunks is a valley ('v', wtBlock, slow noise so that they join), a lake ('l', WT.lake) or table mountains; a chunk with nothing in it may hold a pond (WT.pond). wtDig(cx,cy) gives rgLand's h and k, plus e (metres inside the shore), lv (true height of the surface), wet, dig.
 - Valleys: 6 m deep (WT.deep), flat floor of kind 0 (ore, landmarks and machines as on the plain), sides mostly kind 2, so belts and pipes go down. Links between blocks are drawn from the shared edge, so both sides agree. A stream runs down the middle. Total depth must stay under 14 m (the slab under everything).
