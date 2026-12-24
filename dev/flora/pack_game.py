@@ -1,21 +1,22 @@
-# blender -b --factory-startup -P pack_game.py -- <out js file>
-# Packs the 18 ground plants for the game (js/55-flora-data.js): 3 detail levels each.
+# blender -b --factory-startup -P pack_game.py -- <js file> [regions | kind,kind..]
+# Packs the ground plants for the game (js/55-flora-data.js): 3 detail levels each. With a second word only those kinds are made anew and the rest of the file stays (regions: the 24 of region_geo.py).
 # Vertex, 16 bytes: int16 x,y,z (metres*32767/.6) | uint8 h*200 | uint8 part*100 | int8 normal xyz,0 | uint16 u,v (*8192)
-import bpy,sys,os,math,struct,base64,json
+import bpy,sys,os,re,math,struct,base64,json
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
-import flora_geo as fg,new_geo as ng
-out=sys.argv[sys.argv.index('--')+1]
+import flora_geo as fg,new_geo as ng,region_geo as rg
+A=sys.argv[sys.argv.index('--')+1:];out=A[0]
 bpy.ops.wm.read_factory_settings(use_empty=True)
 FEET=dict(needle=lambda b:ng.skirt(b,0,0,.020,.062,5,.014),tube=lambda b:ng.skirt(b,0,0,.046,.100,8,.022),coil=lambda b:ng.skirt(b,0,0,.052,.100,7,.012),
  ribbon=lambda b:ng.skirt(b,0,0,.020,.060,5,.014),bulb=lambda b:ng.skirt(b,0,0,.018,.066,6,.018),coral=lambda b:ng.skirt(b,0,0,.034,.095,8,.026))
-KINDS=fg.KINDS+[f.__name__ for l in ng.FAM.values() for f in l]
-NEW={f.__name__:f for l in ng.FAM.values() for f in l}
+KINDS=fg.KINDS+[f.__name__ for l in ng.FAM.values() for f in l]+list(rg.KINDS)
+if len(A)>1:KINDS=list(rg.KINDS) if A[1]=='regions' else A[1].split(',')
+NEW={**{f.__name__:f for l in ng.FAM.values() for f in l},**rg.KINDS}
 MIN2=dict(needle=9,ribbon=8)
 def body(k,feet):
     b=ng.B()
     if k in NEW:
         NEW[k](b)
-        if feet: ng.feet(k,b)
+        if feet: (rg if k in rg.KINDS else ng).feet(k,b)
     else:
         fg.FN[k](b)
         if feet: b.cur=0;FEET[k](b)
@@ -34,7 +35,7 @@ def pack(m):
             if r not in V: V[r]=len(V);B+=r
             I.append(V[r])
     return dict(v=base64.b64encode(bytes(B)).decode(),i=base64.b64encode(struct.pack('<%dH'%len(I),*I)).decode()),len(I)//3
-D={};tot=0
+D=json.loads(re.search(r'const FLD=(\{.*\});',open(out).read()).group(1)) if len(A)>1 else {}
 for k in KINDS:
     L=[];T=[]
     for lv in range(3):
