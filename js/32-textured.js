@@ -2,7 +2,7 @@
 // Draws the Blender-made pieces for frames, modules, belts, routers and junctions. There are no old block models any more (v1.65):
 // the loading screen waits for every picture, and ghosts and placement previews are the same models, tinted and see-through.
 // Mesh space = slot space: x across, y along (front is the far y end), z up, 1 unit = one slot. Belts fill one 1 m lane.
-const TXR={on:true,done:false,pend:0,q:{},qg:{},P:null,vao:{},tex:{},ib:null,flat:null};
+const TXR={R:{},on:true,done:false,pend:0,q:{},qg:{},P:null,vao:{},tex:{},ib:null,flat:null};
 const TXV={power:[[0,0,0]],relay:[[0,0,0]],battery:[[0,0,0],[0,0,1]],in:[[0,0,0]],out:[[0,0,0]],beacon:[[0,0,0]],sw:[[0,0,0]],repair:[[0,0,0],[0,0,1],[0,0,2]],speed:[[0,0,0],[0,1,0]],armor:[[0,0,0],[1,0,0]],
  press:[[0,0,0],[0,1,0],[0,2,0],[1,1,0]],drawer:[[0,0,0],[1,0,0],[0,0,1]]};
 {const bx=(a,b,c,d,e,f)=>{const o=[];for(let z=e;z<f;z++)for(let y=c;y<d;y++)for(let x=a;x<b;x++)o.push([x,y,z]);return o};
@@ -50,13 +50,15 @@ window.__ldDone=()=>{if(TXL.on)return;TXL.on=true;TXL.sv='';const o=['items','ca
 function txPic(url,cap,unit){const an=gl.getExtension('EXT_texture_filter_anisotropic'),up=(src,flip)=>{const t=gl.createTexture();gl.activeTexture(unit||gl.TEXTURE7);gl.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,flip);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,src);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);if(an)gl.texParameteri(gl.TEXTURE_2D,an.TEXTURE_MAX_ANISOTROPY_EXT,8);gl.activeTexture(gl.TEXTURE0);return t};
  if(TXL.on)return fetch(url).then(r=>{if(!r.ok)throw new Error('missing picture '+url);return r.blob()}).then(b=>createImageBitmap(b,Object.assign({premultiplyAlpha:'none',imageOrientation:'flipY'},cap?{resizeWidth:cap,resizeHeight:cap}:{}))).then(b=>TXL.turn().then(()=>{const t=up(b,false);b.close();return t}));
  return new Promise((ok,no)=>{const i=new Image();i.crossOrigin='anonymous';i.onload=()=>{let src=i;if(cap){src=document.createElement('canvas');src.width=src.height=cap;src.getContext('2d').drawImage(i,0,0,cap,cap)}ok(up(src,true))};i.onerror=()=>no(new Error('missing picture '+url));i.src=url})}
+// how far a model reaches from its corner, for camSees; belts bend round a curve in the shader, cables hang
+function txReach(key,u8,off,n){if(/^(cable|drone)/.test(key))return;const v=new DataView(u8.buffer);let r=0;for(let i=0;i<n;i++){const a=off+i*16;r=Math.max(r,v.getInt16(a,true)**2+v.getInt16(a+2,true)**2+v.getInt16(a+4,true)**2)}TXR.R[key]=Math.sqrt(r)/8192+(/^(belt|curve)/.test(key)?2:0)}
 const TX_SMALL=matchMedia('(pointer:coarse)').matches;
 function txInit(){
  const raw=atob(TXB64),u8=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)u8[i]=raw.charCodeAt(i);
  const vb=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,vb);gl.bufferData(gl.ARRAY_BUFFER,u8,gl.STATIC_DRAW);TXR.ib=gl.createBuffer();
  for(const k in TXM)TXM[k].m.forEach(([off,n],i)=>{if(!n)return;const a=gl.createVertexArray();gl.bindVertexArray(a);gl.bindBuffer(gl.ARRAY_BUFFER,vb);
   for(const[l,c,t,nr,o]of[[0,3,gl.SHORT,false,0],[1,1,gl.UNSIGNED_BYTE,false,6],[2,3,gl.BYTE,true,8],[3,2,gl.UNSIGNED_SHORT,true,12]]){gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,c,t,nr,16,off+o)}
-  gl.bindBuffer(gl.ARRAY_BUFFER,TXR.ib);for(let j=0;j<5;j++){gl.enableVertexAttribArray(4+j);gl.vertexAttribPointer(4+j,4,gl.FLOAT,false,80,j*16);gl.vertexAttribDivisor(4+j,1)}gl.bindVertexArray(null);TXR.vao[k+i]=[a,n]});
+  gl.bindBuffer(gl.ARRAY_BUFFER,TXR.ib);for(let j=0;j<5;j++){gl.enableVertexAttribArray(4+j);gl.vertexAttribPointer(4+j,4,gl.FLOAT,false,80,j*16);gl.vertexAttribDivisor(4+j,1)}gl.bindVertexArray(null);TXR.vao[k+i]=[a,n];txReach(k+i,u8,off,n)});
  const VS=`#version 300 es
 layout(location=0)in vec3 aP;layout(location=1)in float aL;layout(location=2)in vec3 aN;layout(location=3)in vec2 aU;layout(location=4)in vec4 m0;layout(location=5)in vec4 m1;layout(location=6)in vec4 m2;layout(location=7)in vec4 m3;layout(location=8)in vec4 iA;
 uniform mat4 uVP;${LIFT_GLSL}out vec3 vN,vW,vQ;out vec2 vU;flat out vec4 vA;flat out float vL,vC,vO,vP;flat out vec2 vDk;
@@ -96,7 +98,7 @@ let TXG=0;// built ghosts wear the colour of their module's family: 4.. in 98-ho
 let txFam=k=>1;const txTintF=(k,a)=>-(txFam(k)+Math.min(.95,Math.max(.05,a)));
 const txTint=(G,a)=>-((G[0]>.8?3:G[2]>.8&&G[1]<.95?1:2)+Math.min(.95,Math.max(.05,a)));
 // queue one copy. A = three column vectors (slot x, y, up) + origin, all in world space
-function txPut(key,A,bright,glow,hit,lampS,clip,off){const Q=TXG?TXR.qg:TXR.q;if(TXG){hit=TXG;lampS=0}let q=Q[key];if(!q)q=Q[key]={a:new Float32Array(20*32),n:0};if((q.n+1)*20>q.a.length){const n=new Float32Array(q.a.length*2);n.set(q.a);q.a=n}const o=q.n++*20,a=q.a;
+function txPut(key,A,bright,glow,hit,lampS,clip,off){const cr=TXR.R[key];if(cr&&CAM.on&&LAYER!=='vm'&&!camSees(A[9],A[10]+gY(A[9],A[11]),A[11],cr*Math.sqrt(Math.max(A[0]*A[0]+A[1]*A[1]+A[2]*A[2],A[3]*A[3]+A[4]*A[4]+A[5]*A[5],A[6]*A[6]+A[7]*A[7]+A[8]*A[8]))))return;const Q=TXG?TXR.qg:TXR.q;if(TXG){hit=TXG;lampS=0}let q=Q[key];if(!q)q=Q[key]={a:new Float32Array(20*32),n:0};if((q.n+1)*20>q.a.length){const n=new Float32Array(q.a.length*2);n.set(q.a);q.a=n}const o=q.n++*20,a=q.a;
  a[o]=A[0];a[o+1]=A[1];a[o+2]=A[2];a[o+3]=clip||0;a[o+4]=A[3];a[o+5]=A[4];a[o+6]=A[5];a[o+7]=off||0;a[o+8]=A[6];a[o+9]=A[7];a[o+10]=A[8];a[o+11]=0;a[o+12]=A[9];a[o+13]=A[10];a[o+14]=A[11];a[o+15]=key==='port_in0'||key==='port_out0'?2:1;a[o+16]=bright;a[o+17]=glow;a[o+18]=hit;a[o+19]=lampS}
 const txAdd=(A,v)=>{const B=A.slice();for(let i=0;i<3;i++)B[9+i]+=A[i]*v[0]+A[3+i]*v[1]+A[6+i]*v[2];return B};
 // turn about the slot axis ax through point c by angle a

@@ -75,7 +75,7 @@ function habAt(x,z,j){if(habKey!==mapSeed)habInit();const w=(vnoise(x+habO[0],z+
  const a=vnoise(x+habO[0]+300,z+habO[1],62)+(vnoise(x+habO[0],z+habO[1]+90,17)-.5)*.22+(j-.5)*.05,b=vnoise(x+habO[0],z+habO[1]+700,70)+(vnoise(x+habO[0]+50,z+habO[1],17)-.5)*.22+(j-.5)*.05;return a>.56?0:b>.5?1:2}
 // c.cl: the clusters of a chunk, c.fl: its plants, one array per kind [x, z, roll, size, ...]. floraAll and floraCl hold only what is near you
 let grassP=null,grassU={},grassDirty=true,floraAll=null,floraCl=null,floraAt=[1e9,1e9],floraN=0;
-const FLOD=[13,27]; // metres where the lighter models take over
+const FLOD=[13*LODK,27*LODK]; // metres where the lighter models take over
 // ---- cluster centres: fixed per map + density; each cluster is mostly one kind ----
 // They too are worked out a few at a time where there is time (floraClReady, asked by groundTick), and in one go for whoever can't wait
 const floraKey=()=>VIS.clut+':'+GRS.clusters+':'+GRS.csize;
@@ -169,21 +169,27 @@ function floraCull(){const rd=GRS.dist+4,R=rd**2,a=FLOD[0]**2,b=FLOD[1]**2,px=P.
  const free=new Map(),ok=(x,z)=>{const i=Math.floor(z/S)*W+Math.floor(x/S);let f=free.get(i);if(f===undefined)free.set(i,f=!grid.get(i)&&!wrecks.has(i)&&!no.has(i)&&plK(Math.floor(x/S),Math.floor(z/S))!==1);return f};
  floraAll=FLORA.map((f,k)=>{let n=0;for(const c of L)n+=c[k].length;const o=[0,1,2].map(()=>new Float32Array(n)),m=[0,0,0];
   for(const c of L){const A=c[k];for(let i=0;i<A.length;i+=4){const dx=A[i]-px,dz=A[i+1]-pz,d=dx*dx+dz*dz;if(d>=R||!ok(A[i],A[i+1]))continue;const l=d<a?0:d<b?1:2,q=o[l];let j=m[l];q[j]=A[i];q[j+1]=A[i+1];q[j+2]=A[i+2];q[j+3]=A[i+3];m[l]=j+4}}
-  const all=new Float32Array(m[0]+m[1]+m[2]);let at=0;f.lod.forEach((L,l)=>{const q=o[l].subarray(0,m[l]);all.set(q,at);at+=m[l];L.inst=m[l]/4;floraN+=L.inst;gl.bindBuffer(gl.ARRAY_BUFFER,L.ib);gl.bufferData(gl.ARRAY_BUFFER,q,gl.DYNAMIC_DRAW)});return all});
+  const all=new Float32Array(m[0]+m[1]+m[2]);let at=0;f.lod.forEach((L,l)=>{const q=o[l].subarray(0,m[l]);all.set(q,at);at+=m[l];L.inst=m[l]/4;floraN+=L.inst;L.q=q;L.y=new Float32Array(L.inst);for(let i=0;i<L.inst;i++)L.y[i]=gY(q[i*4],q[i*4+1]);L.v=new Float32Array(q.length)});return all});floraKeep='';
  floraCl=[];const c=chAt(Math.floor(px/S),Math.floor(pz/S));if(c)chAround(c,q=>{for(const l of floraClusters(q))if(Math.abs(l.x-px)<12&&Math.abs(l.z-pz)<12)floraCl.push(l)})}
+// of those, the ones the camera sees go to the graphics card, again whenever it has moved
+let floraKeep='';
+function floraSee(){const e=CAM.e,f=CAM.f,k=[...e,...f,CAM.tx].map(v=>v.toFixed(3)).join();if(k===floraKeep)return;floraKeep=k;
+ for(const F of FLORA)for(const L of F.lod){L.see=0;if(!L.inst)continue;const q=L.q,v=L.v;let n=0;for(let i=0,j=0;i<L.inst;i++,j+=4)if(camSees(q[j],L.y[i]+.4,q[j+1],1.2)){v[n]=q[j];v[n+1]=q[j+1];v[n+2]=q[j+2];v[n+3]=q[j+3];n+=4}
+  L.see=n/4;if(n){gl.bindBuffer(gl.ARRAY_BUFFER,L.ib);gl.bufferData(gl.ARRAY_BUFFER,v.subarray(0,n),gl.DYNAMIC_DRAW)}}}
 let grassSig=-1,grassSigT=0;
 function drawGrass(SKY,fog,fd,T){if(!VIS.clut)return;if(!grassP)initGrass();
  if(--grassSigT<=0){grassSigT=15;let sg=nests.length*7919+wrecks.size*31;for(const b of blds)sg=(sg*31+b.x*2+b.y*262146)%1000000007;if(sg!==grassSig){grassSig=sg;floraAt=[1e9,1e9]}} // something was built or broken: sort again
  floraTick();
  if(Math.hypot(P.x-floraAt[0],P.z-floraAt[1])>3)floraCull();
+ floraSee();
  gl.useProgram(grassP);const u=grassU;dlSet(u);gcSet(u);gl.uniformMatrix4fv(u.uVP,false,VP);gl.uniform1f(u.uT,T);gl.uniform1f(u.uDist,GRS.dist);gl.uniform1f(u.uGust,GRS.gust);
  {const a=GRS.wdir*PI/180;gl.uniform2f(u.uWDir,Math.cos(a),Math.sin(a))}const e=eye();gl.uniform3fv(u.uCam,e);gl.uniform3f(u.uWk,P.x,0,P.z);
  gl.uniform3fv(u.uFog,fog);gl.uniform3fv(u.uLC,SKY.LC);const L=SKY.L,ll=Math.hypot(L[0],Math.max(.05,L[1]),L[2]);gl.uniform3f(u.uL,L[0]/ll,Math.max(.05,L[1])/ll,L[2]/ll);
  const amb=.25+.5*SKY.day;gl.uniform3f(u.uAmb,amb*.8,amb*.85,amb);gl.uniform1f(u.uNight,1-SKY.day);gl.uniform1f(u.uFD,fd);gl.uniform1f(u.uBright,GRS.bright/100);
  const ws=GRS.sway/.22;gl.disable(gl.CULL_FACE);FLP.bind();gl.uniform1i(u.uPat,15);gl.uniform1f(u.uBump,VIS.bump);gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ZERO,gl.ONE);
- for(const f of FLORA){if(!f.lod.some(L=>L.inst))continue;gl.uniform1f(u.uWind,f.wind*ws);gl.uniform1f(u.uMode,f.mode);gl.uniform1f(u.uAmp,f.amp);gl.uniform3fv(u.uC,f.C);gl.uniform3fv(u.uBk,f.B);gl.uniform3fv(u.uGlow,f.glowC);gl.uniform3fv(u.uTx,f.tl);
+ for(const f of FLORA){if(!f.lod.some(L=>L.see))continue;gl.uniform1f(u.uWind,f.wind*ws);gl.uniform1f(u.uMode,f.mode);gl.uniform1f(u.uAmp,f.amp);gl.uniform3fv(u.uC,f.C);gl.uniform3fv(u.uBk,f.B);gl.uniform3fv(u.uGlow,f.glowC);gl.uniform3fv(u.uTx,f.tl);
   gl.uniform1f(u.uFade,f.fade);gl.uniform1f(u.uThr,f.threads||0);gl.uniform1f(u.uBack,f.back?1:0);gl.uniform1f(u.uVal,f.valley||0);gl.uniform1f(u.uGA,f.ga*GRS.glow/100);gl.uniform1f(u.uSpec,f.spec);
-  for(const L of f.lod)if(L.inst){gl.bindVertexArray(L.vao);gl.drawElementsInstanced(gl.TRIANGLES,L.n,gl.UNSIGNED_SHORT,0,L.inst)}}
+  for(const L of f.lod)if(L.see){gl.bindVertexArray(L.vao);gl.drawElementsInstanced(gl.TRIANGLES,L.n,gl.UNSIGNED_SHORT,0,L.see)}}
  gl.disable(gl.BLEND);gl.bindVertexArray(null);gl.useProgram(prog)}
 
 // ---------- Grass tab (debug panel): absolute-unit settings, saved in localStorage 'fs-grass' ----------

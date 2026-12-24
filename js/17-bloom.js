@@ -28,9 +28,9 @@ function blSize(){const w=gc.width,h=gc.height;const s=BL.samples=Math.min(OPT.a
  gl.bindRenderbuffer(gl.RENDERBUFFER,d);s?gl.renderbufferStorageMultisample(gl.RENDERBUFFER,s,gl.DEPTH_COMPONENT24,w,h):gl.renderbufferStorage(gl.RENDERBUFFER,gl.DEPTH_COMPONENT24,w,h);gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.RENDERBUFFER,d);
  BL.ms={f,c,d};BL.scene=blTex(w,h);const q=(n)=>[Math.max(1,w>>n),Math.max(1,h>>n)];BL.a=blTex(...q(1));BL.b1=blTex(...q(2));BL.b2=blTex(...q(2));BL.c1=blTex(...q(3));BL.c2=blTex(...q(3));
  gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.bindTexture(gl.TEXTURE_2D,null)}
-function bloomBegin(){BL.on=false;if((!VIS.bloom&&OPT.aa===4&&!VMD.k&&!VMD.on)||BL.ok===false)return;try{if(BL.ok===null){blInit();BL.ok=true}blSize();gl.bindFramebuffer(gl.FRAMEBUFFER,BL.ms.f);BL.on=true}catch(e){console.warn('bloom off:',e);BL.ok=false;gl.bindFramebuffer(gl.FRAMEBUFFER,null)}}
+function bloomBegin(){BL.on=false;if((!VIS.bloom&&OPT.aa===4&&!VMD.k&&!VMD.on&&!SMALL)||BL.ok===false)return;try{if(BL.ok===null){blInit();BL.ok=true}blSize();gl.bindFramebuffer(gl.FRAMEBUFFER,BL.ms.f);BL.on=true}catch(e){console.warn('bloom off:',e);BL.ok=false;gl.bindFramebuffer(gl.FRAMEBUFFER,null)}}
 function bloomEnd(T){if(!BL.on)return;BL.on=false;const w=BL.w,h=BL.h;
- gl.bindFramebuffer(gl.READ_FRAMEBUFFER,BL.ms.f);gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,BL.scene.f);gl.blitFramebuffer(0,0,w,h,0,0,w,h,gl.COLOR_BUFFER_BIT,gl.NEAREST);
+ gl.bindFramebuffer(gl.READ_FRAMEBUFFER,BL.ms.f);gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,BL.scene.f);gl.blitFramebuffer(0,0,w,h,0,0,w,h,gl.COLOR_BUFFER_BIT,gl.NEAREST);gl.invalidateFramebuffer(gl.READ_FRAMEBUFFER,[gl.COLOR_ATTACHMENT0,gl.DEPTH_ATTACHMENT]);
  gl.disable(gl.DEPTH_TEST);gl.disable(gl.BLEND);gl.bindVertexArray(BL.vao);gl.activeTexture(gl.TEXTURE0);
  const pass=(P_,src,dst,set)=>{gl.bindFramebuffer(gl.FRAMEBUFFER,dst?dst.f:null);gl.viewport(0,0,dst?dst.w:w,dst?dst.h:h);gl.useProgram(P_.p);gl.bindTexture(gl.TEXTURE_2D,src.t);gl.uniform1i(P_.u.uS,0);gl.uniform2f(P_.u.uTx,1/src.w,1/src.h);set&&set(P_.u);gl.drawArrays(gl.TRIANGLES,0,3)};
  const k=VIS.bloom?1:0;if(k){pass(BL.bright,BL.scene,BL.a,u=>gl.uniform1f(u.uTh,.5));

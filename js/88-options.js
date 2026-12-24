@@ -4,7 +4,7 @@
 // Esc closes an open panel first (build menu, map, backpack, sound, a machine's panel), then opens the menu, then closes it again.
 const omEl=(()=>{const e=document.createElement('div');e.id='om';e.setAttribute('role','dialog');e.setAttribute('aria-modal','true');e.setAttribute('aria-label','Game menu');document.body.appendChild(e);return e})();
 const OM_TABS=[['gfx','Graphics'],['snd','Sound'],['ctl','Controls'],['game','Game']];
-const OM_Q={Low:{res:.7,aa:0,bloom:0,bump:0,clut:.4},Medium:{res:.85,aa:2,bloom:1,bump:1,clut:.7},High:{res:1,aa:4,bloom:1,bump:1,clut:1}};
+const OM_Q={Low:{res:.7,aa:0,bloom:0,bump:0,clut:.4},Medium:{res:SMALL?1:.85,aa:2,bloom:1,bump:1,clut:.7},High:{res:1,aa:4,bloom:1,bump:1,clut:1}};
 const omFull=()=>!!document.documentElement.requestFullscreen;
 const visSave=()=>{try{localStorage.setItem('fs-vis',JSON.stringify(VIS))}catch(e){}$('fps').style.display=VIS.fps?'':'none';if($('dbg').style.display==='block')visUI()};
 const omQ=()=>Object.keys(OM_Q).find(q=>Object.entries(OM_Q[q]).every(([k,v])=>(k in OPT?OPT[k]:VIS[k])===v))||'';

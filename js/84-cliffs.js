@@ -1,7 +1,7 @@
 // ---------- cliff rock (v1.88): four pieces of cliff face from Blender and Photoshop, stood side by side along the plateau's edge ----------
 // Models and pictures: 81-cliff-data.js and tx/cliff_*, made by models/cliffs. A piece is about 9 m wide and 12 m high; it hides the slope of the height map behind it.
 // Looks only: walking, aiming and building still go by the height map (01-plateau.js). Pieces stand at true heights, so they are drawn with LV=0.
-const CL={h:null,l:[]},CL_STEP=5.2,CL_LOD=[45,95],CL_LODR=[28,60]; // metres at which the lighter pieces (_l 900 triangles, _f 280; models/lod) take over: plateau, table mountains
+const CL={h:null,l:[]},CL_STEP=5.2,CL_LOD=[45*LODK,95*LODK],CL_LODR=[28*LODK,60*LODK]; // metres at which the lighter pieces (_l 900 triangles, _f 280; models/lod) take over: plateau, table mountains
 const clSeen=(d,L)=>d<L[0]*L[0]?'':d<L[1]*L[1]?'_l':'_f';
 // follows a height line m through a field of heights (nx x ny, a metre apart, first point at X, Z) and calls set(point, count) every step metres
 function clTrace(h,nx,ny,m,X,Z,step,set){const id=new Map(),pt=[];

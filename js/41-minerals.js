@@ -11,7 +11,11 @@ function minUnpack(b64,idx){const raw=atob(b64),u8=new Uint8Array(raw.length);fo
   if(nm.startsWith('m_'))MINSRC[nm]=g;mesh(nm,g);MESH[nm].top=top}}
 // the same, but each shape is only unpacked when it is first drawn: for big sets of which you see a few at a time (v2.27)
 function minLazy(b64,idx){for(const nm in idx)Object.defineProperty(MESH,nm,{configurable:true,enumerable:true,get(){delete MESH[nm];const[o,nv,nc]=idx[nm],a=Math.floor(o/3)*3;minUnpack(b64.slice(a/3*4,Math.ceil((o+nv*14+nc*2)/3)*4),{[nm]:[o-a,nv,nc]});return MESH[nm]}})}
-function mineralMeshes(){minUnpack(MINB64,MINIDX);if(typeof CLIFFB64!=='undefined')minUnpack(CLIFFB64,CLIFFIDX);
+// rocks of 7 dots or less (name+'_f'): the light version with its points drawn together on a coarse net. Too small on screen for the picture's seams to matter
+function rockFar(nm){const k=MINIDX[nm+'_l'];if(!k)return;const raw=atob(MINB64.slice(Math.floor(k[0]/3)*4,Math.ceil((k[0]+k[1]*14+k[2]*2)/3)*4)),z=k[0]%3,b=i=>raw.charCodeAt(z+i),s=i=>{const v=b(i)|b(i+1)<<8;return v>32767?v-65536:v},c=i=>{const v=b(i);return v>127?v-256:v},N=.3,cell=new Map(),id=[],g=Gm();
+ for(let i=0;i<k[1];i++){const a=i*14,p=[s(a)/16000,s(a+2)/16000,s(a+4)/16000],q=p.map(v=>Math.round(v/N)).join();let m=cell.get(q);if(!m)cell.set(q,m={p:[0,0,0],n:0});for(let j=0;j<3;j++)m.p[j]+=p[j];m.n++;id.push(m)}
+ for(let t=0;t<k[2];t+=3){const v=[0,1,2].map(j=>{const o=k[1]*14+(t+j)*2;return b(o)|b(o+1)<<8}),m=v.map(i=>id[i]);if(m[0]===m[1]||m[1]===m[2]||m[0]===m[2])continue;v.forEach((i,j)=>{const a=i*14;g.p.push(...m[j].p.map(w=>w/m[j].n));g.n.push(c(a+6)/127,c(a+7)/127,c(a+8)/127);g.u.push((b(a+10)|b(a+11)<<8)/65535,(b(a+12)|b(a+13)<<8)/65535)})}mesh(nm+'_f',g)}
+function mineralMeshes(){minUnpack(MINB64,MINIDX);for(let i=0;i<ROCKV;i++)rockFar('rock'+i);if(typeof CLIFFB64!=='undefined')minUnpack(CLIFFB64,CLIFFIDX);
  chunkMeshes();
  const an=gl.getExtension('EXT_texture_filter_anisotropic'),small=matchMedia('(pointer:coarse)').matches,tiny={c:[110,108,112],n:[128,255,128],m:[255,0,80],d:[128,128,128]};
  const later=[]; // colour is waited for; relief, shine and close-up follow a moment later (plain until then)

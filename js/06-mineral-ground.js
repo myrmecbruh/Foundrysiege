@@ -8,8 +8,11 @@
 //    To blend something: set GB = metres of its foot to blend before put(), and 0 again after.
 const MG_K=['io','co','coal','sap','shell','quartz','salt','lode','ember'],MG_B=3,MG_M=3,MG_DUST=[[.255,.135,.085],[.235,.205,.14],[.125,.115,.10],[.12,.09,.05],[.27,.245,.215],[.36,.345,.30],[.42,.33,.275],[.12,.095,.095],[.085,.07,.062]];
 const MG={c:null,n:null,ok:0,rev:0,want:{},sp:null,cv:document.createElement('canvas'),raw:document.createElement('canvas')};
+// a light copy (name+'_l') of a bank of soil, which is a net of 27 x 27 points: every other point is left out
+function mgLight(nm){const o=HEAPIDX[nm],raw=atob(HEAPB64),q=i=>{const b=k=>raw.charCodeAt(o[0]+i*14+k),s=k=>{const v=b(k)|b(k+1)<<8;return v>32767?v-65536:v},c=k=>{const v=b(k);return v>127?v-256:v};return{p:[s(0)/16000,s(2)/16000,s(4)/16000],n:[c(6)/127,c(7)/127,c(8)/127]}},g=Gm(),V=(j,i)=>{const v=q(j*27+i);g.p.push(...v.p);g.n.push(...v.n);g.u.push(0,0)};
+ for(let j=0;j<26;j+=2)for(let i=0;i<26;i+=2){V(j,i);V(j+2,i);V(j+2,i+2);V(j,i);V(j+2,i+2);V(j,i+2)}mesh(nm+'_l',g)}
 let GB=0,GBH=0; // GBH: how high the soil is banked up there
-function mgInit(){minUnpack(HEAPB64,HEAPIDX);const G=gl,N=MG_K.length,small=matchMedia('(pointer:coarse)').matches,R=MG.R=small?512:1024,an=G.getExtension('EXT_texture_filter_anisotropic'),lv=Math.log2(R)+1;
+function mgInit(){minUnpack(HEAPB64,HEAPIDX);for(let k=0;k<4;k++)mgLight('heap'+k);const G=gl,N=MG_K.length,small=matchMedia('(pointer:coarse)').matches,R=MG.R=small?512:1024,an=G.getExtension('EXT_texture_filter_anisotropic'),lv=Math.log2(R)+1;
  [MG.c,MG.n]=[0,1].map(i=>{const t=G.createTexture();G.activeTexture(G.TEXTURE10+i);G.bindTexture(G.TEXTURE_2D_ARRAY,t);G.texStorage3D(G.TEXTURE_2D_ARRAY,lv,G.RGBA8,R,R,N);G.texParameteri(G.TEXTURE_2D_ARRAY,G.TEXTURE_MIN_FILTER,G.LINEAR_MIPMAP_LINEAR);if(an)G.texParameteri(G.TEXTURE_2D_ARRAY,an.TEXTURE_MAX_ANISOTROPY_EXT,8);return t});G.activeTexture(G.TEXTURE0);
  for(let l=MG_B;l<N;l++){const px=new Uint8Array(R*R*4),d=MG_DUST[l].map(v=>v*255);for(const i of[0,1]){const q=i?[128,128,40,255]:[...d,100];for(let a=0;a<px.length;a++)px[a]=q[a&3];G.activeTexture(G.TEXTURE10+i);G.bindTexture(G.TEXTURE_2D_ARRAY,i?MG.n:MG.c);G.texSubImage3D(G.TEXTURE_2D_ARRAY,0,0,0,l,R,R,1,G.RGBA,G.UNSIGNED_BYTE,px)}}G.activeTexture(G.TEXTURE0); // plain dust until their pictures are here
  MG_K.slice(0,MG_B).forEach((k,l)=>mgGet(k,l).forEach(p=>txWait(p)))}
@@ -35,18 +38,18 @@ void mgG(vec2 p,float flatK,inout vec3 b,inout float gh,inout vec2 sp,inout vec3
  vec2 q=(n.rg*2.-1.)*min(1.4,uG0.y*.36);N=normalize(mix(N,normalize(vec3(q.x,1.,q.y)),k));}
 `;
 // ---- the ground from above ----
-const GC={T:null,key:''},GC_L=[{c:3,n:16,px:128,u:8},{c:12,n:16,px:64,u:5}];
-function gcInit(){const G=gl;GC.T=GC_L.map(L=>{const R=L.n*L.px,t=[0,1].map(()=>{const x=G.createTexture();G.activeTexture(G.TEXTURE8);G.bindTexture(G.TEXTURE_2D,x);G.texImage2D(G.TEXTURE_2D,0,G.RGBA8,R,R,0,G.RGBA,G.UNSIGNED_BYTE,null);for(const p of[G.TEXTURE_MIN_FILTER,G.TEXTURE_MAG_FILTER])G.texParameteri(G.TEXTURE_2D,p,G.LINEAR);return x}),f=G.createFramebuffer();
-  G.bindFramebuffer(G.FRAMEBUFFER,f);G.framebufferTexture2D(G.FRAMEBUFFER,G.COLOR_ATTACHMENT1,G.TEXTURE_2D,t[0],0);G.framebufferTexture2D(G.FRAMEBUFFER,G.COLOR_ATTACHMENT2,G.TEXTURE_2D,t[1],0);G.drawBuffers([G.NONE,G.COLOR_ATTACHMENT1,G.COLOR_ATTACHMENT2]);G.clearColor(0,0,0,0);G.clear(G.COLOR_BUFFER_BIT);return{t,f,slot:[],R}});G.activeTexture(G.TEXTURE0)}
+const GC={T:null,key:''},GC_L=matchMedia('(pointer:coarse)').matches?[{c:2,n:16,px:128,y:4,m:3},{c:12,n:16,px:64,y:40,m:2},{c:48,n:16,px:32,y:150,m:2}]:[{c:3,n:16,px:128,y:4,m:16},{c:12,n:16,px:64,y:40,m:6}]; // y: from how high it is looked at, m: squares a frame while playing. Phones draw the ground itself from these: 06-lean-ground.js
+function gcInit(){const G=gl;GC.T=GC_L.map(L=>{const R=L.n*L.px,t=(GL_ON?[0,1,2]:[0,1]).map(()=>{const x=G.createTexture();G.activeTexture(G.TEXTURE8);G.bindTexture(G.TEXTURE_2D,x);G.texImage2D(G.TEXTURE_2D,0,G.RGBA8,R,R,0,G.RGBA,G.UNSIGNED_BYTE,null);for(const p of[G.TEXTURE_MIN_FILTER,G.TEXTURE_MAG_FILTER])G.texParameteri(G.TEXTURE_2D,p,G.LINEAR);return x}),f=G.createFramebuffer();
+  G.bindFramebuffer(G.FRAMEBUFFER,f);G.framebufferTexture2D(G.FRAMEBUFFER,G.COLOR_ATTACHMENT1,G.TEXTURE_2D,t[0],0);G.framebufferTexture2D(G.FRAMEBUFFER,G.COLOR_ATTACHMENT2,G.TEXTURE_2D,t[1],0);if(t[2])G.framebufferTexture2D(G.FRAMEBUFFER,G.COLOR_ATTACHMENT3,G.TEXTURE_2D,t[2],0);G.drawBuffers([G.NONE,G.COLOR_ATTACHMENT1,G.COLOR_ATTACHMENT2].concat(t[2]?[G.COLOR_ATTACHMENT3]:[]));G.clearColor(0,0,0,0);G.clear(G.COLOR_BUFFER_BIT);return{t,f,slot:[],R}});G.activeTexture(G.TEXTURE0)}
 // called right after the ground was drawn, with its program and settings still in place. Draws the squares that are new or out of date, nearest first
 // (a few per picture: all at once is five million costly pixels, and while the game loads they would be drawn over and over)
 function gcTick(){const G=gl;if(TXR.pend)return;if(!GC.T)gcInit();const base=[JSON.stringify(GRD),mapSeed,RG.on,PL.on,VIS.bump,MG.rev].join();let on=false;
  GC_L.forEach((L,li)=>{const T=GC.T[li],a=Math.floor(P.x/L.c),b=Math.floor(P.z/L.c),h=L.n/2,todo=[];
   for(let y=b-h+1;y<b+h;y++)for(let x=a-h+1;x<a+h;x++){const i=mod(y,L.n)*L.n+mod(x,L.n),cx=Math.floor((x+.5)*L.c/CM),cy=Math.floor((y+.5)*L.c/CM),g=gvSlots[mod(cy,CH_N)*CH_N+mod(cx,CH_N)],r=RG.slot[mod(cy,CH_N)*CH_N+mod(cx,CH_N)],k=base+x+'|'+y+'|'+(g?g[2]:0)+(r&&r[0]===cx&&r[1]===cy?'r':'');if(T.slot[i]!==k)todo.push([x,y,i,k,Math.max(Math.abs(x-a),Math.abs(y-b))])}
-  if(!todo.length)return;todo.sort((p,q)=>p[4]-q[4]);todo.length=Math.min(todo.length,todo.length<60?(li?2:6):li?6:16);
+  if(!todo.length){T.full=true;return}if(todo.length>120)T.full=false;todo.sort((p,q)=>p[4]-q[4]);todo.length=Math.min(todo.length,todo.length<60?Math.min(L.m,li?2:6):T.full?L.m:li?6:16);
   if(!on){on=true;G.disable(G.DEPTH_TEST);G.enable(G.SCISSOR_TEST)}G.bindFramebuffer(G.FRAMEBUFFER,T.f);
   for(const[x,y,i,k]of todo){const X=(x+.5)*L.c,Z=(y+.5)*L.c,s=2/L.c,vx=mod(x,L.n)*L.px,vy=mod(y,L.n)*L.px,cx=Math.floor(X/CM),cy=Math.floor(Z/CM);T.slot[i]=k;G.viewport(vx,vy,L.px,L.px);G.scissor(vx,vy,L.px,L.px);
-   LV=0;dlSet(UG);G.uniformMatrix4fv(UG.uVP,false,[s,0,0,0, 0,0,.001,0, 0,s,0,0, -X*s,-Z*s,0,1]);G.uniform3f(UG.uCam,X,li?40:4,Z);
+   LV=0;dlSet(UG);G.uniformMatrix4fv(UG.uVP,false,[s,0,0,0, 0,0,.001,0, 0,s,0,0, -X*s,-Z*s,0,1]);G.uniform3f(UG.uCam,X,L.y,Z);
    G.bindVertexArray(MESH.ground.vao);G.drawArraysInstanced(G.TRIANGLES,0,MESH.ground.count,1);
    let up=0;for(let v=Math.floor((Z-L.c/2)/S);v<=(Z+L.c/2)/S&&!up;v++)for(let u=Math.floor((X-L.c/2)/S);u<=(X+L.c/2)/S;u++)if(plK(u,v)===1||plK(u,v)===2||plK(u,v)===4){up=1;break}
    if(up){const home=rgHome(cx,cy),m=home?{vao:PL.vao,n:PL.n}:RG.mesh.get(chK(cx,cy));if(m&&m.n){const A=(l,a,b,c,d)=>G.vertexAttrib4f(l,a,b,c,d);A(2,0,0,0,0);A(3,1,0,0,0);A(4,0,1,0,0);A(5,0,0,1,0);A(6,0,0,0,1);A(7,1,1,1,0);for(const l of[8,9,10])A(l,0,0,0,0);G.bindVertexArray(m.vao);G.drawElements(G.TRIANGLES,m.n,G.UNSIGNED_INT,0)}}}});
@@ -56,7 +59,7 @@ function gcSet(u){if(u._gc===undefined){const p=gl.getParameter(gl.CURRENT_PROGR
  const on=GC.T&&GSTYLE>.5&&GRD.feet>0;gl.uniform4f(u._gc,P.x,P.z,on?GRD.feet/100:0,0);if(!on)return;for(const[i,t]of[[8,GC.T[0].t[0]],[9,GC.T[0].t[1]],[5,GC.T[1].t[0]]]){gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,t)}gl.activeTexture(gl.TEXTURE0)}
 // c = colour and height, n = direction x, z, shine and gloss; false where the ground isn't known
 const GC_GLSL=`uniform sampler2D uGcC,uGcN,uGcF;uniform vec4 uGcP;
-bool gcAt(vec2 p,out vec4 c,out vec4 n){vec2 q=abs(p-uGcP.xy);float d=max(q.x,q.y),f=smoothstep(17.,20.5,d);c=vec4(0.);n=vec4(.5,.5,.03,.1);if(uGcP.z<=0.||d>83.)return false;if(f>0.)c=textureLod(uGcF,p/${(GC_L[1].c*GC_L[1].n).toFixed(1)},0.)*f;if(f<1.){vec2 u=p/${(GC_L[0].c*GC_L[0].n).toFixed(1)};c+=textureLod(uGcC,u,0.)*(1.-f);n=mix(textureLod(uGcN,u,0.),n,f);}return c.a>.2;}
+bool gcAt(vec2 p,out vec4 c,out vec4 n){vec2 q=abs(p-uGcP.xy);float d=max(q.x,q.y),f=smoothstep(${(GC_L[0].c*5.67).toFixed(1)},${(GC_L[0].c*6.83).toFixed(1)},d);c=vec4(0.);n=vec4(.5,.5,.03,.1);if(uGcP.z<=0.||d>83.)return false;if(f>0.)c=textureLod(uGcF,p/${(GC_L[1].c*GC_L[1].n).toFixed(1)},0.)*f;if(f<1.){vec2 u=p/${(GC_L[0].c*GC_L[0].n).toFixed(1)};c+=textureLod(uGcC,u,0.)*(1.-f);n=mix(textureLod(uGcN,u,0.),n,f);}return c.a>.2;}
 `;
 // ---- loose pieces of the ore half sunk in the soil round a deposit, thinning out, and small stones at the foot of boulders ----
 function mgRubble(n,o,x,z,i){const d=Math.hypot(x-P.x,z-P.z);if(d>46||GRD.rub<=0||rgBehind(x,z,8))return;const N=Math.round(24*GRD.rub/100);
@@ -67,9 +70,9 @@ const WHITE1=[1,1,1];
 const orePc=(t,j)=>MESH['m_'+t+'k0']?'m_'+t+'k'+j%CHUNKS:'m_'+t+'r'+j%2;
 // soil banked up round something with a foot of R metres and size s; left out where anything is built. Returns how high it stands at that foot
 function mgHeap(x,z,R,s){const d=Math.hypot(x-P.x,z-P.z);if(d>70||GRD.heap<=0||GSTYLE<.5)return 0;const r=R*1.55+.25;for(let v=Math.floor((z-r)/S);v<=(z+r)/S;v++)for(let u=Math.floor((x-r)/S);u<=(x+r)/S;u++)if(grid.get(v*W+u)||plK(u,v)===1||plK(u,v)===2||plK(u,v)===4)return 0;
- const i=Math.round(x*13+z*7),h=Math.min(.5,.10+s*.085)*GRD.heap/100*Math.min(1,(70-d)/20),q=GB;GB=50;if(!rgBehind(x,z,r+1))put('heap'+(i&3),x,0,z,hash(i)*6.28,0,0,r,h,r,WHITE1,0);GB=q;return h*.4}
+ const i=Math.round(x*13+z*7),h=Math.min(.5,.10+s*.085)*GRD.heap/100*Math.min(1,(70-d)/20),q=GB;GB=50;if(!rgBehind(x,z,r+1))put('heap'+(i&3)+(d<18*LODK?'':'_l'),x,0,z,hash(i)*6.28,0,0,r,h,r,WHITE1,0);GB=q;return h*.4}
 // the heaps are drawn by the ground shader, just before the ground (what they cover isn't worked out twice), so they are the same ground, only higher
-function mgHeaps(){LV=PL.on?-999:0;dlSet(UG);for(let k=0;k<4;k++){const b=BT['heap'+k];if(!b||!b.n)continue;const M=MESH['heap'+k];gl.bindVertexArray(M.vao);gl.bindBuffer(gl.ARRAY_BUFFER,IB);gl.bufferData(gl.ARRAY_BUFFER,b.arr.subarray(0,b.n*20),gl.DYNAMIC_DRAW);gl.drawArraysInstanced(gl.TRIANGLES,0,M.count,b.n)}}
+function mgHeaps(u=UG){LV=PL.on?-999:0;dlSet(u);for(let j=0;j<8;j++){const k='heap'+(j&3)+(j>3?'_l':''),b=BT[k];if(!b||!b.n)continue;const M=MESH[k];gl.bindVertexArray(M.vao);gl.bindBuffer(gl.ARRAY_BUFFER,IB);gl.bufferData(gl.ARRAY_BUFFER,b.arr.subarray(0,b.n*20),gl.DYNAMIC_DRAW);gl.drawArraysInstanced(gl.TRIANGLES,0,M.count,b.n)}}
 // small stones at the foot of a boulder
 function mgStones(r){const d=Math.hypot(r[0]-P.x,r[1]-P.z);if(d>38||r[2]<.7||GRD.rub<=0||rgBehind(r[0],r[1],r[2]*2+2))return;const i=Math.round(r[0]*13+r[1]*7),N=Math.min(12,Math.round((3+r[2]*2.2)*GRD.rub/100));
  for(let j=0;j<N;j++){const u=hash(i*71+j*3+1),a=hash(i*73+j*5+2)*2*PI,R=r[2]*(.42+u*u*.75),X=r[0]+Math.cos(a)*R,Z=r[1]+Math.sin(a)*R,tx=Math.floor(X/S),tz=Math.floor(Z/S);if(grid.get(tz*W+tx)||plK(tx,tz)===1)continue;
