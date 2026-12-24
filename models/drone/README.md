@@ -2,6 +2,8 @@
 
 Three looks, all [slop]: A twin-duct gunship (in the game), B one great ring round a tank, C flat beetle with four ducts.
 
+Second round (user, Dec 24: "tri-copter with folding hybrid landing gear/pickup claw (no suction cup)", bay B, "face smoothing"): D orange-peel grab, E talons, F ladles, on the picker as `drone2` A, B, C. Stills: `designs=drone.py extra=drone_look.py tri=1 looks=D,E,F`. Turned shapes have at least 24 sides and `shade()` keeps only edges over 32 degrees sharp.
+
 1. `scripts/drone.py` builds the pieces (body, duct, rot, probe, liq, bay, bay1). `python3 -W ignore -I scripts/zt.py -- key=val…` with `whole=1` also gives the drone on its bay and the drone alone.
 2. `scripts/drone_bake.py`, `drone_pack.py` in Blender, then `make_drone.ps1` (runs `drone.jsx` in Photoshop).
 3. Results: `97-drones-data.js` to js/, `drone_c/n/m.jpg` to tx/. Redraw `tx/icons.webp` with `dev/icons.mjs`.
