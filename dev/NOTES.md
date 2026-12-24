@@ -724,3 +724,18 @@ Test: node dev/world-test.js [dir] [screenshot prefix].
 - The three modelled bodies (Stalker, Wraith, Colossus) are out of 33-enemies-data.js and 71-enemy-death-data.js (1.9 MB); sources stay in models/enemies. A design whose body isn't grown yet is drawn as a drop. Old saves: evModern turns the three into designs.
 - Looked for other files nothing uses: none left in tx, snd or the data files (shot.png is not loaded by the game).
 - dev/enemyfx-test.js grows the three starting families itself.
+
+## v2.23 – lakes, ponds, valleys and streams (user, Dec 24: "we'll want pits (and valleys, ponds later to-do)", "bodies of water/liquids", "begin work as slop": every shape, size, name and rule here is Claude's choice)
+- js/01-water.js = the land, js/97-water.js = moving, building, looks, map. All from the seed, only beyond the plateau map.
+- A block of 2 x 2 chunks is a valley ('v', wtBlock, slow noise so that they join), a lake ('l', WT.lake) or table mountains; a chunk with nothing in it may hold a pond (WT.pond). wtDig(cx,cy) gives rgLand's h and k, plus e (metres inside the shore), lv (true height of the surface), wet, dig.
+- Valleys: 6 m deep (WT.deep), flat floor of kind 0 (ore, landmarks and machines as on the plain), sides mostly kind 2, so belts and pipes go down. Links between blocks are drawn from the shared edge, so both sides agree. A stream runs down the middle. Total depth must stay under 14 m (the slab under everything).
+- New tile kind 5 = shallows: flat, .25 m of liquid, built on like 0. Deep liquid is 4. All shallows of lava are 4.
+- rgLiq(x,z) = metres of liquid at a place in metres; rgLiqKind(x,y) = number in WLQ at a tile (by region: 1 Reef water, 2 Bone milk, 3 Old sea, 4 Brine, 5 Ferrofluid, 6 Lava). 1 to 4 pump as plain water (wtPump). rgPool is now true for any liquid (plants, map).
+- Swimming: terrH counts the surface less WT.float as ground where it is deeper; wtSlow slows you in it. The eye never goes under.
+- RG.tex has two channels now: height and e (gSho in the ground shader: silt, wet edge, scorched round lava).
+- Surface: one sheet per chunk, blended over the ground after the plants; it knows its depth from RG.tex and its liquid from the region pictures, so borders between liquids need no mesh. Tiles tx/liq_waves, liq_ferro, liq_lava: models/water (Blender ocean and meshes, Photoshop, finish_water.py).
+- GEN_V 12: older saves keep every block they had built in (RG.spare). svSetTerrain now clears the land cache: loading another save of the same seed kept the old land.
+- rgRise waits for its picture sheet (it could stop a frame with an error near Lodestone Thicket).
+- Lava does nothing to whoever wades in it, as with the lava pools. Not timed on Gladiator yet.
+- regions-test "made quickly" (landmarks, 95% under 20 ms) is borderline in the cloud, also before this version.
+- Test: node dev/water-test.js . (1 min)
