@@ -507,7 +507,7 @@ Test: node dev/world-test.js [dir] [screenshot prefix].
 - Heights reach the shaders in one wrapping picture (RG.tex, unit 4) of the 7 x 7 chunks round you, plateau included. RG.t1/t2 (units 6 and 2) hold the region shares, brine level (rgWet) and glowing cracks (rgHot) for the ground shader (RG_GLSL).
 - Light and air: js/85-region-air.js wraps skyState and tints the painted mountains. Plants: one community per region at the end of HAB in 16-grass.js, none in brine pools. Stones and cliff rock take a regional tint.
 - Landmarks: js/86-landmarks.js. rgMarks(cx, cy) places them on level ground, clear of ore; feet are rock tiles (no building) and circles nobody walks through (terrH). RG_KIND = kinds, numbers, sizes. Drawn at true heights (LV=0) through the minerals' painted-surface path (matOf), pictures fetched when a region first comes into view. In tx/rg*_m.webp, 1 - alpha is glow.
-- Sources models/regions: make_regions.ps1 runs bake_regions.py (Blender, one set per region) and region_ps.jsx (Photoshop), then finish_regions.py. bake_regions.py also runs with pip's bpy: `python3 bake_regions.py -- work 3 512 draft` takes 15 s.
+- Sources models/regions: make_regions.ps1 runs grow_*.py (Blender, a letter a sheet; since v2.20 bake_regions.py is only shared steps) and region_ps.jsx (Photoshop), then finish_regions.py. bake_regions.py also runs with pip's bpy: `python3 bake_regions.py -- work 3 512 draft` takes 15 s.
 - No new ores yet: the region materials come with the production chain rework.
 - Saves: terrain.gen 3. Older saves get the regions unless something is built beyond the plateau map; then RG.on stays false and their land stays flat.
 - Test: `node dev/regions-test.js .` (half a minute).
@@ -699,3 +699,9 @@ Test: node dev/world-test.js [dir] [screenshot prefix].
 - HQ: a pipe that ends head-on at the hull draws liquid metal, two a second (flHq).
 - amp goes before am; its hits are called 'pierce' in hurt, so 85-evolve.js neither weakens them nor lets enemies learn from them. Healing armour is a shield like armour: use isArm(m), not m.k==='armor'.
 - Screen pictures: third sheet tx/scr3 (cells 29 to 44, 5 used). Saves with steel furnaces and no burner get a message when loaded.
+
+## v2.20 – Ember Columns grown anew (user, Dec 24: "only option B is OK maybe two lava pools and volcanic vents and stuff and other configurations of those hexagonal towers")
+- models/regions/grow_ember.py: a column caves A B, cliffs with a gap C D, winding stairs E F; i toppled stands A B, stands still up C-E; l lava pools; x vents; z clutter. Three small models were all that was left of the old way: rg6 is gone, bake_regions.py now only holds the baking steps bake_deposits.py uses.
+- cells() bends a honeycomb and gives each column the ground nearest to it, so no two are alike and none leaves a gap; stand() takes a height for each place (and a hollow under it), column() gives hidden sides hardly any picture. Slim columns and fine marks read as basalt; broad ones with strong bands look like sandstone.
+- Lava pools stand above the reach of the ground blend (GB is smaller for them in rgLmDraw), otherwise the ground is painted over the lava.
+- GEN_V 11: saves from before keep clear what is built out there. Lava does nothing to whoever walks in it.
