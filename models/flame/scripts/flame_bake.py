@@ -10,8 +10,7 @@ for i, o in enumerate(obs):       # far apart, so no part leaves a shadow on ano
     scn.collection.objects.link(o); o.hide_render = False; o.parent = None; o.rotation_mode = 'XYZ'; o.matrix_world = Mx.Translation((0, 60*i, 0))
     if KEEP[i] in SMALL: o.data.transform(Mx.Scale(2.2, 4))
     me = o.data; q = bmesh.new(); q.from_mesh(me); bmesh.ops.triangulate(q, faces=q.faces); q.to_mesh(me); q.free()
-    for f in me.polygons: f.use_smooth = True
-    me.set_sharp_from_angle(angle=40*D2R); me.uv_layers.new(name='uv')
+    smooth(me); me.uv_layers.new(name='uv')
     bpy.context.view_layer.objects.active = o; w = o.modifiers.new('w', 'WEIGHTED_NORMAL'); w.keep_sharp = True; w.weight = 100
     with bpy.context.temp_override(object=o, active_object=o): bpy.ops.object.modifier_apply(modifier='w')
 

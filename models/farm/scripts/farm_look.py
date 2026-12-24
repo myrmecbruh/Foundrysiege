@@ -6,6 +6,7 @@ scn.render.engine = 'CYCLES'; scn.cycles.device = 'CPU'; scn.cycles.samples = in
 scn.world = W_st; ST.hide_render = False; scn.render.film_transparent = True; scn.render.use_compositing = False; scn.render.image_settings.color_mode = 'RGBA'; scn.render.resolution_x = scn.render.resolution_y = int(opt.get('px', 560))
 for o in ST.objects: o.data.energy *= .7
 cd.type = 'ORTHO'
+if 'smooth_' in globals(): [smooth_(PARTS[k]['m']) for k in ITEMS]
 for k in (list(REN) if REN else ITEMS)[int(opt.get('part', 0))::int(opt.get('parts', 1))]:
     ks = [k]+([TWO[k]] if k in TWO else [])
     ks = [q for q in ks if q in PARTS]
