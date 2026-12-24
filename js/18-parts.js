@@ -2,7 +2,7 @@
 Object.assign(IT,{rod:{n:'Rod',c:'#9aa6b4'},gear:{n:'Gear',c:'#c3cad3'},wire:{n:'Wire',c:'#e0894a'},kit:{n:'Frame kit',c:'#7f8ea3'},motor:{n:'Motor',c:'#4f7fb0'},arm:{n:'Armour plate',c:'#6c7480'}});
 for(const k of['rod','gear','wire','kit','motor','arm'])COL[k]=hx(IT[k].c);
 // steel and the six region materials (v2.02): RAWS are dug in the regions (keys = ore types, any drill), MADE come from the furnace (steel, resin: FURN in 19-frames.js) and the assembler (REC below). Looks: 88-materials.js
-Object.assign(IT,{sap:{n:'Sap',c:'#e8790f'},shell:{n:'Shell',c:'#d9dbe6'},quartz:{n:'Quartz',c:'#8fdccb'},salt:{n:'Salt',c:'#e8b9ae'},lode:{n:'Lodestone',c:'#5a5cc4'},ember:{n:'Ember crystal',c:'#ffc65c'},
+Object.assign(IT,{sap:{n:'Sap',c:'#e8790f'},shell:{n:'Shell',c:'#d9dbe6'},quartz:{n:'Quartz',c:'#8fdccb'},salt:{n:'Salt',c:'#cfe4ec'},lode:{n:'Lodestone',c:'#5a5cc4'},ember:{n:'Ember crystal',c:'#ffc65c'},
  steel:{n:'Steel',c:'#7d90a8'},resin:{n:'Resin fuel',c:'#f59a2a'},lam:{n:'Shell plate',c:'#cfc4dc'},cell:{n:'Power cell',c:'#ff9f80'},proc:{n:'Processor',c:'#7dffd8'},servo:{n:'Heavy motor',c:'#7277c9'},core:{n:'Ember core',c:'#ffe28a'},bot:{n:'Empty bottle',c:'#4d6a5a'},botw:{n:'Bottle of water',c:'#3fa9e0'},celc:{n:'Charged cell',c:'#ffe88a'}, // these three: 95-bottles.js
  tank:{n:'Empty gas tank',c:'#5a6064'},tanko:{n:'Tank of oxygen',c:'#c4ecf4'},tankn:{n:'Tank of nitrogen',c:'#5a68d0'},botl:{n:'Bottle of liquid metal',c:'#a99fc0'},amp:{n:'Piercing rounds',c:'#c9b8f0'}, // 96-gases.js
  sdp:{n:'Lantern pod seed',c:'#f0912a'},sdm:{n:'Coil moss seed',c:'#b9764a'},sdg:{n:'Glass needle seed',c:'#6fc3dc'}}); // 97-farm.js

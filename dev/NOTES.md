@@ -834,3 +834,20 @@ Test: node dev/world-test.js [dir] [screenshot prefix].
 - zt.py: part() shades smooth with edges over 40 degrees sharp; fine() gives round things of more than 6 sides more of them. mats.py: pile() lays pieces by an exact test so none cuts another; melt() needs its wide smoothing, or dents show in the gloss.
 - Moving parts: the pump's beam rocks (js/93-pipes.js), the separator's wheel turns about the frame's depth (js/96-gases.js). Centres are in slots: after changing a model, change both.
 - tx/scr3_c.jpg is shared with the farm (places 6-8): paste only places 1-5 from models/gases.
+
+## v2.38 – tri-copter and bay B (user's picks, Dec 24: bay B; drone "tri-copter with folding hybrid landing gear/pickup claw (no suction cup)", then version A, the orange peel; "a lot of those need face smoothing")
+- models/drone look D: body, three ducts and rotors, three legs (curved shells). DR_P in 97-drones.js places them; drPut's `claw` 0 = standing on the shells' points, 1 = shut into a bowl round the load (piece liq, scaled evenly).
+- Claw: open over a heap and to land, shut otherwise, half open to pour. The drone now hovers right above its heap (no probe in front).
+- Bay piece 1 is the plug in the middle: it rises .25 m into the parked drone's belly.
+- Smooth surfaces: turned shapes have 24 sides or more, edges under 32 degrees are shaded smooth.
+
+## v2.39 – second round of looks: steam turbine, healing armour, salt (user's picks, Dec 24)
+- turb: option A "with turbine visible inside cylinder": the drum is a cage of staves, open between them (module pictures have no transparency, so no panes); m_turb1 = ball, nozzles, shaft and both bladed wheels, axis y .5, z .57 in slots (js/96-gases.js).
+- harm: option B. salt: the user linked grown table salt crystals; terrace() in mats.py builds clear blocks that touch, never cut, each other. They only look clear: the vertex layer `tint` makes faces dim in the middle and bright at the edges.
+
+## v2.40 – the Conveyor lift as a part (user [gospel], Dec 24: "keep conveyor lifts as unlockable tech"; tier 2, its cost and how it is fitted are [slop])
+- Ramps stay the default. MOD.lift (js/97-liftpart.js, Logistics, tier 2, 1 motor 2 gears 2 iron plates, no power) is fitted by aiming at an input or output port above the ground.
+- While waiting for the Zapper it is a ghost module {k:'lift'} in the port's own slot; fOcc skips it, so the slot still belongs to the port. Welded, it stops being a module and its port gets m.lift = 2. m.lift = 1 is a lift of an old save, which evLifts still turns into a ramp when there is room.
+- portH is 0 for a port with a lift, so belts meet it on the ground. On welding, evFit(line, ports, 1) lets the old ramp down; where something is below, the line keeps its height and a message says so.
+- Disassemble takes the lift first, then the port. Blueprints list the lift as a part of its own. Wrecks and frames taken apart give its parts back.
+- Test: node dev/liftpart-test.js . [picture prefix]. dev/icons.mjs draws its icon.
