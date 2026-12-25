@@ -1020,3 +1020,12 @@ Test: node dev/world-test.js [dir] [screenshot prefix].
 - The loading screen was turned only once lay() knew the size, and an iPhone can report 0 at first and send no resize event while the page is busy loading. Now style.css turns an upright touch screen by itself until then, and layNew() in index.html looks at the size after every file and 10 times a second until the loading screen is gone.
 - Not seen on a real iPhone; dev/turn-test.js plays a page that starts with size 0.
 
+
+## v2.70: fabricators all over, only some wake for a raid
+- User (Dec 25) [gospel]: "Fabricators should be placed all over but only some activate for raids", with Desynced as the example. How it works is [slop]. This replaces the spacing, land sizes and "they send no raids" of v2.62.
+- js/99-territory.js: up to one in every 2 x 2 chunks (about 85%), land 28 m growing to 60 m in two hours. trPlan() picks 1 + raids / 3, at most 4, by chance among the k + 2 nearest to any of your machines or the HQ. With nothing built below, that is always the ramps' own.
+- Awake = also in `nests` until the raid is judged (trRise, trRest); asleep, the family's results are kept in TR.st[key].ev without fading.
+- The ramps' own no longer come back when destroyed, and add 3 Threat, like the others. Only without wild ones (core destroyed, switched off, flat old maps) do new ones land there as before.
+- Raiders outside the way-finding map (02-flow.js) use trMarch: machines within 40 tiles first, else to the HQ, round landmarks.
+- Places are looked for a little every step (trWarm, 1.5 ms). Tests that need them at once call trWarm(1e6).
+- Saves of v2.62 to v2.69: freed land stays free, the others are placed anew, never where something is built.
