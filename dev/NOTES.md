@@ -1048,3 +1048,25 @@ Test: node dev/world-test.js [dir] [screenshot prefix].
 - The plateau (cluster() in js/01-world.js): two clusters of three iron, one of five copper, one of three coal; the three beside the HQ as before.
 - GEN_V 16: older saves keep their plateau and every chunk where something is built, a known fabricator stands or a ruin was seen (RG.solo, made by chSolo as before); clusters everywhere else. RG.built keeps new landmarks off what is built.
 - Test: node dev/cluster-test.js . [folder of an older game] [screenshot prefix] [stats|save|shot].
+
+## v2.74 – nested build menus (user, Dec 25: "Nest construction menus so the interface stays manageable" [gospel]; how they are grouped is [slop])
+- js/99-toolbar.js, TG.G: the bar has 9 buttons; Belts, Frame and Structure open a row (#tray) with their tools' own buttons above the bar. A new tool: make its button with mkTool, keep it in tbs, and add its key to a group in TG.G instead of to the bar. All hotkeys pick a nested tool directly, as before.
+- PC: the row shows as long as a tool of the group is in hand. Phone: from a tap on the group until a tool or the world is tapped; meanwhile the fire button, the view's legend and Threat are hidden (body.tr).
+- Build menu (js/36-buildmenu.js): family, group, piece. Groups are in BM_SUB. A new module still goes into BM_FAM; name it in BM_SUB too, or it lands in a last group, More. Families without an entry (Frames, Research, Control) show everything at once. Keys: three numbers, Backspace goes one level back.
+- uiPlace() counts the row as part of the bar's height.
+- Test: node dev/menu-test.js . (every tool and module by click and by keys, PC and phone).
+
+## v2.75 – radar (user, Dec 25: "radar (reveals map, indicates enemies on compass)") [gospel: those two things; all numbers and that it is a module are slop]
+- js/99-radar.js, module `radar` (Research, tier 2, top layer, open sky, 12 MW). Reach m.r grows 28 to 300 m in two minutes and is saved; no power = blind at once, the map stays uncovered.
+- MP.eyes (87-map.js) = more places in sight on the map; rdMarks puts one small red mark per 15 degrees on the compass (65-compass.js, CP.MAX 40, cpMark takes a size). The next raid's mark stays the big blinking one. Fabricators come from trReveal (99-territory.js), once a second; never call trAt for a whole range, it is slow.
+- Test: node dev/radar-test.js . [screenshot prefix] (70 s). Look B, the slab of eyes [gospel]; models/radar.
+
+## v2.76 – the Anvil, the Hammer and the Tide (user, Dec 25 [gospel]: names, story, both looks "B"; how it plays is [slop])
+- The Anvil (pod, light corrugated sheet) is the HQ in place of the landed dropship: js/38-hq.js (boxes HQB, one mirrored side, doors and intakes as before), js/37-hq-data.js, tx/hqhull_*. Six belt lanes, guns, bench and bay did not move. The blue of tx/hqhull_m is shade, not lamp light, so hqPut gets lamp 0 for the hull.
+- The Hammer (dropship) and the arm: js/99-hammer.js, js/99-hammer-data.js + tx/hammer_*, js/99-tide-data.js. A pose is {p, yaw, pitch, roll, k, main, dm}; drawn at TRUE heights (32-textured.js gives the key 'hammera' uLft 0). Damage 12..13 in vA.w = a big ship with wide soot (10..11 = machines).
+- Opening: hamIntro, 18.5 s, called by begin() for a new game only, not with /?all (tests) unless /?all&intro. Any key or tap skips it. The scene engine is SHP.fly (flyStart/flyStop in js/99-ship.js), shared with the flight at the end; the world stands still meanwhile. Without a saved game its files load before the start, otherwise in the background.
+- Crash site: hamAt(), about 800 m out, never near the core's direction; its block of 2 x 2 chunks is kept flat and free (same wraps as the core's). terrain.hk = which place; older saves pick one where nothing stands. Smoke shows the way (hamTick), marked once seen (220 m).
+- Guards: gd 2, tr 'ham', hired with 22% of Threat (7 to 45); beaten they stay away for 15 minutes. Then the three ship parts are fitted there with the Zapper from the backpack (END.fit); with all three END.ham.up = 1, it flies to orbit. Saves with all three fitted at the HQ have it in orbit at once.
+- Leaving: "Call the Hammer" at the HQ takes the place of warming up the engines (same five minutes, same waves), then it hovers over the Anvil; leave from the bay.
+- Models: python3 models/hq/game.py <work> anvil|hammer, models/structures/scripts/st_ps.jsx in Photoshop, models/hq/hq_pack.py <work>; models/hq/tide.py js/99-tide-data.js for the arm.
+- Tests: node dev/hammer-test.js . [prefix], dev/ship-test.js, dev/hq.js (its line "damage a second as before" fails since before this version).

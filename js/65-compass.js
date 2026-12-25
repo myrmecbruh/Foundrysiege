@@ -2,7 +2,7 @@
 // Picture: tx/compass.jpg, made in Blender and finished in Photoshop (models/compass). Bright on black, added over the scene.
 // Dial north = -Z = up on the minimap. The picture's corners hold the marker glyphs: home (upper left) and incoming wave (upper right).
 // It hangs above eye level, across the top of the screen (user, v1.80), and barely leans with your pitch, so it stays in view wherever you look. Visuals > Compass turns it off.
-const CP={ok:false,H:.42,LEAN:.03,UP:.03,A:.42,dy:0,RN:120,MAX:12,COL:[.42,.84,1],HOME:[1,.72,.25],HOT:[1,.25,.18],buf:null};
+const CP={ok:false,H:.42,LEAN:.03,UP:.03,A:.42,dy:0,RN:120,MAX:40,COL:[.42,.84,1],HOME:[1,.72,.25],HOT:[1,.25,.18],buf:null};
 function cpInit(){const VS=`#version 300 es
 layout(location=0)in vec3 aP;layout(location=1)in vec2 aT;layout(location=2)in vec3 aC;uniform vec3 uR,uU,uF;uniform vec2 uK;uniform float uY;out vec2 vT;out vec3 vC;
 void main(){float w=dot(aP,uF);vT=aT;vC=aC*smoothstep(.45,.95,w/length(aP.xz));gl_Position=vec4(dot(aP,uR)*uK.x,dot(aP,uU)*uK.y-uY*w,0.,w);}`,
@@ -18,10 +18,10 @@ precision mediump float;in vec2 vT;in vec3 vC;uniform sampler2D uS;uniform float
  const load=()=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>{const t=gl.createTexture(),an=gl.getExtension('EXT_texture_filter_anisotropic');gl.activeTexture(gl.TEXTURE7);gl.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,i);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);
   gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);if(an)gl.texParameteri(gl.TEXTURE_2D,an.TEXTURE_MAX_ANISOTROPY_EXT,8);gl.activeTexture(gl.TEXTURE0);ok(t)};i.onerror=()=>no(new Error('missing picture compass'));i.src='tx/compass.jpg'});
  txWait(txRetry(load,'compass').then(t=>{if(t){CP.tex=t;CP.ok=true}}))}
-// a marker hanging under the dial, its point up against it, at the bearing of world point (x,z); left = which corner glyph
-function cpMark(n,x,z,left,c,k){const dx=x-P.x,dz=z-P.z,d=Math.hypot(dx,dz);if(d<3||n>=CP.MAX)return n;const X=dx/d,Z=dz/d,u0=left?.02:.88,s=.042,r=.93,y=CP.H-.03;let at=(CP.RN+n)*48;
+// a marker hanging under the dial, its point up against it, at the bearing of world point (x,z); left = which corner glyph, z_ = size
+function cpMark(n,x,z,left,c,k,z_=1){const dx=x-P.x,dz=z-P.z,d=Math.hypot(dx,dz);if(d<3||n>=CP.MAX)return n;const X=dx/d,Z=dz/d,u0=left?.02:.88,s=.042*z_,r=.93,y=CP.H-.03;let at=(CP.RN+n)*48;
  for(const[a,b]of[[-1,0],[1,0],[1,1],[-1,0],[1,1],[-1,1]]){CP.buf.set([X*r-Z*a*s,y-b*2*s,Z*r+X*a*s,u0+(a+1)*.05,.88+b*.1,c[0]*k,c[1]*k,c[2]*k],at);at+=8}return n+1}
-function cpDraw(){if(!CP.ok||!VIS.comp)return;let n=0;n=cpMark(n,hq.cx*S,hq.cy*S,true,CP.HOME,1.5);const bl=.9+.7*Math.sin(performance.now()/220);for(const q of hotNests())n=cpMark(n,q.cx*S,q.cy*S,false,CP.HOT,bl);for(const[x,y]of endMarks())n=cpMark(n,x*S,y*S,false,[1,.3,.88],1.3);
+function cpDraw(){if(!CP.ok||!VIS.comp)return;let n=0;n=cpMark(n,hq.cx*S,hq.cy*S,true,CP.HOME,1.5);const bl=.9+.7*Math.sin(performance.now()/220);for(const q of hotNests())n=cpMark(n,q.cx*S,q.cy*S,false,CP.HOT,bl);for(const[x,y]of endMarks())n=cpMark(n,x*S,y*S,false,[1,.3,.88],1.3);if(typeof rdMarks==='function')n=rdMarks(n);
  const pt=P.pitch*(P.pitch>0?CP.UP:CP.LEAN),c=Math.cos(P.yaw),s=Math.sin(P.yaw),cp=Math.cos(pt),sp=Math.sin(pt),f=1/fovT(),U_=CP.u;
  gl.useProgram(CP.p);gl.uniform3f(U_.uR,c,0,-s);gl.uniform3f(U_.uU,s*sp,cp,c*sp);gl.uniform3f(U_.uF,-s*cp,sp,-c*cp);gl.uniform2f(U_.uK,f*VH/VW,f);gl.uniform1f(U_.uA,CP.A);gl.uniform1i(U_.uS,7);gl.uniform1f(U_.uY,2*CP.dy/VH);gl.uniform1f(U_.uO,0);
  gl.activeTexture(gl.TEXTURE7);gl.bindTexture(gl.TEXTURE_2D,CP.tex);gl.bindVertexArray(CP.vao);gl.bindBuffer(gl.ARRAY_BUFFER,CP.vb);const o=CP.RN*48;if(n)gl.bufferSubData(gl.ARRAY_BUFFER,o*4,CP.buf.subarray(o,o+n*48));

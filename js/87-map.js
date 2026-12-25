@@ -3,8 +3,9 @@
 // Fog: MP.seen holds, for every chunk somebody has been near, 12 x 12 cells of MPC x MPC tiles; 1 = uncovered. Players uncover MP.R tiles round them, finished buildings MP.RB.
 //   It belongs to the world in a save (SV_W.seen), so players of one world will share it. Saves without it start with what stands near their buildings.
 // What is uncovered but out of sight now is drawn darker and shows no drones. The land comes from the map's seed (chColour), so places left long ago can be drawn without loading them.
+// MP.eyes: more places in sight, [x, y, tiles], set by the radars (99-radar.js).
 // The game keeps running while the map is open. The minimap has no fog.
-const MPC=4,MN=CS/MPC,MP={open:false,seen:new Map(),done:new WeakSet(),rev:0,R:48,RB:14,x:0,y:0,z:0,ZMIN:.5,ZMAX:16,tile:new Map(),seed:null,lit:new Set(),litK:'',mask:null,mk:'',relock:false,ptr:new Map(),fog:null,wisp:null,marks:null,left:false};
+const MPC=4,MN=CS/MPC,MP={open:false,seen:new Map(),done:new WeakSet(),rev:0,R:48,RB:14,x:0,y:0,z:0,ZMIN:.5,ZMAX:16,tile:new Map(),seed:null,lit:new Set(),litK:'',mask:null,mk:'',relock:false,ptr:new Map(),fog:null,wisp:null,marks:null,left:false,eyes:[]};
 const mpCell=(x,y)=>Math.floor(y/MPC)*65536*4+Math.floor(x/MPC);
 function mpSeen(x,y){const a=MP.seen.get(chK(Math.floor(x/CS),Math.floor(y/CS)));return!!a&&!!a[Math.floor(mod(y,CS)/MPC)*MN+Math.floor(mod(x,CS)/MPC)]}
 // every cell whose middle lies within r tiles of a place
@@ -46,7 +47,7 @@ function mpBlur(a,w,h,r){const t=new Float32Array(a.length),o=new Float32Array(a
  for(let y=0;y<h;y++){const q=y*w;let s=0;for(let i=-r;i<=r;i++)s+=a[q+cl(i,w-1)];for(let x=0;x<w;x++){t[q+x]=s/n;s+=a[q+cl(x+r+1,w-1)]-a[q+cl(x-r,w-1)]}}
  for(let x=0;x<w;x++){let s=0;for(let i=-r;i<=r;i++)s+=t[cl(i,h-1)*w+x];for(let y=0;y<h;y++){o[y*w+x]=s/n;s+=t[cl(y+r+1,h-1)*w+x]-t[cl(y-r,h-1)*w+x]}}return o}
 function mpMask(x0,y0,x1,y1){const st=MP.z<1?2:1,u=MPC*st,gx=Math.floor(x0/u/8)*8-8,gy=Math.floor(y0/u/8)*8-8,w=Math.ceil(x1/u/8)*8+8-gx,h=Math.ceil(y1/u/8)*8+8-gy;
- const lk=MP.rev+':'+blds.length+':'+chFocus().map(p=>mpCell(p[0]/S,p[1]/S));if(lk!==MP.litK){MP.litK=lk;const L=MP.lit=new Set(),f=(i,j)=>L.add(j*65536*4+i);for(const p of chFocus())mpRound(p[0]/S,p[1]/S,MP.R,f);const got=new Set();for(const b of blds){if(b.ghost||b.dead)continue;const k=mpCell(b.cx,b.cy);if(b!==hq&&got.has(k))continue;got.add(k);mpRound(b.cx,b.cy,mpR(b),f)}}
+ const lk=MP.rev+':'+blds.length+':'+chFocus().map(p=>mpCell(p[0]/S,p[1]/S))+':'+MP.eyes.join('|');if(lk!==MP.litK){MP.litK=lk;const L=MP.lit=new Set(),f=(i,j)=>L.add(j*65536*4+i);for(const p of chFocus())mpRound(p[0]/S,p[1]/S,MP.R,f);const got=new Set();for(const b of blds){if(b.ghost||b.dead)continue;const k=mpCell(b.cx,b.cy);if(b!==hq&&got.has(k))continue;got.add(k);mpRound(b.cx,b.cy,mpR(b),f)}for(const q of MP.eyes)mpRound(q[0],q[1],q[2],f)}
  const key=[gx,gy,w,h,st,lk].join();if(key===MP.mk)return MP.mask;MP.mk=key;const a=new Float32Array(w*h),d=new Float32Array(w*h);
  for(let j=0;j<h;j++)for(let i=0;i<w;i++){const X=(gx+i)*st,Y=(gy+j)*st,cx=Math.floor(X/MN),cy=Math.floor(Y/MN),q=MP.seen.get(chK(cx,cy));if(q&&q[(Y-cy*MN)*MN+X-cx*MN]){if(!MP.lit.has(Y*65536*4+X))d[j*w+i]=1}else a[j*w+i]=1}
  const pic=(v,r,m)=>{v=mpBlur(v,w,h,r);const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d'),im=g.createImageData(w,h);for(let i=0;i<v.length;i++)im.data[i*4+3]=Math.min(1,v[i]*m)*255;g.putImageData(im,0,0);return c};
