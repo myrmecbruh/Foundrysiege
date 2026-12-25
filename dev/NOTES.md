@@ -954,5 +954,5 @@ Test: node dev/world-test.js [dir] [screenshot prefix].
 - dev/nodraw.js switches off the draw calls in tests that don't look at the picture: loading no longer runs out of time. sound, mixer, water-sound, sound-cost and sound-world tests use it. Run them one at a time: together they run out of memory, and held-trigger checks flicker.
 - Those tests knew an older game: a saved game asks before a new one starts, aim must add gY() out in the regions, the menu button pauses, raised inputs need IVH, the ending is endShow().
 
-## vNEXT – HQ smelting back to 15 a minute
+## v2.58 – HQ smelting back to 15 a minute
 - User [gospel] (Dec 25): "HQ cannot smelt faster." 15 ore a minute at every tier; don't speed it up again.
