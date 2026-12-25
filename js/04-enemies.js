@@ -7,7 +7,7 @@ function rectD(e,b){const tx=Math.max(b.x,Math.min(b.x+b.fw,e.x)),ty=Math.max(b.
 // how near you must be for it to come after you, in tiles; hunters see further (85-evolve.js)
 const foeSee=e=>(EN[e.t].fly?3:5)+(EN[e.t].see||0);
 function updEnemy(e,dt){if(e.hit>0)e.hit-=dt;
- const px=P.x/S,py=P.z/S,pw=P.dead>0?99:Math.hypot(px-e.x,py-e.y),see=foeSee(e),pd=pw<see&&!EN[e.t].fly&&plCross(e.x,e.y,px,py)?99:pw; // not up or down a cliff
+ const px=P.x/S,py=P.z/S,pw=P.dead>0||P.y>2.6&&P.ground&&!EN[e.t].fly?99:Math.hypot(px-e.x,py-e.y),see=foeSee(e),pd=pw<see&&!EN[e.t].fly&&plCross(e.x,e.y,px,py)?99:pw; // not up or down a cliff
  const far=pd>=5&&pd<see&&!EN[e.t].fly?Math.floor(e.y+(py-e.y)/pd*.8)*W+Math.floor(e.x+(px-e.x)/pd*.8):-1; // a hunter's next tile: rock sends it the usual way, a machine is bitten
  if(pd<see&&!(far>=0&&rock.get(far))){const w=far>=0&&enB(far);if(w)return bite(e,w,dt);if(pd<.45+EN[e.t].r){e.ac-=dt;e.hd=Math.atan2(py-e.y,px-e.x);if(e.ac<=0){e.ac=EN[e.t].rate;hurtPlayer(EN[e.t].dmg*.6,e)}}else moveTo(e,px,py,dt);return}
  if(EN[e.t].fly){if(!e.tg||e.tg.dead){let best=hq,bd=1e9;for(const b of blds)if(b.t==='turret'||b.t==='tesla'){const d=(b.cx-e.x)**2+(b.cy-e.y)**2;if(d<bd){bd=d;best=b}}e.tg=best}

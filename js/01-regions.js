@@ -7,9 +7,10 @@
 //   Table mountains are one or two tiers high, always with ramps, and never touch each other: each keeps inside its own chunk or block of 2 x 2 chunks, so nobody can get shut in.
 // RG.dep: the regions have deposits of their own (v2.03+); RG.keep: chunks somebody had already built in when they came, which stay as they were.
 // RG.spare: tiles [x, y, w, h] built on before v2.04, where no landmark may reach (their shape was only guessed at until then).
+// RG.solo: chunks that keep their single deposits because somebody had built there before the clusters (v2.73), RG.built: those tiles, for landmarks that would now grow elsewhere.
 // Saves from before v1.91 with something built out there keep the old flat land (RG.on = false), see svApply.
 const RG_ORE=[null,'sap','shell','quartz','salt','lode','ember']; // what each region is dug for (89-deposits.js)
-const RG={on:false,dep:true,keep:new Set(),spare:[],C:150,T:7,home:[HW/2,HH/2],cell:new Map(),land:new Map(),seed:null}; // C: tiles between region middles, T: metres a tier
+const RG={on:false,dep:true,keep:new Set(),spare:[],solo:new Set(),built:[],C:150,T:7,home:[HW/2,HH/2],cell:new Map(),land:new Map(),seed:null}; // C: tiles between region middles, T: metres a tier
 const rgNs=(x,y,s)=>{x/=s;y/=s;const a=Math.floor(x),b=Math.floor(y);x-=a;y-=b;x=x*x*(3-2*x);y=y*y*(3-2*y);const h=a*7919+b*104729,p=hash(h),q=hash(h+7919),r=hash(h+104729),t=hash(h+112648);return(p*(1-x)+q*x)*(1-y)+(r*(1-x)+t*x)*y}; // vnoise without the small functions, about twice as fast
 const RG_N=6,RG_RING1=[1,2,3,1,2,3,1,2],RG_FAR=[6,4,6,5,1,6,2,3];
 const rgHome=(cx,cy)=>cx>=-FM/CS&&cy>=-FM/CS&&cx<(HW+FM)/CS&&cy<(HH+FM)/CS; // chunks of the plateau map
@@ -99,7 +100,10 @@ function rgTick(){if(!PL.on)return;const G=gl,a=Math.floor(P.x/CM),b=Math.floor(
    if(RG.land.size>1000)for(const q of RG.land.keys()){const f=typeof q==='string'?q[0]:'',c=f?+q.slice(1):q,m=f&&'bwsk'.includes(f)?2:1,y=Math.round(c/65536),x=c-y*65536;if(Math.max(Math.abs(x*m-a),Math.abs(y*m-b))>CH_LAND+3)RG.land.delete(q)}} // forget what is far behind, never everything at once
   const t=performance.now();while((RG.wg||RG.wl.length)&&performance.now()-t<2){if(!RG.wg)RG.wg=rgWarm(...RG.wl.pop());if(RG.wg.next().done)RG.wg=null}}
  for(const[k,m]of RG.mesh)if(m.id!==id||Math.abs(m.cx-a)>CH_SEEN||Math.abs(m.cy-b)>CH_SEEN){G.deleteVertexArray(m.vao);G.deleteBuffer(m.vb);G.deleteBuffer(m.ib);RG.mesh.delete(k)}}
-function*rgWarm(cx,cy){if(!RG.land.has(chK(cx,cy)))yield*rgLandG(cx,cy);yield;chNodes(cx,cy)}
+function*rgWarm(cx,cy){if(!RG.land.has(chK(cx,cy)))yield*rgLandG(cx,cy);yield;
+ if(RG.on&&!chNd.has(chK(cx,cy)))for(let y=cy-mod(cy,2),b=0;b<2;b++)for(let x=cx-mod(cx,2),a=0;a<2;a++){if(!RG.land.has(chK(x+a,y+b)))yield*rgLandG(x+a,y+b);yield}
+ if(RG.on&&RG.dep){const bx=Math.floor(cx/2),by=Math.floor(cy/2),b='b'+chK(bx,by),o=mapSeed;if(chNdS===o&&!chNd.has(b)){const q=yield*clBlockG(bx,by);if(mapSeed===o&&chNdS===o)chNd.set(b,q)}} // clusters of ore are chosen for four chunks at a time
+ chNodes(cx,cy)}
 const rgUb=new Float32Array(CM*CM),rgUc=new Float32Array(CM*CM*2),rgU1=new Uint8Array(RG_WT*RG_WT*4),rgU2=new Uint8Array(RG_WT*RG_WT*4);
 function rgUp(cx,cy,id){const G=gl,x=mod(cx,CH_N),y=mod(cy,CH_N),home=rgHome(cx,cy),L=home?null:rgLand(cx,cy);
  if(home){const x0=(cx*CS+FM)*2,y0=(cy*CS+FM)*2;for(let j=0;j<CM;j++)rgUb.set(PL.h.subarray((y0+j)*PL.nx+x0,(y0+j)*PL.nx+x0+CM),j*CM)}else if(L)for(let j=0;j<CM;j++)rgUb.set(L.h.subarray(j*(CM+1),j*(CM+1)+CM),j*CM);else rgUb.fill(-PL.H);

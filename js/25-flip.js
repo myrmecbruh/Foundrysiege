@@ -29,7 +29,7 @@ const _flSetTool=setTool;setTool=function(t){_flSetTool(t);if(flipOn&&PRESET[t])
 const _flFramePanel=framePanel;framePanel=function(b){let h=_flFramePanel(b);if(b.mods&&b.mods.length)h+=`<div class="row"><button data-a="flip">Flip (mirror)</button></div>`;return h};
 $('info').addEventListener('click',e=>{const bt=e.target.closest('button');if(bt&&bt.dataset.a==='flip'&&infoB){flipBld(infoB);lastInfo='';renderInfo()}});
 // frames (and blueprints with a drill) snap over a nearby ore node, like the Miner preset does
-const _snapSpec=spec;spec=function(){const s=_snapSpec();if(!s)return s;const p=PRESET[tool],drillBp=p&&p.bp&&p.m.some(m=>m[0]==='drill');if(!(FR[tool]||drillBp))return s;
+const _snapSpec=spec;spec=function(){const s=_snapSpec();if(!s)return s;const p=PRESET[tool],drillBp=p&&p.bp&&p.m.some(m=>m[0]==='drill');if(!(FR[tool]||drillBp)||aim.fl)return s;
  const[fw,fh]=fpOf(tool,s.d);let best=null,bd=9;
  // a blueprint with a drill lines the drill itself up with the nearest ore node its outline touches
  if(drillBp){const q=bpDrills(tool,s.d)[0];bd=99;for(const n of nodes){const i=n[1]*W+n[0];if(!ore.get(i)||grid.get(i)||n[0]<s.x-1||n[0]>s.x+fw||n[1]<s.y-1||n[1]>s.y+fh)continue;const e=Math.hypot(n[0]-s.x-q[0],n[1]-s.y-q[1]);if(e<bd){bd=e;best=n}}return best?Object.assign({},s,{x:best[0]-q[0],y:best[1]-q[1]}):s}for(const n of nodes){const i=n[1]*W+n[0];if(!ore.get(i)||grid.get(i))continue;

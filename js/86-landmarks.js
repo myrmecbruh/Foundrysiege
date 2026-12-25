@@ -64,7 +64,7 @@ function*rgMarksDo(cx,cy,key){const l=[],done=l=>{RG.land.set(key,l);RG.part.del
    if(put&&put.wall&&!rgFits(put,cx,cy,N,L))put=null;if(!put)continue;l.push(put);
    if(K.row)rgRow(put,K,a).forEach(m=>{const f=m.feet[0];if(level(f[0],f[1],f[2],.1)&&rgOpen(f[0],f[1])<2&&!l.some(o=>o.feet.some(g=>Math.hypot(f[0]-g[0],f[1]-g[1])<f[2]+g[2]+1))&&rgFits(m,cx,cy,N,L))l.push(m)})}}
  const ru=l.find(m=>m.ru);if(ru){yield;const w=ruWay(ru);for(let i=l.length;i--;)if(l[i]!==ru&&l[i].wall&&rgTiles(l[i]).some(([x,y])=>w.has(y*W+x)))l.splice(i,1)} // nothing grows across the way to a ruin's hatch
- if(RG.spare.length){const g=l.filter(m=>!m.wall||!RG.spare.some(([a,b,w,h])=>{for(let y=b;y<b+h;y++)for(let x=a;x<a+w;x++)if(rgOver(m,x,y)<8)return true;return false}));return done(g)} // somebody had built there before landmarks got their true shape
+ const sp=RG.solo.has(chK(cx,cy))?RG.spare:RG.spare.concat(RG.built);if(sp.length){const g=l.filter(m=>!m.wall||!sp.some(([a,b,w,h])=>{for(let y=b;y<b+h;y++)for(let x=a;x<a+w;x++)if(rgOver(m,x,y)<8)return true;return false}));return done(g)} // somebody had built there before landmarks got their true shape
  return done(l)}
 // ---- Glass Surf: which way the sea ran (one way for the whole map, bending a little from place to place; radians, 0 = +x, PI/2 = +z), and how far it is to the nearest front, `gap` metres apart ----
 function rgTide(x,z){const o=Math.abs(mapSeed)%7919;return hash(o+17)*2*PI+(rgNs(x+o,z+o+400,260)-.5)*.9}
