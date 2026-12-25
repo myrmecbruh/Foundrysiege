@@ -1048,3 +1048,10 @@ Test: node dev/world-test.js [dir] [screenshot prefix].
 - The plateau (cluster() in js/01-world.js): two clusters of three iron, one of five copper, one of three coal; the three beside the HQ as before.
 - GEN_V 16: older saves keep their plateau and every chunk where something is built, a known fabricator stands or a ruin was seen (RG.solo, made by chSolo as before); clusters everywhere else. RG.built keeps new landmarks off what is built.
 - Test: node dev/cluster-test.js . [folder of an older game] [screenshot prefix] [stats|save|shot].
+
+## v2.74 – nested build menus (user, Dec 25: "Nest construction menus so the interface stays manageable" [gospel]; how they are grouped is [slop])
+- js/99-toolbar.js, TG.G: the bar has 9 buttons; Belts, Frame and Structure open a row (#tray) with their tools' own buttons above the bar. A new tool: make its button with mkTool, keep it in tbs, and add its key to a group in TG.G instead of to the bar. All hotkeys pick a nested tool directly, as before.
+- PC: the row shows as long as a tool of the group is in hand. Phone: from a tap on the group until a tool or the world is tapped; meanwhile the fire button, the view's legend and Threat are hidden (body.tr).
+- Build menu (js/36-buildmenu.js): family, group, piece. Groups are in BM_SUB. A new module still goes into BM_FAM; name it in BM_SUB too, or it lands in a last group, More. Families without an entry (Frames, Research, Control) show everything at once. Keys: three numbers, Backspace goes one level back.
+- uiPlace() counts the row as part of the bar's height.
+- Test: node dev/menu-test.js . (every tool and module by click and by keys, PC and phone).

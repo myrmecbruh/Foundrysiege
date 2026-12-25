@@ -35,5 +35,5 @@ const HOTKEY_LBL=['1','2','3','4','5','6','7'];
 addEventListener('keydown',e=>{if(!started||e.target&&e.target.tagName==='INPUT')return;const k=e.key.toLowerCase();if(bmKey(k)){e.stopImmediatePropagation();e.preventDefault();return}
  if(/^[0-9=\-]$/.test(k)){e.stopImmediatePropagation();const i=k==='0'?9:+k-1;if(i>=0&&HOTBAR[i])HOTBAR[i]()}
  if(k==='c'&&!e.repeat)craftMissing();if(k==='g'&&!e.repeat&&!over)packThem()},true);
-// mouse wheel cycles the visible tools only
-{const order=()=>['gun','belt','pipe',frShape,'module'].concat(BPS.length?[bpKey(bpCur||BPS[0].id)]:[]).concat(['wall','split','junc','bmot',stTool,'del']);gc.addEventListener('wheel',e=>{e.stopImmediatePropagation();e.preventDefault();const o=order(),i=o.indexOf(FR[tool]?frShape:STT[tool]?stTool:tool),n=o[(Math.max(0,i)+(e.deltaY>0?1:o.length-1))%o.length];setTool(n)},{capture:true,passive:false})}
+// mouse wheel cycles the tools in the order of the bar
+{const order=()=>['gun','belt','split','junc','bmot','pipe',frShape,'module'].concat(BPS.length?[bpKey(bpCur||BPS[0].id)]:[]).concat([stTool,'wall','del']);gc.addEventListener('wheel',e=>{e.stopImmediatePropagation();e.preventDefault();const o=order(),i=o.indexOf(FR[tool]?frShape:STT[tool]?stTool:tool),n=o[(Math.max(0,i)+(e.deltaY>0?1:o.length-1))%o.length];setTool(n)},{capture:true,passive:false})}
