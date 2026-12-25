@@ -5,16 +5,16 @@ const RANGE_MM=[-194,56,-32,-214,56,-45,-209,70,-31,-588,56,-7,-588,56,7,-571,70
 function rangeMesh(){if(MESH.rangem)return;const g=Gm();for(let i=0;i<RANGE_MM.length;i+=9){const v=j=>[0,1,2].map(k=>RANGE_MM[i+j*3+k]/1000);tri(g,v(0),v(1),v(2))}mesh('rangem',g)} // built on first use: initGL runs after this file loads
 // everything a new node could draw power from: the HQ, powered relays, powered hookups
 function pwSources(skip){const out=[{hq:1,p:[hq.cx*S,hq.cy*S]}];for(const b of blds){if(b===skip||!b.mods||b.ghost||b.dead||!(b.npf>0))continue;
-  for(const m of b.mods)if(!m.ghost&&!m.ko&&(m.k==='relay'||m.k==='power')){const w=slotW(b,m.vx[0]);out.push({relay:m.k==='relay',p:[w[0],w[2]]})}}return out}
+  for(const m of b.mods)if(!m.ghost&&!m.ko&&(m.k==='relay'||m.k==='power')){const w=slotW(b,m.vx[0]);out.push({relay:m.k==='relay',r:relR(m),p:[w[0],w[2]]})}}return out}
 // metres still missing between a point and the nearest power source's reach; 0 or less = it links
-function pwGap(x,z,relay,src){let g=1e9;for(const s of src)g=Math.min(g,Math.hypot(s.p[0]-x,s.p[1]-z)-(s.hq?HQ_R:s.relay||relay?RELAY_R:3.2));return g}
-const pwNodes=(b,ghosts)=>b.mods.filter(m=>(m.k==='relay'||m.k==='power')&&!m.ko&&(ghosts||!m.ghost)).map(m=>{const w=slotW(b,m.vx[0]);return[w[0],w[2],m.k==='relay']});
+function pwGap(x,z,relay,src){let g=1e9;for(const s of src)g=Math.min(g,Math.hypot(s.p[0]-x,s.p[1]-z)-(s.hq?Math.max(HQ_R,relay?+relay+4:0):s.relay||relay?Math.max(s.relay?s.r||RELAY_R:0,relay?+relay===1?RELAY_R:+relay:0):3.2));return g}
+const pwNodes=(b,ghosts)=>b.mods.filter(m=>(m.k==='relay'||m.k==='power')&&!m.ko&&(ghosts||!m.ghost)).map(m=>{const w=slotW(b,m.vx[0]);return[w[0],w[2],m.k==='relay'?relR(m):0]});
 const pwFar=g=>Math.max(1,Math.ceil(g))+' m out of reach';
 function pwDead(b){const s=pwSources(b),g=Math.min(1e9,...pwNodes(b).map(n=>pwGap(n[0],n[1],n[2],s)));return'No power'+(g>0&&g<1e9?': '+pwFar(g):'')}
 const pwPlanning=()=>!!(FR[tool]||PRESET[tool]&&FR[PRESET[tool].fr]||tool==='module'&&(modK==='relay'||modK==='power'));
 // ---------- the outline ----------
 let pwLine=[],pwSig='';
-function pwOutline(){const cs=pwSources().filter(s=>s.hq||s.relay).map(s=>[s.p[0],s.p[1],s.hq?HQ_R:RELAY_R]),sig=cs.join('|');if(sig===pwSig)return pwLine;pwSig=sig;pwLine=[];
+function pwOutline(){const cs=pwSources().filter(s=>s.hq||s.relay).map(s=>[s.p[0],s.p[1],s.hq?HQ_R:s.r]),sig=cs.join('|');if(sig===pwSig)return pwLine;pwSig=sig;pwLine=[];
  for(const c of cs){const n=Math.round(2*PI*c[2]/2.2);for(let i=0;i<n;i++){const a=i/n*2*PI,x=c[0]+Math.cos(a)*c[2],z=c[1]+Math.sin(a)*c[2];
    if(cs.some(o=>o!==c&&(Math.hypot(o[0]-x,o[1]-z)<o[2]-.01)))continue;pwLine.push([x,z,-a-PI/2])}}return pwLine} // the arrow (+z of the model) points at the powered side
 const PW_COL=hx('#fdd343'),_pwCables=drawCables;drawCables=function(){_pwCables();if(!started||over||P.dead>0||!pwPlanning()&&VMD.m!=='power')return;rangeMesh();

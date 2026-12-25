@@ -55,7 +55,7 @@ function lfGive(r,q){const{b,l,f,t}=r;IVC=q.iv;let ok;
  if(r.out){ok=!!t&&!t.dead&&laneAt(l[0],l[1])===t&&accept(t,q.k,l[0]-DX[f],l[1]-DY[f]);if(ok&&r.p.k!=='drop'&&t.t==='belt')t.p=Math.min(1,r.p.q+Math.max(0,lfU(r,q)-r.p.end))}
  else{lfPass=true;r.L.q.shift();try{ok=frameAccept(b,q.k,l[0],l[1])}finally{lfPass=false}r.L.q.unshift(q)}
  IVC=null;if(ok)r.L.q.shift();return ok}
-function lfStep(r,dt){const L=r.L;if(r.m.ko)return;const er=((time*BS-L.ph)%.25+.375)%.25-.125;let go=dt*BS*(1+Math.max(-.15,Math.min(.15,er*6)));if(Math.abs(er)<1e-9)go=dt*BS;
+function lfStep(r,dt){const L=r.L;if(r.m.ko)return;const v=BS*(r.t&&r.t._fast||1)/* as fast as its belt */,er=((time*v-L.ph)%.25+.375)%.25-.125;let go=dt*v*(1+Math.max(-.15,Math.min(.15,er*6)));if(Math.abs(er)<1e-9)go=dt*v;
  const q=L.q[0],E=lfEnd(r);L.halt=false;if(q){const u=lfU(r,q);
   // an item still waiting on the lane below keeps three quarters of a metre clear behind it
   if(r.out&&r.p.k!=='drop'&&r.t&&r.t.it){const m=r.p.end+Math.min(0,r.t.p-.75-r.p.q);if(u+go>m){go=Math.max(0,m-u);L.halt=!go}}
