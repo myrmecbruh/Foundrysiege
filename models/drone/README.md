@@ -10,3 +10,7 @@ Second round (user, Dec 24: "tri-copter with folding hybrid landing gear/pickup 
 4. Shadow: `scripts/drone_shade.py`, then `models/enemy_fx/fx_shadow.jsx`, to `tx/fx_shade_drone.png`.
 
 To put another look in the game: bake it with its letter, and change `DR_P` in js/97-drones.js to that look's SPEC (places of the ducts and the probe).
+
+## Ground drone (user, Dec 25: "Desynced style")
+
+`scripts/walker.py` holds three looks, on the picker as `walker` A mule, B crab, C rover: `designs=walker.py extra=walker_look.py looks=A,B,C views= m=` gives stills of each, empty (`walk`) and with a battery and goods (`load`). Pieces are drawn at their joints, ready to be moved by the game. Waiting for a pick, not baked, not in the game.
