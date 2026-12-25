@@ -907,6 +907,11 @@ Test: node dev/world-test.js [dir] [screenshot prefix].
 - Counted in END.st, saved inside world.ending. Saves from before take the steps they already have without a message. endRows() (also on the card of an ending) lists the numbers.
 - Test: node dev/stats-test.js . [picture prefix] (1 min).
 
-## v2.50 – belts that stall at a raised port (found by the tutorial test on maps 42 and 7654321)
+## v2.50 – sounds of liquids
+- js/99-water-sound.js: 4 times a second it samples land already made within 42 m (never builds land) and runs one loop per kind: w_lap (lakes and ponds), w_stream (valleys), w_lava, w_ferro (by region kind 6 and 5), heard from where most of it is (wkLoops, 2 at most).
+- p_splash on going in; p_wade, one unbroken loop that follows WTW.k (no strokes: the body stays a mystery); acFloor gives null under the surface so ground loops stop.
+- Recipes: make/r_liquid.py. Test: dev/water-sound-test.js.
+
+## v2.51 – belts that stall at a raised port (found by the tutorial test on maps 42 and 7654321)
 - A belt climbs 1 m per metre of straight belt, corners don't count, and junctions and routers end the stretch. Too short, it stalled after one 3 s toast. evFarAt(b), evFarTxt(r) in 97-elevated.js: the machine's panel and the tutorial's ore step keep saying it.
 - tutorial-test.js routes straight runs into raised inputs and keeps the way into both smelters open. Maps 42, 7654321 and 1234567 pass.
