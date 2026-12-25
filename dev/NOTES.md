@@ -1055,3 +1055,12 @@ Test: node dev/world-test.js [dir] [screenshot prefix].
 - Build menu (js/36-buildmenu.js): family, group, piece. Groups are in BM_SUB. A new module still goes into BM_FAM; name it in BM_SUB too, or it lands in a last group, More. Families without an entry (Frames, Research, Control) show everything at once. Keys: three numbers, Backspace goes one level back.
 - uiPlace() counts the row as part of the bar's height.
 - Test: node dev/menu-test.js . (every tool and module by click and by keys, PC and phone).
+
+## v2.75 – Rovers: ground drones that carry and build (user, Dec 25) [gospel]; every number is [slop]
+- User: "Desynced style. (Ground pathing till upper tiers, they hold a charge within power range, module(s) on their backs). To compensate, items in your pack cannot stack - drones carry most resources. Belts get ghosts, drones drag build items to them." Orders: "Own work, plus your orders". Look C (rover) of three. Still to come: hauler and back modules, then flight at tier 3 (design doc in the project).
+- js/99-crew.js: CW.L the drones, CW.P heaps of parts, CW.gh ghosts that lack something. cwPath (A* over tile and storey), cwEdge (one step: walls, ramps, belts), cwReach (can a drone get there, kept on the ghost as o._cw), cwThink (picks work), cwJob, cwOrder. A drone hands parts over from 2.9 m aside and up to 6 m up or down.
+- Everything placed is a ghost now. CW_SELF (belt, pipe, junction, router, belt motor, wall, structures) finishes by itself once paid; frames and modules wait for the Zapper. New buildings: decide which of the two. Code that looks at neighbours must leave ghosts out: laneNb already does, for structures use stB() and stFlB().
+- Parts that go back to the player: partsBack(k,n,o), never packAdd or inv by hand. What doesn't fit goes to the HQ stock near it, else on a heap at o. What a ghost or a module still lacks: ghostOwed(b), modOwed(m); m.got holds what was already brought.
+- STACK is 1: the pack holds 20 single items. Old saves: the overflow goes to the HQ stock, two Rovers are waiting.
+- ?built in the address: the old rules for tests (everything finished at once, no drones, stacks of 50). All tests but crew, tutorial, save, turn, load, ui-audit and menu use it.
+- Tests: node dev/crew-test.js, dev/tutorial-test.js; pictures: node dev/crew-shots.js prefix.

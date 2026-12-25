@@ -41,7 +41,7 @@ const srv=http.createServer((q,r)=>{let u=decodeURIComponent(q.url.split('?')[0]
   // liquid metal, enemies, losing them, crafting one
   const lm=inv.lm||0;lqDrop(X,Y,7,time,0);t=run(60,()=>(inv.lm||0)===lm+7);ok('it fetches liquid metal',t>0,t.toFixed(1));for(const d of CW.L)d.hp=-99;run(1);ok('lost ones are gone',!CW.L.length);run(46);ok('the HQ makes a free one',CW.L.length===1);Object.assign(inv,{kit:3,motor:9,gear:9,ic:3});wbQ=['rover'];run(17);ok('the workbench makes another',CW.L.length===2&&inv.rover===0);
   const tt=performance.now();for(let i=0;i<900;i++)step(1/30);ok('30 s of game in',true,((performance.now()-tt)|0)+' ms, searches '+CW.q);
-  P.x=CW.L[0].x+3;P.z=CW.L[0].z;sel=CW.L[0];infoB=sel;hud();ok('its panel',/Own work/.test(document.getElementById('info').textContent),document.getElementById('info').textContent.slice(0,120)+' '+(sel&&sel.dead)+' '+!!infoB);
+  P.x=CW.L[0].x+3;P.z=CW.L[0].z;sel=CW.L[0];infoB=sel;hud();ok('its panel',document.getElementById('info').offsetHeight>60&&/Own work/.test(document.getElementById('info').textContent),document.getElementById('info').textContent.slice(0,120)+' '+(sel&&sel.dead)+' '+!!infoB);
   render(time,.03);
   }catch(e){L.push('FAIL EXC '+e.stack)}return L});
  console.log(r.join('\n'));console.log(errs.join('\n')||'no errors');await b.close();srv.close();process.exit(errs.length||r.some(l=>l.startsWith('FAIL'))?1:0)});

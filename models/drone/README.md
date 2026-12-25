@@ -14,3 +14,5 @@ To put another look in the game: bake it with its letter, and change `DR_P` in j
 ## Ground drone (user, Dec 25: "Desynced style")
 
 `scripts/walker.py` holds three looks, on the picker as `walker` A mule, B crab, C rover: `designs=walker.py extra=walker_look.py looks=A,B,C views= m=` gives stills of each, empty (`walk`) and with a battery and goods (`load`). Pieces are drawn at their joints, ready to be moved by the game. Waiting for a pick, not baked, not in the game.
+
+Picked: C, the Rover (in the game since v2.75). `scripts/rover.py` is its low poly version, `run_all.py R` bakes and packs it (body, two arms, wheel, and a simple shape of each for far away), `make_shadow.ps1` finishes the shadow in Photoshop. Results: js/99-crew-data.js, tx/rover_c/n/m.jpg, tx/fx_shade_rover.png. The workbench picture tx/rover.webp is walker_look.py's `walkC_f.png`, cropped to 96 px.
