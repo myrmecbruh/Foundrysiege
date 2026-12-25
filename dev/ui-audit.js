@@ -14,7 +14,7 @@ const srv=http.createServer((q,r)=>{let u=decodeURIComponent(q.url.split('?')[0]
   await pg.goto(`http://localhost:${srv.address().port}/?all`,{waitUntil:'commit'});if(out){await pg.waitForSelector('#lchg');await pg.waitForTimeout(700);await pg.screenshot({path:out+s.n+'-0load.jpg',quality:80,type:'jpeg'})}
   await pg.waitForFunction(()=>!document.getElementById('load'),null,{timeout:180000});
   const step=async(n,f)=>{try{await pg.evaluate(f)}catch(e){errs.push(n+': '+e.message)}
-   const r=await pg.evaluate(()=>{const Q=['#hud .chip','#ctl button','.tutg','#goal','#mm','#thr','#fps','#vmb','#vml','#needs','#bpl','#info','#act','#hint','#bar','#bm','.toast','#vmw','#sndp','#mix','#dbg','#om .oc','#ov .card','#map .mpb','#map .mpk'],L=[],R=[];
+   const r=await pg.evaluate(()=>{const Q=['#hud .chip','#ctl button','.tutg','#goal','#mm','#thr','#fps','#vmb','#vml','#needs','#bpl','#info','#act','#hint','#bar','#tray','#bm','.toast','#vmw','#sndp','#mix','#dbg','#om .oc','#ov .card','#map .mpb','#map .mpk'],L=[],R=[];
      const loc=e=>{const b=e.getBoundingClientRect(),u=SCR.ui;return SCR.rot?{left:b.top,right:b.bottom,top:SCR.pw-b.right,bottom:SCR.pw-b.left,width:b.height,height:b.width}:{left:b.left/u,right:b.right/u,top:b.top/u,bottom:b.bottom/u,width:b.width/u,height:b.height/u}};
      const vis=e=>{const c=getComputedStyle(e);return c.display!=='none'&&c.visibility!=='hidden'&&e.offsetWidth>0&&e.textContent.trim()+e.tagName!=='DIV'};
      const modal=[...document.querySelectorAll('#om,#ov,#map,#sndp,#mix')].find(e=>getComputedStyle(e).display!=='none');
@@ -36,8 +36,9 @@ const srv=http.createServer((q,r)=>{let u=decodeURIComponent(q.url.split('?')[0]
   await step('6views',()=>{viewSet('power');draw()});
   await step('7panel',()=>{viewSet('');const f=blds.find(b=>b.preset==='asm')||blds.find(b=>b.mods);window._f=f;f.ghost=0;for(const m of f.mods){m.ghost=0;m.paid=1;m.wp=1}f.hp=f.mhp;frameCalc(f);P.x=f.cx*S;P.z=f.cy*S+7;sel=f;lastInfo='';draw()});
   await step('7b-panel-view',()=>{viewSet('ore');draw()});
-  await step('8build',()=>{viewSet('');sel=null;setTool('module');bmOpen();bm.fam=6;bm.lock=true;bmDraw();draw()});
+  await step('8build',()=>{viewSet('');sel=null;setTool('module');bmOpen();bm.fam=2;bm.lock=true;bmDraw();draw()});
   await step('9module',()=>{bmClose();setTool('module');draw()});
+  for(const[n,i]of[['belts',0],['frames',1],['structure',2]])await step('9b-'+n,`setTool('gun');TG.G[${i}].b.click();draw()`);
   await step('10blueprints',()=>{bpAddFrom(_f);bpAddFrom(_f);bpBtn.click();draw()});
   await step('11sound',()=>{setTool('gun');$('bV').click();draw()});
   await step('12mixer',()=>{$('bV').click();mixToggle();draw()});
