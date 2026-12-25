@@ -1056,7 +1056,22 @@ Test: node dev/world-test.js [dir] [screenshot prefix].
 - uiPlace() counts the row as part of the bar's height.
 - Test: node dev/menu-test.js . (every tool and module by click and by keys, PC and phone).
 
-## v2.75 – Rovers: ground drones that carry and build (user, Dec 25) [gospel]; every number is [slop]
+## v2.75 – radar (user, Dec 25: "radar (reveals map, indicates enemies on compass)") [gospel: those two things; all numbers and that it is a module are slop]
+- js/99-radar.js, module `radar` (Research, tier 2, top layer, open sky, 12 MW). Reach m.r grows 28 to 300 m in two minutes and is saved; no power = blind at once, the map stays uncovered.
+- MP.eyes (87-map.js) = more places in sight on the map; rdMarks puts one small red mark per 15 degrees on the compass (65-compass.js, CP.MAX 40, cpMark takes a size). The next raid's mark stays the big blinking one. Fabricators come from trReveal (99-territory.js), once a second; never call trAt for a whole range, it is slow.
+- Test: node dev/radar-test.js . [screenshot prefix] (70 s). Look B, the slab of eyes [gospel]; models/radar.
+
+## v2.76 – the Anvil, the Hammer and the Tide (user, Dec 25 [gospel]: names, story, both looks "B"; how it plays is [slop])
+- The Anvil (pod, light corrugated sheet) is the HQ in place of the landed dropship: js/38-hq.js (boxes HQB, one mirrored side, doors and intakes as before), js/37-hq-data.js, tx/hqhull_*. Six belt lanes, guns, bench and bay did not move. The blue of tx/hqhull_m is shade, not lamp light, so hqPut gets lamp 0 for the hull.
+- The Hammer (dropship) and the arm: js/99-hammer.js, js/99-hammer-data.js + tx/hammer_*, js/99-tide-data.js. A pose is {p, yaw, pitch, roll, k, main, dm}; drawn at TRUE heights (32-textured.js gives the key 'hammera' uLft 0). Damage 12..13 in vA.w = a big ship with wide soot (10..11 = machines).
+- Opening: hamIntro, 18.5 s, called by begin() for a new game only, not with /?all (tests) unless /?all&intro. Any key or tap skips it. The scene engine is SHP.fly (flyStart/flyStop in js/99-ship.js), shared with the flight at the end; the world stands still meanwhile. Without a saved game its files load before the start, otherwise in the background.
+- Crash site: hamAt(), about 800 m out, never near the core's direction; its block of 2 x 2 chunks is kept flat and free (same wraps as the core's). terrain.hk = which place; older saves pick one where nothing stands. Smoke shows the way (hamTick), marked once seen (220 m).
+- Guards: gd 2, tr 'ham', hired with 22% of Threat (7 to 45); beaten they stay away for 15 minutes. Then the three ship parts are fitted there with the Zapper from the backpack (END.fit); with all three END.ham.up = 1, it flies to orbit. Saves with all three fitted at the HQ have it in orbit at once.
+- Leaving: "Call the Hammer" at the HQ takes the place of warming up the engines (same five minutes, same waves), then it hovers over the Anvil; leave from the bay.
+- Models: python3 models/hq/game.py <work> anvil|hammer, models/structures/scripts/st_ps.jsx in Photoshop, models/hq/hq_pack.py <work>; models/hq/tide.py js/99-tide-data.js for the arm.
+- Tests: node dev/hammer-test.js . [prefix], dev/ship-test.js, dev/hq.js (its line "damage a second as before" fails since before this version).
+
+## v2.77 – Rovers: ground drones that carry and build (user, Dec 25) [gospel]; every number is [slop]
 - User: "Desynced style. (Ground pathing till upper tiers, they hold a charge within power range, module(s) on their backs). To compensate, items in your pack cannot stack - drones carry most resources. Belts get ghosts, drones drag build items to them." Orders: "Own work, plus your orders". Look C (rover) of three. Still to come: hauler and back modules, then flight at tier 3 (design doc in the project).
 - js/99-crew.js: CW.L the drones, CW.P heaps of parts, CW.gh ghosts that lack something. cwPath (A* over tile and storey), cwEdge (one step: walls, ramps, belts), cwReach (can a drone get there, kept on the ghost as o._cw), cwThink (picks work), cwJob, cwOrder. A drone hands parts over from 2.9 m aside and up to 6 m up or down.
 - Everything placed is a ghost now. CW_SELF (belt, pipe, junction, router, belt motor, wall, structures) finishes by itself once paid; frames and modules wait for the Zapper. New buildings: decide which of the two. Code that looks at neighbours must leave ghosts out: laneNb already does, for structures use stB() and stFlB().

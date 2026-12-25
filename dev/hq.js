@@ -1,4 +1,4 @@
-// the dropship HQ: walking through it, aiming, intakes, turrets, drones and doors. Usage: node dev/hq.js src
+// the Anvil, the HQ: walking through it, aiming, intakes, turrets, drones and doors. Usage: node dev/hq.js src
 const {chromium}=require('playwright'),fs=require('fs'),path=require('path'),http=require('http');
 const dir=path.resolve(process.argv[2]||'src'),T={'.html':'text/html','.js':'text/javascript','.css':'text/css'};
 const srv=http.createServer((q,r)=>{let u=q.url.split('?')[0];if(u==='/')u='/index.html';fs.readFile(path.join(dir,u),(e,d)=>{if(e){r.writeHead(404);r.end();return}r.writeHead(200,{'content-type':T[path.extname(u)]||'text/plain'});r.end(d)})}).listen(0,async()=>{
@@ -8,7 +8,7 @@ const srv=http.createServer((q,r)=>{let u=q.url.split('?')[0];if(u==='/')u='/ind
   const put_=(x,z)=>{P.x=ox+x;P.z=oz+z;P.y=0;P.vy=0},walk=(yaw,s)=>{P.yaw=yaw;k.w=true;let top=0;for(let i=0;i<s*60;i++){movePlayer(1/60);top=Math.max(top,P.y)}k.w=false;return top},at=(x,y,z)=>{const e=eye(),d=[ox+x-e[0],y-e[1],oz+z-e[2]];P.yaw=Math.atan2(-d[0],-d[2]);P.pitch=Math.atan2(d[1],Math.hypot(d[0],d[2]));doAim()};
   // walking
   respawn();ok('spawn is free',!collide(P.x,P.z));put_(.9,11);let t=walk(0,3.2);ok('walks in one side and out of the other',P.z<oz-8,'z '+(P.z-oz).toFixed(1)+' highest step '+t.toFixed(2));
-  put_(11,0);walk(Math.PI/2,2);ok('nose is solid',P.x-ox>5.9,(P.x-ox).toFixed(2));put_(-11,0);walk(-Math.PI/2,2);ok('tail is solid',P.x-ox<-4.5,(P.x-ox).toFixed(2));
+  put_(11,0);walk(Math.PI/2,2);ok('the end with the window is solid',P.x-ox>5.8,(P.x-ox).toFixed(2));put_(-11,0);walk(-Math.PI/2,2);ok('the other end is solid',P.x-ox<-4.5,(P.x-ox).toFixed(2));
   put_(0,0);walk(-Math.PI/2,1.5);ok('bench stops you',P.x-ox<2.07&&P.x-ox>1.2,(P.x-ox).toFixed(2));
   // free floor inside the bay, and no spot you can stand in but not leave
   {const N=60,fr=[];P.y=.16;for(let j=0;j<N;j++)for(let i=0;i<N;i++)fr.push(!hqBlock(ox-6+(i+.5)*.2,oz-6+(j+.5)*.2));const seen=new Set(),Q=[];for(let i=0;i<N;i++)for(const q of[i,(N-1)*N+i,i*N,i*N+N-1])if(fr[q]&&!seen.has(q)){seen.add(q);Q.push(q)}

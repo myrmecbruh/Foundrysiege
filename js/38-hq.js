@@ -1,14 +1,14 @@
-// ---------- the HQ is a landed dropship you can walk into (v1.24) ----------
+// ---------- the HQ is the Anvil, a light pod you can walk into, set down by the Hammer (99-hammer.js) ----------
 // Meshes: 37-hq-data.js, pictures: tx/hqhull_*, tx/hqbay_*. Drawn with the shader of 32-textured.js. Nothing on it floats or is animated by magic: doors run in guides.
-// Ship space: metres from the HQ centre, x = along the ship (nose +x, tail -x), y = up, z = south. The open sides face north and south.
-// Half the hull is stored and mirrored, the engine pod is drawn four times, the intake six times, a door is six panels that nest in the roof lip.
+// Its space: metres from the HQ centre, x = along it (the end with the window +x, the end with the two intakes -x), y = up, z = south. The open sides face north and south.
+// One side of the hull is stored and mirrored, the intake is drawn six times, a door is six panels that nest in the roof lip.
 const HQD={tex:{},open:[1,1],last:0,feed:[],warn:-99};
 // solid parts [x0,x1,y0,y1,z0,z1]: walking, aiming and the stand-in model all use them
 const HQB=[[-3.7,3.7,0,.16,-4.05,4.05],[-2.25,2.25,0,.13,4.05,5.75],[-2.25,2.25,0,.13,-5.75,-4.05],
- [3.4,5,.15,5.35,-3.75,3.75],[5,5.95,.7,4,-2.5,2.5],[-4.2,-3.4,.15,5.35,-3.75,3.75],[-5.6,-4.2,1.6,5,-3.3,3.3],[-3.65,3.65,4.2,5.4,-3.75,3.75],[-4.3,4.3,5.2,6.4,-1.45,1.45],[-3.55,-1.15,6.4,7.6,-1.2,1.2],[1.15,3.55,6.4,7.6,-1.2,1.2],
+ [3.62,5.85,.15,5.9,-3.6,3.6],[-4.2,-3.4,.15,5.9,-3.6,3.6],[-5.8,-4.2,1.6,5.9,-3.6,3.6],[-5.8,5.8,4.2,5.95,-3.6,3.6],[-3.4,-1.3,5.95,7.5,-1.1,1.1],[1.3,3.4,5.95,7.5,-1.1,1.1],
  [2.07,3.4,.16,1.1,-1.85,1.85],[3.15,3.4,1.1,2.6,-1.85,1.85],[-3.2,-2.3,.16,2.7,.1,2.6],[-3.3,-1.4,.16,2.9,-2.2,-.3],[-2.8,-1.9,.16,.86,-3.4,-2.6],[-.5,.5,2.35,3.25,-1.95,-1.05]];
 for(const x of[-1,1])for(const z of[-1,1]){const mm=(s,a,b)=>s>0?[a,b]:[-b,-a];
- HQB.push([...mm(x,4.1,5.8),1.9,5.6,...mm(z,4.2,5.9)],[...mm(x,3.75,5.6),4,4.75,...mm(z,2.9,4.6)],[...mm(x,4.8,5.8),0,1,...mm(z,3.05,4.05)],[...mm(x,4.4,5.1),1,3,...mm(z,3.05,3.45)],[...mm(x,2.8,4.2),0,1.5,...mm(z,3.9,5.1)],[...mm(x,3,4),0,.28,...mm(z,5.1,6)])}
+ HQB.push([...mm(x,3.62,5.85),1.05,4.95,...mm(z,3.55,4.2)],[...mm(x,5,5.7),0,2.1,...mm(z,3.95,4.8)],[...mm(x,2.8,4.2),0,1.5,...mm(z,3.9,5.1)],[...mm(x,3,4),0,.28,...mm(z,5.1,6)])}
 for(const z of[-1.5,1.5])HQB.push([-5.1,-3.9,0,1.5,z-.7,z+.7],[-6,-5.1,0,.28,z-.5,z+.5]);
 // belt intakes: centre of the hood's inner end, and the way its mouth looks
 const HQP=[[-3.5,4,0,1],[3.5,4,0,1],[-3.5,-4,0,-1],[3.5,-4,0,-1],[-4,-1.5,-1,0],[-4,1.5,-1,0]];
@@ -24,7 +24,7 @@ const hqBlock=(x,z)=>hqPen(x,z)>0;
 function hqFloor(x,z){if(!hq)return 0;x-=hq.cx*S;z-=hq.cy*S;if(Math.abs(x)>6||Math.abs(z)>6)return 0;let h=0;for(const b of HQB)if(b[3]<=P.y+.7&&b[3]>h&&x>b[0]-.15&&x<b[1]+.15&&z>b[4]-.15&&z<b[5]+.15)h=b[3];return h}
 // ---------- belts ----------
 // called by accept(): only the six intakes take belt items
-function hqTake(item,lx,ly){const i=hqPort(lx,ly);if(i<0){if(time-HQD.warn>45){HQD.warn=time;toast('The HQ takes belts only at its six lit intakes: two on each open side, two at the tail',1)}return false}
+function hqTake(item,lx,ly){const i=hqPort(lx,ly);if(i<0){if(time-HQD.warn>45){HQD.warn=time;toast('The HQ takes belts only at its six lit intakes: two on each open side, two at the closed end',1)}return false}
  if(HQD.feed.length<40)HQD.feed.push({i,it:item,t:0});return true}
 // a build aimed at the ship lands beside it: belts snap to the nearest intake, other things to the tile where you look onto the plot
 const _hqCur=curCell;curCell=function(){const c=_hqCur();if(!hq||tool==='del'||tool==='inspect'||!aim.hit)return c;
@@ -34,7 +34,7 @@ const _hqCur=curCell;curCell=function(){const c=_hqCur();if(!hq||tool==='del'||t
  t-=.02;const x=o[0]+f[0]*t,z=o[2]+f[2]*t;return BELTY[tool]?[Math.floor(x)/2,Math.floor(z)/2]:[Math.floor(x/S),Math.floor(z/S)]};
 // ---------- two turrets on the spine: each finds its own target and fires at half the old gun's rate ----------
 function hqGuns(b,dt){const tl=b.tl||(b.tl=[-1,1].map(s=>({cx:b.cx+s*2.35/S,cy:b.cy,cd:s>0?.25:0,tc:s>0?.1:0,tgt:null,ang:s>0?0:PI,va:s>0?0:PI})));
- for(const t of tl)if(gun(t,TUR.hq.R,inv.am,dt,TUR.hq.dmg,7.18)){inv.am--;t.cd=TUR.hq.cd}b.ang=tl[0].ang}
+ for(const t of tl)if(gun(t,TUR.hq.R,inv.am,dt,TUR.hq.dmg,7.1)){inv.am--;t.cd=TUR.hq.cd}b.ang=tl[0].ang}
 // drones only follow you into the bay through an open side; the others go for the hull instead of walking through it
 const _hqUpd=updEnemy;updEnemy=function(e,dt){if(P.dead<=0&&hqBay()&&(enS(e.t)!=='crawl'||Math.abs(e.x*S-hq.cx*S)>3.2)){const d=P.dead;P.dead=1;try{_hqUpd(e,dt)}finally{P.dead=d}}else _hqUpd(e,dt)};
 // ---------- drawing ----------
@@ -53,20 +53,19 @@ function hqDraw(b,T){const ox=b.cx*S,oz=b.cy*S,hit=b.hit>0?.08:0;hqDoors();
  const fdt=paused?0:Math.min(.1,(T-(HQD.ft||T)));HQD.ft=T;for(const f of HQD.feed)f.t+=fdt*BS;HQD.feed=HQD.feed.filter(f=>f.t<1.7&&f.t>=0);
  const tl=b.tl||[];for(const t of tl){let d=((t.ang-t.va)%(2*PI)+3*PI)%(2*PI)-PI;t.va+=d*.18}
  if(!TXR.P||!TXR.tex.hqhull||!TXR.tex.hqbay)return;
- for(const z of[1,-1])hqPut('hqhull0',[2,0,0,0,0,2*z,0,2,0,ox,0,oz],hit,1);
- for(const x of[1,-1])for(const z of[1,-1])hqPut('hqhull1',[2*x,0,0,0,0,2*z,0,2,0,ox,0,oz],hit,0);
+ for(const z of[1,-1])hqPut('hqhull0',[2,0,0,0,0,2*z,0,2,0,ox,0,oz],hit,0);
  hqPut('hqbay0',[2,0,0,0,0,2,0,2,0,ox,0,oz],hit,2.1);
  benchDraw(ox,oz,T,hit); // the workbench: 70-fab.js
  // doors: six panels a side, sliding down out of the roof lip one behind the other
- for(const i of[0,1]){const t=HQD.open[i],e=t*t*(3-2*t),s=i?-1:1;for(let k=0;k<6;k++)hqPut(k<4?'hqhull2':'hqhull3',[2,0,0,0,0,2*s,0,2,0,ox,4.24-.6667*k*(1-e)+.7*e-.02*k*e,oz+s*(3.53-.052*k)],hit,.5)}
+ for(const i of[0,1]){const t=HQD.open[i],e=t*t*(3-2*t),s=i?-1:1;for(let k=0;k<6;k++)hqPut(k<4?'hqhull1':'hqhull2',[2,0,0,0,0,2*s,0,2,0,ox,4.24-.6667*k*(1-e)+.7*e-.02*k*e,oz+s*(3.53-.052*k)],hit,0)}
  // belt intakes, each with a built-in metre of running belt
- const ph=paused?0:(T*BS)%1;for(const[px,pz,dx,dz]of HQP){const X=[dz,-dx],cx=ox+px,cz=oz+pz;hqPut('hqhull4',[2*X[0],0,2*X[1],2*dx,0,2*dz,0,2,0,cx,0,cz],hit,0);
+ const ph=paused?0:(T*BS)%1;for(const[px,pz,dx,dz]of HQP){const X=[dz,-dx],cx=ox+px,cz=oz+pz;hqPut('hqhull3',[2*X[0],0,2*X[1],2*dx,0,2*dz,0,2,0,cx,0,cz],hit,0);
   const A=[X[0],0,X[1],dx,0,dz,0,1,0,cx-X[0]*.5,0,cz-X[1]*.5];if(txOK('port_in'))txPut('port_in0',A,1,1,hit,2);
   if(txOK('belt')){const B=txAdd(A,[0,1,0]);txPut('belt0',B,1,1,hit,2);txPut('belt1',B,1,1,hit,2,1,ph);txPut('belt1',B,1,1,hit,2,1,ph-1)}}
  for(const f of HQD.feed){const p=HQP[f.i],d=2-f.t;DK=p[2]?[-p[2],ox+p[0]+p[2]]:[-2*p[3],oz+p[1]+p[3]];item3(f.it,ox+p[0]+p[2]*d,oz+p[1]+p[3]*d,.25,undefined,[-p[2],-p[3]]);DK=null}
  if(TXR.tex.furnace)txPut('furnace0',[.95,0,0,0,0,.95,0,.95,0,ox-3.3,.16,oz-2.2],1,hqBurn>0?.85+.15*Math.sin(T*7):.35,hit,0);
- if(TXR.tex.gun)tl.concat(tl.length?[]:[{va:PI},{va:0}]).forEach((t,i)=>{const c=Math.cos(t.va),s=Math.sin(t.va),e=1.1,x=ox+(i?2.35:-2.35),G=(c,s)=>[-s*e,0,c*e,c*e,0,s*e,0,e,0,x-(-s+c)*e,6.55,oz-(c+s)*e];txPut('gun0',G(1,0),1,1,hit,0);const B=G(c,s),L=[inv.am>0?1:.6,1,hit,inv.am>0?2:3];txPut('gun1',B,...L);gunTilt(B,t,L)})}
+ if(TXR.tex.gun)tl.concat(tl.length?[]:[{va:PI},{va:0}]).forEach((t,i)=>{const c=Math.cos(t.va),s=Math.sin(t.va),e=1.1,x=ox+(i?2.35:-2.35),G=(c,s)=>[-s*e,0,c*e,c*e,0,s*e,0,e,0,x-(-s+c)*e,6.47,oz-(c+s)*e];txPut('gun0',G(1,0),1,1,hit,0);const B=G(c,s),L=[inv.am>0?1:.6,1,hit,inv.am>0?2:3];txPut('gun1',B,...L);gunTilt(B,t,L)})}
 const _hqBld=bld3;bld3=function(b,T){if(b.t!=='hq')return _hqBld(b,T);hqDraw(b,T)};
 // with the Conveyor tool in hand the six intakes show where a belt has to end
 const _hqPrev=portPreviewAll;portPreviewAll=function(T){_hqPrev(T);if(tool!=='belt'||!hq)return;for(const[lx,ly,d]of hqLanes()){const o=laneAt(lx,ly),good=o&&o.t==='belt'&&o.d===d,col=!o?C.inport:good?[.35,1,.45]:[1,.3,.25];portSign(lx+.5,ly+.5,d,col,T,!!o)}};
-try{if(gl&&TXR.P)hqInit()}catch(e){console.error('dropship model off:',e)}
+try{if(gl&&TXR.P)hqInit()}catch(e){console.error('HQ model off:',e)}
