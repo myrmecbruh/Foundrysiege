@@ -2,13 +2,13 @@
 const {chromium}=require('playwright'),fs=require('fs'),path=require('path'),http=require('http'),dir=path.resolve(process.argv[2]||'.'),pre=process.argv[3],T={'.html':'text/html','.js':'text/javascript','.css':'text/css','.mp3':'audio/mpeg'};let bad=0;const ok=(n,c,x)=>{if(!c)bad++;console.log((c?'ok   ':'FAIL ')+n+(c||x===undefined?'':'  ['+x+']'))};
 const srv=http.createServer((q,r)=>{let u=q.url.split('?')[0];if(u==='/')u='/index.html';fs.readFile(path.join(dir,u),(e,d)=>{if(e){r.writeHead(404);r.end();return}r.writeHead(200,{'content-type':T[path.extname(u)]||'application/octet-stream'});r.end(d)})}).listen(0,async()=>{
  const b=await chromium.launch({args:['--use-angle='+(process.env.GPU||'swiftshader')]}),url=`http://localhost:${srv.address().port}/?all`;
- const cx=await b.newContext({viewport:{width:1100,height:700}}),pg=await cx.newPage(),errs=[];pg.on('pageerror',e=>errs.push(e.message));
+ const cx=await b.newContext({viewport:{width:1100,height:700}}),pg=await cx.newPage(),errs=[];if(!pre)await cx.addInitScript(require('./nodraw.js'));pg.on('pageerror',e=>errs.push(e.message));
  const E=(f,a)=>pg.evaluate(f,a),wait=t=>pg.waitForTimeout(t),load=async()=>{await pg.goto(url,{timeout:90000});await pg.waitForSelector('#load',{state:'detached',timeout:60000})};
  await load();await pg.click('#go');await pg.waitForFunction(()=>SND.ready,null,{timeout:40000});await E(()=>{tutEnd('skip');waveT=1e9;document.exitPointerLock&&document.exitPointerLock()});
  ok('every sound has a plain name',await E(()=>Object.keys(SFX).every(n=>MIX_N[n]&&MIX_N[n]!==n)&&Object.keys(MIX_N).every(n=>SFX[n])),await E(()=>Object.keys(SFX).filter(n=>!MIX_N[n]||MIX_N[n]===n).join()));
  await pg.click('#bV');await pg.click('[data-mix]');ok('opens from the sound panel',await pg.isVisible('#mix')&&!await pg.isVisible('#sndp'));await wait(600);
  ok('playing now lists a running loop',await E(()=>[...document.querySelectorAll('.mr.live')].some(r=>/^w_(day|night)$/.test(r.dataset.n))));if(pre)await pg.screenshot({path:pre+'_now.png'});
- await pg.selectOption('#mxs',{label:'Guns and damage'});ok('a group shows its sounds',await E(()=>document.querySelectorAll('.mr').length)===11);
+ await pg.selectOption('#mxs',{label:'Guns and damage'});ok('a group shows its sounds',await E(()=>document.querySelectorAll('.mr').length===Object.keys(MIX_L.find(g=>g[0]==='Guns and damage')[1]).length));
  await pg.click('[data-pl=g_shot]');await wait(80);ok('play button',await E(()=>SND.voices.some(v=>v.n==='g_shot'&&!v.dead)));if(pre)await pg.screenshot({path:pre+'_guns.png'});
  const v0=await E(()=>sndV('g_shot'));await E(()=>{const s=document.querySelector('[data-p=g_shot]');s.value=50;s.dispatchEvent(new Event('input',{bubbles:true}));s.dispatchEvent(new Event('change',{bubbles:true}))});ok('half is a quarter of the power curve',Math.abs(await E(()=>sndV('g_shot'))/v0-.25)<.001);
  ok('no menu ticks while mixing',await E(()=>!SND.log.slice(-3).includes('u_tick')));
@@ -20,6 +20,6 @@ const srv=http.createServer((q,r)=>{let u=q.url.split('?')[0];if(u==='/')u='/ind
  ok('copied text lists changes',/g_shot\): 50%/.test(await E(()=>mixText()))&&/g_arc\): muted/.test(await E(()=>mixText())));
  const f0=await E(()=>document.activeElement.tagName);ok('keys go back to the game',f0==='BODY',f0);await pg.click('#mix [data-x]');ok('closes',!await pg.isVisible('#mix'));
  await load();ok('remembered after a reload',await E(()=>SND.pct.g_shot===50&&SND.off1.has('g_arc')&&!SND.solo.size));
- await pg.click('#go');await E(()=>{tutEnd('skip');mixToggle()});await pg.click('#mix [data-r]');ok('reset asks first',await E(()=>SND.pct.g_shot)===50);await pg.click('#mix [data-r]');ok('reset',await E(()=>!Object.keys(SND.pct).length&&!SND.off1.size));
+ await E(()=>{const g=$('go');g.click();if(!started)g.click()});/* with a saved game it asks first */await E(()=>{tutEnd('skip');mixToggle()});await pg.click('#mix [data-r]');ok('reset asks first',await E(()=>SND.pct.g_shot)===50);await pg.click('#mix [data-r]');ok('reset',await E(()=>!Object.keys(SND.pct).length&&!SND.off1.size));
  await pg.setViewportSize({width:390,height:780});await wait(200);const r=await E(()=>{const q=$('mix').getBoundingClientRect(),l=$('mxl');return[q.left>=0&&q.right<=innerWidth&&q.bottom<=innerHeight,l.clientHeight,l.scrollWidth<=l.clientWidth]});ok('fits a phone',r[0]&&r[1]>120&&r[2],r.join());await pg.selectOption('#mxs','3');if(pre)await pg.screenshot({path:pre+'_phone.png'});
  if(errs.length)ok('page errors',false,errs.join(' | '));await b.close();srv.close();console.log(bad?'FAIL '+bad:'PASS');process.exit(bad?1:0)});

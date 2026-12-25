@@ -878,8 +878,8 @@ Test: node dev/world-test.js [dir] [screenshot prefix].
 - Ember core: fuel of the generator core, burnt before resin and coal: 120 MW for 10 minutes, no smoke (m.co, CORE_T). It heats the generator as coal does.
 - Test: node dev/upgrades-test.js .
 
-## v2.45 – the HQ smelts faster early on (from the second novice playthrough; [slop], not approved by the user)
-- HQ_SMELT in js/18-parts.js: 30 ore a minute until tier 2, 15 after. [15,15] undoes it (then also the words in the smelter step of 23-tutorial.js).
+## v2.45 – the HQ smelts faster early on: TAKEN OUT again, see "HQ smelting back to 15" [gospel]
+- It was 30 ore a minute until tier 2.
 - tutorial-test.js on map 1234567: 947 game seconds instead of 1709, waits for belt plates 100 s instead of 310 s.
 - Maps 42 and 7654321 fail in tutorial-test.js with and without this change: "no ramp: far" and "no route" in the copper belt.
 
@@ -920,3 +920,39 @@ Test: node dev/world-test.js [dir] [screenshot prefix].
 - A belt climbs 1 m per metre of straight belt, corners don't count, and junctions and routers end the stretch. Too short, it stalled after one 3 s toast. evFarAt(b), evFarTxt(r) in 97-elevated.js: the machine's panel and the tutorial's ore step keep saying it.
 - tutorial-test.js routes straight runs into raised inputs and keeps the way into both smelters open. Maps 42, 7654321 and 1234567 pass.
 
+## v2.55 – ruins and artifacts (roadmap phase 5: that they exist is [gospel], everything else here [slop])
+- js/99-ruins.js, placed by ruPlace from rgMarksDo before the landmarks: one ship or outpost in every 2 x 2 chunks, a pod in 10% of the others; room for the hatch is kept free. GEN_V 13; older saves get them except where something was built.
+- Hold the Zapper on the lamp: 6 s (pod 3 s), once. Ship: shcoil, shnav or shnoz, the one found least (for the endings; ruMarks() lists the sites). Outpost: one of six artifacts, afterwards goods. Pod: goods. Ship and outpost: +1 Threat each.
+- An artifact near the HQ is studied in 60 s and sets a factor in BOON (00-core.js): drill 1.25, gun 1.15 (all turrets' reach), weld 2, pow 1.25, map 2, run 1.2. New code for these must multiply by BOON.
+- Seen within 75 m: green marks on map, minimap and compass (lower left glyph of tx/compass.jpg).
+- Drawing: ruDraw queues with txPut and rgLmDraw flushes at once. Left to the next flush they would be drawn with LV=0, hanging in the sky.
+- Art: models/ruins (make_ruins.ps1: Blender bake, Photoshop finish), tx/ruwreck_*, rupost_*, relic_*. The ground plane must not be selected while baking.
+- Test: node dev/ruins-test.js . [screenshot prefix] (1 min).
+
+## v2.53 – shore plants (user, Dec 25: "Work on todo list"; the design is [slop])
+- Six kinds, one a liquid: reed (reef water), lash (bone milk), spray (old sea), shelf (brine), bristle (ferrofluid), wick (lava). Meshes dev/flora/shore_geo.py, packed by `python3 dev/flora/pack_game.py -- js/55-flora-data.js shore` (bpy 5.3.1). Looks are the last six FLORA lines in js/16-grass.js.
+- `shore: n` = the number in WLQ. They belong to no HAB: floraGrow() places them last, from L.e (metres inside the shore), 3 m up the bank to 1.1 m in, in stands by slow noise. +x of the model is turned towards the liquid.
+- floraGrow's check for things in the way is now taken(x,z,R).
+- Not timed on Gladiator. Test: node dev/water-test.js .
+
+## v2.54 – uses for ferrofluid and lava (user, Dec 25: "Work on todo list"; rules and amounts are [slop])
+- No new module: the pump (now just "Pump") draws what is there, 240 a minute. wtPump(x,y) in js/01-water.js gives 'water', 'ferro', 'heat' or null for a tile; flPumpK(b,m) keeps the answer in m._pk.
+- Lava: the pump stands on the bank, at most 2 tiles from lava, and gives heat into the same lines a burner fills (as much as two burners, no coal, no smoke, 10 MW).
+- Ferrofluid (FLUID.ferro) goes only into water jackets: machines run at 2 times instead of 1.5 (HEAT.wet), 10 a minute. A jacket's port takes water or ferrofluid, whatever its line carries (flJack, flPortK, flTakes); fillers and emptiers don't take it.
+- Wading in lava still does nothing.
+- Tests: dev/water-test.js (what a pump draws), dev/fluid-test.js (jacket).
+
+## v2.56: leaving with the dropship (js/99-ship.js) [slop how it works]
+- Parts shnoz, shcoil, shnav come only from ruins (99-ruins.js); without those items in IT the panel stays hidden. Fitted at the HQ panel (hqAction shfit), saved in END.fit.
+- Engines (END.eng = seconds left, 0 ready, null off): warm up SHP.warm s; every SHP.gap s the six nearest fabricators send SHP.lo..hi of the Threat (shpWave, not counted as raids; the raid timer waits). Leave from the bay: shpFly().
+- The flight is only a picture: step, movePlayer, fire and damage stand still while SHP.fly; render() moves P to the camera for that one frame and back. Everything hqDraw puts goes through txPut and is moved by SHP.off. New HQ parts drawn by other means need the same.
+- "Keep playing" goes on as if you had stayed; parts stay fitted. Test: node dev/ship-test.js . [picture prefix] (1.5 min).
+
+## v2.57 – ammo through a junction counts, sound tests brought up to date
+- Tutorial: deliveries into the HQ counted only from a belt. With a junction or router as the last piece, the ammo step never ended (map 273173543). Now every kind of lane piece counts.
+- tutorial-test.js looks for the router spot past junctions too (map 18318844).
+- dev/nodraw.js switches off the draw calls in tests that don't look at the picture: loading no longer runs out of time. sound, mixer, water-sound, sound-cost and sound-world tests use it. Run them one at a time: together they run out of memory, and held-trigger checks flicker.
+- Those tests knew an older game: a saved game asks before a new one starts, aim must add gY() out in the regions, the menu button pauses, raised inputs need IVH, the ending is endShow().
+
+## v2.58 – HQ smelting back to 15 a minute
+- User [gospel] (Dec 25): "HQ cannot smelt faster." 15 ore a minute at every tier; don't speed it up again.
