@@ -15,7 +15,7 @@ const srv=http.createServer((q,r)=>{let u=decodeURIComponent(q.url.split('?')[0]
   f.mods.push({k:'power',vx:[[0,0,0]],face:2,ghost:0,paid:1,wp:1,p:0},{k:'radar',vx:up,face:-1,ghost:0,paid:1,wp:1,p:0});frameCalc(f);orderDirty=true;const m=f.mods[1];window.F=f;window.M_=m;
   mpTick();const spot=[f.cx+100,f.cy];o.seen0=mpSeen(...spot);run(2);o.on=[m.on,f.fpw,RD.L.length];const r1=m.r;run(30);o.grow=[r1,m.r];o.mid=mpSeen(...spot);
   // an enemy out of sight of you, inside the radar's reach, and one outside
-  const _u=updEnemy;updEnemy=()=>{};const put=(X,Y)=>{spawn('crawl',{cx:X,cy:Y,nest:0});const e=enemies[enemies.length-1];e.x=X;e.y=Y;e.keep=1;return e};window.put=put;
+  const _u=updEnemy;updEnemy=()=>{};const put=(X,Y)=>{spawn('crawl',{cx:X,cy:Y,nest:0});const e=enemies[enemies.length-1];e.x=X;e.y=Y;e.keep=1;return e};window.foePut=put;
   const a=put(...spot);run(.5);o.c0=rdMarks(0);run(95);o.full=m.r;o.seen=mpSeen(...spot);o.edge=[mpSeen(f.cx+146,f.cy),mpSeen(f.cx+156,f.cy)];o.c1=rdMarks(0);const b2=put(f.cx,f.cy-70),c=put(f.cx+170,f.cy);o.c2=rdMarks(0);
   const c2=[];for(let i=0;i<80;i++)c2.push(put(f.cx+Math.cos(i)*90,f.cy+Math.sin(i)*90));o.many=rdMarks(0);o.cap=rdMarks(CP.MAX-1);for(const e of c2)e.keep=0;run(.1);
   // in sight on the map
@@ -35,6 +35,6 @@ const srv=http.createServer((q,r)=>{let u=decodeURIComponent(q.url.split('?')[0]
  ck('no power: blind, the map stays uncovered',!r.off[0]&&!r.off[1]&&!r.off[2]&&r.off[3]&&r.offP,r.off);ck('picks up where it was',r.back[0]&&r.back[1]===150,r.back);ck('saved',r.save&&r.load[2]===150&&r.load2===1&&r.fresh===0,[r.save,r.load,r.load2,r.fresh]);
  // pictures: compass, map
  if(shot){await pg.evaluate(()=>{waveT=1e9;let x=Math.floor(hq.cx+10),f=null;for(let j=-9;j<=9;j++)for(let i=6;i<=24;i++)rock.set(Math.floor(hq.cy+j)*W+Math.floor(hq.cx+i),0);while(!f)f=place('fr1',x++,Math.floor(hq.cy),0,true);f.ghost=0;f.paid=1;f.hp=f.mhp;f.mods.push({k:'power',vx:[[0,0,0]],face:2,ghost:0,paid:1,wp:1,p:0},{k:'radar',vx:SLAB.map(v=>[v[0],v[1],1]),face:-1,ghost:0,paid:1,wp:1,p:0,r:150});frameCalc(f);orderDirty=true;for(let i=0;i<20;i++){waveT=999;step(1/20)}
-   for(const[a,b]of[[70,-20],[74,-14],[40,-60],[-30,-70]])put(f.cx+a,f.cy+b);step(.05);P.x=(f.cx-1.5)*S;P.z=(f.cy+5.5)*S;P.y=0;P.yaw=-.45;P.pitch=.02;rdScan();paused=true;window.draw=()=>{doAim();hud();render(time,.03)};for(let i=0;i<40;i++)draw()});
+   for(const[a,b]of[[70,-20],[74,-14],[40,-60],[-30,-70]])foePut(f.cx+a,f.cy+b);step(.05);P.x=(f.cx-1.5)*S;P.z=(f.cy+5.5)*S;P.y=0;P.yaw=-.45;P.pitch=.02;rdScan();paused=true;window.draw=()=>{doAim();hud();render(time,.03)};for(let i=0;i<40;i++)draw()});
   await pg.screenshot({path:shot+'compass.png'});await pg.evaluate(()=>{const f=blds.find(b=>b.mods&&b.mods.some(m=>m.k==='radar'));P.x=(f.cx-2.6)*S;P.z=(f.cy+2.6)*S;P.yaw=-PI/4;P.pitch=.1;for(let i=0;i<30;i++)draw()});await pg.screenshot({path:shot+'close.png'});await pg.evaluate(()=>{mapToggle(1);MP.z=1.6;for(let i=0;i<400;i++){mapDraw();if(!MP.left)break}});await pg.screenshot({path:shot+'map.png'})}
  if(errs.length)console.log(errs.join('\n'));console.log(fail||errs.length?'FAILED '+fail:'PASS');await b.close();srv.close();process.exit(fail||errs.length?1:0)});
