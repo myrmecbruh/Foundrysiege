@@ -872,3 +872,7 @@ Test: node dev/world-test.js [dir] [screenshot prefix].
 - Phones and tablets only (pointer: coarse): js/06-lean-ground.js draws the ground from the pictures of it (GC, now three rings and one for what glows) instead of working it out for every dot; new squares are drawn after the frame, 3 near ones at most. Anything new in the ground shader shows up there by itself if it changes colour, relief, shine or glow (o1 to o3 in js/07-gl.js), but nothing in it can move with time. ?lean=1 shows it on a PC, ?lean=0 the full one on a phone.
 - Also there: lighter models from half the distance (LODK), two layers of noise on rocks, 2x edge smoothing as the standard, and autoStep: under 27 a second for 3 seconds makes the 3D picture coarser, twice at most.
 - Not measured on a real phone. Software rendering of the same two views: 1210 -> 450 ms and 1514 -> 800 ms.
+
+## v2.44 – the HQ smelts faster early on (from the second novice playthrough; [slop], not approved by the user)
+- HQ_SMELT in js/18-parts.js: 30 ore a minute until tier 2, 15 after. [15,15] undoes it (then also the words in the smelter step of 23-tutorial.js).
+- tutorial-test.js on map 1234567: 947 game seconds instead of 1709, waits for belt plates 100 s instead of 310 s.
