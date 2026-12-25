@@ -920,7 +920,7 @@ Test: node dev/world-test.js [dir] [screenshot prefix].
 - A belt climbs 1 m per metre of straight belt, corners don't count, and junctions and routers end the stretch. Too short, it stalled after one 3 s toast. evFarAt(b), evFarTxt(r) in 97-elevated.js: the machine's panel and the tutorial's ore step keep saying it.
 - tutorial-test.js routes straight runs into raised inputs and keeps the way into both smelters open. Maps 42, 7654321 and 1234567 pass.
 
-## v2.53 – ruins and artifacts (roadmap phase 5: that they exist is [gospel], everything else here [slop])
+## v2.55 – ruins and artifacts (roadmap phase 5: that they exist is [gospel], everything else here [slop])
 - js/99-ruins.js, placed by ruPlace from rgMarksDo before the landmarks: one ship or outpost in every 2 x 2 chunks, a pod in 10% of the others; room for the hatch is kept free. GEN_V 13; older saves get them except where something was built.
 - Hold the Zapper on the lamp: 6 s (pod 3 s), once. Ship: shcoil, shnav or shnoz, the one found least (for the endings; ruMarks() lists the sites). Outpost: one of six artifacts, afterwards goods. Pod: goods. Ship and outpost: +1 Threat each.
 - An artifact near the HQ is studied in 60 s and sets a factor in BOON (00-core.js): drill 1.25, gun 1.15 (all turrets' reach), weld 2, pow 1.25, map 2, run 1.2. New code for these must multiply by BOON.
@@ -928,3 +928,16 @@ Test: node dev/world-test.js [dir] [screenshot prefix].
 - Drawing: ruDraw queues with txPut and rgLmDraw flushes at once. Left to the next flush they would be drawn with LV=0, hanging in the sky.
 - Art: models/ruins (make_ruins.ps1: Blender bake, Photoshop finish), tx/ruwreck_*, rupost_*, relic_*. The ground plane must not be selected while baking.
 - Test: node dev/ruins-test.js . [screenshot prefix] (1 min).
+
+## v2.53 – shore plants (user, Dec 25: "Work on todo list"; the design is [slop])
+- Six kinds, one a liquid: reed (reef water), lash (bone milk), spray (old sea), shelf (brine), bristle (ferrofluid), wick (lava). Meshes dev/flora/shore_geo.py, packed by `python3 dev/flora/pack_game.py -- js/55-flora-data.js shore` (bpy 5.3.1). Looks are the last six FLORA lines in js/16-grass.js.
+- `shore: n` = the number in WLQ. They belong to no HAB: floraGrow() places them last, from L.e (metres inside the shore), 3 m up the bank to 1.1 m in, in stands by slow noise. +x of the model is turned towards the liquid.
+- floraGrow's check for things in the way is now taken(x,z,R).
+- Not timed on Gladiator. Test: node dev/water-test.js .
+
+## v2.54 – uses for ferrofluid and lava (user, Dec 25: "Work on todo list"; rules and amounts are [slop])
+- No new module: the pump (now just "Pump") draws what is there, 240 a minute. wtPump(x,y) in js/01-water.js gives 'water', 'ferro', 'heat' or null for a tile; flPumpK(b,m) keeps the answer in m._pk.
+- Lava: the pump stands on the bank, at most 2 tiles from lava, and gives heat into the same lines a burner fills (as much as two burners, no coal, no smoke, 10 MW).
+- Ferrofluid (FLUID.ferro) goes only into water jackets: machines run at 2 times instead of 1.5 (HEAT.wet), 10 a minute. A jacket's port takes water or ferrofluid, whatever its line carries (flJack, flPortK, flTakes); fillers and emptiers don't take it.
+- Wading in lava still does nothing.
+- Tests: dev/water-test.js (what a pump draws), dev/fluid-test.js (jacket).

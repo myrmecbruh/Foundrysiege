@@ -1,4 +1,4 @@
-// ruins and artifacts (v2.53): where they stand, reaching and searching them, ship parts, artifacts, Threat, saves, looks.
+// ruins and artifacts (v2.55): where they stand, reaching and searching them, ship parts, artifacts, Threat, saves, looks.
 // usage: node dev/ruins-test.js [game dir] [screenshot prefix]
 const {chromium}=require('playwright'),fs=require('fs'),path=require('path'),http=require('http');const dir=path.resolve(process.argv[2]||'.'),shot=process.argv[3];
 const T={'.html':'text/html','.js':'text/javascript','.css':'text/css','.webp':'image/webp','.png':'image/png','.jpg':'image/jpeg'};

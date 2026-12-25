@@ -1,4 +1,4 @@
-// ---------- ruins and artifacts (v2.53) [gospel: artifacts and ruins to find in the open world; everything about how they work is Claude's] ----------
+// ---------- ruins and artifacts (v2.55) [gospel: artifacts and ruins to find in the open world; everything about how they work is Claude's] ----------
 // Your own kind was here before you: crashed ships (wrA, wrB), outposts (poA) and supply pods (podA) stand in the regions beyond the plateau, placed by the map's seed (ruPlace, called by rgMarksDo in 86-landmarks.js). They are landmarks: their models say what they block.
 // Each has a place with a blinking lamp (RUH). Hold the Zapper on it to search the ruin; that works once.
 // A ship gives a part for repairing yours, always the one you have found least of (shcoil, shnav, shnoz: used by the endings). An outpost gives an artifact you don't have yet, a pod some goods.

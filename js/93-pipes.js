@@ -8,24 +8,26 @@
 // A port takes what its line carries; m.fk = what the player set it to.
 const FL={pipe:10,frame:20,cond:30,pump:240,jacket:10,leak:2,arch:3}; // held by a pipe / a machine; made or used a minute; lost a second per torn pipe; belts one arch can cross
 const FLN={list:[],t:0,dirty:true,told:-1e9};
-const FLUID={water:{n:'Water',c:[.62,.8,.95]},heat:{n:'Heat',c:[1.6,.7,.2]},oxy:{n:'Oxygen',c:[.8,.95,1]},nit:{n:'Nitrogen',c:[.6,.7,1.2]},lm:{n:'Liquid metal',c:[.7,.6,.85]}};
+const FLUID={water:{n:'Water',c:[.62,.8,.95]},heat:{n:'Heat',c:[1.6,.7,.2]},oxy:{n:'Oxygen',c:[.8,.95,1]},nit:{n:'Nitrogen',c:[.6,.7,1.2]},lm:{n:'Liquid metal',c:[.7,.6,.85]},ferro:{n:'Ferrofluid',c:[.16,.13,.2]}};
 // what each module makes and uses; 95-bottles.js and 96-gases.js add theirs. f(b, m) = depends on its recipe
-const FLU={cond:{mk:['water']},pump:{mk:['water']},jacket:{us:['water']}};
+const FLU={cond:{mk:['water']},pump:{f:(b,m)=>({mk:[flPumpK(b,m)]})},jacket:{us:['water']}};
+// what a pump draws where it stands (wtPump, 01-water.js). The land never changes under it, so it is asked once
+const flPumpK=(b,m)=>m._pk||(m._pk=wtPump(b.x+(m.vx[0][0]>>1),b.y+(m.vx[0][1]>>1))||'water');
 const FLM_K=['pport','cond','pump','jacket'],flLive=(b,...k)=>b.mods?b.mods.filter(m=>k.includes(m.k)&&!m.ghost&&!m.ko):[];
 // ---------- the pieces ----------
 DEF.pipe={n:'Pipe',cost:{cu:1},hp:40,d:'1 m wide. Hold and drag to lay a straight line, like a belt; it arches over belts in its way. Pipes that touch share one tank. A torn pipe leaks until you weld it.'};
 FP.pipe=[.5,.5];BH.pipe=.47;WALK.pipe=1;BELTY.pipe=1;PAINT.pipe=1;
 Object.assign(MOD,{
  pport:{n:'Pipe port',v:[[0,0,0]],cost:{fe:2,cu:1},rule:'port',c:'#6a9c12',d:'Joins the machine to the pipe on the side it faces. Bottom layer.'},
- jacket:{n:'Water jacket',v:MOD.fan.or[0],cost:{cu:6,fe:4},c:'#2d8fc6',d:'Cools the furnace or generator it touches with water, and lets it run at 1.5 times its speed. Uses 10 water a minute while the machine works. It replaces the fan and needs no outer face, but the machine needs a pipe port.'},
+ jacket:{n:'Water jacket',v:MOD.fan.or[0],cost:{cu:6,fe:4},c:'#2d8fc6',d:'Cools the furnace or generator it touches with water, and lets it run at 1.5 times its speed, or 2 times with ferrofluid. Uses 10 a minute while the machine works. It replaces the fan and needs no outer face, but the machine needs a pipe port.'},
  cond:{n:'Condenser',v:CUBE,cost:{motor:1,fe:8,cu:8},pow:20,c:'#5f7f9a',d:'Pulls water out of the air anywhere: 30 a minute, for a lot of power. Enough for three water jackets.'},
- pump:{n:'Water pump',v:SLAB,cost:{motor:2,gear:2,fe:6},rule:'bottom',pow:10,c:'#5f7f9a',d:'Bottom layer, in the shallows of a lake, pond or stream, or on a brine pool: 240 water a minute.'}});
+ pump:{n:'Pump',v:SLAB,cost:{motor:2,gear:2,fe:6},rule:'bottom',pow:10,c:'#5f7f9a',d:'Bottom layer. In the shallows of a lake, pond or stream, or on a brine pool: 240 water a minute. In a ferrofluid pool: 240 ferrofluid, for water jackets. On the bank of lava, at most 4 m from it: 240 heat, for steel and ember cores.'}});
 MOD.pport.or=MOD.power.or;MOD.jacket.or=MOD.fan.or;MOD.cond.or=[CUBE.map(v=>v.slice())];MOD.pump.or=MOD.drill.or;WORK.cond=WORK.pump=1;
 for(const k of FLM_K){MODS.push(k);MC[k]=hx(MOD[k].c);BM_ICON.push(k)}BM_ICON.push('pipe');
 BM_FAM.find(f=>f.n==='Logistics').k.push('pport');BM_FAM.find(f=>f.n==='Environment').k.splice(1,0,'jacket','cond','pump');
 {const _f=modFit;modFit=function(b,k,vx,face){const e=_f(b,k,vx,face);if(e)return e;
   if(k==='pport'){if(vx[0][2])return 'Pipe ports go on the bottom layer';if(b.up)return 'Pipes can\'t reach a machine on legs'}
-  if(k==='pump'&&!vx.every(v=>wtPump(b.x+(v[0]>>1),b.y+(v[1]>>1))))return 'The whole pump must stand in shallow water or on a brine pool';return null}}
+  if(k==='pump'){const q=vx.map(v=>wtPump(b.x+(v[0]>>1),b.y+(v[1]>>1)));if(!q[0]||q.some(k=>k!==q[0]))return 'The whole pump must stand in shallow liquid, on a brine pool, or on the bank close to lava'}return null}}
 // ---------- networks ----------
 const flPipe=b=>!!b&&b.t==='pipe'&&!b.dead,flAt=(x,y)=>{const b=LG.get(y*LW+x);return flPipe(b)?b:null};
 // what a pipe joins on side d: [kind, the other one], kind 1 pipe, 2 pipe at the far end of an arch, 3 machine; null = nothing
@@ -38,7 +40,8 @@ function flShare(){for(const N of FLN.list){for(const b of N.b)if(b.t==='pipe'){
 function flKinds(b){const mk=new Set(),all=new Set();let any=false;for(const m of b.mods){const u=FLU[m.k];if(!u||m.ghost||m.ko)continue;const q=u.f?u.f(b,m):u;for(const k of q.mk||[]){mk.add(k);all.add(k)}for(const k of q.us||[])all.add(k);if(q.any)any=true}return[mk,all,any]}
 const flFrame=b=>!!FR[b.t]&&!b.ghost&&!b.dead;
 // what port m of machine b passes on: a name, or null = whatever its line carries, as far as the machine has a use for it
-const flPortK=(b,m)=>m.fk&&FLUID[m.fk]?m.fk:b._K[1].size===1&&!b._K[2]?[...b._K[1]][0]:null,flTakes=(b,k)=>b._K[1].has(k)||b._K[2];
+// a water jacket takes ferrofluid as well, so where nothing makes water its ports are open to both
+const flJack=b=>flLive(b,'jacket').length>0,flPortK=(b,m)=>m.fk&&FLUID[m.fk]?m.fk:b._K[1].size===1&&!b._K[2]&&(b._K[0].size||!flJack(b))?[...b._K[1]][0]:null,flTakes=(b,k)=>b._K[1].has(k)||b._K[2]&&k!=='ferro'||k==='ferro'&&flJack(b);
 // the machine or pipe in front of a port; a machine only if its own port faces back
 function flFront(b,m){const l=portLane(b,m),o=laneAt(l[0],l[1]);if(!o||o===b||o.dead||o.ghost)return null;if(o.t==='pipe')return[o,null];if(!FR[o.t])return null;
  const p=flLive(o,'pport').find(p=>{const k=portLane(o,p);return b===laneAt(k[0],k[1])&&(p.face+2)%4===m.face&&k[0]===l[0]-DX[m.face]&&k[1]===l[1]-DY[m.face]});return p?[o,p]:null}
@@ -79,7 +82,7 @@ const flGive=(b,v,k)=>{const N=flNet(b,k);if(!N)return 0;v=Math.max(0,Math.min(v
  const _n=newGame;newGame=function(){FLN.list=[];FLN.dirty=true;return _n.apply(this,arguments)};
  const _c=frameCalc;frameCalc=function(b){_c(b);if(b._fk||b.mods.some(m=>FLU[m.k]||m.k==='pport'))FLN.dirty=true};
  const _u=frameUpd;frameUpd=function(b,dt){_u.apply(this,arguments);const F=b.fx;if(b.off||!F.power||(F.sw&&!swOK(b)))return;const pw=b.npf??0;if(!(pw>0))return;
-  for(const m of F.work)if(m.k==='cond'||m.k==='pump'){const N=flNet(b);m.on=!!N&&N.vol<N.cap-.01;if(m.on){flGive(b,FL[m.k]/60*m.mult*pw*dt);b.work=true;b.fpw+=MOD[m.k].pow}}}}
+  for(const m of F.work)if(m.k==='cond'||m.k==='pump'){const k=m.k==='pump'?flPumpK(b,m):'water',N=flNet(b,k);m.on=!!N&&N.vol<N.cap-.01;if(m.on){flGive(b,FL[m.k]/60*m.mult*pw*dt,k);b.work=true;b.fpw+=MOD[m.k].pow}}}}
 // ---------- tearing and welding ----------
 {const _d=damage;damage=function(b,d,src){if(b.t!=='pipe')return _d.apply(this,arguments);if(!(d>0)||b.brk||b.dead)return;b.hp-=d;b.hit=.15;if(b.hp>0){burst(b.cx,b.cy,.3,2,'hit',3);return}
   b.hp=0;b.brk=1;b.wp=0;flowDirty=true;FLN.dirty=true;burst(b.cx,b.cy,.3,8,'ko',4);if(time>FLN.told+8){FLN.told=time;toast('A pipe is torn and leaks. Weld it with the Zapper',1)}};
@@ -124,8 +127,8 @@ function flSpray(b){const N=b._fl;if(paused||!N||N.vol<.5||GH||!zhReady()||!wrNe
 const flLine=N=>`<div>${N.k?FLUID[N.k].n:'Empty pipes'} ${Math.floor(N.vol)}/${N.cap}${N.rin>=1?' · +'+Math.round(N.rin):''}${N.rout>=1?' · −'+Math.round(N.rout):''}${N.rin>=1||N.rout>=1?' a minute':''}${N.hq?' · from the HQ':''}${N.brk?` · <span style="color:#ff6b5a">${N.brk} torn pipe${N.brk>1?'s':''}: weld with the Zapper</span>`:''}</div>`;
 const pipePanel=b=>b._fl?flLine(b._fl)+`<div class="lbl">${b._fl.b.filter(c=>c.t==='pipe').length} m of pipe, ${b._fl.b.filter(c=>c.mods).length} machines share it</div>`:'';
 // a machine with several ports or several things to pass on: which port carries what
-function flPorts(b){const P_=flLive(b,'pport'),K=b._K;if(!K||!P_.length||K[1].size<2&&!K[2])return'';const ks=[...new Set([...K[1],...(K[2]?Object.keys(FLUID).filter(k=>k!=='heat'):[])])];
+function flPorts(b){const P_=flLive(b,'pport'),K=b._K;if(!K||!P_.length||K[1].size<2&&!K[2])return'';const ks=[...new Set([...K[1],...(K[2]?Object.keys(FLUID).filter(k=>k!=='heat'&&k!=='ferro'):[]),...(b._fk&&b._fk.ferro?['ferro']:[])])];
  return P_.map((m,i)=>`<div class="lbl">Pipe port ${P_.length>1?i+1+' ':''}(${['front','right','back','left'][(m.face-b.d+4)%4]}) carries</div>`+`<div class="seg" style="flex-wrap:wrap">`+[['','What its line carries']].concat(ks.map(k=>[k,FLUID[k].n])).map(([v,l])=>`<button data-a="set" data-k="pk${i}" data-v="${v}" class="${(m.fk||'')===v?'on':''}">${l}</button>`).join('')+'</div>').join('')}
 {const _s=setOpt;setOpt=function(b,k,v){if(/^pk\d$/.test(k)){const m=flLive(b,'pport')[+k[2]];if(m){m.fk=v||null;FLN.dirty=true}return}_s(b,k,v)}}
 {const _p=framePanel;framePanel=function(b){return(!b.ghost&&b._fk?Object.entries(b._fk).filter(([k,N])=>N.vol>.01||N.b.length>1||b._K[0].has(k)).map(e=>flLine(e[1])).join(''):'')+_p(b)+(b.ghost?'':flPorts(b))};
- const _i=vmIdle;vmIdle=function(b,m){if(m.k!=='cond'&&m.k!=='pump')return _i(b,m);return m.on?null:MOD[m.k].n+': the water has nowhere to go. '+(flLive(b,'pport').length?'The pipes are full':'Fit a pipe port and lay a pipe')}}
+ const _i=vmIdle;vmIdle=function(b,m){if(m.k!=='cond'&&m.k!=='pump')return _i(b,m);return m.on?null:MOD[m.k].n+': the '+FLUID[m.k==='pump'?flPumpK(b,m):'water'].n.toLowerCase()+' has nowhere to go. '+(flLive(b,'pport').length?'The pipes are full':'Fit a pipe port and lay a pipe')}}
