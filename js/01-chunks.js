@@ -27,18 +27,18 @@ const ORC={gap:7,step:3,R:13,own:[3,6],ore:[4,8]}; // tiles between neighbours, 
 // n places round x, y, each beside one that is there already
 function clGrow(r,x,y,n,ok){const a=[[x,y]];for(let t=0;t<90&&a.length<n;t++){const o=a[Math.floor(r()*a.length)],b=r()*2*PI,d=ORC.gap+.5+r()*ORC.step,u=Math.round(o[0]+Math.cos(b)*d),v=Math.round(o[1]+Math.sin(b)*d);if(Math.hypot(u-x,v-y)<=ORC.R&&a.every(p=>Math.hypot(p[0]-u,p[1]-v)>=ORC.gap)&&ok(u,v))a.push([u,v])}return a}
 const clH=(x,y)=>gY((x+.5)*S,(y+.5)*S),clFlat=(x,y)=>{for(let j=-2;j<=2;j++)for(let i=-2;i<=2;i++)if(plK(x+i,y+j))return false;return true};
-// the clusters of one block: chunk number -> its deposits. The chunk that may hold a ruin comes last (99-ruins.js)
-function clBlock(bx,by){const r=chRand(bx,by,3),out=new Map(),left=[],A=[[0,0],[1,0],[0,1],[1,1]].map(([a,b])=>[bx*2+a,by*2+b,r()]).filter(c=>!rgHome(c[0],c[1])&&!RG.solo.has(chK(c[0],c[1]))),big=c=>typeof ruKind==='function'&&ruKind(c[0],c[1])&&!ruPod(ruKind(c[0],c[1]))?1:0;
+// the clusters of one block: chunk number -> its deposits. The chunk that may hold a ruin comes last (99-ruins.js). A piece at a time, for rgWarm
+function*clBlockG(bx,by){const r=chRand(bx,by,3),out=new Map(),left=[],A=[[0,0],[1,0],[0,1],[1,1]].map(([a,b])=>[bx*2+a,by*2+b,r()]).filter(c=>!rgHome(c[0],c[1])&&!RG.solo.has(chK(c[0],c[1]))),big=c=>typeof ruKind==='function'&&ruKind(c[0],c[1])&&!ruPod(ruKind(c[0],c[1]))?1:0;
  A.sort((a,b)=>big(a)-big(b)||a[2]-b[2]);const want=A.length>2?2:Math.min(1,A.length);let own=false,m=mod(bx+5*by+mapSeed,CH_ORE.length);
  const kind=(t,c,a)=>{if(t)own=true;const o=t?RG_ORE[t]:CH_ORE[m++%CH_ORE.length];out.set(chK(c[0],c[1]),a.map(p=>[p[0],p[1],o,3000+Math.floor(r()*2000)]))};
  for(const c of A){if(out.size>=want)break;const x0=c[0]*CS,y0=c[1]*CS;let best=null,bt=0;
-  for(let n=0;n<40&&(!best||best.length<3);n++){const x=x0+7+Math.floor(r()*(CS-14)),y=y0+7+Math.floor(r()*(CS-14));if(!clFlat(x,y))continue;const w=rgW(x+.5,y+.5);let t=0;if(!own)for(let i=1;i<=RG_N;i++)if(w[i]>.7)t=i;const z=t?ORC.own:ORC.ore,h=clH(x,y);
+  for(let n=0;n<40&&(!best||best.length<3);n++){if(n%2===0)yield;const x=x0+7+Math.floor(r()*(CS-14)),y=y0+7+Math.floor(r()*(CS-14));if(!clFlat(x,y))continue;const w=rgW(x+.5,y+.5);let t=0;if(!own)for(let i=1;i<=RG_N;i++)if(w[i]>.7)t=i;const z=t?ORC.own:ORC.ore,h=clH(x,y);
    const a=clGrow(r,x,y,z[0]+Math.floor(r()*(z[1]-z[0]+1)),(u,v)=>u>=x0+5&&v>=y0+5&&u<x0+CS-5&&v<y0+CS-5&&clFlat(u,v)&&Math.abs(clH(u,v)-h)<.3&&(!t||rgW(u+.5,v+.5)[t]>.7));if(!best||a.length>best.length){best=a;bt=t}}
   if(best&&best.length>2)kind(bt,c,best);else if(best)left.push([bt,c,best])}
  left.sort((a,b)=>b[2].length-a[2].length);for(const[t,c,a]of left)if(out.size<want)kind(own?0:t,c,a); // cramped land: better a small one than none
  return out}
 let chNd=new Map(),chNdS=null;function chNodes(cx,cy){if(chNdS!==mapSeed||chNd.size>4000){chNd=new Map();chNdS=mapSeed}const k=chK(cx,cy);let a=chNd.get(k);if(a)return a;
- if(!RG.on||!RG.dep||RG.solo.has(k))a=chSolo(cx,cy);else{const bx=Math.floor(cx/2),by=Math.floor(cy/2),b='b'+chK(bx,by);let q=chNd.get(b);if(!q)chNd.set(b,q=clBlock(bx,by));a=q.get(k)||[]}
+ if(!RG.on||!RG.dep||RG.solo.has(k))a=chSolo(cx,cy);else{const bx=Math.floor(cx/2),by=Math.floor(cy/2),b='b'+chK(bx,by);let q=chNd.get(b);if(!q)chNd.set(b,q=rgRun(clBlockG(bx,by)));a=q.get(k)||[]}
  chNd.set(k,a);return a}
 function chRock(x,y){if(plK(x,y))return false;const cx=Math.floor(x/CS),cy=Math.floor(y/CS);for(const n of chNodes(cx,cy))if(Math.abs(n[0]-x)<=2&&Math.abs(n[1]-y)<=2)return false;const j=(hash(y*7919+x*31)-.5)*.9;
  for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++)for(const q of chBlobs(cx+a,cy+b))if(Math.abs(q[0]-x)<5&&Math.abs(q[1]-y)<5&&Math.hypot(x+.5-q[0],y+.5-q[1])<q[2]+j)return true;return false}

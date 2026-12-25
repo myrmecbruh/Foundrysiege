@@ -101,7 +101,8 @@ function rgTick(){if(!PL.on)return;const G=gl,a=Math.floor(P.x/CM),b=Math.floor(
   const t=performance.now();while((RG.wg||RG.wl.length)&&performance.now()-t<2){if(!RG.wg)RG.wg=rgWarm(...RG.wl.pop());if(RG.wg.next().done)RG.wg=null}}
  for(const[k,m]of RG.mesh)if(m.id!==id||Math.abs(m.cx-a)>CH_SEEN||Math.abs(m.cy-b)>CH_SEEN){G.deleteVertexArray(m.vao);G.deleteBuffer(m.vb);G.deleteBuffer(m.ib);RG.mesh.delete(k)}}
 function*rgWarm(cx,cy){if(!RG.land.has(chK(cx,cy)))yield*rgLandG(cx,cy);yield;
- if(RG.on&&!chNd.has(chK(cx,cy)))for(let y=cy-mod(cy,2),b=0;b<2;b++)for(let x=cx-mod(cx,2),a=0;a<2;a++){if(!RG.land.has(chK(x+a,y+b)))yield*rgLandG(x+a,y+b);yield} // a cluster of ore is chosen for four chunks at a time
+ if(RG.on&&!chNd.has(chK(cx,cy)))for(let y=cy-mod(cy,2),b=0;b<2;b++)for(let x=cx-mod(cx,2),a=0;a<2;a++){if(!RG.land.has(chK(x+a,y+b)))yield*rgLandG(x+a,y+b);yield}
+ if(RG.on&&RG.dep){const bx=Math.floor(cx/2),by=Math.floor(cy/2),b='b'+chK(bx,by),o=mapSeed;if(chNdS===o&&!chNd.has(b)){const q=yield*clBlockG(bx,by);if(mapSeed===o&&chNdS===o)chNd.set(b,q)}} // clusters of ore are chosen for four chunks at a time
  chNodes(cx,cy)}
 const rgUb=new Float32Array(CM*CM),rgUc=new Float32Array(CM*CM*2),rgU1=new Uint8Array(RG_WT*RG_WT*4),rgU2=new Uint8Array(RG_WT*RG_WT*4);
 function rgUp(cx,cy,id){const G=gl,x=mod(cx,CH_N),y=mod(cy,CH_N),home=rgHome(cx,cy),L=home?null:rgLand(cx,cy);
