@@ -4,14 +4,16 @@
 // For belts that stay up: E, or the Conveyor button again, sets a height (EVB.z); the line climbs to it and runs level, over belts, walls and low machines.
 // Supports are drawn only: they stand where the ground below is free and never block building (nothing "needs support").
 // Models: 97-elevated-data.js, tx/elev_*, made by models/elevated.
-const EVK={},EVMAX=6,EVB={z:-1,far:[]}; // z: -1 = by itself (ground, or level with the belt you go on from), 0 = down to the ground, 1 to 6 metres
+let stBtw=(x,y,a,b)=>false; // does a floor lie between the heights a and b in this lane
+let stBelt=(x,y,lo,hi)=>null,stUnder=(x,y,h)=>0; // floors and ramps in a belt's way; the height of the floor below a belt (99-structures.js)
+const EVK={},EVMAX=6,EVTOP=46,EVB={z:-1,far:[]}; // z: -1 = by itself (ground, or level with the belt you go on from), 0 = down to the ground, 1 to 6 metres
 const evUp=b=>!!b&&b.t==='belt'&&!!(b.lv||b.sl),evAlong=(b,x,z)=>(x-b.lx-.5)*DX[b.d]+(z-b.ly-.5)*DY[b.d]+.5,evTopAt=(b,x,z)=>evIn(b)+(b.sl||0)*Math.max(0,Math.min(1,evAlong(b,x,z)));
 // belts off the ground in a lane, ramps that touch the ground included
 const evAny=(x,y)=>{const g=LG.get(y*LW+x);return evUp(g)?[g,...evLst(x,y)]:evLst(x,y)};
 const evY=b=>{ITS=b.sl||0;return .25+evIn(b)+(b.sl||0)*b.p};
 // ---------- what fits where ----------
 // a level belt fills the metre above its floor, a ramp two. skip = belts that are about to move
-function evErr(x,y,lv,sl,skip){const lo=Math.min(lv,lv+sl),hi=Math.max(lv,lv+sl)+1,tx=x>>1,ty=y>>1,i=ty*W+tx;if(lo<0||hi>EVMAX+1)return 'Too high';
+function evErr(x,y,lv,sl,skip){const lo=Math.min(lv,lv+sl),hi=Math.max(lv,lv+sl)+1,tx=x>>1,ty=y>>1,i=ty*W+tx;if(lo<0||hi>EVTOP+1)return 'Too high';{const e=stBelt(x,y,lo,hi);if(e)return e}
  for(const b of[LG.get(y*LW+x),...evLst(x,y)])if(b&&!(skip&&skip.has(b))&&evLow(b)<hi&&evHigh(b)+1>lo)return b.t==='pipe'?'Pipe in the way':'Another belt in the way';
  const g=grid.get(i);if(g&&!BELTY[g.t]&&(g===hq?BH.hq:BH[g.t]+(g.up||0)+(g.t==='wall'?0:1))>lo)return 'Occupied';
  const st=plErr('belt',tx,ty);if(st)return st;const own=LG.get(y*LW+x);if(!(skip&&own&&skip.has(own))&&(rock.get(i)||ore.get(i)||RG.on&&!inHome(tx,ty))&&terrH(x+.5,y+.5)>Math.max(.3,lo-.2))return 'Something tall is in the way';if(!lo&&(rock.get(i)||ore.get(i)))return 'Rock in the way';
@@ -31,8 +33,8 @@ function evPorts(){const I=new Map(),O=new Map();for(const b of blds)if(b.mods&&
 const evNearH=(L,h)=>L.reduce((a,q)=>a===null||Math.abs(q[2]-h)<Math.abs(a-h)?q[2]:a,null);
 // bend a line so that its ends meet the ports they face; low = let it down to the ground in between instead of keeping the heights it has. 0 = nothing to do, 1 = done, else what is wrong: ['far', metres needed, height] or ['bad', reason]
 function evFit(L,Q,low){const a=L[0],z=L[L.length-1],F=evFeed(a),n=L.length;let h0=evIn(a),h1=evOut(z),free0=true;
- if(!F.length){const c=(Q.O.get(a.ly*LW+a.lx)||[]).filter(q=>a.d!==(q[1].face+2)%4),v=evNearH(c,h0);if(v!==null){h0=v;const p=c.find(q=>q[2]===v);free0=p[1].face===a.d}}else free0=F.length===1&&(a.lx-DX[a.d]===F[0].lx&&a.ly-DY[a.d]===F[0].ly||!!F[0].mods&&F[0].mods.some(m=>m.k==='out'&&m.face===a.d&&portLane(F[0],m).join()===a.lx+','+a.ly));
- const v=evNearH((Q.I.get(z.ly*LW+z.lx)||[]).filter(q=>(q[1].face+2)%4===z.d),h1);if(v!==null)h1=v;else if(h1&&grid.get(((z.ly+DY[z.d])>>1)*W+((z.lx+DX[z.d])>>1))===hq&&hqPort(z.lx,z.ly)>=0)h1=0;
+ if(!F.length){const c=(Q.O.get(a.ly*LW+a.lx)||[]).filter(q=>a.d!==(q[1].face+2)%4&&!stBtw(a.lx,a.ly,h0,q[2])),v=evNearH(c,h0);if(v!==null){h0=v;const p=c.find(q=>q[2]===v);free0=p[1].face===a.d}}else free0=F.length===1&&(a.lx-DX[a.d]===F[0].lx&&a.ly-DY[a.d]===F[0].ly||!!F[0].mods&&F[0].mods.some(m=>m.k==='out'&&m.face===a.d&&portLane(F[0],m).join()===a.lx+','+a.ly));
+ const v=evNearH((Q.I.get(z.ly*LW+z.lx)||[]).filter(q=>(q[1].face+2)%4===z.d&&!stBtw(z.lx,z.ly,h1,q[2])),h1);if(v!==null)h1=v;else if(h1&&grid.get(((z.ly+DY[z.d])>>1)*W+((z.lx+DX[z.d])>>1))===hq&&hqPort(z.lx,z.ly)>=0)h1=0;
  if(!low&&h0===evIn(a)&&h1===evOut(z))return 0;
  const ok=L.map((b,i)=>i?L[i-1].d===b.d:free0),s=[0];for(let i=0;i<n;i++)s.push(s[i]+(ok[i]?1:0));const S_=s[n];if(Math.abs(h0-h1)>S_)return['far',Math.abs(h0-h1),Math.max(h0,h1)];
  const cl=(v,c,r)=>Math.max(c-r,Math.min(c+r,v)),H=s.map((q,i)=>cl(cl(low?0:i?evOut(L[i-1]):evIn(a),h0,q),h1,S_-q)),ch=[];
@@ -42,8 +44,8 @@ function evFit(L,Q,low){const a=L[0],z=L[L.length-1],F=evFeed(a),n=L.length;let 
 // look at every port: a line whose near end doesn't meet it gets its ramp. EVB.far = lines that are too short: [line, metres, height, reason]
 function evConnect(){const Q=evPorts(),seen=new Set();EVB.far=[];
  const go=b=>{if(seen.has(b))return;const L=evPath(b),r=evFit(L,Q);for(const c of L)seen.add(c);if(Array.isArray(r))EVB.far.push([L,r])};
- for(const[k,q]of Q.O){const L=[LG.get(k),...(EVL.get(k)||[])].filter(b=>b&&b.t==='belt');for(const b of L)if(!q.some(p=>p[2]===evIn(b))&&!evFeed(b).length&&!q.some(p=>L.some(c=>c!==b&&evIn(c)===p[2])))go(b)}
- for(const[k,q]of Q.I)for(const b of[LG.get(k),...(EVL.get(k)||[])])if(b&&b.t==='belt'&&q.some(p=>(p[1].face+2)%4===b.d)&&!q.some(p=>p[2]===evOut(b)))go(b);
+ for(const[k,q]of Q.O){const L=[LG.get(k),...(EVL.get(k)||[])].filter(b=>b&&b.t==='belt');for(const b of L)if(q.some(p=>!stBtw(b.lx,b.ly,evIn(b),p[2]))&&!q.some(p=>p[2]===evIn(b))&&!evFeed(b).length&&!q.some(p=>L.some(c=>c!==b&&evIn(c)===p[2])))go(b)}
+ for(const[k,q]of Q.I)for(const b of[LG.get(k),...(EVL.get(k)||[])])if(b&&b.t==='belt'&&q.some(p=>(p[1].face+2)%4===b.d&&!stBtw(b.lx,b.ly,evOut(b),p[2]))&&!q.some(p=>p[2]===evOut(b)))go(b);
  if(EVL.size&&hq)for(const[x,y,d]of hqLanes())for(const b of evLst(x,y))if(b.d===d&&evOut(b))go(b);evLifts(Q)}
 // ---------- lifts of older saves ----------
 // each becomes a ramp as soon as there is room for one; what was riding on it goes back into the machine. A lift whose belt is gone goes too
@@ -57,16 +59,16 @@ function evAdopt(){for(const b of blds)if(b.mods&&!b.ghost)for(const m of b.mods
 // ---------- supports ----------
 function evMasts(){const L=blds.filter(evUp),done=new Set();for(const b of L)b._m=0;const starts=L.filter(b=>!evFeed(b).some(evUp));
  for(const s of starts.concat(L)){let b=s,c=1,last=null;while(evUp(b)&&!done.has(b)){done.add(b);c++;const h=evIn(b)+(b.sl||0)/2,i=(b.ly>>1)*W+(b.lx>>1);
-   const free=evLow(b)>0&&!LG.get(b.ly*LW+b.lx)&&!(grid.get(i)&&!BELTY[grid.get(i).t])&&!rock.get(i)&&!ore.get(i)&&!evLst(b.lx,b.ly).some(q=>evLow(q)<evLow(b));if(free&&c>=3){b._m=h;c=0}else if(free)last=b;b=laneNb(b,b.d)}
+   const free=evLow(b)>0&&!LG.get(b.ly*LW+b.lx)&&!(grid.get(i)&&!BELTY[grid.get(i).t])&&!rock.get(i)&&!ore.get(i)&&!evLst(b.lx,b.ly).some(q=>evLow(q)<evLow(b));const u=stUnder(b.lx,b.ly,evLow(b));b._mb=u;if(u>=evLow(b)&&u>0){b=laneNb(b,b.d);c=0;last=null;continue}if(free&&c>=3){b._m=h;c=0}else if(free)last=b;b=laneNb(b,b.d)}
   if(c>1&&last&&!evUp(b)&&!(b&&(b.mods||b===hq))&&!done.has(b))last._m=evIn(last)+(last.sl||0)/2}}
 {const _o=buildOrder;buildOrder=function(){if(grid)evConnect();_o();evMasts()}}
 // girder, hinge at the ends of a ramp, and the support under a belt. A = the belt's own matrix, sheared on a ramp
 function evBits(b,A,curve,hit){if(!txOK('elev'))return;const cx=b.cx*S,cz=b.cy*S,far=(cx-P.x)**2+(cz-P.z)**2;if(far>25600)return;if(far<8100)txPut(EVK[curve?'keelc':'keel'],A,1,1,hit,2);
  const d=[DX[b.d],DY[b.d]],X=[-d[1],d[0]],M=(k,y,o,s)=>txPut(EVK[k],[X[0],0,X[1],-d[0],0,-d[1],0,s||1,0,cx-X[0]/2+d[0]*o,y,cz-X[1]/2+d[1]*o],1,1,hit,2);
  if(!TXG&&evOut(b)>0&&far<3600){const n=laneNb(b,b.d);if(n&&n.t==='belt'&&feeds(b,n)&&(n.sl||0)!==(b.sl||0))M('knee',evOut(b),.5)}
- if(!b._m)return;const h=b._m,t=h-.38;M('head',h,.5);for(let z=t;z>.02;){const s=Math.min(1,z);z-=s;M('mast',z,.5,s)}M('foot',0,.5)}
+ if(!b._m)return;const h=b._m,t=h-.38;M('head',h,.5);for(let z=t,g=b._mb||0;z>g+.02;){const s=Math.min(1,z-g);z-=s;M('mast',z,.5,s)}M('foot',b._mb||0,.5)}
 // ---------- aiming, walking ----------
-const evTop=()=>aim.hit&&evUp(aim.b)?aim.b:null;
+const evTop=()=>aim.hit&&aim.b&&(evUp(aim.b)||LGH[aim.b.t]&&aim.b.lv)?aim.b:null;
 const evAt=(li,x,z,y)=>{const g=LG.get(li),L=EVL.size?EVL.get(li):null;if(evUp(g)){const t=evTopAt(g,x,z);if(y<=t+.28&&y>=t-.3)return g}if(L)for(const b of L){const t=evTopAt(b,x,z);if(y<=t+.28&&y>=t-.3)return b}return null};
 const evNear=(x,y,h)=>evAny(Math.round(x*2),Math.round(y*2)).filter(b=>Math.abs(evLow(b)-h)<=1).sort((a,b)=>Math.abs(evLow(a)-h)-Math.abs(evLow(b)-h))[0]||null;
 // while a line runs above the ground the crosshair moves over a plane at its height, from above or below; looking elsewhere it points at the ground as usual
@@ -74,7 +76,7 @@ function evCell(o,f){if(!G||!G.z||Math.abs(f[1])<.02)return null;const t=(gY(P.x
 // the highest belt here that feet at most `max` high can stand on
 function evFloor(x,z,max){let h=0;for(const b of evAny(Math.floor(x),Math.floor(z))){const t=evTopAt(b,x,z)+.22;if(t<=max)h=Math.max(h,t)}return h}
 function evPen(x,z){if(!EVL.size)return -9;let d=-9;const lx=Math.floor(x),lz=Math.floor(z);for(let j=lz-1;j<=lz+1;j++)for(let i=lx-1;i<=lx+1;i++)for(const b of evAny(i,j)){const t=evTopAt(b,Math.max(i,Math.min(i+1,x)),Math.max(j,Math.min(j+1,z)))+.22;
-  if(t>P.y+.7&&t-.45<P.y+1.75)d=Math.max(d,boxPen(x,z,i,i+1,j,j+1,.3));if(b._m&&P.y<b._m-.5)d=Math.max(d,boxPen(x,z,i+.25,i+.75,j+.25,j+.75,.25))}return d}
+  if(t>P.y+.7&&t-.45<P.y+1.75)d=Math.max(d,boxPen(x,z,i,i+1,j,j+1,.3));if(b._m&&P.y<b._m-.5&&P.y>(b._mb||0)-1.7)d=Math.max(d,boxPen(x,z,i+.25,i+.75,j+.25,j+.75,.25))}return d}
 // walking down a ramp keeps your feet on it
 {const _m=movePlayer;movePlayer=function(dt){const g=P.ground,y=P.y;_m(dt);if(g&&!P.ground&&P.vy<=0&&EVL.size&&y>.1){const h=evFloor(P.x,P.z,P.y+.1);if(h>0&&P.y-h<.7){P.y=h;P.vy=0;P.ground=true}}}}
 // ---------- laying ----------
@@ -86,12 +88,12 @@ function evOutAt(c){if(!c)return null;const x=Math.round(c[0]*2),y=Math.round(c[
 function evBegin(){const q=evTop(),go=(b,z)=>{G.last=[b.x,b.y];G.o=G.end=[b.lx,b.ly];G.d0=b.d;G.n=0;G.z=G.tz=z;G.mine.add(b);G.g0=groundCell();return true};if(q)return go(q,evOut(q));
  if(EVB.z<=0)return false;const c=curCell(),p=evOutAt(c);if(!p)return false;const b=evPlace(Math.round(c[0]*2),Math.round(c[1]*2),p[1].face,p[2],0);return b?go(b,p[2]):false}
 // the next lane of a line in way d. 1 = laid, -1 = the line stops here, 0 = lay it on the ground as before
-function evLay(d){const z=G.z||0,to=EVB.z<0?G.tz||0:EVB.z;if(!z&&!to)return 0;const s=Math.sign(to-z),stop=e=>{if(e&&G.told!==e){G.told=e;toast(e+': the belt stops here',1)}return -1};let pb=laneOut(G.end[0],G.end[1],z),h=z;
+function evLay(d){const z=G.z||0,to=EVB.z<0?G.tz||0:EVB.z+(G.f0||0);if(!z&&!to)return 0;const s=Math.sign(to-z),stop=e=>{if(e&&G.told!==e){G.told=e;toast(e+': the belt stops here',1)}return -1};let pb=laneOut(G.end[0],G.end[1],z),h=z;
  if(pb&&pb.t==='belt'&&G.mine.has(pb)&&pb.d!==d){if(pb.sl)return stop('A ramp can\'t turn');if((pb.d+2)%4===d&&!z)return 0;pb.d=d;orderDirty=true}
  // the first belt of the line climbs or drops already, if it is new and nothing joins it from the side
  if(!G.n&&s&&pb&&pb.t==='belt'&&G.mine.has(pb)&&!pb.sl&&!pb.it&&!evFeed(pb).some(n=>n.t!=='belt'&&!n.mods||n.t==='belt'&&n.d!==d)&&!(evPorts().O.get(pb.ly*LW+pb.lx)||[]).some(q=>q[2]===z&&q[1].face!==d)&&!evErr(pb.lx,pb.ly,z,s,new Set([pb]))){evBend(pb,z,s);h=G.z=z+s}
  const x=G.end[0]+DX[d],y=G.end[1]+DY[d],on=b=>{G.mine.add(b);G.end=[x,y];G.z=evOut(b);G.n++;return 1};let e=null;
- const ex=h?laneIn(x,y,h):null;if(ex&&ex.t==='belt')return ex.d===d?on(ex):-1;if(ex)return -1;
+ const ex=h?laneIn(x,y,h):null;if(ex&&ex.t==='belt'){if(ex.d===d)return on(ex);if(ex.d%2===d%2||ex.sl)return -1;const j=toJunc(ex,false);return j?on(j):-1}if(ex&&ex.t==='junc')return on(ex);if(ex)return -1;
  for(const k of s&&h!==to?[Math.sign(to-h),0]:[0]){if(!h&&!k)return 0;e=evErr(x,y,h,k);if(!e){const c=laneCost('belt');if(!affordP(c))return stop('Need '+costStr(c));const b=evPlace(x,y,d,h,k);return b?on(b):-1}}
  return stop(e)}
 {const _u=actUp;actUp=function(){const g=G;_u();if(!g||tool!=='belt'||!g.o||!grid)return;evConnect();for(const[L,r]of EVB.far)if(L.some(b=>g.mine.has(b))){toast(r[0]==='far'?`This port is ${r[2]} m up. A ramp rises 1 m per metre: give it ${r[1]} m of straight belt${tier>1?', or fit a Conveyor lift':''}`:'No ramp to the port: '+r[1].toLowerCase()+(tier>1?'. A Conveyor lift needs no ramp':''),1);break}};

@@ -30,7 +30,7 @@ function modFit(b,k,vx,face){const[nx,ny,nz]=fdim(b),M=MOD[k],occ=fOcc(b),set=ne
  for(const v of vx){if(v[0]<0||v[1]<0||v[2]<0||v[0]>=nx||v[1]>=ny||v[2]>=nz)return 'Does not fit inside the frame';if(occ.has(v.join()))return 'Slots taken'}
  if((M.tier||1)>tier)return 'Locked — reach tier '+M.tier;
  const outer=v=>v[0]===0||v[1]===0||v[0]===nx-1||v[1]===ny-1||v[2]===nz-1;
- if(M.rule==='bottom'){if(vx.some(v=>v[2]!==0))return 'Must be on the bottom layer';if(k==='drill'&&!vx.every(v=>ore.get((b.y+(v[1]>>1))*W+b.x+(v[0]>>1))))return 'The whole drill must sit directly over an ore node'}
+ if(M.rule==='bottom'){if(vx.some(v=>v[2]!==0))return 'Must be on the bottom layer';if(k==='drill'&&(b.sto||!vx.every(v=>ore.get((b.y+(v[1]>>1))*W+b.x+(v[0]>>1)))))return 'The whole drill must sit directly over an ore node'}
  if(M.rule==='top'&&Math.max(...vx.map(v=>v[2]))!==nz-1)return 'Its top must be the frame\'s top layer';
  if(M.rule==='outer'&&!vx.some(outer))return 'Must be on an outer face';
  if(M.rule==='port'){if(face<0)return 'No outer face here'}
