@@ -95,7 +95,7 @@ function evLay(d){const z=G.z||0,to=EVB.z<0?G.tz||0:EVB.z;if(!z&&!to)return 0;co
  for(const k of s&&h!==to?[Math.sign(to-h),0]:[0]){if(!h&&!k)return 0;e=evErr(x,y,h,k);if(!e){const c=laneCost('belt');if(!affordP(c))return stop('Need '+costStr(c));const b=evPlace(x,y,d,h,k);return b?on(b):-1}}
  return stop(e)}
 {const _u=actUp;actUp=function(){const g=G;_u();if(!g||tool!=='belt'||!g.o||!grid)return;evConnect();for(const[L,r]of EVB.far)if(L.some(b=>g.mine.has(b))){toast(r[0]==='far'?`This port is ${r[2]} m up. A ramp rises 1 m per metre: give it ${r[1]} m of straight belt${tier>1?', or fit a Conveyor lift':''}`:'No ramp to the port: '+r[1].toLowerCase()+(tier>1?'. A Conveyor lift needs no ramp':''),1);break}};
- // the message above is gone in 3 s, so the machine's panel and the tutorial keep saying it (v2.48)
+ // the message above is gone in 3 s, so the machine's panel and the tutorial keep saying it (v2.49)
  window.evFarAt=b=>{if(!b||!b.mods)return null;for(const[L,r]of EVB.far)for(const m of b.mods){if(m.ghost||m.k!=='in'&&m.k!=='out')continue;const q=portLane(b,m),e=m.k==='in'?L[L.length-1]:L[0];if(!e.dead&&e.lx===q[0]&&e.ly===q[1]&&portH(b,m))return r}return null};
  window.evFarTxt=r=>r[0]==='far'?`Belt too low for this port, ${r[2]} m up. It needs ${r[1]} m of straight belt between the port and the nearest junction or router; corners do not climb`:'No ramp to the port: '+r[1].toLowerCase();
  const _p=framePanel;framePanel=function(b){const r=b.ghost?null:evFarAt(b);return(r?`<div style="color:#ffc24a">${evFarTxt(r)}.</div>`:'')+_p(b)};

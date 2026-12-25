@@ -896,3 +896,7 @@ Test: node dev/world-test.js [dir] [screenshot prefix].
 ## v2.47 – the collector drone has its own hum (was the fan sound)
 - m_drone (make/r_liquid.py): three ducted rotors over a sped-down quadcopter recording; 97-drones.js plays it at vol 1, rate from speed and climb. Mixer: Machines, "Collector drone".
 - NOTE for sound work: 50-sound-list.js is now also edited by hand by other threads (aliases with f:, w_raid removed). Do not regenerate it whole with levels.py; add or change single lines.
+
+## v2.49 – belts that stall at a raised port (found by the tutorial test on maps 42 and 7654321)
+- A belt climbs 1 m per metre of straight belt, corners don't count, and junctions and routers end the stretch. Too short, it stalled after one 3 s toast. evFarAt(b), evFarTxt(r) in 97-elevated.js: the machine's panel and the tutorial's ore step keep saying it.
+- tutorial-test.js routes straight runs into raised inputs and keeps the way into both smelters open. Maps 42, 7654321 and 1234567 pass.
