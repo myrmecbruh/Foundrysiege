@@ -956,3 +956,8 @@ Test: node dev/world-test.js [dir] [screenshot prefix].
 
 ## v2.58 – HQ smelting back to 15 a minute
 - User [gospel] (Dec 25): "HQ cannot smelt faster." 15 ore a minute at every tier; don't speed it up again.
+
+## v2.59 – looks B and C of the ruins (user picked "All" of the three looks each, Dec 25 [gospel])
+- wrC hauler, wrD flying wing, poB domed house with tank, poC drill station, podB ball with petals, podC dart. RU_ALT in js/99-ruins.js lists the kinds; a site draws one evenly. A long ship that finds no room gives way to a smaller one (wrB, poB).
+- models/ruins/more.py holds the shapes, sets wreck2 and post2, tx/ruship2_*, rupost2_*. looks.py only makes picker pictures.
+- GEN_V 14: sites get new kinds in older saves; what was searched stays searched, and nothing appears where somebody built.
