@@ -24,7 +24,7 @@ void main(){bool own=vT.z>9.5;float s=own?vT.z-10.:vT.z;vec2 q=min(vT.xy,1.-vT.x
 const ptFill=(m,v)=>{gl.bindBuffer(gl.ARRAY_BUFFER,m.b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(v),gl.DYNAMIC_DRAW);return v.length/6};
 // the tiles round you: worked out again when you step onto another tile, or when what gives power or stands there changes (looked at five times a second)
 function ptScan(){if(!PT.ok)ptInit();const now=performance.now(),rel=ptRelay(),px=Math.floor(P.x/S),py=Math.floor(P.z/S),key=px+','+py+','+rel;if(key===PT.key&&now-PT.t<200)return;PT.key=key;PT.t=now;
- const far=(PT.R+2)*S*1.42,src=pwSources().filter(s=>Math.hypot(s.p[0]-P.x,s.p[1]-P.z)<far+(s.hq?HQ_R:RELAY_R)),sig=key+'|'+mapSeed+'|'+blds.length+'|'+src.map(s=>s.p.map(v=>v.toFixed(1))+(s.relay?'r':'')).join(';');if(sig===PT.sig)return;PT.sig=sig;PT.src=src;PT.tiles=new Map();const v=[];
+ const far=(PT.R+2)*S*1.42,src=pwSources().filter(s=>Math.hypot(s.p[0]-P.x,s.p[1]-P.z)<far+(s.hq?HQ_R:s.r||RELAY_R)),sig=key+'|'+mapSeed+'|'+blds.length+'|'+src.map(s=>s.p.map(v=>v.toFixed(1))+(s.relay?'r'+s.r:'')).join(';');if(sig===PT.sig)return;PT.sig=sig;PT.src=src;PT.tiles=new Map();const v=[];
  for(let y=py-PT.R;y<=py+PT.R;y++)for(let x=px-PT.R;x<=px+PT.R;x++){if((x-px)**2+(y-py)**2>PT.R*PT.R)continue;const i=y*W+x,b=grid.get(i);if(b&&!BELTY[b.t]||rock.get(i)||plErr('fr1',x,y))continue;const st=ptTile(x,y,rel,src);PT.tiles.set(x+','+y,st);ptQuads(v,x,y,st)}
  PT.n=ptFill(PT.a,v)}
 function ptDraw(){if(!ptOn()||PT.ok===false)return;ptScan();const own=[],sp=tool!=='module'&&ptBuild()?spec():null,view=VMD.on&&VMD.m==='power';
