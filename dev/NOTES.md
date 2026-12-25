@@ -994,3 +994,6 @@ Test: node dev/world-test.js [dir] [screenshot prefix].
 - world-test's "running never stutters" fails in the cloud on one frame of 1500 (about 70 ms), also in v2.59.
 - vor, h2 and vn work out shared parts once: same numbers, less work.
 - Gladiator's screen runs at 100 Hz, so 100 fps is the most it can show.
+
+## v2.65: a destroyed fabricator raises Threat
+- User (Dec 25): "I assume destroying a fabricator will raise threat" [gospel]. How much is [slop]: TR.thr (3) times the size of its land, 3 to 7, kept in TR.st[key].thr. The ones at the ramps add nothing: they come back.
