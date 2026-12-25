@@ -3,11 +3,18 @@ const gc=$('gl'),gl=gc.getContext('webgl2',{antialias:!matchMedia('(pointer:coar
 function hx(h){return[parseInt(h.slice(1,3),16)/255,parseInt(h.slice(3,5),16)/255,parseInt(h.slice(5,7),16)/255]}
 const C={};Object.entries({beltD:'#2a2e35',belt:'#454c57',rail:'#7b8594',chev:'#c3cbd6',steel:'#6b7584',light:'#c9d1dc',dark:'#2b2f36',yel:'#f2b33d',minerC:'#7d8796',brick:'#8a5038',roof:'#3a2a24',glow:'#ff8a2a',blue:'#44698f',gear:'#a9bfd8',olive:'#55553e',fire:'#ffb02e',tgreen:'#4e5e43',tgun:'#93a37f',barrel:'#2b2f36',concrete:'#8d8a83',copper:'#d08040',purple:'#c9a2ff',scrubC:'#3f7a62',fan:'#bfe8d4',white:'#dfe3e8',hq:'#5c636e',hq2:'#7a838f',red:'#d84040',brute:'#9a2a66',fly:'#ff9a2e',eye:'#ffe36b',nest:'#4d1c66',nestIn:'#140419',rock:'#6a6660',hit:'#ff5040',black:'#000000',out:'#24221f',vm:'#3b414b',flora1:'#2f5b4a',flora2:'#7af0ff',flora3:'#6b3fa0',flora4:'#4a6a3a',flora5:'#c04a8a',flora6:'#9ad04a',plate:'#aab2bc',plate2:'#9ba3ae',slab:'#57534b',inport:'#3a8fd8',win:'#cfe6ff',rust:'#6b3d24',char:'#2a2623',vm2:'#596170'}).forEach(([k,v])=>C[k]=hx(v));
 const COL={};for(const k in IT)COL[k]=hx(IT[k].c);COL.io=hx('#4a515c');COL.co=hx('#98502c');COL.coal=hx('#1c1c20');
+// the ground's depth alone, drawn just before its colours so that no ground behind other ground is worked out (render). Phones do that by themselves
+const GPIT=`bool pit(vec2 p){vec2 q=abs(p-uLc);if(max(q.x,q.y)>${(CH_N*CM/2-1).toFixed(1)})return false;q=floor(p);ivec2 i=ivec2(mod(q,${RG_NM.toFixed(1)})),j=ivec2(mod(q+1.,${RG_NM.toFixed(1)}));return min(min(texelFetch(uHt,i,0).r,texelFetch(uHt,ivec2(j.x,i.y),0).r),min(texelFetch(uHt,ivec2(i.x,j.y),0).r,texelFetch(uHt,j,0).r))<${(-PL.H-.001).toFixed(3)};}`,GPRE={p:null,u:{}};
+function gPreInit(vs){const p=gl.createProgram(),f=gl.createShader(gl.FRAGMENT_SHADER);gl.shaderSource(f,`#version 300 es
+precision highp float;in vec3 vW;uniform float uPit;layout(location=0)out vec4 o;
+${LIFT_GLSL}${GPIT}
+void main(){if(uPit>.5&&pit(vW.xz))discard;o=vec4(0.);}`);gl.compileShader(f);gl.attachShader(p,vs);gl.attachShader(p,f);gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))return console.warn('ground depth off:',gl.getShaderInfoLog(f)||gl.getProgramInfoLog(p));
+ GPRE.p=p;for(const u of['uVP','uPit'])GPRE.u[u]=gl.getUniformLocation(p,u)}
 let MESH={},BT={},IB,prog,progG,U={},UG={},tex,LAYER='',GH=null;
 function initGL(){if(!gl)return false;
  const VS=`#version 300 es
 layout(location=0)in vec3 aP;layout(location=1)in vec3 aN;layout(location=2)in vec2 aU;layout(location=3)in vec4 m0;layout(location=4)in vec4 m1;layout(location=5)in vec4 m2;layout(location=6)in vec4 m3;layout(location=7)in vec4 iC;layout(location=8)in vec3 aB;layout(location=9)in vec3 aH;layout(location=10)in vec3 aK;
-uniform mat4 uVP;${LIFT_GLSL}out vec3 vL;flat out vec3 vD;flat out vec3 vE;out vec3 vN;out vec3 vW;out vec4 vC;out vec2 vU;out vec3 vB;flat out vec3 vH;flat out vec3 vK;out vec3 vO;flat out float vS;flat out vec2 vDk;flat out float vGb;
+uniform mat4 uVP;${LIFT_GLSL}out vec3 vL;flat out vec3 vD;flat out vec3 vE;out vec3 vN;out vec3 vW;out vec4 vC;out vec2 vU;out vec3 vB;flat out vec3 vH;flat out vec3 vK;out vec3 vO;flat out float vS;flat out vec2 vDk;flat out float vGb;invariant gl_Position; /* the ground is drawn twice and must land on the same depth */
 void main(){vDk=vec2(m0.w,m1.w);vGb=m2.w;mat4 M=mat4(vec4(m0.xyz,0.),vec4(m1.xyz,0.),vec4(m2.xyz,0.),m3);vec4 w=M*vec4(aP,1.);w.y+=gH(w.xz);vW=w.xyz;vN=mat3(M)*(m2.w>20.?aN/vec3(dot(m0.xyz,m0.xyz),dot(m1.xyz,m1.xyz),dot(m2.xyz,m2.xyz)):aN);vC=iC;vU=aU;vB=aB;vH=aH;vL=aP;vD=normalize(m0.xyz);vE=normalize(m1.xyz);vK=aK;vO=m3.xyz;vS=(length(m0.xyz)+length(m1.xyz)+length(m2.xyz))/3.;gl_Position=uVP*w;}`;
  /* Two programs from one source: GROUND fixes the switches for the ground draw, the other leaves the ground code out. Each then compiles much faster. */
  const FSof=g=>`#version 300 es
@@ -20,13 +27,14 @@ uniform vec3 uPC,uPD,uPE;uniform float uCv,uMt,uSS;uniform vec3 uEC;uniform samp
 uniform float uPit;
 ${LIFT_GLSL}${g?'layout(location=1)out vec4 o1;layout(location=2)out vec4 o2;'+(GL_ON?'layout(location=3)out vec4 o3;':'')+'':GC_GLSL}
 /* the big flat square of ground is open where the land goes below it (hollows, 86-landmarks.js) */
-bool pit(vec2 p){vec2 q=abs(p-uLc);if(max(q.x,q.y)>${(CH_N*CM/2-1).toFixed(1)})return false;q=floor(p);ivec2 i=ivec2(mod(q,${RG_NM.toFixed(1)})),j=ivec2(mod(q+1.,${RG_NM.toFixed(1)}));return min(min(texelFetch(uHt,i,0).r,texelFetch(uHt,ivec2(j.x,i.y),0).r),min(texelFetch(uHt,ivec2(i.x,j.y),0).r,texelFetch(uHt,j,0).r))<${(-PL.H-.001).toFixed(3)};}
+${GPIT}
 ${DL_GLSL}
 float h3(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
-float vn(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}
+/* noise: h3 at the eight corners round x, with what they share worked out once */
+float vn(vec3 x){vec3 i=floor(x),f=x-i,a=fract(i*.3183099+.1)*17.,b=fract((i+1.)*.3183099+.1)*17.;f=f*f*(3.-2.*f);vec4 q=vec4(a.x,b.x,a.x,b.x),r=vec4(a.yy,b.yy),m=q*r,s=q+r,v=mix(fract(m*a.z*(s+a.z)),fract(m*b.z*(s+b.z)),f.z);vec2 w=mix(v.xz,v.yw,f.x);return mix(w.x,w.y,f.y);}
 ${GL_ON&&!g?'/* phones: two layers of noise on rocks and ore, not three */float fb(vec3 p){return vn(p)*.62+vn(p*3.1)*.38;}':'float fb(vec3 p){return vn(p)*.55+vn(p*2.3)*.3+vn(p*5.7)*.15;}'}
-vec2 h2(vec2 p){return vec2(h3(vec3(p,1.3)),h3(vec3(p.yx,7.9)));}
-vec3 vor(vec2 p){vec2 i=floor(p),f=fract(p);float d1=8.,d2=8.,id=0.;for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){vec2 g=vec2(x,y),r=g+h2(i+g)-f;float d=dot(r,r);if(d<d1){d2=d1;d1=d;id=h3(vec3(i+g,7.));}else if(d<d2)d2=d;}return vec3(sqrt(d1),sqrt(d2)-sqrt(d1),id);}
+vec2 h2(vec2 p){p=fract(p*.3183099+.1)*17.;vec2 z=fract(vec2(1.3,7.9)*.3183099+.1)*17.;return fract(p.x*p.y*z*(p.x+p.y+z));} /* = h3(p,1.3), h3(p.yx,7.9) */
+vec3 vor(vec2 p){vec2 i=floor(p),f=fract(p);float d1=8.,d2=8.;vec2 m=vec2(0.);for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){vec2 g=vec2(x,y),r=g+h2(i+g)-f;float d=dot(r,r);if(d<d1){d2=d1;d1=d;m=g;}else if(d<d2)d2=d;}return vec3(sqrt(d1),sqrt(d2)-sqrt(d1),h3(vec3(i+m,7.)));}
 float rdg(vec2 p){return 1.-abs(2.*vn(vec3(p,1.7))-1.);}
 
 #ifdef GROUND
@@ -42,8 +50,8 @@ vec3 lay(int s,vec2 p,float fn,float lg,float fd,float aw,out float h,out vec2 s
  else {vec2 q=vec2(p.x*.8+p.y*.6,-p.x*.6+p.y*.8);float rp=sin(q.x*5.+fb(vec3(p*.6,3.))*6.)*.5+.5;vec3 v=vor(p*2.2);float pit=(1.-smoothstep(.06,.13,v.x))*step(.85,v.z);c=mix(vec3(.3,.28,.19),vec3(.36,.34,.23),rp)*(.9+.15*fn);c=mix(c,vec3(.2,.18,.12),pit*.7);h=.1+rp*.3*(.5+.5*fd)-pit*.4+fn*.06*fd;sp=vec2(.03,8.);}
  return c;}
 vec3 gnd(vec2 p0,float dist,out float h,out vec2 sp,out vec3 em,out vec3 gn){gn=vec3(0.,1.,0.);em=vec3(0.);vec2 p=p0*uG0.x;float fn=fb(vec3(p*6.,2.)),lg=fb(vec3(p*.15,5.)),fd=1.-smoothstep(10.,40.,dist);
- vec2 wp=p0+(vec2(fb(vec3(p0*.22,21.)),fb(vec3(p0*.22,37.)))-.5)*3.5+(vec2(vn(vec3(p0*.9,5.)),vn(vec3(p0*.9,9.)))-.5)*.8;vec3 S=textureLod(uSp,wp/${(CH_N*CM).toFixed(2)},0.).rgb;float n1=smoothstep(.35,.65,fb(vec3(p0*.035/uG2.x,11.))),n2=smoothstep(.4,.6,fb(vec3(p0*.05/uG2.x,13.))+uG2.y-.5),
- rk=smoothstep(.15,.7,S.r*uG1.x+(lg-.5)*.3),fl=smoothstep(.3,.75,S.g*uG1.y+(fn-.5)*.15)*(1.-rk),or=smoothstep(.1,.6,S.b*uG1.z+(lg-.5)*.3)*(1.-rk)*(1.-fl),op=max(0.,1.-rk-fl-or);
+ vec2 wp=p0+(vec2(fb(vec3(p0*.22,21.)),fb(vec3(p0*.22,37.)))-.5)*3.5+(vec2(vn(vec3(p0*.9,5.)),vn(vec3(p0*.9,9.)))-.5)*.8;vec3 S=textureLod(uSp,wp/${(CH_N*CM).toFixed(2)},0.).rgb;float 
+ rk=smoothstep(.15,.7,S.r*uG1.x+(lg-.5)*.3),fl=smoothstep(.3,.75,S.g*uG1.y+(fn-.5)*.15)*(1.-rk),or=smoothstep(.1,.6,S.b*uG1.z+(lg-.5)*.3)*(1.-rk)*(1.-fl),op=max(0.,1.-rk-fl-or),n1=op>0.?smoothstep(.35,.65,fb(vec3(p0*.035/uG2.x,11.))):0.,n2=fl>0.?smoothstep(.4,.6,fb(vec3(p0*.05/uG2.x,13.))+uG2.y-.5):0.;
  float w[6];w[0]=or;w[1]=rk;w[2]=fl*(1.-n2);w[3]=fl*n2;w[4]=op*(1.-n1)*uG1.w*2.;w[5]=op*(1.-(1.-n1)*uG1.w*2.);if(uG3.x>.5){for(int i=0;i<6;i++)w[i]=float(i==int(uG3.x+.5)-1);}
  vec3 c=vec3(0.),cs[6];float tw=0.,hs[6],hr[6];vec2 sps=vec2(0.),ss[6];float hmax=-9.;
  float e=.03;float aw=fwidth(rdg(p*.7+fb(vec3(p*.5,8.))))*1.5+.004;int nt=dist<35.?uN:1;vec2 hd[6];vec3 fq=vec3(fn,0.,0.);if(nt>1){fq.y=fb(vec3((p+vec2(e*uG0.x,0.))*6.,2.));fq.z=fb(vec3((p+vec2(0.,e*uG0.x))*6.,2.));}
@@ -91,7 +99,7 @@ if(uPit>.5&&pit(vW.xz))discard;
  if(uPn>0&&uVM<.5){vec3 ps;c+=b*ptL(vW,n,V,uTex>.5?14.:36.,ps);c+=ps*spS;} /* flashes and glowing enemies: 06-lights.js */
  float vm=uTr<.5&&vC.a>1.5?1.:0.,e=uTr>.5?.35:vC.a-2.*vm; /* view modes: 90-views.js */ c=mix(c,b*1.25,e);if(vDk.x!=0.){float q=(abs(vDk.x)<1.5?vW.x:vW.z)-vDk.y;c*=1.-smoothstep(.06,.42,q*sign(vDk.x));} /* inside a port: see 39-dark.js */ float f=1.-exp(-pow(uFD*length(uCam-vW),2.));vec3 oc_=mix(c,uFog,clamp(f,0.,1.));if(uWire>.5){float e_=min(vB.x,min(vB.y,vB.z)),w_=1.-smoothstep(0.,fwidth(e_)*1.5,e_);oc_=mix(oc_*.35,vec3(.4,1.,.6),w_);}o=vec4(oc_,uTr>.5?vC.a:1.-vm);}`;
  const sh=(t,src)=>{const s=gl.createShader(t);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(s));return s};
- const vs=sh(gl.VERTEX_SHADER,VS),mk=g=>{const p=gl.createProgram(),f=gl.createShader(gl.FRAGMENT_SHADER);gl.shaderSource(f,FSof(g));gl.compileShader(f);gl.attachShader(p,vs);gl.attachShader(p,f);gl.linkProgram(p);return[p,f]};
+ const vs=sh(gl.VERTEX_SHADER,VS);if(!GL_ON)gPreInit(vs);const mk=g=>{const p=gl.createProgram(),f=gl.createShader(gl.FRAGMENT_SHADER);gl.shaderSource(f,FSof(g));gl.compileShader(f);gl.attachShader(p,vs);gl.attachShader(p,f);gl.linkProgram(p);return[p,f]};
  const ok=([p,f])=>{if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error(gl.getShaderInfoLog(f)||gl.getProgramInfoLog(p));return p};
  const pm=mk(0),pg=mk(1);glInit(vs);prog=ok(pm);progG=ok(pg); /* both start compiling before either is waited for */
  for(const[p,T]of[[prog,U],[progG,UG]]){gl.useProgram(p);for(const u of['uVP','uL','uCam','uFog','uSky','uGnd','uFD','uTex','uTr','uS','uMoss','uVM','uRB','uRS','uMA','uMS','uMF','uEW','uES','uWA','uWL','uPl','uTm','uWire','uBump','uLC','uSpS','uSpH','uPC','uPD','uPE','uCv','uMt','uSS','uPit','uEC','uXC','uXN','uXM','uXD','uDt','uSp','uG0','uG1','uG2','uG3','uN','uMgC','uMgN','uMgS','uMgA','uPn','uPp','uPc'])T[u]=gl.getUniformLocation(p,u)}gl.uniform1i(UG.uN,3);gl.useProgram(prog);

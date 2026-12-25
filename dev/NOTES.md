@@ -962,3 +962,13 @@ Test: node dev/world-test.js [dir] [screenshot prefix].
 - Enemy core: each pack of guards is stronger than the last (CORE.rage, up to CORE.rageMax times) until everyone has been gone for 12 s. Results: 0 turrets fail at Threat 30 and 60 (before: a sure win in 20 minutes), 3 turrets failed, 6 win in about 2 minutes of fire and lose 3, 10 to 12 win and lose 3.
 - Launch: SHP.lo..hi of the Threat a wave is now .6 to 2 (was .2 to .55), at least 12 and at most 150 points. Before, HQ guns and Zapper alone held it unhurt. Now, at Threat 30: 0 turrets lose the HQ after 4.5 minutes, 3 hold and fire 380 rounds (a usual raid: 40). Threat 100: 3 turrets hold with a scratch, 1300 rounds. Threat 6 stays easy.
 - Not covered: turrets running dry, factories standing outside the turrets' reach, enemies that have specialised over hours.
+
+## v2.60 – the ground on PCs, and what recent additions cost (user, Dec 25: "Work on todo list")
+- `python dev/gpu_serve.py . "do=liquid,shore,foes,core,pass,walk"` on a PC with a graphics card times the game in a headless Edge (dev/gpu-time.js; SIZE=3440,1530 for the user's screen). `pass` = ms by shader program from the card's own clock.
+- Timed on Gladiator (RTX 2080 Super, 2534 x 1347), ms a frame: liquids .1 to .5, shore plants under .1, 40 grown enemies .8 close by and .35 at 20 to 62 m, the enemy core .4 close by. A new body takes 1 to 2 ms once, when it arrives from the worker. Nothing to speed up there.
+- The ground shader was 60 to 70% of a frame. It is now drawn after all that stands on it, and its depth first (GPRE, 07-gl.js; not on phones), so it only runs where ground shows. The vertex shader's gl_Position is `invariant` for that: keep it so. Whatever is solid and covers ground should be drawn before ground() in render().
+- Gladiator at 3414 x 1437, before -> after: the ground 8.1 -> 6.0 ms on average over 8 places (9.5 -> 3.0 where hills stand behind hills, about the same on open plain); a frame while walking along a shore 13.7 -> 11.3 and 16.8 -> 12.1 ms (script and card one after the other, so more than in play).
+- What is left in the ground is mostly the relief close by (layers worked out three times within 35 m, about a third of its cost).
+- world-test's "running never stutters" fails in the cloud on one frame of 1500 (about 70 ms), also in v2.59.
+- vor, h2 and vn work out shared parts once: same numbers, less work.
+- Gladiator's screen runs at 100 Hz, so 100 fps is the most it can show.
