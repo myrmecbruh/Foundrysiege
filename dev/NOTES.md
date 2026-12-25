@@ -873,6 +873,13 @@ Test: node dev/world-test.js [dir] [screenshot prefix].
 - Also there: lighter models from half the distance (LODK), two layers of noise on rocks, 2x edge smoothing as the standard, and autoStep: under 27 a second for 3 seconds makes the 3D picture coarser, twice at most.
 - Not measured on a real phone. Software rendering of the same two views: 1210 -> 450 ms and 1514 -> 800 ms.
 
-## v2.44 – the HQ smelts faster early on (from the second novice playthrough; [slop], not approved by the user)
+## v2.44 – uses for heavy motor, processor, power cell, ember core (user, Dec 25: work on the to-do list) [slop]
+- js/98-upgrades.js, UPG: a part fitted into a standing module by a button in the machine's panel. Heavy motor: drill, press, drawer at 2x speed and 2x power. Processor: assembler arm 2x, gun mount reach 30 -> 40 m (gunR(b), use it instead of TUR.gun.R). Power cell: battery 400 -> 1200 MJ. Multiplies with the speed motor.
+- m.up on the module: saved, handed back when taken out or disassembled, lost with the module, not in blueprints. No model change: nothing to pick.
+- Ember core: fuel of the generator core, burnt before resin and coal: 120 MW for 10 minutes, no smoke (m.co, CORE_T). It heats the generator as coal does.
+- Test: node dev/upgrades-test.js .
+
+## v2.45 – the HQ smelts faster early on (from the second novice playthrough; [slop], not approved by the user)
 - HQ_SMELT in js/18-parts.js: 30 ore a minute until tier 2, 15 after. [15,15] undoes it (then also the words in the smelter step of 23-tutorial.js).
 - tutorial-test.js on map 1234567: 947 game seconds instead of 1709, waits for belt plates 100 s instead of 310 s.
+- Maps 42 and 7654321 fail in tutorial-test.js with and without this change: "no ramp: far" and "no route" in the copper belt.

@@ -16,7 +16,7 @@ const MOD={
  drawer:{n:'Drawer',v:[[0,0,0],[1,0,0]],cost:{motor:1,fe:2},pow:4,c:'#b0703a',d:'Copper plates to wire, 60 wire/min.'},
  fan:{n:'Fan',v:[[0,0,0],[1,0,0],[0,0,1],[1,0,1]],cost:{motor:1,fe:2},rule:'fan',pow:2,c:'#9fb0c0',d:'Cools the furnace or generator it touches. Outer face, facing out sideways or up, never down.'},
  gun:{n:'Gun mount',v:SLAB,cost:{motor:1,gear:2,arm:2},rule:'top',pow:4,c:'#454a52',d:'Turret. Top layer with nothing above. Fires ammo from storage: 45 damage a shot, 150 shots a minute, 30 m reach. Walls, machines and rock block its shots, so mount it high.'},
- gencore:{n:'Generator core',v:CUBE,cost:{motor:1,wire:4,arm:4},pol:5,c:'#6a5a4a',d:'Burns 15 coal/min for 40 MW and gets hot: a fan or a water jacket must touch it. Resin fuel lasts twice as long and makes half the pollution. Needs a power hookup to export.'},
+ gencore:{n:'Generator core',v:CUBE,cost:{motor:1,wire:4,arm:4},pol:5,c:'#6a5a4a',d:'Burns 15 coal/min for 40 MW and gets hot: a fan or a water jacket must touch it. Resin fuel lasts twice as long and makes half the pollution; an ember core burns 10 minutes for 120 MW without smoke. Needs a power hookup to export.'},
  speed:{n:'Speed motor',v:[[0,0,0],[0,1,0]],cost:{motor:1,wire:2},pow:5,tier:2,c:'#4f7fb0',d:'+50% speed for the work module it touches.'}};
 const MODS=Object.keys(MOD),WORK={drill:1,furnace:1,press:1,drawer:1,gencore:1,gun:1};
 // all distinct orientations of each shape (24 rotations, deduped)
@@ -66,7 +66,7 @@ function stAdd(b,k,n){n=n||1;if(stN(b)+n>b.fx.cap)return false;b.st[k]=(b.st[k]|
 function stTake(b,k,n){n=n||1;if((b.st[k]||0)<n)return false;b.st[k]-=n;if(!b.st[k])delete b.st[k];return true}
 // items the frame's built modules consume right now (with their current settings); anything else in storage is unusable and leaves through the output ports
 function frameUses(b){const u=new Set(),add=o=>{for(const i in o)u.add(i)};
- for(const m of b.mods){if(m.ghost||m.ko)continue;switch(m.k){case 'furnace':if(FURN[b.fu])add(FURN[b.fu].in);else u.add('io').add('co');break;case 'press':add(PRESS[b.pr].in);break;case 'drawer':u.add('cu');break;case 'arm':add(REC[b.ar||0].in);break;case 'gencore':u.add('coal').add('resin');break;case 'gun':u.add('am');break;case 'repair':u.add('fe');break;case 'dish':u.add('ic');break}}
+ for(const m of b.mods){if(m.ghost||m.ko)continue;switch(m.k){case 'furnace':if(FURN[b.fu])add(FURN[b.fu].in);else u.add('io').add('co');break;case 'press':add(PRESS[b.pr].in);break;case 'drawer':u.add('cu');break;case 'arm':add(REC[b.ar||0].in);break;case 'gencore':u.add('coal').add('resin').add('core');break;case 'gun':u.add('am');break;case 'repair':u.add('fe');break;case 'dish':u.add('ic');break}}
  return u}
 // item arriving from a belt in lane (sx,sy)
 function frameAccept(b,item,sx,sy){if(b.ghost||!b.fx)return false;
@@ -84,18 +84,19 @@ const PRESS={rod:{in:{fe:1},k:2,rate:30},gear:{in:{fe:2},k:1,rate:30},arm:{in:{f
 // what a furnace can be set to besides plates (b.fu = the item it makes, 'plate' = ore to plates); rates per minute at full speed
 // fl = what else one piece takes from the machine's pipes (93-pipes.js), bo = what doubles the speed as long as there is some
 let flUse=(b,r,p)=>p; // how far a step of p (1 = one piece) gets with what the pipes hold
+const CORE_T=600; // seconds an ember core burns in a generator core
 const FURN={steel:{in:{fe:2,coal:1},k:1,rate:15,fl:{heat:2},bo:{oxy:1}},resin:{in:{sap:2},k:1,rate:15}};
 function frameUpd(b,dt){const F=b.fx;b.work=false;b.fpw=0;b.fsup=0;b.fpol=0;if(b.hit>0)b.hit-=dt;if(b.off)return;const pw=F.power?pf:0;
  for(const m of F.work){const M=MOD[m.k];let on=false;
-  if(m.k==='gencore'){if(!F.power)continue;if((m.fuel||0)<=0){m.rs=stTake(b,'resin');if(m.rs||stTake(b,'coal'))m.fuel=(m.rs?8:4)/m.mult}/* resin first: twice as long, half the pollution */if(m.fuel>0){m.fuel-=dt;b.fsup+=40*m.mult;on=true}}
-  else if(m.k==='gun'){const ak=b.st.amp?'amp':'am';if(!F.power||!b.st[ak])continue;b._amp=ak==='amp';/* piercing rounds go first */const used=gun(b,TUR.gun.R,b.st[ak],dt,TUR.gun.dmg*pw,gunH(b,m));if(used>0){stTake(b,ak,Math.min(used,b.st[ak]));on=true}else on=!!b.tgt}
+  if(m.k==='gencore'){if(!F.power)continue;if((m.fuel||0)<=0){m.co=stTake(b,'core')?1:0;m.rs=!m.co&&stTake(b,'resin');if(m.co)m.fuel=CORE_T;else if(m.rs||stTake(b,'coal'))m.fuel=(m.rs?8:4)/m.mult}/* an ember core first: three times the power for ten minutes, no smoke; then resin: twice as long as coal, half the pollution */if(m.fuel>0){m.fuel-=dt;b.fsup+=(m.co?120:40)*m.mult;on=true}}
+  else if(m.k==='gun'){const ak=b.st.amp?'amp':'am';if(!F.power||!b.st[ak])continue;b._amp=ak==='amp';/* piercing rounds go first */const used=gun(b,gunR(b),b.st[ak],dt,TUR.gun.dmg*pw,gunH(b,m));if(used>0){stTake(b,ak,Math.min(used,b.st[ak]));on=true}else on=!!b.tgt}
   else if(pw>0){const rate=m.mult*pw/60;
    if(m.k==='drill'){const v=m.vx.find(v=>ore.get((b.y+(v[1]>>1))*W+b.x+(v[0]>>1))),ni=v&&(b.y+(v[1]>>1))*W+b.x+(v[0]>>1),o=v&&ore.get(ni);if(o&&o.a>0&&stN(b)<F.cap){m.p+=dt*30*rate;on=true;while(m.p>=1&&stN(b)<F.cap){m.p--;o.a--;stAdd(b,o.t);if(o.a<=0){ore.set(ni,null);groundDirty=true;break}}}}
    if(m.k==='furnace'&&FURN[b.fu]){const r=FURN[b.fu];if(Object.keys(r.in).every(i=>(b.st[i]||0)>=r.in[i])&&(b.st[b.fu]||0)<F.cap*.25){const q=flUse(b,r,dt*r.rate*rate);m.p+=q;on=q>0;if(m.p>=1){m.p=0;for(const i in r.in)stTake(b,i,r.in[i]);stAdd(b,b.fu,r.k)}}}
    else if(m.k==='furnace'){const lim=F.cap*.125,ok=o=>(b.st[o]||0)>0&&(b.st[o==='io'?'fe':'cu']||0)<lim,k=ok('io')&&(!ok('co')||(b.st.io||0)>=(b.st.co||0))?'io':ok('co')?'co':null;if(k){/* a plate that can't leave pauses that ore, so the other ore still gets smelted */m.p+=dt*15*rate;on=true;if(m.p>=1){m.p=0;stTake(b,k);stAdd(b,k==='io'?'fe':'cu')}}}
    if(m.k==='press'){const r=PRESS[b.pr];if(Object.keys(r.in).every(i=>(b.st[i]||0)>=r.in[i])&&stN(b)<F.cap){m.p+=dt*r.rate*rate;on=true;if(m.p>=1){m.p=0;for(const i in r.in)stTake(b,i,r.in[i]);stAdd(b,b.pr,r.k)}}}
    if(m.k==='drawer'){if(b.st.cu&&stN(b)<F.cap){m.p+=dt*30*rate;on=true;if(m.p>=1){m.p=0;stTake(b,'cu');stAdd(b,'wire',2)}}}}
-  m.on=on;if(on){b.work=true;b.fpw+=M.pow||0;b.fpol+=(M.pol||0)*(m.rs?.5:1)}}
+  m.on=on;if(on){b.work=true;b.fpw+=M.pow||0;b.fpol+=(M.pol||0)*(m.co?0:m.rs?.5:1)}}
  // output ports push products (anything, if the frame makes nothing)
  for(const p of F.outs){p.cd=(p.cd||0)-dt;if(p.cd>0)continue;const l=portLane(b,p),h=portH(b,p),t=laneIn(l[0],l[1],h);if(!t||t===b)continue;
   const use=F.prod.size?frameUses(b):null;for(const k of Object.keys(b.st)){if(use&&!F.prod.has(k)&&use.has(k))continue;if(b.fout!=='any'&&k!==b.fout)continue;IVH=FR[t.t]?-1:h;const ok=outPut(b,p,t,k,l);IVH=0;if(ok){stTake(b,k);p.cd=.25;break}}}}
