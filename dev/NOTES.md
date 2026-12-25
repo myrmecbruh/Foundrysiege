@@ -894,7 +894,7 @@ Test: node dev/world-test.js [dir] [screenshot prefix].
 - Test: node dev/endings-test.js . [picture prefix] (1.5 min).
 
 
-## v2.48 – power cell in a relay, heavy motor on a belt (user, Dec 25: work on the to-do list) [slop]
+## v2.50 – power cell in a relay, heavy motor on a belt (user, Dec 25: work on the to-do list) [slop]
 - Relay with a power cell (`m.up`): reach 24 m instead of 12. `relR(m)` in 21-gaps.js; a link holds when it is within the larger reach of the two ends. `pwNodes` gives the reach (or 0 for a hookup) as its third value, `pwSources` as `r`; `pwGap`'s `relay` is that reach, `true` counts as 12.
 - Belt with a heavy motor (`b.drv = 1`, saved; handed back by the button and on disassembly, lost if destroyed): drives the belts up to 20 m ahead and behind, round bends, up ramps, not through routers, junctions or machines. `b._fast = 2` on every driven belt, worked out twice a second by `drvScan`, never saved. 240 items a minute: a fast belt passes on the rest of its step. Lifts run as fast as the belt they meet. No model yet: the plates visibly run faster.
 - Test: dev/upgrades-test.js. The tutorial test fails on maps 18318844 and 273173543 with and without this change.
@@ -902,4 +902,16 @@ Test: node dev/world-test.js [dir] [screenshot prefix].
 ## v2.47 – the collector drone has its own hum (was the fan sound)
 - m_drone (make/r_liquid.py): three ducted rotors over a sped-down quadcopter recording; 97-drones.js plays it at vol 1, rate from speed and climb. Mixer: Machines, "Collector drone".
 - NOTE for sound work: 50-sound-list.js is now also edited by hand by other threads (aliases with f:, w_raid removed). Do not regenerate it whole with levels.py; add or change single lines.
+
+
+
+## v2.48 – toolbar pictures (the user's standing rule: every picture from Blender + Photoshop; the choice of view, arrows and size is [slop])
+- One sheet, tx/tools.webp, cell order TBI in js/98-tool-icons.js; made by models/tool_icons (README there). The code drawings (drawB, the callbacks of mkTool) are gone. Rotate has a picture for each of the 4 directions, Flip is mirrored while it is on.
+- Build still shows the chosen module from tx/icons.webp. Hidden preset buttons have no picture.
+- 38 px on a PC, 28 px on phones (style.css .tb canvas). A new toolbar tool needs a cell in tools.py, tools.jsx and TBI.
+
+## v2.49: numbers and milestones, playing without end (js/99-stats.js) [slop how it works]
+- Esc > Statistics. ST_TR = the four tracks (Threat survived, enemies destroyed, land explored, distance) with their steps; past the last listed step a track doubles, so it never ends. A milestone is only said and dated, it gives nothing.
+- Counted in END.st, saved inside world.ending. Saves from before take the steps they already have without a message. endRows() (also on the card of an ending) lists the numbers.
+- Test: node dev/stats-test.js . [picture prefix] (1 min).
 

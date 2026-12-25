@@ -27,7 +27,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 #bar{position:fixed;left:0;right:0;bottom:0;display:flex;gap:4px;padding:6px;padding-bottom:max(6px,var(--sb));overflow-x:auto;background:#0d0f12f0;border-top:1px solid #2a2f37;scrollbar-width:none}
 .tb{flex:0 0 auto;width:66px;background:#1a1d22;border:1px solid #333a44;border-radius:8px;font-size:11px;padding:3px 1px;text-align:center}
 .tb.on{border-color:#f2b33d;background:#2c2618}.tb.lock{opacity:.35}
-.tb canvas{width:28px;height:28px;display:block;margin:0 auto 1px}.tb .k{color:#a3abb7;font-size:11px;white-space:nowrap;overflow:hidden}
+.tb canvas{width:28px;height:28px;display:block;margin:0 auto 1px}body:not(.touch) .tb canvas{width:38px;height:38px}.tb .k{color:#a3abb7;font-size:11px;white-space:nowrap;overflow:hidden}
 .ri{width:16px;height:16px;vertical-align:-3px;margin:0 1px}.tb .ri{width:12px;height:12px;vertical-align:-1px;margin:0}.cst{margin-right:3px;white-space:nowrap}
 #info .seg{display:flex;gap:3px;margin-top:5px}#info .seg button{flex:1;height:auto;min-height:32px;padding:0 2px;font-size:11px}#info .seg button.on{border-color:#f2b33d;color:#f2b33d;background:#2c2618}
 #info .lbl{color:#9aa2ae;font-size:11px;margin-top:7px}#info .hpb{height:5px;background:#000;border-radius:3px;margin:3px 0 4px}#info .hpb i{display:block;height:100%;background:#5ad16b;border-radius:3px}
@@ -198,3 +198,4 @@ html.rot #om .ob,html.rot input[type=range]{touch-action:auto}
 html:not(.ph):not(.mid):not(.low) #ov .card{max-width:580px}html:not(.ph) .tutg{max-width:860px;box-sizing:border-box}html:not(.ph) #hint{max-width:860px}
 /* an ending's card and the stats page (99-endings.js) */
 .endt{width:100%;border-collapse:collapse;margin:10px 0 14px;font-size:14px;font-variant-numeric:tabular-nums}.endt td{padding:5px 2px;border-bottom:1px solid #2a303a;color:#c9ccd3}.endt td:last-child{text-align:right;color:#fff;font-weight:600}
+#om .stt{margin:8px 0 12px}#om .stt>div:first-child{display:flex;justify-content:space-between;gap:12px;font-size:14px}#om .stt b{font-weight:600;color:#e8e6e1}#om .stt span{color:#c9ccd3;font-variant-numeric:tabular-nums}#om .stb{height:6px;margin:5px 0 4px;border-radius:3px;background:#2a303a;overflow:hidden}#om .stb i{display:block;height:100%;border-radius:3px;background:#f2b33d}#om .stt small{margin:0}
