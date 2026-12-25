@@ -42,7 +42,7 @@ function coreFall(t){CORE.p.splice(CORE.p.indexOf(t),1);const x=t.cx*S,z=t.cy*S;
  // everything it ran goes dark: guards, raiders and fabricators
  for(const e of enemies)if(!e.dead)hurt(e,1e9);const L=nests;nests=[];for(const n of L)efDie(n);ST().fab+=L.length;spawnQ=[];plan=null;warned=false;TH.raid=0;waveT=1200;groundDirty=flowDirty=true;toast('The enemy core is destroyed!')}
 // ---- waking, guards and lashes: each pack of guards is stronger than the one before (rage), until everyone has gone, so a long siege with few guns fails ----
-function coreGuards(){const c=coreMain();if(!c)return;const alive=enemies.filter(e=>e.gd&&!e.dead).length,B=Math.min(60,Math.max(10,threat()*.35))*Math.min(CORE.rageMax,1+CORE.rage*(CORE.waves=(CORE.waves||0)+1));if(alive>=CORE.most)return;
+function coreGuards(){const c=coreMain();if(!c)return;const alive=enemies.filter(e=>e.gd===1&&!e.dead).length,B=Math.min(60,Math.max(10,threat()*.35))*Math.min(CORE.rageMax,1+CORE.rage*(CORE.waves=(CORE.waves||0)+1));if(alive>=CORE.most)return;
  coreIn(()=>{const v=evFam(c);v.said=null;v.next=null;let L;try{L=evBuy([c],B)}catch(e){console.warn('guards:',e.message);return}v.said=null;
   for(const[t]of L.slice(0,CORE.most-alive)){spawn(t,c);const e=enemies[enemies.length-1],a=Math.random()*2*PI,r=4.5+Math.random()*2;e.x=c.cx+Math.cos(a)*r;e.y=c.cy+Math.sin(a)*r;e.gd=1;e.fam=v.id}});evGrow()}
 {const _e=updEnemy;updEnemy=function(e,dt){if(!e.gd)return _e(e,dt);if(e.hit>0)e.hit-=dt;const s=EN[e.t];
@@ -60,7 +60,7 @@ function coreLash(c){const T=blds.filter(b=>!b.dead&&!b.ghost&&b!==hq&&Math.hypo
    if(c&&!END.known&&d<110){END.known=1;toast('Something huge moves ahead: this must be the enemy core. It is on your map now',1);snd('w_new',{at:[c.cx*S,8,c.cy*S]})}}
   CORE.open+=dt;for(const q of CORE.dying){q.t+=dt;if(q.end&&q.t>=q.T+1.5&&!q.done){q.done=1;endShow('core')}}CORE.dying=CORE.dying.filter(q=>q.t<q.T||q.end&&!q.done);
   if(!c)return;for(const q of CORE.p)if(q.hit>0)q.hit-=dt;
-  if(!CORE.near){CORE.g=Math.max(CORE.g,8);CORE.away=(CORE.away||0)+dt;if(CORE.away>12)CORE.waves=-1;if(CORE.away>12)for(const e of enemies)if(e.gd)e.dead=true; // back into the metal they came from
+  if(!CORE.near){CORE.g=Math.max(CORE.g,8);CORE.away=(CORE.away||0)+dt;if(CORE.away>12)CORE.waves=-1;if(CORE.away>12)for(const e of enemies)if(e.gd===1)e.dead=true; // back into the metal they came from
   }else{CORE.away=0;if((CORE.g-=dt)<=0){CORE.g=CORE.guard;coreGuards()}if((CORE.l-=dt)<=0){CORE.l=CORE.lash;coreLash(c)}}
   // left alone, what still stands mends slowly
   if(time-CORE.t>30)for(const q of CORE.p)if(q.hp<q.mhp){q.hp=Math.min(q.mhp,q.hp+CORE.mend*dt);if(q.core===1)END.hp=q.hp;else END.w[q.i]=q.hp}}}

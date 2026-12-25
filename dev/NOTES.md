@@ -971,7 +971,16 @@ Test: node dev/world-test.js [dir] [screenshot prefix].
 ## v2.61 – weld sound through stutters
 - The beam loops (js/49-sound-zapper.js) stop .45 s after the last zap instead of .24: zaps come every .17 s, so one slow frame played "weld stops" and "weld starts". Letting go of the trigger still stops it at once.
 
-## v2.62: three looks for the enemy core [gospel: the user wants all three; slop: how they are shared out]
+## v2.62: fabricator territory (js/99-territory.js, last of roadmap phase 4) [slop from the roadmap; gospel only that spawns can be killed and that spreading brings pushback]
+- Wild fabricators out in the regions, at most one in every 3 x 3 chunks, placed by the seed (trFind, pure), 92 tiles or more from the starting map's edge and 115 from the core. No GEN_V change: they pick spots that are free anyway.
+- Each holds a round piece of land: 36 m radius, growing to 80 m in two hours (trR), not for 5 minutes after a hit. You or a machine on it brings guards every 60 s: 12% of the Threat, 3 to 40 points, at most 10 alive.
+- Destroying one: land free for good, parts and liquid metal by the size of its land. When the core falls they all go.
+- They send no raids and don't count for Threat. The three at the ramps are as before and hold no land, so the plateau is no more dangerous.
+- They are in TR.p, not in `nests`: aiming code runs inside trIn(). Guards: gd:2 (core guards 1, raiders none); mending at home and autosave ignore both kinds.
+- Off: Options > Game > Fabricator territory, or OPTDEF.terr = 0 in js/00-options.js. To remove it, drop the script tag (and NS by one).
+- Test: node dev/territory-test.js . [screenshot prefix] (2 min).
+
+## v2.63: three looks for the enemy core [gospel: the user wants all three; slop: how they are shared out]
 - One look per world, picked by the map's seed: coreLook() gives 'a' (horns), 'b' (ring) or 'c' (splash). Set CORE.look to force one while testing. The wells have the look of the same letter.
 - Shapes, bones and movements of b and c: models/core/core_bc.py (python3 core_bc.py b|c <out .js> [folder for .blend]), a: core.py. Kinds in the game: core_s, core_o and well + the letter.
 - Each look is its own file (js/99-core-data.js, -b-, -c-) and is fetched within 320 tiles of the core, so a world never loads the other two. With /?all all three load. dev/load-test.js knows they may stay unused.
