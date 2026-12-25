@@ -3,7 +3,7 @@
 // The core stands CORE.R tiles from the HQ, in a direction the map's seed picks, in the middle of a block of flat land kept free for it. coreAt() = its middle in tiles.
 // Three wells round it feed it. While one stands, the core's horns are shut and nothing hurts it. Machines or players near it wake it: it lashes out and sends guards.
 // The core and its wells look like fabricators to weapons (nest:1) but are not in `nests`, so raids never come from them: whatever aims, runs inside coreIn().
-// Model and movements: js/99-core-data.js, from models/core/core.py (Blender). Saved: SV_W.ending = END, and terrain.ck = which place was picked.
+// Models and movements: js/99-core-data.js, -b- and -c-, from models/core/core.py and core_bc.py (Blender). Saved: SV_W.ending = END, and terrain.ck = which place was picked.
 const CORE={k:0,R:600,hp:30000,well:5000,ring:17,wake:58,reach:18,lash:5.5,dmg:55,guard:38,most:36,mend:25,rage:.25,rageMax:4,live:false,near:false,t:0,g:8,l:3,p:[],dying:[],at:null,key:'',say:-99,open:9};
 const endNew=()=>({known:0,dead:0,seen:0,hp:CORE.hp,w:[1,1,1].map(()=>CORE.well),won:{}});
 let END=endNew();
@@ -55,7 +55,7 @@ function coreGuards(){const c=coreMain();if(!c)return;const alive=enemies.filter
 function coreLash(c){const T=blds.filter(b=>!b.dead&&!b.ghost&&b!==hq&&Math.hypot(b.cx-c.cx,b.cy-c.cy)<CORE.reach).sort((a,b)=>Math.hypot(a.cx-c.cx,a.cy-c.cy)-Math.hypot(b.cx-c.cx,b.cy-c.cy)).slice(0,3),o=[c.cx*S,14,c.cy*S],pd=Math.hypot(P.x/S-c.cx,P.z/S-c.cy);let hit=false;
  const zap=(x,y,z)=>{hit=true;try{mfArc([o,[x,y,z]])}catch(e){}};for(const b of T){zap(b.cx*S,(BH[b.t]||1),b.cy*S);damage(b,CORE.dmg)}
  if(P.dead<=0&&pd<13){zap(P.x,P.y+1,P.z);hurtPlayer(22)}if(hit)snd('w_go',{at:o,vol:.5});return hit}
-{const _s=step;step=function(dt){_s(dt);if(over)return;const c=coreMain(),d=coreOff(P.x/S,P.z/S);CORE.live=d<150;
+{const _s=step;step=function(dt){_s(dt);if(over)return;const c=coreMain(),d=coreOff(P.x/S,P.z/S);CORE.live=d<150;if(d<320)coreAsk(coreLook());
   if((CORE.nt=(CORE.nt||0)-dt)<=0){CORE.nt=.5;CORE.near=!!c&&(P.dead<=0&&d<CORE.wake||blds.some(b=>b!==hq&&!b.ghost&&!b.dead&&coreOff(b.cx,b.cy)<CORE.wake-14));if(CORE.near)CORE.live=true;else if(c&&blds.some(b=>b!==hq&&coreOff(b.cx,b.cy)<CORE.wake))CORE.live=true;
    if(c&&!END.known&&d<110){END.known=1;toast('Something huge moves ahead: this must be the enemy core. It is on your map now',1);snd('w_new',{at:[c.cx*S,8,c.cy*S]})}}
   CORE.open+=dt;for(const q of CORE.dying){q.t+=dt;if(q.end&&q.t>=q.T+1.5&&!q.done){q.done=1;endShow('core')}}CORE.dying=CORE.dying.filter(q=>q.t<q.T||q.end&&!q.done);
@@ -67,13 +67,17 @@ function coreLash(c){const T=blds.filter(b=>!b.dead&&!b.ghost&&b!==hq&&Math.hypo
 // guards far away hold up neither the count of a raid nor mending at home
 {const _t=thCheck;thCheck=function(){if(!enemies.some(e=>e.gd))return _t();const E=enemies;enemies=E.filter(e=>!e.gd);try{_t()}finally{enemies=E}}}
 // ---- looks ----
-function coreInit(){const bin=Uint8Array.from(atob(CORE_BIN),c=>c.charCodeAt(0));for(const k in CORE_HEAD){const h={...CORE_HEAD[k]},w=h.nb*12*(h.F+h.D);foeGrown(k,{h,bin,bones:new Uint16Array(bin.buffer,h.b,w),nerve:k==='well'?.012:.02,walk:0,loop:k==='well'?5:8,z:1});Object.assign(FOE_SET[k],{lod:k==='well'?[26,60,130]:[48,110,220],mid:k==='well'?3.5:9.5,loop:k==='well'?5:8})}
- MK_SH.core=[15,.9,'fabricator'];MK_SH.well=[4.6,.85,'fabricator'];CORE.ok=true}
-function coreDraw(){if(!grid||!CORE.ok||coreOff(P.x/S,P.z/S)>260)return;const T=time,L=foeGlow;
+// Three looks (A horns, B ring, C splash), each core with its own wells [the user wants all of them]; the map's seed picks one [slop]. Only the one in use is loaded.
+const CORE_SET={},CORE_FILE={a:'js/99-core-data.js',b:'js/99-core-b-data.js',c:'js/99-core-c-data.js'},CORE_ASK={};
+const coreLook=()=>CORE.look||'abc'[Math.abs(mapSeed)%997%3];
+function coreInit(v){const[H,B]=CORE_SET[v];delete CORE_SET[v];const bin=Uint8Array.from(atob(B),c=>c.charCodeAt(0));for(const n in H){const k=n+v,well=n==='well',h={...H[n]},w=h.nb*12*(h.F+h.D);foeGrown(k,{h,bin,bones:new Uint16Array(bin.buffer,h.b,w),nerve:well?.012:.02,walk:0,loop:well?5:8,z:1});Object.assign(FOE_SET[k],{lod:well?[26,60,130]:[48,110,220],mid:well?3.5:9.5,loop:well?5:8})}
+ MK_SH.core=[15,.9,'fabricator'];MK_SH.well=[4.6,.85,'fabricator']}
+const coreAsk=v=>{if(CORE_ASK[v]||!gl||!FOE.ok)return;CORE_ASK[v]=1;txLateJs(CORE_FILE[v],()=>coreInit(v))};
+function coreDraw(){if(!grid||coreOff(P.x/S,P.z/S)>260)return;const T=time,L=foeGlow,v=coreLook();if(!FOE.K['core_s'+v])return;
  for(const q of CORE.p){const x=q.cx*S,z=q.cy*S,well=q.core===2,ch=!well&&CORE.near&&CORE.l<1.3?1.6*(1.3-CORE.l):0,g=L(q.hp/q.mhp,T,q.x)*(!well&&coreWells()?.6:1)+ch;let k='well',ph=T/5+q.i*.37,dd=0;
   if(!well){k=coreWells()?'core_s':'core_o';ph=T/8;if(k==='core_o'&&CORE.open<4){k='core_s';ph=0;dd=Math.max(1e-3,CORE.open/4)}else if(k==='core_o')ph=(CORE.open-4)/8}
-  foeAdd(k,x,0,z,well?-q.x*.7:0,ph,0,0,q.hit>0?.3:0,g,dd);mkShade(well?'well':'core',x,z,0,1);dlHold([x,well?6:9.6,z],well?16:34,DL_MAG,(well?3:5)*g)}
- for(const q of CORE.dying)if(q.t<q.T){const f=q.t/q.T;foeAdd(q.k,q.x,0,q.z,q.h,0,0,0,q.t<.12?.6:0,1.3*(1-f)+.1,Math.max(1e-3,f));dlHold([q.x,6*(1-f)+1,q.z],30,DL_MAG,5*(1-f))}}
+  foeAdd(k+v,x,0,z,well?-q.x*.7:0,ph,0,0,q.hit>0?.3:0,g,dd);mkShade(well?'well':'core',x,z,0,1);dlHold([x,well?6:9.6,z],well?16:34,DL_MAG,(well?3:5)*g)}
+ for(const q of CORE.dying)if(q.t<q.T){const f=q.t/q.T;foeAdd(q.k+v,q.x,0,q.z,q.h,0,0,0,q.t<.12?.6:0,1.3*(1-f)+.1,Math.max(1e-3,f));dlHold([q.x,6*(1-f)+1,q.z],30,DL_MAG,5*(1-f))}}
 {const _d=drawFoes;drawFoes=function(){coreDraw();return _d.apply(this,arguments)}}
 // ---- the way there ----
 const EN_WIND=['E','SE','S','SW','W','NW','N','NE'];
@@ -101,4 +105,4 @@ SV_W.ending=[()=>END,v=>{END=Object.assign(endNew(),v||{});coreMake()}];
  const _t=svTerrain;svTerrain=function(){return{..._t(),ck:CORE.k}};const _s=svSetTerrain;svSetTerrain=function(t){CORE.k=t.ck||0;return _s(t)};
  // saves from before the core: it goes where nothing has been built
  const _a=svApply;svApply=function(s){const w=s.world;END=endNew();if(w.terrain.ck===undefined){const B=[...w.blds,...w.wrecks.map(q=>q[0])].filter(Boolean);let k=0;while(k<12){const c=coreSpot(w.mapSeed,k);if(!B.some(b=>Math.hypot(b.x-c[0],b.y-c[1])<110))break;k++}w.terrain.ck=k}const r=_a.apply(this,arguments);for(const e of enemies)if(e.gd)e.dead=true;coreMake();return r}}
-try{if(gl&&FOE.ok)txLateJs('js/99-core-data.js',coreInit)}catch(e){console.error('core model off:',e)}
+if(TXL.all)for(const v in CORE_FILE)coreAsk(v);

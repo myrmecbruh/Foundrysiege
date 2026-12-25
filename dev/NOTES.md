@@ -962,3 +962,8 @@ Test: node dev/world-test.js [dir] [screenshot prefix].
 - Enemy core: each pack of guards is stronger than the last (CORE.rage, up to CORE.rageMax times) until everyone has been gone for 12 s. Results: 0 turrets fail at Threat 30 and 60 (before: a sure win in 20 minutes), 3 turrets failed, 6 win in about 2 minutes of fire and lose 3, 10 to 12 win and lose 3.
 - Launch: SHP.lo..hi of the Threat a wave is now .6 to 2 (was .2 to .55), at least 12 and at most 150 points. Before, HQ guns and Zapper alone held it unhurt. Now, at Threat 30: 0 turrets lose the HQ after 4.5 minutes, 3 hold and fire 380 rounds (a usual raid: 40). Threat 100: 3 turrets hold with a scratch, 1300 rounds. Threat 6 stays easy.
 - Not covered: turrets running dry, factories standing outside the turrets' reach, enemies that have specialised over hours.
+
+## v2.60: three looks for the enemy core [gospel: the user wants all three; slop: how they are shared out]
+- One look per world, picked by the map's seed: coreLook() gives 'a' (horns), 'b' (ring) or 'c' (splash). Set CORE.look to force one while testing. The wells have the look of the same letter.
+- Shapes, bones and movements of b and c: models/core/core_bc.py (python3 core_bc.py b|c <out .js> [folder for .blend]), a: core.py. Kinds in the game: core_s, core_o and well + the letter.
+- Each look is its own file (js/99-core-data.js, -b-, -c-) and is fetched within 320 tiles of the core, so a world never loads the other two. With /?all all three load. dev/load-test.js knows they may stay unused.
