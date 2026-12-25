@@ -1,4 +1,4 @@
-// ---------- uses for the region parts (v2.44, belts and relays v2.50) [slop: the uses named on the production page, all amounts] ----------
+// ---------- uses for the region parts (v2.44, belts and relays v2.51) [slop: the uses named on the production page, all amounts] ----------
 // A heavy motor, a processor or a power cell is fitted into a module that stands already: click the machine, press its button. m.up = 1 on the module: saved with it,
 // handed back when it is taken out or the module is disassembled, lost when the module is destroyed; blueprints don't carry it. The ember core is fuel: gencore in 19-frames.js.
 const UPG={drill:{i:'servo',x:2,t:'twice the speed'},press:{i:'servo',x:2,t:'twice the speed'},drawer:{i:'servo',x:2,t:'twice the speed'},arm:{i:'proc',x:2,t:'twice the speed'},gun:{i:'proc',t:'reach 40 m'},battery:{i:'cell',bat:2,t:'1200 MJ'},relay:{i:'cell',t:'reach 24 m'}};
