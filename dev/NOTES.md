@@ -1043,15 +1043,13 @@ Test: node dev/world-test.js [dir] [screenshot prefix].
 - Saves of v2.62 to v2.69: freed land stays free, the others are placed anew, never where something is built.
 - trReveal(x,y,R) puts the living ones within R tiles on the map (for a radar): places not looked at yet are searched for a little every step, so call it again now and then. trAt() does it at once and can take 20 ms.
 
-<<<<<<< HEAD
-## Radar (user, Dec 25: "radar (reveals map, indicates enemies on compass)") [gospel: those two things; all numbers and that it is a module are slop]
-- js/99-radar.js, module `radar` (Research, tier 2, top layer, open sky, 12 MW). Reach m.r grows 28 to 300 m in two minutes and is saved; no power = blind at once, the map stays uncovered.
-- MP.eyes (87-map.js) = more places in sight on the map; rdMarks puts one small red mark per 15 degrees on the compass (65-compass.js, CP.MAX 40, cpMark takes a size). The next raid's mark stays the big blinking one. Fabricators come from trReveal (99-territory.js), once a second; never call trAt for a whole range, it is slow.
-- Test: node dev/radar-test.js . [screenshot prefix] (70 s). Until the model is baked it borrows the Drone bay's.
-=======
 ## v2.73 – ore in clusters (user, Dec 25: "cluster ore nodes (except starting 3)" [gospel]; the numbers are [slop])
 - clBlockG in js/01-chunks.js: every block of 2 x 2 chunks has two clusters in two of its chunks, 3 to 6 deposits of the region's mineral and 4 to 8 of iron, copper or coal, neighbours 7.5 to 10.5 tiles apart (ORC). About 2.2 deposits a chunk as against 2.4 before. The chunk that may hold a ruin is taken last. rgWarm works out the land of the whole block ahead of time.
 - The plateau (cluster() in js/01-world.js): two clusters of three iron, one of five copper, one of three coal; the three beside the HQ as before.
 - GEN_V 16: older saves keep their plateau and every chunk where something is built, a known fabricator stands or a ruin was seen (RG.solo, made by chSolo as before); clusters everywhere else. RG.built keeps new landmarks off what is built.
 - Test: node dev/cluster-test.js . [folder of an older game] [screenshot prefix] [stats|save|shot].
->>>>>>> origin/main
+
+## v2.74 – radar (user, Dec 25: "radar (reveals map, indicates enemies on compass)") [gospel: those two things; all numbers and that it is a module are slop]
+- js/99-radar.js, module `radar` (Research, tier 2, top layer, open sky, 12 MW). Reach m.r grows 28 to 300 m in two minutes and is saved; no power = blind at once, the map stays uncovered.
+- MP.eyes (87-map.js) = more places in sight on the map; rdMarks puts one small red mark per 15 degrees on the compass (65-compass.js, CP.MAX 40, cpMark takes a size). The next raid's mark stays the big blinking one. Fabricators come from trReveal (99-territory.js), once a second; never call trAt for a whole range, it is slow.
+- Test: node dev/radar-test.js . [screenshot prefix] (70 s). Look B, the slab of eyes [gospel]; models/radar.
