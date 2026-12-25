@@ -1001,3 +1001,8 @@ Test: node dev/world-test.js [dir] [screenshot prefix].
 - Highlight: `drvLit`, the belts of drvLine tinted green with VMT while aiming and while a ghost waits. Lights: a pair on every belt with b._fast, one on the outer rail of a bend. Picks [gospel]: motor B; light "like B but thinner. Have them blink in sequence": bmBlink runs a flash down the line with the flow (b._li = place in the line), faint in between. The motor itself has none, so a gap is any belt without a light.
 - Disassemble on a motor or its ghost gives the heavy motor back and leaves the belt.
 - Models: models/beltmotor (README), tx/bmot_*. Toolbar picture: models/tool_icons/scripts/bmot_icon.py. Test: dev/beltmotor-test.js . [screenshot prefix].
+
+## v2.66 – glass in the steam turbine (user, Dec 25: "The steam turbine remakes didn't get windows as requested") [gospel]
+- See-through glass on machines: txGlass(key, A, brightness) in 32-textured.js queues a pane with the ghosts, which are drawn after all that is solid. In the shader hit -20.5 means glass: it mirrors sky and sun, more at a slant, lightly tinted; the blue of picture m is how dense the dirt on it is, c the colour of that dirt.
+- The turbine's panes: js/96-glass-data.js, tx/glass_*, made by models/gases/scripts/turb_glass.py (bake) and turb_glass.jsx (Photoshop). A ghost turbine shows them in its ghost colour, a broken one dark.
+- Another machine: add its pane to GLM and call txGlass next to its txPut.
