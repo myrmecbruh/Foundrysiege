@@ -892,7 +892,7 @@ Test: node dev/world-test.js [dir] [screenshot prefix].
 - Saved: world.ending = END {known, dead, hp, w: wells, won}. Model: models/core/core.py (Blender or pip's bpy) writes js/99-core-data.js: bodies, nerve lines and bone frames for shut, opening, open, dying. The first look is [slop], options for the picker are to come.
 - Test: node dev/endings-test.js . [picture prefix] (1.5 min).
 
-## v2.51 – power cell in a relay, heavy motor on a belt (user, Dec 25: work on the to-do list) [slop]
+## v2.52 – power cell in a relay, heavy motor on a belt (user, Dec 25: work on the to-do list) [slop]
 - Relay with a power cell (`m.up`): reach 24 m instead of 12. `relR(m)` in 21-gaps.js; a link holds when it is within the larger reach of the two ends. `pwNodes` gives the reach (or 0 for a hookup) as its third value, `pwSources` as `r`; `pwGap`'s `relay` is that reach, `true` counts as 12.
 - Belt with a heavy motor (`b.drv = 1`, saved; handed back by the button and on disassembly, lost if destroyed): drives the belts up to 20 m ahead and behind, round bends, up ramps, not through routers, junctions or machines. `b._fast = 2` on every driven belt, worked out twice a second by `drvScan`, never saved. 240 items a minute: a fast belt passes on the rest of its step. Lifts run as fast as the belt they meet. No model yet: the plates visibly run faster.
 - Test: dev/upgrades-test.js. The tutorial test fails on maps 18318844 and 273173543 with and without this change.
@@ -915,4 +915,8 @@ Test: node dev/world-test.js [dir] [screenshot prefix].
 - js/99-water-sound.js: 4 times a second it samples land already made within 42 m (never builds land) and runs one loop per kind: w_lap (lakes and ponds), w_stream (valleys), w_lava, w_ferro (by region kind 6 and 5), heard from where most of it is (wkLoops, 2 at most).
 - p_splash on going in; p_wade, one unbroken loop that follows WTW.k (no strokes: the body stays a mystery); acFloor gives null under the surface so ground loops stop.
 - Recipes: make/r_liquid.py. Test: dev/water-sound-test.js.
+
+## v2.51 – belts that stall at a raised port (found by the tutorial test on maps 42 and 7654321)
+- A belt climbs 1 m per metre of straight belt, corners don't count, and junctions and routers end the stretch. Too short, it stalled after one 3 s toast. evFarAt(b), evFarTxt(r) in 97-elevated.js: the machine's panel and the tutorial's ore step keep saying it.
+- tutorial-test.js routes straight runs into raised inputs and keeps the way into both smelters open. Maps 42, 7654321 and 1234567 pass.
 
