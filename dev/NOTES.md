@@ -878,8 +878,8 @@ Test: node dev/world-test.js [dir] [screenshot prefix].
 - Ember core: fuel of the generator core, burnt before resin and coal: 120 MW for 10 minutes, no smoke (m.co, CORE_T). It heats the generator as coal does.
 - Test: node dev/upgrades-test.js .
 
-## v2.45 – the HQ smelts faster early on (from the second novice playthrough; [slop], not approved by the user)
-- HQ_SMELT in js/18-parts.js: 30 ore a minute until tier 2, 15 after. [15,15] undoes it (then also the words in the smelter step of 23-tutorial.js).
+## v2.45 – the HQ smelts faster early on: TAKEN OUT again, see "HQ smelting back to 15" [gospel]
+- It was 30 ore a minute until tier 2.
 - tutorial-test.js on map 1234567: 947 game seconds instead of 1709, waits for belt plates 100 s instead of 310 s.
 - Maps 42 and 7654321 fail in tutorial-test.js with and without this change: "no ramp: far" and "no route" in the copper belt.
 
@@ -953,3 +953,6 @@ Test: node dev/world-test.js [dir] [screenshot prefix].
 - tutorial-test.js looks for the router spot past junctions too (map 18318844).
 - dev/nodraw.js switches off the draw calls in tests that don't look at the picture: loading no longer runs out of time. sound, mixer, water-sound, sound-cost and sound-world tests use it. Run them one at a time: together they run out of memory, and held-trigger checks flicker.
 - Those tests knew an older game: a saved game asks before a new one starts, aim must add gY() out in the regions, the menu button pauses, raised inputs need IVH, the ending is endShow().
+
+## vNEXT – HQ smelting back to 15 a minute
+- User [gospel] (Dec 25): "HQ cannot smelt faster." 15 ore a minute at every tier; don't speed it up again.
