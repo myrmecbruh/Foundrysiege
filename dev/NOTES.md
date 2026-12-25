@@ -878,3 +878,12 @@ Test: node dev/world-test.js [dir] [screenshot prefix].
 - m.up on the module: saved, handed back when taken out or disassembled, lost with the module, not in blueprints. No model change: nothing to pick.
 - Ember core: fuel of the generator core, burnt before resin and coal: 120 MW for 10 minutes, no smoke (m.co, CORE_T). It heats the generator as coal does.
 - Test: node dev/upgrades-test.js .
+
+## v2.45 – the first ending: the enemy core (roadmap phase 7; user [gospel]: destroy the enemy core, repair the dropship and leave, or expand without end, all three open; everything about how it plays is [slop])
+- js/99-endings.js. The core stands about 1.2 km from the HQ (coreAt(), tiles; the direction comes from the seed) in a block of 2 x 2 chunks kept flat and free. No GEN_V change: rgBlock, wtBlock, rgPit, wtPond, chNodes, chRock and rgMarksDo are wrapped. Saves from before put it where nothing is built (terrain.ck = which place).
+- Three wells feed it. While one stands the core is shut and can't be hurt. Within CORE.wake tiles it sends guards (.35 of Threat, at least 10, own family, e.gd) and lashes at the nearest machines and at you. Left alone for 30 s it mends.
+- The core and wells carry nest:1 and core:1/2 but are NOT in `nests`. Whatever aims or draws targets runs inside coreIn(f), which adds them for that moment. New weapons that loop over `nests` outside upd() need it too.
+- When it falls, all fabricators and enemies die, the next raid is 20 minutes off, endShow('core') shows the card, and the game goes on in the same world (END.dead).
+- The Uplink no longer ends the game: win() marks the core on the compass, minimap and map (endMarks()). Walking within 220 m of it does too.
+- Saved: world.ending = END {known, dead, hp, w: wells, won}. Model: models/core/core.py (Blender or pip's bpy) writes js/99-core-data.js: bodies, nerve lines and bone frames for shut, opening, open, dying. The first look is [slop], options for the picker are to come.
+- Test: node dev/endings-test.js . [picture prefix] (1.5 min).

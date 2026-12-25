@@ -12,7 +12,7 @@ const srv=http.createServer((q,r)=>{let u=decodeURIComponent(q.url.split('?')[0]
   // ---- where it is, over many maps
   const far=[],near=[];for(let s=1;s<300;s++){const c=coreSpot(s*7717,0);far.push(Math.hypot(c[0]-HW/2,c[1]-HH/2)*S)}o.far=[Math.min(...far),Math.max(...far)].map(Math.round);
   const c=coreAt();P.x=(c[0]+30)*S;P.z=(c[1]+34)*S;chTick();let bad=0;for(let y=-26;y<=26;y++)for(let x=-26;x<=26;x++)if(Math.hypot(x,y)<26){const X=Math.floor(c[0])+x,Y=Math.floor(c[1])+y;if(rock.get(Y*W+X)||ore.get(Y*W+X)||plK(X,Y)===1||plK(X,Y)===4||Math.abs(gY(X*S,Y*S)+PL.H)>.01)bad++}o.bad=bad;
-  o.parts=CORE.p.length;o.model=!!(CORE.ok&&FOE.K.core_s);step(1/30);o.known=END.known;o.marks=endMarks().length;
+  {const k0=mapSeed,b0=[];for(let s=1;s<=12;s++){mapSeed=s*99991;const q=coreAt();let n=0;for(let j=-1;j<1;j++)for(let i=-1;i<1;i++)for(const m of rgMarks(Math.floor(q[0]/CS)+i,Math.floor(q[1]/CS)+j))if(m.wall&&[...rgTiles(m)].some(t=>coreOff(t[0],t[1])<26))n++;b0.push(n)}mapSeed=k0;rgFresh();o.many=b0}o.parts=CORE.p.length;o.model=!!(CORE.ok&&FOE.K.core_s);step(1/30);o.known=END.known;o.marks=endMarks().length;
   tod0=.3-time/GRS.daylen;P.y=0;P.yaw=Math.atan2(P.x-c[0]*S,P.z-c[1]*S);P.pitch=.1;zapDraw=()=>{};return o});
  await pg.waitForTimeout(500);await pic('1_shut');
  const q=await pg.evaluate(()=>{const o={},c=coreMain(),run=s=>{for(let i=0;i<s*30;i++){step(1/30)}};
@@ -36,7 +36,7 @@ const srv=http.createServer((q,r)=>{let u=decodeURIComponent(q.url.split('?')[0]
  const e=await pg.evaluate(()=>{document.getElementById('go').click();const o={over,shown:$('ov').style.display};for(let i=0;i<60;i++)step(1/30);o.p=CORE.p.length;waveT=.01;step(1/30);o.next=[nests.length,spawnQ.length>0];const s=svMake();svApply(JSON.parse(JSON.stringify(s)));o.again=[END.dead,CORE.p.length];
   newGame();o.fresh=[END.dead,CORE.p.length];win();o.up=[END.known,over];hud();o.goal=$('goal').textContent;return o});
  console.log(JSON.stringify([r,q,v,z,y,e]));
- ck('about 1.2 km out',r.far[0]>1000&&r.far[1]<1400,r.far);ck('flat and clear round it',r.bad===0,r.bad);ck('core and three wells, model there',r.parts===4&&r.model);ck('known once you are near',r.known===1&&r.marks===1);
+ ck('about 1.2 km out',r.far[0]>1000&&r.far[1]<1400,r.far);ck('flat and clear round it',r.bad===0,r.bad);ck('no landmark reaches in, 12 maps',r.many.every(n=>!n),r.many);ck('core and three wells, model there',r.parts===4&&r.model);ck('known once you are near',r.known===1&&r.marks===1);
  ck('shut while wells stand',q.shut);ck('the Zapper and turrets reach a well',q.zap>0&&q.sees,q.zap);ck('sends guards and lashes out',q.guards>3&&q.hurt>0&&q.nestsClean,[q.guards,q.hurt]);ck('they attack what is built there',q.bite[1]<q.bite[0],q.bite);ck('no building on it',/core/.test(q.place),q.place);
  ck('saved',q.left===2&&q.saved.join()==='2,1,3'&&q.k===0,q.saved);ck('older saves: it goes where nothing is built',q.old[0]>0&&q.old[1]===3,q.old);
  ck('opens when the last well falls',v.wells===0&&z.hp===29500,z.hp);ck('its fall darkens everything',z.dead.join()==='1,0,0,1200'&&z.lm>0,z.dead);ck('the card, and on in the same world',y.over&&/dark/.test(y.card)&&y.sv.dead===1&&!e.over&&e.shown==='none',y.card);

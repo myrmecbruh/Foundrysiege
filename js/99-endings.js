@@ -16,7 +16,7 @@ const coreBlk=(bx,by)=>{const c=coreAt();return c[0]===(bx*2+1)*CS&&c[1]===(by*2
  const _p=rgPit;rgPit=function(cx,cy){return coreCh(cx,cy)?null:_p(cx,cy)};const _q=wtPond;wtPond=function(cx,cy){return coreCh(cx,cy)?null:_q(cx,cy)};
  const _n=chNodes;chNodes=function(cx,cy){const a=_n(cx,cy);return coreCh(cx,cy)?a.filter(q=>coreOff(q[0],q[1])>25):a};
  const _r=chRock;chRock=function(x,y){return coreOff(x,y)<27?false:_r(x,y)};
- const _m=rgMarksDo;rgMarksDo=function*(cx,cy,key){const l=yield*_m(cx,cy,key);if(!coreCh(cx,cy))return l;const g=l.filter(m=>m.feet.every(f=>coreOff(f[0]/S,f[1]/S)-f[2]/S>(m.wall?27:9)));RG.land.set(key,g);return g}}
+ const _m=rgMarksDo;rgMarksDo=function*(cx,cy,key){const l=yield*_m(cx,cy,key);if(!coreCh(cx,cy))return l;const g=l.filter(m=>m.feet.every(f=>coreOff(f[0]/S,f[1]/S)-f[2]/S>(m.wall?27:9))&&!(m.wall&&coreOff(m.feet[0][0]/S,m.feet[0][1]/S)<27+m.s/S&&[...rgTiles(m)].some(q=>coreOff(q[0],q[1])<27)));RG.land.set(key,g);return g}}
 // ---- its parts, as targets ----
 function coreMake(){const c=coreAt(),L=[];CORE.p=L;CORE.dying=[];CORE.live=CORE.near=false;CORE.t=0;CORE.g=8;CORE.l=3;CORE.open=9;if(END.dead)return;
  L.push({nest:1,core:1,x:Math.floor(c[0]),y:Math.floor(c[1]),cx:c[0],cy:c[1],hp:END.hp,mhp:CORE.hp,hit:0,th:7});
