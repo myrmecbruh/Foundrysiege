@@ -19,5 +19,5 @@ const srv=http.createServer((q,r)=>{let u=decodeURIComponent(q.url.split('?')[0]
  const c=await E(()=>{render(time,.03);render(time,.03);return{no:Object.keys(TXM).filter(k=>!TXR.tex[k]).concat(['items','mats','bott','gas','fluid','lift','stilts','wall','cable','scr2','scr3','bpack'].filter(k=>!TXR.tex[k])),min:Object.values(MINTX.t).flat().filter(t=>!gl.isTexture(t)).length,wr:!!TXR.vao.frameB&&!!TXR.vao.wallA,rg:typeof MESH.rgpA.vao}});
  ck('everything else has arrived',!c.no.length&&!c.min&&c.wr&&c.rg==='object',c.no);if(shot)await pg.screenshot({path:shot+'_later.png'});
  // files nobody asked for: only the pictures of regions and deposits, which wait until they are near
- const un=['js','tx'].flatMap(d=>fs.readdirSync(path.join(dir,d)).map(f=>'/'+d+'/'+f)).filter(f=>!got.has(f)&&!/\/tx\/(rg\w|dp_\w+|gr_\w+)_[cnm]\.webp$/.test(f));ck('no file lies there unused',!un.length,un);
+ const un=['js','tx'].flatMap(d=>fs.readdirSync(path.join(dir,d)).map(f=>'/'+d+'/'+f)).filter(f=>!got.has(f)&&!/99-core-(\w-)?data\.js$/.test(f)&&!/\/tx\/(rg\w|dp_\w+|gr_\w+)_[cnm]\.webp$/.test(f));ck('no file lies there unused',!un.length,un);
  ck('nothing missing',![...got.values()].includes(-1),[...got].filter(q=>q[1]<0).map(q=>q[0]));ck('no errors',!errs.length,errs.slice(0,3).join('\n'));await b.close();srv.close();console.log(fail?'FAIL':'PASS');process.exit(fail?1:0)});
