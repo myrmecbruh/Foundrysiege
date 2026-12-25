@@ -166,11 +166,34 @@ class Ship:
                 B(-w,w,-h,h,-.06,t,m,.03);B(-w*.72,w*.72,-h*.7,h*.7,t-.02,t+.03,'main',.015)
             else:
                 r=min(w,h)*.9;s.lathe([(r,-.05),(r,.07),(r*.8,.1),(r*.74,.05),(0,.05)],p,N,m,n=20,bev=.012,**k)
+    def rivets(s,a,b,step=.32,r=.045,mat='metal',**k):
+        """a row of round bolt heads from a to b, all in one mesh"""
+        a,b=V(a),V(b);n=max(1,int((b-a).length/step));bm=bmesh.new()
+        for i in range(n+1):bmesh.ops.create_icosphere(bm,subdivisions=1,radius=r,matrix=M.Translation(a.lerp(b,i/n)))
+        s.add(bm,mat,bev=0,smooth=True,**k)
+    def hose(s,path,r=.2,mat='metal',**k):
+        """a ribbed hose along a smooth curve through the points"""
+        P=[V(p) for p in path];P=[P[0]*2-P[1]]+P+[P[-1]*2-P[-2]];C=[]
+        for i in range(1,len(P)-2):
+            p0,p1,p2,p3=P[i-1:i+3];n=max(4,int((p2-p1).length/.055))
+            for j in range(n):t=j/n;C.append(.5*((2*p1)+(p2-p0)*t+(2*p0-5*p1+4*p2-p3)*t*t+(3*p1-p0-3*p2+p3)*t**3))
+        C.append(P[-2]);s.tube(C,[r*(1 if (i//2)%2 else .84) for i in range(len(C))],mat,n=14,**k)
+    def dome(s,o,d,r,h,mat='metal',**k):
+        """a pressed steel dome with a vault wheel in the middle"""
+        o=V(o);d=V(d).normalized();s.lathe([(r*cos(i/10*pi/2),h*sin(i/10*pi/2)) for i in range(10)]+[(0,h)],o,d,mat,n=48,**k);s.ring(r-.06,.2,.26,o,d,'pale',n=48,**k)
+        e=o+d*h;s.lathe([(r*.36,-.12),(r*.36,.08),(r*.28,.14),(r*.24,.06),(0,.06)],e,d,'pale',n=32,**k);u=d.orthogonal().normalized();w=d.cross(u)
+        for i in range(12):q=u*cos(i*pi/6)+w*sin(i*pi/6);s.beam(e+q*r*.33-d*.03,e+q*r*.47-d*.1,.12,.12,'dark',up=d,bev=.02,**k)
+        s.beam(e-u*r*.2+d*.12,e+u*r*.2+d*.12,.1,.1,'dark',up=d,bev=.02,**k)
+        for i in range(4):
+            q=u*cos(i*pi/2)+w*sin(i*pi/2);s.rib([o+q*r*cos(a)+d*(h*sin(a)+.02) for a in[0,.25,.5,.75,1.0,1.18]],.2,.07,'pale',up=q.cross(d),bev=.02,**k)
     # ---- the game's fixed holes: bay, side doors, intakes and their belts ----
-    def carve(s,extra=()):
-        B=[((-3.71,3.71),(-4.06,4.06),(-.5,4.33)),((-3.31,3.31),(-9,9),(-.5,4.2))]+list(extra)
-        for x in(-3.5,3.5):B+=[((x-.7,x+.7),(3.3,9),(-.5,1.62)),((x-.7,x+.7),(-9,-3.3),(-.5,1.62))]
-        for y in(-1.5,1.5):B.append(((-9,-3.3),(y-.7,y+.7),(-.5,1.62)))
+    def carve_none(s):return s.carve(None)
+    def carve(s,extra=(),own=None):
+        """cut the holes and finish every part; None = finish only; own = only these boxes"""
+        B=[] if extra is None else [((-3.71,3.71),(-4.06,4.06),(-.5,4.33)),((-3.31,3.31),(-9,9),(-.5,4.2))]+list(extra)
+        for x in(-3.5,3.5) if B else ():B+=[((x-.7,x+.7),(3.3,9),(-.5,1.62)),((x-.7,x+.7),(-9,-3.3),(-.5,1.62))]
+        for y in(-1.5,1.5) if B else ():B.append(((-9,-3.3),(y-.7,y+.7),(-.5,1.62)))
+        if own is not None:B=list(own)
         C=[]
         for x,y,z in B:
             bm=bmesh.new();bmesh.ops.create_cube(bm,size=1);bmesh.ops.transform(bm,matrix=M.Translation(((x[0]+x[1])/2,(y[0]+y[1])/2,(z[0]+z[1])/2))@M.Diagonal((x[1]-x[0],y[1]-y[0],z[1]-z[0],1)),verts=bm.verts);me=bpy.data.meshes.new('c');bm.to_mesh(me);bm.free();o=bpy.data.objects.new('c',me);C.append((o,[x,y,z]));bpy.context.scene.collection.objects.link(o)
@@ -183,7 +206,7 @@ class Ship:
         bpy.context.view_layer.update();dg=bpy.context.evaluated_depsgraph_get();tris=0
         for o in s.objs:
             me=bpy.data.meshes.new_from_object(o.evaluated_get(dg))
-            if min((v.co.z for v in me.vertices),default=0)<-.1:print('CUT FAILED',o.name,len(me.vertices),me.materials[0].name)
+            if own is None and extra is not None and min((v.co.z for v in me.vertices),default=0)<-.1:print('CUT FAILED',o.name,len(me.vertices),me.materials[0].name)
             o.modifiers.clear();o.data=me;tris+=sum(len(p.vertices)-2 for p in me.polygons)
             if o['smooth']:me.polygons.foreach_set('use_smooth',[True]*len(me.polygons));me.set_sharp_from_angle(angle=math.radians(38))
             else:me.polygons.foreach_set('use_smooth',[True]*len(me.polygons));me.set_sharp_from_angle(angle=math.radians(24))
