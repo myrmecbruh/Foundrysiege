@@ -42,7 +42,7 @@ function bmDetail(k){const D=FR[k]?DEF[k]:MOD[k],e=bmEl.querySelector('.bmd');if
 bmEl.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;e.stopPropagation();if('x'in b.dataset)bmClose();else if(b.dataset.f){bm.fam=+b.dataset.f;bm.step=1;bm.lock=true;bm.hov=null;bmDraw()}else bmPick(b.dataset.k)});
 // a click on the world, or choosing any other tool, closes it
 gc.addEventListener('pointerdown',()=>{if(bm.open){bm.relock=false;bmClose()}},true);
-const _bmSetTool=setTool;setTool=function(t){_bmSetTool(t);if(bm.open&&t!=='module'&&!FR[t])bmClose();const i=modBtn.querySelector('canvas');if(modBtn._k!==modK&&bmImg.complete&&bmImg.naturalWidth){modBtn._k=modK;const n=BM_ICON.indexOf(modK),w=bmImg.naturalWidth/BM_COLS,c=i.getContext('2d');c.clearRect(0,0,56,56);c.drawImage(bmImg,(n%BM_COLS)*w,(n/BM_COLS|0)*w,w,w,0,0,56,56)}};
+const _bmSetTool=setTool;setTool=function(t){_bmSetTool(t);if(bm.open&&t!=='module'&&!FR[t])bmClose();modBtn._k=modK};
 const bmImg=new Image();bmImg.src='tx/icons.webp';
 const _bmNew=newGame;newGame=function(){bmClose();_bmNew()};
 {const d=modBtn.querySelectorAll('div')[0];if(d)d.textContent='Build'}
