@@ -20,7 +20,7 @@ function stCheck(quiet){const s=ST();for(const t of ST_TR){const v=t.v();let i=s
  const _n=newGame;newGame=function(){const r=_n.apply(this,arguments);END.st=stNew();return r};
  const _a=svApply;svApply=function(){const r=_a.apply(this,arguments);END.st=Object.assign(stNew(),END.st||{});END.st.far=Math.max(END.st.far,Math.hypot(P.x-hq.cx*S,P.z-hq.cy*S));stCheck(1);return r}}
 // ---- the numbers, also on the card of an ending ----
-const ST_WON=[['core','Enemy core destroyed'],['ship','Left with the dropship']];
+const ST_WON=[['core','Enemy core destroyed'],['ship','Left with the Hammer']];
 endRows=()=>{const s=ST();return[['Time in this world',endTime(time)],...ST_WON.filter(([k])=>END.won[k]!==undefined).map(([k,n])=>[n,'after '+endTime(END.won[k])]),['Raids',stNum(waveN)],['Threat now',stNum(threat())],['Best Threat survived here',s.best?stNum(s.best):'none yet'],['Enemies destroyed',stNum(kills)],['Fabricators destroyed',stNum(s.fab)],['Liquid metal they left',stNum(s.lm)],['Machine frames standing',stNum(blds.filter(b=>b.mods&&!b.ghost&&!b.dead).length)],['Machine frames lost',stNum(s.lost)],['Land explored',ST_TR[2].f(stLand())],['Farthest from the HQ',stKm(s.far)]]};
 const stTracks=()=>ST_TR.map(t=>{const v=t.v(),i=ST().ms[t.k]||0,a=i?stStep(t,i-1):0,b=stStep(t,i),p=Math.max(0,Math.min(100,(v-a)/(b-a)*100));
  return`<div class="stt"><div><b>${t.n}</b><span>${t.f(v)} of ${t.f(b)}</span></div><div class="stb" role="progressbar" aria-label="${t.n}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(p)}"><i style="width:${p.toFixed(1)}%"></i></div><small>${i?i+' milestone'+(i>1?'s':'')+', the last after '+endTime(ST().d[t.k]||0):'No milestone yet'}</small></div>`}).join('');

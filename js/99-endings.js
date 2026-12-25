@@ -1,4 +1,4 @@
-// ---------- the endings (roadmap phase 7) [gospel: destroy the enemy core, repair the dropship and leave, or expand without end; all open in the same world] ----------
+// ---------- the endings (roadmap phase 7) [gospel: destroy the enemy core, repair the Hammer and leave, or expand without end; all open in the same world] ----------
 // How each plays is Claude's choice [slop]. This file: the enemy core, where it stands and how it fights, and the card an ending shows.
 // The core stands CORE.R tiles from the HQ, in a direction the map's seed picks, in the middle of a block of flat land kept free for it. coreAt() = its middle in tiles.
 // Three wells round it feed it. While one stands, the core's horns are shut and nothing hurts it. Machines or players near it wake it: it lashes out and sends guards.
