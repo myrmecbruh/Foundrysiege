@@ -879,7 +879,12 @@ Test: node dev/world-test.js [dir] [screenshot prefix].
 - Ember core: fuel of the generator core, burnt before resin and coal: 120 MW for 10 minutes, no smoke (m.co, CORE_T). It heats the generator as coal does.
 - Test: node dev/upgrades-test.js .
 
-## v2.45 – the first ending: the enemy core (roadmap phase 7; user [gospel]: destroy the enemy core, repair the dropship and leave, or expand without end, all three open; everything about how it plays is [slop])
+## v2.45 – the HQ smelts faster early on (from the second novice playthrough; [slop], not approved by the user)
+- HQ_SMELT in js/18-parts.js: 30 ore a minute until tier 2, 15 after. [15,15] undoes it (then also the words in the smelter step of 23-tutorial.js).
+- tutorial-test.js on map 1234567: 947 game seconds instead of 1709, waits for belt plates 100 s instead of 310 s.
+- Maps 42 and 7654321 fail in tutorial-test.js with and without this change: "no ramp: far" and "no route" in the copper belt.
+
+## v2.46 – the first ending: the enemy core (roadmap phase 7; user [gospel]: destroy the enemy core, repair the dropship and leave, or expand without end, all three open; everything about how it plays is [slop])
 - js/99-endings.js. The core stands about 1.2 km from the HQ (coreAt(), tiles; the direction comes from the seed) in a block of 2 x 2 chunks kept flat and free. No GEN_V change: rgBlock, wtBlock, rgPit, wtPond, chNodes, chRock and rgMarksDo are wrapped. Saves from before put it where nothing is built (terrain.ck = which place).
 - Three wells feed it. While one stands the core is shut and can't be hurt. Within CORE.wake tiles it sends guards (.35 of Threat, at least 10, own family, e.gd) and lashes at the nearest machines and at you. Left alone for 30 s it mends.
 - The core and wells carry nest:1 and core:1/2 but are NOT in `nests`. Whatever aims or draws targets runs inside coreIn(f), which adds them for that moment. New weapons that loop over `nests` outside upd() need it too.
