@@ -13,7 +13,8 @@ const srv=http.createServer((q,r)=>{let u=q.url.split('?')[0];if(u==='/')u='/ind
      for(const n of chNodes(x,y))for(let j=-2;j<=2;j++)for(let i=-2;i<=2;i++)if(rgLiqKind(n[0]+i,n[1]+j))bad('ore in liquid '+at);
      for(const m of rgMarks(x,y))if(m.wall)for(const[X,Y]of rgTiles(m)){const k=plK(X,Y);if(k===4||k===2)bad('landmark on a slope or in the deep '+at)}
      if(L.h.some(v=>v<-PL.H-14))bad('below the slab '+at)}}
-  mapSeed=13;newGame();mapSeed=13;plMake(true);chReset();chNdS=null;enemies=[];tier=3;for(const k of['fe','cu','arm','gear','rod','wire','ic','motor','steel'])inv[k]=9999;
+  mapSeed=13;newGame();mapSeed=13;plMake(true);rock.m.clear();chReset(); // (the stones of newGame's own random map must go)
+  chNdS=null;enemies=[];tier=3;for(const k of['fe','cu','arm','gear','rod','wire','ic','motor','steel'])inv[k]=9999;
   const find=f=>{for(let R=1;R<24;R++)for(let y=-R;y<=R;y++)for(let x=-R;x<=R;x++){if(Math.max(Math.abs(x),Math.abs(y))!==R||rgHome(x,y))continue;const L=rgLand(x,y);if(L&&L.wet){const q=f(L,x,y);if(q)return q}}return null};
   const go=(x,z)=>{P.x=x;P.z=z;P.y=0;P.vy=0;chLast='';chTick()};
   // walk through a lake from shore to shore

@@ -1,4 +1,4 @@
-# Shore plants, one kind for each region's liquid (v2.51). Same rules as region_geo.py; +x points to the liquid: the game turns them so (js/16-grass.js, `shore`).
+# Shore plants, one kind for each region's liquid (v2.53). Same rules as region_geo.py; +x points to the liquid: the game turns them so (js/16-grass.js, `shore`).
 # They stand from a few metres up the bank down into the shallows (.25 m of liquid), so the lowest .1 m is often covered.
 import math,random
 from mathutils import Vector as V

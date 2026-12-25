@@ -920,3 +920,8 @@ Test: node dev/world-test.js [dir] [screenshot prefix].
 - A belt climbs 1 m per metre of straight belt, corners don't count, and junctions and routers end the stretch. Too short, it stalled after one 3 s toast. evFarAt(b), evFarTxt(r) in 97-elevated.js: the machine's panel and the tutorial's ore step keep saying it.
 - tutorial-test.js routes straight runs into raised inputs and keeps the way into both smelters open. Maps 42, 7654321 and 1234567 pass.
 
+## v2.53 – shore plants (user, Dec 25: "Work on todo list"; the design is [slop])
+- Six kinds, one a liquid: reed (reef water), lash (bone milk), spray (old sea), shelf (brine), bristle (ferrofluid), wick (lava). Meshes dev/flora/shore_geo.py, packed by `python3 dev/flora/pack_game.py -- js/55-flora-data.js shore` (bpy 5.3.1). Looks are the last six FLORA lines in js/16-grass.js.
+- `shore: n` = the number in WLQ. They belong to no HAB: floraGrow() places them last, from L.e (metres inside the shore), 3 m up the bank to 1.1 m in, in stands by slow noise. +x of the model is turned towards the liquid.
+- floraGrow's check for things in the way is now taken(x,z,R).
+- Not timed on Gladiator. Test: node dev/water-test.js .

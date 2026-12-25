@@ -52,7 +52,7 @@ const FC=(...a)=>a.map(x=>hx(x)),FLORA=[
  {k:'hexa',den:2.6,gap:.15,r0:[.55,1.2],c:FC('#141110','#443a36','#141110','#443a36','#ffb040','#5a4c46'),tx:['bone','ember',1],glow:'#ff9a30',ga:.9,wind:0,mode:3,amp:0,spec:.3,fade:.010,soil:[24,18,16]},
  {k:'pod',den:3,gap:.12,r0:[.55,1.15],c:FC('#120d0c','#3a2a24','#140f0e','#46322a','#ffb648','#6e4a36'),tx:['wrinkle','wrinkle',1],glow:'#ff9c34',ga:1,wind:.06,mode:3,amp:.4,spec:.25,fade:.022,soil:[26,18,15]},
  {k:'char',den:3.2,gap:.12,r0:[.55,1.2],c:FC('#0c0a0b','#2c2626','#121011','#453c3b','#453c3b','#8a7a72'),tx:['wrinkle','scroll',1],glow:'#ff8040',ga:.03,wind:.10,mode:4,amp:.7,spec:.4,fade:.025,soil:[20,17,17]},
- // on the shores (v2.51), one kind a liquid, from dev/flora/shore_geo.py; shore: which liquid (WLQ), turned towards it, placed at the end of floraGrow()
+ // on the shores (v2.53), one kind a liquid, from dev/flora/shore_geo.py; shore: which liquid (WLQ), turned towards it, placed at the end of floraGrow()
  {k:'reed',shore:1,den:1.5,gap:.11,r0:[.65,1.2],c:FC('#3a3a1c','#a88f45','#8a5a2a','#d9a24c','#d9a24c','#7f8a3c'),tx:['band','ribbon',1],glow:'#ffd890',ga:.06,wind:.14,mode:0,amp:.7,spec:.35,fade:.05,soil:[40,44,26]},
  {k:'lash',shore:2,den:1.3,gap:.15,r0:[.6,1.2],c:FC('#2a1210','#6e3a30','#a08874','#e2d2ba','#e2d2ba','#b8806a'),tx:['wrinkle','skin',1],glow:'#ffe0c8',ga:0,wind:.16,mode:5,amp:.5,spec:.55,fade:.03,soil:[48,38,32]},
  {k:'spray',shore:3,den:1.4,gap:.14,r0:[.55,1.2],c:FC('#0b3338','#4a9d96','#0a3a42','#4aa8a4','#7fd0c6','#a8e6da'),tx:['resin','resin',1],glow:'#a0fff0',ga:.10,wind:0,mode:4,amp:.4,spec:1,fade:.03,soil:[48,42,32]},
