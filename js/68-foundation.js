@@ -3,9 +3,9 @@
 // lip = 1 m of edge, reaching 29 cm out of the frame's own tiles (lipb: the same with other wear), cnr = outer corner.
 const FNK={},FNFAR=70; // drawing keys; no foundation is drawn further off than this (metres)
 // does this frame stand on bare ground? Over ore it has stilts. Anything else a frame can stand on goes in here.
-function onBare(b){return!b.up}
+function onBare(b){if(b.up)return false;for(let j=0;j<b.fh;j++)for(let i=0;i<b.fw;i++)if(!stFlo(0,b.x+i,b.y+j))return true;return false} // up: on legs over ore, or on an upper floor. A frame wholly on a floor laid on the ground needs none
 // is there room for the edge on this square metre? Not where a belt, pipe, wall, machine, stone, ore or slope is
-function fndFree(b,lx,ly){const x=lx>>1,y=ly>>1,i=y*W+x,k=plK(x,y);if(k===1||k===2||k===4||rock.get(i)||ore.get(i))return false;const o=laneAt(lx,ly);return!o||o===b}
+function fndFree(b,lx,ly){const x=lx>>1,y=ly>>1,i=y*W+x,k=plK(x,y);if(k===1||k===2||k===4||rock.get(i)||ore.get(i))return false;if(stFlo(0,x,y))return false;const o=laneAt(lx,ly);return!o||o===b}
 // every piece of b's foundation: [drawing key, where]. Worked out again four times a second, for what is built next to it
 function fndOf(b){const t=performance.now();if(b._fn&&t<b._fn.t)return b._fn.L;const L=[];if(onBare(b)){const nx=b.fw*S,ny=b.fh*S,x0=b.x*S,z0=b.y*S,port=new Set();
   for(const m of b.mods||[])if(m.face>=0&&m.face<4&&(m.k==='in'||m.k==='out'||m.k==='pport')&&!portH(b,m))port.add(portLane(b,m).join());

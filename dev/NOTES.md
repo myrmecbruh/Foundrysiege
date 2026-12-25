@@ -1002,6 +1002,14 @@ Test: node dev/world-test.js [dir] [screenshot prefix].
 - Disassemble on a motor or its ghost gives the heavy motor back and leaves the belt.
 - Models: models/beltmotor (README), tx/bmot_*. Toolbar picture: models/tool_icons/scripts/bmot_icon.py. Test: dev/beltmotor-test.js . [screenshot prefix].
 
+## v2.72 – Structures: floors, walls, ramps, roofs, a factory in storeys [gospel]
+- User (Dec 25): "structure building like satisfactory, etc"; chose "Multi-storey factory" (frames and belts stand on floors as well as the ground); picked floor B, all three walls, ramp B, roof C. Everything else is [slop]: sizes, costs (iron plates only), instant placing, full refund, key 0.
+- Code: js/99-structures.js (its head explains the model), test dev/structures-test.js, pictures dev/structures-shots.js, models/structures.
+- Storey = 5 m (STH): 4 m free + 1 m floor and girder. Pieces cover 2 x 2 tiles, live in STR.L, not in blds. Lookups: STR.F floors, STR.R ramps, STR.C roofs by stK(l,x,y); STR.E walls by edge; STR.U machines on upper floors.
+- RULES for new code: a machine upstairs has b.sto (storey) and b.up = 5 * sto and is in STR.U, NEVER in grid: find it with stMach(x,y,height). b.hole marks legs over ore, so test that, not b.up, for legs. Belts upstairs are elevated belts with lv = 5 * storey (evLst, laneIn/laneOut). Place something on a storey from code: STR.pl = l; place(...); STR.pl = null.
+- Where a tool goes: the floor or machine under the crosshair (aim.fl, aim.st = piece aimed at). Pieces: your storey; aim at a wall or ramp for the next one up; E one up.
+- Not on upper floors: drills, pipes, belt motors. Pieces only on level ground. Machines destroyed upstairs leave no wreck. Posts are looks only. Shapes from STNEAR (38 m) on are simple boxes.
+
 ## v2.69 – glass in the steam turbine (user, Dec 25: "The steam turbine remakes didn't get windows as requested") [gospel]
 - See-through glass on machines: txGlass(key, A, brightness) in 32-textured.js queues a pane with the ghosts, which are drawn after all that is solid. In the shader hit -20.5 means glass: it mirrors sky and sun, more at a slant, lightly tinted; the blue of picture m is how dense the dirt on it is, c the colour of that dirt.
 - The turbine's panes: js/96-glass-data.js, tx/glass_*, made by models/gases/scripts/turb_glass.py (bake) and turb_glass.jsx (Photoshop). A ghost turbine shows them in its ghost colour, a broken one dark.
@@ -1025,7 +1033,17 @@ Test: node dev/world-test.js [dir] [screenshot prefix].
 ## v2.70 – ruins further out (user, Dec 25: "Further out!" [gospel]; the metres are [slop])
 - RU.from in js/99-ruins.js: no ship or outpost within 800 m of the HQ, no pod within 450 m (before: from about 300 m). GEN_V 15: in older saves the nearer ones go, what was found in them stays. The way to a hatch (ruWay, 9 x 3 m) is kept free of landmarks and boulders.
 
-## v2.71 – ore in clusters (user, Dec 25: "cluster ore nodes (except starting 3)" [gospel]; the numbers are [slop])
+## v2.71: fabricators all over, only some wake for a raid
+- User (Dec 25) [gospel]: "Fabricators should be placed all over but only some activate for raids", with Desynced as the example. How it works is [slop]. This replaces the spacing, land sizes and "they send no raids" of v2.62.
+- js/99-territory.js: up to one in every 2 x 2 chunks (about 85%), land 28 m growing to 60 m in two hours. trPlan() picks 1 + raids / 3, at most 4, by chance among the k + 2 nearest to any of your machines or the HQ. With nothing built below, that is always the ramps' own.
+- Awake = also in `nests` until the raid is judged (trRise, trRest); asleep, the family's results are kept in TR.st[key].ev without fading.
+- The ramps' own no longer come back when destroyed, and add 3 Threat, like the others. Only without wild ones (core destroyed, switched off, flat old maps) do new ones land there as before.
+- Raiders outside the way-finding map (02-flow.js) use trMarch: machines within 40 tiles first, else to the HQ, round landmarks.
+- Places are looked for a little every step (trWarm, 1.5 ms). Tests that need them at once call trWarm(1e6).
+- Saves of v2.62 to v2.69: freed land stays free, the others are placed anew, never where something is built.
+- trReveal(x,y,R) puts the living ones within R tiles on the map (for a radar): places not looked at yet are searched for a little every step, so call it again now and then. trAt() does it at once and can take 20 ms.
+
+## v2.73 – ore in clusters (user, Dec 25: "cluster ore nodes (except starting 3)" [gospel]; the numbers are [slop])
 - clBlock in js/01-chunks.js: every block of 2 x 2 chunks has two clusters in two of its chunks, 3 to 6 deposits of the region's mineral and 4 to 8 of iron, copper or coal, neighbours 7.5 to 10.5 tiles apart (ORC). About 2.2 deposits a chunk as against 2.4 before. The chunk that may hold a ruin is taken last. rgWarm works out the land of the whole block ahead of time.
 - The plateau (cluster() in js/01-world.js): two clusters of three iron, one of five copper, one of three coal; the three beside the HQ as before.
 - GEN_V 16: older saves keep their plateau and every chunk where something is built, a known fabricator stands or a ruin was seen (RG.solo, made by chSolo as before); clusters everywhere else. RG.built keeps new landmarks off what is built.

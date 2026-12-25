@@ -7,7 +7,7 @@
 //   Table mountains are one or two tiers high, always with ramps, and never touch each other: each keeps inside its own chunk or block of 2 x 2 chunks, so nobody can get shut in.
 // RG.dep: the regions have deposits of their own (v2.03+); RG.keep: chunks somebody had already built in when they came, which stay as they were.
 // RG.spare: tiles [x, y, w, h] built on before v2.04, where no landmark may reach (their shape was only guessed at until then).
-// RG.solo: chunks that keep their single deposits because somebody had built there before the clusters (v2.71), RG.built: those tiles, for landmarks that would now grow elsewhere.
+// RG.solo: chunks that keep their single deposits because somebody had built there before the clusters (v2.73), RG.built: those tiles, for landmarks that would now grow elsewhere.
 // Saves from before v1.91 with something built out there keep the old flat land (RG.on = false), see svApply.
 const RG_ORE=[null,'sap','shell','quartz','salt','lode','ember']; // what each region is dug for (89-deposits.js)
 const RG={on:false,dep:true,keep:new Set(),spare:[],solo:new Set(),built:[],C:150,T:7,home:[HW/2,HH/2],cell:new Map(),land:new Map(),seed:null}; // C: tiles between region middles, T: metres a tier

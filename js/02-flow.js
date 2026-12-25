@@ -3,9 +3,10 @@
 const fI=(x,y)=>x<-FM||y<-FM||x>=HW+FM||y>=HH+FM?-1:(y+FM)*FW+x+FM;
 const distAt=(x,y)=>{const i=fI(x,y);return i<0?1e9:dist[i]};
 // what stands on a tile for enemies: they step over a torn pipe
-const enB=i=>{const b=grid.get(i);return b&&b.brk?tileLanes(tX(i),tY(i)).find(q=>!q.brk)||null:b};
+let stLow=i=>null; // a wall or ramp the player built on the ground (99-structures.js)
+const enB=i=>{const b=grid.get(i)||stLow(i);return b&&b.brk?tileLanes(tX(i),tY(i)).find(q=>!q.brk)||null:b};
 function solid(x,y){const i=y*W+x,b=enB(i);return!!rock.get(i)||plK(x,y)===1||!!(b&&b.t!=='hq')}
-function tcost(i){const b=enB(i);if(!b||b.t==='hq')return 1;return b.t==='wall'?16:b.t==='belt'||b.t==='junc'||b.t==='pipe'?2.5:5}
+function tcost(i){const b=enB(i);if(!b||b.t==='hq')return 1;return b.t==='wall'||b.t==='stwall'?16:b.t==='belt'||b.t==='junc'||b.t==='pipe'?2.5:5}
 // add = extra cost per tile (enemies that avoid turrets, 85-evolve.js)
 function buildFlow(add){dist=new Float64Array(FW*FHH).fill(1e9);const cost=new Uint8Array(FW*FHH);for(let y=0,i=0;y<FHH;y++)for(let x=0;x<FW;x++,i++){const w=(y-FM)*W+x-FM;cost[i]=rock.get(w)||plK(x-FM,y-FM)===1?0:2*tcost(w)}const free=(x,y)=>cost[y*FW+x]===2; // cost: twice tcost, 0 = stone
 const hi=[],hd=[];
