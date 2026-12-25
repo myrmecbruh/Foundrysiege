@@ -901,3 +901,8 @@ Test: node dev/world-test.js [dir] [screenshot prefix].
 - One sheet, tx/tools.webp, cell order TBI in js/98-tool-icons.js; made by models/tool_icons (README there). The code drawings (drawB, the callbacks of mkTool) are gone. Rotate has a picture for each of the 4 directions, Flip is mirrored while it is on.
 - Build still shows the chosen module from tx/icons.webp. Hidden preset buttons have no picture.
 - 38 px on a PC, 28 px on phones (style.css .tb canvas). A new toolbar tool needs a cell in tools.py, tools.jsx and TBI.
+
+## v2.49: numbers and milestones, playing without end (js/99-stats.js) [slop how it works]
+- Esc > Statistics. ST_TR = the four tracks (Threat survived, enemies destroyed, land explored, distance) with their steps; past the last listed step a track doubles, so it never ends. A milestone is only said and dated, it gives nothing.
+- Counted in END.st, saved inside world.ending. Saves from before take the steps they already have without a message. endRows() (also on the card of an ending) lists the numbers.
+- Test: node dev/stats-test.js . [picture prefix] (1 min).

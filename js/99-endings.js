@@ -40,7 +40,7 @@ function coreFall(t){CORE.p.splice(CORE.p.indexOf(t),1);const x=t.cx*S,z=t.cy*S;
  if(t.core===2){END.w[t.i]=0;coreFx(x,z,5,22,1);CORE.dying.push({k:'well',x,z,h:-t.x*.7,t:0,T:3.2});const n=coreWells();if(n)toast('A well runs dry. '+n+' left',1);else{CORE.open=0;toast('The last well runs dry and the core opens!',1);snd('w_new',{at:[x,8,z]})}return}
  END.hp=0;END.dead=1;END.won.core=time;coreFx(x,z,9.6,60,2.4);CORE.dying.push({k:'core_o',x,z,h:0,t:0,T:7.5,end:1});
  // everything it ran goes dark: guards, raiders and fabricators
- for(const e of enemies)if(!e.dead)hurt(e,1e9);const L=nests;nests=[];for(const n of L)efDie(n);spawnQ=[];plan=null;warned=false;TH.raid=0;waveT=1200;groundDirty=flowDirty=true;toast('The enemy core is destroyed!')}
+ for(const e of enemies)if(!e.dead)hurt(e,1e9);const L=nests;nests=[];for(const n of L)efDie(n);ST().fab+=L.length;spawnQ=[];plan=null;warned=false;TH.raid=0;waveT=1200;groundDirty=flowDirty=true;toast('The enemy core is destroyed!')}
 // ---- waking, guards and lashes ----
 function coreGuards(){const c=coreMain();if(!c)return;const alive=enemies.filter(e=>e.gd&&!e.dead).length,B=Math.min(60,Math.max(10,threat()*.35));if(alive>=CORE.most)return;
  coreIn(()=>{const v=evFam(c);v.said=null;v.next=null;let L;try{L=evBuy([c],B)}catch(e){console.warn('guards:',e.message);return}v.said=null;
