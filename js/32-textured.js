@@ -86,6 +86,7 @@ void main(){if(vP>3.5&&vP<4.5&&vW.y>vDk.x)discard;if(vC>.5&&vC<1.5&&(vQ.y<0.||vQ
  if(vP>1.5&&vP<2.5&&vQ.x>.1&&vQ.x<.9&&vQ.z>.16&&vQ.z<.8&&vQ.y>.38)c*=1.-smoothstep(.06,.42,1.-vQ.y); // the tunnel of a port fades to black
  c=mix(c,vec3(1.,.31,.25)*(.4+.6*dot(c,vec3(.33))+.2),vA.z>.9?0.:max(vA.z,0.));if(dm>0.)c+=vec3(1.,.3,.05)*em*vA.y*2.2;float f=1.-exp(-pow(uFD*length(uCam-vW),2.)),al=1.;
  if(vA.z<-.5){float g=-vA.z,id=floor(g);al=fract(g);vec3 tc=id<1.5?vec3(.6,.76,.9):id<2.5?vec3(.4,1.,.5):id<3.5?vec3(1.,.3,.25):id<4.5?vec3(1.,.84,.2):id<5.5?vec3(.46,.86,.08):id<6.5?vec3(.16,.6,1.):id<7.5?vec3(.62,.26,1.):id<8.5?vec3(.92,.02,.22):id<9.5?vec3(1.,.5,.05):vec3(1.);c=mix(c,tc*(.5+.8*dot(c,vec3(.33))),.6)+tc*.12;} // ghost / preview tint
+ if(vA.z<-19.5){float fz=pow(1.-max(dot(n,V),0.),3.),dt=pow(clamp(mm.z,0.,1.),.75);vec3 rf=env*(.5+1.6*fz)+uLC*d*pow(max(dot(n,H),0.),160.)*3.;float rl=dot(rf,vec3(.33));al=clamp(.15+dt*.75+fz*.5+rl*.45,0.,.92);c=mix(vec3(.30,.62,.58)*(hemi*.7+d*uLC*.12)+rf*1.3,b*(hemi*.85+d*uLC*.7),clamp(dt*1.1/max(al,.01),0.,1.)*.85)*mix(.5,1.,step(.5,vA.x));} // glass (txGlass): the dirt on it covers, the rest only mirrors
  if(vA.z>.9){al=0.;f=0.;if(vA.z>1.5){vec3 tc=vA.z<2.5?vec3(.22,1.,.4):vA.z<3.5?vec3(1.,.64,.12):vA.z<4.5?vec3(1.,.2,.14):vA.z<5.5?vec3(.36,.56,1.):vec3(1.,.86,.2);c=tc*(.16+1.1*dot(c,vec3(.33))+.35*pow(1.-max(dot(n,V),0.),3.));}} // view modes: 90-views.js
  o=vec4(mix(c,uFog,clamp(f,0.,1.)),al);}`;
  const sh=(t,s)=>{const x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(x));return x};
@@ -100,6 +101,8 @@ const txTint=(G,a)=>-((G[0]>.8?3:G[2]>.8&&G[1]<.95?1:2)+Math.min(.95,Math.max(.0
 // queue one copy. A = three column vectors (slot x, y, up) + origin, all in world space
 function txPut(key,A,bright,glow,hit,lampS,clip,off){const cr=TXR.R[key];if(cr&&CAM.on&&LAYER!=='vm'&&!camSees(A[9],A[10]+gY(A[9],A[11]),A[11],cr*Math.sqrt(Math.max(A[0]*A[0]+A[1]*A[1]+A[2]*A[2],A[3]*A[3]+A[4]*A[4]+A[5]*A[5],A[6]*A[6]+A[7]*A[7]+A[8]*A[8]))))return;const Q=TXG?TXR.qg:TXR.q;if(TXG){hit=TXG;lampS=0}let q=Q[key];if(!q)q=Q[key]={a:new Float32Array(20*32),n:0};if((q.n+1)*20>q.a.length){const n=new Float32Array(q.a.length*2);n.set(q.a);q.a=n}const o=q.n++*20,a=q.a;
  a[o]=A[0];a[o+1]=A[1];a[o+2]=A[2];a[o+3]=clip||0;a[o+4]=A[3];a[o+5]=A[4];a[o+6]=A[5];a[o+7]=off||0;a[o+8]=A[6];a[o+9]=A[7];a[o+10]=A[8];a[o+11]=0;a[o+12]=A[9];a[o+13]=A[10];a[o+14]=A[11];a[o+15]=key==='port_in0'||key==='port_out0'?2:1;a[o+16]=bright;a[o+17]=glow;a[o+18]=hit;a[o+19]=lampS}
+// a pane of glass: drawn with the see-through things, so what turns behind it shows. key: a mesh whose picture m has the density of its dirt in blue
+function txGlass(key,A,br){const g=TXG;if(!g)TXG=-20.5;txPut(key,A,br??1,0,0,0);TXG=g}
 const txAdd=(A,v)=>{const B=A.slice();for(let i=0;i<3;i++)B[9+i]+=A[i]*v[0]+A[3+i]*v[1]+A[6+i]*v[2];return B};
 // turn about the slot axis ax through point c by angle a
 function txSpin(A,ax,c,a){const i=(ax+1)%3,j=(ax+2)%3,s=Math.sin(a),k=Math.cos(a),B=A.slice();for(let r=0;r<3;r++){B[i*3+r]=A[i*3+r]*k+A[j*3+r]*s;B[j*3+r]=A[j*3+r]*k-A[i*3+r]*s}for(let r=0;r<3;r++)B[9+r]=A[9+r]+[0,1,2].reduce((t,q)=>t+(A[q*3+r]-B[q*3+r])*c[q],0);return B}
@@ -116,7 +119,7 @@ function txDraw(w){if(!TXR.P)return;let any=false;if(w!==2)for(const k in TXR.q)
 // frames and their modules
 // ghost frames and placement previews (GH set) draw tinted and see-through; ghost modules in a built frame draw cyan, fuller as they are welded
 frame3=function(b,T){if(!txOK('frame'))return;const G0=GH?txTint(GH,GH[3]+.2):b.ghost?txTint([.45,.85,1],.25+.35*(b.wp||0)):0;TXG=G0;
- const[nx,ny,nz]=fdim(b),x0=b.x*S,z0=b.y*S,hit=b.hit>0?.55:0;for(let h=0;h<nz;h+=2)for(let i=0;i<nx;i+=2)for(let j=0;j<ny;j+=2){const A=[1,0,0,0,0,1,0,1,0,x0+i,h+(b.up||0),z0+j];txPut('frame0',A,1,0,hit,0);if(!h)txPut(b.up&&b.hole.has((i>>1)+','+(j>>1))&&txOK('stilts')?STK.hatch:'frame1',A,1,0,hit,0)}if(b.up)stiltsDraw(b,hit);
+ const[nx,ny,nz]=fdim(b),x0=b.x*S,z0=b.y*S,hit=b.hit>0?.55:0;for(let h=0;h<nz;h+=2)for(let i=0;i<nx;i+=2)for(let j=0;j<ny;j+=2){const A=[1,0,0,0,0,1,0,1,0,x0+i,h+(b.up||0),z0+j];txPut('frame0',A,1,0,hit,0);if(!h)txPut(b.hole&&b.hole.has((i>>1)+','+(j>>1))&&txOK('stilts')?STK.hatch:'frame1',A,1,0,hit,0)}if(b.hole)stiltsDraw(b,hit);
  for(const m of b.mods||[]){TXG=G0<=-2&&m.auto?txTintF(m.k,.75):G0<=-2?G0:G0?txTintF(m.k,-G0%1):m.ghost?txTintF(m.k,.3+.5*(m.wp||0)):0;txMod(b,m,T)}TXG=0};
 // one module, drawn with its Blender model (nothing if its outline can't hold the model; blueprints are brought up to date when loaded)
 function txMod(b,m,T){const k=txName(m.k);if(!txOK(k)||!txR(b,m))return;const[nx,ny,nz]=fdim(b),x0=b.x*S,z0=b.y*S,hit=b.hit>0?.55:0;

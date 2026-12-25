@@ -1,0 +1,30 @@
+// Plays the enemy core and the launch with a scripted player, to judge how hard they are (no pass or fail, prints numbers).
+// usage: node dev/endings-play.js [game dir] core|launch guns,guns.. threat,threat.. [runs]      e.g. node dev/endings-play.js . core 4,8,16 30,100
+// core: the guns stand 8 to 11 tiles outside a well, move on when it has fallen (40 s), then stand 11 to 14 tiles from the core; the player (alone with 0 guns) stays behind them with the Zapper, hits half the time and needs 200 s to come back after falling.
+// launch: the guns stand round the HQ, the player stays inside. Four raids come first, so the families have learnt against guns. "raid" is one usual raid of the same Threat against the same guns, for comparison. Guns always have power and ammo; shots = rounds they (and the HQ) fired.
+const {chromium}=require('playwright'),fs=require('fs'),path=require('path'),http=require('http');const dir=path.resolve(process.argv[2]||'.'),mode=process.argv[3]||'core',nums=i=>(process.argv[i]||'8').split(',').map(Number);
+const T={'.html':'text/html','.js':'text/javascript','.css':'text/css','.webp':'image/webp','.png':'image/png','.jpg':'image/jpeg'};
+const srv=http.createServer((q,r)=>{let u=decodeURIComponent(q.url.split('?')[0]);if(u==='/')u='/index.html';fs.readFile(path.join(dir,u),(e,d)=>{if(e){r.writeHead(404);r.end();return}r.writeHead(200,{'content-type':T[path.extname(u)]||'application/octet-stream'});r.end(d)})}).listen(0,async()=>{
+ const b=await chromium.launch(),pg=await b.newPage({viewport:{width:1200,height:675}}),errs=[];pg.on('pageerror',e=>errs.push(e.stack));pg.on('console',m=>{if(m.type()==='error'&&!/GL Driver/.test(m.text()))errs.push(m.text())});
+ let fail=0;const ck=(l,ok,x)=>{if(!ok)fail++;console.log((ok?'ok   ':'FAIL ')+l+(x!==undefined?' ['+JSON.stringify(x)+']':''))};
+ await pg.addInitScript(()=>{localStorage.setItem('fs-tut','skip');const r=window.requestAnimationFrame.bind(window);window.requestAnimationFrame=c=>window.__hold?0:r(c)});
+ await pg.goto(`http://localhost:${srv.address().port}/?all`,{waitUntil:'domcontentloaded',timeout:120000});await pg.waitForFunction(()=>typeof TXR!=='undefined'&&TXR.pend===0&&!document.getElementById('load'),null,{timeout:180000});
+ await pg.evaluate(()=>{window.__hold=1;document.getElementById('go').click();const D={T:6,G:[],shots:0};window.D=D;thCalc=()=>{TH.v=D.T;TH.t=time;TH.n=blds.length;TH.hq=hq;return D.T};snd=()=>{};toast=()=>{};
+  const _u=frameUpd;frameUpd=function(b,dt){if(b._sim){b.npf=1;b.st.am=20}return _u.apply(this,arguments)};
+  D.put=(x,y)=>{for(let r=0;r<9;r++)for(let a=0;a<(r?r*8:1);a++){const X=Math.floor(x+Math.cos(a/(r||1))*r),Y=Math.floor(y+Math.sin(a/(r||1))*r);if(!r&&a)continue;let f=null;try{f=place('turret',X,Y,0,true)}catch(e){}if(!f)continue;f.ghost=0;f.paid=1;f.hp=f.mhp;for(const m of f.mods){m.ghost=0;m.paid=1}frameCalc(f);f._sim=1;D.G.push(f);return f}};
+  const _hu=hurt;hurt=function(t,d,s){if(s==='gun')D.shots++;return _hu.apply(this,arguments)};
+  D.live=()=>D.G.filter(g=>!g.dead&&g.mods.some(m=>m.k==='gun'&&!m.ko)).length;
+  D.fresh=(T)=>{newGame();over=false;waveT=1e9;TUT.on=false;D.G=[];D.T=T;tier=3;inv.am=500;};
+  D.zapT=0;D.zap=(dt,t)=>{D.zapT+=dt;while(D.zapT>.17){D.zapT-=.17;if(Math.random()<.5)continue;const px=P.x/S,py=P.z/S;let b=null,bd=20;for(const e of enemies){if(e.dead)continue;const d=Math.hypot(e.x-px,e.y-py);if(d<bd){bd=d;b=e}}if(b)hurt(b,8,'zap');else if(t&&Math.hypot(t.cx-px,t.cy-py)<20)hurt(t,8,'zap')}};
+  D.core=(n,T)=>{D.fresh(T);const c=coreAt(),o={n,T},dt=1/20;let t=0,falls=0,lost=0,away=0,most=0;P.x=c[0]*S;P.z=(c[1]+30)*S;chTick();END.won={};
+   const stand=(q,d,a)=>{for(const g of D.G)if(!g.dead)destroy(g,true);D.G=[];const alive=n-lost;for(let i=0;i<alive;i++){const R=i%2?d+3:d,b=a+((i/2|0)-(alive/2-1)/2)*3.2/R;D.put(q.cx+Math.cos(b)*R,q.cy+Math.sin(b)*R)}const x=q.cx+Math.cos(a)*d,y=q.cy+Math.sin(a)*d;P.x=(x+Math.cos(a)*6)*S;P.z=(y+Math.sin(a)*6)*S;D.spot=[P.x,P.z]};
+   const go=(q,lim)=>{const t0=t;while(CORE.p.includes(q)&&t-t0<lim&&(D.live()||!n)){step(dt);t+=dt;most=Math.max(most,enemies.length);if(P.dead>0&&!away){falls++;away=200}if(away>0){away-=dt;if(away<=0){away=0;P.dead=0;P.hp=100;[P.x,P.z]=D.spot}else{P.dead=1;}}else D.zap(dt,q)}lost=n-D.live();return Math.round(t-t0)};
+   o.wells=[];for(const w of CORE.p.filter(q=>q.core===2)){const a=Math.atan2(w.cy-c[1],w.cx-c[0]);stand(w,8,a);o.wells.push(go(w,400));if(n&&!D.live())break;t+=40}
+   const m=coreMain();if((D.live()||!n)&&!coreWells()){stand(m,11,0);o.coreT=go(m,900)}o.won=!!END.dead;o.left=Math.round(Math.max(0,END.hp));o.lost=lost;o.falls=falls;o.most=most;return o};
+  D.ring=(n)=>{for(let i=0;i<n;i++){const a=i/n*2*PI+.4;D.put(hq.cx+Math.cos(a)*9,hq.cy+Math.sin(a)*9)}P.x=hq.cx*S;P.z=hq.cy*S};
+  D.launch=(n,T)=>{const o={n,T},dt=1/20;D.fresh(T);D.ring(n);for(const kind of['1','2','3','4','raid','launch']){over=false;hq.hp=hq.mhp;for(const g of D.G)if(!g.dead){g.hp=g.mhp;for(const m of g.mods){m.ko=0;m.hp=m.mhp??m.hp}}let t=0,most=0,low=hq.mhp,all=0,harm=0;D.shots=0;const _d=damage;damage=function(b,d){harm+=d;return _d.apply(this,arguments)};const _s=spawn;spawn=function(){all++;return _s.apply(this,arguments)};
+    if(kind!=='launch'){startWave();waveT=1e9}else{END.fit={shnoz:1,shcoil:1,shnav:1};hqAction('sheng')}
+    let on=0;while(!over&&t<520){step(dt);t+=dt;if(P.dead<=0)D.zap(dt);most=Math.max(most,enemies.length);low=Math.min(low,hq.hp);if(kind!=='launch'?!enemies.length&&!spawnQ.length&&t>20:END.eng===0&&(on+=dt)>5)break}spawn=_s;damage=_d;
+    o[kind]={end:over?'HQ LOST':'held',t:Math.round(t),sent:all,harm:Math.round(harm),shots:D.shots,most,hq:Math.round(Math.max(0,low)),lost:n-D.live()}}over=false;for(const k of'1234')delete o[k];return o}});
+ for(let r=0;r<(+process.argv[6]||1);r++)for(const T of nums(5))for(const n of nums(4)){const o=await pg.evaluate(([m,n,T])=>D[m](n,T),[mode,n,T]);console.log(JSON.stringify(o))}
+ if(errs.length)console.log('ERRORS',errs.slice(0,3));await b.close();srv.close()});

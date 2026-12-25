@@ -13,9 +13,9 @@ function step(dt){time+=dt;partsStep(dt);flowT-=dt;if(flowDirty&&flowT<=0){build
  for(const e of enemies)if(!e.dead)updEnemy(e,dt);if(over)return;enemies=enemies.filter(e=>!e.dead);
  for(let i=spawnQ.length-1;i>=0;i--){const s=spawnQ[i];if(time>=s.at&&enemies.length<RAID.alive){const n=nests.includes(s.n)?s.n:nests[0];if(n)spawn(s.t,n);spawnQ.splice(i,1)}}
  waveT-=dt;if(plan&&plan.some(n=>!nests.includes(n)))plan=plan.filter(n=>nests.includes(n));if((!plan||!plan.length)&&nests.length){const k=Math.min(nests.length,1+Math.floor(waveN/3)),pool=nests.slice();plan=[];while(plan.length<k)plan.push(pool.splice(rnd()*pool.length|0,1)[0]);warned=false}
- if(waveT<180&&waveT+dt>=180)toast('Raid in 3 minutes'+raidGuard(),1);if(waveT<60&&!warned){warned=true;toast('Raid in 1 minute from the blinking fabricator'+raidGuard(),1)}if(waveT<=0)startWave();
+ if(waveT<180&&waveT+dt>=180)toast('Raid in 3 minutes'+raidGuard(),1);if(waveT<60&&!warned){warned=true;toast('Raid in 1 minute from the blinking fabricator'+(trOn()&&plan&&plan[0]?', '+endWay(plan[0].cx,plan[0].cy):'')+raidGuard(),1)}if(waveT<=0)startWave();
  thCheck();
- if(!enemies.length)for(const b of blds)if(b.hp<b.mhp)b.hp=Math.min(b.mhp,b.hp+b.mhp*.02*dt);
+ if(!enemies.some(e=>!e.gd))for(const b of blds)if(b.hp<b.mhp)b.hp=Math.min(b.mhp,b.hp+b.mhp*.02*dt);
  const g=TIERS[tier];if(g&&Object.keys(g).every(k=>(deliv[k]||0)>=g[k])){tier++;toast(tier===2?'Tier 2: Tesla Coil, Scrubber, Drone bay and Conveyor lift unlocked':'Tier 3: Uplink unlocked — finish this')}}
 function lose(){if(over)return;over=true;showOv('The foundry fell','You held out '+waveN+' raids and killed '+kills+' drones. Threat was '+threat().toLocaleString('en')+'; the most you ever survived is '+TH.best.toLocaleString('en')+'.','Try again')}
 function win(){if(over)return;over=true;showOv('Uplink online','Signal sent after '+waveN+' raids. The plant survives.','Play again')}

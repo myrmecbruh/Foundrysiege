@@ -956,3 +956,95 @@ Test: node dev/world-test.js [dir] [screenshot prefix].
 
 ## v2.58 – HQ smelting back to 15 a minute
 - User [gospel] (Dec 25): "HQ cannot smelt faster." 15 ore a minute at every tier; don't speed it up again.
+
+## v2.59: how hard the endings are [slop, all numbers]
+- dev/endings-play.js plays both with a scripted player (Zapper hits half the time, turrets always loaded, families learnt over four raids). It prints numbers, no pass or fail. Run at most three at a time (memory).
+- Enemy core: each pack of guards is stronger than the last (CORE.rage, up to CORE.rageMax times) until everyone has been gone for 12 s. Results: 0 turrets fail at Threat 30 and 60 (before: a sure win in 20 minutes), 3 turrets failed, 6 win in about 2 minutes of fire and lose 3, 10 to 12 win and lose 3.
+- Launch: SHP.lo..hi of the Threat a wave is now .6 to 2 (was .2 to .55), at least 12 and at most 150 points. Before, HQ guns and Zapper alone held it unhurt. Now, at Threat 30: 0 turrets lose the HQ after 4.5 minutes, 3 hold and fire 380 rounds (a usual raid: 40). Threat 100: 3 turrets hold with a scratch, 1300 rounds. Threat 6 stays easy.
+- Not covered: turrets running dry, factories standing outside the turrets' reach, enemies that have specialised over hours.
+
+## v2.60 – looks B and C of the ruins (user picked "All" of the three looks each, Dec 25 [gospel])
+- wrC hauler, wrD flying wing, poB domed house with tank, poC drill station, podB ball with petals, podC dart. RU_ALT in js/99-ruins.js lists the kinds; a site draws one evenly. A long ship that finds no room gives way to a smaller one (wrB, poB).
+- models/ruins/more.py holds the shapes, sets wreck2 and post2, tx/ruship2_*, rupost2_*. looks.py only makes picker pictures.
+- GEN_V 14: sites get new kinds in older saves; what was searched stays searched, and nothing appears where somebody built.
+
+## v2.61 – weld sound through stutters
+- The beam loops (js/49-sound-zapper.js) stop .45 s after the last zap instead of .24: zaps come every .17 s, so one slow frame played "weld stops" and "weld starts". Letting go of the trigger still stops it at once.
+
+## v2.62: fabricator territory (js/99-territory.js, last of roadmap phase 4) [slop from the roadmap; gospel only that spawns can be killed and that spreading brings pushback]
+- Wild fabricators out in the regions, at most one in every 3 x 3 chunks, placed by the seed (trFind, pure), 92 tiles or more from the starting map's edge and 115 from the core. No GEN_V change: they pick spots that are free anyway.
+- Each holds a round piece of land: 36 m radius, growing to 80 m in two hours (trR), not for 5 minutes after a hit. You or a machine on it brings guards every 60 s: 12% of the Threat, 3 to 40 points, at most 10 alive.
+- Destroying one: land free for good, parts and liquid metal by the size of its land. When the core falls they all go.
+- They send no raids and don't count for Threat. The three at the ramps are as before and hold no land, so the plateau is no more dangerous.
+- They are in TR.p, not in `nests`: aiming code runs inside trIn(). Guards: gd:2 (core guards 1, raiders none); mending at home and autosave ignore both kinds.
+- Off: Options > Game > Fabricator territory, or OPTDEF.terr = 0 in js/00-options.js. To remove it, drop the script tag (and NS by one).
+- Test: node dev/territory-test.js . [screenshot prefix] (2 min).
+
+## v2.63: three looks for the enemy core [gospel: the user wants all three; slop: how they are shared out]
+- One look per world, picked by the map's seed: coreLook() gives 'a' (horns), 'b' (ring) or 'c' (splash). Set CORE.look to force one while testing. The wells have the look of the same letter.
+- Shapes, bones and movements of b and c: models/core/core_bc.py (python3 core_bc.py b|c <out .js> [folder for .blend]), a: core.py. Kinds in the game: core_s, core_o and well + the letter.
+- Each look is its own file (js/99-core-data.js, -b-, -c-) and is fetched within 320 tiles of the core, so a world never loads the other two. With /?all all three load. dev/load-test.js knows they may stay unused.
+
+## v2.64 – the ground on PCs, and what recent additions cost (user, Dec 25: "Work on todo list")
+- `python dev/gpu_serve.py . "do=liquid,shore,foes,core,pass,walk,check"` on a PC with a graphics card times the game in a headless Edge (dev/gpu-time.js; SIZE=3440,1530 for the user's screen). `pass` = ms by shader program from the card's own clock.
+- Timed on Gladiator (RTX 2080 Super, 2534 x 1347), ms a frame: liquids .1 to .5, shore plants under .1, 40 grown enemies .8 close by and .35 at 20 to 62 m, the enemy core .4 close by. A new body takes 1 to 2 ms once, when it arrives from the worker. Nothing to speed up there.
+- The ground shader was 60 to 70% of a frame. It is now drawn after all that stands on it, and its depth first (GPRE, 07-gl.js; not on phones), so it only runs where ground shows. The vertex shader's gl_Position is `invariant` for that: keep it so. Whatever is solid and covers ground should be drawn before ground() in render().
+- Gladiator at 3414 x 1437, before -> after: the ground 8.1 -> 6.0 ms on average over 8 places (9.5 -> 3.0 where hills stand behind hills, about the same on open plain); a frame while walking along a shore 13.7 -> 11.3 and 16.8 -> 12.1 ms (script and card one after the other, so more than in play).
+- What is left in the ground is mostly the relief close by (layers worked out three times within 35 m, about a third of its cost).
+- world-test's "running never stutters" fails in the cloud on one frame of 1500 (about 70 ms), also in v2.59.
+- vor, h2 and vn work out shared parts once: same numbers, less work.
+- Gladiator's screen runs at 100 Hz, so 100 fps is the most it can show.
+
+## v2.65 – belt motor is its own piece (user, Dec 25) [gospel, tentative: review it at the end of the roadmap]
+- User: "an item you build like a junction or router, but it must highlight the affected belts during placement. Once active, those belts must have an indicator light on them so player can find gaps." Replaces the "Fit a part" button on belts (v2.52). Numbers stay [slop]: 20 m each way, twice as fast, one heavy motor, ground belts only.
+- js/98-beltmotor.js. Tool `bmot` (key 9): only a ghost has that type, it lies over a belt like a router ghost (laneSwap, b.und) and the belt runs on under it; welded it is a belt again with b.drv = 1, so older saves and all belt code stay as they were. drvErr says why a belt can't take one.
+- Highlight: `drvLit`, the belts of drvLine tinted green with VMT while aiming and while a ghost waits. Lights: a pair on every belt with b._fast, one on the outer rail of a bend. Picks [gospel]: motor B; light "like B but thinner. Have them blink in sequence": bmBlink runs a flash down the line with the flow (b._li = place in the line), faint in between. The motor itself has none, so a gap is any belt without a light.
+- Disassemble on a motor or its ghost gives the heavy motor back and leaves the belt.
+- Models: models/beltmotor (README), tx/bmot_*. Toolbar picture: models/tool_icons/scripts/bmot_icon.py. Test: dev/beltmotor-test.js . [screenshot prefix].
+
+## v2.72 – Structures: floors, walls, ramps, roofs, a factory in storeys [gospel]
+- User (Dec 25): "structure building like satisfactory, etc"; chose "Multi-storey factory" (frames and belts stand on floors as well as the ground); picked floor B, all three walls, ramp B, roof C. Everything else is [slop]: sizes, costs (iron plates only), instant placing, full refund, key 0.
+- Code: js/99-structures.js (its head explains the model), test dev/structures-test.js, pictures dev/structures-shots.js, models/structures.
+- Storey = 5 m (STH): 4 m free + 1 m floor and girder. Pieces cover 2 x 2 tiles, live in STR.L, not in blds. Lookups: STR.F floors, STR.R ramps, STR.C roofs by stK(l,x,y); STR.E walls by edge; STR.U machines on upper floors.
+- RULES for new code: a machine upstairs has b.sto (storey) and b.up = 5 * sto and is in STR.U, NEVER in grid: find it with stMach(x,y,height). b.hole marks legs over ore, so test that, not b.up, for legs. Belts upstairs are elevated belts with lv = 5 * storey (evLst, laneIn/laneOut). Place something on a storey from code: STR.pl = l; place(...); STR.pl = null.
+- Where a tool goes: the floor or machine under the crosshair (aim.fl, aim.st = piece aimed at). Pieces: your storey; aim at a wall or ramp for the next one up; E one up.
+- Not on upper floors: drills, pipes, belt motors. Pieces only on level ground. Machines destroyed upstairs leave no wreck. Posts are looks only. Shapes from STNEAR (38 m) on are simple boxes.
+
+## v2.69 – glass in the steam turbine (user, Dec 25: "The steam turbine remakes didn't get windows as requested") [gospel]
+- See-through glass on machines: txGlass(key, A, brightness) in 32-textured.js queues a pane with the ghosts, which are drawn after all that is solid. In the shader hit -20.5 means glass: it mirrors sky and sun, more at a slant, lightly tinted; the blue of picture m is how dense the dirt on it is, c the colour of that dirt.
+- The turbine's panes: js/96-glass-data.js, tx/glass_*, made by models/gases/scripts/turb_glass.py (bake) and turb_glass.jsx (Photoshop). A ghost turbine shows them in its ghost colour, a broken one dark.
+- Another machine: add its pane to GLM and call txGlass next to its txPut.
+
+## v2.66: a destroyed fabricator raises Threat
+- User (Dec 25): "I assume destroying a fabricator will raise threat" [gospel]. How much is [slop]: TR.thr (3) times the size of its land, 3 to 7, kept in TR.st[key].thr. The ones at the ramps add nothing: they come back.
+
+## v2.67 – foundation under frames on bare ground (user, Dec 25: "frames on bare ground get a foundation"; look A picked)
+- js/68-foundation.js, js/67-foundation-data.js, tx/found_*; sources models/foundation. Looks only: no cost, no rule, not saved, you walk over it [slop].
+- onBare(b) = does this frame get one (not over ore, those have stilts). Anything new a frame can stand on, such as built floors, is added there.
+- Made of 1 m edges and outer corners along the frame's own tiles, 29 cm outwards, top 13 cm. An edge is left out where laneAt, a ground port, stone, ore, a slope or deep liquid is (fndFree). fndOf(b) keeps the list for a quarter second. Not drawn beyond 70 m.
+- Test: node dev/foundation-test.js .
+
+## v2.68 – landscape from the first picture (user, Dec 25: "Force landscape first, during load screen")
+- The loading screen was turned only once lay() knew the size, and an iPhone can report 0 at first and send no resize event while the page is busy loading. Now style.css turns an upright touch screen by itself until then, and layNew() in index.html looks at the size after every file and 10 times a second until the loading screen is gone.
+- Not seen on a real iPhone; dev/turn-test.js plays a page that starts with size 0.
+
+
+
+## v2.70 – ruins further out (user, Dec 25: "Further out!" [gospel]; the metres are [slop])
+- RU.from in js/99-ruins.js: no ship or outpost within 800 m of the HQ, no pod within 450 m (before: from about 300 m). GEN_V 15: in older saves the nearer ones go, what was found in them stays. The way to a hatch (ruWay, 9 x 3 m) is kept free of landmarks and boulders.
+
+## v2.71: fabricators all over, only some wake for a raid
+- User (Dec 25) [gospel]: "Fabricators should be placed all over but only some activate for raids", with Desynced as the example. How it works is [slop]. This replaces the spacing, land sizes and "they send no raids" of v2.62.
+- js/99-territory.js: up to one in every 2 x 2 chunks (about 85%), land 28 m growing to 60 m in two hours. trPlan() picks 1 + raids / 3, at most 4, by chance among the k + 2 nearest to any of your machines or the HQ. With nothing built below, that is always the ramps' own.
+- Awake = also in `nests` until the raid is judged (trRise, trRest); asleep, the family's results are kept in TR.st[key].ev without fading.
+- The ramps' own no longer come back when destroyed, and add 3 Threat, like the others. Only without wild ones (core destroyed, switched off, flat old maps) do new ones land there as before.
+- Raiders outside the way-finding map (02-flow.js) use trMarch: machines within 40 tiles first, else to the HQ, round landmarks.
+- Places are looked for a little every step (trWarm, 1.5 ms). Tests that need them at once call trWarm(1e6).
+- Saves of v2.62 to v2.69: freed land stays free, the others are placed anew, never where something is built.
+- trReveal(x,y,R) puts the living ones within R tiles on the map (for a radar): places not looked at yet are searched for a little every step, so call it again now and then. trAt() does it at once and can take 20 ms.
+
+## v2.73 – ore in clusters (user, Dec 25: "cluster ore nodes (except starting 3)" [gospel]; the numbers are [slop])
+- clBlockG in js/01-chunks.js: every block of 2 x 2 chunks has two clusters in two of its chunks, 3 to 6 deposits of the region's mineral and 4 to 8 of iron, copper or coal, neighbours 7.5 to 10.5 tiles apart (ORC). About 2.2 deposits a chunk as against 2.4 before. The chunk that may hold a ruin is taken last. rgWarm works out the land of the whole block ahead of time.
+- The plateau (cluster() in js/01-world.js): two clusters of three iron, one of five copper, one of three coal; the three beside the HQ as before.
+- GEN_V 16: older saves keep their plateau and every chunk where something is built, a known fabricator stands or a ruin was seen (RG.solo, made by chSolo as before); clusters everywhere else. RG.built keeps new landmarks off what is built.
+- Test: node dev/cluster-test.js . [folder of an older game] [screenshot prefix] [stats|save|shot].

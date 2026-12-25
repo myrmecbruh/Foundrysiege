@@ -13,8 +13,8 @@ const _zsFire=fire;fire=function(){ZS.firing=true;ZS.foe=null;ZS.press=false;ZS.
 const _zsGo=zapGo;zapGo=function(p){_zsGo(p);const n=zsNow(),k=p==='hand'?'idle':p;if(started&&n-ZS.poseT>.22&&SFX['z_pose_'+k]){ZS.poseT=n;snd('z_pose_'+k)}};
 const zsCable=v=>{const n=zsNow();if(n-ZS.cabT<.9)return;ZS.cabT=n;snd('z_cable',{vol:v})};
 const _zsTool=setTool;setTool=function(t){const was=tool;_zsTool(t);if(started&&was!==tool)zsCable(1)};
-// beams: a loop runs while the last zap is fresh. A zap comes every .17 s, so .24 s without one means the trigger is up
-function zsFrame(){const live=started&&!over&&!paused&&P.dead<=0&&tool==='gun'&&acting,on=live&&zsNow()-ZS.t<.24,w=on&&ZS.kind==='weld',m=on&&ZS.kind==='mine';
+// beams: a loop runs while the last zap is fresh. A zap comes every .17 s, so .45 s without one means the aim slipped off; shorter, and a stutter chops the weld sound
+function zsFrame(){const live=started&&!over&&!paused&&P.dead<=0&&tool==='gun'&&acting,on=live&&zsNow()-ZS.t<.45,w=on&&ZS.kind==='weld',m=on&&ZS.kind==='mine';
  if(w!==ZS.weld){ZS.weld=w;snd(w?'z_weld_on':'z_weld_off')}sndLoop('weld','z_weld',w);sndLoop('mine','z_mine',m);
  if(ZP.lag!==undefined&&Math.abs(ZP.lag)>.55&&P.dead<=0)zsCable(Math.min(1.3,.5+Math.abs(ZP.lag)));
  // the waiting hand: one quiet tick as each finger comes down (same timing as zTap in 43-zapper.js)

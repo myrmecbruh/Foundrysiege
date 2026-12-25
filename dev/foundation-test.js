@@ -1,0 +1,18 @@
+// foundation under frames on bare ground: all round, open where belts, ports and machines are, none on stilts, stays under a wreck. usage: node dev/foundation-test.js [game dir]
+const {chromium}=require('playwright'),fs=require('fs'),path=require('path'),http=require('http');const dir=path.resolve(process.argv[2]||'.');
+const T={'.html':'text/html','.js':'text/javascript','.css':'text/css','.webp':'image/webp','.png':'image/png','.jpg':'image/jpeg'};
+const srv=http.createServer((q,r)=>{let u=q.url.split('?')[0];if(u==='/')u='/index.html';fs.readFile(path.join(dir,u),(e,d)=>{if(e){r.writeHead(404);r.end();return}r.writeHead(200,{'content-type':T[path.extname(u)]||'application/octet-stream'});r.end(d)})}).listen(0,async()=>{
+ const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});const pg=await b.newPage({viewport:{width:300,height:200}});const errs=[];pg.on('pageerror',e=>errs.push(e.stack));pg.on('console',m=>{if(m.type()==='error')errs.push(m.text())});
+ await pg.addInitScript(()=>localStorage.setItem('fs-tut','skip'));await pg.goto(`http://localhost:${srv.address().port}/?all`,{timeout:120000});await pg.waitForFunction(()=>TXR.pend===0&&!document.getElementById('load'),{timeout:100000});await pg.click('#go');
+ const r=await pg.evaluate(()=>{window.requestAnimationFrame=()=>0;const L=[],ok=(n,v)=>L.push((v?'ok   ':'FAIL ')+n);tier=3;for(const k in IT)inv[k]=9999;waveT=raidT=1e9;
+  const fin=f=>{f.ghost=false;f.wp=f.paid=1;for(const m of f.mods){m.ghost=0;m.paid=m.wp=1}frameCalc(f)},parts=f=>{f._fn=null;const c={lip:0,cnr:0};for(const[k]of fndOf(f))c[k===FNK.cnr?'cnr':'lip']++;return c},edge=f=>4*(f.fw+f.fh),clear=()=>{for(let i=0;i<40;i++)step(1/30)};
+  let s=null;for(let r=9;r<40&&!s;r++)for(let x=-r;x<r&&!s;x++){const X=hq.x+x|0,Y=hq.y+r|0;let k=true;for(let i=-7;i<=7;i++)for(let j=-7;j<=7;j++){const c=(Y+j)*W+X+i;if(grid.get(c)||rock.get(c)||ore.get(c)||plK(X+i,Y+j))k=false}if(k)s=[X,Y]}
+  const f=place('fr4',s[0],s[1],0,true);ok('empty frame placed',!!f&&!f.up);let c=parts(f);ok('ghost frame shows its foundation: '+JSON.stringify(c),c.lip===edge(f)&&c.cnr===4);fin(f);
+  const b=place('belt',s[0]+f.fw,s[1],0,true);c=parts(f);ok('room for a belt next door: '+JSON.stringify(c),b&&c.lip===edge(f)-1);remove(b);c=parts(f);ok('edge comes back without the belt',c.lip===edge(f)&&c.cnr===4);
+  const g=place('fr1',s[0]+f.fw,s[1],0,true);c=parts(f);const d=parts(g);ok('nothing between two frames: '+JSON.stringify([c,d]),c.lip===edge(f)-2&&d.lip===edge(g)-2);remove(g);
+  const pt={k:'in',vx:[[0,0,0]],face:3};f.mods.push(pt);c=parts(f);const pl=portLane(f,pt);f.mods.pop();ok('a ground port stays open: '+JSON.stringify([c,pl]),pl[1]===f.y*2-1&&c.lip===edge(f)-1&&c.cnr===3);
+  const n=nodes[0],M=place('miner',n[0],n[1],0);ok('frame over ore: stilts, no foundation',M&&M.up===3&&!onBare(M)&&!fndOf(M).length);
+  P.x=f.cx*S+5;P.z=f.cy*S+5;P.y=0;const e=eye();P.yaw=Math.atan2(e[0]-f.cx*S,e[2]-f.cy*S);P.pitch=-.3;const cnt=()=>{let n=0;const _p=txPut;txPut=function(k,...a){if(k.startsWith('found'))n++;return _p(k,...a)};try{render(1,.016)}finally{txPut=_p}return n};
+  ok('foundation is drawn',cnt()>0);ok('nothing about it is saved',f._fn&&!JSON.stringify(svMake()).includes('_fn'));
+  destroy(f);const w=[...wrecks.values()].find(w=>w.x===f.x&&w.y===f.y);render(1.1,.016);ok('wreck keeps its foundation',!!(w&&w.vis&&w.vis.P.some(p=>p[0].startsWith('found'))));return L});
+ console.log(r.join('\n'));console.log(errs.join('\n')||'no errors');await b.close();srv.close();process.exit(errs.length||r.some(l=>l.startsWith('FAIL'))?1:0)});

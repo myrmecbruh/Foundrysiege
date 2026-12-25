@@ -135,4 +135,4 @@ H['core_s']=h1;H['core_o']=h2
 P=well();h=pack(P,well_bind,[[9000,3000,1000,300]])
 if len(A)>1:bpy.ops.wm.save_as_mainfile(filepath=A[1]+'_well.blend')
 H['well']=dict(h,nb=4,F=F,D=48,b=add(bones([well_pose(f/F) for f in range(F)]+[well_pose(0,f/47) for f in range(48)])))
-b=b''.join(chunks);open(A[0],'w').write('// ---------- the enemy core and its wells, made by models/core/core.py ----------\nconst CORE_HEAD='+json.dumps(H,separators=(',',':'))+';\nconst CORE_BIN="'+base64.b64encode(b).decode()+'";\n');print(len(b)//1024,'KB')
+b=b''.join(chunks);open(A[0],'w').write('// ---------- the enemy core and its wells, made by models/core/core.py ----------\nCORE_SET.a=['+json.dumps(H,separators=(',',':'))+',"'+base64.b64encode(b).decode()+'"];\n');print(len(b)//1024,'KB')

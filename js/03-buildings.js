@@ -1,7 +1,7 @@
 // ---------- buildings ----------
 function fpOf(t,d){const f=FP[t]||[1,1];return d%2===0?[f[1],f[0]]:[f[0],f[1]]}
 function mk(t,x,y,d){const[fw,fh]=fpOf(t,d);const b={t,x,y,d,fw,fh,hp:DEF[t].hp,mhp:DEF[t].hp,cx:x+fw/2,cy:y+fh/2,work:false,cd:0,out:0,ot:null,prog:0,hit:0,anim:0,cv:0};
- if(t==='belt'||t==='split'){b.it=null;b.p=0;b.k=0}if(t==='junc')b.ln=[null,null];if(t==='smelter'){b.n=0;b.in=null}if(t==='asm'){b.r=0;b.inv={fe:0,cu:0}}if(t==='miner')b.ni=(y+1)*W+x+1;
+ if(t==='belt'||t==='split'||t==='bmot'){b.it=null;b.p=0;b.k=0}if(t==='junc')b.ln=[null,null];if(t==='smelter'){b.n=0;b.in=null}if(t==='asm'){b.r=0;b.inv={fe:0,cu:0}}if(t==='miner')b.ni=(y+1)*W+x+1;
  if(t==='gen'){b.coal=0;b.burn=0}if(t==='turret'){b.am=0;b.ang=-1.57;b.tc=0;b.tgt=null;b.pri='near'}if(BELTY[t]){b.lx=Math.round(x*2);b.ly=Math.round(y*2)}b.off=false;if(t==='smelter')b.sel='auto';if(t==='gen')b.mode='always';if(t==='split'){b.mode='even';b.filt='fe'}if(t==='uplink')b.n=0;return b}
 const cellB=(x,y)=>grid.get(y*W+x);
 // belts, routers and junctions live on their own 1 m lane grid, two lanes to a 2 m tile each way (see 35-lanes.js).
@@ -14,7 +14,9 @@ let EVL=new Map(),IVH=0; // IVH = height an item is handed over at; -1 = any (ma
 const evIn=b=>b.lv||0,evOut=b=>(b.lv||0)+(b.sl||0),evLow=b=>Math.min(evIn(b),evOut(b)),evHigh=b=>Math.max(evIn(b),evOut(b));
 const evLst=(x,y)=>EVL.size&&EVL.get(y*LW+x)||[];
 // what takes items (laneIn) or hands them on (laneOut) at height h in a lane
-const laneEv=(f,x,y,h)=>{if(!h)return laneAt(x,y);const g=LG.get(y*LW+x);if(g&&g.t==='belt'&&f(g)===h)return g;const e=evLst(x,y).find(b=>f(b)===h);if(e)return e;const b=grid.get((y>>1)*W+(x>>1));return b&&!BELTY[b.t]?b:null};
+// stMach: the machine on an upper floor in this tile whose slots reach height h; stUp puts a new machine on the floor it is placed on (99-structures.js)
+let stMach=(x,y,h)=>null,stUp=b=>{};
+const laneEv=(f,x,y,h)=>{if(!h)return laneAt(x,y);const g=LG.get(y*LW+x);if(g&&g.t==='belt'&&f(g)===h)return g;const e=evLst(x,y).find(b=>f(b)===h)||stMach(x>>1,y>>1,h);if(e)return e;const b=grid.get((y>>1)*W+(x>>1));return b&&!BELTY[b.t]?b:null};
 const laneIn=(x,y,h)=>laneEv(evIn,x,y,h),laneOut=(x,y,h)=>laneEv(evOut,x,y,h);
 // height of a port's floor; a port with a lift (m.lift, 77-lift.js) meets its belt on the ground
 const portH=(b,m)=>m.lift?0:(b.up||0)+m.vx[0][2];
@@ -52,15 +54,17 @@ function canPlace(t,x,y,d){const[fw,fh]=fpOf(t,d);
  for(const n of nests)if(n.x>=x-2&&n.x<x+fw+2&&n.y>=y-2&&n.y<y+fh+2)return 'Too close to a fabricator';
  if((DEF[t].tier||1)>tier)return 'Locked — reach tier '+DEF[t].tier;if(!WALK[t]&&onPlayer(x,y,fw,fh))return "You're standing there";const cc=costFor(t,x,y,d);if(!BIG[t]&&!affordP(cc))return 'Need '+costStr(cc);return null}
 function place(t,x,y,d,quiet){const e=canPlace(t,x,y,d);if(e){if(!quiet)toast(e,1);return null}const cc=costFor(t,x,y,d),w=wreckAt(t,x,y,d);if(!BIG[t])payParts(cc,true);if(w)clearWreck(w);
- const ft=PRESET[t]?PRESET[t].fr:t,b=mk(ft,x,y,d);if(FR[ft])frameInit(b,PRESET[t]?t:null);if(BIG[ft]){const fc=PRESET[t]?DEF[ft].cost:cc;b.ghost=1;b.wp=0;b.paid=0;b.cost=Object.assign({},fc);b.wt=1.5+Object.values(fc).reduce((a,v)=>a+v,0)*.12;b.hp=b.mhp*.15;b.work=false}for(let j=y;j<y+b.fh;j++)for(let i=x;i<x+b.fw;i++)grid.set(j*W+i,b);blds.push(b);flowDirty=true;orderDirty=true;P.kick=.6;return b}
+ const ft=PRESET[t]?PRESET[t].fr:t,b=mk(ft,x,y,d);stUp(b);if(FR[ft])frameInit(b,PRESET[t]?t:null);if(BIG[ft]){const fc=PRESET[t]?DEF[ft].cost:cc;b.ghost=1;b.wp=0;b.paid=0;b.cost=Object.assign({},fc);b.wt=1.5+Object.values(fc).reduce((a,v)=>a+v,0)*.12;b.hp=b.mhp*.15;b.work=false}bOn(b);blds.push(b);flowDirty=true;orderDirty=true;P.kick=.6;return b}
+// a machine takes its tiles: on the ground in grid, on an upper floor in its own list
+let bOn=b=>{for(let j=b.y;j<b.y+b.fh;j++)for(let i=b.x;i<b.x+b.fw;i++)grid.set(j*W+i,b)};
 function destroy(b,silent){if(b.t==='hq'){b.hp=0;return lose()}for(let j=b.y;j<b.y+b.fh;j++)for(let i=b.x;i<b.x+b.fw;i++)if(grid.get(j*W+i)===b)grid.set(j*W+i,null);const k=blds.indexOf(b);if(k>=0)blds.splice(k,1);b.dead=true;flowDirty=true;orderDirty=true;if(sel===b)sel=null;
- if(!silent){burst(b.cx,b.cy,1,10+b.fw*b.fh*2,'blast',6);const w={of:b.t,x:b.x,y:b.y,d:b.d,fw:b.fw,fh:b.fh,t0:time};for(let j=b.y;j<b.y+b.fh;j++)for(let i=b.x;i<b.x+b.fw;i++)wrecks.set(j*W+i,w)}}
+ if(!silent){burst(b.cx,b.cy,1+(b.sto?b.up:0),10+b.fw*b.fh*2,'blast',6);if(b.sto)return;const w={of:b.t,x:b.x,y:b.y,d:b.d,fw:b.fw,fh:b.fh,t0:time};for(let j=b.y;j<b.y+b.fh;j++)for(let i=b.x;i<b.x+b.fw;i++)wrecks.set(j*W+i,w)}}
 function clearWreck(w){for(let j=w.y;j<w.y+w.fh;j++)for(let i=w.x;i<w.x+w.fw;i++)wrecks.delete(j*W+i)}
 function salvage(x,y){const w=wrecks.get(y*W+x);if(!w)return;const c=DEF[w.of].cost;for(const k in c)inv[k]+=Math.floor(c[k]*.4);clearWreck(w);burst(w.x+w.fw/2,w.y+w.fh/2,.3,8,'rubble',3)}
 function remove(b){if(!b||b.t==='hq')return;refundParts(b);destroy(b,true);burst(b.cx,b.cy,.5,8,'scrap',3)}
 function damage(b,d){if(b.ghost)d*=2;b.hp-=d;b.hit=.15;if(b.hp<=0)destroy(b)}
 // sx,sy = the lane the item comes from
-function accept(t,item,sx,sy){if(IVH>0&&t.t!=='belt'&&!FR[t.t])return false;if(t.ghost)return ghostAccept(t,item);if(FR[t.t])return frameAccept(t,item,sx,sy);if(INS[t.t]&&!inCells(t).some(c=>c[0]===sx&&c[1]===sy))return false;switch(t.t){
+function accept(t,item,sx,sy){if(IVH>0&&t.t!=='belt'&&!FR[t.t]&&!(LGH[t.t]&&evIn(t)===IVH))return false;if(t.ghost)return ghostAccept(t,item);if(FR[t.t])return frameAccept(t,item,sx,sy);if(INS[t.t]&&!inCells(t).some(c=>c[0]===sx&&c[1]===sy))return false;switch(t.t){
  case 'belt':{if(t.it||evIn(t)!==Math.max(0,IVH)||(sx===t.lx+DX[t.d]&&sy===t.ly+DY[t.d]))return false;const behind=sx===t.lx-DX[t.d]&&sy===t.ly-DY[t.d],cs=t.cv?(t.cv<0?(t.d+3)%4:(t.d+1)%4):-1,onCurve=cs>=0&&sx===t.lx+DX[cs]&&sy===t.ly+DY[cs];if(t.sl&&!behind)return false;t.it=item;t.iv=IVC??Math.random();t.p=behind||onCurve?0:.5;return true}
  case 'junc':{const dx=t.lx-sx,dy=t.ly-sy,d=dx>0?0:dx<0?2:dy>0?1:3,a=d%2;if(t.ln[a])return false;t.ln[a]={it:item,d,p:0,iv:IVC??Math.random()};return true}
  case 'split':{if(t.it)return false;const dx=t.lx-sx,dy=t.ly-sy;t.td=dx>0?0:dx<0?2:dy>0?1:3;t.it=item;t.iv=IVC??Math.random();t.p=0;return true}
@@ -71,7 +75,7 @@ function accept(t,item,sx,sy){if(IVH>0&&t.t!=='belt'&&!FR[t.t])return false;if(t
  case 'uplink':if(item!=='ic')return false;t.n++;return true;
  case 'hq':if(!hqTake(item,sx,sy))return false;inv[item]=(inv[item]||0)+1;deliv[item]=(deliv[item]||0)+1;return true}return false}
 // iv: the item's own number, handed on so an ore chunk keeps its shape belt to belt (see item3)
-let IVC=null;function give(b,item,dir,iv){if(!BELTY[b.t])return false;const h=b.t==='belt'?evOut(b):0,t=laneIn(b.lx+DX[dir],b.ly+DY[dir],h);IVC=iv??null;IVH=h;const ok=!!t&&t!==b&&accept(t,item,b.lx,b.ly);IVC=null;IVH=0;return ok}
+let IVC=null;function give(b,item,dir,iv){if(!BELTY[b.t])return false;const h=evOut(b),t=laneIn(b.lx+DX[dir],b.ly+DY[dir],h);IVC=iv??null;IVH=h;const ok=!!t&&t!==b&&accept(t,item,b.lx,b.ly);IVC=null;IVH=0;return ok}
 // the best target the barrels can see: walls, machines, rock and ore crystals block shots (sees() in 68-stilts.js). b.blk = something is in range but nothing is in view
 function findTarget(b,R,pri,mh){const c=[];for(const e of enemies){const d=(e.x-b.cx)**2+(e.y-b.cy)**2;if(d<=R*R)c.push([pri==='tough'?e.hp:pri==='fly'?(EN[e.t].fly?1e6:0)-d:-d,e])}
  c.sort((p,q)=>q[0]-p[0]);const n=[];for(const t of nests){const d=(t.cx-b.cx)**2+(t.cy-b.cy)**2;if(d<R*R)n.push([-d,t])}n.sort((p,q)=>q[0]-p[0]);

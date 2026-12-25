@@ -8,8 +8,8 @@
 const WFX={a:[],P:null,vao:null,buf:null,u:{},arr:new Float32Array(10*1024),tex:{}};
 // remember the dead machine itself on its wreck so the wreck can be drawn from its real modules
 const _wkDestroy=destroy;destroy=function(b,silent){const live=!b.dead;_wkDestroy.apply(this,arguments);if(!live||silent||b.t==='hq')return;
- const w=BELTY[b.t]?wrecks.get(laneKey(b.x,b.y)):wrecks.get(b.y*W+b.x);if(w&&!w.src)w.src=b;
- const x=b.cx*S,z=b.cy*S,big=FR[b.t]?Math.min(3,1+b.fw*b.fh/6):.5,h=FR[b.t]?Math.min(4,fdim(b)[2]*.6):.4;wfxBoom(x,h,z,big)};
+ const w=b.sto?null:BELTY[b.t]?wrecks.get(laneKey(b.x,b.y)):wrecks.get(b.y*W+b.x);if(w&&!w.src)w.src=b;
+ const x=b.cx*S,z=b.cy*S,big=FR[b.t]?Math.min(3,1+b.fw*b.fh/6):.5,h=FR[b.t]?Math.min(4,fdim(b)[2]*.6):.4;wfxBoom(x,h+(b.sto?b.up:0),z,big)};
 // --- particles: k 0 smoke, 1 fire; s0 -> s1 = half height in metres at birth and at the end ---
 function wfxAdd(k,x,y,z,vx,vy,vz,t,s0,s1,c){if(WFX.a.length>1800)return;WFX.a.push({k,x,y,z,vx,vy,vz,t,t0:t,s0,s1,c,sd:Math.random()*40})}
 const wrR=(a,b)=>a+Math.random()*(b-a);

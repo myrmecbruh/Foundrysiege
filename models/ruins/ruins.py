@@ -1,5 +1,5 @@
 """Ruins of the player's own kind and what lies in them: two crashed ships, an outpost with a fallen mast, a supply pod; six artifacts and three ship parts.
-blender -b --factory-startup -P ruins.py -- OUTDIR SET RES [look|icons]     SET: wreck | post | relic
+blender -b --factory-startup -P ruins.py -- OUTDIR SET RES [look|icons]     SET: wreck | post | relic | wreck2 | post2 (these two: more.py)
   -> OUTDIR/SET/ps/in_*.png for cable_ps.jsx (models/cable) in Photoshop, OUTDIR/SET/bake/*, SET.blend; with `look` only still pictures, no bake; `icons`: OUTDIR/SET/icons/*.png for icons.jsx
 Also runs with pip's bpy. Space: metres, z up, the ground at z 0, middle of what blocks at the origin. Hatch places (where you search) are printed and go into the data file.
 No letters or numbers on anything, and nothing that shows how the player's kind is built (no chairs, no doors cut to a body)."""
@@ -189,7 +189,7 @@ elif SET == 'post':
         m.turn([(0, .13, 'dark'), (.06, .13, 'dark'), (.06, .1, 'lamp'), (.13, .08, 'lamp'), (.15, 0, 'lamp')], (0, 1.19, 1.85), (0, 1, 0), 12)
         for x, y, rz in ((-2.6, 1.7, 30), (2.4, -1.9, 70)): m.box('hull', (x, y, .12), (1.3, .9, .1), .03, (14, -9, rz))
     m = Model('podA'); m.T = M4.Translation((0, 0, -.32)) @ rotm((7, -9, 0)); pod(m); HATCH['podA'] = [0, 1.45, 1.2]; m.done(-.45)
-else:
+elif SET == 'relic':
     # everything small is built in decimetres and brought to size at the end
     def small(name, fn, k=.1): m = Model(name); m.T = M4.Scale(k, 4); fn(m); o = m.done(); return o
     def coil(m):    # ship: the drive coil, a wound ring in four clamps on a cradle
@@ -228,6 +228,7 @@ else:
         m.turn([(-.45, 0, 'dark'), (-.45, .4, 'steel'), (-.25, .5, 'dark'), (-.2, 1.35, 'steel'), (-.4, 1.4, 'steel'), (-.4, 1.95, 'blue'), (.4, 1.95, 'steel'), (.4, 1.4, 'steel'), (.2, 1.35, 'dark'), (.25, .5, 'steel'), (.45, .4, 'dark'), (.45, 0, 'dark')], (0, 0, 2.3), (0, 1, 0), 30)
         m.tube('brass', [(math.cos(t*.42)*(.5+t*.026), -.38, 2.3+math.sin(t*.42)*(.5+t*.026)) for t in range(32)], .07, 6); [m.box('steel', (0, s*.85, 1.35), (.7, .22, 2.6), .08) for s in (-1, 1)]; m.turn([(-1.05, 0, 'dark'), (-1.05, .22, 'brass'), (1.05, .22, 'dark'), (1.05, 0, 'dark')], (0, 0, 2.3), (0, 1, 0), 14); m.box('dark', (0, 0, .15), (2.6, 2.4, .3), .1)
     for k, f in (('shcoil', coil), ('shnav', nav), ('shnoz', noz), ('ardrill', drill), ('argun', sight), ('arweld', torch), ('arpow', dyn), ('armap', lens), ('arrun', fly)): small(k, f)
+if SET in ('wreck2', 'post2'): exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'more.py'), encoding='utf8').read()); [f() for f in ((wrC, wrD) if SET == 'wreck2' else (poB, poC, podB, podC))]
 import json; json.dump(HATCH, open(D+'bake/hatch.json', 'w'))
 def light():
     scn.render.engine = 'CYCLES'; scn.cycles.samples = 24; scn.cycles.use_denoising = False; scn.world = bpy.data.worlds.new('look'); scn.world.use_nodes = True; scn.world.node_tree.nodes['Background'].inputs[0].default_value = (.42, .46, .58, 1); scn.world.node_tree.nodes['Background'].inputs[1].default_value = .8
