@@ -14,7 +14,7 @@ const coreBlk=(bx,by)=>{const c=coreAt();return c[0]===(bx*2+1)*CS&&c[1]===(by*2
 // its land: flat, no stone or ore close by, landmarks only round the edge
 {const _b=rgBlock;rgBlock=function(bx,by){return coreBlk(bx,by)?[]:_b(bx,by)};const _w=wtBlock;wtBlock=function(bx,by){return coreBlk(bx,by)?null:_w(bx,by)};
  const _p=rgPit;rgPit=function(cx,cy){return coreCh(cx,cy)?null:_p(cx,cy)};const _q=wtPond;wtPond=function(cx,cy){return coreCh(cx,cy)?null:_q(cx,cy)};
- const _n=chNodes;chNodes=function(cx,cy){const a=_n(cx,cy);return coreCh(cx,cy)?a.filter(q=>coreOff(q[0],q[1])>25):a};
+ const _n=chNodes;chNodes=function(cx,cy){const a=_n(cx,cy);return coreCh(cx,cy)?a.filter(q=>coreOff(q[0],q[1])>29):a};
  const _r=chRock;chRock=function(x,y){return coreOff(x,y)<27?false:_r(x,y)};
  const _m=rgMarksDo;rgMarksDo=function*(cx,cy,key){const l=yield*_m(cx,cy,key);if(!coreCh(cx,cy))return l;const g=l.filter(m=>m.feet.every(f=>coreOff(f[0]/S,f[1]/S)-f[2]/S>(m.wall?27:9))&&!(m.wall&&coreOff(m.feet[0][0]/S,m.feet[0][1]/S)<27+m.s/S&&[...rgTiles(m)].some(q=>coreOff(q[0],q[1])<27)));RG.land.set(key,g);return g}}
 // ---- its parts, as targets ----
