@@ -892,3 +892,7 @@ Test: node dev/world-test.js [dir] [screenshot prefix].
 - The Uplink no longer ends the game: win() marks the core on the compass, minimap and map (endMarks()). Walking within 220 m of it does too.
 - Saved: world.ending = END {known, dead, hp, w: wells, won}. Model: models/core/core.py (Blender or pip's bpy) writes js/99-core-data.js: bodies, nerve lines and bone frames for shut, opening, open, dying. The first look is [slop], options for the picker are to come.
 - Test: node dev/endings-test.js . [picture prefix] (1.5 min).
+
+## v2.47 – the collector drone has its own hum (was the fan sound)
+- m_drone (make/r_liquid.py): three ducted rotors over a sped-down quadcopter recording; 97-drones.js plays it at vol 1, rate from speed and climb. Mixer: Machines, "Collector drone".
+- NOTE for sound work: 50-sound-list.js is now also edited by hand by other threads (aliases with f:, w_raid removed). Do not regenerate it whole with levels.py; add or change single lines.

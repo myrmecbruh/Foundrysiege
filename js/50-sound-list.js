@@ -54,6 +54,7 @@ Object.assign(SFX,{
  m_drawer:{n:1,bus:'m',pri:1,vol:0.0944,loop:1},
  m_gen:{n:1,bus:'m',pri:1,vol:0.183,loop:1},
  m_fan:{n:1,bus:'m',pri:0,vol:0.0922,loop:1},
+ m_drone:{n:1,bus:'m',pri:1,vol:0.141,loop:1,ref:5,far:60},
  m_speed:{n:1,bus:'m',pri:0,vol:0.0651,loop:1},
  m_filter:{n:1,bus:'m',pri:1,vol:0.227,loop:1},
  m_batt:{n:1,bus:'m',pri:0,vol:0.0571,loop:1},
