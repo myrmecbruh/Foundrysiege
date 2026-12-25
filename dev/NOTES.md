@@ -994,3 +994,7 @@ Test: node dev/world-test.js [dir] [screenshot prefix].
 - world-test's "running never stutters" fails in the cloud on one frame of 1500 (about 70 ms), also in v2.59.
 - vor, h2 and vn work out shared parts once: same numbers, less work.
 - Gladiator's screen runs at 100 Hz, so 100 fps is the most it can show.
+
+## v2.65 – landscape from the first picture (user, Dec 25: "Force landscape first, during load screen")
+- The loading screen was turned only once lay() knew the size, and an iPhone can report 0 at first and send no resize event while the page is busy loading. Now style.css turns an upright touch screen by itself until then, and layNew() in index.html looks at the size after every file and 10 times a second until the loading screen is gone.
+- Not seen on a real iPhone; dev/turn-test.js plays a page that starts with size 0.
