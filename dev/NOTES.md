@@ -1002,6 +1002,14 @@ Test: node dev/world-test.js [dir] [screenshot prefix].
 - Disassemble on a motor or its ghost gives the heavy motor back and leaves the belt.
 - Models: models/beltmotor (README), tx/bmot_*. Toolbar picture: models/tool_icons/scripts/bmot_icon.py. Test: dev/beltmotor-test.js . [screenshot prefix].
 
+## v2.70 – Structures: floors, walls, ramps, roofs, a factory in storeys [gospel]
+- User (Dec 25): "structure building like satisfactory, etc"; chose "Multi-storey factory" (frames and belts stand on floors as well as the ground); picked floor B, all three walls, ramp B, roof C. Everything else is [slop]: sizes, costs (iron plates only), instant placing, full refund, key 0.
+- Code: js/99-structures.js (its head explains the model), test dev/structures-test.js, pictures dev/structures-shots.js, models/structures.
+- Storey = 5 m (STH): 4 m free + 1 m floor and girder. Pieces cover 2 x 2 tiles, live in STR.L, not in blds. Lookups: STR.F floors, STR.R ramps, STR.C roofs by stK(l,x,y); STR.E walls by edge; STR.U machines on upper floors.
+- RULES for new code: a machine upstairs has b.sto (storey) and b.up = 5 * sto and is in STR.U, NEVER in grid: find it with stMach(x,y,height). b.hole marks legs over ore, so test that, not b.up, for legs. Belts upstairs are elevated belts with lv = 5 * storey (evLst, laneIn/laneOut). Place something on a storey from code: STR.pl = l; place(...); STR.pl = null.
+- Where a tool goes: the floor or machine under the crosshair (aim.fl, aim.st = piece aimed at). Pieces: your storey; aim at a wall or ramp for the next one up; E one up.
+- Not on upper floors: drills, pipes, belt motors. Pieces only on level ground. Machines destroyed upstairs leave no wreck. Posts are looks only. Shapes from STNEAR (38 m) on are simple boxes.
+
 ## v2.69 – glass in the steam turbine (user, Dec 25: "The steam turbine remakes didn't get windows as requested") [gospel]
 - See-through glass on machines: txGlass(key, A, brightness) in 32-textured.js queues a pane with the ghosts, which are drawn after all that is solid. In the shader hit -20.5 means glass: it mirrors sky and sun, more at a slant, lightly tinted; the blue of picture m is how dense the dirt on it is, c the colour of that dirt.
 - The turbine's panes: js/96-glass-data.js, tx/glass_*, made by models/gases/scripts/turb_glass.py (bake) and turb_glass.jsx (Photoshop). A ghost turbine shows them in its ghost colour, a broken one dark.
