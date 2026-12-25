@@ -957,7 +957,13 @@ Test: node dev/world-test.js [dir] [screenshot prefix].
 ## v2.58 – HQ smelting back to 15 a minute
 - User [gospel] (Dec 25): "HQ cannot smelt faster." 15 ore a minute at every tier; don't speed it up again.
 
-## v2.59 – looks B and C of the ruins (user picked "All" of the three looks each, Dec 25 [gospel])
+## v2.59: how hard the endings are [slop, all numbers]
+- dev/endings-play.js plays both with a scripted player (Zapper hits half the time, turrets always loaded, families learnt over four raids). It prints numbers, no pass or fail. Run at most three at a time (memory).
+- Enemy core: each pack of guards is stronger than the last (CORE.rage, up to CORE.rageMax times) until everyone has been gone for 12 s. Results: 0 turrets fail at Threat 30 and 60 (before: a sure win in 20 minutes), 3 turrets failed, 6 win in about 2 minutes of fire and lose 3, 10 to 12 win and lose 3.
+- Launch: SHP.lo..hi of the Threat a wave is now .6 to 2 (was .2 to .55), at least 12 and at most 150 points. Before, HQ guns and Zapper alone held it unhurt. Now, at Threat 30: 0 turrets lose the HQ after 4.5 minutes, 3 hold and fire 380 rounds (a usual raid: 40). Threat 100: 3 turrets hold with a scratch, 1300 rounds. Threat 6 stays easy.
+- Not covered: turrets running dry, factories standing outside the turrets' reach, enemies that have specialised over hours.
+
+## v2.60 – looks B and C of the ruins (user picked "All" of the three looks each, Dec 25 [gospel])
 - wrC hauler, wrD flying wing, poB domed house with tank, poC drill station, podB ball with petals, podC dart. RU_ALT in js/99-ruins.js lists the kinds; a site draws one evenly. A long ship that finds no room gives way to a smaller one (wrB, poB).
 - models/ruins/more.py holds the shapes, sets wreck2 and post2, tx/ruship2_*, rupost2_*. looks.py only makes picker pictures.
 - GEN_V 14: sites get new kinds in older saves; what was searched stays searched, and nothing appears where somebody built.
