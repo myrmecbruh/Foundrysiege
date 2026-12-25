@@ -183,7 +183,7 @@ class Ship:
         o=V(o);d=V(d).normalized();s.lathe([(r*cos(i/10*pi/2),h*sin(i/10*pi/2)) for i in range(10)]+[(0,h)],o,d,mat,n=48,**k);s.ring(r-.06,.2,.26,o,d,'pale',n=48,**k)
         e=o+d*h;s.lathe([(r*.36,-.12),(r*.36,.08),(r*.28,.14),(r*.24,.06),(0,.06)],e,d,'pale',n=32,**k);u=d.orthogonal().normalized();w=d.cross(u)
         for i in range(12):q=u*cos(i*pi/6)+w*sin(i*pi/6);s.beam(e+q*r*.33-d*.03,e+q*r*.47-d*.1,.12,.12,'dark',up=d,bev=.02,**k)
-        s.beam(e-u*r*.2+d*.12,e+u*r*.2+d*.12,.1,.1,'dark',up=d,bev=.02,**k)
+        s.beam(e-u*r*.2+d*.09,e+u*r*.2+d*.09,.1,.1,'dark',up=d,bev=.02,**k)
         for i in range(4):
             q=u*cos(i*pi/2)+w*sin(i*pi/2);s.rib([o+q*r*cos(a)+d*(h*sin(a)+.02) for a in[0,.25,.5,.75,1.0,1.18]],.2,.07,'pale',up=q.cross(d),bev=.02,**k)
     # ---- the game's fixed holes: bay, side doors, intakes and their belts ----

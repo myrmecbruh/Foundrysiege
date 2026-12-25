@@ -14,3 +14,13 @@ bay, side doors, six intakes and two guns of today's HQ, and slots into the gap 
 
 `ground`/`tail` show the Anvil from the front and from above, `fly` the Hammer carrying it, `bare` the
 Hammer alone. On the picker they are `hammer` and `anvil` (pics32.json). None is in the game yet.
+
+### Second round
+
+`round2.py` holds the answer to the user's notes ("Variations of option C. Keep mostly grey. Make sure parts
+are connected and airtight" and "Lightweight"): Hammers A (closest to C), B (bulldog), C (lookout) and Anvils
+A (tube frame), B (corrugated sheet), C (air tent). All Anvils share end faces and roof, so any fits any Hammer.
+On the picker: `hammer2`, `anvil2` (pics35.json).
+
+    python3 round2.py <out> <letters> ground,tail,fly,bare <samples> <width>
+    python3 round2.py check A B AC ...    # AC = Hammer A with Anvil C; JOINED: parts that touch nothing; SEALED: rays that get out of the shut Anvil
