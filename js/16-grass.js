@@ -1,5 +1,5 @@
 // ---------- alien flora (GPU-instanced, grown in habitats) ----------
-// Forty-two kinds of ground plant from Blender (55-flora-data.js, 3 detail levels), with patterns from 56-flora-patterns.js. They live in eleven
+// Forty-eight kinds of ground plant from Blender (55-flora-data.js, 3 detail levels), with patterns from 56-flora-patterns.js. They live in eleven
 // communities (HAB) placed by the land and by slow noise, so no spot has everything at once; at the borders two communities mix.
 // Each cluster is mostly one kind. Each kind and detail level is one drawArraysInstanced-style draw call; wind, the player's push and glow run in the shader.
 // Instances are placed chunk by chunk from cluster centres, off mineral and stone footprints (floraGrow()). Every few metres the player moves, those in range and not
@@ -51,10 +51,17 @@ const FC=(...a)=>a.map(x=>hx(x)),FLORA=[
  {k:'plume',den:4,gap:.09,r0:[.55,1.2],c:FC('#151212','#3c3432','#2a2523','#80746c','#80746c','#a3978c'),tx:['bone','bone',1],glow:'#ffb080',ga:.02,wind:.40,mode:0,amp:.9,spec:.08,fade:.06,soil:[24,20,20]},
  {k:'hexa',den:2.6,gap:.15,r0:[.55,1.2],c:FC('#141110','#443a36','#141110','#443a36','#ffb040','#5a4c46'),tx:['bone','ember',1],glow:'#ff9a30',ga:.9,wind:0,mode:3,amp:0,spec:.3,fade:.010,soil:[24,18,16]},
  {k:'pod',den:3,gap:.12,r0:[.55,1.15],c:FC('#120d0c','#3a2a24','#140f0e','#46322a','#ffb648','#6e4a36'),tx:['wrinkle','wrinkle',1],glow:'#ff9c34',ga:1,wind:.06,mode:3,amp:.4,spec:.25,fade:.022,soil:[26,18,15]},
- {k:'char',den:3.2,gap:.12,r0:[.55,1.2],c:FC('#0c0a0b','#2c2626','#121011','#453c3b','#453c3b','#8a7a72'),tx:['wrinkle','scroll',1],glow:'#ff8040',ga:.03,wind:.10,mode:4,amp:.7,spec:.4,fade:.025,soil:[20,17,17]}];
-const FK={};FLORA.forEach((f,i)=>{FK[f.k]=i;f.glowC=hx(f.glow);f.amp=f.amp??1});
+ {k:'char',den:3.2,gap:.12,r0:[.55,1.2],c:FC('#0c0a0b','#2c2626','#121011','#453c3b','#453c3b','#8a7a72'),tx:['wrinkle','scroll',1],glow:'#ff8040',ga:.03,wind:.10,mode:4,amp:.7,spec:.4,fade:.025,soil:[20,17,17]},
+ // on the shores (v2.51), one kind a liquid, from dev/flora/shore_geo.py; shore: which liquid (WLQ), turned towards it, placed at the end of floraGrow()
+ {k:'reed',shore:1,den:1.5,gap:.11,r0:[.65,1.2],c:FC('#3a3a1c','#a88f45','#8a5a2a','#d9a24c','#d9a24c','#7f8a3c'),tx:['band','ribbon',1],glow:'#ffd890',ga:.06,wind:.14,mode:0,amp:.7,spec:.35,fade:.05,soil:[40,44,26]},
+ {k:'lash',shore:2,den:1.3,gap:.15,r0:[.6,1.2],c:FC('#2a1210','#6e3a30','#a08874','#e2d2ba','#e2d2ba','#b8806a'),tx:['wrinkle','skin',1],glow:'#ffe0c8',ga:0,wind:.16,mode:5,amp:.5,spec:.55,fade:.03,soil:[48,38,32]},
+ {k:'spray',shore:3,den:1.4,gap:.14,r0:[.55,1.2],c:FC('#0b3338','#4a9d96','#0a3a42','#4aa8a4','#7fd0c6','#a8e6da'),tx:['resin','resin',1],glow:'#a0fff0',ga:.10,wind:0,mode:4,amp:.4,spec:1,fade:.03,soil:[48,42,32]},
+ {k:'shelf',shore:4,den:1.3,gap:.15,r0:[.55,1.25],c:FC('#7c4a3c','#c99684','#a8705e','#f0e2d6','#f0e2d6','#e09c86'),tx:['salt','salt',1],glow:'#ffe0d0',ga:0,wind:0,mode:4,amp:.15,spec:.6,fade:.03,soil:[92,68,56]},
+ {k:'bristle',shore:5,den:1.6,gap:.13,r0:[.55,1.25],c:FC('#0d0c12','#3c3948','#0f0d14','#4a4658','#2e2a38','#6c6880'),tx:['needle','needle',1],glow:'#a8a0ff',ga:.03,wind:.05,mode:4,amp:1,spec:1,fade:.03,soil:[44,20,15]},
+ {k:'wick',shore:6,den:1.4,gap:.13,r0:[.6,1.25],c:FC('#0c0a0a','#35261f','#140f0e','#4a352c','#ffa838','#6e4a36'),tx:['wrinkle','wrinkle',1],glow:'#ff9430',ga:1,wind:.05,mode:3,amp:.4,spec:.25,fade:.04,soil:[24,17,14]}];
+const FK={},FSHORE=[];FLORA.forEach((f,i)=>{FK[f.k]=i;if(f.shore)FSHORE[f.shore]=i;f.glowC=hx(f.glow);f.amp=f.amp??1});
 // ---- habitats: which kinds grow together, and where. Numbers are shares; the first two dominate, the last ones are rare finds ----
-const HAB=[
+const HAB=[ // (the shore plants belong to none)
  {n:'Glass meadow',sp:{needle:40,ribbon:30,harp:17,tent:10,knot:3}},     // open ash ground
  {n:'Warm vents',sp:{tube:40,hand:26,updrip:26,hoops:8}},                // open ground
  {n:'Lantern hollow',sp:{bulb:38,maze:30,scroll:17,hoops:15}},           // open ground
@@ -100,13 +107,21 @@ function*floraGrow(ch){const cl=floraClusters(ch),per=FLORA.map(()=>[]),big=new 
   if(!q.home)for(const m of rgMarks(q.cx,q.cy))for(const f of m.feet)foot.push([f[0],f[1],f[2]+GE])});
  // each plant gets its own random stream (map seed, chunk, cluster, plant), so a plant skipped near a crystal doesn't shift every plant after it
  let sd=1,hit=0,X=0,Z=0;const r=()=>(sd=(sd*16807)%2147483647)/2147483647,sz=GRS.size,s0=Math.floor(chRand(ch.cx,ch.cy,4)()*4294967296)|0,stone=q=>{const M_=MESH['rock'+q[5]],R=(M_&&M_.fr||.45)*q[2]*.95+GE;if((q[0]-X)**2+(q[1]-Z)**2<R*R)hit=1};
+ // is something in the way of a plant that keeps R metres clear? If not, its place is taken from now on
+ const taken=(x,z,R)=>{hit=0;X=x;Z=z;if(R){const gx=Math.floor(x),gz=Math.floor(z);for(let v=-1;v<=1&&!hit;v++)for(let u=-1;u<=1&&!hit;u++){const l=big.get((gz+v)*W+gx+u);if(l)for(let k=0;k<l.length;k+=3)if((l[k]-x)**2+(l[k+1]-z)**2<(l[k+2]+R)**2){hit=1;break}}
+   if(hit)return 1;const key=gz*W+gx,l=big.get(key);if(l)l.push(x,z,R);else big.set(key,[x,z,R])}
+  for(const o of foot)if((o[0]-x)**2+(o[1]-z)**2<o[2]*o[2])return 1;rocksBy(x,z,3.6,stone);return hit};
  for(let ci=0;ci<cl.length;ci++){if(ci%4===3)yield;const c=cl[ci],n=Math.round(FLORA[c.ty].den*PI*c.rad*c.rad*GRS.dens/100);
   for(let j=0;j<n;j++){sd=(Math.imul(s0^Math.imul(ci+1,0x9E3779B1)^Math.imul(j+1,0x85EBCA77),0x27D4EB2F)>>>0)%2147483646+1;r();let t2=c.ty;if(r()<.10){t2=habPick(c.h,r());if(r()<.6*Math.min(1,FLORA[c.ty].den/FLORA[t2].den/3+.3))continue}const f=FLORA[t2];
-   const g=Math.sqrt(-2*Math.log(r()+1e-6))*c.rad*.55,b=r()*2*PI,x=X=c.x+Math.cos(b)*g,z=Z=c.z+Math.sin(b)*g,ro=r(),q=r(),edge=Math.exp(-g*g/(c.rad*c.rad)),sc=(f.r0[0]+(f.r0[1]-f.r0[0])*q)*(.6+.4*edge)*sz;hit=0;
-   if(rgPool(x/S,z/S))continue;if(f.gap){const R=f.gap*sc,gx=Math.floor(x),gz=Math.floor(z);for(let v=-1;v<=1&&!hit;v++)for(let u=-1;u<=1&&!hit;u++){const l=big.get((gz+v)*W+gx+u);if(l)for(let k=0;k<l.length;k+=3)if((l[k]-x)**2+(l[k+1]-z)**2<(l[k+2]+R)**2){hit=1;break}}
-    if(hit)continue;const key=gz*W+gx,l=big.get(key);if(l)l.push(x,z,R);else big.set(key,[x,z,R])}
-   for(const o of foot)if((o[0]-x)**2+(o[1]-z)**2<o[2]*o[2]){hit=1;break}if(!hit)rocksBy(x,z,3.6,stone);if(hit)continue;
+   const g=Math.sqrt(-2*Math.log(r()+1e-6))*c.rad*.55,b=r()*2*PI,x=c.x+Math.cos(b)*g,z=c.z+Math.sin(b)*g,ro=r(),q=r(),edge=Math.exp(-g*g/(c.rad*c.rad)),sc=(f.r0[0]+(f.r0[1]-f.r0[0])*q)*(.6+.4*edge)*sz;
+   if(rgPool(x/S,z/S))continue;if(taken(x,z,f.gap?f.gap*sc:0))continue;
    per[t2].push(x,z,f.tide?mod((ro-.5)*2*f.tide-rgTide(x,z)/(2*PI),1):ro,sc)}}
+ // the shores: thick stands and bare stretches by slow noise, from 3 m up the bank to just into the shallows. L.e = metres inside the shore (01-water.js)
+ const L=ch.home||!GRS.clusters?null:rgLand(ch.cx,ch.cy);if(L&&L.wet){const E=L.e,n1=CM+1;for(let j=0;j<CM;j++){if(j%12===11)yield;for(let i=0;i<CM;i++){const a=j*n1+i,e=E[a];if(e<-3||e>1.1)continue;
+   const x0=ch.cx*CM+i,z0=ch.cy*CM+j,stand=plS(.44,.62,vnoise(x0+habO[1],z0+habO[0],8));if(!stand)continue;const t=FSHORE[rgLiqR(x0/S,z0/S)],f=FLORA[t];if(!f)continue;
+   for(let q=0;q<2;q++){sd=(Math.imul(s0^Math.imul(a+1,0x9E3779B1)^(q+7),0x27D4EB2F)>>>0)%2147483646+1;r();const rim=1-Math.abs(e+.5)/2.7;if(r()>f.den*.9*stand*rim*rim*GRS.dens/70)continue;
+    const x=x0+r(),z=z0+r(),sc=(f.r0[0]+(f.r0[1]-f.r0[0])*r())*(.7+.3*rim)*sz,gx=E[a+1]-E[a],gz=E[a+n1]-E[a];if(taken(x,z,f.gap*sc))continue;
+    per[t].push(x,z,mod(-Math.atan2(gz,gx)/(2*PI)+(r()-.5)*.16,1),sc)}}}}
  return per.map(a=>new Float32Array(a))}
 // grows the chunks in reach, a few milliseconds a frame (all at once on a new map), and keeps the old plants until the new ones are ready
 function floraTick(){const reach=GRS.dist+34,key=[VIS.clut,GRS.clusters,GRS.csize,GRS.dens,GRS.size].join(),L=[];
