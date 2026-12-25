@@ -878,8 +878,8 @@ Test: node dev/world-test.js [dir] [screenshot prefix].
 - Ember core: fuel of the generator core, burnt before resin and coal: 120 MW for 10 minutes, no smoke (m.co, CORE_T). It heats the generator as coal does.
 - Test: node dev/upgrades-test.js .
 
-## v2.45 – the HQ smelts faster early on (from the second novice playthrough; [slop], not approved by the user)
-- HQ_SMELT in js/18-parts.js: 30 ore a minute until tier 2, 15 after. [15,15] undoes it (then also the words in the smelter step of 23-tutorial.js).
+## v2.45 – the HQ smelts faster early on: TAKEN OUT again, see "HQ smelting back to 15" [gospel]
+- It was 30 ore a minute until tier 2.
 - tutorial-test.js on map 1234567: 947 game seconds instead of 1709, waits for belt plates 100 s instead of 310 s.
 - Maps 42 and 7654321 fail in tutorial-test.js with and without this change: "no ramp: far" and "no route" in the copper belt.
 
@@ -953,3 +953,21 @@ Test: node dev/world-test.js [dir] [screenshot prefix].
 - tutorial-test.js looks for the router spot past junctions too (map 18318844).
 - dev/nodraw.js switches off the draw calls in tests that don't look at the picture: loading no longer runs out of time. sound, mixer, water-sound, sound-cost and sound-world tests use it. Run them one at a time: together they run out of memory, and held-trigger checks flicker.
 - Those tests knew an older game: a saved game asks before a new one starts, aim must add gY() out in the regions, the menu button pauses, raised inputs need IVH, the ending is endShow().
+
+## v2.58 – HQ smelting back to 15 a minute
+- User [gospel] (Dec 25): "HQ cannot smelt faster." 15 ore a minute at every tier; don't speed it up again.
+
+## v2.59: how hard the endings are [slop, all numbers]
+- dev/endings-play.js plays both with a scripted player (Zapper hits half the time, turrets always loaded, families learnt over four raids). It prints numbers, no pass or fail. Run at most three at a time (memory).
+- Enemy core: each pack of guards is stronger than the last (CORE.rage, up to CORE.rageMax times) until everyone has been gone for 12 s. Results: 0 turrets fail at Threat 30 and 60 (before: a sure win in 20 minutes), 3 turrets failed, 6 win in about 2 minutes of fire and lose 3, 10 to 12 win and lose 3.
+- Launch: SHP.lo..hi of the Threat a wave is now .6 to 2 (was .2 to .55), at least 12 and at most 150 points. Before, HQ guns and Zapper alone held it unhurt. Now, at Threat 30: 0 turrets lose the HQ after 4.5 minutes, 3 hold and fire 380 rounds (a usual raid: 40). Threat 100: 3 turrets hold with a scratch, 1300 rounds. Threat 6 stays easy.
+- Not covered: turrets running dry, factories standing outside the turrets' reach, enemies that have specialised over hours.
+
+## v2.60: fabricator territory (js/99-territory.js, last of roadmap phase 4) [slop from the roadmap; gospel only that spawns can be killed and that spreading brings pushback]
+- Wild fabricators out in the regions, at most one in every 3 x 3 chunks, placed by the seed (trFind, pure), 92 tiles or more from the starting map's edge and 115 from the core. No GEN_V change: they pick spots that are free anyway.
+- Each holds a round piece of land: 36 m radius, growing to 80 m in two hours (trR), not for 5 minutes after a hit. You or a machine on it brings guards every 60 s: 12% of the Threat, 3 to 40 points, at most 10 alive.
+- Destroying one: land free for good, parts and liquid metal by the size of its land. When the core falls they all go.
+- They send no raids and don't count for Threat. The three at the ramps are as before and hold no land, so the plateau is no more dangerous.
+- They are in TR.p, not in `nests`: aiming code runs inside trIn(). Guards: gd:2 (core guards 1, raiders none); mending at home and autosave ignore both kinds.
+- Off: Options > Game > Fabricator territory, or OPTDEF.terr = 0 in js/00-options.js. To remove it, drop the script tag (and NS by one).
+- Test: node dev/territory-test.js . [screenshot prefix] (2 min).
