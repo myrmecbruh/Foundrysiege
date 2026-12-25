@@ -956,3 +956,6 @@ Test: node dev/world-test.js [dir] [screenshot prefix].
 
 ## v2.58 – HQ smelting back to 15 a minute
 - User [gospel] (Dec 25): "HQ cannot smelt faster." 15 ore a minute at every tier; don't speed it up again.
+
+## vNEXT – weld sound through stutters
+- The beam loops (js/49-sound-zapper.js) stop .45 s after the last zap instead of .24: zaps come every .17 s, so one slow frame played "weld stops" and "weld starts". Letting go of the trigger still stops it at once.
