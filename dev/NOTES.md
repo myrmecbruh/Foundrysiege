@@ -956,3 +956,41 @@ Test: node dev/world-test.js [dir] [screenshot prefix].
 
 ## v2.58 – HQ smelting back to 15 a minute
 - User [gospel] (Dec 25): "HQ cannot smelt faster." 15 ore a minute at every tier; don't speed it up again.
+
+## v2.59: how hard the endings are [slop, all numbers]
+- dev/endings-play.js plays both with a scripted player (Zapper hits half the time, turrets always loaded, families learnt over four raids). It prints numbers, no pass or fail. Run at most three at a time (memory).
+- Enemy core: each pack of guards is stronger than the last (CORE.rage, up to CORE.rageMax times) until everyone has been gone for 12 s. Results: 0 turrets fail at Threat 30 and 60 (before: a sure win in 20 minutes), 3 turrets failed, 6 win in about 2 minutes of fire and lose 3, 10 to 12 win and lose 3.
+- Launch: SHP.lo..hi of the Threat a wave is now .6 to 2 (was .2 to .55), at least 12 and at most 150 points. Before, HQ guns and Zapper alone held it unhurt. Now, at Threat 30: 0 turrets lose the HQ after 4.5 minutes, 3 hold and fire 380 rounds (a usual raid: 40). Threat 100: 3 turrets hold with a scratch, 1300 rounds. Threat 6 stays easy.
+- Not covered: turrets running dry, factories standing outside the turrets' reach, enemies that have specialised over hours.
+
+## v2.60 – looks B and C of the ruins (user picked "All" of the three looks each, Dec 25 [gospel])
+- wrC hauler, wrD flying wing, poB domed house with tank, poC drill station, podB ball with petals, podC dart. RU_ALT in js/99-ruins.js lists the kinds; a site draws one evenly. A long ship that finds no room gives way to a smaller one (wrB, poB).
+- models/ruins/more.py holds the shapes, sets wreck2 and post2, tx/ruship2_*, rupost2_*. looks.py only makes picker pictures.
+- GEN_V 14: sites get new kinds in older saves; what was searched stays searched, and nothing appears where somebody built.
+
+## v2.61 – weld sound through stutters
+- The beam loops (js/49-sound-zapper.js) stop .45 s after the last zap instead of .24: zaps come every .17 s, so one slow frame played "weld stops" and "weld starts". Letting go of the trigger still stops it at once.
+
+## v2.62: fabricator territory (js/99-territory.js, last of roadmap phase 4) [slop from the roadmap; gospel only that spawns can be killed and that spreading brings pushback]
+- Wild fabricators out in the regions, at most one in every 3 x 3 chunks, placed by the seed (trFind, pure), 92 tiles or more from the starting map's edge and 115 from the core. No GEN_V change: they pick spots that are free anyway.
+- Each holds a round piece of land: 36 m radius, growing to 80 m in two hours (trR), not for 5 minutes after a hit. You or a machine on it brings guards every 60 s: 12% of the Threat, 3 to 40 points, at most 10 alive.
+- Destroying one: land free for good, parts and liquid metal by the size of its land. When the core falls they all go.
+- They send no raids and don't count for Threat. The three at the ramps are as before and hold no land, so the plateau is no more dangerous.
+- They are in TR.p, not in `nests`: aiming code runs inside trIn(). Guards: gd:2 (core guards 1, raiders none); mending at home and autosave ignore both kinds.
+- Off: Options > Game > Fabricator territory, or OPTDEF.terr = 0 in js/00-options.js. To remove it, drop the script tag (and NS by one).
+- Test: node dev/territory-test.js . [screenshot prefix] (2 min).
+
+## v2.63: three looks for the enemy core [gospel: the user wants all three; slop: how they are shared out]
+- One look per world, picked by the map's seed: coreLook() gives 'a' (horns), 'b' (ring) or 'c' (splash). Set CORE.look to force one while testing. The wells have the look of the same letter.
+- Shapes, bones and movements of b and c: models/core/core_bc.py (python3 core_bc.py b|c <out .js> [folder for .blend]), a: core.py. Kinds in the game: core_s, core_o and well + the letter.
+- Each look is its own file (js/99-core-data.js, -b-, -c-) and is fetched within 320 tiles of the core, so a world never loads the other two. With /?all all three load. dev/load-test.js knows they may stay unused.
+
+## v2.64 – the ground on PCs, and what recent additions cost (user, Dec 25: "Work on todo list")
+- `python dev/gpu_serve.py . "do=liquid,shore,foes,core,pass,walk,check"` on a PC with a graphics card times the game in a headless Edge (dev/gpu-time.js; SIZE=3440,1530 for the user's screen). `pass` = ms by shader program from the card's own clock.
+- Timed on Gladiator (RTX 2080 Super, 2534 x 1347), ms a frame: liquids .1 to .5, shore plants under .1, 40 grown enemies .8 close by and .35 at 20 to 62 m, the enemy core .4 close by. A new body takes 1 to 2 ms once, when it arrives from the worker. Nothing to speed up there.
+- The ground shader was 60 to 70% of a frame. It is now drawn after all that stands on it, and its depth first (GPRE, 07-gl.js; not on phones), so it only runs where ground shows. The vertex shader's gl_Position is `invariant` for that: keep it so. Whatever is solid and covers ground should be drawn before ground() in render().
+- Gladiator at 3414 x 1437, before -> after: the ground 8.1 -> 6.0 ms on average over 8 places (9.5 -> 3.0 where hills stand behind hills, about the same on open plain); a frame while walking along a shore 13.7 -> 11.3 and 16.8 -> 12.1 ms (script and card one after the other, so more than in play).
+- What is left in the ground is mostly the relief close by (layers worked out three times within 35 m, about a third of its cost).
+- world-test's "running never stutters" fails in the cloud on one frame of 1500 (about 70 ms), also in v2.59.
+- vor, h2 and vn work out shared parts once: same numbers, less work.
+- Gladiator's screen runs at 100 Hz, so 100 fps is the most it can show.
