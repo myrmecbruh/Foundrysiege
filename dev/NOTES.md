@@ -941,3 +941,15 @@ Test: node dev/world-test.js [dir] [screenshot prefix].
 - Ferrofluid (FLUID.ferro) goes only into water jackets: machines run at 2 times instead of 1.5 (HEAT.wet), 10 a minute. A jacket's port takes water or ferrofluid, whatever its line carries (flJack, flPortK, flTakes); fillers and emptiers don't take it.
 - Wading in lava still does nothing.
 - Tests: dev/water-test.js (what a pump draws), dev/fluid-test.js (jacket).
+
+## v2.56: leaving with the dropship (js/99-ship.js) [slop how it works]
+- Parts shnoz, shcoil, shnav come only from ruins (99-ruins.js); without those items in IT the panel stays hidden. Fitted at the HQ panel (hqAction shfit), saved in END.fit.
+- Engines (END.eng = seconds left, 0 ready, null off): warm up SHP.warm s; every SHP.gap s the six nearest fabricators send SHP.lo..hi of the Threat (shpWave, not counted as raids; the raid timer waits). Leave from the bay: shpFly().
+- The flight is only a picture: step, movePlayer, fire and damage stand still while SHP.fly; render() moves P to the camera for that one frame and back. Everything hqDraw puts goes through txPut and is moved by SHP.off. New HQ parts drawn by other means need the same.
+- "Keep playing" goes on as if you had stayed; parts stay fitted. Test: node dev/ship-test.js . [picture prefix] (1.5 min).
+
+## v2.57 – ammo through a junction counts, sound tests brought up to date
+- Tutorial: deliveries into the HQ counted only from a belt. With a junction or router as the last piece, the ammo step never ended (map 273173543). Now every kind of lane piece counts.
+- tutorial-test.js looks for the router spot past junctions too (map 18318844).
+- dev/nodraw.js switches off the draw calls in tests that don't look at the picture: loading no longer runs out of time. sound, mixer, water-sound, sound-cost and sound-world tests use it. Run them one at a time: together they run out of memory, and held-trigger checks flicker.
+- Those tests knew an older game: a saved game asks before a new one starts, aim must add gY() out in the regions, the menu button pauses, raised inputs need IVH, the ending is endShow().
