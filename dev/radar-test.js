@@ -21,7 +21,7 @@ const srv=http.createServer((q,r)=>{let u=decodeURIComponent(q.url.split('?')[0]
   // in sight on the map
   mapToggle(1);mapDraw();o.lit=[MP.lit.has(mpCell(a.x,a.y)),MP.lit.has(mpCell(c.x,c.y))];mapToggle(0);o.panel=framePanel(f).match(/Sees[^<]*/)?.[0];
   // fabricators whose place lies in reach
-  const L=[];trBlocks(f.cx,f.cy,RD.R,(X,Y)=>{const s=trAt(X,Y);if(s.p)L.push([Math.hypot(s.p[0]+.5-f.cx,s.p[1]+.5-f.cy)<=m._r,!!s.seen])});o.fabs=L;
+  trBlocks(f.cx,f.cy,300,(X,Y)=>{trAt(X,Y)});run(2);const L=[];trBlocks(f.cx,f.cy,RD.R,(X,Y)=>{const s=trAt(X,Y);if(s.p)L.push([Math.hypot(s.p[0]-f.cx,s.p[1]-f.cy)<m._r,!!s.seen])});o.fabs=L;
   RD.R=420;m.r=300;run(12);const L2=[];trBlocks(f.cx,f.cy,300,(X,Y)=>{const s=trAt(X,Y);if(s.p&&Math.hypot(s.p[0]+.5-f.cx,s.p[1]+.5-f.cy)<=296)L2.push(!!s.seen)});o.wide=[Math.round(m.r),L2.length,L2.filter(Boolean).length];RD.R=150;m.r=150;run(.5);
   // saved
   const sv=JSON.parse(JSON.stringify(svMake()));o.save=JSON.stringify(sv).includes('"r":150');

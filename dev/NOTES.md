@@ -1034,3 +1034,8 @@ Test: node dev/world-test.js [dir] [screenshot prefix].
 - Places are looked for a little every step (trWarm, 1.5 ms). Tests that need them at once call trWarm(1e6).
 - Saves of v2.62 to v2.69: freed land stays free, the others are placed anew, never where something is built.
 - trReveal(x,y,R) puts the living ones within R tiles on the map (for a radar): places not looked at yet are searched for a little every step, so call it again now and then. trAt() does it at once and can take 20 ms.
+
+## Radar (user, Dec 25: "radar (reveals map, indicates enemies on compass)") [gospel: those two things; all numbers and that it is a module are slop]
+- js/99-radar.js, module `radar` (Research, tier 2, top layer, open sky, 12 MW). Reach m.r grows 28 to 300 m in two minutes and is saved; no power = blind at once, the map stays uncovered.
+- MP.eyes (87-map.js) = more places in sight on the map; rdMarks puts one small red mark per 15 degrees on the compass (65-compass.js, CP.MAX 40, cpMark takes a size). The next raid's mark stays the big blinking one. Fabricators come from trReveal (99-territory.js), once a second; never call trAt for a whole range, it is slow.
+- Test: node dev/radar-test.js . [screenshot prefix] (70 s). Until the model is baked it borrows the Drone bay's.
