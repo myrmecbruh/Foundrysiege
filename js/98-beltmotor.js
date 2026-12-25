@@ -16,14 +16,14 @@ function drvScan(){for(const b of DRV.on)b._fast=0;const s=new Set();for(const b
  const seen=new Set(),walk=b=>{let i=0;while(b&&s.has(b)&&!seen.has(b)){seen.add(b);b._li=i++;b=drvNext(b)}};for(const b of s){const p=drvPrev(b);if(!p||!s.has(p))walk(b)}for(const b of s)walk(b)}
 // why a motor can't go on belt b, or null
 const drvErr=b=>b.lv||b.sl?'Belt motors stand on the ground, not on raised belts or ramps':b.drv?'There is a motor on this belt already':curveOf(b)?'A belt motor needs a straight belt':null;
-function drvBack(b){if(!packAdd('servo',1))inv.servo=(inv.servo||0)+1;b.drv=0;b.straight=false;DRV.t=0}
+function drvBack(b){partsBack('servo',1,b);b.drv=0;b.straight=false;DRV.t=0}
 // the ghost, finished or given up, is a belt again
 function drvToBelt(b){b.t='belt';b.ghost=0;b.paid=1;b.d=b.und??b.d;delete b.und;b.cost={...DEF.belt.cost};b.mhp=DEF.belt.hp;b.hp=Math.min(b.hp,b.mhp);orderDirty=flowDirty=true;DRV.t=0}
 {const _a=act;act=function(x,y,first,dir){if(over||!started||tool!=='bmot'&&tool!=='del')return _a.apply(this,arguments);const ex=first&&evTop()||laneB(x,y);
-  if(tool==='del'){if(first&&ex&&ex.drv){drvBack(ex);toast('Belt motor taken off, the belt stays');return}if(first&&ex&&ex.t==='bmot'){for(const k in ex.got||{})inv[k]=(inv[k]||0)+ex.got[k];delete ex.got;drvToBelt(ex);toast('Belt motor taken off, the belt stays');return}return _a.apply(this,arguments)}
+  if(tool==='del'){if(first&&ex&&ex.drv){drvBack(ex);toast('Belt motor taken off, the belt stays');return}if(first&&ex&&ex.t==='bmot'){for(const k in ex.got||{})partsBack(k,ex.got[k],ex);delete ex.got;drvToBelt(ex);toast('Belt motor taken off, the belt stays');return}return _a.apply(this,arguments)}
   if(!first)return null; // one at a time: holding the button must not lay a row of motors
-  if(!ex||ex.t!=='belt'){toast(ex?ex.t==='bmot'?'Weld this one with the Zapper':'Aim at a belt':'Aim at a belt: a motor drives the line it stands on',1);return null}
-  const e=drvErr(ex);if(e){toast(e,1);return null}const n=drvLine(ex).size,b=laneSwap(ex,'bmot',true);if(b){DRV.t=0;toast('Belt motor: will drive '+n+' m. Weld it with the Zapper')}return b};
+  if(!ex||ex.t!=='belt'){toast(ex?ex.t==='bmot'?'This one waits for its parts':'Aim at a belt':'Aim at a belt: a motor drives the line it stands on',1);return null}
+  const e=drvErr(ex);if(e){toast(e,1);return null}const n=drvLine(ex).size,b=laneSwap(ex,'bmot',true);if(b){DRV.t=0;toast('Belt motor: will drive '+n+' m. '+(CW_OFF?'Weld it with the Zapper':'Your drones bring it'))}return b};
  const _w=weld;weld=function(b,dt){_w(b,dt);if(b.t!=='bmot'||b.ghost)return;drvToBelt(b);b.drv=1;b.straight=true;b.hp=b.mhp=DEF.bmot.hp};
  const _s=step;step=function(dt){DRV.t-=dt;if(DRV.t<=0){DRV.t=.5;drvScan()}_s(dt)};
  const _r=refundParts;refundParts=function(b){if(b.drv)drvBack(b);_r(b)};const _n=newGame;newGame=function(){DRV.on=[];DRV.t=0;return _n.apply(this,arguments)};

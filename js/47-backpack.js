@@ -44,7 +44,7 @@ function bpPut(R){const parts=bpParts(BP.o),el=BP.el,u=SCR.ui;for(const k in par
    for(let i=0;i<BP.cells.length;i++){const c=i%BP.COLS,r=(i/BP.COLS)|0,y=2.7-BP.BW*(c+.5),z=2.1-BP.BH*(r+.5),q=projT(...zAp(R,[rx-.9,y,z])),d=BP.cells[i],it=st[i];
     if(!q){d.style.display='none';continue}d.style.display='flex';d.style.left=q[0]/u+'px';d.style.top=q[1]/u+'px';d.style.width=d.style.height=(cw*.92/u|0)+'px';
     const sig=it?it[0]+':'+it[1]:'';if(d._s!==sig){d._s=sig;d.firstChild.innerHTML=it?ic(it[0]):'';d.lastChild.textContent=it?it[1]:'';d.title=it?(IT[it[0]]?IT[it[0]].n:it[0])+' ×'+it[1]:'empty'}}
-   const tq=projT(...zAp(R,[rx-1.05,0,-2.5]));const t=el.firstChild;if(tq){t.style.display='block';t.style.left=tq[0]/u+'px';t.style.top=Math.min(SCR.H-8,tq[1]/u+28)+'px';t.textContent='Backpack '+packUsed()+'/'+PACK_STACKS+' stacks'+(nearHQ()?' · at the HQ: swap in the HQ panel':'')}else t.style.display='none'}}}
+   const tq=projT(...zAp(R,[rx-1.05,0,-2.5]));const t=el.firstChild;if(tq){t.style.display='block';t.style.left=tq[0]/u+'px';t.style.top=Math.min(SCR.H-8,tq[1]/u+28)+'px';t.textContent='Backpack '+packUsed()+'/'+PACK_STACKS+(STACK>1?' stacks':' items')+(nearHQ()?' · at the HQ: swap in the HQ panel':'')}else t.style.display='none'}}}
 // without the zapper model: the pack just sits in front of you
 function bpAlone(){const a=BP.AT,W_=VW/VH,f=.5+.5*Math.min(1,W_/1.3);let M=zM(zT(a[0]*.1,a[1]*.1,a[2]*.1),zM(zR(2,a[5]),zM(zR(1,a[4]),zR(0,a[3]))));for(let i=0;i<9;i++)M[i]*=BP.K;for(let i=0;i<12;i++)M[i]*=f;
  const e=eye(),fw=fwd(),cy=Math.cos(P.yaw),sy=Math.sin(P.yaw),cp=Math.cos(P.pitch),sp=Math.sin(P.pitch);return zM([...fw,-cy,0,sy,sy*sp,cp,cy*sp,...e],M)}

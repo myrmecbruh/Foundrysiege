@@ -6,7 +6,7 @@ const srv=http.createServer((q,r)=>{let u=decodeURIComponent(q.url.split('?')[0]
  const prof=fs.mkdtempSync(path.join(os.tmpdir(),'fsflora-')),gpu=process.env.GPU||'d3d11';
  const c=await chromium.launchPersistentContext(prof,{headless:!process.env.HEAD,viewport:{width:1920,height:1080},args:['--use-angle='+gpu,'--enable-gpu','--ignore-gpu-blocklist','--disable-gpu-vsync','--disable-frame-rate-limit','--mute-audio']});
  const errs=[];try{const pg=c.pages()[0]||await c.newPage();pg.on('pageerror',e=>errs.push(e.message));pg.on('console',m=>{if(['error','warning'].includes(m.type()))errs.push(m.text().slice(0,300))});
-  const t0=Date.now();await pg.goto(`http://localhost:${srv.address().port}/?all`,{timeout:180000});await pg.waitForFunction(()=>!document.getElementById('load')||document.getElementById('load').classList.contains('out'),null,{timeout:180000});const load=Date.now()-t0;
+  const t0=Date.now();await pg.goto(`http://localhost:${srv.address().port}/?all&built`,{timeout:180000});await pg.waitForFunction(()=>!document.getElementById('load')||document.getElementById('load').classList.contains('out'),null,{timeout:180000});const load=Date.now()-t0;
   await pg.evaluate(()=>localStorage.setItem('fs-tut','skip'));
   const info=await pg.evaluate(()=>{const e=gl.getExtension('WEBGL_debug_renderer_info');return[e&&gl.getParameter(e.UNMASKED_RENDERER_WEBGL)]});
   await pg.evaluate(()=>document.getElementById('go').click());await pg.waitForTimeout(1500);await pg.evaluate(()=>{try{tutEnd('skip')}catch(e){}const r=Math.random;Math.random=()=>0.4242;newGame();Math.random=r;waveT=1e9;raidT=1e9;for(const id of['hud','o2'])0});

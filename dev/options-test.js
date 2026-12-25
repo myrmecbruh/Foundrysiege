@@ -9,7 +9,7 @@ const srv=http.createServer((q,r)=>{let u=decodeURIComponent(q.url.split('?')[0]
  const shot=async n=>{await E(()=>draw());if(out)await pg.screenshot({path:out+n+'.png'})},set=(o,v)=>E(([o,v])=>{const e=omEl.querySelector(`[data-o="${o}"]`);if(e.type==='checkbox')e.click();else{e.value=v;e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}))}},[o,v]);
  const tab=t=>pg.click(`#om [data-t=${t}]`),later=()=>pg.waitForTimeout(300);
  await pg.addInitScript(()=>{if(!localStorage.getItem('fs-tut'))localStorage.setItem('fs-tut','skip')});
- await pg.goto(`http://localhost:${srv.address().port}/?all`,{waitUntil:'commit'});await load();
+ await pg.goto(`http://localhost:${srv.address().port}/?all&built`,{waitUntil:'commit'});await load();
  // start card
  await shot('card');ok(await E(()=>{const c=document.querySelector('#ov .card');return c.scrollHeight<=c.clientHeight+1}),'the start card fits without scrolling',await E(()=>{const c=document.querySelector('#ov .card');return[c.scrollHeight,c.clientHeight]}));
  await pg.click('#opt');ok(await E(()=>OM.open&&OM.view==='opt'),'Options opens from the start card');await later();await K('Escape');ok(await E(()=>!OM.open&&!started),'Esc closes it again');

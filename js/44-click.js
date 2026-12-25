@@ -14,11 +14,11 @@ const _clkUp=actUp;actUp=function(){const was=acting;_clkUp();if(!was||tool!=='g
  if(b&&b===CLK.b)openPanel(b);else if(!b&&!CLK.b&&!aim.b)sel=null};
 // parts still owed by a ghost frame and its ghost modules
 function ghostOwed(b){const need={};if(b.ghost&&!b.paid&&b.cost)for(const i in b.cost){const v=b.cost[i]-((b.got&&b.got[i])||0);if(v>0)need[i]=(need[i]||0)+v}
- if(b.mods)for(const m of b.mods)if(m.ghost&&!m.paid)for(const i in MOD[m.k].cost)need[i]=(need[i]||0)+MOD[m.k].cost[i];return need}
+ if(b.mods)for(const m of b.mods)if(m.ghost){const c=modOwed(m);for(const i in c)need[i]=(need[i]||0)+c[i]}return need}
 // a ghost's panel gets what it needs, one button to queue exactly that, and the full workbench
 function clickExtra(b){if(b===hq||!isGhost(b))return'';const need=ghostOwed(b),ks=Object.keys(need),L=t=>`<div class="lbl">${t}</div>`;
  let h=L('Crafting for this ghost');
- h+=ks.length?`<div>${ks.map(k=>{const have=(pack[k]||0)+(nearHQ()?inv[k]||0:0);return`<span class="cst" style="color:${have>=need[k]?'#7fe08a':'#ffb26b'}">${ic(k)}${Math.min(have,need[k])}/${need[k]}</span>`}).join('')}</div><div class="row"><button data-a="craftg">Craft its parts</button></div>`:'<div>All parts paid: zap it to finish.</div>';
+ h+=ks.length?`<div>${ks.map(k=>{const have=(pack[k]||0)+(nearHQ()?inv[k]||0:0);return`<span class="cst" style="color:${have>=need[k]?'#7fe08a':'#ffb26b'}">${ic(k)}${Math.min(have,need[k])}/${need[k]}</span>`}).join('')}</div><div class="row"><button data-a="craftg">Craft its parts</button></div>`:'<div>All parts are here: zap it to finish.</div>';
  return h+hqPanel()}
 $('info').addEventListener('click',e=>{const bt=e.target.closest('button');if(!bt)return;const a=bt.dataset.a;
  if(a==='close'){sel=null;lastInfo='';renderInfo()}else if(a==='craftg'&&sel){const n=ghostOwed(sel);if(Object.keys(n).length)queueFor(n);lastInfo=''}});

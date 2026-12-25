@@ -4,7 +4,7 @@ const dir=path.resolve('src'),T={'.html':'text/html','.js':'text/javascript','.c
 const srv=http.createServer((q,r)=>{let u=q.url.split('?')[0];if(u==='/')u='/index.html';fs.readFile(path.join(dir,u),(e,d)=>{if(e){r.writeHead(404);r.end();return}r.writeHead(200,{'content-type':T[path.extname(u)]||'text/plain'});r.end(d)})}).listen(0,async()=>{
  const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
  const pg=await b.newPage({viewport:{width:1100,height:700}});const errs=[];pg.on('pageerror',e=>errs.push(e.stack));pg.on('console',m=>{if(m.type()==='error')errs.push(m.text())});
- await pg.goto(`http://localhost:${srv.address().port}/?all`);await pg.waitForTimeout(500);await pg.click('#go');await pg.waitForTimeout(300);
+ await pg.goto(`http://localhost:${srv.address().port}/?all&built`);await pg.waitForTimeout(500);await pg.click('#go');await pg.waitForTimeout(300);
  const r=await pg.evaluate(()=>{const L=[],log=s=>L.push(Math.round(time)+"s "+s);try{paused=true;
   const look=(x,y,z)=>{const e=eye();P.yaw=Math.atan2(e[0]-x,e[2]-z);P.pitch=Math.atan2(y-e[1],Math.hypot(x-e[0],z-e[2]));doAim()};
   const run=s=>{for(let i=0;i<s*30;i++){step(1/30);}};

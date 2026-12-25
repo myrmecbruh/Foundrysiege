@@ -6,7 +6,7 @@ const srv=http.createServer((q,r)=>{let u=decodeURIComponent(q.url.split('?')[0]
  const b=await chromium.launch();const pg=await b.newPage({viewport:{width:1100,height:620}});const errs=[];pg.on('pageerror',e=>errs.push(e.stack));pg.on('console',m=>{if(m.type()==='error'&&!/GL Driver/.test(m.text()))errs.push(m.text())});
  let fail=0;const ck=(l,ok,x)=>{if(!ok)fail++;console.log((ok?'ok   ':'FAIL ')+l+(x!==undefined?' ['+JSON.stringify(x)+']':''))};
  await pg.addInitScript(()=>{localStorage.setItem('fs-tut','skip');localStorage.setItem('fs-snd','{"mute":true}');window.requestAnimationFrame=(r=>f=>window.__stop?0:r(f))(window.requestAnimationFrame.bind(window))});
- await pg.goto(`http://localhost:${srv.address().port}/?all`,{waitUntil:'domcontentloaded',timeout:90000});await pg.waitForFunction(()=>typeof TXR!=='undefined'&&TXR.pend===0&&!document.getElementById('load'),null,{timeout:120000});
+ await pg.goto(`http://localhost:${srv.address().port}/?all&built`,{waitUntil:'domcontentloaded',timeout:90000});await pg.waitForFunction(()=>typeof TXR!=='undefined'&&TXR.pend===0&&!document.getElementById('load'),null,{timeout:120000});
  await pg.evaluate(()=>{window.__stop=1;document.getElementById('go').click();paused=true;
   // all sites within n chunks of the plateau, nearest first
   window.sites=n=>{const o=[];for(let y=-n;y<n+4;y++)for(let x=-n;x<n+5;x++){if(!ruKind(x,y)||rgHome(x,y))continue;rgMarks(x,y);const m=ruOf(x,y);if(m)o.push(m)}return o.sort((a,b)=>Math.hypot(a.feet[0][0]-hq.cx*S,a.feet[0][1]-hq.cy*S)-Math.hypot(b.feet[0][0]-hq.cx*S,b.feet[0][1]-hq.cy*S))};

@@ -6,7 +6,7 @@ const srv=http.createServer((q,r)=>{let u=decodeURIComponent(q.url.split('?')[0]
  const b=await chromium.launch();const pg=await b.newPage({viewport:{width:1100,height:640}});const errs=[];pg.on('pageerror',e=>errs.push(e.stack));pg.on('console',m=>{if(m.type()==='error'&&!/GL Driver/.test(m.text()))errs.push(m.text())});
  let fail=0;const ck=(l,ok,x)=>{if(!ok)fail++;console.log((ok?'ok   ':'FAIL ')+l+(x!==undefined?' ['+JSON.stringify(x)+']':''))};
  await pg.addInitScript(()=>{localStorage.setItem('fs-tut','skip');window.requestAnimationFrame=(r=>f=>window.__stop?0:r(f))(window.requestAnimationFrame.bind(window))});
- await pg.goto(`http://localhost:${srv.address().port}/?all`,{waitUntil:'domcontentloaded',timeout:120000});await pg.waitForFunction(()=>typeof TXR!=='undefined'&&TXR.pend===0&&!document.getElementById('load'),null,{timeout:120000});
+ await pg.goto(`http://localhost:${srv.address().port}/?all&built`,{waitUntil:'domcontentloaded',timeout:120000});await pg.waitForFunction(()=>typeof TXR!=='undefined'&&TXR.pend===0&&!document.getElementById('load'),null,{timeout:120000});
  const r=await pg.evaluate(()=>{window.__stop=1;document.getElementById('go').click();paused=true;tier=3;inv.cu=inv.fe=9999;const o={};
   // an empty field, well outside the HQ's power
   let X=0,Y=0,found=false;for(let r=26;r<90&&!found;r++)for(let k=0;k<r*6&&!found;k++){const s=k/(r*6)*6.283,x=Math.round(hq.cx+Math.cos(s)*r),y=Math.round(hq.cy+Math.sin(s)*r);let ok=true;for(let j=0;j<13&&ok;j++)for(let i=0;i<20&&ok;i++)ok=!grid.get((y+j)*W+x+i)&&!laneErr('belt',x+i,y+j)&&Math.hypot(x+i-hq.cx,y+j-hq.cy)>20;if(ok){X=x;Y=y;found=true}}

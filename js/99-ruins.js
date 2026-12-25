@@ -43,8 +43,8 @@ function ruRoom(c){let free=PACK_STACKS-packUsed();for(const k in c){const n=pac
 function ruLoot(m){const h=chRand(...m.key.split(',').map(Number),74);if(m.ru[0]==='w'){const k=Object.keys(RUI).reduce((a,b)=>RU.n[b]<RU.n[a]?b:a);return{[k]:1,motor:4,arm:8}}
  if(!ruPod(m.ru)){const l=Object.keys(ART).filter(k=>!RU.giv[k]);return l.length?{[l[Math.floor(h()*l.length)]]:1,ic:10}:{proc:4,servo:4,ic:20}}
  const l=[{kit:6,motor:6},{steel:20,arm:10},{ic:25,wire:40},{am:150},{resin:30,cell:4}];return l[Math.floor(h()*l.length)]}
-function ruOpen(m){const c=ruLoot(m);if(!ruRoom(c)){RU.p[m.key]=.98;ruSay('No room in your backpack for what is in there',1);return}
- for(const k in c){packAdd(k,c[k]);if(k in RU.n)RU.n[k]++;if(ART[k])RU.giv[k]=1}RU.got[m.key]=1;ruSee(m);delete RU.p[m.key];const K=RUK[m.ru];RU.thr+=K.thr;if(K.thr)thCalc();snd('z_ore');snd('p_item',{rate:.7});const at=ruAt(m,RUH[m.ru]);burst(at[0]/S,at[2]/S,1.4,14,'built',4);
+function ruOpen(m){const c=ruLoot(m);if(CW_OFF&&!ruRoom(c)){RU.p[m.key]=.98;ruSay('No room in your backpack for what is in there',1);return}
+ const hp=ruAt(m,RUH[m.ru]),pile={cx:hp[0]/S,cy:hp[2]/S};for(const k of Object.keys(c).sort((a,b)=>!!(RUI[b]||ART[b])-!!(RUI[a]||ART[a]))){partsBack(k,c[k],pile);if(k in RU.n)RU.n[k]++;if(ART[k])RU.giv[k]=1}RU.got[m.key]=1;ruSee(m);delete RU.p[m.key];const K=RUK[m.ru];RU.thr+=K.thr;if(K.thr)thCalc();snd('z_ore');snd('p_item',{rate:.7});const at=ruAt(m,RUH[m.ru]);burst(at[0]/S,at[2]/S,1.4,14,'built',4);
  const top=Object.keys(c)[0],got=Object.keys(c).map(k=>c[k]+' '+ic(k)+' '+IT[k].n).join(', ');toast('Found '+got+(ART[top]?'. Bring the '+IT[top].n.toLowerCase()+' to the HQ to learn from it':RUI[top]?'. A part your dropship is missing: keep it safe at the HQ':'')+(K.thr?'. +1 Threat':''))}
 function ruSee(m){if(!RU.seen[m.key])RU.seen[m.key]=[m.ru,Math.round(m.parts[0][1]),Math.round(m.parts[0][2])]}
 {const _f=fire;fire=function(){const q=started&&!over&&!(P.dead>0)&&tool==='gun'?ruAim(RU.reach+(P.y>1?2:0)):null;if(!q||enemies.some(e=>{const t=raySph(eye(),fwd(),[e.x*S,EH[e.t],e.y*S],EN[e.t].hr);return t>0&&t<q.t}))return _f.apply(this,arguments);

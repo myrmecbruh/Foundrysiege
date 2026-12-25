@@ -8,7 +8,7 @@ const srv=http.createServer((q,r)=>{let u=decodeURIComponent(q.url.split('?')[0]
  const b=await chromium.launch(),pg=await b.newPage({viewport:{width:1200,height:675}}),errs=[];pg.on('pageerror',e=>errs.push(e.stack));pg.on('console',m=>{if(m.type()==='error'&&!/GL Driver/.test(m.text()))errs.push(m.text())});
  let fail=0;const ck=(l,ok,x)=>{if(!ok)fail++;console.log((ok?'ok   ':'FAIL ')+l+(x!==undefined?' ['+JSON.stringify(x)+']':''))};
  await pg.addInitScript(()=>{localStorage.setItem('fs-tut','skip');const r=window.requestAnimationFrame.bind(window);window.requestAnimationFrame=c=>window.__hold?0:r(c)});
- await pg.goto(`http://localhost:${srv.address().port}/?all`,{waitUntil:'domcontentloaded',timeout:120000});await pg.waitForFunction(()=>typeof TXR!=='undefined'&&TXR.pend===0&&!document.getElementById('load'),null,{timeout:180000});
+ await pg.goto(`http://localhost:${srv.address().port}/?all&built`,{waitUntil:'domcontentloaded',timeout:120000});await pg.waitForFunction(()=>typeof TXR!=='undefined'&&TXR.pend===0&&!document.getElementById('load'),null,{timeout:180000});
  await pg.evaluate(()=>{window.__hold=1;document.getElementById('go').click();const D={T:6,G:[],shots:0};window.D=D;thCalc=()=>{TH.v=D.T;TH.t=time;TH.n=blds.length;TH.hq=hq;return D.T};snd=()=>{};toast=()=>{};
   const _u=frameUpd;frameUpd=function(b,dt){if(b._sim){b.npf=1;b.st.am=20}return _u.apply(this,arguments)};
   D.put=(x,y)=>{for(let r=0;r<9;r++)for(let a=0;a<(r?r*8:1);a++){const X=Math.floor(x+Math.cos(a/(r||1))*r),Y=Math.floor(y+Math.sin(a/(r||1))*r);if(!r&&a)continue;let f=null;try{f=place('turret',X,Y,0,true)}catch(e){}if(!f)continue;f.ghost=0;f.paid=1;f.hp=f.mhp;for(const m of f.mods){m.ghost=0;m.paid=1}frameCalc(f);f._sim=1;D.G.push(f);return f}};

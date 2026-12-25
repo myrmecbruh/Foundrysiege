@@ -5,7 +5,7 @@ const srv=http.createServer((q,r)=>{let u=decodeURIComponent(q.url.split('?')[0]
  const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
  const pg=await b.newPage({viewport:{width:1000,height:560}});const errs=[];pg.on('pageerror',e=>errs.push(e.stack));pg.on('console',m=>{if(m.type()==='error'||/markers|bloom off|power tiles/.test(m.text()))errs.push(m.text())});
  let bad=0;const ok=(c,l,x)=>{console.log((c?'ok   ':'FAIL ')+l+(x===undefined?'':' ['+JSON.stringify(x)+']'));if(!c)bad++};
- await pg.goto(`http://localhost:${srv.address().port}/?all`,{waitUntil:'commit'});await pg.waitForFunction(()=>!document.getElementById('load'),null,{timeout:170000});
+ await pg.goto(`http://localhost:${srv.address().port}/?all&built`,{waitUntil:'commit'});await pg.waitForFunction(()=>!document.getElementById('load'),null,{timeout:170000});
  await pg.evaluate(()=>{localStorage.setItem('fs-tut','skip');window.requestAnimationFrame=()=>0;$('go').click();waveT=1e9;tier=3;window.draw=()=>{doAim();hud();VMD.k=VMD.m?1:0;render(time,.3)}});
  const set=await pg.evaluate(()=>{pack={};affordP=()=>true;payParts=()=>null;const at=(x,y)=>{const f=place('fr1',x,y,0,true);if(!f)return null;f.ghost=0;f.paid=1;f.hp=f.mhp;f.mods=[];frameCalc(f);return f},add=(f,k,v)=>{f.mods.push({k,vx:[v],face:k==='power'?portFaces(f,v)[0]:-1,ghost:0,paid:1,wp:1,p:0});frameCalc(f)};P.x=P.z=-500;
   // a relay near the edge of the HQ's range, then a plain hookup in the relay's range

@@ -7,7 +7,7 @@ const srv=http.createServer((q,r)=>{let u=decodeURIComponent(q.url.split('?')[0]
  const pg=await b.newPage({viewport:{width:900,height:520}});const errs=[];pg.on('pageerror',e=>errs.push(e.stack||e.message));pg.on('console',m=>{if(m.type()==='error'&&!/GL Driver/.test(m.text()))errs.push(m.text())});
  let fail=0;const ck=(l,ok,x)=>{if(!ok)fail++;console.log((ok?'ok   ':'FAIL ')+l+(x!==undefined?' ['+JSON.stringify(x)+']':''))};
  await pg.addInitScript(require('./nodraw.js'));await pg.addInitScript(()=>localStorage.setItem('fs-tut','skip'));
- await pg.goto(`http://localhost:${srv.address().port}/?all`,{timeout:120000});await pg.evaluate(()=>window.dispatchEvent(new Event('pointerup')));
+ await pg.goto(`http://localhost:${srv.address().port}/?all&built`,{timeout:120000});await pg.evaluate(()=>window.dispatchEvent(new Event('pointerup')));
  await pg.waitForFunction(()=>typeof SND!=='undefined'&&SND.ready&&typeof TXR!=='undefined'&&TXR.pend===0&&!document.getElementById('load'),null,{timeout:120000});
  const found=await pg.evaluate(()=>{document.getElementById('go').click();paused=false;const f={};
   for(const seed of[13,7919330,-55123,424242,99]){mapSeed=seed;plMake(true);RG.on=true;chNdS=null;for(let y=-8;y<11;y++)for(let x=-8;x<11;x++){if(rgHome(x,y))continue;const L=rgLand(x,y);if(!L||!L.wet)continue;

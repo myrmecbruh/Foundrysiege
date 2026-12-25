@@ -27,7 +27,7 @@ const _modWeld=modWeld;modWeld=function(b,dt){if(b.mods.some(m=>m.ghost))return 
 // wrecks keep their surviving modules; grinding gives them back, rebuilding the same frame refits them
 const _destroy=destroy;destroy=function(b,silent){const mods=FR[b.t]&&!silent&&!b.sto?b.mods.filter(m=>!m.ghost&&!m.ko):null;_destroy(b,silent);
  if(mods&&mods.length){const w=wrecks.get(b.y*W+b.x);if(w)w.mods=mods.map(m=>Object.assign({},m,{vx:m.vx.map(v=>v.slice())}))}};
-const _salvage=salvage;salvage=function(x,y){const w=wrecks.get(y*W+x);if(w&&w.mods){for(const m of w.mods){const c=MOD[m.k].cost;for(const k in c){const p=packAdd(k,c[k]);if(c[k]>p)inv[k]=(inv[k]||0)+c[k]-p}}toast('Salvaged '+w.mods.length+' module'+(w.mods.length>1?'s':''))}_salvage(x,y)};
+const _salvage=salvage;salvage=function(x,y){const w=wrecks.get(y*W+x);if(w&&w.mods){for(const m of w.mods){const c=MOD[m.k].cost;for(const k in c)partsBack(k,c[k],{cx:x+.5,cy:y+.5})}toast('Salvaged '+w.mods.length+' module'+(w.mods.length>1?'s':''))}_salvage(x,y)};
 const _place=place;place=function(t,x,y,d,quiet){const w=FR[t]?wreckAt(t,x,y,d):null,b=_place(t,x,y,d,quiet);
  if(b&&w&&w!=='bad'&&w.mods&&b.mods){b.mods=w.mods.map(m=>Object.assign({},m));frameCalc(b);toast(w.mods.length+' modules recovered from the wreck')}return b};
 // belts can feed parts straight into a ghost

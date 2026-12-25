@@ -16,7 +16,7 @@ function drTop(x,z){const g=gY(x,z),b=grid.get(Math.floor(z/S)*W+Math.floor(x/S)
  for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++){if(rgHome(cx+i,cy+j))continue;for(const m of rgMarks(cx+i,cy+j)){if(!m.wall)continue;const tl=m.tilt[0]||m.tilt[1]?m.tilt:null;for(const p of m.parts){const s=p[3],a=x-p[1],c=z-p[2];if(a*a+c*c>2.1*s*s*4)continue;const G=rgGrid(p[0],tl),C=Math.cos(p[4])/s,D=Math.sin(p[4])/s,k=G.N/(2*G.R),u=Math.floor((C*a-D*c+G.R)*k),v=Math.floor((D*a+C*c+G.R)*k);if(u>=0&&v>=0&&u<G.N&&v<G.N)h=Math.max(h,rgBase(m)+G.hi[v*G.N+u]*s)}}}
  return h}
 const drSafe=(x,z)=>!enemies.some(e=>!e.dead&&Math.hypot(e.x*S-x,e.y*S-z)<DR.safe);
-const drFree=(q,m)=>!q.f&&q.at<=time&&q.n>0&&(!q._by||q._by===m||!q._by.dr||q._by.dr._q!==q||!DR.L.some(o=>o.m===q._by));
+const drFree=(q,m)=>!q.f&&!q._cw&&q.at<=time&&q.n>0&&(!q._by||q._by===m||!q._by.dr||q._by.dr._q!==q||!DR.L.some(o=>o.m===q._by));
 // the next heap: near the drone, big ones a little further off count as nearer. why (an object) learns what stood in the way
 function drPick(b,m,why){const d=m.dr,H=drHome(b,m);let best=null,bs=1e9;for(const q of LQ.L){if(!drFree(q,m))continue;const x=q.x*S,z=q.y*S;if(Math.hypot(x-H[0],z-H[2])>DR.R)continue;const s=Math.hypot(x-d.x,z-d.z)-3*Math.min(q.n,DR.cap);if(s>=bs)continue;
   if(q._rf===undefined)q._rf=drRoof(x,z);if(q._rf){if(why)why.roof=1;continue}if(!drSafe(x,z)){if(why)why.foe=1;continue}best=q;bs=s}return best}

@@ -12,12 +12,12 @@ const _lnNest=addNest;addNest=function(s){_lnNest(s);const n=nests[nests.length-
 const LGH={junc:1,split:1,bmot:1},LGH_WT=.8; // seconds of welding: a line can need many of them
 const laneCost=t=>t==='belt'&&beltHalf?{}:DEF[t].cost;
 function laneErr(t,x,y){const tx=Math.floor(x),ty=Math.floor(y);const i=ty*W+tx,st=plErr(t,tx,ty);if(st)return st;if(rock.get(i))return rgFoot(tx,ty)?'Landmark in the way':'Rock in the way';if(laneB(x,y))return 'Occupied';if(ore.get(i))return 'Ore node in the way';
- if(wrecks.has(i))return 'Wreck in the way — salvage it first';for(const n of nests)if(n.x>=tx-2&&n.x<tx+3&&n.y>=ty-2&&n.y<ty+3)return 'Too close to a fabricator';if(LGH[t])return null;const c=laneCost(t);return affordP(c)?null:'Need '+costStr(c)}
+ if(wrecks.has(i))return 'Wreck in the way — salvage it first';for(const n of nests)if(n.x>=tx-2&&n.x<tx+3&&n.y>=ty-2&&n.y<ty+3)return 'Too close to a fabricator';if(LGH[t]||cwGhost(t))return null;const c=laneCost(t);return affordP(c)?null:'Need '+costStr(c)}
 const _lnCan=canPlace;canPlace=function(t,x,y,d){return BELTY[t]?laneErr(t,x,y):_lnCan(t,x,y,d)};
 const _lnPlace=place;place=function(t,x,y,d,quiet){
  if(!BELTY[t]){const b=_lnPlace(t,x,y,d,quiet);if(b)for(let j=b.y;j<b.y+b.fh;j++)for(let i=b.x;i<b.x+b.fw;i++)for(const[u,v]of[[0,0],[.5,0],[0,.5],[.5,.5]])wrecks.delete(laneKey(i+u,j+v));return b}
- const ev=t!=='pipe'&&EVP,e=ev?evErr(Math.round(x*2),Math.round(y*2),ev[0],ev[1]):laneErr(t,x,y);if(e){if(!quiet)toast(e,1);return null}const c=laneCost(t);if(!LGH[t])payParts(c,true);if(t==='belt')beltHalf=!beltHalf;
- const b=mk(t,x,y,d);b.cost=Object.assign({},c);if(LGH[t]){b.ghost=1;b.wp=0;b.paid=0;b.wt=LGH_WT;b.hp=b.mhp*.15}if(ev){b.lv=ev[0];b.sl=ev[1]}if(!evLow(b))wrecks.delete(laneKey(x,y));laneOn(b);blds.push(b);flowDirty=true;orderDirty=true;P.kick=.6;return b};
+ const ev=t!=='pipe'&&EVP,e=ev?evErr(Math.round(x*2),Math.round(y*2),ev[0],ev[1]):laneErr(t,x,y);if(e){if(!quiet)toast(e,1);return null}const c=laneCost(t),gh=LGH[t]||cwGhost(t);if(!gh)payParts(c,true);if(t==='belt')beltHalf=!beltHalf;
+ const b=mk(t,x,y,d);b.cost=Object.assign({},c);if(gh){b.ghost=1;b.wp=0;b.paid=0;b.wt=LGH[t]?LGH_WT:.35;b.hp=b.mhp*.15}if(ev){b.lv=ev[0];b.sl=ev[1]}if(!evLow(b))wrecks.delete(laneKey(x,y));laneOn(b);blds.push(b);flowDirty=true;orderDirty=true;P.kick=.6;return b};
 // swap a belt for a junction or router ghost; what lay on the belt stays on it
 function laneSwap(ex,t,first){if(ex.sl)return null;const{x,y,d,it,iv,p}=ex,ep=EVP;remove(ex);if(ex.lv)EVP=[ex.lv,0];let b;try{b=place(t,x,y,t==='junc'?0:d,!first)}finally{EVP=ep}if(!b)return null;b.und=d;b.hp=Math.min(b.mhp,DEF.belt.hp*2);if(it){if(t==='junc')b.ln[d%2]={it,d,p,iv};else{b.it=it;b.iv=iv;b.p=p;b.td=d}}return b}
 toJunc=(ex,first)=>laneSwap(ex,'junc',first);
@@ -61,7 +61,7 @@ const _lnPaint=doPaint;doPaint=function(first){if(tool!=='belt'){if(first&&tool=
  const d=G.d,far=u*DX[d]+v*DY[d];let at=(G.end[0]-G.o[0])*DX[d]+(G.end[1]-G.o[1])*DY[d];
  while(at<far){const e_=evLay(d);if(e_<0)return;if(e_){at++;continue}const x=(G.end[0]+DX[d])/2,y=(G.end[1]+DY[d])/2,pb=laneB(G.end[0]/2,G.end[1]/2),ex0=laneB(x,y),ex=ex0&&ex0.t==='pipe'&&flDuck(ex0,d)?null:ex0;if(pb&&pb.t==='belt'&&G.mine.has(pb)&&pb.d!==d){pb.d=d;orderDirty=true}
   if(ex&&ex.sl&&ex.d%2!==d%2){if(G.told!=='r'){G.told='r';toast('A ramp is in the way: cross where that belt is level, or go over it at a height',1)}return}
-  if(G.pend){const q=G.pend;G.pend=null;if(!q.b.dead&&q.b.d%2!==d%2&&toJunc(q.b,false)&&!G.xt){G.xt=1;toast('Belts cross here: weld the junction ghost with the Zapper ('+costStr(DEF.junc.cost)+')',1)}}
+  if(G.pend){const q=G.pend;G.pend=null;if(!q.b.dead&&q.b.d%2!==d%2&&toJunc(q.b,false)&&!G.xt){G.xt=1;toast('Belts cross here: '+(CW_OFF?'weld the junction ghost with the Zapper':'your drones bring the junction')+' ('+costStr(DEF.junc.cost)+')',1)}}
   if(!(ex&&BELTY[ex.t]&&ex.t!=='pipe')){const e=ex&&ex.t==='pipe'?'Pipe in the way':laneErr('belt',x,y);if(e){if((!ex||ex.t==='pipe')&&G.told!==e){G.told=e;toast(e+': the belt stops here',1)}return}}
   const b=ex&&ex.t==='split'?null:act(x,y,false,d);if(b)G.mine.add(b);G.end=[x*2,y*2];G.n++;at++}};
 // a short drag held on purpose (v2.30): one lane across the arrow counts once you let go, and a belt you only pressed on during a failed drag gets its old way back.

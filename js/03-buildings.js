@@ -1,4 +1,7 @@
 // ---------- buildings ----------
+// belts, pipes, walls and structures go down as ghosts too, and finish by themselves once a drone (99-crew.js) has brought their parts (v2.74).
+// The page address with ?built puts them down finished and paid, and leaves the drones out: for tests of other things
+const CW_OFF=/[?&]built\b/.test(location.search),CW_SELF={belt:1,pipe:1,junc:1,split:1,bmot:1,wall:1,stfloor:1,stwall:1,stwall2:1,stwall3:1,stramp:1,stroof:1},cwGhost=t=>!CW_OFF&&!!CW_SELF[t];
 function fpOf(t,d){const f=FP[t]||[1,1];return d%2===0?[f[1],f[0]]:[f[0],f[1]]}
 function mk(t,x,y,d){const[fw,fh]=fpOf(t,d);const b={t,x,y,d,fw,fh,hp:DEF[t].hp,mhp:DEF[t].hp,cx:x+fw/2,cy:y+fh/2,work:false,cd:0,out:0,ot:null,prog:0,hit:0,anim:0,cv:0};
  if(t==='belt'||t==='split'||t==='bmot'){b.it=null;b.p=0;b.k=0}if(t==='junc')b.ln=[null,null];if(t==='smelter'){b.n=0;b.in=null}if(t==='asm'){b.r=0;b.inv={fe:0,cu:0}}if(t==='miner')b.ni=(y+1)*W+x+1;
@@ -52,9 +55,9 @@ function canPlace(t,x,y,d){const[fw,fh]=fpOf(t,d);
  if(t==='miner'&&!ore.get(y*W+x))return 'Miners go on an ore node';
  if(wreckAt(t,x,y,d)==='bad')return 'Wreck in the way — salvage it first';
  for(const n of nests)if(n.x>=x-2&&n.x<x+fw+2&&n.y>=y-2&&n.y<y+fh+2)return 'Too close to a fabricator';
- if((DEF[t].tier||1)>tier)return 'Locked — reach tier '+DEF[t].tier;if(!WALK[t]&&onPlayer(x,y,fw,fh))return "You're standing there";const cc=costFor(t,x,y,d);if(!BIG[t]&&!affordP(cc))return 'Need '+costStr(cc);return null}
-function place(t,x,y,d,quiet){const e=canPlace(t,x,y,d);if(e){if(!quiet)toast(e,1);return null}const cc=costFor(t,x,y,d),w=wreckAt(t,x,y,d);if(!BIG[t])payParts(cc,true);if(w)clearWreck(w);
- const ft=PRESET[t]?PRESET[t].fr:t,b=mk(ft,x,y,d);stUp(b);if(FR[ft])frameInit(b,PRESET[t]?t:null);if(BIG[ft]){const fc=PRESET[t]?DEF[ft].cost:cc;b.ghost=1;b.wp=0;b.paid=0;b.cost=Object.assign({},fc);b.wt=1.5+Object.values(fc).reduce((a,v)=>a+v,0)*.12;b.hp=b.mhp*.15;b.work=false}bOn(b);blds.push(b);flowDirty=true;orderDirty=true;P.kick=.6;return b}
+ if((DEF[t].tier||1)>tier)return 'Locked — reach tier '+DEF[t].tier;if(!WALK[t]&&onPlayer(x,y,fw,fh))return "You're standing there";const cc=costFor(t,x,y,d);if(!BIG[t]&&!cwGhost(t)&&!affordP(cc))return 'Need '+costStr(cc);return null}
+function place(t,x,y,d,quiet){const e=canPlace(t,x,y,d);if(e){if(!quiet)toast(e,1);return null}const cc=costFor(t,x,y,d),w=wreckAt(t,x,y,d),gh=BIG[PRESET[t]?PRESET[t].fr:t]||cwGhost(t);if(!gh)payParts(cc,true);if(w)clearWreck(w);
+ const ft=PRESET[t]?PRESET[t].fr:t,b=mk(ft,x,y,d);stUp(b);if(FR[ft])frameInit(b,PRESET[t]?t:null);if(gh){const fc=PRESET[t]?DEF[ft].cost:cc;b.ghost=1;b.wp=0;b.paid=0;b.cost=Object.assign({},fc);b.wt=1.5+Object.values(fc).reduce((a,v)=>a+v,0)*.12;b.hp=b.mhp*.15;b.work=false}bOn(b);blds.push(b);flowDirty=true;orderDirty=true;P.kick=.6;return b}
 // a machine takes its tiles: on the ground in grid, on an upper floor in its own list
 let bOn=b=>{for(let j=b.y;j<b.y+b.fh;j++)for(let i=b.x;i<b.x+b.fw;i++)grid.set(j*W+i,b)};
 function destroy(b,silent){if(b.t==='hq'){b.hp=0;return lose()}for(let j=b.y;j<b.y+b.fh;j++)for(let i=b.x;i<b.x+b.fw;i++)if(grid.get(j*W+i)===b)grid.set(j*W+i,null);const k=blds.indexOf(b);if(k>=0)blds.splice(k,1);b.dead=true;flowDirty=true;orderDirty=true;if(sel===b)sel=null;

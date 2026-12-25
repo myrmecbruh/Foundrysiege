@@ -5,7 +5,7 @@ const srv=http.createServer((q,r)=>{let u=decodeURIComponent(q.url.split('?')[0]
  const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
  const pg=await b.newPage({viewport:{width:1000,height:560}});const errs=[];pg.on('pageerror',e=>errs.push(e.stack));pg.on('console',m=>{if(m.type()==='error'||/markers|bloom off/.test(m.text()))errs.push(m.text())});
  let bad=0;const ok=(c,l,x)=>{console.log((c?'ok   ':'FAIL ')+l+(x===undefined?'':' ['+JSON.stringify(x)+']'));if(!c)bad++};
- await pg.goto(`http://localhost:${srv.address().port}/?all`,{waitUntil:'commit'});await pg.waitForFunction(()=>!document.getElementById('load'),null,{timeout:170000});
+ await pg.goto(`http://localhost:${srv.address().port}/?all&built`,{waitUntil:'commit'});await pg.waitForFunction(()=>!document.getElementById('load'),null,{timeout:170000});
  await pg.evaluate(()=>{localStorage.setItem('fs-tut','skip');window.requestAnimationFrame=()=>0;$('go').click();waveT=1e9;tier=3;window.draw=()=>{doAim();hud();VMD.k=VMD.m?1:0;render(time,.3)}});
  // a powered mine with a belt that ends in nothing (stops), a miner out of reach of power, a belt into the HQ (moves), a frame that burns coal
  const set=await pg.evaluate(()=>{const at=(t,x,y,d)=>{const f=place(t,x,y,d||0,true);if(!f)return null;f.ghost=0;f.paid=1;f.hp=f.mhp;for(const m of f.mods||[])m.ghost=0;if(f.mods)frameCalc(f);return f};P.x=P.z=-500;pack={};Object.assign(inv,{fe:9e3,cu:9e3});affordP=()=>true;payParts=()=>null;

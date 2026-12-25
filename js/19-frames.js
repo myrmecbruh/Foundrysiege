@@ -123,16 +123,18 @@ function modCandidate(){const r=frameRay();if(!r||!r.anchor||r.b.ghost)return r?
   const e=modFit(r.b,modK,vx,face);if(!e)return{b:r.b,vx,face,hit:r.hit};if(!firstErr)firstErr={b:r.b,vx,face,err:e}}
  return firstErr}
 function modPlace(){const c=modCandidate();if(!c||!c.vx||c.err){if(c&&c.err)toast(c.err,1);return}c.b.mods.push({k:modK,vx:c.vx,face:c.face,ghost:1,paid:0,wp:0,p:0});frameCalc(c.b);P.kick=.5}
+// what a ghost module still lacks (m.got: what the drones have brought)
+const modOwed=m=>{const c=MOD[m.k].cost,o={};if(!m.paid)for(const k in c){const n=c[k]-(m.got&&m.got[k]||0);if(n>0)o[k]=n}return o};
 // which ghost module the Zapper works on: the one you aim at if its parts are paid or in reach, else one already started, else any you have the parts for (v1.73: was strictly in order)
 function modNext(b){const g=b.mods.filter(m=>m.ghost);if(g.length<2)return g[0]||null;
- const near=nearHQ(),ok=m=>{if(m.paid)return true;const c=MOD[m.k].cost;for(const k in c)if((pack[k]||0)+(near?inv[k]||0:0)<c[k])return false;return true};
+ const near=nearHQ(),ok=m=>{if(m.paid)return true;const c=modOwed(m);for(const k in c)if((pack[k]||0)+(near?inv[k]||0:0)<c[k])return false;return true};
  const r=frameRay(),a=r&&r.b===b&&r.hit&&r.hit.m.ghost?r.hit.m:null;if(a&&ok(a))return a;return g.find(m=>m.paid)||g.find(ok)||a||g[0]}
 function modWeld(b,dt){const m=modNext(b);if(!m)return false;
- if(!m.paid){const miss=payParts(MOD[m.k].cost,nearHQ());if(miss){if(time>weldMsgT){weldMsgT=time+2;toast('Need '+costStr(miss)+' for '+MOD[m.k].n+(nearHQ()?'':' (refill at the HQ)'),1)}return true}m.paid=1}
+ if(!m.paid){const miss=payParts(modOwed(m),nearHQ());if(miss){if(time>weldMsgT){weldMsgT=time+2;toast('Need '+costStr(miss)+' for '+MOD[m.k].n+(nearHQ()?'':' (refill at the HQ)'),1)}return true}m.paid=1}
  m.wp=Math.min(1,m.wp+dt/(1+Object.values(MOD[m.k].cost).reduce((a,v)=>a+v,0)*.15));if(m.wp>=1){m.ghost=0;frameCalc(b);burst(b.cx,b.cy,1,10,'built',3);toast(MOD[m.k].n+' fitted')}return true}
 // Disassemble tool target: the module under the crosshair, or null for the whole machine (frame edges, empty slots)
 function delMod(b){if(!b||!b.mods)return null;const r=frameRay();return r&&r.b===b&&r.hit&&!r.edge?r.hit.m:null}
-function modGrind(b,m){if(m.paid||!m.ghost){const c=MOD[m.k].cost;for(const k in c){const put=packAdd(k,c[k]);if(c[k]>put)inv[k]=(inv[k]||0)+c[k]-put}}b.mods.splice(b.mods.indexOf(m),1);frameCalc(b)}
+function modGrind(b,m){{const c=m.paid||!m.ghost?MOD[m.k].cost:m.got||{};for(const k in c)partsBack(k,c[k],b)}b.mods.splice(b.mods.indexOf(m),1);frameCalc(b)}
 // ---------- drawing ----------
 const MC={};for(const k of MODS)MC[k]=hx(MOD[k].c);
 function slotW(b,v){return[b.x*S+v[0]+.5,v[2]+.5+(b.up||0),b.y*S+v[1]+.5]} // world centre of a slot

@@ -1,7 +1,7 @@
 // The sound mixer. Usage: node dev/mixer-test.js [dir=.] [picture prefix]   (GPU=d3d11 is much faster)
 const {chromium}=require('playwright'),fs=require('fs'),path=require('path'),http=require('http'),dir=path.resolve(process.argv[2]||'.'),pre=process.argv[3],T={'.html':'text/html','.js':'text/javascript','.css':'text/css','.mp3':'audio/mpeg'};let bad=0;const ok=(n,c,x)=>{if(!c)bad++;console.log((c?'ok   ':'FAIL ')+n+(c||x===undefined?'':'  ['+x+']'))};
 const srv=http.createServer((q,r)=>{let u=q.url.split('?')[0];if(u==='/')u='/index.html';fs.readFile(path.join(dir,u),(e,d)=>{if(e){r.writeHead(404);r.end();return}r.writeHead(200,{'content-type':T[path.extname(u)]||'application/octet-stream'});r.end(d)})}).listen(0,async()=>{
- const b=await chromium.launch({args:['--use-angle='+(process.env.GPU||'swiftshader')]}),url=`http://localhost:${srv.address().port}/?all`;
+ const b=await chromium.launch({args:['--use-angle='+(process.env.GPU||'swiftshader')]}),url=`http://localhost:${srv.address().port}/?all&built`;
  const cx=await b.newContext({viewport:{width:1100,height:700}}),pg=await cx.newPage(),errs=[];if(!pre)await cx.addInitScript(require('./nodraw.js'));pg.on('pageerror',e=>errs.push(e.message));
  const E=(f,a)=>pg.evaluate(f,a),wait=t=>pg.waitForTimeout(t),load=async()=>{await pg.goto(url,{timeout:90000});await pg.waitForSelector('#load',{state:'detached',timeout:60000})};
  await load();await pg.click('#go');await pg.waitForFunction(()=>SND.ready,null,{timeout:40000});await E(()=>{tutEnd('skip');waveT=1e9;document.exitPointerLock&&document.exitPointerLock()});

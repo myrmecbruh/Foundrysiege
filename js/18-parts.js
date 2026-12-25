@@ -21,20 +21,23 @@ REC.push({n:'Rod',in:{fe:1},out:'rod',k:2,tm:1,old:'press'},{n:'Gear',in:{fe:2},
  {n:'Shell plate',in:{shell:2,steel:1},out:'lam',k:1,tm:6},{n:'Power cell',in:{salt:2,cu:1,resin:1},out:'cell',k:1,tm:6},{n:'Processor',in:{ic:2,quartz:2},out:'proc',k:1,tm:12},{n:'Heavy motor',in:{motor:1,lode:2,steel:1},out:'servo',k:1,tm:12},{n:'Ember core',in:{ember:1,cell:1,lam:1},out:'core',k:1,tm:30,fl:{heat:20,lm:5}},{n:'Bottle',in:{fe:1,cu:1},out:'bot',k:1,tm:2},{n:'Gas tank',in:{steel:1,cu:1},out:'tank',k:1,tm:4},{n:'Piercing rounds',in:{am:8},out:'amp',k:8,tm:4,fl:{lm:1}});
 // HQ workbench (hand-craft from HQ stock)
 const WB={rod:{in:{fe:1},k:2,tm:1},gear:{in:{fe:2},k:1,tm:2},wire:{in:{cu:1},k:2,tm:1},kit:{in:{rod:4,fe:2},k:1,tm:4},motor:{in:{gear:2,wire:3,fe:1},k:1,tm:6},ic:{in:{wire:3,fe:1},k:1,tm:5},arm:{in:{fe:3},k:1,tm:3},bot:{in:{fe:1,cu:1},k:1,tm:3},tank:{in:{steel:1,cu:1},k:1,tm:5}};
-let pack={},wbQ=[],wbP=-1,hqF=0,weldMsgT=0;const PACK_STACKS=20,STACK=50,HQ_REACH=16;
+let pack={},wbQ=[],wbP=-1,hqF=0,weldMsgT=0;const PACK_STACKS=20,STACK=CW_OFF?50:1,HQ_REACH=16;
 const packUsed=()=>Object.values(pack).reduce((s,n)=>s+Math.ceil(n/STACK),0);
 const nearHQ=()=>Math.hypot(P.x-hq.cx*S,P.z-hq.cy*S)<HQ_REACH;
 function packRoom(k){let r=0;const n=pack[k]||0,partial=n%STACK?STACK-n%STACK:0;r+=partial;r+=(PACK_STACKS-packUsed())*STACK;return r}
 function packAdd(k,n){const m=Math.min(n,packRoom(k));if(m>0)pack[k]=(pack[k]||0)+m;return m}
+// parts that don't fit in the backpack go to the HQ if you stand near it, else they lie in a heap at o (a building, or {cx, cy} in tiles) for the drones to bring home (99-crew.js)
+let partsOver=(k,n,o)=>{inv[k]=(inv[k]||0)+n};
+const partsBack=(k,n,o)=>{const m=packAdd(k,n);if(n>m)partsOver(k,n-m,o)};
 function partsInit(){pack={};wbQ=[];wbP=-1;hqF=0;for(const k of PARTS)inv[k]=inv[k]||0;inv.fe=40;inv.cu=20;inv.io=0;inv.co=0}
 // pay a cost from the backpack, then from HQ stock if you are near the HQ; returns missing items or null
 function payParts(c,src){const have=k=>(pack[k]||0)+(src?inv[k]||0:0),miss={};for(const k in c)if(have(k)<c[k])miss[k]=c[k]-have(k);if(Object.keys(miss).length)return miss;
  for(const k in c){let n=c[k];const a=Math.min(n,pack[k]||0);pack[k]=(pack[k]||0)-a;if(!pack[k])delete pack[k];n-=a;if(n>0)inv[k]-=n}return null}
 // weld a ghost: called from fire() while the zapper is on it
 function weld(b,dt){if(!b.paid){const need={};for(const k in b.cost){const n=b.cost[k]-((b.got&&b.got[k])||0);if(n>0)need[k]=n}const miss=payParts(need,nearHQ());if(miss){if(time>weldMsgT){weldMsgT=time+2;toast('Need '+costStr(miss)+(nearHQ()?'':' in your backpack (refill at the HQ)'),1)}return}b.paid=1}
- b.wp=Math.min(1,b.wp+dt/b.wt);b.hp=b.mhp*(.15+.85*b.wp);if(b.wp>=1){b.ghost=0;b.hp=b.mhp;flowDirty=true;orderDirty=true;burst(b.cx,b.cy,1.5,24,'built',5);toast(DEF[b.t].n+' built')}}
+ const self=CW_SELF[b.t]&&!CW_OFF;b.wp=Math.min(1,b.wp+dt/b.wt);b.hp=b.mhp*(.15+.85*b.wp);if(b.wp>=1){b.ghost=0;b.hp=b.mhp;flowDirty=true;orderDirty=true;burst(b.cx,b.cy,self?.5+(b.up||0):1.5,self?4:24,'built',self?2:5);if(!self)toast(DEF[b.t].n+' built')}}
 // grinding (Disassemble): every part back, into the backpack first, overflow to HQ stock
-function refundParts(b){if(b.mods)for(const m of b.mods.slice())modGrind(b,m);if(b.st){for(const k in b.st){const n=Math.floor(b.st[k]);if(n>0){const put=packAdd(k,n);if(n>put)inv[k]=(inv[k]||0)+n-put}}b.st={}}if(b.ghost&&!b.paid){if(b.got)for(const k in b.got)inv[k]=(inv[k]||0)+b.got[k];return}const c=b.cost||DEF[b.t].cost;for(const k in c){const put=packAdd(k,c[k]);if(c[k]>put)inv[k]=(inv[k]||0)+c[k]-put}}
+function refundParts(b){if(b.mods)for(const m of b.mods.slice())modGrind(b,m);if(b.st){for(const k in b.st){const n=Math.floor(b.st[k]);if(n>0)partsBack(k,n,b)}b.st={}}if(b.ghost&&!b.paid){if(b.got)for(const k in b.got)partsBack(k,b.got[k],b);return}const c=b.cost||DEF[b.t].cost;for(const k in c)partsBack(k,c[k],b)}
 function partsStep(dt){// HQ furnace: 15 ore/min, never faster (user, [gospel]); plates count as delivered
  if((inv.io||0)>0||(inv.co||0)>0){hqF+=dt;if(hqF>=4){hqF=0;const k=(inv.io||0)>=(inv.co||0)?'io':'co',p=k==='io'?'fe':'cu';inv[k]--;inv[p]++;deliv[p]=(deliv[p]||0)+1}}else hqF=0;
  // workbench queue
@@ -47,7 +50,7 @@ function hqPanel(){const L=t=>`<div class="lbl">${t}</div>`,cnt=k=>`<span class=
  h+=`<div class="lbl">HQ furnace: ${(inv.io||0)+(inv.co||0)?ic((inv.io||0)>=(inv.co||0)?'io':'co')+' smelting, 15/min':'idle (belt or zap ore in)'}</div>`;
  h+=L('Workbench (from HQ stock)')+`<div class="seg" style="flex-wrap:wrap">${Object.keys(WB).map(k=>`<button data-a="craft" data-k="${k}" title="${Object.entries(WB[k].in).map(([i,n])=>n+' '+IT[i].n).join(', ')} · ${WB[k].tm}s">${ic(k)} ${IT[k].n}</button>`).join('')}</div>`;
  const m=wbMissing();h+=`<div>${wbQ.length?'Queue: '+wbQ.slice(0,10).map(k=>ic(k)).join('')+(wbQ.length>10?' +'+(wbQ.length-10):'')+(wbP>=0?' '+pgBar('wb'):m?' · waiting for '+costStr(m):''):'Queue empty'}${wbQ.length?' <button data-a="wbclr" style="flex:none;height:24px">Clear</button>':''}</div>`;
- h+=L(`Backpack ${packUsed()}/${PACK_STACKS} stacks`+(nearHQ()?'':' · get within '+HQ_REACH+' m of the HQ to swap'))+`<div>${Object.keys(pack).length?Object.keys(pack).map(k=>`<span class="cst">${ic(k)}${pack[k]}</span>`).join(''):'empty'}</div>`;
+ h+=L(`Backpack ${packUsed()}/${PACK_STACKS}`+(nearHQ()?'':' · get within '+HQ_REACH+' m of the HQ to swap'))+`<div>${Object.keys(pack).length?Object.keys(pack).map(k=>`<span class="cst">${ic(k)}${pack[k]}</span>`).join(''):'empty'}</div>`;
  h+=`<div class="seg" style="flex-wrap:wrap">${PARTS.concat(['am']).filter(k=>inv[k]>0).map(k=>`<button data-a="take" data-k="${k}">+10 ${ic(k)}</button>`).join('')}</div><div class="row"><button data-a="tkg">Take for ghosts${isTouch()?'':` (${KL('g')})`}</button><button data-a="stash">Store all</button></div>`;
  return h}
 function hqAction(a,k){if(a==='craft'){if(wbQ.length<30)wbQ.push(k);return}if(a==='wbclr'){wbQ=[];wbP=-1;return}

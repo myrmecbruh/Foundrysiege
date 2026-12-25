@@ -6,7 +6,7 @@ const srv=http.createServer((q,r)=>{let u=q.url.split('?')[0];if(u==='/')u='/ind
  const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
  const pg=await b.newPage({viewport:{width:vw,height:vh},hasTouch:touch,isMobile:touch});const errs=[];
  pg.on('pageerror',e=>errs.push('PAGE '+(e.stack||e.message).split('\n').slice(0,3).join(' | ')));pg.on('console',m=>{if(m.type()==='error'&&!m.text().includes('GL Driver'))errs.push('CON '+m.text())});
- await pg.goto(`http://localhost:${srv.address().port}/?all`);await pg.waitForTimeout(600);await pg.click('#go');await pg.waitForTimeout(400);
+ await pg.goto(`http://localhost:${srv.address().port}/?all&built`);await pg.waitForTimeout(600);await pg.click('#go');await pg.waitForTimeout(400);
  const mark=async l=>{process.stdout.write(l.slice(0,12)+"; ");const n=errs.length;await pg.waitForTimeout(120);if(errs.length>n){console.log("\nERR @"+l+": "+errs.slice(n).join(" || "));errs.splice(n,0,"@ "+l)}};
  await pg.evaluate(()=>{for(const k of PARTS.concat(['am','ic']))inv[k]=999;tier=3});
  const ONLY=process.env.ONLY;const tools=await pg.evaluate(()=>TOOLS.slice());

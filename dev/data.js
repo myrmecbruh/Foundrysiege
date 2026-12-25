@@ -2,7 +2,7 @@
 const {chromium}=require('playwright'),fs=require('fs'),path=require('path'),http=require('http');const dir=path.resolve(process.argv[2]||'src');
 const srv=http.createServer((q,r)=>{let u=q.url.split('?')[0];if(u==='/')u='/index.html';fs.readFile(path.join(dir,u),(e,d)=>{if(e){r.writeHead(404);r.end();return}r.writeHead(200,{'content-type':u.endsWith('.js')?'text/javascript':'text/html'});r.end(d)})}).listen(0,async()=>{
  const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});const pg=await b.newPage({viewport:{width:320,height:200}});pg.on('pageerror',e=>console.log('PAGE',e.message));
- await pg.goto(`http://localhost:${srv.address().port}/?all`);await pg.waitForTimeout(500);await pg.click('#go');await pg.waitForTimeout(300);
+ await pg.goto(`http://localhost:${srv.address().port}/?all&built`);await pg.waitForTimeout(500);await pg.click('#go');await pg.waitForTimeout(300);
  const r=await pg.evaluate(()=>{paused=true;const out=[];const known=new Set(['fe','cu','ic','am','io','co','coal','pow'].concat(PARTS,Object.keys(IT)));
   const chk=(where,c)=>{for(const k in c||{}){if(!known.has(k))out.push(where+': unknown item '+k);if(!(c[k]>0))out.push(where+': bad amount '+k+'='+c[k])}};
   for(const k in MOD){const m=MOD[k];chk('MOD '+k,m.cost);if(!m.or||!m.or.length)out.push('MOD '+k+' no orientations');if(!m.n||!m.d)out.push('MOD '+k+' missing name/desc')}

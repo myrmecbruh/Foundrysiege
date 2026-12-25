@@ -94,7 +94,7 @@ function evLay(d){const z=G.z||0,to=EVB.z<0?G.tz||0:EVB.z+(G.f0||0);if(!z&&!to)r
  if(!G.n&&s&&pb&&pb.t==='belt'&&G.mine.has(pb)&&!pb.sl&&!pb.it&&!evFeed(pb).some(n=>n.t!=='belt'&&!n.mods||n.t==='belt'&&n.d!==d)&&!(evPorts().O.get(pb.ly*LW+pb.lx)||[]).some(q=>q[2]===z&&q[1].face!==d)&&!evErr(pb.lx,pb.ly,z,s,new Set([pb]))){evBend(pb,z,s);h=G.z=z+s}
  const x=G.end[0]+DX[d],y=G.end[1]+DY[d],on=b=>{G.mine.add(b);G.end=[x,y];G.z=evOut(b);G.n++;return 1};let e=null;
  const ex=h?laneIn(x,y,h):null;if(ex&&ex.t==='belt'){if(ex.d===d)return on(ex);if(ex.d%2===d%2||ex.sl)return -1;const j=toJunc(ex,false);return j?on(j):-1}if(ex&&ex.t==='junc')return on(ex);if(ex)return -1;
- for(const k of s&&h!==to?[Math.sign(to-h),0]:[0]){if(!h&&!k)return 0;e=evErr(x,y,h,k);if(!e){const c=laneCost('belt');if(!affordP(c))return stop('Need '+costStr(c));const b=evPlace(x,y,d,h,k);return b?on(b):-1}}
+ for(const k of s&&h!==to?[Math.sign(to-h),0]:[0]){if(!h&&!k)return 0;e=evErr(x,y,h,k);if(!e){const c=laneCost('belt');if(!cwGhost('belt')&&!affordP(c))return stop('Need '+costStr(c));const b=evPlace(x,y,d,h,k);return b?on(b):-1}}
  return stop(e)}
 {const _u=actUp;actUp=function(){const g=G;_u();if(!g||tool!=='belt'||!g.o||!grid)return;evConnect();for(const[L,r]of EVB.far)if(L.some(b=>g.mine.has(b))){toast(r[0]==='far'?`This port is ${r[2]} m up. A ramp rises 1 m per metre: give it ${r[1]} m of straight belt${tier>1?', or fit a Conveyor lift':''}`:'No ramp to the port: '+r[1].toLowerCase()+(tier>1?'. A Conveyor lift needs no ramp':''),1);break}};
  // the message above is gone in 3 s, so the machine's panel and the tutorial keep saying it (v2.51)

@@ -5,7 +5,7 @@ const srv=http.createServer((q,r)=>{let u=decodeURIComponent(q.url.split('?')[0]
  const b=await chromium.launch(),pg=await b.newPage({viewport:{width:1100,height:640}}),errs=[];pg.on('pageerror',e=>errs.push(e.stack));
  let fail=0;const ck=(l,ok,x)=>{if(!ok)fail++;console.log((ok?'ok   ':'FAIL ')+l+(x!==undefined?' '+JSON.stringify(x):''))};
  await pg.addInitScript(()=>{localStorage.setItem('fs-tut','skip');window.requestAnimationFrame=(r=>f=>window.__stop?0:r(f))(window.requestAnimationFrame.bind(window))});
- await pg.goto(`http://localhost:${srv.address().port}/?all`,{waitUntil:'domcontentloaded',timeout:120000});await pg.waitForFunction(()=>typeof TXR!=='undefined'&&TXR.pend===0&&!document.getElementById('load'),null,{timeout:120000});
+ await pg.goto(`http://localhost:${srv.address().port}/?all&built`,{waitUntil:'domcontentloaded',timeout:120000});await pg.waitForFunction(()=>typeof TXR!=='undefined'&&TXR.pend===0&&!document.getElementById('load'),null,{timeout:120000});
  const r=await pg.evaluate(()=>{window.__stop=1;document.getElementById('go').click();paused=true;tier=3;waveT=1e9;P.x=hq.cx*S+4;P.z=hq.cy*S+4;pack={};const o={};
   const mk=t=>{let f=null;for(let a=0;a<900&&!f;a++)f=place(t,hq.cx-14+(a%15)*2,hq.cy+6+(a/15|0)*2,0,true);f.ghost=0;f.paid=1;f.hp=f.mhp;for(const m of f.mods){m.ghost=0;m.paid=1}frameCalc(f);return f};
   const run=(f,s)=>{for(let i=0;i<s*30;i++){f.npf=1;pf=1;frameUpd(f,1/30)}},M=(f,k)=>f.mods.find(m=>m.k===k),fit=(f,k)=>setOpt(f,'upg',String(f.mods.indexOf(M(f,k))));

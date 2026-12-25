@@ -46,12 +46,12 @@ const flJack=b=>flLive(b,'jacket').length>0,flPortK=(b,m)=>m.fk&&FLUID[m.fk]?m.f
 function flFront(b,m){const l=portLane(b,m),o=laneAt(l[0],l[1]);if(!o||o===b||o.dead||o.ghost)return null;if(o.t==='pipe')return[o,null];if(!FR[o.t])return null;
  const p=flLive(o,'pport').find(p=>{const k=portLane(o,p);return b===laneAt(k[0],k[1])&&(p.face+2)%4===m.face&&k[0]===l[0]-DX[m.face]&&k[1]===l[1]-DY[m.face]});return p?[o,p]:null}
 function flBuild(){flShare();const el=Math.max(.05,FLN.t),rate=new Map();for(const N of FLN.list){N.rin=N.add/el*60;N.rout=N.use/el*60;for(const b of N.b)rate.set(b.t==='pipe'?b:N.k+blds.indexOf(b),N)}
- const pipes=[],frames=[];for(const b of blds){if(b.dead)continue;if(b.t==='pipe'){b._fl=null;if(b.vol>.01&&!b.fk)b.fk='water';pipes.push(b);b._ln=[0,1,2,3].map(d=>flSide(b,d))}
+ const pipes=[],frames=[];for(const b of blds){if(b.dead)continue;if(b.t==='pipe'){b._fl=null;if(b.vol>.01&&!b.fk)b.fk='water';pipes.push(b);b._ln=[0,1,2,3].map(d=>flSide(b,d));if(b.ghost)pipes.pop()}
   else if(FR[b.t]){b._fl=null;b._fk=null;if(b.ghost)continue;b._K=flKinds(b);if(b._K[1].size||b._K[2]||flLive(b,'pport').length){if(b.vol){b.fv={water:b.vol,...b.fv};delete b.vol}b._fk={};frames.push(b)}}}
  FLN.list=[];
  // everything joined to a start: a pipe, or a machine's tank for k. lead = a machine that may fill an empty line through a port nobody has set
  const flood=(b0,k0,lead)=>{const N={b:[],vol:0,cap:0,add:0,use:0,rin:0,rout:0,brk:0,k:k0||null},was=new Set(),q=[],late=[];
-  const pipe=o=>{if(o._fl||o.vol>.01&&o.fk&&N.k&&o.fk!==N.k)return;if(o.vol>.01&&o.fk)N.k=N.k||o.fk;o._fl=N;N.b.push(o);N.cap+=FL.pipe;N.vol+=o.vol||0;if(o.brk)N.brk++;if(rate.has(o))was.add(rate.get(o));q.push([o,null])};
+  const pipe=o=>{if(o.ghost||o._fl||o.vol>.01&&o.fk&&N.k&&o.fk!==N.k)return;if(o.vol>.01&&o.fk)N.k=N.k||o.fk;o._fl=N;N.b.push(o);N.cap+=FL.pipe;N.vol+=o.vol||0;if(o.brk)N.brk++;if(rate.has(o))was.add(rate.get(o));q.push([o,null])};
   const tank=(o,k,ld)=>{const M=o._fk[k];if(M===N)return;if(M){FLN.list.splice(FLN.list.indexOf(M),1);for(const c of M.b)if(c.t==='pipe')c._fl=N;else c._fk[k]=N;N.b.push(...M.b);N.cap+=M.cap;N.vol+=M.vol;N.brk+=M.brk;N.rin+=M.rin;N.rout+=M.rout;return}
    o._fk[k]=N;N.b.push(o);N.cap+=FL.frame;N.vol+=o.fv&&o.fv[k]||0;const w=rate.get(k+blds.indexOf(o));if(w)was.add(w);q.push([o,k,ld])};
   const enter=(o,m)=>{const f=flPortK(o,m);if(f){if(N.k&&N.k!==f)return;N.k=f;tank(o,f)}else if(N.k){if(flTakes(o,N.k))tank(o,N.k)}else late.push([o,m])};
@@ -84,7 +84,7 @@ const flGive=(b,v,k)=>{const N=flNet(b,k);if(!N)return 0;v=Math.max(0,Math.min(v
  const _u=frameUpd;frameUpd=function(b,dt){_u.apply(this,arguments);const F=b.fx;if(b.off||!F.power||(F.sw&&!swOK(b)))return;const pw=b.npf??0;if(!(pw>0))return;
   for(const m of F.work)if(m.k==='cond'||m.k==='pump'){const k=m.k==='pump'?flPumpK(b,m):'water',N=flNet(b,k);m.on=!!N&&N.vol<N.cap-.01;if(m.on){flGive(b,FL[m.k]/60*m.mult*pw*dt,k);b.work=true;b.fpw+=MOD[m.k].pow}}}}
 // ---------- tearing and welding ----------
-{const _d=damage;damage=function(b,d,src){if(b.t!=='pipe')return _d.apply(this,arguments);if(!(d>0)||b.brk||b.dead)return;b.hp-=d;b.hit=.15;if(b.hp>0){burst(b.cx,b.cy,.3,2,'hit',3);return}
+{const _d=damage;damage=function(b,d,src){if(b.t!=='pipe'||b.ghost)return _d.apply(this,arguments);if(!(d>0)||b.brk||b.dead)return;b.hp-=d;b.hit=.15;if(b.hp>0){burst(b.cx,b.cy,.3,2,'hit',3);return}
   b.hp=0;b.brk=1;b.wp=0;flowDirty=true;FLN.dirty=true;burst(b.cx,b.cy,.3,8,'ko',4);if(time>FLN.told+8){FLN.told=time;toast('A pipe is torn and leaks. Weld it with the Zapper',1)}};
  const _n=frameNeedsWork;frameNeedsWork=b=>b.t==='pipe'?!!b.brk||b.hp<b.mhp:_n(b);
  const _w=modWeld;modWeld=function(b,dt){if(b.t!=='pipe')return _w.apply(this,arguments);b.hp=Math.min(b.mhp,b.hp+b.mhp*dt/.9);if(b.brk){b.wp=(b.wp||0)+dt/.9;if(b.wp>=1){b.brk=0;b.wp=0;b.hp=b.mhp;flowDirty=true;FLN.dirty=true;snd('c_fix',{at:acAt(b)});burst(b.cx,b.cy,.4,5,'built',2)}}return true}}

@@ -1,0 +1,17 @@
+// pictures of the ground drones. usage: node dev/crew-shots.js out-prefix
+const {chromium}=require('playwright'),fs=require('fs'),path=require('path'),http=require('http');const dir=path.resolve('.'),out=process.argv[2]||'/tmp/crew';
+const T={'.html':'text/html','.js':'text/javascript','.css':'text/css','.webp':'image/webp','.png':'image/png','.jpg':'image/jpeg'};
+const srv=http.createServer((q,r)=>{let u=decodeURIComponent(q.url.split('?')[0]);if(u==='/')u='/index.html';fs.readFile(path.join(dir,u),(e,d)=>{if(e){r.writeHead(404);r.end();return}r.writeHead(200,{'content-type':T[path.extname(u)]||'application/octet-stream'});r.end(d)})}).listen(0,async()=>{
+ const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});const pg=await b.newPage({viewport:{width:960,height:540}});pg.on('pageerror',e=>console.log(e.stack));
+ await pg.addInitScript(()=>{localStorage.setItem('fs-tut','skip');window.requestAnimationFrame=(r=>f=>window.__stop?0:r(f))(window.requestAnimationFrame.bind(window))});
+ await pg.goto(`http://localhost:${srv.address().port}/?all`,{waitUntil:'domcontentloaded',timeout:90000});await pg.waitForFunction(()=>typeof TXR!=='undefined'&&TXR.pend===0&&!document.getElementById('load'),null,{timeout:120000});
+ const shot=async(n,f)=>{const m=await pg.evaluate(f);await pg.screenshot({path:`${out}_${n}.png`});if(m)console.log(n,JSON.stringify(m))};
+ await pg.evaluate(()=>{window.__stop=1;document.getElementById('go').click();waveT=1e9;time=60;
+  window.runA=(s,f)=>{for(let i=0;i<s*30;i++){step(1/30);if(f&&f())return i/30}};window.lookA=(x,z,dx,dy,dz)=>{P.x=x+dx;P.z=z+dz;P.y=0;const g=gY(P.x,P.z)+1.6,t=gY(x,z)+.5+(window.up||0);P.yaw=Math.atan2(P.x-x,P.z-z);P.pitch=Math.atan2(t-g,Math.hypot(dx,dz));};window.drawA=()=>{for(let i=0;i<12;i++)render(time,.02);hud()};
+  let s=null;for(let r=12;r<40&&!s;r++)for(let a=0;a<60&&!s;a++){const X=Math.round(hq.cx+Math.cos(a/60*6.283)*r),Y=Math.round(hq.cy+Math.sin(a/60*6.283)*r);let k=X>8&&Y>8&&X<HW-9&&Y<HH-9;for(let i=-6;i<=6&&k;i++)for(let j=-6;j<=6;j++)if(cwG(X+i,Y+j)!==1){k=false;break}if(k)s=[X,Y]}window.O=s;Object.assign(inv,{fe:200,kit:9,motor:9,gear:20,arm:20,wire:20})});
+ await shot('home',()=>{const d=CW.L[0];lookA(d.x,d.z,2.1,0,2.4);P.dbg=1;drawA();return[P.yaw,P.pitch,d.x,d.z]});
+ await shot('build',()=>{const[X,Y]=O;for(let i=-10;i<8;i++)place('belt',X+i/2,Y,0,true);place('fr1',X-2,Y-3,0,true);let n=0;runA(40,()=>CW.L.some(d=>d.ld&&Math.hypot(d.x-X*S,d.z-Y*S)<9));const d=CW.L.find(d=>d.ld)||CW.L[0];lookA(d.x,d.z,1.5,0,4.2);drawA();return[CW.L.map(d=>[d._s,d.ld]),[P.x,P.z]]});
+ await shot('belt',()=>{runA(12);const[X,Y]=O,d=CW.L[0];cwSet(d,{m:'go',x:(X-2+.5)*S,z:(Y+.5)*S,l:0});runA(12);cwSet(CW.L[1],{m:'go',x:(X+2.5)*S,z:(Y+3.5)*S,l:0});runA(8);d.h=1.1;lookA(d.x,d.z,2.6,0,2.2);drawA();return d._s});
+ await shot('ramp',()=>{const x0=O[0]&~1,y0=O[1]&~1;for(const b of blds.slice())if(b!==hq)destroy(b,true);wrecks.clear();inv.fe=400;STR.pl=0;place('stramp',x0-5,y0-6,0,true);STR.pl=1;place('stfloor',x0,y0-6,0,true);STR.pl=null;cwSet(CW.L[0],null);cwSet(CW.L[1],null);runA(60,()=>!STR.L.some(p=>p.ghost));const d=CW.L[0];CW.L[0].ld={k:'gear',n:8};cwSet(d,{m:'go',x:(x0+.5)*S,z:(y0-5.5)*S,l:1});runA(30,()=>cwRamp(d.l,...cwTile(d))&&cwH(d,d.x,d.z)>2);window.up=2;lookA(d.x,d.z,2,0,6.5);drawA();return[d._s,d.l,STR.L.map(p=>[p.t,p.ghost])]});
+ await shot('panel',()=>{window.up=0;const d=CW.L[1];lookA(d.x,d.z,3,0,4);sel=d;CW.L[0]._j=null;drawA();return d._s});
+ await b.close();srv.close();process.exit(0)});
