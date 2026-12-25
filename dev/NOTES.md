@@ -892,3 +892,8 @@ Test: node dev/world-test.js [dir] [screenshot prefix].
 - The Uplink no longer ends the game: win() marks the core on the compass, minimap and map (endMarks()). Walking within 220 m of it does too.
 - Saved: world.ending = END {known, dead, hp, w: wells, won}. Model: models/core/core.py (Blender or pip's bpy) writes js/99-core-data.js: bodies, nerve lines and bone frames for shut, opening, open, dying. The first look is [slop], options for the picker are to come.
 - Test: node dev/endings-test.js . [picture prefix] (1.5 min).
+
+## v2.47: numbers and milestones, playing without end (js/99-stats.js) [slop how it works]
+- Esc > Statistics. ST_TR = the four tracks (Threat survived, enemies destroyed, land explored, distance) with their steps; past the last listed step a track doubles, so it never ends. A milestone is only said and dated, it gives nothing.
+- Counted in END.st, saved inside world.ending. Saves from before take the steps they already have without a message. endRows() (also on the card of an ending) lists the numbers.
+- Test: node dev/stats-test.js . [picture prefix] (1 min).
