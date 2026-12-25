@@ -31,6 +31,8 @@ function ruAt(m,q){const[,x,z,,a]=m.parts[0],c=Math.cos(a),d=Math.sin(a);return[
 // sites somebody has seen and nobody has searched yet: {key, kind, x, z} in metres (for the map and the endings)
 function ruMarks(all){const o=[];for(const key in RU.seen){if(RU.got[key]&&!all)continue;const[k,x,z]=RU.seen[key];o.push({key,kind:k,x,z,got:!!RU.got[key]})}return o}
 // ---------- searching ----------
+// the tiles of a clear way, 9 m long and 3 m wide, up to its hatch
+function ruWay(m){const H=RUH[m.ru],h=Math.hypot(H[0],H[1])||1,u=H[0]/h,v=H[1]/h,[,x,z,,a]=m.parts[0],c=Math.cos(a),d=Math.sin(a),o=new Set();for(let q=.5;q<=9;q+=.75)for(const e of[-1.5,-.75,0,.75,1.5]){const X=H[0]+u*q-v*e,Y=H[1]+v*q+u*e;o.add(Math.floor((z-d*X+c*Y)/S)*W+Math.floor((x+c*X+d*Y)/S))}return o}
 // the site whose lamp or hatch you point at
 function ruAim(R){const o=eye(),f=fwd();let best=null,bt=R;for(const m of ruNear(R+14)){if(RU.got[m.key])continue;for(const q of[RUH[m.ru],RUK[m.ru].lamp]){const h=ruAt(m,q),v=h.map((e,i)=>e-o[i]),t=v[0]*f[0]+v[1]*f[1]+v[2]*f[2];if(t<=0||t>=bt)continue;if(Math.hypot(v[0]-f[0]*t,v[1]-f[1]*t,v[2]-f[2]*t)<(ruPod(m.ru)?1:1.5)){best={m,t,h};bt=t}}}return best}
 const ruSay=(t,bad)=>{if(time<RU.said+3&&time>=RU.said)return;RU.said=time;toast(t,bad)};
