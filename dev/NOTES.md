@@ -1024,3 +1024,9 @@ Test: node dev/world-test.js [dir] [screenshot prefix].
 
 ## v2.70 – ruins further out (user, Dec 25: "Further out!" [gospel]; the metres are [slop])
 - RU.from in js/99-ruins.js: no ship or outpost within 800 m of the HQ, no pod within 450 m (before: from about 300 m). GEN_V 15: in older saves the nearer ones go, what was found in them stays. The way to a hatch (ruWay, 9 x 3 m) is kept free of landmarks and boulders.
+
+## v2.71 – ore in clusters (user, Dec 25: "cluster ore nodes (except starting 3)" [gospel]; the numbers are [slop])
+- clBlock in js/01-chunks.js: every block of 2 x 2 chunks has two clusters in two of its chunks, 3 to 6 deposits of the region's mineral and 4 to 8 of iron, copper or coal, neighbours 7.5 to 10.5 tiles apart (ORC). About 2.2 deposits a chunk as against 2.4 before. The chunk that may hold a ruin is taken last. rgWarm works out the land of the whole block ahead of time.
+- The plateau (cluster() in js/01-world.js): two clusters of three iron, one of five copper, one of three coal; the three beside the HQ as before.
+- GEN_V 16: older saves keep their plateau and every chunk where something is built, a known fabricator stands or a ruin was seen (RG.solo, made by chSolo as before); clusters everywhere else. RG.built keeps new landmarks off what is built.
+- Test: node dev/cluster-test.js . [folder of an older game] [screenshot prefix] [stats|save|shot].

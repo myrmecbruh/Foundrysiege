@@ -7,7 +7,7 @@
 // Chunks load round every point chFocus() returns, so more players only have to be added there.
 class TileMap{constructor(){this.m=new Map()}get(i){const v=this.m.get(i);return v===undefined?null:v}set(i,v){if(v)this.m.set(i,v);else this.m.delete(i)}}
 const tY=i=>Math.round(i/W),tX=i=>i-Math.round(i/W)*W,lY=i=>Math.round(i/(2*W)),lX=i=>i-Math.round(i/(2*W))*2*W;
-const CS=48,CM=CS*S,CH_LAND=5,CH_SEEN=3,CH_N=2*CH_SEEN+1,GEN_V=15; // GEN_V: raise it when chunks come out differently, and keep the old way for older saves (2 = flat land beyond the plateau: RG.on = false; 3 = no region ores: RG.dep = false; 4 = landmarks blocked round circles, see RG.spare)
+const CS=48,CM=CS*S,CH_LAND=5,CH_SEEN=3,CH_N=2*CH_SEEN+1,GEN_V=16; // GEN_V: raise it when chunks come out differently, and keep the old way for older saves (2 = flat land beyond the plateau: RG.on = false; 3 = no region ores: RG.dep = false; 4 = landmarks blocked round circles, see RG.spare; 15 = deposits stood one by one, see RG.solo)
 const chK=(cx,cy)=>cy*65536+cx,chAt=(x,y)=>chunks.get(chK(Math.floor(x/CS),Math.floor(y/CS))),inHome=(x,y)=>x>=0&&y>=0&&x<HW&&y<HH,mod=(a,n)=>((a%n)+n)%n;
 let chunks=new Map(),oreD=new Map(),chCount=0; // oreD: what is left in ore nodes of dropped chunks, tile number -> amount
 let nodeB=new Map(),rockB=new Map(); // tile -> the ore node within 2 tiles; 4x4-tile cell -> stone models standing in it
@@ -17,8 +17,28 @@ function chRand(cx,cy,k){let s=(Math.imul(mapSeed^0x51ED270B,0x9E3779B1)^Math.im
 // stone fields: as many as in the starting area on average, but some stretches are stonier than others
 let chBl=new Map(),chBlS=null;function chBlobs(cx,cy){if(chBlS!==mapSeed||chBl.size>4000){chBl=new Map();chBlS=mapSeed}const k=chK(cx,cy);let a=chBl.get(k);if(a)return a;a=[];if(!(cx>=0&&cy>=0&&cx*CS<HW&&cy*CS<HH)){const r=chRand(cx,cy,1),n=Math.round(11*vnoise(cx+.5+(mapSeed%991),cy+.5,2.7));for(let i=0;i<n;i++)a.push([(cx+r())*CS,(cy+r())*CS,1+r()*2.6])}chBl.set(k,a);return a}
 const CH_ORE=['io','co','coal','io','co','io','coal','co','io','co','coal','io','co','io']; // the same mix as in the starting area
-let chNd=new Map(),chNdS=null;function chNodes(cx,cy){if(chNdS!==mapSeed||chNd.size>4000){chNd=new Map();chNdS=mapSeed}const k=chK(cx,cy);let a=chNd.get(k);if(a)return a;a=[];const r=chRand(cx,cy,2),n=2+(r()<.4),level=q=>{for(let j=-2;j<=2;j++)for(let i=-2;i<=2;i++)if(plK(q[0]+i,q[1]+j))return false;return true},free=q=>!plK(q[0]-2,q[1]-2)&&!plK(q[0]+2,q[1]-2)&&!plK(q[0]-2,q[1]+2)&&!plK(q[0]+2,q[1]+2);
+// before v2.71 every chunk had two or three deposits, each on its own. Chunks somebody had built in by then keep them (RG.solo), and so does the flat land of the oldest saves
+function chSolo(cx,cy){const k=chK(cx,cy);let a=[];const r=chRand(cx,cy,2),n=2+(r()<.4),level=q=>{for(let j=-2;j<=2;j++)for(let i=-2;i<=2;i++)if(plK(q[0]+i,q[1]+j))return false;return true},free=q=>!plK(q[0]-2,q[1]-2)&&!plK(q[0]+2,q[1]-2)&&!plK(q[0]-2,q[1]+2)&&!plK(q[0]+2,q[1]+2);
  for(let t=0;t<40&&a.length<n;t++){const x=cx*CS+7+Math.floor(r()*(CS-14)),y=cy*CS+7+Math.floor(r()*(CS-14)),q=[x,y,CH_ORE[Math.floor(r()*CH_ORE.length)],3000+Math.floor(r()*2000)];if(!a.some(o=>Math.hypot(o[0]-x,o[1]-y)<14)&&(!RG.on||level(q)))a.push(q)}if(!RG.on)a=a.filter(free);else if(RG.dep&&!RG.keep.has(k))for(const q of a){const w=rgW(q[0]+.5,q[1]+.5);let t=0;for(let i=1;i<=RG_N;i++)if(w[i]>.7)t=i;if(t){q[2]=RG_ORE[t];break}} // the first deposit of a chunk is the region's own mineral
+ return a}
+// Deposits stand in clusters of one kind (v2.71; user: "cluster ore nodes (except starting 3)"). A block of 2 x 2 chunks has two clusters in two of its chunks (one where little of the block is left beside the plateau):
+// the region's own mineral, and iron, copper or coal. The kinds go through CH_ORE from block to block, so that none is ever far away. As much ore as before in all.
+const ORC={gap:7,step:3,R:13,own:[3,6],ore:[4,8]}; // tiles between neighbours, and how much more at most; from the first deposit to the last; deposits in a cluster [fewest, most]
+// n places round x, y, each beside one that is there already
+function clGrow(r,x,y,n,ok){const a=[[x,y]];for(let t=0;t<90&&a.length<n;t++){const o=a[Math.floor(r()*a.length)],b=r()*2*PI,d=ORC.gap+.5+r()*ORC.step,u=Math.round(o[0]+Math.cos(b)*d),v=Math.round(o[1]+Math.sin(b)*d);if(Math.hypot(u-x,v-y)<=ORC.R&&a.every(p=>Math.hypot(p[0]-u,p[1]-v)>=ORC.gap)&&ok(u,v))a.push([u,v])}return a}
+const clH=(x,y)=>gY((x+.5)*S,(y+.5)*S),clFlat=(x,y)=>{for(let j=-2;j<=2;j++)for(let i=-2;i<=2;i++)if(plK(x+i,y+j))return false;return true};
+// the clusters of one block: chunk number -> its deposits. The chunk that may hold a ruin comes last (99-ruins.js)
+function clBlock(bx,by){const r=chRand(bx,by,3),out=new Map(),left=[],A=[[0,0],[1,0],[0,1],[1,1]].map(([a,b])=>[bx*2+a,by*2+b,r()]).filter(c=>!rgHome(c[0],c[1])&&!RG.solo.has(chK(c[0],c[1]))),big=c=>typeof ruKind==='function'&&ruKind(c[0],c[1])&&!ruPod(ruKind(c[0],c[1]))?1:0;
+ A.sort((a,b)=>big(a)-big(b)||a[2]-b[2]);const want=A.length>2?2:Math.min(1,A.length);let own=false,m=mod(bx+5*by+mapSeed,CH_ORE.length);
+ const kind=(t,c,a)=>{if(t)own=true;const o=t?RG_ORE[t]:CH_ORE[m++%CH_ORE.length];out.set(chK(c[0],c[1]),a.map(p=>[p[0],p[1],o,3000+Math.floor(r()*2000)]))};
+ for(const c of A){if(out.size>=want)break;const x0=c[0]*CS,y0=c[1]*CS;let best=null,bt=0;
+  for(let n=0;n<40&&(!best||best.length<3);n++){const x=x0+7+Math.floor(r()*(CS-14)),y=y0+7+Math.floor(r()*(CS-14));if(!clFlat(x,y))continue;const w=rgW(x+.5,y+.5);let t=0;if(!own)for(let i=1;i<=RG_N;i++)if(w[i]>.7)t=i;const z=t?ORC.own:ORC.ore,h=clH(x,y);
+   const a=clGrow(r,x,y,z[0]+Math.floor(r()*(z[1]-z[0]+1)),(u,v)=>u>=x0+5&&v>=y0+5&&u<x0+CS-5&&v<y0+CS-5&&clFlat(u,v)&&Math.abs(clH(u,v)-h)<.3&&(!t||rgW(u+.5,v+.5)[t]>.7));if(!best||a.length>best.length){best=a;bt=t}}
+  if(best&&best.length>2)kind(bt,c,best);else if(best)left.push([bt,c,best])}
+ left.sort((a,b)=>b[2].length-a[2].length);for(const[t,c,a]of left)if(out.size<want)kind(own?0:t,c,a); // cramped land: better a small one than none
+ return out}
+let chNd=new Map(),chNdS=null;function chNodes(cx,cy){if(chNdS!==mapSeed||chNd.size>4000){chNd=new Map();chNdS=mapSeed}const k=chK(cx,cy);let a=chNd.get(k);if(a)return a;
+ if(!RG.on||!RG.dep||RG.solo.has(k))a=chSolo(cx,cy);else{const bx=Math.floor(cx/2),by=Math.floor(cy/2),b='b'+chK(bx,by);let q=chNd.get(b);if(!q)chNd.set(b,q=clBlock(bx,by));a=q.get(k)||[]}
  chNd.set(k,a);return a}
 function chRock(x,y){if(plK(x,y))return false;const cx=Math.floor(x/CS),cy=Math.floor(y/CS);for(const n of chNodes(cx,cy))if(Math.abs(n[0]-x)<=2&&Math.abs(n[1]-y)<=2)return false;const j=(hash(y*7919+x*31)-.5)*.9;
  for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++)for(const q of chBlobs(cx+a,cy+b))if(Math.abs(q[0]-x)<5&&Math.abs(q[1]-y)<5&&Math.hypot(x+.5-q[0],y+.5-q[1])<q[2]+j)return true;return false}
