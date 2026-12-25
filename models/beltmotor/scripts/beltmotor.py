@@ -1,4 +1,4 @@
-"""Belt motor (look B, a gate over the belt) and the light on driven belts (look B, a long bar), cut into the parts the game moves by itself.
+"""Belt motor (look B, a gate over the belt) and the light on driven belts (look B, a long bar, made thinner as the user asked), cut into the parts the game moves by itself.
 Shapes and materials: models/options/scripts/opt_drive.py and opt_lamp.py. Decimetres, one 1 m lane, x across, y along, z up.
 body stands still; drum (with the upper cogs) and cogs (the lower pair) lie on their own axis, y 0 z 0; chain is one run of links, y 0; lamp stands on the rail top at the origin."""
 import math
@@ -37,5 +37,12 @@ def s_chain():
     return b
 
 
-SHAPES = dict(body=s_body, drum=s_drum, cogs=s_cogs, chain=s_chain, lamp=lamp_B)
+def s_lamp():      # lamp_B at little more than half the width, with slim clamps
+    b = B(); b.hull([(x, y, z) for y in (-3.4, 3.4) for x, z in ((-.34, -.12), (.34, -.12), (.34, .07), (-.34, .07))], 'dark', .04)
+    b.lathe([(-3.2, .15, 'cool_go'), (-3.12, .19, 'cool_go'), (3.12, .19, 'cool_go'), (3.2, .15, 'cool_go')], seg=14, ax='y', c=(0, 0, .25))
+    for y in (-3.2, 3.2): b.hull([(x, y+s, z) for s in (-.26, .26) for x, z in ((-.37, 0), (.37, 0), (.29, .4), (.16, .5), (-.16, .5), (-.29, .4))], 'steel', .05)
+    b.hull([(x, s, z) for s in (-.1, .1) for x, z in ((-.32, 0), (.32, 0), (.26, .42), (.14, .49), (-.14, .49), (-.26, .42))], 'steel_e', .03); return b
+
+
+SHAPES = dict(body=s_body, drum=s_drum, cogs=s_cogs, chain=s_chain, lamp=s_lamp)
 CON['bmot'] = lambda: [part(k, SHAPES[k](), 'root', (i*1.2, 0, 0)) for i, k in enumerate(SHAPES)]; INFO['bmot'] = {}; RIG['bmot'] = lambda a, b, t: None
