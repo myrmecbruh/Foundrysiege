@@ -1002,7 +1002,10 @@ Test: node dev/world-test.js [dir] [screenshot prefix].
 - Disassemble on a motor or its ghost gives the heavy motor back and leaves the belt.
 - Models: models/beltmotor (README), tx/bmot_*. Toolbar picture: models/tool_icons/scripts/bmot_icon.py. Test: dev/beltmotor-test.js . [screenshot prefix].
 
-## v2.66 – foundation under frames on bare ground (user, Dec 25: "frames on bare ground get a foundation"; look A picked)
+## v2.66: a destroyed fabricator raises Threat
+- User (Dec 25): "I assume destroying a fabricator will raise threat" [gospel]. How much is [slop]: TR.thr (3) times the size of its land, 3 to 7, kept in TR.st[key].thr. The ones at the ramps add nothing: they come back.
+
+## v2.67 – foundation under frames on bare ground (user, Dec 25: "frames on bare ground get a foundation"; look A picked)
 - js/68-foundation.js, js/67-foundation-data.js, tx/found_*; sources models/foundation. Looks only: no cost, no rule, not saved, you walk over it [slop].
 - onBare(b) = does this frame get one (not over ore, those have stilts). Anything new a frame can stand on, such as built floors, is added there.
 - Made of 1 m edges and outer corners along the frame's own tiles, 29 cm outwards, top 13 cm. An edge is left out where laneAt, a ground port, stone, ore, a slope or deep liquid is (fndFree). fndOf(b) keeps the list for a quarter second. Not drawn beyond 70 m.

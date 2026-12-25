@@ -1,4 +1,4 @@
-// ---------- frames on bare ground get a foundation (v2.66) ----------
+// ---------- frames on bare ground get a foundation (v2.67) ----------
 // An armoured skirt round the foot of a frame, bolted down by clamps (user's pick A). Looks only: no cost, no rule, nothing saved. Models: 67-foundation-data.js and tx/found_*, made by models/foundation.
 // lip = 1 m of edge, reaching 29 cm out of the frame's own tiles (lipb: the same with other wear), cnr = outer corner.
 const FNK={},FNFAR=70; // drawing keys; no foundation is drawn further off than this (metres)
