@@ -43,7 +43,7 @@ function groundTick(){if(!splatTex){splatTex=gl.createTexture();MG.sp=gl.createT
 let gvTodo=[];
 // does n push items into belt b? A frame does through an output port that faces b's lane.
 function feeds(n,b,dp){if(!n||n.dead)return false;const h=evIn(b);if(b.sl&&(b.lx-DX[b.d]!==n.lx||b.ly-DY[b.d]!==n.ly)&&!FR[n.t])return false; // a ramp only takes from behind
- if(n.t==='belt')return n.lx+DX[n.d]===b.lx&&n.ly+DY[n.d]===b.ly&&evOut(n)===h;
+ if(n.t==='belt'||n.t==='bmot')return n.lx+DX[n.d]===b.lx&&n.ly+DY[n.d]===b.ly&&evOut(n)===h;
  if(FR[n.t])return !n.ghost&&n.mods.some(m=>m.k==='out'&&!m.ghost&&portH(n,m)===h&&!(b.sl&&m.face!==b.d)&&portLane(n,m).join()===b.lx+','+b.ly);
  if(h||n.t!=='junc'&&n.t!=='split')return false;const dx=b.lx-n.lx,dy=b.ly-n.ly;if(Math.abs(dx)+Math.abs(dy)!==1||(b.t==='belt'&&b.lx+DX[b.d]===n.lx&&b.ly+DY[b.d]===n.ly))return false;
  return n.t==='split'||((dp|0)<=3&&feeds(laneAt(n.lx-dx,n.ly-dy),n,(dp|0)+1))}
