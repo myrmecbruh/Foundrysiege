@@ -31,7 +31,7 @@ function hamPut(q){if(!HAM.ok||!TXR.tex.hammer)return false;const[F,R,U]=q.M=ham
 function hamJets(q,dt){const M=q.M||hamAxes(q),C=[1,.6,.26],E=[1,.92,.72],k=q.k||0,m=q.main||0,g=gY(q.p[0],q.p[2]),low=Math.max(0,1-(q.p[1]-g)/22);SPT=1;
  try{if(zhReady())for(const s of[1,-1]){if(k>.03)for(const[x,y,z]of HAM_LIFT)for(const[w,c]of[[.75,C],[.4,E]])mfJet('mz_jet',hamP(q,M,[x,y*s,z]),M[2].map(v=>-v),4.6*k*(.85+zhR()*.3),w*(.5+.5*k),c,.95,.05);
    if(m>.03)for(const[x,y,z,r]of HAM_JET)for(const[w,c]of[[1.05,C],[.55,E]])mfJet('mz_jet',hamP(q,M,[x,y*s,z]),M[0].map(v=>-v),7*r*m*(.85+zhR()*.3),w*r*(.5+.5*m),c,.95,.05)}
-  if(k>.03)dlHold(hamP(q,M,[0,0,-1]),30,C,5*k*(.9+zhR()*.2));if(m>.1)dlHold(hamP(q,M,[-14,0,5]),24,C,4*m)}finally{SPT=0}
+  if(k>.03)dlHold(hamP(q,M,[0,0,-1]),30,C,3.2*k*(.9+zhR()*.2));if(m>.1)dlHold(hamP(q,M,[-14,0,5]),24,C,4*m)}finally{SPT=0}
  q.n=(q.n||0)+dt*38*k*low;const b=Math.max(.2,Math.min(1,.18+.82*(EF.day??1)));while(q.n>1){q.n--;const a=Math.random()*6.283,v=wrR(4,12)*k*low,c=wrR(.26,.36)*b;wfxAdd(0,q.p[0]+wrR(-8,9)+Math.cos(a)*2,wrR(.3,.9),q.p[2]+wrR(-2.5,2.5)+Math.sin(a)*2,Math.cos(a)*v,wrR(.3,1.4),Math.sin(a)*v,wrR(1.6,2.8),wrR(.8,1.4),wrR(2.4,4.2),[c,c*.8,c*.64])}}
 // puffs at a true height
 const hamPuff=(k,p,v,t,a,b,c)=>wfxAdd(k,p[0],p[1]-gY(p[0],p[2]),p[2],...v,t,a,b,c);
@@ -90,7 +90,7 @@ function hamIntro(say){const c=[hq.cx*S,hq.cy*S],g=gY(...c),D=hamDir(),dx=Math.c
  const at=t=>{const u=Math.max(0,t-7.8);return[1.55*Math.max(0,t-6.4)**2,5.6*u*u]},[hh,hd]=at(HAM_HIT),H=[c[0]+dx*hd,g+hh,c[1]+dz*hd];
  const n=Math.hypot(dx*.75+sx,dz*.75+sz),wx=(dx*.75+sx)/n,wz=(dz*.75+sz)/n,A=[H[0]-wx*14,H[2]-wz*14];
  const cam=flyCam(27,a=>{const q=Math.cos(a-D);return Math.abs(q+.86)*22});let ended=false;
- const end=()=>{if(ended)return;ended=true;removeEventListener('keydown',skip,true);removeEventListener('pointerdown',skip,true);HAM.pose=null;HAM.foe=null;flyStop();HQD.open=[1,1];HAM.see0=1;if(say)say();toast('The Tide has knocked the <b>Hammer</b> out of the sky. It went down to the <b>'+hamWind()+'</b>. The <b>Anvil</b> is all you have now',1)};
+ const end=()=>{if(ended)return;ended=true;removeEventListener('keydown',skip,true);removeEventListener('pointerdown',skip,true);HAM.pose=null;HAM.foe=null;flyStop();HQD.open=[1,1];if(say)say();toast('The Tide has knocked the <b>Hammer</b> out of the sky. It went down to the <b>'+hamWind()+'</b>. The <b>Anvil</b> is all you have now',1)};
  const skip=e=>{const F=SHP.fly;if(!F||e.repeat)return;e.stopPropagation();e.preventDefault();if(F.t<F.len-.65&&!(F.wait&&F.wait()))F.t=F.len-.65};addEventListener('keydown',skip,true);addEventListener('pointerdown',skip,true);
  const t0=performance.now();HQD.open=[0,0];
  flyStart({len:HAM_LEN,cam,dark:1,intro:1,note:(isTouch()?'Tap':'Any key')+' to skip',done:end,wait:()=>!(HAM.ok&&TXR.tex.hammer&&FOE.K.tide)&&performance.now()-t0<9000,doors:t=>plS(7,8.4,t),run(F,dt){const t=F.t,ev=(k,f)=>{if(!F[k]&&t<HAM_LEN-.7){F[k]=1;f()}};let look;F.shake=Math.max(0,F.shake-dt*1.6);HAM.foe=null;
