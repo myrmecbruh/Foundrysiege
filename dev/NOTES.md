@@ -994,3 +994,6 @@ Test: node dev/world-test.js [dir] [screenshot prefix].
 - world-test's "running never stutters" fails in the cloud on one frame of 1500 (about 70 ms), also in v2.59.
 - vor, h2 and vn work out shared parts once: same numbers, less work.
 - Gladiator's screen runs at 100 Hz, so 100 fps is the most it can show.
+
+## v2.65 – ruins further out (user, Dec 25: "Further out!" [gospel]; the metres are [slop])
+- RU.from in js/99-ruins.js: no ship or outpost within 800 m of the HQ, no pod within 450 m (before: from about 300 m). GEN_V 15: in older saves the nearer ones go, what was found in them stays.
