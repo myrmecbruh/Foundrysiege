@@ -872,3 +872,18 @@ Test: node dev/world-test.js [dir] [screenshot prefix].
 - Phones and tablets only (pointer: coarse): js/06-lean-ground.js draws the ground from the pictures of it (GC, now three rings and one for what glows) instead of working it out for every dot; new squares are drawn after the frame, 3 near ones at most. Anything new in the ground shader shows up there by itself if it changes colour, relief, shine or glow (o1 to o3 in js/07-gl.js), but nothing in it can move with time. ?lean=1 shows it on a PC, ?lean=0 the full one on a phone.
 - Also there: lighter models from half the distance (LODK), two layers of noise on rocks, 2x edge smoothing as the standard, and autoStep: under 27 a second for 3 seconds makes the 3D picture coarser, twice at most.
 - Not measured on a real phone. Software rendering of the same two views: 1210 -> 450 ms and 1514 -> 800 ms.
+
+## v2.44 – uses for heavy motor, processor, power cell, ember core (user, Dec 25: work on the to-do list) [slop]
+- js/98-upgrades.js, UPG: a part fitted into a standing module by a button in the machine's panel. Heavy motor: drill, press, drawer at 2x speed and 2x power. Processor: assembler arm 2x, gun mount reach 30 -> 40 m (gunR(b), use it instead of TUR.gun.R). Power cell: battery 400 -> 1200 MJ. Multiplies with the speed motor.
+- m.up on the module: saved, handed back when taken out or disassembled, lost with the module, not in blueprints. No model change: nothing to pick.
+- Ember core: fuel of the generator core, burnt before resin and coal: 120 MW for 10 minutes, no smoke (m.co, CORE_T). It heats the generator as coal does.
+- Test: node dev/upgrades-test.js .
+
+## v2.53 – ruins and artifacts (roadmap phase 5: that they exist is [gospel], everything else here [slop])
+- js/99-ruins.js, placed by ruPlace from rgMarksDo before the landmarks: one ship or outpost in every 2 x 2 chunks, a pod in 10% of the others; room for the hatch is kept free. GEN_V 13; older saves get them except where something was built.
+- Hold the Zapper on the lamp: 6 s (pod 3 s), once. Ship: shcoil, shnav or shnoz, the one found least (for the endings; ruMarks() lists the sites). Outpost: one of six artifacts, afterwards goods. Pod: goods. Ship and outpost: +1 Threat each.
+- An artifact near the HQ is studied in 60 s and sets a factor in BOON (00-core.js): drill 1.25, gun 1.15 (all turrets' reach), weld 2, pow 1.25, map 2, run 1.2. New code for these must multiply by BOON.
+- Seen within 75 m: green marks on map, minimap and compass (lower left glyph of tx/compass.jpg).
+- Drawing: ruDraw queues with txPut and rgLmDraw flushes at once. Left to the next flush they would be drawn with LV=0, hanging in the sky.
+- Art: models/ruins (make_ruins.ps1: Blender bake, Photoshop finish), tx/ruwreck_*, rupost_*, relic_*. The ground plane must not be selected while baking.
+- Test: node dev/ruins-test.js . [screenshot prefix] (1 min).

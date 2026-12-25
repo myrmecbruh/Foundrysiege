@@ -269,7 +269,7 @@ try:
     pr = bpy.context.preferences.addons['cycles'].preferences; pr.compute_device_type = 'OPTIX'; pr.get_devices(); [setattr(d, 'use', d.type == 'OPTIX') for d in pr.devices]; scn.cycles.device = 'GPU'
 except Exception: scn.cycles.device = 'CPU'
 scn.world = bpy.data.worlds.new('w'); scn.world.light_settings.distance = 2.5 if BIG else .12
-if BIG: bpy.ops.mesh.primitive_plane_add(size=200); G = bpy.context.object; G.data.materials.append(M['conc'])
+if BIG: bpy.ops.mesh.primitive_plane_add(size=200); G = bpy.context.object; G.data.materials.append(M['conc']); G.select_set(False)   # still selected, it would be baked over the whole picture
 def bake(nm, ty, spp):
     im = bpy.data.images.new(nm, RES, RES, float_buffer=True, alpha=False); im.colorspace_settings.name = 'Non-Color'
     for m in M.values(): n = m.node_tree.nodes.get('BAKE') or m.node_tree.nodes.new('ShaderNodeTexImage'); n.name = 'BAKE'; n.image = im; m.node_tree.nodes.active = n

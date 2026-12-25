@@ -176,4 +176,4 @@ function rgLmDraw(){if(!RG.on)return;const w=RG_TODO.pop();if(w)rgGrid(w[0],rgPo
    const h=rgBase(m),far=d>m.s*9+60&&RGMIDX[m.parts[0][0]+'_f'],l=far?'_f':d>m.s*2.6+32?'_l':'',c=RG_SURF[sh].c;GB=m.pit?.16:m.t===6&&sh==='l'?.1+m.s*.02:.15+Math.min(.8,m.s*.05);for(const q of m.parts)put(q[0]+l,q[1],h,q[2],q[4],m.tilt[0],m.tilt[1],q[3],q[3],q[3],c,0);
    if(m.wall&&d<m.s+75)rgRise(m,h);
    if(d<m.s+45&&RG_SEAM[m.t]&&rgPics(RG_SEAM[m.t].p)){GB=.22;for(const q of rgSeam(m))if(!grid.get(q[8]))put(d<m.s*.5+18?q[0]:q[0]+'_l',q[1],q[2],q[3],q[5],q[6],q[7],q[4],q[4],q[4],RG_SURF[RG_SEAM[m.t].p].c,0)}}}
- GB=0;if(any){LV=0;dlSet(U);flush('lm',false);LV=-999;dlSet(U)}LAYER=''}
+ GB=0;if(any){LV=0;dlSet(U);flush('lm',false);LV=-999;dlSet(U)}LAYER='';if(RU.q){RU.q=0;txDraw(1);gl.useProgram(prog);dlSet(U)}}// ruins (99-ruins.js) go now: later on the zapper's flush would draw them at height 0

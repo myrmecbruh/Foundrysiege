@@ -29,7 +29,7 @@ const srv=http.createServer((q,r)=>{let u=decodeURIComponent(q.url.split('?')[0]
   // save and load, blueprint settings
   setOpt(sm,'fu','steel');sm.st={steel:3};const at=[sm.x,sm.y],sv=JSON.stringify(svMake());svApply(JSON.parse(sv));const s2=cellB(...at);window.sm=s2;o.save=[s2.fu,s2.st.steel,inv.steel];o.bp=BP_SET.includes('fu');o.name=bpSuggest({m:s2.mods.map(m=>[m.k]),set:{fu:'steel'}},'');
   const old=JSON.parse(sv);for(const q of old.world.blds)if(q&&q.fu)delete q.fu;svApply(old);const s3=cellB(...at);s3.st={io:3};let e=0;try{frameCalc(s3);run(s3,8.2)}catch(x){e=x.message}o.oldsave=[s3.st.fe||0,e];window.sm=s3;setOpt(s3,'fu','steel');
-  o.look=MATS.map(k=>[ITK[k]&&txOK(ITK[k].slice(0,-1)),FAB_H[k]>.5,SCR_CELL.includes(k)].every(Boolean));o.scr2=txOK('scr2');return o});
+  o.look=MATS.map(k=>[ITK[k]&&txOK(ITK[k].slice(0,-1)),FAB_H[k]>.5,SCR_CELL.includes(k)||RU_KEYS.includes(k)].every(Boolean));o.scr2=txOK('scr2');return o});
  console.log(JSON.stringify(r));const eq=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
  ck('plates as before',eq(r.plate,[3,2]),r.plate);ck('steel: 2 iron plates + 1 coal',eq(r.steel.slice(0,4),[6,2,2,2])&&eq(r.steel[4],['coal','fe']),r.steel);ck('one ingredient cannot lock out the other',eq(r.takes,[true,[false,true]]),r.takes);ck('nothing from too little',r.short===0);
  ck('resin: 2 sap',eq(r.resin,[0,2]),r.resin);ck('panel, screen and bar say so',r.panel&&r.screen==='resin'&&r.bar==='resin',[r.panel,r.screen,r.bar]);ck('assembler recipes',Object.keys(r.rec).length===8&&Object.values(r.rec).every(v=>v[0]>=1&&v[1]===1),r.rec);ck('old recipes keep their places',r.old==='am,ic,rod,gear,wire,arm,kit,motor',r.old);
