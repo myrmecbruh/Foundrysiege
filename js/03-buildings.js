@@ -80,6 +80,8 @@ function hurt(t,d){t.hp-=d;t.hit=.1;if(t.hp>0)return;if(t.nest){const k=nests.in
  else if(!t.dead){t.dead=true;kills++}}
 const tgtH=t=>t.nest?t.th||1.5:EH[t.t],tgtX=t=>t.nest?t.cx:t.x,tgtY=t=>t.nest?t.cy:t.y;
 // mh = height of the barrels' hinge. The barrels tilt up and down to the target (b.pit), and shots leave from their tips
+// how far a gun mount shoots, in tiles; a processor adds 10 m (98-upgrades.js)
+function gunR(b){return TUR.gun.R+(b&&b.mods&&b.mods.some(m=>m.k==='gun'&&m.up&&!m.ghost&&!m.ko)?5:0)}
 function gun(b,R,ammo,dt,dmg,mh){b.tc-=dt;b.cd-=dt;if(b.tc<=0||(b.tgt&&(b.tgt.dead||b.tgt.hp<=0))){b.tc=.2;b.tgt=findTarget(b,R,b.pri,mh)}const t=b.tgt;if(!t||t.hp<=0){b.pit=0;return 0}
  const tx=tgtX(t),ty=tgtY(t);b.ang=Math.atan2(ty-b.cy,tx-b.cx);const hi=tgtH(t)+gY(tx*S,ty*S);b.pit=Math.atan2(hi-mh-gY(b.cx*S,b.cy*S),Math.max(.1,Math.hypot(tx-b.cx,ty-b.cy)*S-.22));if(b.cd<=0&&ammo>0){b.cd=TUR.gun.cd;hurt(t,dmg,'gun');b.tf=time;b.fl=[tx*S,hi,ty*S];/* 74-flashes.js draws the shot from the barrels */return 1}return 0}
 const OFFABLE={miner:1,smelter:1,asm:1,gen:1,turret:1,tesla:1,scrub:1};

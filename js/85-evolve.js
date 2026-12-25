@@ -68,7 +68,7 @@ const EV_RUSH=20,EV_SK={t:-9,L:[],flow:null,of:null,key:''};
 function evPacks(){const m=new Map;for(const e of enemies){const p=EN[e.t].pack;e.sp=1;if(!p||e.dead||!e.fam)continue;const q=m.get(e.fam)||[];q.push([e,p,Math.hypot(e.x-hq.cx,e.y-hq.cy)]);m.set(e.fam,q)}
  for(const q of m.values()){const c=q.reduce((a,r)=>a+r[2],0)/q.length;if(c>EV_RUSH)for(const[e,p,d]of q)e.sp=Math.max(1-.65*p,Math.min(1+.15*p,1+p*(d-c)*.06))}}
 // avoiding turrets: the way to the HQ once more, but every tile a standing turret covers is dear. Each one decides at birth, as likely as its gene is strong
-const evGuns=()=>{const o=[];for(const b of blds)if(b.mods&&!b.ghost&&!b.dead){const a=k=>b.mods.some(m=>m.k===k&&!m.ghost&&!m.ko),R=a('gun')?TUR.gun.R:a('arc')?TUR.arc.R:a('flame')?TUR.flame.R:0;if(R)o.push([b.cx,b.cy,R])}return o};
+const evGuns=()=>{const o=[];for(const b of blds)if(b.mods&&!b.ghost&&!b.dead){const a=k=>b.mods.some(m=>m.k===k&&!m.ghost&&!m.ko),R=a('gun')?gunR(b):a('arc')?TUR.arc.R:a('flame')?TUR.flame.R:0;if(R)o.push([b.cx,b.cy,R])}return o};
 function evShy(){const S1=EV_SK;if(Math.abs(time-S1.t)>1){S1.t=time;S1.L=evGuns();const k=S1.L.join(';');if(k!==S1.key){S1.key=k;S1.flow=null}}if(!S1.L.length)return dist;
  if(!S1.flow||S1.of!==dist){const add=new Float32Array(FW*FHH);for(const[x,y,R]of S1.L)for(let j=Math.max(0,Math.floor(y-R)+FM);j<=Math.min(FHH-1,y+R+FM);j++)for(let i=Math.max(0,Math.floor(x-R)+FM);i<=Math.min(FW-1,x+R+FM);i++)if((i-FM+.5-x)**2+(j-FM+.5-y)**2<=R*R)add[j*FW+i]+=3;
   const d=dist;S1.of=d;buildFlow(add);S1.flow=dist;dist=d}return S1.flow}

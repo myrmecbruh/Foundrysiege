@@ -30,7 +30,7 @@ function vmIdle(b,m){if(m.on)return null;const n=MOD[m.k].n,st=b.st,full=stN(b)>
  switch(m.k){case 'drill':return!drillOre(b,m)?n+': the ore under it has run out':full?n+out:null;
   case 'furnace':if(FURN[b.fu])return need(FURN[b.fu].in)||n+out;return st.io||st.co?n+': its plates can\'t leave. Belt them away from an output port':n+': waiting for iron or copper ore';
   case 'press':return need(PRESS[b.pr].in)||n+out;case 'drawer':return need({cu:1})||n+out;case 'arm':return need(REC[b.ar||0].in)||n+out;
-  case 'gencore':return m.fuel>0?null:n+': waiting for coal or resin fuel';case 'gun':return st.am?null:n+': no ammo'}return null}
+  case 'gencore':return m.fuel>0?null:n+': waiting for coal, resin fuel or an ember core';case 'gun':return st.am?null:n+': no ammo'}return null}
 // [colour, headline, what to do about it]
 function vmWhy(b){if(!b||!b.mods||b.dead)return null;if(b.ghost)return['idle','Not built yet','Hold the Zapper on it to weld the frame, then its modules.'];
  const L=vmLive(b),hk=b.mods.filter(m=>m.k==='power'),rl=L.some(m=>m.k==='relay'),up=hk.filter(m=>L.includes(m)),uses=b.mods.some(m=>MOD[m.k].pow||m.k==='gencore');
