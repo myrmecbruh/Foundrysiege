@@ -932,3 +932,9 @@ Test: node dev/world-test.js [dir] [screenshot prefix].
 - Ferrofluid (FLUID.ferro) goes only into water jackets: machines run at 2 times instead of 1.5 (HEAT.wet), 10 a minute. A jacket's port takes water or ferrofluid, whatever its line carries (flJack, flPortK, flTakes); fillers and emptiers don't take it.
 - Wading in lava still does nothing.
 - Tests: dev/water-test.js (what a pump draws), dev/fluid-test.js (jacket).
+
+## vNEXT – ammo through a junction counts, sound tests brought up to date
+- Tutorial: deliveries into the HQ counted only from a belt. With a junction or router as the last piece, the ammo step never ended (map 273173543). Now every kind of lane piece counts.
+- tutorial-test.js looks for the router spot past junctions too (map 18318844).
+- dev/nodraw.js switches off the draw calls in tests that don't look at the picture: loading no longer runs out of time. sound, mixer, water-sound, sound-cost and sound-world tests use it. Run them one at a time: together they run out of memory, and held-trigger checks flicker.
+- Those tests knew an older game: a saved game asks before a new one starts, aim must add gY() out in the regions, the menu button pauses, raised inputs need IVH, the ending is endShow().

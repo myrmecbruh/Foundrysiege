@@ -98,7 +98,7 @@ function tutEnd(how){TUT.on=false;try{localStorage.setItem('fs-tut',how==='done'
  if(how==='done')toast('Tutorial done. The next goal is on top of the screen; far out waits the enemy core. Ready for a bigger fight? '+(isTouch()?'Tap Taunt under the minimap':KL('n')+' calls the next raid at once'))}
 // counters: hand-mined ore, belt deliveries into the HQ, plates the smelter makes, ammo the arm makes
 const _tutFire=fire;fire=function(){const n=()=>(inv.io||0)+(inv.co||0),h=n();_tutFire.apply(this,arguments);if(n()>h)TUT.mined++};
-const _tutAccept=accept;accept=function(t,item,sx,sy){const r=_tutAccept(t,item,sx,sy);if(r&&t===hq){const s=laneAt(sx,sy);if(s&&s.t==='belt'){TUT.belted++;if(item==='am')TUT.amIn++;if(item==='coal')TUT.coalIn++;if(item in TUT.oreIn)TUT.oreIn[item]++}}return r};
+const _tutAccept=accept;accept=function(t,item,sx,sy){const r=_tutAccept(t,item,sx,sy);if(r&&t===hq){const s=laneAt(sx,sy);if(s&&BELTY[s.t]&&s.t!=='pipe'){/* a junction or router may be the last piece before the HQ */TUT.belted++;if(item==='am')TUT.amIn++;if(item==='coal')TUT.coalIn++;if(item in TUT.oreIn)TUT.oreIn[item]++}}return r};
 let tutIn=false;const _tutFA=frameAccept;frameAccept=function(){tutIn=true;try{return _tutFA.apply(this,arguments)}finally{tutIn=false}};
 const _tutSt=stAdd;stAdd=function(b,k,n){const r=_tutSt(b,k,n);if(r&&!tutIn&&TUT.on&&b.mods){if((k==='fe'||k==='cu')&&tutHas(b,'furnace',1))TUT.pl[k]+=n||1;if(k==='am'&&tutHas(b,'arm',1))TUT.am+=n||1}return r};
 // "Lay them out for me": ghosts the missing modules where the preset puts them (the player still pays and welds each one)
