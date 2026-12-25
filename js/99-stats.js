@@ -1,6 +1,6 @@
 // ---------- expanding without end (roadmap phase 7) [gospel: one of the three endings; how it plays is Claude's choice, slop]: numbers of this world and milestones ----------
 // Esc > Statistics. Each track (ST_TR) has steps; passing one says so once and is dated in the save. After its last listed step a track goes on by doubling, so it never ends.
-// Counted from v2.47 on: fabricators destroyed, machines lost, liquid metal, farthest walk, best Threat of this world. All kept in END.st (saved with SV_W.ending).
+// Counted from v2.49 on: fabricators destroyed, machines lost, liquid metal, farthest walk, best Threat of this world. All kept in END.st (saved with SV_W.ending).
 const stNew=()=>({best:0,fab:0,lost:0,lm:0,far:0,ms:{},d:{}}),stNum=v=>Math.floor(v).toLocaleString('en'),stKm=m=>m<995?Math.round(m/10)*10+' m':+(m/1000).toFixed(m<9950?1:0)+' km';
 const ST=()=>END.st||(END.st=stNew());
 let stLand=()=>{if(ST.rev!==MP.rev){ST.rev=MP.rev;let n=0;for(const a of MP.seen.values())for(let i=0;i<a.length;i++)n+=a[i];ST.land=n*(MPC*S)**2/1e6}return ST.land||0}; // km² uncovered on the map
