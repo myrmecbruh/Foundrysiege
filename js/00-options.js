@@ -8,7 +8,7 @@ try{const s=JSON.parse(localStorage.getItem('fs-opt')||'{}'),R={res:[.5,1.5],aa:
 function optSave(){try{localStorage.setItem('fs-opt',JSON.stringify(OPT))}catch(e){}}
 // Every key the game listens to, by its standard key. New hotkeys need a line here and KL('x') wherever their letter is shown.
 const KEYS=[['Move',[['w','Forward'],['s','Back'],['a','Left'],['d','Right'],[' ','Jump'],['shift','Run']]],
- ['Tools',[['f','Zapper'],['1','Conveyor'],['2','Frame'],['3','Module'],['4','Blueprint'],['5','Wall'],['6','Router'],['7','Junction'],['8','Pipe'],['x','Disassemble'],['b','Build menu'],['r','Rotate'],['h','Flip'],['e','Next option or shape'],['t','Machine on / off']]],
+ ['Tools',[['f','Zapper'],['1','Conveyor'],['2','Frame'],['3','Module'],['4','Blueprint'],['5','Wall'],['6','Router'],['7','Junction'],['8','Pipe'],['9','Belt motor'],['x','Disassemble'],['b','Build menu'],['r','Rotate'],['h','Flip'],['e','Next option or shape'],['t','Machine on / off']]],
  ['Base',[['c','Craft missing parts'],['g','Pack parts'],['tab','Backpack'],['m','Map'],['v','Next view'],['n','Taunt next raid'],['p','Pause'],['`','Debug panel']]]];
 const KEY_N={' ':'Space',shift:'Shift',tab:'Tab',arrowup:'↑',arrowdown:'↓',arrowleft:'←',arrowright:'→',backspace:'Backspace',enter:'Enter',capslock:'Caps'};
 const keyName=k=>KEY_N[k]||(k.length===1?k.toUpperCase():k[0].toUpperCase()+k.slice(1));

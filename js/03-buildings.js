@@ -1,7 +1,7 @@
 // ---------- buildings ----------
 function fpOf(t,d){const f=FP[t]||[1,1];return d%2===0?[f[1],f[0]]:[f[0],f[1]]}
 function mk(t,x,y,d){const[fw,fh]=fpOf(t,d);const b={t,x,y,d,fw,fh,hp:DEF[t].hp,mhp:DEF[t].hp,cx:x+fw/2,cy:y+fh/2,work:false,cd:0,out:0,ot:null,prog:0,hit:0,anim:0,cv:0};
- if(t==='belt'||t==='split'){b.it=null;b.p=0;b.k=0}if(t==='junc')b.ln=[null,null];if(t==='smelter'){b.n=0;b.in=null}if(t==='asm'){b.r=0;b.inv={fe:0,cu:0}}if(t==='miner')b.ni=(y+1)*W+x+1;
+ if(t==='belt'||t==='split'||t==='bmot'){b.it=null;b.p=0;b.k=0}if(t==='junc')b.ln=[null,null];if(t==='smelter'){b.n=0;b.in=null}if(t==='asm'){b.r=0;b.inv={fe:0,cu:0}}if(t==='miner')b.ni=(y+1)*W+x+1;
  if(t==='gen'){b.coal=0;b.burn=0}if(t==='turret'){b.am=0;b.ang=-1.57;b.tc=0;b.tgt=null;b.pri='near'}if(BELTY[t]){b.lx=Math.round(x*2);b.ly=Math.round(y*2)}b.off=false;if(t==='smelter')b.sel='auto';if(t==='gen')b.mode='always';if(t==='split'){b.mode='even';b.filt='fe'}if(t==='uplink')b.n=0;return b}
 const cellB=(x,y)=>grid.get(y*W+x);
 // belts, routers and junctions live on their own 1 m lane grid, two lanes to a 2 m tile each way (see 35-lanes.js).

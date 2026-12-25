@@ -1,4 +1,4 @@
-// uses for heavy motor, processor, power cell and ember core (v2.44), relays and belts (v2.52): speed, power, reach, storage, fuel, handing back, saves. usage: node dev/upgrades-test.js [game dir] [screenshot]
+// uses for heavy motor, processor, power cell and ember core (v2.44), relays (v2.52): speed, power, reach, storage, fuel, handing back, saves. Belt motor: dev/beltmotor-test.js. usage: node dev/upgrades-test.js [game dir] [screenshot]
 const {chromium}=require('playwright'),fs=require('fs'),path=require('path'),http=require('http');const dir=path.resolve(process.argv[2]||'.'),shot=process.argv[3];
 const T={'.html':'text/html','.js':'text/javascript','.css':'text/css','.webp':'image/webp','.png':'image/png','.jpg':'image/jpeg'};
 const srv=http.createServer((q,r)=>{let u=decodeURIComponent(q.url.split('?')[0]);if(u==='/')u='/index.html';fs.readFile(path.join(dir,u),(e,d)=>{if(e){r.writeHead(404);r.end();return}r.writeHead(200,{'content-type':T[path.extname(u)]||'application/octet-stream'});r.end(d)})}).listen(0,async()=>{
@@ -20,19 +20,11 @@ const srv=http.createServer((q,r)=>{let u=decodeURIComponent(q.url.split('?')[0]
    const w=q=>{const p=slotW(q,q.mods[0].vx[0]);return[p[0],p[2]]},HX=hq.cx*S,HZ=hq.cy*S;const A=at(28),B=at(48),a=w(A),b=w(B);const dHQ=Math.hypot(b[0]-HX,b[1]-HZ),dAB=Math.hypot(a[0]-b[0],a[1]-b[1]);
    const look=()=>{buildNets();for(const q of[A,B]){q.npf=0;const N=pnets.find(n=>n.frames.has(q));q.npf=N&&N.hq?1:0}return[A.npf,B.npf,pwGap(b[0],b[1],relR(B.mods[0]),pwSources(B))<=0]};
    o.rel=[dHQ,dAB,look()];inv.cell=1;setOpt(A,'upg','0');o.rel.push(look());setOpt(A,'upg','0');inv.cell=1;setOpt(B,'upg','0');o.rel.push(look());setOpt(B,'upg','0');o.rel.push(look());pack.cell=0}
-  // belts: a straight line of 46, fed at one end and emptied at the other
-  {const X0=(hq.cx+14|0)*2,Y=(hq.cy+24|0)*2;for(let y=-2;y<6;y++)for(let x=-2;x<26;x++){const i=(Y/2+y)*W+X0/2+x,q=grid.get(i);if(q)destroy(q,true);rock.set(i,0);ore.set(i,null)}
-   const L=[];for(let i=0;i<46;i++){const q=place('belt',(X0+i)/2,Y/2,0,true);if(q)L.push(q)}for(const q of L){q.ghost=0;q.paid=1}orderDirty=flowDirty=true;const e=L[L.length-1],rate=(a,z,s)=>{for(const q of L){q.it=null;q.p=0}let n=0,lost=0,fed=0;for(let i=0;i<s*60;i++){if(!L[a].it){L[a].it='fe';L[a].p=0;L[a].iv=0;fed++}step(1/60);if(L[z].it&&L[z].p>=1){L[z].it=null;L[z].p=0;if(i>=s*30)n++}}return n*120/s};
-   o.n=L.length;P.x=e.cx*S;P.z=e.cy*S+4;pack.servo=0;inv.servo=0;o.b0=rate(5,40,40);setOpt(L[22],'drv','1');o.bNone=!!L[22].drv;pack.servo=1;setOpt(L[22],'drv','1');o.bPaid=pack.servo|0;o.fast=L.filter(q=>q._fast===2).length;o.ends=[L[1]._fast|0,L[2]._fast,L[42]._fast,L[43]._fast|0];o.b1=rate(5,40,40);
-   const bs=JSON.parse(JSON.stringify(svMake()));const txt=JSON.stringify(bs);o.bs=[/"drv":1/.test(txt),/_fast/.test(txt)];sel=L[22];
-   setOpt(L[22],'drv','1');o.bBack=[pack.servo,L[22].drv,L[21]._fast|0];setOpt(L[22],'drv','1');const p0=pack.servo|0;refundParts(L[22]);o.bGrind=[p0,pack.servo]}
   svApply(JSON.parse(sv));const p2=cellB(...at);o.save=[M(p2,'press').up,M(p2,'press').mult];sel=p2;inv.servo=inv.proc=inv.cell=1;return o});
  console.log(JSON.stringify(r));const eq=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
  ck('nothing fits without the part',!r.none);ck('heavy motor: twice the rods, twice the power',r.p2[0]===2*r.p1[0]&&r.p2[1]===2*r.p1[1],[r.p1,r.p2]);ck('part is paid, panel says so',r.left===0&&r.panel);ck('taken out: part back, old speed',eq(r.back,[1,0,1]),r.back);ck('disassembling gives it back',r.grind===1,r.grind);
  ck('processor: twice as fast assembler',eq(r.arm,[2,1]),r.arm);ck('processor: gun reaches 40 m',eq(r.gun,[30,40]),r.gun);ck('power cell: three times the storage',eq(r.bat,[1,3])&&r.batKo===0,[r.bat,r.batKo]);
  ck('ember core: 120 MW, 10 minutes, no smoke, then coal again',eq(r.gen.slice(0,3),[120,0,40])&&r.gen[3]&&r.gen[4]===8&&r.gen[5]&&r.fuel===600&&r.gpanel,[r.gen,r.fuel,r.gpanel]);ck('saved and back',eq(r.save,[1,2]),r.save);
  ck('relays 20 m apart do not link, with a power cell in either one they do',r.rel[1]>12&&r.rel[1]<24&&r.rel[0]>38&&eq(r.rel.slice(2),[[1,0,false],[1,1,true],[1,1,true],[1,0,false]]),r.rel);
- ck('belts: 46 laid, heavy motor paid, none without it',r.n===46&&!r.bNone&&r.bPaid===0);ck('drives 20 m each way',r.fast===41&&eq(r.ends,[0,2,2,0]),[r.fast,r.ends]);ck('120 a minute before, 240 after',r.b0>=105&&r.b0<=122&&r.b1>=2*r.b0&&r.b1<=244,[r.b0,r.b1]);
- ck('motor saved, the speed itself is not',eq(r.bs,[true,false]),r.bs);ck('belt motor comes back',eq(r.bBack,[1,0,0])&&eq(r.bGrind,[0,1]),[r.bBack,r.bGrind]);
  if(shot){await pg.evaluate(()=>{window.__stop=0;lastInfo='';sel=blds.find(b=>b.mods&&b.mods.some(m=>m.k==='press'))||sel;P.x=sel.cx*S;P.z=sel.cy*S+5;requestAnimationFrame(()=>{});ui&&0;$('info').innerHTML=framePanel(sel);$('info').style.display='block'});await pg.screenshot({path:shot})}
  console.log(errs.length?errs.join('\n'):'no errors');console.log(fail?fail+' FAILED':'all ok');await b.close();process.exit(fail||errs.length?1:0)});
