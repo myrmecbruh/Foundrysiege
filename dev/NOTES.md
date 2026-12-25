@@ -893,7 +893,11 @@ Test: node dev/world-test.js [dir] [screenshot prefix].
 - Saved: world.ending = END {known, dead, hp, w: wells, won}. Model: models/core/core.py (Blender or pip's bpy) writes js/99-core-data.js: bodies, nerve lines and bone frames for shut, opening, open, dying. The first look is [slop], options for the picker are to come.
 - Test: node dev/endings-test.js . [picture prefix] (1.5 min).
 
-## v2.47: numbers and milestones, playing without end (js/99-stats.js) [slop how it works]
+## v2.47 – the collector drone has its own hum (was the fan sound)
+- m_drone (make/r_liquid.py): three ducted rotors over a sped-down quadcopter recording; 97-drones.js plays it at vol 1, rate from speed and climb. Mixer: Machines, "Collector drone".
+- NOTE for sound work: 50-sound-list.js is now also edited by hand by other threads (aliases with f:, w_raid removed). Do not regenerate it whole with levels.py; add or change single lines.
+
+## v2.48: numbers and milestones, playing without end (js/99-stats.js) [slop how it works]
 - Esc > Statistics. ST_TR = the four tracks (Threat survived, enemies destroyed, land explored, distance) with their steps; past the last listed step a track doubles, so it never ends. A milestone is only said and dated, it gives nothing.
 - Counted in END.st, saved inside world.ending. Saves from before take the steps they already have without a message. endRows() (also on the card of an ending) lists the numbers.
 - Test: node dev/stats-test.js . [picture prefix] (1 min).
