@@ -61,7 +61,7 @@ function loadGame(s){if(!s)return false;const raw=JSON.stringify(s);try{SV.busy=
 // timers that compare against the game clock start over with every game
 {const _svNew=newGame;newGame=function(){_svNew.apply(this,arguments);weldMsgT=0;lastBrown=-99;HQD.warn=-99;if(typeof MU!=='undefined')MU.hold=-99;SV.last=performance.now()}}
 // saves by itself: every minute while no drones are about (at the latest after five), when you pause, and when the page is hidden or closed
-function svTick(){if(!started||over||paused)return;const a=performance.now()-SV.last;if(a>300000||(a>60000&&!enemies.length&&!spawnQ.length))saveGame()}
+function svTick(){if(!started||over||paused)return;const a=performance.now()-SV.last;if(a>300000||(a>60000&&!enemies.some(e=>!e.gd)&&!spawnQ.length))saveGame()}
 setInterval(svTick,2000);addEventListener('pagehide',()=>saveGame());document.addEventListener('visibilitychange',()=>{if(document.hidden)saveGame()});
 $('bP').addEventListener('click',()=>{if(paused)saveGame()});
 {const b=document.createElement('button');b.id='bSv';b.textContent='Save';b.title='Save now (it also saves by itself every minute)';b.onclick=()=>saveGame(1);$('bP').before(b)}
