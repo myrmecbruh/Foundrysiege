@@ -12,7 +12,7 @@ const fabAt=(A,p,turn,k)=>{let B=txAdd(A,p);if(turn)B=txSpin(B,2,[0,0,0],turn);i
 // an item standing in the space of A. unit = item decimetres in units of A; top = world height it is built up to so far (undefined: finished)
 function fabItem(it,A,p,turn,unit,lamp,top){const key=ITK[it];if(!key||!txOK(key.slice(0,-1)))return;const B=fabAt(A,p,turn,unit);txPut(key,B,1,it==='cell'?.1:1,0,0);fabPut(key,B,top===undefined?3:4,lamp,top)}
 // one screen face. A: x = right, z = up, y = into the screen; w x h in units of A. fill 0-1 = how much of the picture is lit, br = brightness (0 = off)
-function scrPut(it,A,w,h,fill,br){const i=SCR_CELL.indexOf(it),two=i>=SCR_ONE,B=A.slice(),K3=i>=SCR_ONE+16,K=K3?SCK3.face:two?SCK2.face:SCK.face;if(!txOK(K3?'scr3':two?'scr2':'scr'))return; // sheets of 16; the first one's last places stay empty
+function scrPut(it,A,w,h,fill,br){const i=SCR_CELL.indexOf(it);if(i<0)return;/* ship parts and artifacts have no screen picture */const two=i>=SCR_ONE,B=A.slice(),K3=i>=SCR_ONE+16,K=K3?SCK3.face:two?SCK2.face:SCK.face;if(!txOK(K3?'scr3':two?'scr2':'scr'))return; // sheets of 16; the first one's last places stay empty
  for(let j=0;j<3;j++){B[j]*=w;B[6+j]*=h}
  const c=i<0?15:two?i-SCR_ONE:i;txPut(K,B,i<0?0:br,fill,0,0);fabPut(K,B,5,0,(c&15)%4,3-((c&15)>>2))}
 // how tall each item is, in decimetres, read from its mesh
