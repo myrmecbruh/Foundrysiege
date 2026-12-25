@@ -9,7 +9,7 @@ const _lnNewGame=newGame;newGame=function(){LG=new TileMap();EVL.clear();beltHal
 const _lnNest=addNest;addNest=function(s){_lnNest(s);const n=nests[nests.length-1];for(let y=n.y-2;y<=n.y+2;y++)for(let x=n.x-2;x<=n.x+2;x++)for(const b of tileLanes(x,y))destroy(b,true)};
 // junctions and routers go down as ghosts like every machine: the parts are paid while welding (v2.21). Put over a belt, the ghost remembers that belt's way (b.und) and
 // keeps its items moving until it is welded, so a running line never stops. A crossing belt waits at a junction ghost instead of spilling onto the line it crosses.
-const LGH={junc:1,split:1},LGH_WT=.8; // seconds of welding: a line can need many of them
+const LGH={junc:1,split:1,bmot:1},LGH_WT=.8; // seconds of welding: a line can need many of them
 const laneCost=t=>t==='belt'&&beltHalf?{}:DEF[t].cost;
 function laneErr(t,x,y){const tx=Math.floor(x),ty=Math.floor(y);const i=ty*W+tx,st=plErr(t,tx,ty);if(st)return st;if(rock.get(i))return rgFoot(tx,ty)?'Landmark in the way':'Rock in the way';if(laneB(x,y))return 'Occupied';if(ore.get(i))return 'Ore node in the way';
  if(wrecks.has(i))return 'Wreck in the way — salvage it first';for(const n of nests)if(n.x>=tx-2&&n.x<tx+3&&n.y>=ty-2&&n.y<ty+3)return 'Too close to a fabricator';if(LGH[t])return null;const c=laneCost(t);return affordP(c)?null:'Need '+costStr(c)}
@@ -27,7 +27,7 @@ const _lnAcc=accept;accept=function(t,item,sx,sy){if(!lgOver(t))return _lnAcc(t,
  if(t.it||(sx===t.lx+DX[d]&&sy===t.ly+DY[d]))return false;t.it=item;t.iv=IVC??Math.random();t.p=0;t.td=d;return true};
 const _lnUpd=upd;upd=function(b,dt){_lnUpd(b,dt);if(!lgOver(b))return;const d=b.und;
  if(b.t==='junc'){const l=b.ln[d%2];if(l&&(l.p=Math.min(1,l.p+dt*BS))>=1&&give(b,l.it,d,l.iv))b.ln[d%2]=null}
- else if(b.it&&(b.p=Math.min(1,b.p+dt*BS))>=1&&give(b,b.it,d,b.iv)){b.it=null;b.p=0}};
+ else if(b.it&&(b.p=Math.min(1,b.p+dt*BS*(b._fast||1)))>=1&&give(b,b.it,d,b.iv)){b.it=null;b.p=0}};
 const _lnDestroy=destroy;destroy=function(b,silent){if(!BELTY[b.t])return _lnDestroy(b,silent);if(b.dead)return;
  const hi=evLow(b);laneOff(b);const k=blds.indexOf(b);if(k>=0)blds.splice(k,1);b.dead=true;flowDirty=true;orderDirty=true;if(sel===b)sel=null;
  if(!silent){burst(b.cx,b.cy,hi+.5,8,'blast',5);if(!hi)wrecks.set(laneKey(b.x,b.y),{of:b.t,x:b.x,y:b.y,d:b.d,fw:b.fw,fh:b.fh,t0:time})}}; // belt rubble only marks the spot: anything can be built over it

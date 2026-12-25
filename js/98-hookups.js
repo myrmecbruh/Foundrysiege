@@ -7,7 +7,7 @@
 // ---- ghosts wear the colour of their family (user, Dec 24: "color-code ghosts") ----
 // txPut's tint numbers: 1 frame, 2 fits, 3 doesn't fit, 4.. = the families of BM_FAM after Frames, in this order (colours: shader of 32-textured.js)
 const GHF=['Power','Logistics','Environment','Research','Defence','Production','Control'],GHF_K={};
-txFam=k=>GHF_K[k]??=k==='junc'||k==='split'||k==='pipe'?5:k==='wall'?8:4+Math.max(0,GHF.indexOf(BM_FAM[bmFamOf(k)]?.n));
+txFam=k=>GHF_K[k]??=k==='junc'||k==='split'||k==='pipe'||k==='bmot'?5:k==='wall'?8:4+Math.max(0,GHF.indexOf(BM_FAM[bmFamOf(k)]?.n));
 // ---- which frames have power, or will have it when all is welded ----
 function ahPow(b){const src=[{hq:1,p:[hq.cx*S,hq.cy*S]}],on=new Set(),wait=[],add=(o,n)=>{on.add(o);for(const q of n)src.push({relay:!!q[2],r:q[2],p:[q[0],q[1]]})};
  for(const o of blds){if(o===b||!o.mods||o.dead||Math.hypot(o.cx-b.cx,o.cy-b.cy)*S>70)continue;const n=pwNodes(o,1);if(!n.length)continue;if(!o.ghost&&o.npf>0)add(o,n);else wait.push([o,n])}
