@@ -78,7 +78,7 @@ function findTarget(b,R,pri,mh){const c=[];for(const e of enemies){const d=(e.x-
  b.blk=false;for(const[,t]of c.concat(n)){if(sees(b,mh,t))return t;b.blk=true}return null}
 function hurt(t,d){t.hp-=d;t.hit=.1;if(t.hp>0)return;if(t.nest){const k=nests.indexOf(t);if(k>=0){nests.splice(k,1);inv.kit+=2;inv.motor+=2;inv.gear+=6;inv.fe+=40;inv.cu+=40;toast('Fabricator destroyed! +2'+ic('kit')+' +2'+ic('motor')+' +6'+ic('gear')+' +40'+ic('fe')+' +40'+ic('cu'));groundDirty=true}}
  else if(!t.dead){t.dead=true;kills++}}
-const tgtH=t=>t.nest?1.5:EH[t.t],tgtX=t=>t.nest?t.cx:t.x,tgtY=t=>t.nest?t.cy:t.y;
+const tgtH=t=>t.nest?t.th||1.5:EH[t.t],tgtX=t=>t.nest?t.cx:t.x,tgtY=t=>t.nest?t.cy:t.y;
 // mh = height of the barrels' hinge. The barrels tilt up and down to the target (b.pit), and shots leave from their tips
 // how far a gun mount shoots, in tiles; a processor adds 10 m (98-upgrades.js)
 function gunR(b){return TUR.gun.R+(b&&b.mods&&b.mods.some(m=>m.k==='gun'&&m.up&&!m.ghost&&!m.ko)?5:0)}
@@ -87,7 +87,7 @@ function gun(b,R,ammo,dt,dmg,mh){b.tc-=dt;b.cd-=dt;if(b.tc<=0||(b.tgt&&(b.tgt.de
 const OFFABLE={miner:1,smelter:1,asm:1,gen:1,turret:1,tesla:1,scrub:1};
 function upd(b,dt){if(b.ghost){b.work=false;b.fpw=b.fsup=b.fpol=0;if(b.hit>0)b.hit-=dt;return}if(FR[b.t]){frameUpd(b,dt);return}if(b.off&&OFFABLE[b.t]){b.work=false;if(b.out>0&&b.ot&&give(b,b.ot,b.d))b.out--;if(b.hit>0)b.hit-=dt;return}
  switch(b.t){
- case 'belt':if(b.it){b.p+=dt*BS;if(b.p>=1){b.p=1;if(give(b,b.it,b.d,b.iv)){b.it=null;b.p=0}}}break;
+ case 'belt':if(b.it){const was=b.p;b.p+=dt*BS*(b._fast||1);if(b.p>=1){const o=b._fast&&was<1?b.p-1:0;b.p=1;if(give(b,b.it,b.d,b.iv)){b.it=null;b.p=0;if(o){const n=laneIn(b.lx+DX[b.d],b.ly+DY[b.d],evOut(b));if(n&&n.t==='belt'&&n._fast&&!n.p)n.p=o}}}}break; // _fast: 98-upgrades.js; the odd bit of a step is carried on, or a fast line loses pace
  case 'junc':for(let a=0;a<2;a++){const l=b.ln[a];if(!l)continue;l.p+=dt*BS*1.5;if(l.p>=1){l.p=1;if(give(b,l.it,l.d,l.iv))b.ln[a]=null}}break;
  case 'split':if(b.it){const td=b.td??b.d;b.p+=dt*BS*1.5;if(b.p>=1){b.p=1;if(b.mode==='even'){for(let k=0;k<3;k++){const dir=(td+[0,1,3][(b.k+k)%3])%4;if(give(b,b.it,dir,b.iv)){b.it=null;b.p=0;b.k=(b.k+k+1)%3;break}}}
   else{const o=b.mode==='over'?[0,3,1]:b.it===b.filt?[0]:(b.k%2?[1,3]:[3,1]);for(const k of o)if(give(b,b.it,(td+k)%4,b.iv)){b.it=null;b.p=0;b.k++;break}}}}break;

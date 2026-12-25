@@ -144,7 +144,7 @@ const _txBld3=bld3;bld3=function(b,T){// junctions and routers: a stronger ghost
  const hit=b.hit>0?.55:0,cx=b.cx*S,cz=b.cy*S,dx=DX[b.d],dz=DY[b.d];let X,Y; // X = model's right, Y = slot y (opposite to the belt's flow for straights)
  if(k==='curve'){X=[dx,dz];const q=b.cv>0?1:-1;Y=[-dz*q,dx*q]}else{X=[-dz,dx];Y=[-dx,-dz]}
  const lv=evOut(b),A=[X[0],0,X[1],Y[0],-(b.sl||0),Y[1],0,1,0,cx-(X[0]+Y[0])/2,lv,cz-(X[1]+Y[1])/2];txPut(k+'0',A,1,1,hit,2);if(b.lv||b.sl)evBits(b,A,k==='curve',hit);
- if(k==='belt'||k==='curve'){const ph=paused?0:(T*BS)%1,c=k==='belt'?1:2;if(!liftLane(b)){txPut(k+'1',A,1,1,hit,2,c,ph);txPut(k+'1',A,1,1,hit,2,c,ph-1)}
+ if(k==='belt'||k==='curve'){const ph=paused?0:(T*BS*(b._fast||1))%1,c=k==='belt'?1:2;if(!liftLane(b)){txPut(k+'1',A,1,1,hit,2,c,ph);txPut(k+'1',A,1,1,hit,2,c,ph-1)}
   // something feeding this belt from the side gets a short bridge over the side rail
   if(k==='belt')for(const sd of[1,3]){const d=(b.d+sd)%4,ux=DX[d],uz=DY[d],n=laneNb(b,d);if(!feeds(n,b)||FR[n.t]&&n.mods.some(m=>m.lift&&m.k==='out'&&portLane(n,m).join()===b.lx+','+b.ly))continue;const w=.85,l=.21,tx=-uz,tz=ux;txPut('belt0',[tx*w,0,tz*w,ux*l,0,uz*l,0,.55,0,cx+ux*.31-tx*w/2,.2+lv,cz+uz*.31-tz*w/2],1,1,hit,2);txPut('belt1',[tx*w,0,tz*w,ux*l,0,uz*l,0,.55,0,cx+ux*.31-tx*w/2,.2+lv,cz+uz*.31-tz*w/2],1,1,hit,2,1,0)}}TXG=0};
 try{if(gl)txInit()}catch(e){console.error('textured models failed:',e);TXR.P=null;TXR.done=true;if(window.__ldCheck)window.__ldCheck()}

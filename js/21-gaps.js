@@ -41,11 +41,11 @@ const _frameUpd=frameUpd;frameUpd=function(b,dt){const F=b.fx,saved=pf;const gat
 // the old frameUpd pushed pf into modules via the global; drills etc. read it through pf, which now carries the frame's network power
 // ---------- power networks ----------
 // nodes: the HQ (reach 14 m), every frame's power hookup and relays. Relays link anything within 12 m; hookups link to hookups within 3 m (touching frames); parts of one frame are linked.
-let pnets=[],pnetT=0;const RELAY_R=12,HQ_R=34; // the HQ powers everything within 34 m, so the guaranteed starting nodes (~30 m) work without poles
-function buildNets(){const nodes=[{hq:1,p:[hq.cx*S,hq.cy*S]}];for(const b of blds){if(!b.mods||b.ghost||b.dead)continue;const live=b.mods.filter(m=>!m.ghost&&!m.ko);for(const m of live)if(m.k==='power'||m.k==='relay'){const w=slotW(b,m.vx[0]);nodes.push({b,m,relay:m.k==='relay',p:[w[0],w[2]],y:w[1]})}}
+let pnets=[],pnetT=0;const RELAY_R=12,HQ_R=34,relR=m=>m&&m.up?RELAY_R*2:RELAY_R/* a power cell doubles a relay's reach, both ways: 98-upgrades.js */; // the HQ powers everything within 34 m, so the guaranteed starting nodes (~30 m) work without poles
+function buildNets(){const nodes=[{hq:1,p:[hq.cx*S,hq.cy*S]}];for(const b of blds){if(!b.mods||b.ghost||b.dead)continue;const live=b.mods.filter(m=>!m.ghost&&!m.ko);for(const m of live)if(m.k==='power'||m.k==='relay'){const w=slotW(b,m.vx[0]);nodes.push({b,m,relay:m.k==='relay',r:relR(m),p:[w[0],w[2]],y:w[1]})}}
  const par=nodes.map((_,i)=>i),f=i=>par[i]===i?i:(par[i]=f(par[i])),u=(a,c)=>{par[f(a)]=f(c)};pnLinks=[];
  for(let i=0;i<nodes.length;i++)for(let j=i+1;j<nodes.length;j++){const A=nodes[i],B=nodes[j],d=Math.hypot(A.p[0]-B.p[0],A.p[1]-B.p[1]);let ok=false;
-  if(A.b&&A.b===B.b)ok=true;else if(A.hq||B.hq){const o=A.hq?B:A;ok=d<=HQ_R||(o.relay&&d<=RELAY_R+4)}else if(A.relay||B.relay)ok=d<=RELAY_R;else ok=d<=3.2;
+  if(A.b&&A.b===B.b)ok=true;else if(A.hq||B.hq){const o=A.hq?B:A;ok=d<=HQ_R||(o.relay&&d<=o.r+4)}else if(A.relay||B.relay)ok=d<=Math.max(A.relay?A.r:0,B.relay?B.r:0);else ok=d<=3.2;
   if(ok){u(i,j);if((A.relay||B.relay||A.hq||B.hq)&&A.b!==B.b)pnLinks.push([A,B])}}
  const nets=new Map();nodes.forEach((n,i)=>{const r=f(i);if(!nets.has(r))nets.set(r,{frames:new Set(),hq:false,stored:0});const N=nets.get(r);if(n.hq)N.hq=true;else N.frames.add(n.b)});
  const old=pnets;pnets=[...nets.values()];// carry battery charge over by matching frames
@@ -63,7 +63,7 @@ function powerStep(dt,legacySup,legacyDem){pnetT-=dt;if(pnetT<=0){pnetT=.5;build
 // ---------- drawing: relay masts, cables, beacons, batteries, arm ----------
 function drawCables(){} // 82-cables.js
 // ---------- toolbar + Inspect ----------
-const poBtn=mkTool('Pole',()=>setTool('pole'),c=>{c.fillStyle='#9aa8ba';c.fillRect(25,14,6,34);c.fillStyle='#e6c84a';c.beginPath();c.arc(28,12,6,0,7);c.fill()});
+const poBtn=mkTool('Pole',()=>setTool('pole'));
 const _setTool3=setTool;setTool=function(t){_setTool3(t);poBtn.classList.toggle('on',t==='pole');if(t==='pole')$('hint').innerHTML=`${DEF.pole.n} — ${costStr(DEF.pole.cost)} · ${DEF.pole.d}`};
 for(const t in tbs){const e=tbs[t].querySelector('.k');if(DEF[t])e.innerHTML=costStr(DEF[t].cost)}poBtn.querySelector('.k').innerHTML=costStr(DEF.pole.cost);
 {const nm=tbs.asm&&tbs.asm.querySelector('div');if(nm)nm.textContent='Assembler'}

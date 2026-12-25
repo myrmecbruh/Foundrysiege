@@ -665,7 +665,6 @@ Test: node dev/world-test.js [dir] [screenshot prefix].
 - Art: models/bottles (Blender + Photoshop), tx/bott_*, js/95-bottles-data.js. Test: `node dev/bottles-test.js . [screenshot prefix]`.
 - Gas tanks come with the first gas (oxygen, nitrogen): same machines, a second kind in BOT_K and a kind on the network N. After that: burner and heat lines (only steel and hotter recipes need heat [gospel]), steam, air, liquid metal.
 
-
 ## v2.15 – screen layout for phones and big screens (user, Dec 24: force landscape on mobile, no overlaps, readable on PC and phone)
 - lay() in index.html sets SCR: W x H in layout units, ui (big PC screens are enlarged, 1.29 at 3440 x 1290), rot (touch screen held upright: the body is turned 90 degrees, because an iPhone page can't lock its orientation). VW, VH stay screen pixels = SCR.W, SCR.H x SCR.ui.
 - Rules for new UI: pointer positions through evP(e), never clientX / clientY; offsetTop / offsetHeight, never getBoundingClientRect; in CSS no @media sizes, vw, vh or env(), but html.ph / .low / .mid / .nar, var(--W), var(--H), var(--st/sr/sb/sl). Text drawn on the picture: fpx(size).
@@ -878,6 +877,48 @@ Test: node dev/world-test.js [dir] [screenshot prefix].
 - m.up on the module: saved, handed back when taken out or disassembled, lost with the module, not in blueprints. No model change: nothing to pick.
 - Ember core: fuel of the generator core, burnt before resin and coal: 120 MW for 10 minutes, no smoke (m.co, CORE_T). It heats the generator as coal does.
 - Test: node dev/upgrades-test.js .
+
+## v2.45 – the HQ smelts faster early on (from the second novice playthrough; [slop], not approved by the user)
+- HQ_SMELT in js/18-parts.js: 30 ore a minute until tier 2, 15 after. [15,15] undoes it (then also the words in the smelter step of 23-tutorial.js).
+- tutorial-test.js on map 1234567: 947 game seconds instead of 1709, waits for belt plates 100 s instead of 310 s.
+- Maps 42 and 7654321 fail in tutorial-test.js with and without this change: "no ramp: far" and "no route" in the copper belt.
+
+## v2.46 – the first ending: the enemy core (roadmap phase 7; user [gospel]: destroy the enemy core, repair the dropship and leave, or expand without end, all three open; everything about how it plays is [slop])
+- js/99-endings.js. The core stands about 1.2 km from the HQ (coreAt(), tiles; the direction comes from the seed) in a block of 2 x 2 chunks kept flat and free. No GEN_V change: rgBlock, wtBlock, rgPit, wtPond, chNodes, chRock and rgMarksDo are wrapped. Saves from before put it where nothing is built (terrain.ck = which place).
+- Three wells feed it. While one stands the core is shut and can't be hurt. Within CORE.wake tiles it sends guards (.35 of Threat, at least 10, own family, e.gd) and lashes at the nearest machines and at you. Left alone for 30 s it mends.
+- The core and wells carry nest:1 and core:1/2 but are NOT in `nests`. Whatever aims or draws targets runs inside coreIn(f), which adds them for that moment. New weapons that loop over `nests` outside upd() need it too.
+- When it falls, all fabricators and enemies die, the next raid is 20 minutes off, endShow('core') shows the card, and the game goes on in the same world (END.dead).
+- The Uplink no longer ends the game: win() marks the core on the compass, minimap and map (endMarks()). Walking within 220 m of it does too.
+- Saved: world.ending = END {known, dead, hp, w: wells, won}. Model: models/core/core.py (Blender or pip's bpy) writes js/99-core-data.js: bodies, nerve lines and bone frames for shut, opening, open, dying. The first look is [slop], options for the picker are to come.
+- Test: node dev/endings-test.js . [picture prefix] (1.5 min).
+
+## v2.52 – power cell in a relay, heavy motor on a belt (user, Dec 25: work on the to-do list) [slop]
+- Relay with a power cell (`m.up`): reach 24 m instead of 12. `relR(m)` in 21-gaps.js; a link holds when it is within the larger reach of the two ends. `pwNodes` gives the reach (or 0 for a hookup) as its third value, `pwSources` as `r`; `pwGap`'s `relay` is that reach, `true` counts as 12.
+- Belt with a heavy motor (`b.drv = 1`, saved; handed back by the button and on disassembly, lost if destroyed): drives the belts up to 20 m ahead and behind, round bends, up ramps, not through routers, junctions or machines. `b._fast = 2` on every driven belt, worked out twice a second by `drvScan`, never saved. 240 items a minute: a fast belt passes on the rest of its step. Lifts run as fast as the belt they meet. No model yet: the plates visibly run faster.
+- Test: dev/upgrades-test.js. The tutorial test fails on maps 18318844 and 273173543 with and without this change.
+
+## v2.47 – the collector drone has its own hum (was the fan sound)
+- m_drone (make/r_liquid.py): three ducted rotors over a sped-down quadcopter recording; 97-drones.js plays it at vol 1, rate from speed and climb. Mixer: Machines, "Collector drone".
+- NOTE for sound work: 50-sound-list.js is now also edited by hand by other threads (aliases with f:, w_raid removed). Do not regenerate it whole with levels.py; add or change single lines.
+
+## v2.48 – toolbar pictures (the user's standing rule: every picture from Blender + Photoshop; the choice of view, arrows and size is [slop])
+- One sheet, tx/tools.webp, cell order TBI in js/98-tool-icons.js; made by models/tool_icons (README there). The code drawings (drawB, the callbacks of mkTool) are gone. Rotate has a picture for each of the 4 directions, Flip is mirrored while it is on.
+- Build still shows the chosen module from tx/icons.webp. Hidden preset buttons have no picture.
+- 38 px on a PC, 28 px on phones (style.css .tb canvas). A new toolbar tool needs a cell in tools.py, tools.jsx and TBI.
+
+## v2.49: numbers and milestones, playing without end (js/99-stats.js) [slop how it works]
+- Esc > Statistics. ST_TR = the four tracks (Threat survived, enemies destroyed, land explored, distance) with their steps; past the last listed step a track doubles, so it never ends. A milestone is only said and dated, it gives nothing.
+- Counted in END.st, saved inside world.ending. Saves from before take the steps they already have without a message. endRows() (also on the card of an ending) lists the numbers.
+- Test: node dev/stats-test.js . [picture prefix] (1 min).
+
+## v2.50 – sounds of liquids
+- js/99-water-sound.js: 4 times a second it samples land already made within 42 m (never builds land) and runs one loop per kind: w_lap (lakes and ponds), w_stream (valleys), w_lava, w_ferro (by region kind 6 and 5), heard from where most of it is (wkLoops, 2 at most).
+- p_splash on going in; p_wade, one unbroken loop that follows WTW.k (no strokes: the body stays a mystery); acFloor gives null under the surface so ground loops stop.
+- Recipes: make/r_liquid.py. Test: dev/water-sound-test.js.
+
+## v2.51 – belts that stall at a raised port (found by the tutorial test on maps 42 and 7654321)
+- A belt climbs 1 m per metre of straight belt, corners don't count, and junctions and routers end the stretch. Too short, it stalled after one 3 s toast. evFarAt(b), evFarTxt(r) in 97-elevated.js: the machine's panel and the tutorial's ore step keep saying it.
+- tutorial-test.js routes straight runs into raised inputs and keeps the way into both smelters open. Maps 42, 7654321 and 1234567 pass.
 
 ## v2.53 – ruins and artifacts (roadmap phase 5: that they exist is [gospel], everything else here [slop])
 - js/99-ruins.js, placed by ruPlace from rgMarksDo before the landmarks: one ship or outpost in every 2 x 2 chunks, a pod in 10% of the others; room for the hatch is kept free. GEN_V 13; older saves get them except where something was built.

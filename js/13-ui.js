@@ -3,10 +3,8 @@ const bar=$('bar'),tbs={};
 const rotB=document.createElement('button');rotB.className='tb';rotB.innerHTML=`<canvas width="56" height="56"></canvas><div>Rotate</div><div class="k">${KH('r')}</div>`;bar.appendChild(rotB);rotB.onclick=rotate;
 TOOLS.forEach(t=>{const b=document.createElement('button');b.className='tb';const nm=t==='inspect'?'Inspect':t==='del'?'Disassemble':t==='gun'?'Zapper':DEF[t].n.split(' ').pop();
  b.innerHTML=`<canvas width="56" height="56"></canvas><div>${nm}</div><div class="k">${DEF[t]?costStr(DEF[t].cost):t==='del'?'75% back':t==='gun'?KH('f'):'Q'}</div>`;
- const c=b.querySelector('canvas').getContext('2d');if(t==='gun'){c.fillStyle='#8fd8ff';c.fillRect(10,24,30,10);c.fillRect(38,26,10,6);c.fillStyle='#596170';c.fillRect(14,32,8,14)}else drawB(c,Object.assign(mk2(t),{d:0}),0,0,56,0);
  b.onclick=()=>setTool(t);bar.appendChild(b);tbs[t]=b});
-function mk2(t){return DEF[t]?Object.assign(mk(t,0,0,0),{am:30,n:50}):{t,x:0,y:0,d:0}}
-function drawRot(){const c=rotB.querySelector('canvas').getContext('2d');c.clearRect(0,0,56,56);c.strokeStyle='#ddd';c.lineWidth=3;c.beginPath();c.arc(28,28,15,-1,4.2);c.stroke();arrow(c,56,rotOff,'#f2b33d')}
+function drawRot(){} // pictures: js/98-tool-icons.js
 const isTouch=()=>document.body.classList.contains('touch');
 function setTool(t){tool=t;actUp();for(const k in tbs)tbs[k].classList.toggle('on',k===t);
  $('act').textContent=t==='gun'?'FIRE':t==='del'?'DISASSEMBLE':'BUILD';$('act').classList.toggle('sm',t==='del');
@@ -26,7 +24,7 @@ function renderInfo(){const b=infoB;$('info').style.display=b?'block':'none';if(
  case 'turret':h+=`<div>${ic('am')} ${b.am}/100 · 30 m range</div>`+L('Target')+seg('pri',[['near','Nearest'],['tough','Toughest'],['fly','Flyers']],b.pri);break;
  case 'uplink':h+=`<div>${ic('ic')} ${b.n}/${WIN}</div>`;break;
  case 'fr1':case 'fr2':case 'fr3':case 'fr4':case 'fr5':h+=framePanel(b);break;
- case 'belt':h+=`<div>${b.it?ic(b.it):'empty'} · 120/min</div>`+L('Shape')+seg('straight',[[0,'Auto bend'],[1,'Straight']],b.straight?1:0)+`<div class="row"><button data-a="rev">Reverse</button></div>`;break;
+ case 'belt':h+=`<div>${b.it?ic(b.it):'empty'} · ${120*(b._fast||1)}/min</div>`+drvPanel(b)+L('Shape')+seg('straight',[[0,'Auto bend'],[1,'Straight']],b.straight?1:0)+`<div class="row"><button data-a="rev">Reverse</button></div>`;break;
  case 'pipe':h+=pipePanel(b);break;
  case 'junc':h+=`<div>${b.ln.map((l,a)=>(a?'↕ ':'↔ ')+(l?ic(l.it):'—')).join(' · ')} · 180/min each way</div>`;break;
  case 'split':h+=`<div>${b.it?ic(b.it):'empty'}</div>`+L('Mode')+seg('mode',[['even','Round-robin'],['over','Straight first'],['sort','Sort']],b.mode)+(b.mode==='sort'?L('Matching item goes straight through, the rest to the sides')+seg('filt',['fe','cu','ic','am','io','co','coal',...MATS.filter(k=>k===b.filt||k===b.it||deliv[k]||inv[k])].map(k=>[k,ic(k)]),b.filt).replace('class="seg"','class="seg" style="flex-wrap:wrap"'):'');break}

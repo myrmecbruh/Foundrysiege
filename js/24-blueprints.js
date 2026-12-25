@@ -56,8 +56,7 @@ const _bpPlace=place;place=function(t,x,y,d,quiet){const b=_bpPlace(t,x,y,d,quie
 let prevF=null;function prevFrame(t,x,y,d){if(prevF&&prevF.k===t+','+x+','+y+','+d)return prevF.b;const p=PRESET[t],b=mk(p.fr,x,y,d);frameInit(b,t);b.ghost=1;prevF={k:t+','+x+','+y+','+d,b};return b}
 // toolbar button: click to pick the current blueprint, click again for the next one
 const bpBtn=mkTool('Blueprint',()=>{if(!BPS.length){toast('No blueprints yet — Click a built frame and press “Save as blueprint”',1);return}
- if(tool.startsWith('bp')&&PRESET[tool]){const i=BPS.findIndex(x=>bpKey(x.id)===tool);bpCur=BPS[(i+1)%BPS.length].id}if(!PRESET[bpKey(bpCur)])bpCur=BPS[0].id;setTool(bpKey(bpCur))},
- c=>{c.strokeStyle='#8fd8ff';c.lineWidth=2;c.strokeRect(12,14,32,28);c.setLineDash([3,3]);c.strokeRect(18,20,20,16);c.setLineDash([]);c.fillStyle='#8fd8ff';c.fillRect(12,42,32,3)});
+ if(tool.startsWith('bp')&&PRESET[tool]){const i=BPS.findIndex(x=>bpKey(x.id)===tool);bpCur=BPS[(i+1)%BPS.length].id}if(!PRESET[bpKey(bpCur)])bpCur=BPS[0].id;setTool(bpKey(bpCur))});
 const bpList=(()=>{const e=document.createElement('div');e.id='bpl';document.body.appendChild(e);return e})();
 function bpRefresh(){bpBtn.querySelector('.k').textContent=BPS.length?BPS.length+' saved':'none';
  const on=tool.startsWith('bp')&&!!PRESET[tool];bpBtn.classList.toggle('on',on);bpList.style.display=on?'block':'none';if(!on)return;
