@@ -14,7 +14,7 @@ function canStep(nx,nz,cur){const d=penAt(nx,nz);return d<=0||(cur>0&&d<=cur+1e-
 function movePlayer(dt){if(P.dead>0){P.dead-=dt;if(P.dead<=0)respawn();return}
  let f=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0),s=(keys.d?1:0)-(keys.a?1:0);for(const t of touches.values())if(t.kind==='joy'){const l=Math.max(50,Math.hypot(t.x-t.sx,t.y-t.sy));f=-(t.y-t.sy)/l;s=(t.x-t.sx)/l}
  if(keys.arrowleft)P.yaw+=2*dt;if(keys.arrowright)P.yaw-=2*dt;
- const sp=(keys.shift?12:7)*wtSlow(),c=Math.cos(P.yaw),sn=Math.sin(P.yaw),l=Math.max(1,Math.hypot(f,s));mvx=(-sn*f+c*s)/l*sp;mvz=(-c*f-sn*s)/l*sp;
+ const sp=(keys.shift?12:7)*wtSlow()*BOON.run,c=Math.cos(P.yaw),sn=Math.sin(P.yaw),l=Math.max(1,Math.hypot(f,s));mvx=(-sn*f+c*s)/l*sp;mvz=(-c*f-sn*s)/l*sp;
  const x0=P.x,z0=P.z,nx=P.x+mvx*dt;if(canStep(nx,P.z,penAt(P.x,P.z))&&plStep(P.x,P.z,nx,P.z))P.x=nx;const nz=P.z+mvz*dt;if(canStep(P.x,nz,penAt(P.x,P.z))&&plStep(P.x,P.z,P.x,nz))P.z=nz;
  {const dg=gY(P.x,P.z)-gY(x0,z0);if(dg&&!(P.ground&&Math.abs(dg)<=Math.hypot(P.x-x0,P.z-z0)*.8))P.y=Math.max(0,P.y-dg)} // feet stay on a slope; over an edge you keep your height and fall
  chTick(); // the world grows with you (01-chunks.js)
@@ -43,7 +43,7 @@ function raySph(o,f,c,r){const lx=c[0]-o[0],ly=c[1]-o[1],lz=c[2]-o[2],t=lx*f[0]+
 let mineHits=0;function fire(){const o=eye(),f=fwd();let best=null,bt=40,zk='shoot';
  for(const e of enemies){const t=raySph(o,f,[e.x*S,EH[e.t],e.y*S],EN[e.t].hr);if(t>0&&t<bt){bt=t;best=e}}
  for(const n of nests){const t=raySph(o,f,[n.cx*S,.6,n.cy*S],1.5);if(t>0&&t<bt){bt=t;best=n}}
- if(aim.hit&&aim.t<bt&&aim.b&&frameNeedsWork(aim.b)&&aim.t<16){zk='weld';if(aim.b.ghost)weld(aim.b,.17);else modWeld(aim.b,.17);bt=aim.t;best=null}else if(aim.hit&&aim.t<bt){best=null;bt=aim.t;const nd=!aim.b&&nodes.find(n=>Math.abs(n[0]-aim.cell[0])<=1&&Math.abs(n[1]-aim.cell[1])<=1&&ore.get(n[1]*W+n[0])),i=nd?nd[1]*W+nd[0]:-1,o=nd&&ore.get(i);if(o&&bt<20){zk='mine';burst(aim.p[0]/S,aim.p[2]/S,aim.p[1],2,'ore:'+o.t,3);if(++mineHits>=3){mineHits=0;o.a--;const g=o.t;inv[g]=(inv[g]||0)+1;pops.push({x:aim.p[0],y:.8,z:aim.p[2],t:1,i:g});if(o.a<=0){ore.set(i,null);groundDirty=true}}}}
+ if(aim.hit&&aim.t<bt&&aim.b&&frameNeedsWork(aim.b)&&aim.t<16){zk='weld';if(aim.b.ghost)weld(aim.b,.17*BOON.weld);else modWeld(aim.b,.17*BOON.weld);bt=aim.t;best=null}else if(aim.hit&&aim.t<bt){best=null;bt=aim.t;const nd=!aim.b&&nodes.find(n=>Math.abs(n[0]-aim.cell[0])<=1&&Math.abs(n[1]-aim.cell[1])<=1&&ore.get(n[1]*W+n[0])),i=nd?nd[1]*W+nd[0]:-1,o=nd&&ore.get(i);if(o&&bt<20){zk='mine';burst(aim.p[0]/S,aim.p[2]/S,aim.p[1],2,'ore:'+o.t,3);if(++mineHits>=3){mineHits=0;o.a--;const g=o.t;inv[g]=(inv[g]||0)+1;pops.push({x:aim.p[0],y:.8,z:aim.p[2],t:1,i:g});if(o.a<=0){ore.set(i,null);groundDirty=true}}}}
  const cy=Math.cos(P.yaw+PI/2),sy=Math.sin(P.yaw+PI/2),cz=Math.cos(P.pitch),sz=Math.sin(P.pitch),lx=.87,ly=-.19,lz=.2;
  const m=[o[0]+cy*cz*lx-cy*sz*ly+sy*lz,o[1]+sz*lx+cz*ly,o[2]-sy*cz*lx+sy*sz*ly+cy*lz];
  zapFire(zk,bt);P.kick=1;if(best){hurt(best,8,'zap');flashT=.12}}

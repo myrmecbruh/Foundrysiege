@@ -26,7 +26,7 @@ function mpTile(cx,cy){const c={cx,cy,nodes:[],tiles:[],rocks:[]};chColour(c);co
  if(PL.on&&!home&&cx*CS>-FM-2*CS&&cy*CS>-FM-2*CS&&cx*CS<HW+FM+CS&&cy*CS<HH+FM+CS)for(let y=0;y<CS;y++)for(let x=0;x<CS;x++){const o=Math.hypot(Math.max(-FM-x0-x,x0+x-HW-FM,0),Math.max(-FM-y0-y,y0+y-HH-FM,0)),a=.282*(1-plS(0,44,o));if(a>.004){g.fillStyle=`rgba(0,0,0,${a.toFixed(3)})`;g.fillRect(x,y,1,1)}}
  // cliffs outside the plateau map: a dark edge, ramps pale (the plateau has plMap)
  if(L&&!L.dig)for(let i=0;i<L.k.length;i++)if(L.k[i]===4){g.fillStyle='#0a3a4490';g.fillRect(i%CS,i/CS|0,1,1)}else if(L.k[i]===1||L.k[i]===2){g.fillStyle=L.k[i]===1?'#14100cb0':'#e8d8b058';g.fillRect(i%CS,i/CS|0,1,1)}
- for(const m of rgMarks(cx,cy))if(m.wall){const T=rgTiles(m);g.fillStyle='#0008';for(const[a,b]of T)g.fillRect(a-x0+.4,b-y0+.5,1.2,1.2);g.fillStyle='rgb('+RG_MAP[m.t].map(v=>Math.min(255,v*1.45+18)|0)+')';for(const[a,b]of T)g.fillRect(a-x0,b-y0,1,1)}
+ for(const m of rgMarks(cx,cy))if(m.wall){const T=rgTiles(m);g.fillStyle='#0008';for(const[a,b]of T)g.fillRect(a-x0+.4,b-y0+.5,1.2,1.2);g.fillStyle='rgb('+(m.ru?[92,90,84]:RG_MAP[m.t]).map(v=>Math.min(255,v*1.45+18)|0)+')';for(const[a,b]of T)g.fillRect(a-x0,b-y0,1,1)}
  return cv}
 // ore that is left at a chunk's nodes: [x, y, kind]
 function mpOre(cx,cy){const c=chunks.get(chK(cx,cy)),o=[];for(const n of inHome(cx*CS,cy*CS)?homeN.filter(n=>Math.floor(n[0]/CS)===cx&&Math.floor(n[1]/CS)===cy):c?c.nodes:chNodes(cx,cy)){const i=n[1]*W+n[0],q=ore.get(i);if(q)o.push([n[0],n[1],q.t]);else if(!c&&n[2]&&(oreD.has(i)?oreD.get(i):1)>0)o.push([n[0],n[1],n[2]])}return o}
@@ -74,6 +74,7 @@ function mapDraw(){const g=mapC,D=Math.min(2,window.devicePixelRatio||1),z=MP.z,
  const M=mpMask(x0,y0,x1,y1),t=now/1000;g.globalAlpha=.42;g.drawImage(M.d,X(M.x),Y(M.y),M.w*z,M.h*z);g.globalAlpha=1;
  if(MP.wisp)mpFog(MP.wisp,M.b,M,620,t*5,t*-2,.75,X,Y,z);mpFog(null,M.a,M,1,0,0,1,X,Y,z);if(MP.fog)mpFog(MP.fog,M.a,M,900,t*-3,t*1.5,.42,X,Y,z);if(MP.wisp)mpFog(MP.wisp,M.a,M,620,t*5,t*-2,.16,X,Y,z);
  // marks
+ if(typeof ruMap==='function')ruMap(g,X,Y,see);
  const k=Math.max(.62,Math.min(1.3,.55+z/12));mpMark(0,X(hq.cx),Y(hq.cy),Math.max(34,(hq.fw+2.2)*z));
  for(const b of blds)if(b.fx&&b.fx.beacon&&!b.dead){g.strokeStyle='#7ff0ff';g.lineWidth=2;g.beginPath();g.arc(X(b.cx),Y(b.cy),Math.max(6,1.6*z),0,7);g.stroke()}
  const hot=hotNests(),on=Math.floor(now/350)%2;for(const n of nests){if(!mpSeen(n.cx,n.cy)||!see(n.cx,n.cy,9))continue;const s=Math.max(38*k,6*z);if(hot.has(n)){g.strokeStyle=on?'#ff3b2f':'#ffd23a';g.lineWidth=3;g.beginPath();g.arc(X(n.cx),Y(n.cy),s*(on?.56:.48),0,7);g.stroke()}mpMark(1,X(n.cx),Y(n.cy),s)}
