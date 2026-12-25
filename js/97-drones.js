@@ -83,4 +83,4 @@ MK_SH.drone=[1.6,.75];
    return`<div>Drone: ${t}</div><div>${ic('lm')}${d.lm}/${DR.cap} aboard · charge ${Math.round(d.e*100)}% · ${d.n} brought home</div>`}).join('')+h};
  // the nearest three hum
  const _r=render,ids=['dr0','dr1','dr2'];render=function(T,rdt){_r(T,rdt);if(!SND.ctx)return;const L=!started||over||paused?[]:DR.L.map(o=>o.m.dr).filter(d=>d&&d.s!=='dock').map(d=>[Math.hypot(d.x-P.x,d.z-P.z),d]).filter(q=>q[0]<60).sort((a,b)=>a[0]-b[0]);
-  ids.forEach((id,i)=>{const q=L[i];sndLoop(id,'m_fan',!!q,q?{at:[q[1].x,q[1].y,q[1].z],vol:2.2,rate:1.45+.03*Math.hypot(q[1].vx,q[1].vz)+.05*Math.max(-2,Math.min(3,q[1].vy)),fade:.15}:{fade:.15})})}}
+  ids.forEach((id,i)=>{const q=L[i];sndLoop(id,'m_drone',!!q,q?{at:[q[1].x,q[1].y,q[1].z],vol:1,rate:.95+.012*Math.hypot(q[1].vx,q[1].vz)+.035*Math.max(-2,Math.min(3,q[1].vy)),fade:.15}:{fade:.15})})}}

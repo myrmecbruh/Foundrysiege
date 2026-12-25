@@ -893,7 +893,13 @@ Test: node dev/world-test.js [dir] [screenshot prefix].
 - Saved: world.ending = END {known, dead, hp, w: wells, won}. Model: models/core/core.py (Blender or pip's bpy) writes js/99-core-data.js: bodies, nerve lines and bone frames for shut, opening, open, dying. The first look is [slop], options for the picker are to come.
 - Test: node dev/endings-test.js . [picture prefix] (1.5 min).
 
-## v2.47 – power cell in a relay, heavy motor on a belt (user, Dec 25: work on the to-do list) [slop]
+
+## v2.48 – power cell in a relay, heavy motor on a belt (user, Dec 25: work on the to-do list) [slop]
 - Relay with a power cell (`m.up`): reach 24 m instead of 12. `relR(m)` in 21-gaps.js; a link holds when it is within the larger reach of the two ends. `pwNodes` gives the reach (or 0 for a hookup) as its third value, `pwSources` as `r`; `pwGap`'s `relay` is that reach, `true` counts as 12.
 - Belt with a heavy motor (`b.drv = 1`, saved; handed back by the button and on disassembly, lost if destroyed): drives the belts up to 20 m ahead and behind, round bends, up ramps, not through routers, junctions or machines. `b._fast = 2` on every driven belt, worked out twice a second by `drvScan`, never saved. 240 items a minute: a fast belt passes on the rest of its step. Lifts run as fast as the belt they meet. No model yet: the plates visibly run faster.
 - Test: dev/upgrades-test.js. The tutorial test fails on maps 18318844 and 273173543 with and without this change.
+
+## v2.47 – the collector drone has its own hum (was the fan sound)
+- m_drone (make/r_liquid.py): three ducted rotors over a sped-down quadcopter recording; 97-drones.js plays it at vol 1, rate from speed and climb. Mixer: Machines, "Collector drone".
+- NOTE for sound work: 50-sound-list.js is now also edited by hand by other threads (aliases with f:, w_raid removed). Do not regenerate it whole with levels.py; add or change single lines.
+
