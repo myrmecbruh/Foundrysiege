@@ -906,3 +906,9 @@ Test: node dev/world-test.js [dir] [screenshot prefix].
 - Esc > Statistics. ST_TR = the four tracks (Threat survived, enemies destroyed, land explored, distance) with their steps; past the last listed step a track doubles, so it never ends. A milestone is only said and dated, it gives nothing.
 - Counted in END.st, saved inside world.ending. Saves from before take the steps they already have without a message. endRows() (also on the card of an ending) lists the numbers.
 - Test: node dev/stats-test.js . [picture prefix] (1 min).
+
+## v2.50: leaving with the dropship (js/99-ship.js) [slop how it works]
+- Parts shnoz, shcoil, shnav come only from ruins (99-ruins.js); without those items in IT the panel stays hidden. Fitted at the HQ panel (hqAction shfit), saved in END.fit.
+- Engines (END.eng = seconds left, 0 ready, null off): warm up SHP.warm s; every SHP.gap s the six nearest fabricators send SHP.lo..hi of the Threat (shpWave, not counted as raids; the raid timer waits). Leave from the bay: shpFly().
+- The flight is only a picture: step, movePlayer, fire and damage stand still while SHP.fly; render() moves P to the camera for that one frame and back. Everything hqDraw puts goes through txPut and is moved by SHP.off. New HQ parts drawn by other means need the same.
+- "Keep playing" goes on as if you had stayed; parts stay fitted. Test: node dev/ship-test.js . [picture prefix] (1.5 min).
