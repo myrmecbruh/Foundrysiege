@@ -986,7 +986,7 @@ Test: node dev/world-test.js [dir] [screenshot prefix].
 - Each look is its own file (js/99-core-data.js, -b-, -c-) and is fetched within 320 tiles of the core, so a world never loads the other two. With /?all all three load. dev/load-test.js knows they may stay unused.
 
 ## v2.64 – the ground on PCs, and what recent additions cost (user, Dec 25: "Work on todo list")
-- `python dev/gpu_serve.py . "do=liquid,shore,foes,core,pass,walk"` on a PC with a graphics card times the game in a headless Edge (dev/gpu-time.js; SIZE=3440,1530 for the user's screen). `pass` = ms by shader program from the card's own clock.
+- `python dev/gpu_serve.py . "do=liquid,shore,foes,core,pass,walk,check"` on a PC with a graphics card times the game in a headless Edge (dev/gpu-time.js; SIZE=3440,1530 for the user's screen). `pass` = ms by shader program from the card's own clock.
 - Timed on Gladiator (RTX 2080 Super, 2534 x 1347), ms a frame: liquids .1 to .5, shore plants under .1, 40 grown enemies .8 close by and .35 at 20 to 62 m, the enemy core .4 close by. A new body takes 1 to 2 ms once, when it arrives from the worker. Nothing to speed up there.
 - The ground shader was 60 to 70% of a frame. It is now drawn after all that stands on it, and its depth first (GPRE, 07-gl.js; not on phones), so it only runs where ground shows. The vertex shader's gl_Position is `invariant` for that: keep it so. Whatever is solid and covers ground should be drawn before ground() in render().
 - Gladiator at 3414 x 1437, before -> after: the ground 8.1 -> 6.0 ms on average over 8 places (9.5 -> 3.0 where hills stand behind hills, about the same on open plain); a frame while walking along a shore 13.7 -> 11.3 and 16.8 -> 12.1 ms (script and card one after the other, so more than in play).
