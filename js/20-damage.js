@@ -25,7 +25,7 @@ const _modWeld=modWeld;modWeld=function(b,dt){if(b.mods.some(m=>m.ghost))return 
  if(m){m.hp=Math.min(modMax(m),m.hp+modMax(m)*dt/2);if(m.hp>=modMax(m)&&m.ko){m.ko=0;frameCalc(b);toast(MOD[m.k].n+' repaired')}return true}
  if(b.hp<b.mhp){b.hp=Math.min(b.mhp,b.hp+b.mhp*dt/4);return true}return false};
 // wrecks keep their surviving modules; grinding gives them back, rebuilding the same frame refits them
-const _destroy=destroy;destroy=function(b,silent){const mods=FR[b.t]&&!silent?b.mods.filter(m=>!m.ghost&&!m.ko):null;_destroy(b,silent);
+const _destroy=destroy;destroy=function(b,silent){const mods=FR[b.t]&&!silent&&!b.sto?b.mods.filter(m=>!m.ghost&&!m.ko):null;_destroy(b,silent);
  if(mods&&mods.length){const w=wrecks.get(b.y*W+b.x);if(w)w.mods=mods.map(m=>Object.assign({},m,{vx:m.vx.map(v=>v.slice())}))}};
 const _salvage=salvage;salvage=function(x,y){const w=wrecks.get(y*W+x);if(w&&w.mods){for(const m of w.mods){const c=MOD[m.k].cost;for(const k in c){const p=packAdd(k,c[k]);if(c[k]>p)inv[k]=(inv[k]||0)+c[k]-p}}toast('Salvaged '+w.mods.length+' module'+(w.mods.length>1?'s':''))}_salvage(x,y)};
 const _place=place;place=function(t,x,y,d,quiet){const w=FR[t]?wreckAt(t,x,y,d):null,b=_place(t,x,y,d,quiet);

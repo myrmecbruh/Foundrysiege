@@ -19,9 +19,10 @@ function drillPose(b,m,A,T,on,pw,L){const a=m.ko?0:T*(on?7:0),C=txSpin(A,2,[1,1,
 // ---------- guns: barrels hinge on a drum at the front of each pod ----------
 const gunH=(b,m)=>(b.up||0)+Math.max(...m.vx.map(v=>v[2]))+.6;
 function gunTilt(B,b,L){const to=Math.max(-1.1,Math.min(1.4,b.pit||0));b.vp=(b.vp||0)+(to-(b.vp||0))*.2;const D=txSpin(B,0,[0,1.2,.57],b.vp);txPut('gun2',D,...L);if(txOK('stilts'))for(const x of[.3,1.7])txPut(STK.drum,txAdd(D,[x,1.2,.57]),L[0],0,L[2],0)}
+let stShot=(x,y,z,own)=>false; // structures and machines on upper floors (99-structures.js)
 // can barrels hinged at height mh on machine b see target t? Steps along the shot; the machine the gun stands on never blocks it
 function sees(b,mh,t){const own=b.t?b:hq,x0=b.cx*S,z0=b.cy*S,dx=tgtX(t)*S-x0,y0=mh+gY(x0,z0),dy=tgtH(t)+gY(tgtX(t)*S,tgtY(t)*S)-y0,dz=tgtY(t)*S-z0,l=Math.hypot(dx,dy,dz),end=l-(t.nest?2.6:1.1);
- for(let s=.8;s<end;s+=.4){const x=x0+dx*s/l,z=z0+dz*s/l,y=y0+dy*s/l-gY(x,z),tx=Math.floor(x/S),ty=Math.floor(z/S);const i=ty*W+tx,g=grid.get(i);if(y<0)return false;
+ for(let s=.8;s<end;s+=.4){const x=x0+dx*s/l,z=z0+dz*s/l,y=y0+dy*s/l-gY(x,z),tx=Math.floor(x/S),ty=Math.floor(z/S);const i=ty*W+tx,g=grid.get(i);if(y<0||stShot(x,y,z,own))return false;
   if((rock.get(i)||nodeB.has(i))&&y<terrH(x,z))return false;
   if(!g||g===own||BELTY[g.t]||g.ghost)continue;
   if(g===hq){if(hqSolid(x,y,z))return false}

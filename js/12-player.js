@@ -6,8 +6,10 @@ function terrH(x,z){let h=0;const e=(cx,cz,cy,rx,ry,rz)=>{const dx=(x-cx)/rx,dz=
 function blocks(tx,ty){const i=ty*W+tx;const b=grid.get(i);return !!b&&!WALK[b.t]}
 // how deep a body at (nx,nz) sits inside things (<=0 = free). Inside a box the depth keeps growing toward its middle, so stepping out always reads as shallower.
 function boxPen(x,z,x0,x1,z0,z1,r){const qx=Math.max(x0,Math.min(x1,x)),qz=Math.max(z0,Math.min(z1,z));if(qx!==x||qz!==z)return r-Math.hypot(x-qx,z-qz);return r+Math.min(x-x0,x1-x,z-z0,z1-z)}
-function penAt(nx,nz){let d=terrH(nx,nz)-(P.y+.7);const r=.4,x0=Math.floor((nx-r)/S),x1=Math.floor((nx+r)/S),z0=Math.floor((nz-r)/S),z1=Math.floor((nz+r)/S);for(let x=x0;x<=x1;x++)for(let z=z0;z<=z1;z++){const b=grid.get(z*W+x);if(!b||WALK[b.t]||b===hq)continue;
- const ins=b.fw>1||b.fh>1?.9:0;d=Math.max(d,boxPen(nx,nz,b.x*S+ins,(b.x+b.fw)*S-ins,b.y*S+ins,(b.y+b.fh)*S-ins,r))}return Math.max(d,hqPen(nx,nz),evPen(nx,nz))}
+function penAt(nx,nz){let d=terrH(nx,nz)-(P.y+.7);const r=.4,x0=Math.floor((nx-r)/S),x1=Math.floor((nx+r)/S),z0=Math.floor((nz-r)/S),z1=Math.floor((nz+r)/S);for(let x=x0;x<=x1;x++)for(let z=z0;z<=z1;z++){const b=grid.get(z*W+x);if(!b||WALK[b.t]||b===hq||P.y>=BH[b.t]+(b.up||0)-.05)continue;
+ const ins=b.fw>1||b.fh>1?.9:0;d=Math.max(d,boxPen(nx,nz,b.x*S+ins,(b.x+b.fw)*S-ins,b.y*S+ins,(b.y+b.fh)*S-ins,r))}return Math.max(d,hqPen(nx,nz),evPen(nx,nz),stPen(nx,nz))}
+// structures and machines on upper floors: how deep you stand in them, and the highest thing here that feet at most max high can stand on (99-structures.js)
+let stPen=(x,z)=>-9,stTop=(x,z,max)=>0;
 function collide(nx,nz){return penAt(nx,nz)>0}
 // a step is allowed when it ends free, or (if you are already caught in something) when it gets you no deeper, so you can never be trapped
 function canStep(nx,nz,cur){const d=penAt(nx,nz);return d<=0||(cur>0&&d<=cur+1e-6)}
@@ -18,7 +20,7 @@ function movePlayer(dt){if(P.dead>0){P.dead-=dt;if(P.dead<=0)respawn();return}
  const x0=P.x,z0=P.z,nx=P.x+mvx*dt;if(canStep(nx,P.z,penAt(P.x,P.z))&&plStep(P.x,P.z,nx,P.z))P.x=nx;const nz=P.z+mvz*dt;if(canStep(P.x,nz,penAt(P.x,P.z))&&plStep(P.x,P.z,P.x,nz))P.z=nz;
  {const dg=gY(P.x,P.z)-gY(x0,z0);if(dg&&!(P.ground&&Math.abs(dg)<=Math.hypot(P.x-x0,P.z-z0)*.8))P.y=Math.max(0,P.y-dg)} // feet stay on a slope; over an edge you keep your height and fall
  chTick(); // the world grows with you (01-chunks.js)
- const tb=laneAt(Math.floor(P.x),Math.floor(P.z)),fl=Math.max(tb&&WALK[tb.t]?(tb.t==='belt'?.22:.45):0,terrH(P.x,P.z),hqFloor(P.x,P.z),evFloor(P.x,P.z,P.y+.7));
+ const tb=laneAt(Math.floor(P.x),Math.floor(P.z)),fl=Math.max(tb&&WALK[tb.t]?(tb.t==='belt'?.22:.45):0,terrH(P.x,P.z),hqFloor(P.x,P.z),evFloor(P.x,P.z,P.y+.7),stTop(P.x,P.z,P.y+.7));
  P.vy-=22*dt;P.y+=P.vy*dt;P.ground=false;if(P.y<=fl+.02&&P.vy<=0){P.y=fl;P.vy=0;P.ground=true}
  P.hurtT+=dt;if(P.hurtT>4&&P.hp<100)P.hp=Math.min(100,P.hp+8*dt);P.hurtFx=Math.max(0,P.hurtFx-dt*1.5);P.kick=Math.max(0,P.kick-dt*6);P.pitch=Math.max(-1.45,Math.min(1.45,P.pitch))}
 let acting=false,G=null,fireCd=0;
