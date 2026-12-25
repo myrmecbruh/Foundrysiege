@@ -6,8 +6,8 @@
 // What the liquid is depends on the region (WLQ). rgLiq(x,z) = metres of liquid at a place in metres, 0 = dry; rgLiqKind(x,y) = the number in WLQ at a tile, 0 = dry.
 // Nothing here changes a block somebody had built in before v2.29 (RG.spare).
 const WT={deep:6,lvl:.25,shelf:.5,lake:.2,pond:.3,float:1.15,on:true}; // deep: valley floor below the plain; lvl: surface below the ground beside it; shelf: bed of the shallows; float: where the bottom is further down than this below the surface, you swim
-// by region: n name, map colour, pump: it can be pumped as water, bld: one can build in its shallows
-const WLQ=[null,{n:'Reef water',m:'#3f7d5a',pump:1,bld:1},{n:'Bone milk',m:'#8fa39a',pump:1,bld:1},{n:'Old sea',m:'#1f7f93',pump:1,bld:1},{n:'Brine',m:'#b5705c',pump:1,bld:1},{n:'Ferrofluid',m:'#17131c',bld:1},{n:'Lava',m:'#e8641c'}];
+// by region: n name, map colour, pump: what a pump makes of it (FLUID, 93-pipes.js; 1 = water), bld: one can build in its shallows
+const WLQ=[null,{n:'Reef water',m:'#3f7d5a',pump:1,bld:1},{n:'Bone milk',m:'#8fa39a',pump:1,bld:1},{n:'Old sea',m:'#1f7f93',pump:1,bld:1},{n:'Brine',m:'#b5705c',pump:1,bld:1},{n:'Ferrofluid',m:'#17131c',pump:'ferro',bld:1},{n:'Lava',m:'#e8641c',pump:'heat'}];
 const wtO=()=>Math.abs(mapSeed)%7919,wtHome=(bx,by)=>rgHome(bx*2,by*2)||rgHome(bx*2+1,by*2)||rgHome(bx*2,by*2+1)||rgHome(bx*2+1,by*2+1);
 const wtSpare=(x0,y0,n)=>RG.spare.some(([a,b,w,h])=>a+w>=x0-2&&b+h>=y0-2&&a<=x0+n+2&&b<=y0+n+2); // in tiles
 // what a block is: 'v' valley, 'l' lake, null
@@ -49,5 +49,5 @@ function rgLiqR(x,y){const w=rgW(x,y);let b=0,m=0;for(let n=1;n<=RG_N;n++)if(w[n
 function rgLiq(x,z){if(!RG.on)return 0;const L=rgLand(Math.floor(x/CM),Math.floor(z/CM));return L&&L.wet?Math.max(0,L.lv-gY(x,z)):0}
 const rgLiqKind=(x,y)=>rgLiq((x+.5)*S,(y+.5)*S)>0?rgLiqR(x,y):0;
 {const _p=rgPool;rgPool=(x,y)=>rgLiq(x*S,y*S)>0||_p(x,y); // brine pools of the plain and everything below: no plants, blue on the map
- // where a pump may stand: a brine pool of the plain, or the shallows of what can be pumped
- var wtPump=(x,y)=>{const k=rgLiqKind(x,y);return k?plK(x,y)===5&&!!WLQ[k].pump:_p(x,y)}}
+ // what a pump on a tile draws, null = nothing: water on a brine pool of the plain, the liquid itself in the shallows, and heat on the bank of lava, up to 2 tiles from it, as nothing stands in lava
+ var wtPump=(x,y)=>{const k=rgLiqKind(x,y),f=k&&WLQ[k].pump;if(k)return plK(x,y)===5&&f&&f!=='heat'?f===1?'water':f:null;if(_p(x,y))return'water';if(!RG.on)return null;for(let v=-2;v<=2;v++)for(let u=-2;u<=2;u++){const q=rgLiqKind(x+u,y+v);if(q&&WLQ[q].pump==='heat')return'heat'}return null}}
