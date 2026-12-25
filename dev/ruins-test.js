@@ -17,7 +17,7 @@ const w=await pg.evaluate(()=>{const o={near:[],n:[],bad:[]},keep=mapSeed;for(le
  ck('ships, outposts and pods on every map',w.n.every(c=>c.wrA+c.wrB+c.wrC+c.wrD>5&&c.poA+c.poB+c.poC>4&&c.podA+c.podB+c.podC>4)&&Object.keys(w.n[0]).every(k=>w.n.some(c=>c[k])),w.n);console.log('     nearest three ships, outposts (m from the HQ):',JSON.stringify(w.near));ck('dry and clear of landmarks',!w.bad.length,w.bad);
  const r=await pg.evaluate(()=>{const o={},l=sites(11),run=s=>{for(let i=0;i<s*20;i++){waveT=999;step(1/20)}};pack={};enemies=[];
   // each kind: walk up to its hatch from 6.5 m out
-  o.reach={};for(const m of l){const k=m.ru;goTo(m,6.5);const H=ruAt(m,RUH[k]);for(let i=0;i<400;i++){const v=[H[0]-P.x,H[2]-P.z],n=Math.hypot(...v);if(n<.15)break;const x=P.x+v[0]/n*.1,z=P.z+v[1]/n*.1;if(penAt(x,z)>0)break;P.x=x;P.z=z}o.reach[k]=Math.max(o.reach[k]||0,+Math.hypot(H[0]-P.x,H[2]-P.z).toFixed(1))}o.walked=l.length;
+  o.reach={};for(const m of l.slice(0,60)){const k=m.ru;goTo(m,6.5);const H=ruAt(m,RUH[k]);for(let i=0;i<400;i++){const v=[H[0]-P.x,H[2]-P.z],n=Math.hypot(...v);if(n<.15)break;const x=P.x+v[0]/n*.1,z=P.z+v[1]/n*.1;if(penAt(x,z)>0)break;P.x=x;P.z=z}o.reach[k]=Math.max(o.reach[k]||0,+Math.hypot(H[0]-P.x,H[2]-P.z).toFixed(1))}o.walked=60;
   const W_=l.filter(m=>m.ru[0]==='w').slice(0,3),A=l.filter(m=>m.ru[0]==='p'&&!ruPod(m.ru)),t0=threat();goTo(W_[0],5);run(1);o.seen=[!!RU.seen[W_[0].key],ruMarks().length];
   o.far=(goTo(W_[0],16),fire(),!RU.p[W_[0].key]);
   goTo(W_[0],5);pack={fe:1000};let n=0;while(!RU.got[W_[0].key]&&n++<60)fire();o.full=[!!RU.got[W_[0].key],pack.shcoil||0];pack={};

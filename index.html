@@ -23,14 +23,14 @@ addEventListener('orientationchange',()=>{for(const t of[120,500])setTimeout(()=
 <div id="load"><div class="lc"><h1>Foundry Siege</h1><div class="lbar"><i id="lfill"></i></div><div id="lmsg">Loading game code…</div>
 <!-- CHANGELOG: newest first, keep exactly 5, one short line each. Each new version adds its line on top and drops the bottom one. -->
 <ul id="lchg">
-<li><b>v2.69</b> Ruins stand further out: ships and outposts from 800 m, supply pods from 450 m</li>
+<li><b>v2.70</b> Ruins stand further out: ships and outposts from 800 m, supply pods from 450 m</li>
+<li><b>v2.69</b> The steam turbine has glass windows, you see its wheels turn</li>
 <li><b>v2.68</b> Phones: the loading screen is in landscape from the very first moment</li>
 <li><b>v2.67</b> Frames on bare ground stand on an armoured foundation</li>
 <li><b>v2.66</b> Destroying a fabricator out in the regions raises Threat, more for a bigger land</li>
-<li><b>v2.65</b> Belt motor: build it on a belt, driven belts light up</li>
 </ul></div></div>
 <script>/* loading screen: counts the game's scripts, then the textures each module asks for (every new Image), then hides once the world is built and drawn */
-(function(){const NS=144,L={s:0,i:0,id:0,ready:false},f=document.getElementById('lfill'),m=document.getElementById('lmsg');
+(function(){const NS=145,L={s:0,i:0,id:0,ready:false},f=document.getElementById('lfill'),m=document.getElementById('lmsg');
  const show=()=>{const p=L.ready?1:Math.min(.98,.55*L.s/NS+(L.i?.43*L.id/L.i:0));f.style.width=(p*100).toFixed(1)+'%';m.textContent=L.s<NS?'Loading game code… '+L.s+'/'+NS:L.id<L.i||typeof TXR==='undefined'||TXR.pend>0?'Loading textures… '+L.id+'/'+L.i:'Building the world…'};
  document.addEventListener('load',e=>{if(e.target&&e.target.tagName==='SCRIPT'){L.s++;show()}},true);
  const I=window.Image;window.Image=function(w,h){const i=new I(w,h);L.i++;let d=false;const ok=()=>{if(d)return;d=true;L.id++;show();check()};i.addEventListener('load',ok);i.addEventListener('error',ok);show();return i};window.Image.prototype=I.prototype;
@@ -42,7 +42,7 @@ addEventListener('orientationchange',()=>{for(const t of[120,500])setTimeout(()=
 <canvas id="mm" width="288" height="192"></canvas><div id="thr"><div id="thv"></div><button id="bT" title="Call the next raid now">Taunt next raid <kbd data-ak="n">N</kbd></button></div><div id="fps"></div>
 <div id="sndp"></div><div id="mix"></div>
 <div id="dbg"><h4>Debug <button id="dbX">×</button></h4><div class="tabs"><button data-t="rk" class="on">Rocks</button><button data-t="vs">Visuals</button><button data-t="gr">Grass</button><button data-t="gd">Ground</button></div><div id="tabGd" style="display:none"></div><div id="tabG" style="display:none"></div><div id="tabV" style="display:none"></div><div id="tabR"><div id="dbR"></div><div class="row"><button id="dbReset">Reset</button></div><div class="pr"><input id="pnm" placeholder="Preset name" maxlength="24"><button id="psv">Save preset</button></div><div id="pls"></div><div class="row"><button id="pcp">Copy values</button></div></div><div class="lbl">` toggles · Esc frees the mouse</div></div><div id="toasts"></div><div id="info"></div><div id="hint"></div><button id="act">FIRE</button><div id="bar"></div>
-<div id="ov"><div class="card"><h1>Foundry Siege</h1><div style="font-size:12px;color:#8e96a3;margin:-2px 0 6px">v2.69 · 25 Dec 2026</div><p class="lg">An endless world, huge machines, and time to build, until the machine swarm comes for it.</p><ul>
+<div id="ov"><div class="card"><h1>Foundry Siege</h1><div style="font-size:12px;color:#8e96a3;margin:-2px 0 6px">v2.70 · 25 Dec 2026</div><p class="lg">An endless world, huge machines, and time to build, until the machine swarm comes for it.</p><ul>
 <li><b>Build.</b> Mine ore with the Zapper, craft parts at the HQ workbench (walk into the dropship), place Frames as ghosts, fit modules from the Build menu <span class="pc">(<span data-ak="b">B</span>)</span> and weld them with the Zapper.</li>
 <li><b>Connect.</b> Belt ore and parts between machine ports. Power reaches 34 m from the HQ; chain Power poles beyond that. Furnaces and generators get hot: a fan or a water jacket must touch them. <span class="lg">Where a pipe or a line of poles would be too long, bottles, gas tanks and charged cells can ride the belts. Grow beds raise sap, copper ore and quartz from the seeds of wild plants.</span> Steel needs heat: fit a burner beside the furnace.</li>
 <li><b>Defend.</b> You start on a plateau: enemies can only walk up its ramps. <span class="lg">The first raids are small, a warning of what is to come; the</span><span class="mob">The</span> first <span class="mob">raid </span>comes in about 10 minutes. The HQ's roof guns reach 28 m, so guard what is further out with turrets. <b>Threat</b>, under the minimap, is what they can spend on enemies<span class="lg">: it starts at 6 and grows with every machine, most of all down below and far out</span>. <span class="lg">Taunt the next raid early if you feel ready. Far out, destroy fabricators to free their land. </span>Destroyed enemies leave <b>liquid metal</b>: walk by to take it.<span class="lg"> Hits land on the side they come from, so armour that side.</span> Enemies evolve<span class="lg">: every raid brings several designs, and each fabricator spends more on the traits that worked. Guns alone lead to armour plates, arc towers alone to lightning spikes</span>, so mix your weapons.<span class="lg"> A flamethrower burns through both, but it needs resin.</span></li>
@@ -166,6 +166,7 @@ addEventListener('orientationchange',()=>{for(const t of[120,500])setTimeout(()=
 <script src="js/95-bottles-data.js"></script>
 <script src="js/95-bottles.js"></script>
 <script src="js/96-gases-data.js"></script>
+<script src="js/96-glass-data.js"></script>
 <script src="js/96-gases.js"></script>
 <script src="js/97-farm-data.js"></script>
 <script src="js/97-farm.js"></script>
