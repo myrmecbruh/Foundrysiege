@@ -63,7 +63,7 @@ function powerStep(dt,legacySup,legacyDem){pnetT-=dt;if(pnetT<=0){pnetT=.5;build
 // ---------- drawing: relay masts, cables, beacons, batteries, arm ----------
 function drawCables(){} // 82-cables.js
 // ---------- toolbar + Inspect ----------
-const poBtn=mkTool('Pole',()=>setTool('pole'),c=>{c.fillStyle='#9aa8ba';c.fillRect(25,14,6,34);c.fillStyle='#e6c84a';c.beginPath();c.arc(28,12,6,0,7);c.fill()});
+const poBtn=mkTool('Pole',()=>setTool('pole'));
 const _setTool3=setTool;setTool=function(t){_setTool3(t);poBtn.classList.toggle('on',t==='pole');if(t==='pole')$('hint').innerHTML=`${DEF.pole.n} — ${costStr(DEF.pole.cost)} · ${DEF.pole.d}`};
 for(const t in tbs){const e=tbs[t].querySelector('.k');if(DEF[t])e.innerHTML=costStr(DEF[t].cost)}poBtn.querySelector('.k').innerHTML=costStr(DEF.pole.cost);
 {const nm=tbs.asm&&tbs.asm.querySelector('div');if(nm)nm.textContent='Assembler'}

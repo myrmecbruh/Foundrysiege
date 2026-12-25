@@ -141,9 +141,9 @@ function modPreview(){if(!started)return;const c=modCandidate();modAim=c;if(!c||
  // the module's own model, tinted green or red (v1.63: was plain blocks)
  const m={k:modK,vx:c.vx,face:c.face};if(typeof txMod==='function'&&txR(c.b,m)){TXG=txTint(GH,.55);txMod(c.b,m,0);TXG=0}GH=null}
 // ---------- toolbar: Frame and Module tools ----------
-function mkTool(lbl,onclick,draw){const b=document.createElement('button');b.className='tb';b.innerHTML=`<canvas width="56" height="56"></canvas><div>${lbl}</div><div class="k"></div>`;draw(b.querySelector('canvas').getContext('2d'));b.onclick=onclick;bar.insertBefore(b,tbs.miner);return b}
-const frBtn=mkTool('Frame',()=>{if(FR[tool])frShape=FRS[(FRS.indexOf(frShape)+1)%FRS.length];setTool(frShape)},c=>{c.strokeStyle='#9aa8ba';c.lineWidth=3;c.strokeRect(14,14,28,28);c.beginPath();c.moveTo(14,14);c.lineTo(22,8);c.lineTo(50,8);c.lineTo(42,14);c.moveTo(50,8);c.lineTo(50,36);c.lineTo(42,42);c.stroke()});
-const modBtn=mkTool('Module',()=>{setTool('module');bmToggle()},c=>{c.fillStyle='#d9b23a';c.fillRect(12,26,16,16);c.fillStyle='#4f7fb0';c.fillRect(28,26,16,16);c.fillRect(28,10,16,16)});
+function mkTool(lbl,onclick){const b=document.createElement('button');b.className='tb';b.innerHTML=`<canvas width="56" height="56"></canvas><div>${lbl}</div><div class="k"></div>`;b.onclick=onclick;bar.insertBefore(b,tbs.miner);return b}
+const frBtn=mkTool('Frame',()=>{if(FR[tool])frShape=FRS[(FRS.indexOf(frShape)+1)%FRS.length];setTool(frShape)});
+const modBtn=mkTool('Module',()=>{setTool('module');bmToggle()});
 const _setTool=setTool;setTool=function(t){if(t==='module'){tool='module';actUp();for(const k in tbs)tbs[k].classList.remove('on');sel=null;$('act').textContent='FIT';$('act').classList.remove('sm')}else _setTool(t);frBtn.classList.toggle('on',!!FR[t]);modBtn.classList.toggle('on',t==='module');
  frBtn.querySelector('.k').innerHTML=FR[t]||tool===frShape?DEF[frShape].n.replace('Frame ',''):'';modBtn.querySelector('.k').innerHTML=MOD[modK].n.split(' ')[0];
  if(FR[t])$('hint').innerHTML=`${DEF[t].n} — ${costStr(DEF[t].cost)} · tap Frame again (or ${KL('e')}) for another shape. ${DEF[t].d}`;
@@ -166,6 +166,6 @@ function framePanel(b){const F=b.fx,L=t=>`<div class="lbl">${t}</div>`;let h='';
  if(b.mods.some(m=>m.k==='gun'))h+=L('Target')+seg('pri',[['near','Nearest'],['tough','Toughest'],['fly','Flyers']],b.pri)+(b.blk?'<div style="color:#ffc24a">Enemies in range, but something blocks the shot. Mount the gun higher or clear its view.</div>':'');
  return h+L('Disassemble a module to take just that one apart; aim at the frame edges to take the whole machine apart.')}
 for(const k in FR)OFFABLE[k]=1;
-const prBtn=mkTool('Press',()=>setTool('press'),c=>{c.fillStyle='#5f7f9a';c.fillRect(10,30,36,14);c.fillStyle='#c9d1dc';c.fillRect(24,12,8,18);c.fillStyle='#b0703a';c.fillRect(12,20,10,8)});
+const prBtn=mkTool('Press',()=>setTool('press'));
 const _setTool2=setTool;setTool=function(t){_setTool2(t);prBtn.classList.toggle('on',t==='press');if(t==='press')$('hint').innerHTML=`${DEF.press.n} — ${costStr(DEF.press.cost)} · ${DEF.press.d}`};
 for(const t in tbs){const e=tbs[t].querySelector('.k');if(DEF[t])e.innerHTML=costStr(DEF[t].cost)}prBtn.querySelector('.k').innerHTML=costStr(DEF.press.cost);

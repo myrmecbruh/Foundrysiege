@@ -872,3 +872,8 @@ Test: node dev/world-test.js [dir] [screenshot prefix].
 - Phones and tablets only (pointer: coarse): js/06-lean-ground.js draws the ground from the pictures of it (GC, now three rings and one for what glows) instead of working it out for every dot; new squares are drawn after the frame, 3 near ones at most. Anything new in the ground shader shows up there by itself if it changes colour, relief, shine or glow (o1 to o3 in js/07-gl.js), but nothing in it can move with time. ?lean=1 shows it on a PC, ?lean=0 the full one on a phone.
 - Also there: lighter models from half the distance (LODK), two layers of noise on rocks, 2x edge smoothing as the standard, and autoStep: under 27 a second for 3 seconds makes the 3D picture coarser, twice at most.
 - Not measured on a real phone. Software rendering of the same two views: 1210 -> 450 ms and 1514 -> 800 ms.
+
+## v2.44 – toolbar pictures (the user's standing rule: every picture from Blender + Photoshop; the choice of view, arrows and size is [slop])
+- One sheet, tx/tools.webp, cell order TBI in js/98-tool-icons.js; made by models/tool_icons (README there). The code drawings (drawB, the callbacks of mkTool) are gone. Rotate has a picture for each of the 4 directions, Flip is mirrored while it is on.
+- Build still shows the chosen module from tx/icons.webp. Hidden preset buttons have no picture.
+- 38 px on a PC, 28 px on phones (style.css .tb canvas). A new toolbar tool needs a cell in tools.py, tools.jsx and TBI.
