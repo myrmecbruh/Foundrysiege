@@ -1002,7 +1002,7 @@ Test: node dev/world-test.js [dir] [screenshot prefix].
 - Disassemble on a motor or its ghost gives the heavy motor back and leaves the belt.
 - Models: models/beltmotor (README), tx/bmot_*. Toolbar picture: models/tool_icons/scripts/bmot_icon.py. Test: dev/beltmotor-test.js . [screenshot prefix].
 
-## v2.70 – Structures: floors, walls, ramps, roofs, a factory in storeys [gospel]
+## v2.71 – Structures: floors, walls, ramps, roofs, a factory in storeys [gospel]
 - User (Dec 25): "structure building like satisfactory, etc"; chose "Multi-storey factory" (frames and belts stand on floors as well as the ground); picked floor B, all three walls, ramp B, roof C. Everything else is [slop]: sizes, costs (iron plates only), instant placing, full refund, key 0.
 - Code: js/99-structures.js (its head explains the model), test dev/structures-test.js, pictures dev/structures-shots.js, models/structures.
 - Storey = 5 m (STH): 4 m free + 1 m floor and girder. Pieces cover 2 x 2 tiles, live in STR.L, not in blds. Lookups: STR.F floors, STR.R ramps, STR.C roofs by stK(l,x,y); STR.E walls by edge; STR.U machines on upper floors.
@@ -1028,3 +1028,7 @@ Test: node dev/world-test.js [dir] [screenshot prefix].
 - The loading screen was turned only once lay() knew the size, and an iPhone can report 0 at first and send no resize event while the page is busy loading. Now style.css turns an upright touch screen by itself until then, and layNew() in index.html looks at the size after every file and 10 times a second until the loading screen is gone.
 - Not seen on a real iPhone; dev/turn-test.js plays a page that starts with size 0.
 
+
+
+## v2.70 – ruins further out (user, Dec 25: "Further out!" [gospel]; the metres are [slop])
+- RU.from in js/99-ruins.js: no ship or outpost within 800 m of the HQ, no pod within 450 m (before: from about 300 m). GEN_V 15: in older saves the nearer ones go, what was found in them stays. The way to a hatch (ruWay, 9 x 3 m) is kept free of landmarks and boulders.

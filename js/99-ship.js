@@ -15,7 +15,7 @@ function shpStart(){END.eng=SHP.warm;END.engW=0;SHP.w=0;snd('w_go',{at:[hq.cx*S,
 function shpStop(){END.eng=null;toast('Engines off. You can start them again at any time')}
 // ---- at the HQ ----
 function shpPanel(){const n=shpFit(),L=[];if(!IT[SHP.parts[0][0]])return'';let h='<div class="lbl">Dropship repair: '+n+' of 3</div>';
- for(const[k,t]of SHP.parts)h+=`<div class="shp">${ic(k)} ${t} ${END.fit&&END.fit[k]?'<b>fitted</b>':shpHas(k)?`<button data-a="shfit" data-k="${k}">Fit</button>`:'<i>lost in the crash: search ruins</i>'}</div>`;
+ for(const[k,t]of SHP.parts)h+=`<div class="shp">${ic(k)} ${t} ${END.fit&&END.fit[k]?'<b>fitted</b>':shpHas(k)?`<button data-a="shfit" data-k="${k}">Fit</button>`:'<i>lost in the crash: search ruins, 800 m and further out</i>'}</div>`;
  if(n===3)h+=!shpOn()?'<div>Warming up takes '+Math.round(SHP.warm/60)+' minutes, and every fabricator will send what it can. Have loaded turrets round the HQ and about ten times the ammo of a usual raid.</div><div class="row"><button data-a="sheng">Start the engines</button></div>'
   :END.eng>0?`<div>Engines ready in <b>${shpClock(END.eng)}</b></div><div class="row"><button data-a="shoff">Shut them down</button></div>`:`<div>The engines are ready.${hqBay()?'':' Step into the bay to leave.'}</div><div class="row"><button data-a="shgo"${hqBay()?'':' disabled'}>Leave this world</button><button data-a="shoff">Shut them down</button></div>`;
  return h}

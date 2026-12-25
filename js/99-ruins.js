@@ -3,8 +3,8 @@
 // Each has a place with a blinking lamp (RUH). Hold the Zapper on it to search the ruin; that works once.
 // A ship gives a part for repairing yours, always the one you have found least of (shcoil, shnav, shnoz: used by the endings). An outpost gives an artifact you don't have yet, a pod some goods.
 // An artifact brought near the HQ is taken apart there (ruStudy, 60 s) and improves something for good: BOON (00-core.js) holds the factors. Ships and outposts add 1 Threat each.
-// RU: got, seen = sites by key 'chunk x,chunk y'; n = parts found so far; giv = artifacts handed out; art = understood ones; st = the one being studied {k, p}; thr = Threat from it. All saved in SV_W.ruins; the rest isn't.
-const RU={B:2,see:300,find:75,reach:9,study:60,pod:.10,got:{},seen:{},n:{shcoil:0,shnav:0,shnoz:0},giv:{},art:{},st:null,thr:0,p:{},said:-9};
+// from: metres from the HQ before the first ship or outpost, and the first pod (user, Dec 25: "Further out!"; the metres are Claude's). RU: got, seen = sites by key 'chunk x,chunk y'; n = parts found so far; giv = artifacts handed out; art = understood ones; st = the one being studied {k, p}; thr = Threat from it. All saved in SV_W.ruins; the rest isn't.
+const RU={B:2,from:[800,450],see:300,find:75,reach:9,study:60,pod:.10,got:{},seen:{},n:{shcoil:0,shnav:0,shnoz:0},giv:{},art:{},st:null,thr:0,p:{},said:-9};
 const RUK={wrA:{n:'Crashed ship',big:16,t:6,thr:1,f:[[0,0,9.5],[-2.5,-8,4.5]],lamp:[-4.7,.2,1.3]},wrB:{n:'Crashed ship',big:14,t:6,thr:1,f:[[0,0,7.5]],lamp:[-3.9,-1.5,1.2]},poA:{n:'Abandoned outpost',big:15,t:6,thr:1,f:[[0,0,9],[-3.6,-13,5]],lamp:[0,4.9,3.7]},podA:{n:'Supply pod',big:3,t:3,thr:0,f:[[0,0,2.6]],lamp:[0,1.4,1.7]},
  wrC:{n:'Crashed ship',big:16,t:6,thr:1,f:[[0,0,6.5],[-12,1.5,5.5],[-6,0,5],[11.5,0,4.5]],lamp:[1.4,4.9,1.3]},wrD:{n:'Crashed ship',big:14,t:6,thr:1,f:[[0,0,9]],lamp:[1.2,-5.2,1.3]},poB:{n:'Abandoned outpost',big:14,t:6,thr:1,f:[[0,0,7.5],[-8.6,-3.5,4]],lamp:[0,6.6,3.3]},poC:{n:'Abandoned outpost',big:14,t:6,thr:1,f:[[0,0,10]],lamp:[1.6,9.4,2.6]},
  podB:{n:'Supply pod',big:3,t:3,thr:0,f:[[0,0,2.8]],lamp:[-.1,0,1.8]},podC:{n:'Supply pod',big:3,t:3,thr:0,f:[[0,0,2.8]],lamp:[.3,.3,1.3]}};
@@ -19,7 +19,7 @@ for(const k of RU_KEYS){const q=RUI[k]||ART[k];IT[k]={n:q.n,c:q.c};COL[k]=hx(q.c
 // Of every RU.B x RU.B chunks one may hold a ship or an outpost; any other has a chance of a pod. A site keeps to the edge of the open ground, its lamp towards it
 function ruKind(cx,cy){const B=RU.B,r=chRand(Math.floor(cx/B),Math.floor(cy/B),71),i=Math.floor(r()*B*B),q=r();const p=(l,r)=>l[Math.floor(r()*l.length)];if(mod(cy,B)*B+mod(cx,B)===i)return p(q<.5?RU_ALT.wr:RU_ALT.po,r);const d=chRand(cx,cy,72);return d()<RU.pod?p(RU_ALT.pod,d):null}
 function ruPlace(cx,cy,level,N,L,wl,small){const k=small||ruKind(cx,cy);if(!k||typeof RUH==='undefined')return null;const K=RUK[k],r=chRand(cx,cy,73),t=wl.indexOf(Math.max(...wl.slice(1)),1),core=typeof coreAt==='function'?coreAt():null,R=K.f[0][2];
- for(let n=0;n<40;n++){const x=(cx+.5+(r()-.5)*(1-(2*R+10)/CM))*CM,z=(cy+.5+(r()-.5)*(1-(2*R+10)/CM))*CM,a0=r()*2*PI;if(rgW(x/S,z/S)[t]<.6)continue;const o=rgOpen(x,z);if(o<-R*.6||o>R*.7+3||rgLiq(x,z)>0)continue;if(core&&Math.hypot(x/S-core[0],z/S-core[1])<60)continue;
+ for(let n=0;n<40;n++){const x=(cx+.5+(r()-.5)*(1-(2*R+10)/CM))*CM,z=(cy+.5+(r()-.5)*(1-(2*R+10)/CM))*CM,a0=r()*2*PI;if(Math.hypot(x-HW/2*S,z-HH/2*S)<RU.from[ruPod(k)?1:0])continue;if(rgW(x/S,z/S)[t]<.6)continue;const o=rgOpen(x,z);if(o<-R*.6||o>R*.7+3||rgLiq(x,z)>0)continue;if(core&&Math.hypot(x/S-core[0],z/S-core[1])<60)continue;
   let best=null;for(let i=0;i<6;i++){const a=a0+i*PI/3,c=Math.cos(a),d=Math.sin(a),at=(u,v)=>[x+c*u+d*v,z-d*u+c*v],H=RUH[k],h=Math.hypot(H[0],H[1])||1,e=at(H[0]*(1+7/h),H[1]*(1+7/h)),v=rgOpen(...e);if(L&&[1,2.5,4,5.5,7].some(q=>{const f=at(H[0]*(1+q/h),H[1]*(1+q/h)),i=Math.floor(f[0]/S)-cx*CS,j=Math.floor(f[1]/S)-cy*CS;return i<0||j<0||i>=CS||j>=CS||L.k[j*CS+i]===1}))continue;/* no rock before the hatch */if(rgLiq(...e)>0||best&&v<=best.v)continue;const feet=K.f.map(f=>[...at(f[0],f[1]),f[2]]);feet.push([...at(H[0]*(1+5.5/h),H[1]*(1+5.5/h)),3]);/* room in front of the hatch */if(feet.every(f=>level(f[0],f[1],f[2],.1)&&!(rgLiq(f[0],f[1])>0)))best={v,a,feet}}
   if(!best)continue;const m={t,ru:k,key:cx+','+cy,s:8,bs:K.big,feet:best.feet,parts:[[k,x,z,8,best.a]],free:.5,roof:0,dy:0,wall:true,tilt:[0,0]};if(rgFits(m,cx,cy,N,L))return m}
  const q=ruPod(k)?null:k[0]==='w'?'wrB':'poB';return q&&!small&&q!==k?ruPlace(cx,cy,level,N,L,wl,q):null} // no room for a long one: a smaller one
@@ -31,6 +31,10 @@ function ruAt(m,q){const[,x,z,,a]=m.parts[0],c=Math.cos(a),d=Math.sin(a);return[
 // sites somebody has seen and nobody has searched yet: {key, kind, x, z} in metres (for the map and the endings)
 function ruMarks(all){const o=[];for(const key in RU.seen){if(RU.got[key]&&!all)continue;const[k,x,z]=RU.seen[key];o.push({key,kind:k,x,z,got:!!RU.got[key]})}return o}
 // ---------- searching ----------
+// the tiles of a clear way, 9 m long and 3 m wide, up to its hatch
+function ruWay(m){const H=RUH[m.ru],h=Math.hypot(H[0],H[1])||1,u=H[0]/h,v=H[1]/h,[,x,z,,a]=m.parts[0],c=Math.cos(a),d=Math.sin(a),o=new Set();for(let q=.5;q<=9;q+=.75)for(const e of[-1.5,-.75,0,.75,1.5]){const X=H[0]+u*q-v*e,Y=H[1]+v*q+u*e;o.add(Math.floor((z-d*X+c*Y)/S)*W+Math.floor((x+c*X+d*Y)/S))}return o}
+// no loose boulders on it either
+{const _r=chRock;chRock=function(x,y){if(!_r(x,y))return false;const cx=Math.floor(x/CS),cy=Math.floor(y/CS);if(!RG.on||rgHome(cx,cy)||!ruKind(cx,cy))return true;const m=rgMarks(cx,cy).find(m=>m.ru);return!m||!(m.way||(m.way=ruWay(m))).has(y*W+x)}}
 // the site whose lamp or hatch you point at
 function ruAim(R){const o=eye(),f=fwd();let best=null,bt=R;for(const m of ruNear(R+14)){if(RU.got[m.key])continue;for(const q of[RUH[m.ru],RUK[m.ru].lamp]){const h=ruAt(m,q),v=h.map((e,i)=>e-o[i]),t=v[0]*f[0]+v[1]*f[1]+v[2]*f[2];if(t<=0||t>=bt)continue;if(Math.hypot(v[0]-f[0]*t,v[1]-f[1]*t,v[2]-f[2]*t)<(ruPod(m.ru)?1:1.5)){best={m,t,h};bt=t}}}return best}
 const ruSay=(t,bad)=>{if(time<RU.said+3&&time>=RU.said)return;RU.said=time;toast(t,bad)};
