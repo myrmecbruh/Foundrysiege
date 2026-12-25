@@ -994,3 +994,9 @@ Test: node dev/world-test.js [dir] [screenshot prefix].
 - world-test's "running never stutters" fails in the cloud on one frame of 1500 (about 70 ms), also in v2.59.
 - vor, h2 and vn work out shared parts once: same numbers, less work.
 - Gladiator's screen runs at 100 Hz, so 100 fps is the most it can show.
+
+## v2.65 – foundation under frames on bare ground (user, Dec 25: "frames on bare ground get a foundation"; look A picked)
+- js/68-foundation.js, js/67-foundation-data.js, tx/found_*; sources models/foundation. Looks only: no cost, no rule, not saved, you walk over it [slop].
+- onBare(b) = does this frame get one (not over ore, those have stilts). Anything new a frame can stand on, such as built floors, is added there.
+- Made of 1 m edges and outer corners along the frame's own tiles, 29 cm outwards, top 13 cm. An edge is left out where laneAt, a ground port, stone, ore, a slope or deep liquid is (fndFree). fndOf(b) keeps the list for a quarter second. Not drawn beyond 70 m.
+- Test: node dev/foundation-test.js .
