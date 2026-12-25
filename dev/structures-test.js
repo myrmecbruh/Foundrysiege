@@ -47,5 +47,9 @@ const srv=http.createServer((q,r)=>{let u=q.url.split('?')[0];if(u==='/')u='/ind
   // -------- attacks --------
   const w=STR.E.get('0,v,'+(bx+4)+','+by);damage(w,1e5);ok('a wall can be broken',w.dead&&!STR.E.has('0,v,'+(bx+4)+','+by));const U=stMach(bx,by,6);destroy(U);ok('a machine upstairs can be destroyed, without a wreck below',!stMach(bx,by,6)&&!wrecks.get(by*W+bx)&&!grid.get(by*W+bx).dead);
   const N=STR.L.length;for(let i=0;i<60*5;i++)step(1/60);ok('the game runs on',STR.L.length===N);
+  // a ring of walls round the player's corner of the map: drones on foot have to break in to reach the HQ
+  STR.pl=0;const x0=hq.x-6,x1=hq.x+hq.fw+6,y0=hq.y-6,y1=hq.y+hq.fh+6;for(const b of [...blds])if(b!==hq)remove(b);for(const p of [...STR.L])stOff(p);let miss=0;for(let i=0;x0+i*2<x1;i++)for(const y of[y0,y0+Math.ceil((y1-y0)/2)*2])if(!pl('stwall',x0+i*2,y,0,0))miss++;for(let i=0;y0+i*2<y1;i++)for(const x of[x0,x0+Math.ceil((x1-x0)/2)*2])if(!pl('stwall',x,y0+i*2,1,0))miss++;STR.pl=null;
+  const W0=STR.L.length;P.x=hq.cx*S;P.z=hq.cy*S;P.y=20;const g=Object.keys(EN).find(k=>!EN[k].fly);for(let i=0;i<4;i++){enemies.push({t:g,x:x0-4,y:hq.cy+i-2,hp:1e6,mhp:1e6,ac:0,ox:0,oy:0,ph:0,tg:null,hd:0,hit:0})}flowDirty=true;let bit=0;for(let i=0;i<60*40&&!bit;i++){step(1/60);if(STR.L.length<W0||STR.L.some(p=>p.hp<p.mhp))bit=1}
+  ok('drones bite the walls in their way ('+W0+' walls, '+miss+' not placed)',bit||miss>2);const hp0=STR.L.reduce((a,p)=>a+p.hp,0);for(let i=0;i<60*20;i++)step(1/60);ok('and go on',STR.L.length<W0||STR.L.reduce((a,p)=>a+p.hp,0)<hp0);enemies.length=0;
   newGame();ok('a new game is empty',!STR.L.length&&!STR.U.size);return L}).catch(async e=>[...await pg.evaluate(()=>window.TL||[]),'FAIL '+e.stack.slice(0,1500)]);
  console.log(r.join('\n'));console.log(errs.join('\n')||'no errors');await b.close();srv.close();process.exit(errs.length||r.some(l=>l.startsWith('FAIL'))?1:0)});
