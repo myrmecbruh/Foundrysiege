@@ -8,8 +8,8 @@
 // Saved in SV_W.terr. TR.p = those near you or your machines, and all that are awake, as targets. The ones awake are also in `nests`, like the ramps' own, until their raid is over.
 // The others are not in `nests`: whatever aims, or must see them, runs inside trIn(). Guards carry gd:2 (the core's have 1).
 // Switch: Options > Game > Fabricators everywhere (OPT.terr). Off = only the ones at the ramps, which come back; nothing is lost.
-const TR={B:2,some:.85,r0:14,r1:30,grow:16/7200,clear:34,thr:3,core:100,hp:1200,gap:60,most:10,rest:300,wake:4,far:200,t0:0,xt:0,st:{},p:[],t:0,q:[],wg:null,sig:''};
-const trNew=t=>{TR.st={};TR.t0=t;TR.xt=0;TR.p=[];TR.t=0;TR.q=[];TR.wg=null;TR.sig=''};
+const TR={B:2,some:.85,r0:14,r1:30,grow:16/7200,clear:34,thr:3,core:100,hp:1200,gap:60,most:10,rest:300,wake:4,far:200,t0:0,xt:0,st:{},p:[],t:0,q:[],want:new Set(),wg:null,sig:''};
+const trNew=t=>{TR.st={};TR.t0=t;TR.xt=0;TR.p=[];TR.t=0;TR.q=[];TR.want=new Set();TR.wg=null;TR.sig=''};
 const trOn=()=>!!OPT.terr&&RG.on&&PL.on&&!END.dead;
 // ---- where they stand. Pure: the same whatever is loaded ----
 // its chunks in the order they are tried, none where the block stays empty
@@ -34,8 +34,10 @@ function trAdopt(){if(!trOn())return;for(const b of trMine())trBlocks(b.cx,b.cy,
 function*trSeek(bx,by){let p=null;for(const c of trChunks(bx,by)){for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++)yield*rgWarm(c[0]+i,c[1]+j);if(p=trSpot(...c))break;yield}const k=bx+','+by;if(!trKnown(k))TR.st[k]=Object.assign({hp:1,hold:0},TR.st[k],{p})}
 function trWarm(ms){const t=performance.now();while((TR.wg||TR.q.length)&&performance.now()-t<ms){if(!TR.wg){const k=TR.q.shift();if(TR.st[k]&&TR.st[k].p!==undefined)continue;TR.wg=trSeek(...k.split(',').map(Number))}if(TR.wg.next().done)TR.wg=null}}
 const trKnown=k=>TR.st[k]&&TR.st[k].p!==undefined;
+// puts the living ones within R tiles on the map; those not looked for yet follow, so call it again now and then
+function trReveal(x,y,R){if(trOn())trBlocks(x,y,R,(a,b)=>{const k=a+','+b,s=TR.st[k];if(!trKnown(k))TR.want.add(k);else if(s.p&&!s.dead&&Math.hypot(s.p[0]-x,s.p[1]-y)<R)s.seen=1})}
 function trMake(k){const s=TR.st[k],[x,y]=s.p,n={nest:1,terr:k,x,y,cx:x+.5,cy:y+.5,hp:1,mhp:1,hit:0,g:4,ht:-1e9};n.mhp=TR.hp*trR(s)/TR.r0;n.hp=n.mhp*s.hp;return n}
-function trList(){const K=new Set(),far=new Set();if(trOn()){trBlocks(P.x/S,P.z/S,150,(x,y)=>K.add(x+','+y));for(const b of trMine()){trBlocks(b.cx,b.cy,TR.r1+2,(x,y)=>K.add(x+','+y));trBlocks(b.cx,b.cy,130,(x,y)=>far.add(x+','+y))}trBlocks(hq.cx,hq.cy,TR.far,(x,y)=>far.add(x+','+y))}
+function trList(){const K=new Set(),far=new Set();if(trOn()){trBlocks(P.x/S,P.z/S,150,(x,y)=>K.add(x+','+y));for(const b of trMine()){trBlocks(b.cx,b.cy,TR.r1+2,(x,y)=>K.add(x+','+y));trBlocks(b.cx,b.cy,130,(x,y)=>far.add(x+','+y))}trBlocks(hq.cx,hq.cy,TR.far,(x,y)=>far.add(x+','+y));for(const k of TR.want)if(trKnown(k))TR.want.delete(k);else far.add(k)}
  const q=k=>{const[x,y]=k.split(',').map(Number),B=TR.B*CS;return Math.hypot((x+.5)*B-P.x/S,(y+.5)*B-P.z/S)};TR.q=[...new Set([...K,...far])].filter(k=>!trKnown(k)).map(k=>[q(k),k]).sort((a,b)=>a[0]-b[0]).map(v=>v[1]);
  const old=new Map([...TR.p,...nests].filter(n=>n.terr).map(n=>[n.terr,n])),L=nests.filter(n=>n.terr);for(const k of K){if(!trKnown(k))continue;const s=TR.st[k];if(!s.p||s.dead)continue;const n=old.get(k)||trMake(k);if(!L.includes(n))L.push(n)}
  TR.p=L;const sig=L.map(n=>n.terr).join(' ');if(sig!==TR.sig){TR.sig=sig;floraAt=[1e9,1e9]}}
