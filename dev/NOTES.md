@@ -995,5 +995,15 @@ Test: node dev/world-test.js [dir] [screenshot prefix].
 - vor, h2 and vn work out shared parts once: same numbers, less work.
 - Gladiator's screen runs at 100 Hz, so 100 fps is the most it can show.
 
-## v2.65 – ruins further out (user, Dec 25: "Further out!" [gospel]; the metres are [slop])
+## v2.65 – belt motor is its own piece (user, Dec 25) [gospel, tentative: review it at the end of the roadmap]
+- User: "an item you build like a junction or router, but it must highlight the affected belts during placement. Once active, those belts must have an indicator light on them so player can find gaps." Replaces the "Fit a part" button on belts (v2.52). Numbers stay [slop]: 20 m each way, twice as fast, one heavy motor, ground belts only.
+- js/98-beltmotor.js. Tool `bmot` (key 9): only a ghost has that type, it lies over a belt like a router ghost (laneSwap, b.und) and the belt runs on under it; welded it is a belt again with b.drv = 1, so older saves and all belt code stay as they were. drvErr says why a belt can't take one.
+- Highlight: `drvLit`, the belts of drvLine tinted green with VMT while aiming and while a ghost waits. Lights: a pair on every belt with b._fast, one on the outer rail of a bend. Picks [gospel]: motor B; light "like B but thinner. Have them blink in sequence": bmBlink runs a flash down the line with the flow (b._li = place in the line), faint in between. The motor itself has none, so a gap is any belt without a light.
+- Disassemble on a motor or its ghost gives the heavy motor back and leaves the belt.
+- Models: models/beltmotor (README), tx/bmot_*. Toolbar picture: models/tool_icons/scripts/bmot_icon.py. Test: dev/beltmotor-test.js . [screenshot prefix].
+
+## v2.66: a destroyed fabricator raises Threat
+- User (Dec 25): "I assume destroying a fabricator will raise threat" [gospel]. How much is [slop]: TR.thr (3) times the size of its land, 3 to 7, kept in TR.st[key].thr. The ones at the ramps add nothing: they come back.
+
+## v2.67 – ruins further out (user, Dec 25: "Further out!" [gospel]; the metres are [slop])
 - RU.from in js/99-ruins.js: no ship or outpost within 800 m of the HQ, no pod within 450 m (before: from about 300 m). GEN_V 15: in older saves the nearer ones go, what was found in them stays.

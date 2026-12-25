@@ -2,10 +2,10 @@
 // Out in the regions wild fabricators hold round pieces of land. Whatever of yours is on that land, you or a machine, brings out guards. Left alone the land slowly grows.
 // Destroying one frees its land for good and gives parts, more for a bigger land. They send no raids: those still come only from the fabricators at the foot of the ramps, which hold no land.
 // The seed picks where they stand (trFind): at most one in every TR.B x TR.B chunks, never near the plateau or the enemy core. Only what differs from the seed is kept, in TR.st by 'block x,block y':
-//   p = its place in tiles (null: no room there), hp = what is left (0..1), hold = seconds its land did not grow, seen = on your map, dead = destroyed. Saved in SV_W.terr.
+//   p = its place in tiles (null: no room there), hp = what is left (0..1), thr = Threat its fall added, hold = seconds its land did not grow, seen = on your map, dead = destroyed. Saved in SV_W.terr.
 // Like the core's wells they are not in `nests`: whatever aims, or must see them, runs inside trIn(). Guards carry gd:2 (the core's have 1).
 // Switch: Options > Game > Fabricator territory (OPT.terr). Off = none of them exist; nothing of it is lost.
-const TR={B:3,some:.8,r0:18,r1:40,grow:22/7200,clear:46,core:115,hp:1200,gap:60,most:10,rest:300,t0:0,st:{},p:[],t:0,n:0,sig:''};
+const TR={B:3,some:.8,r0:18,r1:40,grow:22/7200,clear:46,thr:3,core:115,hp:1200,gap:60,most:10,rest:300,t0:0,st:{},p:[],t:0,n:0,sig:''};
 const trNew=t=>{TR.st={};TR.t0=t;TR.p=[];TR.t=0;TR.sig=''};
 const trOn=()=>!!OPT.terr&&RG.on&&PL.on&&!END.dead;
 // ---- where they stand. Pure: the same whatever is loaded ----
@@ -33,8 +33,10 @@ const trNear=(x,y,R)=>TR.p.some(n=>Math.hypot(n.cx-x,n.cy-y)<R);
  const _p=canPlace;canPlace=function(){return trIn(()=>_p.apply(this,arguments))};const _l=laneErr;laneErr=function(){return trIn(()=>_l.apply(this,arguments))};const _e=evErr;evErr=function(){return trIn(()=>_e.apply(this,arguments))};
  const _s=fgFoes;fgFoes=function(){return trIn(()=>_s.apply(this,arguments))};
  const _h=hurt;hurt=function(t,d){if(!t.terr)return _h.apply(this,arguments);if(!(t.hp>0)||!TR.p.includes(t))return;const s=TR.st[t.terr];t.hp-=d;t.hit=.1;t.ht=time;s.hp=Math.max(0,t.hp/t.mhp);if(wkGap('fab',.12))snd('e_fabhit',{at:[t.cx*S,3,t.cy*S]});if(t.hp<=0)trFall(t,s)}}
-function trFall(t,s){const k=trR(s)/TR.r0,G={kit:3,motor:3,gear:8,fe:40,cu:40},say=[];for(const i in G){const n=Math.round(G[i]*k);inv[i]=(inv[i]||0)+n;say.push('+'+n+ic(i))}s.dead=1;s.seen=1;TR.p=TR.p.filter(n=>n!==t);TR.t=0;ST().fab++;
- snd('e_fabdie',{at:[t.cx*S,3,t.cy*S]});try{efDie(t)}catch(e){console.warn('fabricator falls:',e.message)}lqDrop(t.cx,t.cy,Math.round(LQ.nest*k),time+1);toast('Fabricator destroyed, its land is free! '+say.join(' '))}
+function trFall(t,s){const k=trR(s)/TR.r0,G={kit:3,motor:3,gear:8,fe:40,cu:40},say=[];for(const i in G){const n=Math.round(G[i]*k);inv[i]=(inv[i]||0)+n;say.push('+'+n+ic(i))}s.dead=1;s.seen=1;s.thr=Math.round(TR.thr*k);thCalc();TR.p=TR.p.filter(n=>n!==t);TR.t=0;ST().fab++;
+ snd('e_fabdie',{at:[t.cx*S,3,t.cy*S]});try{efDie(t)}catch(e){console.warn('fabricator falls:',e.message)}lqDrop(t.cx,t.cy,Math.round(LQ.nest*k),time+1);toast('Fabricator destroyed, its land is free! '+say.join(' ')+'. +'+s.thr+' Threat')}
+// each one destroyed raises Threat for good [gospel, Dec 25], by TR.thr times the size of its land [slop]
+{const _t=thCalc;thCalc=function(){_t();for(const k in TR.st)TH.v+=TR.st[k].thr||0;return TH.v}}
 // ---- guards ----
 function trGuards(n){const B=Math.max(3,Math.min(40,threat()*.12)),room=TR.most-enemies.filter(e=>e.tr===n.terr&&!e.dead).length;if(room<=0||enemies.length>=RAID.alive)return;const R=trR(TR.st[n.terr]);
  trIn(()=>{const v=evFam(n);v.id=n.fid=n.fid||1e6+(++TR.n);v.said=v.next=null;let L;try{L=evBuy([n],B)}catch(e){console.warn('guards:',e.message);return}v.said=null;

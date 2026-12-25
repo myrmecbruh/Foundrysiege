@@ -36,4 +36,4 @@ addEventListener('keydown',e=>{if(!started||e.target&&e.target.tagName==='INPUT'
  if(/^[0-9=\-]$/.test(k)){e.stopImmediatePropagation();const i=+k-1;if(i>=0&&HOTBAR[i])HOTBAR[i]()}
  if(k==='c'&&!e.repeat)craftMissing();if(k==='g'&&!e.repeat&&!over)packThem()},true);
 // mouse wheel cycles the visible tools only
-{const order=()=>['gun','belt','pipe',frShape,'module'].concat(BPS.length?[bpKey(bpCur||BPS[0].id)]:[]).concat(['wall','split','junc','del']);gc.addEventListener('wheel',e=>{e.stopImmediatePropagation();e.preventDefault();const o=order(),i=o.indexOf(FR[tool]?frShape:tool),n=o[(Math.max(0,i)+(e.deltaY>0?1:o.length-1))%o.length];setTool(n)},{capture:true,passive:false})}
+{const order=()=>['gun','belt','pipe',frShape,'module'].concat(BPS.length?[bpKey(bpCur||BPS[0].id)]:[]).concat(['wall','split','junc','bmot','del']);gc.addEventListener('wheel',e=>{e.stopImmediatePropagation();e.preventDefault();const o=order(),i=o.indexOf(FR[tool]?frShape:tool),n=o[(Math.max(0,i)+(e.deltaY>0?1:o.length-1))%o.length];setTool(n)},{capture:true,passive:false})}
