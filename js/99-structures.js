@@ -137,12 +137,12 @@ const stHint=()=>{if(STT[tool])$('hint').innerHTML=`${DEF[tool].n} · ${costStr(
 // ---------- new games and saves ----------
 {const _n=newGame;newGame=function(){stClear();return _n.apply(this,arguments)};const _a=svApply;svApply=function(s){stClear();return _a.apply(this,arguments)};
  SV_W.st=[()=>STR.L.map(p=>[p.t,p.x,p.y,p.l,p.d,Math.round(p.hp),p.v||0,...(p.ghost?[p.got||{}]:[])]),v=>{for(const[t,x,y,l,d,hp,w,g]of v||[])if(STT[t])stOn({t,x,y,l,d,hp,v:w||0,...(g?{ghost:1,wp:0,got:g,cost:{...DEF[t].cost}}:{})})}]}
-// ---------- toolbar: one button for all pieces, pressing it again takes the next one ----------
+// ---------- toolbar: a button for each piece, in the Structure row (js/99-toolbar.js); the key 0 takes the next piece ----------
 const STL=['stfloor','stwall','stwall2','stwall3','stramp','stroof'];let stTool='stfloor';
-const stBtn=mkTool('Structure',()=>{if(tool===stTool)stTool=STL[(STL.indexOf(stTool)+1)%STL.length];setTool(stTool)}),stImg=new Image();
-const stIcon=()=>{tbPic(stBtn,stImg,STL.indexOf(stTool),6);stBtn.querySelector('.k').innerHTML=costStr(DEF[stTool].cost);stBtn.children[1].textContent=['Floor','Wall','Wall','Wall','Ramp','Roof'][STL.indexOf(stTool)]};
-{bar.insertBefore(stBtn,tbs.wall);const h=document.createElement('div');h.className='hk';h.innerHTML=KH('0');stBtn.appendChild(h);HOTBAR[9]=()=>stBtn.click();stImg.onload=stIcon;stImg.src='tx/structure_icons.webp';stIcon();
- const _s=setTool;setTool=function(t){if(STT[t])stTool=t;_s(t);stBtn.classList.toggle('on',!!STT[t]);stIcon()}}
+const stImg=new Image(),stIcon=()=>STL.forEach((k,i)=>tbPic(tbs[k],stImg,i,6));
+STL.forEach((k,i)=>{const b=tbs[k]=mkTool(['Floor','Armoured','Braced','Window','Ramp','Roof'][i],()=>setTool(k));b.title=DEF[k].n;b.querySelector('.k').innerHTML=costStr(DEF[k].cost)});
+HOTBAR[9]=()=>{if(tool===stTool)stTool=STL[(STL.indexOf(stTool)+1)%STL.length];setTool(stTool)};stImg.onload=stIcon;stImg.src='tx/structure_icons.webp';
+{const _s=setTool;setTool=function(t){if(STT[t])stTool=t;_s(t)}}
 // ---------- looks (user's picks, Dec 25: floor B, ramp B, roof C, all three walls) ----------
 // Models: 99-structures-str?-data.js and tx/str?_*, made by models/structures, stored at a third of their size. Keys ending in f are the simple shapes seen from STNEAR metres on.
 const STA={},STB={},STNEAR=38,STFAR=190;

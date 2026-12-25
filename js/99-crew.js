@@ -1,4 +1,4 @@
-// ---------- the Rovers: ground drones that carry and build (v2.74) ----------
+// ---------- the Rovers: ground drones that carry and build (v2.75) ----------
 // [gospel] (user, Dec 25): "Desynced style. (Ground pathing till upper tiers, they hold a charge within power range, module(s) on their backs). To compensate, items in your pack cannot stack - drones
 // carry most resources. Belts get ghosts, drones drag build items to them." Orders: "Own work, plus your orders". Look C of three. Every number here is [slop].
 // CW.L: the drones, saved: {id, x, z in metres, l storey it is on, h heading, e charge 0..1, hp, ld {k, n} what lies on it or null, ord what the player told it or null}. Names with _ are worked out again.

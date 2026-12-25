@@ -10,9 +10,10 @@ function uiPlace(){const B=document.body.classList,ph=SCR.ph,H=SCR.H,W=SCR.W,hud
  B.toggle('rp',lyOn($('sndp'))||lyOn($('mix')));B.toggle('ip',lyOn(info)||lyOn(bpl));B.toggle('lp',lyOn(info)||lyOn(bpl)||exp);B.toggle('pk',BP.v>0);
  const io=ph&&lyOn(info),chips=[...hud_.querySelectorAll('.chip')],cb=Math.max(...chips.map(e=>e.offsetTop+e.offsetHeight))+5,side=io&&hud_.clientWidth-206-info.offsetWidth>280;B.toggle('io',io); // an open machine on a phone takes the toolbar's place too, and the tutorial moves beside it if there is room
  for(const e of[$('goal'),tutEl])lySet(e,'marginLeft',side?info.offsetWidth+8:0);
+ const tray=tgShow(); // the open tool row above the bar
  // the tutorial line may grow until the toolbar or the view's legend; longer texts scroll
- B.toggle('tt',TUT.on);if(ph){const v=Math.round(H-bar_.offsetHeight-tutEl.offsetTop-(lyOn(vmLg)?vmLg.offsetHeight+13:46))+'px';if(LY.th!==v){LY.th=v;hud_.style.setProperty('--th',v)}}
- const hb=hud_.offsetHeight,bh=bar_.offsetHeight,left=hb+(ph?2:8),hintH=lyOn(hint)?hint.offsetHeight+6:0;
+ B.toggle('tt',TUT.on);if(ph){const v=Math.round(H-bar_.offsetHeight-tray-tutEl.offsetTop-(lyOn(vmLg)?vmLg.offsetHeight+13:46))+'px';if(LY.th!==v){LY.th=v;hud_.style.setProperty('--th',v)}}
+ const hb=hud_.offsetHeight,bh=bar_.offsetHeight+tray,left=hb+(ph?2:8),hintH=lyOn(hint)?hint.offsetHeight+6:0;
  lySet(hint,'bottom',bh+5);lySet($('act'),'bottom',bh+(ph?4:24));
  const it=side?cb:left;lySet(info,'top',it);lySet(info,'maxHeight',ph?H-it-(bh-bar_.firstChild.offsetHeight-6):H-it-bh-hintH-6);
  let y=ph?$('ctl').offsetTop+$('ctl').offsetHeight+5:hb+8;const c=y;

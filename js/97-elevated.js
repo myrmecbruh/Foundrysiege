@@ -109,7 +109,7 @@ function evPrev(sp){if(G&&G.n){const b=laneOut(G.end[0],G.end[1],G.z||0);return 
 // ---------- the height setting ----------
 function evCycle(){EVB.z=EVB.z<0?1:EVB.z===EVMAX?0:EVB.z===0?-1:EVB.z+1;evHint()}
 const evTxt=()=>EVB.z<0?'by itself':EVB.z?EVB.z+' m up':'down to the ground';
-function evHint(){if(tool==='belt')$('hint').innerHTML=`${DEF.belt.n}, height: <b>${evTxt()}</b> · ${isTouch()?'tap Conveyor again':KL('e')+' or Conveyor again'} changes it. ${DEF.belt.d}`;const k=tbs.belt.querySelector('.k');k.innerHTML=costStr(DEF.belt.cost)+(EVB.z<0?'':' '+(EVB.z?'↑'+EVB.z+' m':'↓ 0'))}
+function evHint(){if(tool==='belt')$('hint').innerHTML=`${DEF.belt.n}, height: <b>${evTxt()}</b> · ${isTouch()?'tap Belts, then Conveyor again,':KL('e')+' or Conveyor again'} changes it. ${DEF.belt.d}`;const k=tbs.belt.querySelector('.k');k.innerHTML=costStr(DEF.belt.cost)+(EVB.z<0?'':' '+(EVB.z?'↑'+EVB.z+' m':'↓ 0'))}
 DEF.belt.d='1 m wide, 120 items/min; one plate lays 2 m. Hold and drag to lay a straight line; let go and drag again to turn. At a raised port the belt makes its own ramp, 1 m up per metre. No room? Tier 2 brings the Conveyor lift.';
 {const _s=setTool;setTool=function(t){const was=tool;_s(t);if(t!=='belt'&&EVB.z>=0){EVB.z=-1;tool==='belt'||evHint()}if(t==='belt')evHint()};
  tbs.belt.onclick=()=>{if(tool==='belt')evCycle();else setTool('belt')};

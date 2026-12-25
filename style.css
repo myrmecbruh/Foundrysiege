@@ -202,3 +202,14 @@ html:not(.ph):not(.mid):not(.low) #ov .card{max-width:580px}html:not(.ph) .tutg{
 .endt{width:100%;border-collapse:collapse;margin:10px 0 14px;font-size:14px;font-variant-numeric:tabular-nums}.endt td{padding:5px 2px;border-bottom:1px solid #2a303a;color:#c9ccd3}.endt td:last-child{text-align:right;color:#fff;font-weight:600}
 #om .stt{margin:8px 0 12px}#om .stt>div:first-child{display:flex;justify-content:space-between;gap:12px;font-size:14px}#om .stt b{font-weight:600;color:#e8e6e1}#om .stt span{color:#c9ccd3;font-variant-numeric:tabular-nums}#om .stb{height:6px;margin:5px 0 4px;border-radius:3px;background:#2a303a;overflow:hidden}#om .stb i{display:block;height:100%;border-radius:3px;background:#f2b33d}#om .stt small{margin:0}
 #flyf{position:fixed;inset:0;z-index:5;background:#050507;opacity:0;pointer-events:none}body.fly>*:not(#gl):not(#flyf):not(#ov):not(#om){visibility:hidden!important}.shp{display:flex;align-items:center;gap:6px;min-height:28px}.shp i{color:#9aa2ae;font-style:normal;margin-left:auto}.shp b{color:#7fe08a;margin-left:auto}.shp button{margin-left:auto;flex:none;height:26px}
+/* tool groups: a row of tools above the bar (js/99-toolbar.js), and the groups of the build menu */
+#tray{position:fixed;box-sizing:border-box;max-width:calc(var(--W) - 12px);padding:5px;background:#15181cf2;border:1px solid #3a414c;border-bottom:0;border-radius:10px 10px 0 0;z-index:3;display:none}
+.trw{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+.tb.grp::after{content:"";position:absolute;right:6px;top:6px;border:4px solid transparent;border-top:0;border-bottom:5px solid #8e96a3}.tb.grp.up::after{border-bottom-color:#f2b33d}
+.bms{display:flex;gap:5px;margin:0 38px 8px 0;flex:none}.bms button{display:flex;align-items:center;gap:6px;min-height:32px;padding:0 10px;background:#1d2127;border:1px solid transparent;border-radius:7px;font-size:13px;white-space:nowrap}
+.bms button.on{background:#2a3038;border-color:var(--c);color:#fff}.bms button:hover{background:#2a3038}.bms+.bmg{padding-right:0}
+html.nar .bms{flex-wrap:wrap}html.nar .bms button{padding:0 7px;font-size:12px}
+html.ph .bms{margin-bottom:5px}html.ph .bms+.bmg{padding-right:0}
+html.ph .tb.grp::after{right:4px;top:4px}
+/* on a phone an open tool row takes the place of the fire button and the view's legend until a tool or the world is tapped */
+html.ph body.tr #act,html.ph body.tr #vml,html.ph body.tr #thr{visibility:hidden}
