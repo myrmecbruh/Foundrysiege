@@ -1,4 +1,4 @@
-# Toolbar pictures (v2.44)
+# Toolbar pictures (v2.48)
 Rendered from the game's own models (belt, pipe, frame, wall, router, junction, Zapper); rotate, flip, blueprint and disassemble are modelled in tools.py.
 1. `blender -b battletech_textured.blend -P tools.py -- MODELS_DIR OUT_DIR [name,name]` -> OUT_DIR/raw/*.png
 2. `zapper_icon.py` as `zapper/scripts/icon.py`: `blender -b --factory-startup --python zt.py -- designs=halo2.py extra=icon.py`

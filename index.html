@@ -19,14 +19,14 @@ lay();addEventListener('resize',lay);addEventListener('orientationchange',()=>{f
 <div id="load"><div class="lc"><h1>Foundry Siege</h1><div class="lbar"><i id="lfill"></i></div><div id="lmsg">Loading game code…</div>
 <!-- CHANGELOG: newest first, keep exactly 5, one short line each. Each new version adds its line on top and drops the bottom one. -->
 <ul id="lchg">
-<li><b>v2.44</b> New toolbar pictures, made from the game's own models</li>
+<li><b>v2.48</b> New toolbar pictures, made from the game's own models</li>
+<li><b>v2.46</b> The first ending: find the enemy core, over a kilometre out, bring down its three wells, then the core</li>
+<li><b>v2.45</b> The HQ smelts twice as fast until tier 2, so a new factory waits less for plates</li>
+<li><b>v2.44</b> Heavy motors, processors and power cells fit into machines, guns and batteries; ember cores burn in generators for 120 MW</li>
 <li><b>v2.43</b> Runs faster, above all on phones: only draws what is in view, with a lighter ground</li>
-<li><b>v2.42</b> Phone: the movement joystick and FIRE no longer get stuck</li>
-<li><b>v2.41</b> Conveyor lift: a new part from tier 2, straight up to a high port where a ramp has no room</li>
-<li><b>v2.40</b> A frame beside a powered one brings its own hookup ghost; frames without power show an open plug; ghosts wear their family's colour</li>
 </ul></div></div>
 <script>/* loading screen: counts the game's scripts, then the textures each module asks for (every new Image), then hides once the world is built and drawn */
-(function(){const NS=132,L={s:0,i:0,id:0,ready:false},f=document.getElementById('lfill'),m=document.getElementById('lmsg');
+(function(){const NS=135,L={s:0,i:0,id:0,ready:false},f=document.getElementById('lfill'),m=document.getElementById('lmsg');
  const show=()=>{const p=L.ready?1:Math.min(.98,.55*L.s/NS+(L.i?.43*L.id/L.i:0));f.style.width=(p*100).toFixed(1)+'%';m.textContent=L.s<NS?'Loading game code… '+L.s+'/'+NS:L.id<L.i||typeof TXR==='undefined'||TXR.pend>0?'Loading textures… '+L.id+'/'+L.i:'Building the world…'};
  document.addEventListener('load',e=>{if(e.target&&e.target.tagName==='SCRIPT'){L.s++;show()}},true);
  const I=window.Image;window.Image=function(w,h){const i=new I(w,h);L.i++;let d=false;const ok=()=>{if(d)return;d=true;L.id++;show();check()};i.addEventListener('load',ok);i.addEventListener('error',ok);show();return i};window.Image.prototype=I.prototype;
@@ -38,11 +38,11 @@ lay();addEventListener('resize',lay);addEventListener('orientationchange',()=>{f
 <canvas id="mm" width="288" height="192"></canvas><div id="thr"><div id="thv"></div><button id="bT" title="Call the next raid now">Taunt next raid <kbd data-ak="n">N</kbd></button></div><div id="fps"></div>
 <div id="sndp"></div><div id="mix"></div>
 <div id="dbg"><h4>Debug <button id="dbX">×</button></h4><div class="tabs"><button data-t="rk" class="on">Rocks</button><button data-t="vs">Visuals</button><button data-t="gr">Grass</button><button data-t="gd">Ground</button></div><div id="tabGd" style="display:none"></div><div id="tabG" style="display:none"></div><div id="tabV" style="display:none"></div><div id="tabR"><div id="dbR"></div><div class="row"><button id="dbReset">Reset</button></div><div class="pr"><input id="pnm" placeholder="Preset name" maxlength="24"><button id="psv">Save preset</button></div><div id="pls"></div><div class="row"><button id="pcp">Copy values</button></div></div><div class="lbl">` toggles · Esc frees the mouse</div></div><div id="toasts"></div><div id="info"></div><div id="hint"></div><button id="act">FIRE</button><div id="bar"></div>
-<div id="ov"><div class="card"><h1>Foundry Siege</h1><div style="font-size:12px;color:#8e96a3;margin:-2px 0 6px">v2.44 · 25 Dec 2026</div><p class="lg">An endless world, huge machines, and time to build, until the machine swarm comes for it.</p><ul>
+<div id="ov"><div class="card"><h1>Foundry Siege</h1><div style="font-size:12px;color:#8e96a3;margin:-2px 0 6px">v2.48 · 25 Dec 2026</div><p class="lg">An endless world, huge machines, and time to build, until the machine swarm comes for it.</p><ul>
 <li><b>Build.</b> Mine ore with the Zapper, craft parts at the HQ workbench (walk into the dropship), place Frames as ghosts, fit modules from the Build menu <span class="pc">(<span data-ak="b">B</span>)</span> and weld them with the Zapper.</li>
 <li><b>Connect.</b> Belt ore and parts between machine ports. Power reaches 34 m from the HQ; chain Power poles beyond that. Furnaces and generators get hot: a fan or a water jacket must touch them. <span class="lg">Where a pipe or a line of poles would be too long, bottles, gas tanks and charged cells can ride the belts. Grow beds raise sap, copper ore and quartz from the seeds of wild plants.</span> Steel needs heat: fit a burner beside the furnace.</li>
 <li><b>Defend.</b> You start on a plateau: enemies can only walk up its ramps. The first raids are small, a warning of what is to come; the first comes in about 10 minutes. The HQ's roof guns reach 28 m, so guard what is further out with turrets. <b>Threat</b>, under the minimap, is what they can spend on enemies: it starts at 6 and grows with every machine, most of all down below and far out. <span class="lg">See how much you can survive, and taunt the next raid early if you feel ready. </span>Destroyed enemies leave <b>liquid metal</b>: walk by to take it.<span class="lg"> Hits land on the side they come from, so armour that side.</span> Enemies evolve<span class="lg">: every raid brings several designs, and each fabricator spends more on the traits that worked. Guns alone lead to armour plates, arc towers alone to lightning spikes</span>, so mix your weapons. A flamethrower burns through both, but it needs resin.</li>
-<li><b>Win.</b> Feed the HQ's intakes to unlock tiers, then send 500 circuits through an Uplink.</li></ul>
+<li><b>Win.</b> Feed the HQ's intakes to unlock tiers, then send 500 circuits through an Uplink: it traces the <b>enemy core</b>, over a kilometre out. Destroy the three wells that feed it, then the core itself. You can keep playing afterwards.</li></ul>
 <p class="keys"><span class="pc"><b>Desktop:</b> click to grab the mouse · <span data-ak="w">W</span> <span data-ak="a">A</span> <span data-ak="s">S</span> <span data-ak="d">D</span> move · <span data-ak=" ">Space</span> jump · click to fire or build · right-click back to Zapper · <span data-ak="1">1</span>–<span data-ak="7">7</span> tools · <span data-ak="b">B</span> build · <span data-ak="r">R</span> rotate · <span data-ak="h">H</span> flip · <span data-ak="m">M</span> map · <span data-ak="v">V</span> views (power, belts, ore) · <span data-ak="c">C</span> craft missing · <span data-ak="g">G</span> pack parts · <span data-ak="n">N</span> taunt next raid · <span data-ak="p">P</span> pause · <b>Esc menu and options</b>: change any key, the sound and the graphics.<br></span><span class="lg"><b>Saving:</b> by itself every minute between raids, when you pause and when you leave.<br></span><span class="mob"><b>Phone:</b> tap the minimap for the map · left thumb moves, drag right side to look, hold the yellow button to act.</span></p>
 <button id="go">Start shift</button></div></div>
 <script src="js/00-core.js"></script>
@@ -170,10 +170,12 @@ lay();addEventListener('resize',lay);addEventListener('orientationchange',()=>{f
 <script src="js/97-elevated-data.js"></script>
 <script src="js/97-elevated.js"></script>
 <script src="js/97-liftpart.js"></script>
+<script src="js/98-upgrades.js"></script>
 <script src="js/98-plug-data.js"></script>
 <script src="js/98-hookups.js"></script>
 <script src="js/98-tool-icons.js"></script>
 <script src="js/96-layout.js"></script>
 <script src="js/97-water.js"></script>
+<script src="js/99-endings.js"></script>
 <script src="js/15-loop.js"></script>
 </body></html>

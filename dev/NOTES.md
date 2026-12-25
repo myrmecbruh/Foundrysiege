@@ -873,7 +873,31 @@ Test: node dev/world-test.js [dir] [screenshot prefix].
 - Also there: lighter models from half the distance (LODK), two layers of noise on rocks, 2x edge smoothing as the standard, and autoStep: under 27 a second for 3 seconds makes the 3D picture coarser, twice at most.
 - Not measured on a real phone. Software rendering of the same two views: 1210 -> 450 ms and 1514 -> 800 ms.
 
-## v2.44 – toolbar pictures (the user's standing rule: every picture from Blender + Photoshop; the choice of view, arrows and size is [slop])
+## v2.44 – uses for heavy motor, processor, power cell, ember core (user, Dec 25: work on the to-do list) [slop]
+- js/98-upgrades.js, UPG: a part fitted into a standing module by a button in the machine's panel. Heavy motor: drill, press, drawer at 2x speed and 2x power. Processor: assembler arm 2x, gun mount reach 30 -> 40 m (gunR(b), use it instead of TUR.gun.R). Power cell: battery 400 -> 1200 MJ. Multiplies with the speed motor.
+- m.up on the module: saved, handed back when taken out or disassembled, lost with the module, not in blueprints. No model change: nothing to pick.
+- Ember core: fuel of the generator core, burnt before resin and coal: 120 MW for 10 minutes, no smoke (m.co, CORE_T). It heats the generator as coal does.
+- Test: node dev/upgrades-test.js .
+
+## v2.45 – the HQ smelts faster early on (from the second novice playthrough; [slop], not approved by the user)
+- HQ_SMELT in js/18-parts.js: 30 ore a minute until tier 2, 15 after. [15,15] undoes it (then also the words in the smelter step of 23-tutorial.js).
+- tutorial-test.js on map 1234567: 947 game seconds instead of 1709, waits for belt plates 100 s instead of 310 s.
+- Maps 42 and 7654321 fail in tutorial-test.js with and without this change: "no ramp: far" and "no route" in the copper belt.
+
+## v2.46 – the first ending: the enemy core (roadmap phase 7; user [gospel]: destroy the enemy core, repair the dropship and leave, or expand without end, all three open; everything about how it plays is [slop])
+- js/99-endings.js. The core stands about 1.2 km from the HQ (coreAt(), tiles; the direction comes from the seed) in a block of 2 x 2 chunks kept flat and free. No GEN_V change: rgBlock, wtBlock, rgPit, wtPond, chNodes, chRock and rgMarksDo are wrapped. Saves from before put it where nothing is built (terrain.ck = which place).
+- Three wells feed it. While one stands the core is shut and can't be hurt. Within CORE.wake tiles it sends guards (.35 of Threat, at least 10, own family, e.gd) and lashes at the nearest machines and at you. Left alone for 30 s it mends.
+- The core and wells carry nest:1 and core:1/2 but are NOT in `nests`. Whatever aims or draws targets runs inside coreIn(f), which adds them for that moment. New weapons that loop over `nests` outside upd() need it too.
+- When it falls, all fabricators and enemies die, the next raid is 20 minutes off, endShow('core') shows the card, and the game goes on in the same world (END.dead).
+- The Uplink no longer ends the game: win() marks the core on the compass, minimap and map (endMarks()). Walking within 220 m of it does too.
+- Saved: world.ending = END {known, dead, hp, w: wells, won}. Model: models/core/core.py (Blender or pip's bpy) writes js/99-core-data.js: bodies, nerve lines and bone frames for shut, opening, open, dying. The first look is [slop], options for the picker are to come.
+- Test: node dev/endings-test.js . [picture prefix] (1.5 min).
+
+## v2.47 – the collector drone has its own hum (was the fan sound)
+- m_drone (make/r_liquid.py): three ducted rotors over a sped-down quadcopter recording; 97-drones.js plays it at vol 1, rate from speed and climb. Mixer: Machines, "Collector drone".
+- NOTE for sound work: 50-sound-list.js is now also edited by hand by other threads (aliases with f:, w_raid removed). Do not regenerate it whole with levels.py; add or change single lines.
+
+## v2.48 – toolbar pictures (the user's standing rule: every picture from Blender + Photoshop; the choice of view, arrows and size is [slop])
 - One sheet, tx/tools.webp, cell order TBI in js/98-tool-icons.js; made by models/tool_icons (README there). The code drawings (drawB, the callbacks of mkTool) are gone. Rotate has a picture for each of the 4 directions, Flip is mirrored while it is on.
 - Build still shows the chosen module from tx/icons.webp. Hidden preset buttons have no picture.
 - 38 px on a PC, 28 px on phones (style.css .tb canvas). A new toolbar tool needs a cell in tools.py, tools.jsx and TBI.

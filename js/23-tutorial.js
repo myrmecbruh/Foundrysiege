@@ -71,7 +71,7 @@ const TUT_STEPS=[
  {c:'Defence',t:'tuweld',hl:'gun',txt:()=>tutRaid()+' '+tutWeldTxt(tutTur(),TUR_MODS)+tutCraft(),done:()=>tutDone(tutTur(),TUR_MODS)},
  {c:'Defence',t:'tuload',hl:'gun',txt:()=>{const f=tutTur();return `${tutRaid()} Load it: take ${ic('am')} ammo in the HQ panel (<b>+10</b>, twice), then hold the Zapper on the turret. <b>${Math.min(f?f.st.am||0:0,20)}/20</b>`+(tutPow(f)?'':' <b>It has no power yet.</b>')},done:()=>tutArmed()&&(TUT.armed=1)},
  // 5 · smelters, one per ore, so each plate gets its own belt to the assembler
- {c:'Smelter',t:'smf',hl:'frame',txt:()=>`A smelter turns ore into plates. Pick <b>Frame</b> and press it again (or ${KL('e')}) until it reads <b>1×1×2</b>, a tower. Place it on open ground between your miners, inside the yellow power range markers, and weld it.${tutCraft()}${tutWrong('fr5')}`,done:()=>{const f=tutSm();return f&&!f.ghost}},
+ {c:'Smelter',t:'smf',hl:'frame',txt:()=>`A smelter turns ore into plates; the HQ's own furnace slows down once tier 2 opens. Pick <b>Frame</b> and press it again (or ${KL('e')}) until it reads <b>1×1×2</b>, a tower. Place it on open ground between your miners, inside the yellow power range markers, and weld it.${tutCraft()}${tutWrong('fr5')}`,done:()=>{const f=tutSm();return f&&!f.ghost}},
  {c:'Smelter',t:'smfit',hl:'module',txt:()=>{const f=tutSm();return `Fit the smelter: ${tutChips(f,SM_MODS)} or ${tutLayBtn('smelter')}. The fan must touch the furnace: without it the furnace overheats, slows down and in the end burns out.`},done:()=>tutAll(tutSm(),SM_MODS)},
  {c:'Smelter',t:'smweld',hl:'gun',txt:()=>tutWeldTxt(tutSm(),SM_MODS)+tutCraft()+(tutPow(tutSm())||tutSm()&&tutSm().ghost?'':' Keep it within 34 m of the HQ for power.'),done:()=>tutDone(tutSm(),SM_MODS)},
  {c:'Smelter',t:'sm2',hl:'bp',txt:()=>`One smelter per ore keeps iron and copper on separate belts. Save this smelter as a blueprint (${tK('click it','tap FIRE on it')}, <b>Save as blueprint</b>) and place a copy beside it, facing the same way. Weld it. <b>${Math.min(tutSms().length,2)}/2</b>${tutCraft()}`,done:()=>tutSms().length>=2},
@@ -93,7 +93,7 @@ const tutClear=()=>{const B=tutBtns();for(const k in B)if(B[k])B[k].classList.re
 const tutOff=s=>s==='skip'||s==='done2';
 function tutInit(){TUT={on:false,i:0,seed:hq,mined:0,belted:0,oreIn:{io:0,co:0},pl:{fe:0,cu:0},am:0,amIn:0,coalIn:0,armed:0,shown:-1};let s=null;try{s=localStorage.getItem('fs-tut')}catch(e){}TUT.on=!tutOff(s);tutClear()}
 function tutEnd(how){TUT.on=false;try{localStorage.setItem('fs-tut',how==='done'?'done2':how)}catch(e){}tutClear();
- if(how==='done')toast('Tutorial done. The next goal is on top of the screen. Ready for a bigger fight? '+(isTouch()?'Tap Taunt under the minimap':KL('n')+' calls the next raid at once'))}
+ if(how==='done')toast('Tutorial done. The next goal is on top of the screen; far out waits the enemy core. Ready for a bigger fight? '+(isTouch()?'Tap Taunt under the minimap':KL('n')+' calls the next raid at once'))}
 // counters: hand-mined ore, belt deliveries into the HQ, plates the smelter makes, ammo the arm makes
 const _tutFire=fire;fire=function(){const n=()=>(inv.io||0)+(inv.co||0),h=n();_tutFire.apply(this,arguments);if(n()>h)TUT.mined++};
 const _tutAccept=accept;accept=function(t,item,sx,sy){const r=_tutAccept(t,item,sx,sy);if(r&&t===hq){const s=laneAt(sx,sy);if(s&&s.t==='belt'){TUT.belted++;if(item==='am')TUT.amIn++;if(item==='coal')TUT.coalIn++;if(item in TUT.oreIn)TUT.oreIn[item]++}}return r};

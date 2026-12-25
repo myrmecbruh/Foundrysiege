@@ -196,3 +196,5 @@ html.ph #ov .gor{position:absolute;right:12px;top:10px;flex-wrap:nowrap;gap:6px}
 html.ph #om .oc:not(.om1){height:100%}html.ph #om{padding:6px calc(12px + var(--sr)) calc(6px + var(--sb)) calc(12px + var(--sl))}
 html.rot #om .ob,html.rot input[type=range]{touch-action:auto}
 html:not(.ph):not(.mid):not(.low) #ov .card{max-width:580px}html:not(.ph) .tutg{max-width:860px;box-sizing:border-box}html:not(.ph) #hint{max-width:860px}
+/* an ending's card and the stats page (99-endings.js) */
+.endt{width:100%;border-collapse:collapse;margin:10px 0 14px;font-size:14px;font-variant-numeric:tabular-nums}.endt td{padding:5px 2px;border-bottom:1px solid #2a303a;color:#c9ccd3}.endt td:last-child{text-align:right;color:#fff;font-weight:600}
