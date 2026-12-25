@@ -26,7 +26,7 @@ lay();addEventListener('resize',lay);addEventListener('orientationchange',()=>{f
 <li><b>v2.63</b> The enemy core and its wells come in three shapes, each world has one of them</li>
 </ul></div></div>
 <script>/* loading screen: counts the game's scripts, then the textures each module asks for (every new Image), then hides once the world is built and drawn */
-(function(){const NS=145,L={s:0,i:0,id:0,ready:false},f=document.getElementById('lfill'),m=document.getElementById('lmsg');
+(function(){const NS=148,L={s:0,i:0,id:0,ready:false},f=document.getElementById('lfill'),m=document.getElementById('lmsg');
  const show=()=>{const p=L.ready?1:Math.min(.98,.55*L.s/NS+(L.i?.43*L.id/L.i:0));f.style.width=(p*100).toFixed(1)+'%';m.textContent=L.s<NS?'Loading game code… '+L.s+'/'+NS:L.id<L.i||typeof TXR==='undefined'||TXR.pend>0?'Loading textures… '+L.id+'/'+L.i:'Building the world…'};
  document.addEventListener('load',e=>{if(e.target&&e.target.tagName==='SCRIPT'){L.s++;show()}},true);
  const I=window.Image;window.Image=function(w,h){const i=new I(w,h);L.i++;let d=false;const ok=()=>{if(d)return;d=true;L.id++;show();check()};i.addEventListener('load',ok);i.addEventListener('error',ok);show();return i};window.Image.prototype=I.prototype;
@@ -187,6 +187,8 @@ lay();addEventListener('resize',lay);addEventListener('orientationchange',()=>{f
 <script src="js/99-territory.js"></script>
 <script src="js/99-ship.js"></script>
 <script src="js/99-water-sound.js"></script>
+<script src="js/99-structures-stra-data.js"></script>
+<script src="js/99-structures-strb-data.js"></script>
 <script src="js/99-structures.js"></script>
 <script src="js/15-loop.js"></script>
 </body></html>

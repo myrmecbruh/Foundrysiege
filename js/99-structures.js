@@ -6,21 +6,24 @@
 // Belts up there are elevated belts (97-elevated.js) whose height is the floor's.
 // Hooks set from here: stMach, stUp, bOn (03), stLow (02), stPen, stTop (12), stAim (35), stBelt, stUnder, stBtw (97-elevated), stShot (68).
 const STH=5,STMAX=8,STR={L:[],F:new Map(),E:new Map(),R:new Map(),C:new Map(),U:new Map(),z:0,pl:null};
-const STT={stfloor:1,stwall:1,stramp:1,stroof:1},stK=(l,x,y)=>l+','+x+','+y;
+const STT={stfloor:1,stwall:1,stwall2:1,stwall3:1,stramp:1,stroof:1},stT=t=>t[2]==='w'?'stwall':t,stK=(l,x,y)=>l+','+x+','+y;
 Object.assign(DEF,{
  stfloor:{n:'Floor',cost:{fe:4},hp:600,d:'4 × 4 m. Machines and belts stand on it, and more fit below: 4 m are free under a floor. Hold and drag to lay more.'},
- stwall:{n:'Structure Wall',cost:{fe:3},hp:900,d:'4 m wide, 4 m high, on the nearest edge. Belts run through it. Stops drones and shots.'},
+ stwall:{n:'Armoured wall',cost:{fe:3},hp:900,d:'4 m wide, 4 m high, on the nearest edge. Belts run through it. Stops drones and shots.'},
  stramp:{n:'Ramp',cost:{fe:6},hp:600,d:'Climbs one storey, 5 m, over 10 m, the way you look.'},
  stroof:{n:'Roof',cost:{fe:3},hp:600,d:'4 × 4 m, rests on the walls and climbs 2 m the way you look. Two of them meet in a ridge.'}});
-Object.assign(FP,{stfloor:[2,2],stwall:[2,1],stramp:[2,5],stroof:[2,2]});Object.assign(BH,{stfloor:.1,stwall:4,stramp:5,stroof:6});
+for(const[k,n]of[['stwall2','Braced wall'],['stwall3','Round window wall']])DEF[k]={...DEF.stwall,n};
+Object.assign(FP,{stwall2:[2,1],stwall3:[2,1],stfloor:[2,2],stwall:[2,1],stramp:[2,5],stroof:[2,2]});Object.assign(BH,{stwall2:4,stwall3:4,stfloor:.1,stwall:4,stramp:5,stroof:6});
 // the tiles or edges a piece takes
 function stTiles(p){const[w,h]=p.t==='stramp'?fpOf('stramp',p.d):[2,2],o=[];for(let j=0;j<h;j++)for(let i=0;i<w;i++)o.push([p.x+i,p.y+j]);return o}
 const stEdges=p=>[0,1].map(i=>p.d%2?p.l+',v,'+p.x+','+(p.y+i):p.l+',h,'+(p.x+i)+','+p.y);
 const stMap=p=>({stfloor:STR.F,stramp:STR.R,stroof:STR.C})[p.t];
-function stOn(p){Object.assign(p,p.t==='stwall'?p.d%2?{fw:0,fh:2}:{fw:2,fh:0}:{fw:stTiles(p).at(-1)[0]-p.x+1,fh:stTiles(p).at(-1)[1]-p.y+1});p.cx=p.x+p.fw/2;p.cy=p.y+p.fh/2;p.mhp=DEF[p.t].hp;STR.L.push(p);
- if(p.t==='stwall')for(const k of stEdges(p))STR.E.set(k,p);else for(const[x,y]of stTiles(p))stMap(p).set(stK(p.l,x,y),p);orderDirty=flowDirty=groundDirty=true}
-function stOff(p){const i=STR.L.indexOf(p);if(i<0)return;STR.L.splice(i,1);p.dead=true;if(p.t==='stwall')for(const k of stEdges(p))STR.E.delete(k);else for(const[x,y]of stTiles(p))stMap(p).delete(stK(p.l,x,y));orderDirty=flowDirty=groundDirty=true}
-function stClear(){STR.L=[];for(const k of['F','E','R','C','U'])STR[k].clear()}
+const stDirty=()=>{orderDirty=flowDirty=true;STR.v=(STR.v||0)+1;if(typeof floraAt!=='undefined')floraAt=[1e9,1e9]};
+function stBox(p){Object.assign(p,p.t==='stwall'?p.d%2?{fw:0,fh:2}:{fw:2,fh:0}:{fw:stTiles(p).at(-1)[0]-p.x+1,fh:stTiles(p).at(-1)[1]-p.y+1});p.cx=p.x+p.fw/2;p.cy=p.y+p.fh/2;return p}
+function stOn(p){stBox(p);p.mhp=DEF[p.t].hp;STR.L.push(p);
+ if(p.t==='stwall')for(const k of stEdges(p))STR.E.set(k,p);else for(const[x,y]of stTiles(p))stMap(p).set(stK(p.l,x,y),p);stDirty()}
+function stOff(p){const i=STR.L.indexOf(p);if(i<0)return;STR.L.splice(i,1);p.dead=true;if(p.t==='stwall')for(const k of stEdges(p))STR.E.delete(k);else for(const[x,y]of stTiles(p))stMap(p).delete(stK(p.l,x,y));stDirty()}
+function stClear(){stDirty();STR.L=[];for(const k of['F','E','R','C','U'])STR[k].clear()}
 const stFlo=(l,x,y)=>STR.F.get(stK(l,x,y));
 // height of a ramp's or roof's surface at a place in metres
 function stSurf(p,x,z){const q=p.d===0?x/S-p.x:p.d===2?p.x+p.fw-x/S:p.d===1?z/S-p.y:p.y+p.fh-z/S,r=p.t==='stramp';return STH*p.l+(r?q/5*STH:4+q)}
@@ -49,7 +52,7 @@ function stGround(t,x,y,d){if(!STR.L.length||BELTY[t])return null;const[fw,fh]=f
   if(i>x&&STR.E.get('0,v,'+i+','+j)||j>y&&STR.E.get('0,h,'+i+','+j))return 'A wall is in the way'}return null}
 // ---------- where a piece may go ----------
 const stLevel=(x,y)=>{const k=plK(x,y);return k===0||k===3};
-function stErr(t,x,y,d,l){const p={t,x,y,d,l};if(l<0||l>STMAX-(t==='stramp'?1:0))return 'Too high';const lo=STH*l;
+function stErr(t,x,y,d,l){t=stT(t);const p={t,x,y,d,l};if(l<0||l>STMAX-(t==='stramp'?1:0))return 'Too high';const lo=STH*l;
  if(t==='stwall'){if(stEdges(p).some(k=>STR.E.has(k)))return 'A wall stands here';
   for(let i=0;i<2;i++){const a=d%2?[x-1,y+i]:[x+i,y-1],b=d%2?[x,y+i]:[x+i,y];if(!stLevel(...a)||!stLevel(...b))return 'Only over level ground';
    const on=([u,v])=>l?STR.U.get(stK(l,u,v)):grid.get(v*W+u),m=on(a);if(m&&(m.mods||m===hq)&&m===on(b))return 'Occupied';const r=STR.R.get(stK(l,...a));if(r&&r===STR.R.get(stK(l,...b)))return 'A ramp is in the way';
@@ -72,7 +75,7 @@ function stErr(t,x,y,d,l){const p={t,x,y,d,l};if(l<0||l>STMAX-(t==='stramp'?1:0)
  const _e=laneErr;laneErr=function(t,x,y){return stBelt(Math.round(x*2),Math.round(y*2),0,1)||_e.apply(this,arguments)};
  const _p=place;place=function(t,x,y,d,quiet){if(STT[t])return stPlace(t,x,y,d,STR.pl!==null?STR.pl:STR.sl||0,quiet);if(BELTY[t]&&t!=='pipe'&&!EVP&&t===tool&&aim.hit&&aim.fl&&acting&&t!=='belt'){EVP=[STH*aim.fl,0];try{return _p.apply(this,arguments)}finally{EVP=null}}
   if(BELTY[t])return _p.apply(this,arguments);const was=STR.pl;STR.pl=stAt(t);try{return _p.apply(this,arguments)}finally{STR.pl=was}}}
-function stPlace(t,x,y,d,l,quiet){const e=stErr(t,x,y,d,l);if(e){if(!quiet)toast(e,1);return null}payParts(DEF[t].cost,true);const p={t,x,y,l,d,hp:DEF[t].hp};stOn(p);P.kick=.6;burst(p.cx,p.cy,STH*l+.5,6,'built',2);return p}
+function stPlace(t,x,y,d,l,quiet){const e=stErr(t,x,y,d,l);if(e){if(!quiet)toast(e,1);return null}payParts(DEF[t].cost,true);const p={t:stT(t),x,y,l,d,hp:DEF[t].hp};if(t==='stwall2')p.v=1;if(t==='stwall3')p.v=2;stOn(p);P.kick=.6;burst(p.cx,p.cy,STH*l+.5,6,'built',2);return p}
 // ---------- taking apart, damage ----------
 // why a floor can't go: something stands on it
 function stBusy(p){if(p.t!=='stfloor'||!p.l)return null;for(const[x,y]of stTiles(p)){if(STR.U.get(stK(p.l,x,y)))return 'Machines stand on this floor: take them away first';for(let q=0;q<4;q++)if(evLst(x*2+(q&1),y*2+(q>>1)).some(b=>evLow(b)===STH*p.l))return 'Belts lie on this floor: take them away first'}return null}
@@ -120,17 +123,50 @@ function stPlane(h){const o=eye(),f=fwd(),t=(h+gY(P.x,P.z)-o[1])/(f[1]||1e-9);re
 // pieces line up with the floors round them
 function stSnap(v,l,x,y){let b=null,bd=5;for(const p of STR.L)if(p.t==='stfloor'&&Math.abs(p.l-l)<2){const q=Math.max(Math.abs(p.x+1-x),Math.abs(p.y+1-y))+Math.abs(p.l-l)*.5;if(q<bd){bd=q;b=p}}return b?[mod(b.x,2),mod(b.y,2)]:[mod(Math.floor(x),2),mod(Math.floor(y),2)]}
 function stSpec(){let l=stMe()+STR.z,c=null;const d=buildDir(),a=aim.hit?aim:null;
- if(!STR.z&&a&&a.st&&!a.fl){const p=a.st;if(p.t==='stwall'){l=p.l+(tool==='stroof'?0:1);if(tool!=='stwall'){const f=fwd();c=[a.p[0]+(p.d%2?Math.sign(f[0])*.6:0),a.p[2]+(p.d%2?0:Math.sign(f[2])*.6)]}else return{x:p.x,y:p.y,d:p.d,l}}else if(p.t==='stramp'&&tool==='stfloor'){l=p.l+1;const e=p.d%2?p.y:p.x;return p.d===0?{x:p.x+5,y:p.y,d,l}:p.d===2?{x:p.x-2,y:p.y,d,l}:p.d===1?{x:p.x,y:p.y+5,d,l}:{x:p.x,y:p.y-2,d,l}}}
+ if(!STR.z&&a&&a.st&&!a.fl){const p=a.st;if(p.t==='stwall'){l=p.l+(tool==='stroof'?0:1);if(stT(tool)!=='stwall'){const f=fwd();c=[a.p[0]+(p.d%2?Math.sign(f[0])*.6:0),a.p[2]+(p.d%2?0:Math.sign(f[2])*.6)]}else return{x:p.x,y:p.y,d:p.d,l}}else if(p.t==='stramp'&&tool==='stfloor'){l=p.l+1;const e=p.d%2?p.y:p.x;return p.d===0?{x:p.x+5,y:p.y,d,l}:p.d===2?{x:p.x-2,y:p.y,d,l}:p.d===1?{x:p.x,y:p.y+5,d,l}:{x:p.x,y:p.y-2,d,l}}}
  else if(!STR.z&&a&&a.fl){l=a.fl;c=[a.p[0],a.p[2]]}
  if(!c)c=stPlane(STH*l+(tool==='stroof'?4:0))||(a?[a.p[0],a.p[2]]:null);if(!c||Math.hypot(c[0]-P.x,c[1]-P.z)>30)return null;
  const x=c[0]/S,y=c[1]/S,s=stSnap(0,l,x,y),X=Math.floor((x-s[0])/2)*2+s[0],Y=Math.floor((y-s[1])/2)*2+s[1];
- if(tool==='stwall'){const u=x-X,v=y-Y,m=Math.min(u,2-u,v,2-v);return m===u?{x:X,y:Y,d:1,l}:m===2-u?{x:X+2,y:Y,d:1,l}:m===v?{x:X,y:Y,d:0,l}:{x:X,y:Y+2,d:0,l}}
+ if(stT(tool)==='stwall'){const u=x-X,v=y-Y,m=Math.min(u,2-u,v,2-v);return m===u?{x:X,y:Y,d:1,l}:m===2-u?{x:X+2,y:Y,d:1,l}:m===v?{x:X,y:Y,d:0,l}:{x:X,y:Y+2,d:0,l}}
  if(tool==='stramp')return d===0?{x:X+1,y:Y,d,l}:d===2?{x:X-4,y:Y,d,l}:d===1?{x:X,y:Y+1,d,l}:{x:X,y:Y-4,d,l};return{x:X,y:Y,d,l}}
 {const _s=spec;spec=function(){if(!STT[tool])return _s.apply(this,arguments);const s=stSpec();STR.sl=s?s.l:0;return s}}
 // ---------- controls ----------
-const stHint=()=>{if(STT[tool])$('hint').innerHTML=`${DEF[tool].n} · ${costStr(DEF[tool].cost)} · storey: <b>${STR.z?'one up':'yours'}</b>, ${isTouch()?'tap Build again':KL('e')} changes it. ${DEF[tool].d}`};
+const stHint=()=>{if(STT[tool])$('hint').innerHTML=`${DEF[tool].n} · ${costStr(DEF[tool].cost)} · storey: <b>${STR.z?'one up':'yours'}</b>, ${isTouch()?'aim at a wall or a ramp to go one up':KL('e')+' changes it'}. ${DEF[tool].d}`};
 {const _s=setTool;setTool=function(t){if(!STT[t])STR.z=0;_s(t);stHint()};
  addEventListener('keydown',e=>{if(!started||!STT[tool]||e.target&&e.target.tagName==='INPUT'||e.key.toLowerCase()!=='e'||bm.open)return;e.stopImmediatePropagation();e.preventDefault();STR.z=STR.z?0:1;stHint()},true)}
 // ---------- new games and saves ----------
 {const _n=newGame;newGame=function(){stClear();return _n.apply(this,arguments)};const _a=svApply;svApply=function(s){stClear();return _a.apply(this,arguments)};
- SV_W.st=[()=>STR.L.map(p=>[p.t,p.x,p.y,p.l,p.d,Math.round(p.hp)]),v=>{for(const[t,x,y,l,d,hp]of v||[])if(STT[t])stOn({t,x,y,l,d,hp})}]}
+ SV_W.st=[()=>STR.L.map(p=>[p.t,p.x,p.y,p.l,p.d,Math.round(p.hp),p.v||0]),v=>{for(const[t,x,y,l,d,hp,w]of v||[])if(STT[t])stOn({t,x,y,l,d,hp,v:w||0})}]}
+// ---------- toolbar: one button for all pieces, pressing it again takes the next one ----------
+const STL=['stfloor','stwall','stwall2','stwall3','stramp','stroof'];let stTool='stfloor';
+const stBtn=mkTool('Structure',()=>{if(tool===stTool)stTool=STL[(STL.indexOf(stTool)+1)%STL.length];setTool(stTool)}),stImg=new Image();
+const stIcon=()=>{tbPic(stBtn,stImg,STL.indexOf(stTool),6);stBtn.querySelector('.k').innerHTML=costStr(DEF[stTool].cost);stBtn.children[1].textContent=['Floor','Wall','Wall','Wall','Ramp','Roof'][STL.indexOf(stTool)]};
+{bar.insertBefore(stBtn,tbs.wall);const h=document.createElement('div');h.className='hk';h.innerHTML=KH('0');stBtn.appendChild(h);HOTBAR[9]=()=>stBtn.click();stImg.onload=stIcon;stImg.src='tx/structure_icons.webp';stIcon();
+ const _s=setTool;setTool=function(t){if(STT[t])stTool=t;_s(t);stBtn.classList.toggle('on',!!STT[t]);stIcon()}}
+// ---------- looks (user's picks, Dec 25: floor B, ramp B, roof C, all three walls) ----------
+// Models: 99-structures-str?-data.js and tx/str?_*, made by models/structures, stored at a third of their size. Keys ending in f are the simple shapes seen from STNEAR metres on.
+const STA={},STB={},STNEAR=38,STFAR=190;
+// matrix of a model whose x runs along (u,v) from the corner x,z (metres) at height y
+const stAt3=(u,v,x,y,z)=>[3*u,0,3*v,-3*v,0,3*u,0,3,0,x,y,z];
+// climbing pieces: the model climbs along its y
+function stUpA(p,len,y){const u=DX[p.d],v=DY[p.d];return stAt3(v,-u,p.cx*S-u*len/2-v*2,y,p.cy*S-v*len/2+u*2)}
+// posts under a raised floor's outer corners, where the tile below is free and no wall holds the corner: [height of the foot, 1 = a post, 0 = the metre between two posts]
+const stFree=(l,x,y)=>{if(STR.R.get(stK(l,x,y))||STR.U.get(stK(l,x,y)))return false;if(!l){const i=y*W+x;if(grid.get(i)||rock.get(i)||ore.get(i))return false}for(let q=0;q<4;q++){const u=x*2+(q&1),v=y*2+(q>>1);if(!l&&LG.get(v*LW+u)||evLst(u,v).some(b=>stFit(evLow(b),evHigh(b),STH*l,STH*l+STH)))return false}return true};
+function stPosts(p){const t=performance.now();if(p._ps&&p._pv===STR.v&&t<p._pt)return p._ps;const L=[];
+ for(const[i,j]of[[0,0],[1,0],[0,1],[1,1]]){const x=p.x+i,y=p.y+j,X=x+i,Y=y+j,near4=[[-1,-1],[0,-1],[-1,0],[0,0]].map(([a,b])=>[X+a,Y+b]);if(near4.every(q=>stFlo(p.l,q[0],q[1])))continue;
+  const own=near4.find(q=>stFlo(p.l,q[0],q[1])&&stFree(p.l-1,q[0],q[1]));if(!own||own[0]!==x||own[1]!==y)continue;const w=(p.l-1)+',';if(STR.E.has(w+'h,'+(X-1)+','+Y)||STR.E.has(w+'h,'+X+','+Y)||STR.E.has(w+'v,'+X+','+(Y-1))||STR.E.has(w+'v,'+X+','+Y))continue;const px=X*S+(i?-.6:.6),pz=Y*S+(j?-.6:.6);
+  for(let l=p.l-1;;l--){L.push(['post',px,STH*l,pz]);if(!l||stFlo(l,x,y)||!stFree(l-1,x,y))break;L.push(['postx',px,STH*l-1,pz])}}
+ p._pv=STR.v;p._pt=t+400+hash(p.x*7+p.y)*200;return p._ps=L}
+function stPut(p,ghost){const set=p.t==='stwall'?'strb':'stra';if(!txOK(set))return;const d=Math.hypot(p.cx*S-P.x,p.cy*S-P.z),f=ghost||d<STNEAR?'':'f',hit=p.hit>0?.55:0,y=STH*p.l,x=p.x*S,z=p.y*S,q=(K,k,A)=>txPut(K[k],A,1,0,hit,0);if(d>STFAR)return;
+ if(p.t==='stwall')return q(STB,'wall'+'abc'[p.v||0]+f,p.d%2?stAt3(0,1,x,y,z):stAt3(1,0,x,y,z));
+ if(p.t==='stramp')return q(STA,'ramp'+f,stUpA(p,10,y));if(p.t==='stroof')return q(STA,'roof'+f,stUpA(p,4,y+4));
+ q(STA,'deck'+f,stAt3(1,0,x,y||.05,z));if(!p.l)return;
+ // edge girders: one between two floors, not two
+ const by=(a,b)=>stFlo(p.l,p.x+a,p.y+b),g=(u,v,a,b)=>q(STA,'girder'+f,stAt3(u,v,a,y,b));g(0,1,x+4,z);g(-1,0,x+4,z+4);if(ghost||!(by(0,-1)&&by(1,-1)))g(1,0,x,z);if(ghost||!(by(-1,0)&&by(-1,1)))g(0,-1,x,z+4);
+ if(!ghost)for(const[k,a,b,c]of stPosts(p))q(STA,k,stAt3(1,0,a,b,c))}
+{const _d=drawCables;drawCables=function(){_d();for(const p of STR.L){if(p.hit>0)p.hit-=1/60;const m=tool==='del'&&aim.hit&&aim.st===p&&!aim.b&&started;TXG=m?txTint([1,.3,.25],.5):0;try{stPut(p)}finally{TXG=0}}}
+ // the piece in hand; frames in hand stand on the floor under the crosshair
+ const _b=bld3;bld3=function(b,T){if(!STT[b.t])return _b(b,T);TXG=GH?txTint(GH,GH[3]+.2):0;try{stPut(stBox({t:stT(b.t),x:b.x,y:b.y,d:b.d,l:STR.sl,v:b.t==='stwall2'?1:b.t==='stwall3'?2:0}),1)}finally{TXG=0}};
+ const _f=prevFrame;prevFrame=function(){const b=_f.apply(this,arguments),l=stAt(tool);if((b.sto||0)!==l){if(l){b.sto=l;b.up=STH*l;b._h=b.hole;delete b.hole}else{delete b.sto;delete b.up;if(b._h)b.hole=b._h}}return b};
+ const _m=mk;mk=function(t){const b=_m.apply(this,arguments);if(GH&&FR[t]&&!PRESET[t]&&t===tool&&stAt(t))STR.pl=stAt(t),stUp(b),STR.pl=null;return b}}
+try{if(gl&&TXR.P){setInit('stra',STAM,STAB64,STA,'structures');setInit('strb',STBM,STBB64,STB,'structure walls')}}catch(e){console.error('structure models off:',e)}
