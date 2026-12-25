@@ -878,8 +878,8 @@ Test: node dev/world-test.js [dir] [screenshot prefix].
 - Ember core: fuel of the generator core, burnt before resin and coal: 120 MW for 10 minutes, no smoke (m.co, CORE_T). It heats the generator as coal does.
 - Test: node dev/upgrades-test.js .
 
-## v2.45 – the HQ smelts faster early on (from the second novice playthrough; [slop], not approved by the user)
-- HQ_SMELT in js/18-parts.js: 30 ore a minute until tier 2, 15 after. [15,15] undoes it (then also the words in the smelter step of 23-tutorial.js).
+## v2.45 – the HQ smelts faster early on: TAKEN OUT again, see "HQ smelting back to 15" [gospel]
+- It was 30 ore a minute until tier 2.
 - tutorial-test.js on map 1234567: 947 game seconds instead of 1709, waits for belt plates 100 s instead of 310 s.
 - Maps 42 and 7654321 fail in tutorial-test.js with and without this change: "no ramp: far" and "no route" in the copper belt.
 
@@ -948,7 +948,16 @@ Test: node dev/world-test.js [dir] [screenshot prefix].
 - The flight is only a picture: step, movePlayer, fire and damage stand still while SHP.fly; render() moves P to the camera for that one frame and back. Everything hqDraw puts goes through txPut and is moved by SHP.off. New HQ parts drawn by other means need the same.
 - "Keep playing" goes on as if you had stayed; parts stay fitted. Test: node dev/ship-test.js . [picture prefix] (1.5 min).
 
-## v2.57: how hard the endings are [slop, all numbers]
+## v2.57 – ammo through a junction counts, sound tests brought up to date
+- Tutorial: deliveries into the HQ counted only from a belt. With a junction or router as the last piece, the ammo step never ended (map 273173543). Now every kind of lane piece counts.
+- tutorial-test.js looks for the router spot past junctions too (map 18318844).
+- dev/nodraw.js switches off the draw calls in tests that don't look at the picture: loading no longer runs out of time. sound, mixer, water-sound, sound-cost and sound-world tests use it. Run them one at a time: together they run out of memory, and held-trigger checks flicker.
+- Those tests knew an older game: a saved game asks before a new one starts, aim must add gY() out in the regions, the menu button pauses, raised inputs need IVH, the ending is endShow().
+
+## v2.58 – HQ smelting back to 15 a minute
+- User [gospel] (Dec 25): "HQ cannot smelt faster." 15 ore a minute at every tier; don't speed it up again.
+
+## v2.59: how hard the endings are [slop, all numbers]
 - dev/endings-play.js plays both with a scripted player (Zapper hits half the time, turrets always loaded, families learnt over four raids). It prints numbers, no pass or fail. Run at most three at a time (memory).
 - Enemy core: each pack of guards is stronger than the last (CORE.rage, up to CORE.rageMax times) until everyone has been gone for 12 s. Results: 0 turrets fail at Threat 30 and 60 (before: a sure win in 20 minutes), 3 turrets failed, 6 win in about 2 minutes of fire and lose 3, 10 to 12 win and lose 3.
 - Launch: SHP.lo..hi of the Threat a wave is now .6 to 2 (was .2 to .55), at least 12 and at most 150 points. Before, HQ guns and Zapper alone held it unhurt. Now, at Threat 30: 0 turrets lose the HQ after 4.5 minutes, 3 hold and fire 380 rounds (a usual raid: 40). Threat 100: 3 turrets hold with a scratch, 1300 rounds. Threat 6 stays easy.
