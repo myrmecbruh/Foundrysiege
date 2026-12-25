@@ -1002,7 +1002,21 @@ Test: node dev/world-test.js [dir] [screenshot prefix].
 - Disassemble on a motor or its ghost gives the heavy motor back and leaves the belt.
 - Models: models/beltmotor (README), tx/bmot_*. Toolbar picture: models/tool_icons/scripts/bmot_icon.py. Test: dev/beltmotor-test.js . [screenshot prefix].
 
-## v2.66 – glass in the steam turbine (user, Dec 25: "The steam turbine remakes didn't get windows as requested") [gospel]
+## v2.69 – glass in the steam turbine (user, Dec 25: "The steam turbine remakes didn't get windows as requested") [gospel]
 - See-through glass on machines: txGlass(key, A, brightness) in 32-textured.js queues a pane with the ghosts, which are drawn after all that is solid. In the shader hit -20.5 means glass: it mirrors sky and sun, more at a slant, lightly tinted; the blue of picture m is how dense the dirt on it is, c the colour of that dirt.
 - The turbine's panes: js/96-glass-data.js, tx/glass_*, made by models/gases/scripts/turb_glass.py (bake) and turb_glass.jsx (Photoshop). A ghost turbine shows them in its ghost colour, a broken one dark.
 - Another machine: add its pane to GLM and call txGlass next to its txPut.
+
+## v2.66: a destroyed fabricator raises Threat
+- User (Dec 25): "I assume destroying a fabricator will raise threat" [gospel]. How much is [slop]: TR.thr (3) times the size of its land, 3 to 7, kept in TR.st[key].thr. The ones at the ramps add nothing: they come back.
+
+## v2.67 – foundation under frames on bare ground (user, Dec 25: "frames on bare ground get a foundation"; look A picked)
+- js/68-foundation.js, js/67-foundation-data.js, tx/found_*; sources models/foundation. Looks only: no cost, no rule, not saved, you walk over it [slop].
+- onBare(b) = does this frame get one (not over ore, those have stilts). Anything new a frame can stand on, such as built floors, is added there.
+- Made of 1 m edges and outer corners along the frame's own tiles, 29 cm outwards, top 13 cm. An edge is left out where laneAt, a ground port, stone, ore, a slope or deep liquid is (fndFree). fndOf(b) keeps the list for a quarter second. Not drawn beyond 70 m.
+- Test: node dev/foundation-test.js .
+
+## v2.68 – landscape from the first picture (user, Dec 25: "Force landscape first, during load screen")
+- The loading screen was turned only once lay() knew the size, and an iPhone can report 0 at first and send no resize event while the page is busy loading. Now style.css turns an upright touch screen by itself until then, and layNew() in index.html looks at the size after every file and 10 times a second until the loading screen is gone.
+- Not seen on a real iPhone; dev/turn-test.js plays a page that starts with size 0.
+
