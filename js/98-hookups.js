@@ -9,7 +9,7 @@
 const GHF=['Power','Logistics','Environment','Research','Defence','Production','Control'],GHF_K={};
 txFam=k=>GHF_K[k]??=k==='junc'||k==='split'||k==='pipe'?5:k==='wall'?8:4+Math.max(0,GHF.indexOf(BM_FAM[bmFamOf(k)]?.n));
 // ---- which frames have power, or will have it when all is welded ----
-function ahPow(b){const src=[{hq:1,p:[hq.cx*S,hq.cy*S]}],on=new Set(),wait=[],add=(o,n)=>{on.add(o);for(const q of n)src.push({relay:q[2],p:[q[0],q[1]]})};
+function ahPow(b){const src=[{hq:1,p:[hq.cx*S,hq.cy*S]}],on=new Set(),wait=[],add=(o,n)=>{on.add(o);for(const q of n)src.push({relay:!!q[2],r:q[2],p:[q[0],q[1]]})};
  for(const o of blds){if(o===b||!o.mods||o.dead||Math.hypot(o.cx-b.cx,o.cy-b.cy)*S>70)continue;const n=pwNodes(o,1);if(!n.length)continue;if(!o.ghost&&o.npf>0)add(o,n);else wait.push([o,n])}
  for(let go=true;go;){go=false;for(let i=wait.length-1;i>=0;i--)if(wait[i][1].some(q=>pwGap(q[0],q[1],q[2],src)<=0)){add(...wait[i]);wait.splice(i,1);go=true}}return{src,on}}
 const ahUses=b=>b.mods.some(m=>MOD[m.k].pow||m.k==='gencore'||m.k==='power'||m.k==='relay');
@@ -25,7 +25,7 @@ function ahPlan(b){if(b.mods.length&&!ahUses(b))return null;if(!blds.some(o=>o!=
  const near=nbs.flatMap(o=>pwNodes(o,1)),up=v=>Math.abs(v[2]-1)*.6,free=ahSlots(b);let best=null,bs=1e9;
  for(const[v,x,z]of free)if(pwGap(x,z,false,src)<=0){const s=Math.min(...near.map(q=>Math.hypot(q[0]-x,q[1]-z)))+up(v);if(s<bs-1e-6){bs=s;best={own:v}}}if(best)return best;
  const mine=have.length?have.map(q=>[null,q[0],q[1],q[2]]):free;
- for(const o of nbs)for(const[w,x,z]of ahSlots(o))for(const[v,X,Z,rel]of mine){const d=Math.hypot(X-x,Z-z);if(d>(rel?RELAY_R:3.2))continue;const s=d+up(w)+(v?up(v):0);if(s<bs-1e-6){bs=s;best={own:v,nb:o,nv:w}}}return best}
+ for(const o of nbs)for(const[w,x,z]of ahSlots(o))for(const[v,X,Z,rel]of mine){const d=Math.hypot(X-x,Z-z);if(d>(rel||3.2))continue;const s=d+up(w)+(v?up(v):0);if(s<bs-1e-6){bs=s;best={own:v,nb:o,nv:w}}}return best}
 function ahAdd(b){const p=ahPlan(b);if(!p)return null;if(p.own)b.mods.push(ahMod(b,p.own));if(p.nb){p.nb.mods.push(ahMod(p.nb,p.nv,{for:b.x+','+b.y}));frameCalc(p.nb)}frameCalc(b);return p}
 let ahTold=0;const _ahPlace=place;place=function(t,x,y,d,quiet){const b=_ahPlace.apply(this,arguments);
  if(b&&!quiet&&b.mods&&b.ghost&&ahAdd(b)&&ahTold++<3)toast('Frames don\'t share power by touching, so a power hookup ghost came along (yellow). Move it with Module > Power hookup, or take it off, before you weld it',1);return b};
