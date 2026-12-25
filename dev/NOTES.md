@@ -925,3 +925,10 @@ Test: node dev/world-test.js [dir] [screenshot prefix].
 - `shore: n` = the number in WLQ. They belong to no HAB: floraGrow() places them last, from L.e (metres inside the shore), 3 m up the bank to 1.1 m in, in stands by slow noise. +x of the model is turned towards the liquid.
 - floraGrow's check for things in the way is now taken(x,z,R).
 - Not timed on Gladiator. Test: node dev/water-test.js .
+
+## v2.54 – uses for ferrofluid and lava (user, Dec 25: "Work on todo list"; rules and amounts are [slop])
+- No new module: the pump (now just "Pump") draws what is there, 240 a minute. wtPump(x,y) in js/01-water.js gives 'water', 'ferro', 'heat' or null for a tile; flPumpK(b,m) keeps the answer in m._pk.
+- Lava: the pump stands on the bank, at most 2 tiles from lava, and gives heat into the same lines a burner fills (as much as two burners, no coal, no smoke, 10 MW).
+- Ferrofluid (FLUID.ferro) goes only into water jackets: machines run at 2 times instead of 1.5 (HEAT.wet), 10 a minute. A jacket's port takes water or ferrofluid, whatever its line carries (flJack, flPortK, flTakes); fillers and emptiers don't take it.
+- Wading in lava still does nothing.
+- Tests: dev/water-test.js (what a pump draws), dev/fluid-test.js (jacket).
