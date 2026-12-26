@@ -15,6 +15,10 @@ const srv=http.createServer((q,r)=>{let u=decodeURIComponent(q.url.split('?')[0]
  const c=await pg.evaluate(()=>{const o={over:!SHP.fly,cls:document.body.className,at:[P.x,P.z],said:__said.length,way:__said.some(m=>/Hammer/.test(m)&&m.includes(hamWind())),open:HQD.open.join(),off:SHP.off.join()};
   // skipped by a key
   newGame();hamIntro();for(let i=0;i<10;i++)render(time,.1);dispatchEvent(new KeyboardEvent('keydown',{key:'x'}));for(let i=0;i<10;i++)render(time,.1);o.skip=!SHP.fly;return o});
+ // ---- its thruster boxes steer: [box front right, front left, rear right, rear left], + = pushes it forward
+ const st=await pg.evaluate(()=>{const y=gY(hq.cx*S,hq.cy*S)+30,go=(f,n=45)=>{HAM.st=null;for(let i=0;i<n;i++){const t=i/30,q=Object.assign({p:[hq.cx*S,y,hq.cy*S],yaw:0,pitch:0,roll:0,k:.7,main:0},f(t));q.p=q.p.slice();hamSteer(q,1/30)}return{tl:HAM.st.tl.map(v=>+v.toFixed(2)),th:HAM.st.th.map(v=>+v.toFixed(2))}},X=hq.cx*S,Z=hq.cy*S;
+  const o={still:go(()=>({})),fwd:go(t=>({p:[X+3*t*t,y,Z]})),brake:go(t=>({p:[X+20*t-3*t*t,y,Z]})),up:go(t=>({p:[X,y+2.5*t*t,Z]})),turn:go(t=>({yaw:.5*t*t})),wrap:go(t=>({yaw:t<.7?PI-.001:-PI+.001})),roll:go(t=>({roll:.5*t*t})),slow:HAM.st.tl.every(v=>Math.abs(v)<=1)};
+  HAM.st=null;ZH.sp=[];WFX.a=[];const q={p:[X,gY(X,Z)+2,Z],yaw:0,pitch:0,roll:0,k:1,main:1};for(let i=0;i<30;i++)hamJets(q,1/30);o.flames=ZH.sp.filter(p=>p.ham).length;o.dust=WFX.a.filter(p=>p.d).length;o.keys=['hammera','hammerb','hammerc'].every(k=>TXR.vao[k]);o.pics=['plume0','plume1','plume2'].every(k=>ZH.tex[k]);ZH.sp=[];WFX.a=[];HAM.st=null;return o});
  // ---- where it lies, on many maps
  const d=await pg.evaluate(()=>{const o={bad:[]},ms=mapSeed;for(let i=0;i<40;i++){mapSeed=1000+i*7919;const h=hamAt(),c=coreAt(),r=Math.hypot(h[0]-HW/2,h[1]-HH/2)*S;if(r<660||r>960||Math.hypot(h[0]-c[0],h[1]-c[1])<200)o.bad.push([mapSeed,r|0])}mapSeed=ms;
   const run=s=>{for(let i=0;i<s*20;i++)step(1/20)};hurtPlayer=()=>{};const h=hamAt(),X=h[0]*S,Z=h[1]*S;P.x=X+260;P.z=Z;run(2);o.seen0=END.ham.seen;P.x=X+44;P.z=Z;run(2);o.seen=[END.ham.seen,endMarks().some(m=>m[3]==='The Hammer'),hamGd().length];
@@ -35,6 +39,11 @@ const srv=http.createServer((q,r)=>{let u=decodeURIComponent(q.url.split('?')[0]
   // a save from before: something stands where it would lie, and all three parts were fitted at the HQ
   const s=JSON.parse(JSON.stringify(svMake()));delete s.world.terrain.hk;delete s.world.ending.ham;const at=hamSpot(mapSeed,0),B=s.world.blds[0];s.world.blds.push({...B,x:at[0]|0,y:at[1]|0});try{svApply(s)}catch(e){o.err=e.message}o.old=[HAM.k>0,END.ham&&END.ham.up,shpFit()];newGame();o.fresh=[HAM.k,shpFit(),shpUpNow()];return o});
  console.log(JSON.stringify([a,b1,b2,b3,b4,c,d,e,f]));
+ const all=(L,f)=>L.every(f);
+ ck('hovering, its thrusters point down',all(st.still.tl,v=>Math.abs(v)<.15),st.still);ck('speeding up they push forward, braking back',all(st.fwd.tl,v=>v>.4)&&all(st.brake.tl,v=>v<-.4),[st.fwd.tl,st.brake.tl]);
+ ck('climbing they push harder',st.up.th.every((v,i)=>v>st.still.th[i]*1.15),[st.still.th,st.up.th]);ck('turning right the left ones push forward and the right ones back',st.turn.tl[1]>.3&&st.turn.tl[3]>.3&&st.turn.tl[0]<-.3&&st.turn.tl[2]<-.3,st.turn.tl);
+ ck('passing half a turn is no jump',all(st.wrap.tl,v=>Math.abs(v)<.15),st.wrap.tl);ck('rolling up its right side the right ones push harder',st.roll.th[0]>st.roll.th[1]+.1&&st.roll.th[2]>st.roll.th[3]+.1,st.roll.th);
+ ck('one set of flames, dust blown along the ground, parts and pictures there',st.flames>20&&st.flames<70&&st.dust>40&&st.keys&&st.pics,[st.flames,st.dust,st.keys,st.pics]);
  ck('a new game opens with the Hammer bringing the Anvil down, the world waits',a.on&&/fly/.test(a.cls)&&a.high>20&&a.still,a);ck('the Anvil stands, the Hammer over it',b1[1]===0&&b1[2]&&b1[2][1]<3,b1);ck('it climbs away and the arm is there',b2[2]&&b2[2][1]>20&&b2[3],b2);ck('knocked down',b3[0]>11.8,b3);
  ck('then you are where you started, and told where it fell',c.over&&!/fly/.test(c.cls)&&Math.hypot(c.at[0]-a.at[0],c.at[1]-a.at[1])<.01&&c.way&&c.off==='0,0,0',c);ck('any key skips it',c.skip);
  ck('660 to 960 m out on 40 maps, far from the core',!d.bad.length,d.bad);ck('seen when near, marked, guarded',!d.seen0&&d.seen[0]===1&&d.seen[1]&&d.seen[2]>0,d.seen);ck('flat, clear land, nothing can be built on it',d.land[0]<1.5&&d.land[1]===0&&/Hammer/.test(d.no),[d.land,d.no]);ck('solid',d.wall>4.5&&d.wall<9,d.wall);

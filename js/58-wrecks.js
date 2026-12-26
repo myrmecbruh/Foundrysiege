@@ -25,7 +25,8 @@ function wfxChimney(m,p){const now=time;if(m._ch===undefined||now<m._ch)m._ch=no
 function wfxEmit(e,I,dt){const r=e[3]||.4;if(I>.05){e.f=(e.f||0)+dt*11*I;while(e.f>1){e.f--;wfxFire(e[0],e[1],e[2],I,r)}}
  e.s=(e.s||0)+dt*(2+5*I);while(e.s>1){e.s--;wfxSmoke(e[0],e[1],e[2],I)}if(Math.random()<dt*(.15+.9*I))wfxSparks(e[0],e[1]+.2,e[2],5+Math.random()*18*I|0,4)}
 function wfxStep(dt){const A=WFX.a;for(const p of A){p.t-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt;
- if(p.k===1){p.vx*=1-dt*1.8;p.vz*=1-dt*1.8}else{p.vy*=1-dt*.25;p.vx+=dt*.05}}
+ if(p.k===1){p.vx*=1-dt*1.8;p.vz*=1-dt*1.8}else{if(p.d){const e=Math.exp(-p.d*dt);p.vx*=e;p.vz*=e} // d: blown dust slows down
+  p.vy*=1-dt*.25;p.vx+=dt*.05}}
  WFX.a=A.filter(p=>p.t>0)}
 // --- wreck pose: deterministic tilt and collapse per piece ---
 function wrRot(ax,an){const l=Math.hypot(...ax),[x,y,z]=ax.map(v=>v/l),c=Math.cos(an),s=Math.sin(an),C1=1-c;

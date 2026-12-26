@@ -44,7 +44,7 @@ class Ship:
         o=bpy.data.objects.new('p',me);bpy.context.scene.collection.objects.link(o)
         if bev:
             m=o.modifiers.new('b','BEVEL');m.width=bev;m.segments=seg;m.limit_method='ANGLE';m.angle_limit=math.radians(angle);m.harden_normals=False
-        o['smooth']=smooth;o['cut']=cut;s.objs.append(o);out=[o]
+        o['smooth']=smooth;o['cut']=cut;o['part']=getattr(s,'part','');s.objs.append(o);out=[o]
         for ax in mirror:
             for q in list(out):
                 c=q.copy();c.data=q.data.copy();c.data.transform(M.Scale(-1,4,V((1,0,0)) if ax=='x' else V((0,1,0))));c.data.flip_normals();bpy.context.scene.collection.objects.link(c);s.objs.append(c);out.append(c)

@@ -131,7 +131,7 @@ def degat(x,z):
     return lo
 def pod(s,o,q,root,k=1.,tilt=.14):
     """a box thruster on two arms: chamfered armour, tubes on top, a rocket below. o = its middle for the +y side"""
-    ox,oy,oz=o;c,n=cos(tilt),sin(tilt)
+    ox,oy,oz=o;c,n=cos(tilt),sin(tilt);s.part='podf' if ox>0 else 'podr' # the box swivels on its bearing in the game: everything up to the arms is a part of its own
     def P(x,y,z):x*=k;y*=k;z*=k;return V((ox+x,q*(oy+y*c+z*n),oz+z*c-y*n))
     def pr(R,mat,**a):s.hull([P(*p) for p in R],mat,**a)
     ring=lambda X,Y,z,ch:[(x*X-(x*ch if i else 0),y*Y-(0 if i else y*ch),z) for x in(-1,1) for y in(-1,1) for i in(0,1)]
@@ -139,7 +139,7 @@ def pod(s,o,q,root,k=1.,tilt=.14):
     for w_,d_,z_,c_ in((1.45,.74,-1.42,.34),(1.62,.88,-1.3,.36),(1.72,.96,-1.0,.38),(1.76,1.0,-.6,.4),(1.76,1.0,1.05,.4),(1.68,.92,1.35,.4),(1.52,.76,1.6,.38),(1.36,.6,1.7,.34)):R.append([P(u,v,z_) for u,v in rounded([(w_,d_),(-w_,d_),(-w_,-d_),(w_,-d_)],c_,.8 if s.lean else .22)])
     m_=min(len(x) for x in R);R=[[x[int(i*len(x)/m_)] for i in range(m_)] for x in R];s.loft(R[::q],'second')
     # doors on the outer and inner face, a hatch on the front and back, all with round corners in a bead
-    for y in(1,-1):
+    for y in(1,):
         F=lambda u,v,h,y=y:P(u*y*q,y*(.99+h),v);cs=lambda e,f,g,h:[(e,g),(f,g),(f,h),(e,h)]
         for u0,u1,v0,v1 in((-1.36,-.06,-1.02,1.02),(.06,1.36,-.3,1.02),(.06,1.36,-1.02,-.42)):pane(s,F,cs(u0,u1,v0,v1),.17,.08,'main',.045,'dark',.11,2)
         for x in(-.71,.71):
@@ -151,11 +151,15 @@ def pod(s,o,q,root,k=1.,tilt=.14):
     d=(P(0,0,-1)-P(0,0,0)).normalized();s.ring(.72*k,.16*k,.3*k,P(0,0,-1.4),d,'dark',n=32);s.bell(P(0,0,-1.3),d,.74*k,.75*k);fire(s,P(0,0,-1.75),d,.66*k,2.4*k)
     for x in(-1.15,1.15):s.lathe([(.3*k,0),(.3*k,.25*k),(.2*k,.25*k),(.17*k,.05*k),(0,.05*k)],P(x,0,-1.3),d,'metal',n=16)
     s.lamp(P(1.7,.45,-1.0),(1,.1*q,-.2),.09)
-    # arms: a thick upper beam with a knuckle at each end, a thinner lower one, a ram
-    rx,ry,rz=root;A=V((rx,q*ry,rz));B=P(0,-.92,.35);
-    M_=[(0,1.),(.12,1.),(.35,.82),(.65,.78),(.88,.92),(1,.92)];L_=B-A-V((0,0,.2));R=[[A+V((0,0,.2))+L_*t+V((.55*k*g*math.copysign(abs(cos(e))**.6,cos(e)),0,.34*k*g*math.copysign(abs(sin(e))**.6,sin(e)))) for e in[2*pi*i/(10 if s.lean else 24) for i in range(10 if s.lean else 24)]] for t,g in M_];s.loft(R[::q],'main');s.beam(A+V((.0,0,-.75)),P(0,-.92,-.6),.6*k,.34*k,'second',bev=.05)
-    for e in(A+V((0,0,.05)),P(0,-1.0,.3)):s.lathe([(.5*k,-.72*k),(.56*k,-.62*k),(.56*k,.62*k),(.5*k,.72*k),(0,.72*k)],e,(1,0,0),'dark',n=28);s.ring(.2*k,.14*k,1.56*k,e,(1,0,0),'metal',n=20)
-    s.ram(A+V((.62*k,0,.55)),P(.62,-.85,1.05),.12*k);s.hose([A+V((-.6*k,-q*.2,.35)),(A+B)/2+V((-.72*k,0,.75)),P(-.7,-.7,1.1)],.1*k,'dark')
+    # the bearing it turns on: a wide race on the box, the housing with bolts and a motor on the arm
+    ax=(P(0,-1,0)-P(0,0,0)).normalized();b0=P(0,-.9,.2);s.lathe([(1.02,0),(1.02,.1),(.95,.17),(.8,.2),(0,.2)],b0,ax,'metal',n=48);s.part=''
+    b1=P(0,-1.08,.2);s.lathe([(0,0),(.84,0),(.9,.05),(.9,.3),(.8,.42),(.62,.5),(.55,.72),(0,.72)],b1,ax,'dark',n=48);u_=V((1,0,0));w_=ax.cross(u_)
+    for i in range(12):t=2*pi*i/12;e=b1+ax*.4+(u_*cos(t)+w_*sin(t))*.74;s.lathe([(.055,0),(.055,.09),(0,.1)],e,ax,'metal',n=8)
+    m0=b1+ax*.25+V((.0,0,.86));s.lathe([(0,-.5),(.2,-.46),(.24,-.38),(.24,.38),(.2,.46),(0,.5)],m0,(1,0,0),'second',n=24)
+    # arms: a thick faired beam into the housing, a strut below it, a ram, a hose to the motor
+    rx,ry,rz=root;A=V((rx,q*ry,rz));B=b1+ax*.45
+    M_=[(0,1.),(.12,1.),(.35,.86),(.65,.82),(.88,.95),(1,1.)];L_=B-A-V((0,0,.2));N_=10 if s.lean else 24;R=[[A+V((0,0,.2))+L_*t+V((.58*k*g*math.copysign(abs(cos(e))**.6,cos(e)),0,.4*k*g*math.copysign(abs(sin(e))**.6,sin(e)))) for e in[2*pi*i/N_ for i in range(N_)]] for t,g in M_];s.loft(R[::q],'main')
+    s.cyl(A+V((0,0,-.95)),b1+ax*.3+V((0,0,-.6)),.17,'second',n=18);s.ram(A+V((.62*k,q*-.3,-.3)),b1+ax*.25+V((.66,0,-.35)),.12*k);s.hose([A+V((-.5*k,-q*.2,.45)),(A+B)/2+V((-.66*k,0,.8)),m0+V((-.3,0,.05))],.1*k,'dark')
 def amber(s,p,d,r=.1):s.cyl(p,V(p)+V(d).normalized()*.12,r*1.35,'dark',n=12);s.cyl(V(p),V(p)+V(d).normalized()*.14,r,'amber',n=12,bev=0)
 def H3(s):
     s.lean=type(s) is not Ship;fine=not s.lean
@@ -254,7 +258,7 @@ def coat3(m):
         elif n.type=='EMISSION':n.inputs[0].default_value=(1,.3,.03,1)
     return h
 Z=12
-VIEWS['near']=((29,-25,14+Z),(.6,0,4.4+Z),40);VIEWS['side']=((3,-42,5+Z),(-1,0,5+Z),40);VIEWS['back']=((-30,-24,17+Z),(-1,0,4.6+Z),42);VIEWS['under']=((20,-29,-7+Z),(0,0,4.5+Z),42);VIEWS['nose3']=((33,-7,8+Z),(2,0,4.6+Z),44)
+VIEWS['pod']=((20,-19,7.5+Z),(8.7,-8,3.6+Z),58);VIEWS['near']=((29,-25,14+Z),(.6,0,4.4+Z),40);VIEWS['side']=((3,-42,5+Z),(-1,0,5+Z),40);VIEWS['back']=((-30,-24,17+Z),(-1,0,4.6+Z),42);VIEWS['under']=((20,-29,-7+Z),(0,0,4.5+Z),42);VIEWS['nose3']=((33,-7,8+Z),(2,0,4.6+Z),44)
 if __name__=='__main__':
     chk=sys.argv[1]=='check';m=scene();skins(m);m['flame']=flame();paint(m,**COAT2['B']);s=Ship(m);z=B2(s,True)
     if not 'bare' in sys.argv:shut(s)

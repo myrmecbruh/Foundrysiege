@@ -1120,3 +1120,10 @@ Test: node dev/world-test.js [dir] [screenshot prefix].
 ## v2.86 – the Rock bit on the Zapper (Drill head look B, picked Dec 26 [gospel]; how it sits on the tool is [slop])
 - js/99-bit.js wraps zapParts: with eqHas('mine') the nozzles are left out and a head with three rolling cones stands on a telescope in the core's bore, drawn in between the arms, run out to mine. BIT.IDLE and BIT.MINE replace ZP.SH.idle and .mine while it is worn, so new poses must leave 1.25 dm of room round the axis up to x = 2.8.
 - Art: models/equipment/scripts/bit.py, bit_bake.py (on the CPU, 70 s), bit_pack.py, then bit.jsx in Photoshop on the PC; tx/eqbit_c/n/m.jpg, js/99-equipment-data.js.
+
+## The Hammer's engines (v2.87)
+- [gospel] "Do engines turn realistically to control dropship's motion? Make way bigger jet blasts and dust." How they do it is [slop].
+- The four thruster boxes are meshes of their own (hammerb front, hammerc rear; `part` in models/hq/options/round3.py), each on a round bearing at the end of its arm, axis across the ship. HAM_POD holds the bearings: change them with the model.
+- hamSteer(q, dt) in js/99-hammer.js works the swing (HAM.st.tl, + pushes forward) and throttle (HAM.st.th) out of how the pose really moves: speeding up + weight + drag, left and right apart to turn, harder on one side or end to roll or pitch. Any new flight only has to move the pose and call hamJets. A jump in place starts it afresh. Wreck: HAM_HANG.
+- Flames: tx/fx_plume0..2.png, a gas volume rendered in Blender (models/plume/plume.py) and finished in Photoshop (plume.jsx). hamFlame sprites carry `ham` and are replaced on every picture, so brightness does not depend on the frame rate.
+- Dust: every blast that meets the ground drives puffs out in a ring (hamDust, `d` in a WFX puff = how fast it slows down). Less on phones, while it hovers over the Anvil, towards the camera, and in the opening before the arm strikes (pose.haze).
