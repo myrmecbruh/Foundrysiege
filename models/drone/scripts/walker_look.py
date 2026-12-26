@@ -2,7 +2,7 @@
 for c in list(TG.values())+[WL, FX, VM]: c.hide_render = True
 O_ = os.path.join(os.path.dirname(BASE), 'look'); os.makedirs(O_, exist_ok=True); PX = int(opt.get('px', 512))
 print('RES', {n: [sum(len(p.vertices)-2 for p in PARTS[n]['m'].data.polygons)]+[tuple(round(f(v.co[i] for v in PARTS[n]['m'].data.vertices), 1) for f in (min, max)) for i in range(3)] for n in names})
-scn.render.engine = 'CYCLES'; scn.cycles.samples = int(opt.get('spp', 24)); scn.cycles.use_denoising = False
+scn.render.engine = 'CYCLES'; scn.cycles.samples = int(opt.get('spp', 24)); scn.cycles.use_denoising = opt.get('dn') == '1'
 scn.world = W_st; ST.hide_render = False; scn.render.film_transparent = True; scn.render.use_compositing = False; scn.render.image_settings.color_mode = 'RGBA'; scn.render.resolution_x = scn.render.resolution_y = PX; cd.type = 'ORTHO'
 for k in ITEMS:
     for n, c in COLS.items(): c.hide_render = n != k

@@ -195,6 +195,7 @@ ghost = plain('ghost', '#8fe8c0', 0, .4, .9, .20); stone = wear('stone', '#5d544
 
 
 def glb(path, c, loc, rz=0, sc=1, mat_=None):
+    if not os.path.exists(path): return      # the backdrop models live on the PC; stills of the drones do not need them
     old = set(bpy.data.objects); bpy.ops.import_scene.gltf(filepath=path); new = [o for o in bpy.data.objects if o not in old]; e = bpy.data.objects.new('h_'+os.path.basename(path), None); c.objects.link(e); e.location = loc; e.rotation_euler = (0, 0, rz*D2R); e.scale = (sc,)*3
     for o in new:
         for q in list(o.users_collection): q.objects.unlink(o)
