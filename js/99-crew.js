@@ -181,7 +181,7 @@ function cwTell(){if(time<(CW.told.why||0))return;const g=CW.gh.find(g=>g.w&&g.o
 // a line for a ghost: what the drones are doing about it. '' = all its parts are there
 function cwState(o){if(CW_OFF||o.paid&&!(o.mods&&o.mods.some(m=>m.ghost&&!m.paid)))return'';const w=cwOwed(o),ks=Object.keys(w);if(!ks.length)return o.ghost?'Parts are here: weld it with the Zapper':'';
  if(o._cw&&typeof o._cw.w==='string')return o._cw.w;const c=ks.reduce((a,k)=>a+cwComing(o,k),0),m=ks.filter(k=>!(inv[k]>0)&&!cwComing(o,k));return c?'Rovers are bringing '+c+' part'+(c>1?'s':''):m.length===ks.length?'Waiting for '+m.map(k=>IT[k].n.toLowerCase()).join(', ')+' at the HQ':'Waiting for a Rover'}
-if(!CW_OFF){const _s=step;step=function(dt){_s(dt);if(!over)cwStep(dt)};const _n=newGame;newGame=function(){CW.L=[];const r=_n.apply(this,arguments);cwStart();return r};
+if(!CW_OFF){const _s=step;step=function(dt){_s(dt);if(!over)cwStep(dt)};const _n=newGame;newGame=function(){CW.L=[];const r=_n.apply(this,arguments);inv.rover=0;cwStart();return r};
  // the zapper builds a floor, wall, ramp or roof from your own parts
  const _f=fire;fire=function(){const p=tool==='gun'&&aim.hit&&!aim.b&&aim.st;if(!p||!p.ghost||aim.t>16)return _f.apply(this,arguments);zapFire('weld',aim.t);P.kick=1;const miss=payParts(cwOwed(p),nearHQ());if(miss){if(time>weldMsgT){weldMsgT=time+2;toast('Need '+costStr(miss)+', or wait for your Rovers',1)}return}cwDone(p)};
  // old saves: what no longer fits in the pack goes to the HQ, and two Rovers are waiting there
