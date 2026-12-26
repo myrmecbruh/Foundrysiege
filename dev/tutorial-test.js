@@ -22,7 +22,7 @@ const srv=http.createServer((q,r)=>{let u=decodeURIComponent(q.url.split('?')[0]
   const goTo=f=>{let best=null;for(let a=0;a<16;a++){const x=f.cx+Math.cos(a*PI/8)*4,y=f.cy+Math.sin(a*PI/8)*4,g=(y|0)*W+(x|0);if(x<1||y<1||x>=HW-1||y>=HH-1||grid.get(g)||rock.get(g))continue;const d=Math.hypot(x-hq.cx,y-hq.cy);if(!best||d<best[2])best=[x,y,d]}
    P.x=best[0]*S;P.z=best[1]*S;P.y=terrH(P.x,P.z);look(f.cx*S,1+(f.up||0),f.cy*S)};
   // craft what the ghosts still need, wait for the Rovers to bring it, then weld f with the Zapper
-  const wait=(L,l)=>{let w=0;while(w<1500&&L.some(o=>!o.dead&&(CW_SELF[o.t]?o.ghost:Object.keys(ghostOwed(o)).length))){if(w%20===0&&!wbQ.length)craftMissing();run(1);w++}if(w>=1500){fail++;log('FAIL Rovers did not finish '+l+': '+L.map(o=>cwState(o)).join('|').slice(0,300)+' '+JSON.stringify(CW.L.map(d=>[d._s,d.e,d.x|0,d.z|0])))}else if(w>5)log(l+': Rovers took '+w+' s')};
+  const wait=(L,l)=>{let w=0;while(w<1500&&L.some(o=>!o.dead&&(CW_SELF[o.t]?o.ghost:Object.keys(ghostOwed(o)).length))){if(w%20===0&&!wbQ.length)craftMissing();run(1);w++}if(w>=1500){fail++;log('FAIL Dwarves did not finish '+l+': '+L.map(o=>cwState(o)).join('|').slice(0,300)+' '+JSON.stringify(CW.L.map(d=>[d._s,d.e,d.x|0,d.z|0])))}else if(w>5)log(l+': Rovers took '+w+' s')};
   const build=(f,l)=>{setTool('gun');wait([f],l);for(let tries=0;tries<4&&frameNeedsWork(f);tries++){goTo(f);let k=0;while(frameNeedsWork(f)&&k<500){fire();run(.17);k++}}
    if(frameNeedsWork(f)){fail++;log('FAIL '+l+' not finished, owed '+JSON.stringify(ghostOwed(f)))}};
   // belt routing over lanes: from a start lane to a goal(x,y) that returns the last belt's direction (or -1)

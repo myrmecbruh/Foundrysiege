@@ -1,4 +1,4 @@
-// ---------- the Rovers: ground drones that carry and build (v2.77) ----------
+// ---------- the Dwarves: ground drones that carry and build (v2.77) ----------
 // [gospel] (user, Dec 25): "Desynced style. (Ground pathing till upper tiers, they hold a charge within power range, module(s) on their backs). To compensate, items in your pack cannot stack - drones
 // carry most resources. Belts get ghosts, drones drag build items to them." Orders: "Own work, plus your orders". Look C of three. Every number here is [slop].
 // CW.L: the drones, saved: {id, x, z in metres, l storey it is on, h heading, e charge 0..1, hp, ld {k, n} what lies on it or null, ord what the player told it or null}. Names with _ are worked out again.
@@ -8,14 +8,14 @@
 // Kinds of drones. [gospel] (user, Dec 26): "Drones need health, power, etc. dupe roles from Desynced (we will reskin, rename)", and the Rover is the equivalent of its Worker.
 // n name, hp health, v metres a second, mw power it draws in range, chg more while it charges, T seconds a full charge lasts outside, cap items a trip, eye metres it uncovers on the map.
 // 150 health and the ratio of power use are the Worker's own; the other numbers are [slop]. The list of all roles is in the project's design doc.
-const CWT={rover:{n:'Rover',hp:150,v:6.5,mw:1,chg:4,T:180,cap:10,eye:24}},cwT=d=>CWT[d.k];
+const CWT={rover:{n:'Dwarf',hp:150,v:6.5,mw:1,chg:4,T:180,cap:10,eye:24}},cwT=d=>CWT[d.k];
 const CW={L:[],P:[],turn:3.4,chg:8,max:12,lift:6,near:2.9,R:90,safe:14,free:45,nid:1,t:0,gh:[],pw:[],pick:null,ft:0,met:0,q:0,told:{}};
 const CW_N=1<<30,cwKey=(x,y,l)=>l*4398046511104+y*W+x,cwL=k=>Math.round(k/4398046511104);
-Object.assign(IT,{rover:{n:'Rover',c:'#8fb04a'}});COL.rover=hx(IT.rover.c);ICON.rover='tx/rover.webp';
+Object.assign(IT,{rover:{n:'Dwarf',c:'#8fb04a'}});COL.rover=hx(IT.rover.c);ICON.rover='tx/rover.webp';
 {const cv=ICV.rover=document.createElement('canvas');cv.width=cv.height=48;const i=new Image();i.onload=()=>cv.getContext('2d').drawImage(i,0,0,48,48);i.src=ICON.rover}
 // where each kind is built, as in Desynced: its Worker comes out of an assembler for 1 circuit and 5 metal bars in 7 seconds. [gospel] (user, Dec 26): of all kinds only the Runner's counterpart is buildable at the Anvil.
-const CWR=CWT.rover.rec={n:'Rover',in:{ic:1,fe:5},out:'rover',k:1,tm:7};if(!CW_OFF)REC.push(CWR);
-DEF.crew={n:'Rover',cost:{},hp:CWT.rover.hp,d:''};BH.crew=1;
+const CWR=CWT.rover.rec={n:'Dwarf',in:{ic:1,fe:5},out:'rover',k:1,tm:7};if(!CW_OFF)REC.push(CWR);
+DEF.crew={n:'Dwarf',cost:{},hp:CWT.rover.hp,d:''};BH.crew=1;
 // ---------- where they can drive ----------
 // cost of a tile of open ground: 0 = no way through, 2 = over a belt or a pipe
 function cwG(x,y){const i=y*W+x;if(rock.get(i)||plK(x,y)===1)return 0;const b=grid.get(i);if(b&&!BELTY[b.t])return 0;const X=(x+.5)*S,Z=(y+.5)*S;if(nodeBy(x,y)&&terrH(X,Z)>.35)return 0;if(RG.on&&rgLiq(X,Z)>.45)return 0;return b||wrecks.has(i)?2:1}
@@ -116,7 +116,7 @@ function cwDrive(d,dt){const p=d._p;if(!p)return false;let i=d._i||0;const at=k=
 const cwStop=d=>{d.v=0;d._tr=0;d._p=null;d._gk=null};
 const cwDrop=(d,x=d.x,z=d.z)=>{if(d.ld){cwHeap(x,z,d.l,{[d.ld.k]:d.ld.n});d.ld=null}};
 function cwHeap(x,z,l,it){if(!l){const[a,b]=lqSpot(x/S,z/S);x=a*S;z=b*S}let h=CW.P.find(h=>h.l===l&&Math.hypot(h.x-x,h.z-z)<3);if(!h)CW.P.push(h={x,z,l,it:{}});for(const k in it)h.it[k]=(h.it[k]||0)+it[k]}
-partsOver=(k,n,o)=>{if(CW_OFF||nearHQ()||!o||!hq||!CW.L){inv[k]=(inv[k]||0)+n;return}const l=o.l!==undefined&&STT[o.t]?Math.max(0,o.l-(o.t==='stfloor'&&o.l?1:0)):o.sto||0,p=Math.hypot(P.x-o.cx*S,P.z-o.cy*S)<30;cwHeap(p?P.x*.3+o.cx*S*.7:o.cx*S,p?P.z*.3+o.cy*S*.7:o.cy*S,l,{[k]:n});if(!CW.told.heap){CW.told.heap=1;toast('Your backpack is full: the rest lies in a heap, and a Rover brings it to the HQ')}};
+partsOver=(k,n,o)=>{if(CW_OFF||nearHQ()||!o||!hq||!CW.L){inv[k]=(inv[k]||0)+n;return}const l=o.l!==undefined&&STT[o.t]?Math.max(0,o.l-(o.t==='stfloor'&&o.l?1:0)):o.sto||0,p=Math.hypot(P.x-o.cx*S,P.z-o.cy*S)<30;cwHeap(p?P.x*.3+o.cx*S*.7:o.cx*S,p?P.z*.3+o.cy*S*.7:o.cy*S,l,{[k]:n});if(!CW.told.heap){CW.told.heap=1;toast('Your backpack is full: the rest lies in a heap, and a Dwarf brings it to the HQ')}};
 // ---------- one drone, one step ----------
 function cwOne(d,dt){const inP=cwIn(d.x,d.z),was=d.e;d._in=inP;d.hit=Math.max(0,(d.hit||0)-dt);d._w=(d._w||0)-dt;d._tr=0;
  if(inP)d.e=Math.min(1,d.e+dt/CW.chg*Math.min(1,pf));else d.e=Math.max(0,d.e-dt/cwT(d).T*(d.v>.1?1:.35));
@@ -176,29 +176,29 @@ function cwSet(d,ord){d.ord=ord;d._j=null;d._gt=null;d._cg=0;d._fill=0;d._w=0;cw
 // ---------- all of them ----------
 function cwNew(x,z){const d={id:CW.nid++,k:'rover',x,z,l:0,h:Math.random()*6.28,e:1,hp:CWT.rover.hp,ld:null,ord:null};CW.L.push(cwDress(d));return d}
 // a finished one drives out of the assembler that made it; at the limit it waits inside
-function cwOut(b){if(CW.L.length>=CW.max){if(time>(CW.told.full||0)){CW.told.full=time+90;toast('You have '+CW.max+' Rovers, that is as many as the HQ can guide',1)}return}
+function cwOut(b){if(CW.L.length>=CW.max){if(time>(CW.told.full||0)){CW.told.full=time+90;toast('You have '+CW.max+' Dwarves, that is as many as the HQ can guide',1)}return}
  for(let r=1;r<9;r++)for(let j=-r;j<b.fh+r;j++)for(let i=-r;i<b.fw+r;i++){if(i>-r&&j>-r&&i<b.fw+r-1&&j<b.fh+r-1)continue;const x=Math.floor(b.x)+i,y=Math.floor(b.y)+j;if(cwG(x,y)!==1||!cwPath(x,y,0,(p,q)=>Math.hypot(p-hq.cx,q-hq.cy)<6,hq.cx,hq.cy))continue;stTake(b,'rover');const d=cwNew((x+.5)*S,(y+.5)*S);toast(cwNm(d)+' is ready');snd('c_frame',{at:[d.x,.6,d.z]});return}}
 // what the panel code wants to know about something you can click
 function cwDress(d){Object.defineProperties(d,{t:{value:'crew'},mhp:{value:cwT(d).hp},cx:{get(){return this.x/S}},cy:{get(){return this.z/S}},fw:{value:.7},fh:{value:.7}});return d}
 function cwStart(){CW.L=[];CW.P=[];CW.gh=[];CW.nid=1;CW.pick=null;CW.ft=0;CW.t=0;CW.met=0;CW.told={};if(CW_OFF)return;CW.pw=[{hq:1,p:[hq.cx*S,hq.cy*S]}];cwTwo()}
 function cwTwo(){for(let i=0;i<2;i++){const d=cwNew(0,0),p=cwPark(d);d.x=(p[0]+.5)*S;d.z=(p[1]+.5)*S;d.h=Math.atan2(d.z-hq.cy*S,d.x-hq.cx*S);d._idle=1}}
 function cwStep(dt){CW.t-=dt;cwAsk-=1;if(CW.t<=0){CW.t=.4;CW.pw=pwSources();cwScan();cwTell();for(const b of blds)if(b.st&&b.st.rover>=1)cwOut(b);for(const d of CW.L){const q=mpCell(d.x/S,d.z/S);if(d._mc!==q&&d.e>0){d._mc=q;mpShow(d.x/S,d.z/S,cwT(d).eye/S)}}}
- if(inv.rover>0){inv.rover--;if(CW.L.length>=CW.max){for(const k in CWR.in)inv[k]=(inv[k]||0)+CWR.in[k];toast('You have '+CW.max+' Rovers, that is as many as the HQ can guide',1)}else{const s=cwDoor(CW.nid),d=cwNew((s[0]+.5)*S,(s[1]+.5)*S);toast(cwNm(d)+' is ready');snd('c_frame',{at:[d.x,.6,d.z]})}}
- if(!CW.L.length){CW.ft+=dt;if(CW.ft>CW.free){CW.ft=0;const s=cwDoor(),d=cwNew((s[0]+.5)*S,(s[1]+.5)*S);toast('The HQ has put together a new Rover for you: '+cwNm(d))}}
+ if(inv.rover>0){inv.rover--;if(CW.L.length>=CW.max){for(const k in CWR.in)inv[k]=(inv[k]||0)+CWR.in[k];toast('You have '+CW.max+' Dwarves, that is as many as the HQ can guide',1)}else{const s=cwDoor(CW.nid),d=cwNew((s[0]+.5)*S,(s[1]+.5)*S);toast(cwNm(d)+' is ready');snd('c_frame',{at:[d.x,.6,d.z]})}}
+ if(!CW.L.length){CW.ft+=dt;if(CW.ft>CW.free){CW.ft=0;const s=cwDoor(),d=cwNew((s[0]+.5)*S,(s[1]+.5)*S);toast('The HQ has put together a new Dwarf for you: '+cwNm(d))}}
  for(const d of CW.L.slice()){cwOne(d,dt);
   for(const e of enemies)if(!e.dead&&!EN[e.t].fly&&!d.l&&Math.hypot(e.x*S-d.x,e.y*S-d.z)<1.5+EN[e.t].r){d.hp-=EN[e.t].dmg/EN[e.t].rate*dt;d.hit=.15}
   if(d.hp<=0){cwDrop(d);CW.L.splice(CW.L.indexOf(d),1);d.dead=true;burst(d.x/S,d.z/S,STH*d.l+.6,16,'blast',5);toast(cwNm(d)+' was destroyed'+(CW.L.length?'':'. The HQ builds a new one, it takes a moment'),1)}}
  // you pick up a heap you stand on, as far as it fits
  if(!(P.dead>0))for(const h of CW.P.slice()){if(Math.hypot(h.x-P.x,h.z-P.z)>1.3||Math.abs(P.y-STH*h.l)>2)continue;let g=0;for(const k in h.it){const m=packAdd(k,h.it[k]);g+=m;h.it[k]-=m;if(!h.it[k])delete h.it[k]}if(g)snd('p_item',{rate:.8});if(!Object.keys(h.it).length)CW.P.splice(CW.P.indexOf(h),1)}}
 // say once in a while why a ghost gets nothing
-function cwTell(){if(time<(CW.told.why||0))return;const g=CW.gh.find(g=>g.w&&g.o._cw&&typeof g.o._cw.w==='string'&&time-g.o._cw.t<9);if(g){CW.told.why=time+45;toast('Your Rovers can\'t supply '+(DEF[g.o.t].n||'a ghost').toLowerCase()+': '+g.o._cw.w,1)}}
+function cwTell(){if(time<(CW.told.why||0))return;const g=CW.gh.find(g=>g.w&&g.o._cw&&typeof g.o._cw.w==='string'&&time-g.o._cw.t<9);if(g){CW.told.why=time+45;toast('Your Dwarves can\'t supply '+(DEF[g.o.t].n||'a ghost').toLowerCase()+': '+g.o._cw.w,1)}}
 // a line for a ghost: what the drones are doing about it. '' = all its parts are there
 function cwState(o){if(CW_OFF||o.paid&&!(o.mods&&o.mods.some(m=>m.ghost&&!m.paid)))return'';const w=cwOwed(o),ks=Object.keys(w);if(!ks.length)return o.ghost?'Parts are here: weld it with the Zapper':'';
- if(o._cw&&typeof o._cw.w==='string')return o._cw.w;const c=ks.reduce((a,k)=>a+cwComing(o,k),0),m=ks.filter(k=>!(inv[k]>0)&&!cwComing(o,k));return c?'Rovers are bringing '+c+' part'+(c>1?'s':''):m.length===ks.length?'Waiting for '+m.map(k=>IT[k].n.toLowerCase()).join(', ')+' at the HQ':'Waiting for a Rover'}
+ if(o._cw&&typeof o._cw.w==='string')return o._cw.w;const c=ks.reduce((a,k)=>a+cwComing(o,k),0),m=ks.filter(k=>!(inv[k]>0)&&!cwComing(o,k));return c?'Dwarves are bringing '+c+' part'+(c>1?'s':''):m.length===ks.length?'Waiting for '+m.map(k=>IT[k].n.toLowerCase()).join(', ')+' at the HQ':'Waiting for a Dwarf'}
 if(!CW_OFF){const _s=step;step=function(dt){_s(dt);if(!over)cwStep(dt)};const _n=newGame;newGame=function(){CW.L=[];const r=_n.apply(this,arguments);inv.rover=0;cwStart();return r};
  // the zapper builds a floor, wall, ramp or roof from your own parts
- const _f=fire;fire=function(){const p=tool==='gun'&&aim.hit&&!aim.b&&aim.st;if(!p||!p.ghost||aim.t>16)return _f.apply(this,arguments);zapFire('weld',aim.t);P.kick=1;const miss=payParts(cwOwed(p),nearHQ());if(miss){if(time>weldMsgT){weldMsgT=time+2;toast('Need '+costStr(miss)+', or wait for your Rovers',1)}return}cwDone(p)};
- // old saves: what no longer fits in the pack goes to the HQ, and two Rovers are waiting there
+ const _f=fire;fire=function(){const p=tool==='gun'&&aim.hit&&!aim.b&&aim.st;if(!p||!p.ghost||aim.t>16)return _f.apply(this,arguments);zapFire('weld',aim.t);P.kick=1;const miss=payParts(cwOwed(p),nearHQ());if(miss){if(time>weldMsgT){weldMsgT=time+2;toast('Need '+costStr(miss)+', or wait for your Dwarves',1)}return}cwDone(p)};
+ // old saves: what no longer fits in the pack goes to the HQ, and two Dwarves are waiting there
  const _a=svApply;svApply=function(s){cwStart();const r=_a.apply(this,arguments);let n=0;for(const k in pack){const room=Math.max(0,PACK_STACKS-n),m=Math.min(room,pack[k]);if(pack[k]>m)inv[k]=(inv[k]||0)+pack[k]-m;if(m)pack[k]=m;else delete pack[k];n+=m}return r}}
 SV_W.crew=[()=>({L:CW.L.map(d=>({id:d.id,k:d.k,x:d.x,z:d.z,l:d.l,h:d.h,e:d.e,hp:d.hp,ld:d.ld,ord:d.ord&&{...d.ord}})),P:CW.P,nid:CW.nid,met:CW.met,ft:CW.ft}),v=>{if(!v||CW_OFF)return;CW.L=v.L.map(d=>{const q=cwDress({...d,k:CWT[d.k]?d.k:'rover',h:d.h||0});if(q.ord&&q.ord.m==='route'&&(!q.ord.a||!q.ord.b))q.ord=null;q._idle=1;return q});CW.P=(v.P||[]).filter(h=>h&&h.it);CW.nid=v.nid||CW.L.length+1;CW.met=v.met||0;CW.ft=v.ft||0}];
 // ---------- clicking on one, and giving orders ----------
@@ -206,7 +206,7 @@ function cwAim(R){const o=eye(),f=fwd();let b=null,bt=R;for(const d of CW.L){con
 const CW_ASK={go:'Aim at the place and click',a:'Click the machine or the HQ it should take from',b:'Click the machine or the HQ it should bring it to'};
 function cwPickHint(){const p=CW.pick;if(!p)return;$('hint').innerHTML=`<b>${cwNm(p.d)}</b>: ${isTouch()?CW_ASK[p.m].replace('click','tap FIRE').replace('Click','Tap FIRE on'):CW_ASK[p.m]}. ${isTouch()?'Any tool':'Right click'} cancels.`}
 function cwPickAt(){const p=CW.pick,d=p.d;if(!CW.L.includes(d)){CW.pick=null;return}if(!aim.hit){toast('Aim at the ground',1);return}
- if(p.m==='go'){const l=aim.fl||(aim.st&&aim.st.t==='stramp'?aim.st.l:0),x=Math.floor(aim.p[0]/S),y=Math.floor(aim.p[2]/S);if(!cwOn(l,x,y)){toast('A Rover can\'t stand there',1);return}CW.pick=null;cwSet(d,{m:'go',x:(x+.5)*S,z:(y+.5)*S,l});setTool('gun');toast(cwNm(d)+' is on its way');return}
+ if(p.m==='go'){const l=aim.fl||(aim.st&&aim.st.t==='stramp'?aim.st.l:0),x=Math.floor(aim.p[0]/S),y=Math.floor(aim.p[2]/S);if(!cwOn(l,x,y)){toast('A Dwarf can\'t stand there',1);return}CW.pick=null;cwSet(d,{m:'go',x:(x+.5)*S,z:(y+.5)*S,l});setTool('gun');toast(cwNm(d)+' is on its way');return}
  const b=aim.b;if(!b||b.ghost||b!==hq&&!b.fx){toast('That holds no items: take a finished machine or the HQ',1);return}
  if(p.m==='a'){CW.pick={d,m:'b',a:b};cwPickHint();toast('From '+(b===hq?'the HQ':DEF[b.t].n)+'. Now the other end');return}
  if(b===p.a){toast('Take another machine for the other end',1);return}CW.pick=null;const ks=cwItems(p.a,b);cwSet(d,{m:'route',a:p.a,b,k:ks[0]||'fe'});setTool('gun');sel=d;lastInfo='';toast(cwNm(d)+' has a route. Pick what it carries in its panel')}
