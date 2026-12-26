@@ -46,6 +46,7 @@ const srv=http.createServer((q,r)=>{let u=decodeURIComponent(q.url.split('?')[0]
      for(const face of faces){if(!modFit(f,modK,vx,face)){f.mods.push({k:modK,vx,face,ghost:1,paid:0,wp:0,p:0});frameCalc(f);done=true;break}}}}
     if(!done){fail++;log('FAIL fit '+mk)}}};
   const panel=(b,txt)=>{sel=b;infoB=b;lastInfo='';renderInfo();const bt=[...document.querySelectorAll('#info button')].find(x=>x.textContent.includes(txt));if(!bt){fail++;log('FAIL no panel button '+txt);return}bt.click()};
+  const clickImp=()=>{const bt=document.querySelector('#info button[data-a="craft"][data-k="imp"]');if(!bt){fail++;log('FAIL no Imp on the bench')}else bt.click()};
   const spot=(t,d,near,ok)=>{let best=null;for(let y=2;y<HH-3;y++)for(let x=2;x<HW-3;x++){if(canPlace(t,x,y,d))continue;const[fw,fh]=fpOf(t,d);let clear=true;for(let j=y-2;j<=y+fh+1&&clear;j++)for(let i=x-2;i<=x+fw+1&&clear;i++)if(grid.get(j*W+i)||ore.get(j*W+i)||rock.get(j*W+i))clear=false;if(!clear||!ok(x,y))continue;const s=Math.hypot(x-near[0],y-near[1]);if(!best||s<best[2])best=[x,y,s]}return best};
   // ---- 1-3 by hand
   expect('mine','start');
@@ -60,7 +61,8 @@ const srv=http.createServer((q,r)=>{let u=decodeURIComponent(q.url.split('?')[0]
   // ---- 10-12 blueprint copy on copper, belted to the HQ
   panel(m1,'Save as blueprint');G('saved, tool '+tool);
   const bt=tool;let d2=wantHQ({cx:cuN[0]+.5,cy:cuN[1]+.5});const m2=place(bt,cuN[0],cuN[1],m1.d,true);if(!m2){fail++;log('FAIL blueprint copy not placed: '+canPlace(bt,cuN[0],cuN[1],m1.d))}
-  else{build(m2,'copper miner');run(2);G('copper miner npf '+m2.npf);route(outLane(m2),toHQ,'copper belt to HQ');for(let s=0;s<90&&tick()==='belt2';s++)run(2)}expect('tuf','after copper into HQ');
+  else{build(m2,'copper miner');run(2);G('copper miner npf '+m2.npf);route(outLane(m2),toHQ,'copper belt to HQ');for(let s=0;s<90&&tick()==='belt2';s++)run(2)}expect('imp','after copper into HQ');
+  goHQ();sel=infoB=hq;lastInfo='';renderInfo();clickImp();for(let s=0;s<60&&tick()==='imp';s++)run(1);G('Imp made, '+CW.L.map(d=>d.k)+', plates '+inv.fe+' '+inv.cu);expect('tuf','Imp made');
   // ---- a turret between the HQ and where the raid comes from
   const hot=nests[0],hd=Math.hypot(hot.cx-hq.cx,hot.cy-hq.cy),tp=spot('fr1',0,[hq.cx+(hot.cx-hq.cx)/hd*11,hq.cy+(hot.cy-hq.cy)/hd*11],(x,y)=>Math.hypot(x-hq.cx,y-hq.cy)<14);const tu=place('fr1',tp[0],tp[1],0,true);build(tu,'turret frame');expect('tufit','turret frame welded');
   clickChip('button[data-lay="turret"]');G('laid out '+tu.mods.map(m=>m.k).join(','));build(tu,'turret modules');run(2);if(tick()!=='smf')expect('tuload','turret built');G('turret npf '+tu.npf);goHQ();pack={};hqAction('take','am');goTo(tu);setTool('gun');for(let k=0;k<20;k++){fire();run(.17)}G('turret ammo '+tu.st.am);expect('smf','turret loaded');log('ready '+Math.round(600-time)+' s before the first raid at 10:00, warning says "'+raidGuard()+'"');if(time>570||raidGuard()){fail++;log('FAIL no loaded turret before the first raid')}

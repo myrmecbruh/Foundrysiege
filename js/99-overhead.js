@@ -1,7 +1,7 @@
 // ---------- overhead build mode: plan and build from above ----------
 // [gospel] (user, Dec 26): "an overhead build mode that requires one of said pieces of equipment". How it plays, keys and every number here are [slop].
 // The piece belongs to the player equipment: eqHas('overhead') = it is owned and worn. Without it there is no button, key or word of it (/?all, for tests, has it).
-// You stay where you stand: only the view goes up. It moves OH_PAN metres round you at most, everything goes down as ghosts for the Dwarves to supply, and the Zapper stays with your body: no welding from up here.
+// You stay where you stand: only the view goes up. It moves OH_PAN metres round you at most, everything goes down as ghosts for the drones to supply, and the Zapper stays with your body: no welding from up here.
 // How: OH.on makes eye() and fwd() (10-camera.js) those of the view and the cursor, so aiming, previews and every tool work as they do on foot. aimR(n) gives the longer reach.
 // OH.l = the storey you work on, 9 = all. Everything above it is left out of the picture and of the aim (ohHid).
 const OH_PAN=40,OH_MIN=12,OH_MAX=60,OH_T=.45,OH_ALL=new URLSearchParams(location.search).has('all');

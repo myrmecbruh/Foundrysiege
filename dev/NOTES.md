@@ -1107,3 +1107,12 @@ Test: node dev/world-test.js [dir] [screenshot prefix].
 - EQ_NOW = the pieces players get. Six are built (Spotter, Drill head, Stride drive, Prospector, Shield plates, Lift pack), five wait for their look on the picker (eqdrill, eqstride, eqprosp, eqshield, eqlift). To put one in: its icon tx/ic_<key>.webp, its key in EQ_NOW. /?all has all six for tests.
 - Other files ask eqHas('overhead') and the like, never for a piece. WB entries of equipment are not enumerable until known, so the bench does not list them.
 - Art: models/equipment (icon = spotB_f.png of spot.sh, 96 px). Test: node dev/equipment-test.js . [screenshot prefix]
+
+## v2.84 The Imp, and one item per claw
+
+- [gospel] (user, Dec 26): drones never stack, they visibly hold one item per claw; of all kinds only the Imp (Desynced's Runner) can be built at the Anvil; look A of three, the scorpion. Its numbers come from Desynced's ratios (5 health, 9.75 m/s, sees 12 m, 1 MW); the price (3 iron and 3 copper plates, 3 s), two Imps at the start, 24 drones at most, and an Imp as the free replacement are [slop].
+- js/99-crew.js: `CWT[k]` holds each kind's numbers, `CWT[k].rec` what is given back when one is too many. `cwNew(x,z,k)`. Anything in `inv` named after a kind turns into a drone at the HQ. A new kind needs: CWT, IT name, `tx/<k>.webp`, a shadow in js/83-markers.js and MK_SH, a draw function (cwDraw branches on d.k), and its key in the two name checks of js/32-textured.js.
+- `cwPutImp(A,rs,rl,u,f,…)`: u 0..1 stretches the tail to the ground, f opens the fingers; it returns the wrist, and `cwLoad(C,ld,at)` hangs the item there.
+- Saves from before the Imp get two of them (`crew.imp` marks newer ones).
+- A Route now moves one item a trip, so it is a stopgap, not a belt.
+- Tests: dev/crew-test.js, dev/tutorial-test.js (new step `imp` after the second ore), pictures dev/imp-shots.js.
