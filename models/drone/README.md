@@ -24,4 +24,4 @@ Picked: C, the Rover (in the game since v2.75). `scripts/rover.py` is its low po
 
 ## Tier 2 (Dec 26, waiting for picks)
 
-`scripts/tier2.py` holds three looks each of the Salamander, Journeyman and Pig, `scripts/works.py` three of the drone works that builds them; on the picker as `salam`, `journ`, `pig`, `works` (pics39.json). Reuse `arm`, `wheel3`, `track`, `slot`, `fender` and `flame` for the tier 3 drones.
+`scripts/tier2.py` holds three looks each of the Salamander, Journeyman and Pig, `scripts/works.py` three of the Droneworks that builds them; on the picker as `salam`, `journ`, `pig`, `works` (pics39.json). Reuse `arm`, `wheel3`, `track`, `slot`, `fender` and `flame` for the tier 3 drones.

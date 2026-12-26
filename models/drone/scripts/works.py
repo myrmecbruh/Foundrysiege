@@ -1,4 +1,4 @@
-"""The drone works for the picker, three looks: the machine that builds every drone of tier 2 and up, the counterpart of Desynced's Robotics Assembler. A module of 2 x 2 x 2 slots, 20 dm a side, its gate to the front (-y), where the finished drone drives out.
+"""The Droneworks for the picker, three looks: the machine that builds every drone of tier 2 and up, the counterpart of Desynced's Robotics Assembler. A module of 2 x 2 x 2 slots, 20 dm a side, its gate to the front (-y), where the finished drone drives out.
 workl = with a Salamander half built inside. Stills: designs=works.py extra=walker_look.py looks=A,B,C views= m= px=600 spp=16 dn=1."""
 _t = open(os.path.join(ROOT, 'drone/scripts/tier2.py'), encoding='utf-8').read(); exec(compile(_t.split("FAM = opt.get('fam'")[0], 'tier2_head', 'exec'), globals())
 
