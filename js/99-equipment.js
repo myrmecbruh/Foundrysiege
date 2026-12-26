@@ -11,11 +11,12 @@ const EQ_L={
  eqprosp:{n:'Prospector',s:'sight',g:'seek',c:'#c9a0ff',tm:20,in:{ic:8,quartz:4,wire:10},d:()=>'Points to the nearest deposit of the ore you choose, on the compass'},
  eqshield:{n:'Shield plates',s:'core',g:'shield',c:'#e0564a',tm:30,in:{lm:10,steel:8,cell:1},d:()=>`Take the first ${EQ.SH} damage, then recharge`},
  eqlift:{n:'Lift pack',s:'back',g:'lift',c:'#ffd76a',tm:30,in:{steel:8,motor:4,tank:1,resin:4},d:()=>`Hold ${isTouch()?'the Lift button':KL(' ')} in the air to climb. Burns resin from your backpack`}};
-const EQ_K=Object.keys(EQ_L);
+// in the game: the pieces whose look the user has picked; the others join EQ_NOW once theirs is (/?all, for tests, has all six)
+const EQ_NOW=['eqspot'],EQ_K=/[?&]all\b/.test(location.search)?Object.keys(EQ_L):Object.keys(EQ_L).filter(k=>EQ_NOW.includes(k)),EQ_SK=Object.keys(EQ_S).filter(s=>EQ_K.some(k=>EQ_L[k].s===s));
 // SH shield strength, SW seconds without a hit before it recharges, SR a second; FT seconds of lift on one resin; SEE chunks the prospector reaches
 const EQ={SH:60,SW:6,SR:12,FT:2.6,RUN:1.35,JUMP:10,SEE:8,kn:{},own:{},on:{},seek:'io',sh:0,ft:0,up:false,f:null,scan:null,html:''};
 const eqWorn=g=>{for(const s in EQ.on){const k=EQ.on[s];if(k&&EQ.own[k]&&EQ_L[k].g===g)return k}return null};function eqHas(g){return !!eqWorn(g)}
-for(const k of EQ_K){const q=EQ_L[k];IT[k]={n:q.n,c:q.c};COL[k]=hx(q.c);ICON[k]='tx/ic_'+k+'.webp';const cv=ICV[k]=document.createElement('canvas');cv.width=cv.height=48;const i=new Image();i.onload=()=>cv.getContext('2d').drawImage(i,0,0,48,48);i.src=ICON[k];
+for(const k of EQ_K){const q=EQ_L[k];IT[k]={n:q.n,c:q.c};COL[k]=hx(q.c);ICON[k]='tx/ic_'+(EQ_NOW.includes(k)?k:'eqspot')+'.webp';const cv=ICV[k]=document.createElement('canvas');cv.width=cv.height=48;const i=new Image();i.onload=()=>cv.getContext('2d').drawImage(i,0,0,48,48);i.src=ICON[k];
  Object.defineProperty(WB,k,{value:{in:q.in,k:1,tm:q.tm},enumerable:false,configurable:true})} // not enumerable = not listed on the bench, yet a queue from a save still finds it
 // the bench lists what you know and neither have nor are making
 function eqBench(){for(const k of EQ_K){const e=!!EQ.kn[k]&&!EQ.own[k]&&!(inv[k]>0)&&!wbQ.includes(k);if(Object.prototype.propertyIsEnumerable.call(WB,k)!==e)Object.defineProperty(WB,k,{enumerable:e})}}
@@ -63,13 +64,13 @@ function eqHud(){const L=[];if(eqHas('shield'))L.push('Shield '+Math.ceil(EQ.sh)
 const eqRow=document.createElement('div');eqRow.id='eqr';eqRow.setAttribute('role','group');eqRow.setAttribute('aria-label','Equipment');document.body.appendChild(eqRow);
 function eqSlots(){const show=BP.want&&BP.o>.4&&started&&!over;if(!show){if(eqRow._on){eqRow._on=0;eqRow.style.display='none'}return}
  const key=JSON.stringify([EQ.own,EQ.on,EQ.kn,EQ.seek]);if(EQ.html!==key){EQ.html=key;const any=Object.keys(EQ.own).length;
-  eqRow.innerHTML=any?Object.keys(EQ_S).map((s,i)=>{const l=eqOf(s),k=EQ.on[s];return`<button data-s="${s}"${l.length?'':' disabled'} title="${k?EQ_L[k].d():EQ_S[s]}"><i>${i+1}</i>${k?ic(k):'<span class="em"></span>'}<span><b>${EQ_S[s]}</b>${k?IT[k].n:l.length?'Nothing on':'Empty'}</span></button>`}).join('')+(eqHas('seek')?`<button data-s="seek" title="Ore the Prospector points to"><i>5</i>${ic(EQ.seek)}<span><b>Seeks</b>${IT[EQ.seek].n}</span></button>`:'')
+  eqRow.innerHTML=any?EQ_SK.map((s,i)=>{const l=eqOf(s),k=EQ.on[s];return`<button data-s="${s}"${l.length?'':' disabled'} title="${k?EQ_L[k].d():EQ_S[s]}"><i>${i+1}</i>${k?ic(k):'<span class="em"></span>'}<span><b>${EQ_S[s]}</b>${k?IT[k].n:l.length?'Nothing on':'Empty'}</span></button>`}).join('')+(eqHas('seek')?`<button data-s="seek" title="Ore the Prospector points to"><i>${EQ_SK.length+1}</i>${ic(EQ.seek)}<span><b>Seeks</b>${IT[EQ.seek].n}</span></button>`:'')
    :`<p>${Object.keys(EQ.kn).length?'Make equipment at the HQ workbench: you know '+Object.keys(EQ.kn).map(k=>IT[k].n).join(', '):'No equipment yet. Recipes lie in ruins: supply pods from 450 m out, ships and outposts further away'}</p>`}
  if(!eqRow._on){eqRow._on=1;eqRow.style.display='flex'}}
 const eqDo=s=>s==='seek'?eqHas('seek')&&eqSeek():eqNext(s);
 eqRow.addEventListener('click',e=>{e.stopPropagation();const b=e.target.closest('button');if(b&&!b.disabled){b.blur();eqDo(b.dataset.s)}});
 // the number keys while the pack is open; called by the hotbar's key listener (29-needs.js), true = used
-function eqKey(k,rep){if(!(BP.want&&started&&!over)||!/^[0-9]$/.test(k))return false;const s=[...Object.keys(EQ_S),'seek'][+k-1];if(s&&!rep)eqDo(s);return true}
+function eqKey(k,rep){if(!(BP.want&&started&&!over)||!/^[0-9]$/.test(k))return false;const s=[...EQ_SK,'seek'][+k-1];if(s&&!rep)eqDo(s);return true}
 {const _r=render;render=function(){const r=_r.apply(this,arguments);eqSlots();return r}}
 {const _p=hqPanel;hqPanel=function(){const h=_p(),l=EQ_K.filter(k=>EQ.kn[k]);return l.length?h+'<div class="lbl">Your equipment</div>'+l.map(k=>`<div>${ic(k)} <b>${IT[k].n}</b>${EQ.own[k]?EQ.on[EQ_L[k].s]===k?' (worn)':' (in your pack)':''}: ${EQ_L[k].d()}</div>`).join(''):h}}
 // ---------- saving ----------
@@ -77,5 +78,5 @@ const eqClear=()=>{Object.assign(EQ,{kn:{},own:{},on:{},seek:'io',sh:0,ft:0,up:f
 {const _n=newGame;newGame=function(){eqClear();const r=_n.apply(this,arguments);for(const k of EQ_K)inv[k]=0;eqBench();return r};
  const _w=svMake;svMake=function(){const r=_w.apply(this,arguments);r.players[0].equip={kn:{...EQ.kn},own:{...EQ.own},on:{...EQ.on},seek:EQ.seek,ft:EQ.ft};return r};
  const _a=svApply;svApply=function(s){eqClear();const r=_a.apply(this,arguments),q=s&&s.players&&s.players[0].equip;for(const k of EQ_K)inv[k]=inv[k]||0;
-  if(q){for(const f of['kn','own'])for(const k in q[f]||{})if(EQ_L[k])EQ[f][k]=1;for(const s in q.on||{})if(EQ_S[s]&&EQ.own[q.on[s]])EQ.on[s]=q.on[s];if(EQ_ORE().includes(q.seek))EQ.seek=q.seek;EQ.ft=+q.ft||0}
+  if(q){for(const f of['kn','own'])for(const k in q[f]||{})if(EQ_K.includes(k))EQ[f][k]=1;for(const s in q.on||{})if(EQ_S[s]&&EQ.own[q.on[s]])EQ.on[s]=q.on[s];if(EQ_ORE().includes(q.seek))EQ.seek=q.seek;EQ.ft=+q.ft||0}
   while(Object.keys(EQ.kn).length<eqDue()&&eqLearn());eqBench();return r}} // ruins searched before v2.83 count too
