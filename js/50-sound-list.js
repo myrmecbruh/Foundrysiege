@@ -153,4 +153,21 @@ Object.assign(SFX,{
  w_day:{n:1,bus:'w',pri:1,vol:0.106,loop:1},
  w_night:{n:1,bus:'w',pri:1,vol:0.161,loop:1},
  w_smog:{n:1,bus:'w',pri:1,vol:0.177,loop:1},
- w_far:{n:1,bus:'w',pri:0,vol:0.176,loop:1,ref:20,far:260}});
+ w_far:{n:1,bus:'w',pri:0,vol:0.176,loop:1,ref:20,far:260},
+ // the opening (r_intro.py): one take each, timed to its shots; late: loaded last unless the opening is about to play (sndNow)
+ i_space:{n:1,bus:'w',pri:4,vol:0.5,max:1,late:1},
+ i_horn:{n:1,bus:'w',pri:4,vol:0.95,max:1,late:1},
+ i_pass:{n:1,bus:'w',pri:4,vol:0.85,max:1,late:1},
+ i_entry:{n:1,bus:'w',pri:4,vol:0.9,max:1,late:1},
+ i_stress:{n:1,bus:'w',pri:4,vol:0.6,max:1,late:1},
+ i_cloud:{n:1,bus:'w',pri:4,vol:0.7,max:1,late:1},
+ i_come:{n:1,bus:'w',pri:4,vol:0.8,max:1,late:1},
+ i_land:{n:1,bus:'w',pri:4,vol:1,max:1,late:1},
+ i_free:{n:1,bus:'w',pri:4,vol:0.75,max:1,late:1},
+ i_servo:{n:1,bus:'w',pri:4,vol:0.35,max:1,late:1},
+ i_burner:{n:1,bus:'w',pri:4,vol:1,max:1,late:1},
+ i_arm:{n:1,bus:'w',pri:4,vol:0.85,max:1,late:1},
+ i_whip:{n:1,bus:'w',pri:4,vol:0.8,max:1,late:1},
+ i_splash:{n:1,bus:'w',pri:4,vol:1,max:1,late:1},
+ i_fall:{n:1,bus:'w',pri:4,vol:0.65,max:1,late:1},
+ i_crash:{n:1,bus:'w',pri:4,vol:0.9,max:1,late:1}});

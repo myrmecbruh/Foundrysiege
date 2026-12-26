@@ -1,7 +1,7 @@
 let GSTYLE=+(new URLSearchParams(location.search).get('ground')??GRD.on),splatTex=null;
 // ---------- render ----------
 function render(T,rdt){if(!gl)return;plTick();bloomBegin();camMat();dlPick(T,rdt);const th=haze(),k=Math.min(1,th/80);
- const SKY=skyState(time),fog=lerp3(SKY.hor,[SKY.hor[0]*.7+.08,SKY.hor[1]*.75+.1,SKY.hor[2]*.4+.02],k),fd=VIS.fog?.0055+Math.min(th,150)*.00012:0.;
+ const SKY=skyState(time),fog=lerp3(SKY.hor,[SKY.hor[0]*.7+.08,SKY.hor[1]*.75+.1,SKY.hor[2]*.4+.02],k),fd=VIS.fog?(.0055+Math.min(th,150)*.00012)*FOGK:0.;
  gl.viewport(0,0,gc.width,gc.height);gl.clearColor(fog[0],fog[1],fog[2],1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
  // the sky comes after everything solid, so it is only worked out where it shows
  const drawSky=()=>{const c=Math.cos(P.yaw),s_=Math.sin(P.yaw),cp=Math.cos(P.pitch),sp=Math.sin(P.pitch),t=fovT();gl.useProgram(skyP);gl.depthMask(false);gl.depthFunc(gl.LEQUAL);

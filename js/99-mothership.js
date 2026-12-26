@@ -1,0 +1,136 @@
+// ---------- the opening's first half: the Hammer leaves a mothership, falls into the air and through the clouds [gospel: "Start showing the Hammer leaving a MASSIVE mothership, Dune style. A few shots of entering the atmosphere, turbulence"] ----------
+// The shots themselves (how long, from where, the look of the ship) are Claude's [slop]. The second half, over the ground, is in 99-hammer.js.
+// Nothing of the world is drawn here: mshRender() makes its own picture: the planet (worked out per dot, a small world so that its curve shows), the mothership (js/99-mothership-data.js, tile tx/mother_*), the Hammer with its real pods, flames and glowing air.
+// Places are metres, y up and away from the planet. The mothership lies along x, its mouth at x = 4050. In the air the Hammer stays at 0,0,0 and the world goes by.
+const MSH={len:25,ok:false,sp:[],n:0,cut:[7.2,13,17,21.2],k:0};
+let MSH_MESH;
+const vSub=(a,b)=>a.map((v,i)=>v-b[i]),vDot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],vX=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],vMix=(a,b,k)=>a.map((v,i)=>v+(b[i]-v)*k);
+const mshReady=()=>MSH.ok&&HAM.ok&&!!TXR.tex.hammer&&!!TXR.tex.mother;
+function mshProg(vs,fs,us){const sh=(t,s)=>{const x=gl.createShader(t);gl.shaderSource(x,'#version 300 es\nprecision highp float;precision highp int;\n'+s);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(x));return x},p=gl.createProgram();gl.attachShader(p,sh(gl.VERTEX_SHADER,vs));gl.attachShader(p,sh(gl.FRAGMENT_SHADER,fs));gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(p));const u={};for(const n of us)u[n]=gl.getUniformLocation(p,n);return{p,u}}
+const MSH_N=`float h3(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
+float vn(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}
+float fb(vec3 p,int n){float a=.5,s=0.;for(int i=0;i<n;i++){s+=a*vn(p);p=p*2.03+vec3(3.1,1.7,5.3);a*=.5;}return s;}
+`;
+function mshInit(){const[h,B]=MSH_MESH;MSH_MESH=null;const u8=Uint8Array.from(atob(B),c=>c.charCodeAt(0));
+ MSH.h=h;MSH.vb=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,MSH.vb);gl.bufferData(gl.ARRAY_BUFFER,u8.subarray(0,h.v*12),gl.STATIC_DRAW);
+ MSH.part=h.ch.map(([v,i],k)=>{const a=gl.createVertexArray();gl.bindVertexArray(a);gl.bindBuffer(gl.ARRAY_BUFFER,MSH.vb);const o=v*12,n=(h.ch[k+1]||[0,h.n])[1]-i;for(const[l,c,t,nr,q]of[[0,3,gl.SHORT,false,0],[1,2,gl.UNSIGNED_BYTE,false,6],[2,3,gl.BYTE,true,8]]){gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,c,t,nr,12,o+q)}
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,u8.slice(h.v*12+i*2,h.v*12+(i+n)*2),gl.STATIC_DRAW);gl.bindVertexArray(null);return[a,n]});
+ // ---- the sky: stars, a ringless giant, the planet with land, seas, clouds and its air ----
+ MSH.sky=mshProg(`layout(location=0)in vec2 aP;out vec2 vP;void main(){vP=aP;gl_Position=vec4(aP,1.,1.);}`,`in vec2 vP;out vec4 o;uniform vec3 uR,uU,uF,uSun;uniform vec2 uTan;uniform float uH,uRoll,uT,uDim;
+#define RP 2600.
+#define OC ${SMALL?4:6}
+${MSH_N}
+vec3 stars(vec3 d){vec3 c=vec3(0.);for(int k=0;k<2;k++){vec3 p=d*(k==0?190.:90.),i=floor(p),f=fract(p)-.5;float r=h3(i+float(k)*31.);if(r>.965){float b=smoothstep(.32,.0,length(f))*(r-.965)/.035;c+=b*b*mix(vec3(1.,.8,.66),vec3(.7,.82,1.),fract(r*91.))*(k==0?.8:1.5);}}
+ float m=exp(-pow(dot(d,normalize(vec3(.35,.55,-.76)))*3.4,2.));c+=m*(.05+.22*pow(fb(d*5.+2.,5),2.))*vec3(.62,.52,.95);return c;}
+void main(){vec3 d=normalize(uF+uR*vP.x*uTan.x+uU*vP.y*uTan.y);vec3 c=stars(d)*uDim;
+ {vec3 g=normalize(vec3(-.55,.30,-.78));float q=dot(d,g),rr=.150;if(q>cos(rr)){vec3 e=(d-g*q)/sin(rr);float z=sqrt(max(0.,1.-dot(e,e)));vec3 n=normalize(e-g*z);float l=smoothstep(-.12,.7,dot(n,uSun)),y=n.y*.92+n.x*.38;vec3 b=mix(vec3(.80,.52,.42),vec3(.42,.32,.52),.5+.5*sin(y*17.+fb(n*vec3(3.,9.,3.),4)*5.));c=mix(c,b*l*.85,smoothstep(1.,.955,length(e)));}}
+ float s=max(dot(d,uSun),0.);c+=vec3(1.,.88,.72)*(smoothstep(.99955,.9998,s)*3.+pow(s,900.)*.9+pow(s,60.)*.13);
+ float r0=RP+uH,b=r0*d.y,cc=uH*(2.*RP+uH),ds=b*b-cc;float HA=70.,ca=(uH-HA)*(2.*RP+uH+HA),da=b*b-ca;
+ float tg=-1.;if(ds>0.&&b<0.)tg=cc/(-b+sqrt(ds));
+ if(tg>0.){vec3 n=normalize(vec3(0.,r0,0.)+d*tg);float dl=dot(n,uSun);vec3 m=n;{float a=uRoll,cs=cos(a),sn=sin(a);m.xy=vec2(cs*n.x-sn*n.y,sn*n.x+cs*n.y);}
+  float w=fb(m*3.1+4.,OC),v=fb(m*11.+w*2.,OC),x=fb(m*46.+v*3.,OC-1);vec3 g=mix(vec3(.30,.19,.15),vec3(.52,.36,.24),smoothstep(.35,.65,v));g=mix(g,vec3(.25,.17,.32),smoothstep(.5,.72,w));g=mix(g,vec3(.10,.27,.27),smoothstep(.60,.72,fb(m*7.+9.,4))*.75);
+  if(uH<70.){float y=fb(m*420.+x*4.,4),z=uH<24.?fb(m*2300.,4):.5;g*=mix(1.,.45+1.1*y,smoothstep(75.,25.,uH))*mix(1.,.6+.8*z,smoothstep(26.,9.,uH));}g*=.55+.9*x;float sea=smoothstep(.43,.38,w);vec3 hv=normalize(uSun-d);g=mix(g,vec3(.02,.035,.075),sea);
+  float lit=smoothstep(-.10,.45,dl);c=g*lit*vec3(1.05,.93,.80)*1.25;c+=sea*pow(max(dot(n,hv),0.),90.)*vec3(1.,.75,.5)*.8*lit;
+  vec3 q=m*13.+vec3(uT*.002,0.,0.);float wp=fb(q*.55,4);q+=wp*2.6;float k=smoothstep(.50,.72,fb(q,OC)+(wp-.5)*.45),sd=smoothstep(.50,.72,fb(q+uSun*.10,3)+(wp-.5)*.45);k*=smoothstep(2.,14.,uH);
+  c=mix(c,vec3(.98,.92,.94)*lit*(1.-.45*sd*(1.-k*.4))+vec3(.02,.02,.05),k*.93);}
+ // air: how much of it the ray goes through, thicker below; lit where the sun reaches
+ if(da>0.){float sq=sqrt(da),t0=max(0.,-b-sq),t1=-b+sq;if(tg>0.)t1=min(t1,tg);if(t1>t0){float tau=0.;vec3 li=vec3(0.);float st=(t1-t0)/10.;for(int i=0;i<10;i++){float t=t0+(float(i)+.5)*st;vec3 p=vec3(0.,r0,0.)+d*t;float al=(2.*b*t+t*t+uH*(2.*RP+uH))/(length(p)+RP),de=exp(-max(al,0.)/11.)*st*.011;vec3 n=p/length(p);float l=smoothstep(-.22,.34,dot(n,uSun));
+   vec3 col=mix(vec3(.95,.42,.30),vec3(.36,.42,.92),smoothstep(-.05,.45,dot(n,uSun)));li+=col*l*de*exp(-tau*.8);tau+=de;}
+   c=c*exp(-tau*vec3(.55,.75,1.05))+li*(1.+1.2*pow(s,5.));}}
+ c+=(h3(vec3(gl_FragCoord.xy,uT))-.5)/160.;o=vec4(c,1.);}`,['uR','uU','uF','uSun','uTan','uH','uRoll','uT','uDim']);
+ // ---- the mothership ----
+ const MV=`layout(location=0)in vec3 aP;layout(location=1)in vec2 aM;layout(location=2)in vec3 aN;uniform mat4 uVP;out vec3 vS,vN,vW;out float vA;flat out int vM;void main(){vS=aP/${h.s}.;vN=aN;vW=vec3(vS.x,vS.z,-vS.y)*100.;vA=aM.y/255.;vM=int(aM.x);gl_Position=uVP*vec4(vW,1.);}`;
+ MSH.dep=mshProg(MV,`out vec4 o;void main(){o=vec4(1.);}`,['uVP']);
+ MSH.hull=mshProg(MV,`in vec3 vS,vN,vW;in float vA;flat in int vM;out vec4 o;uniform vec3 uCam,uSun;uniform mat4 uSM;uniform sampler2D uC,uNr;uniform highp sampler2DShadow uSh;uniform float uT;
+${MSH_N}
+void main(){vec3 N=normalize(vN),V=normalize(uCam-vW),bl=pow(abs(N),vec3(5.));bl/=bl.x+bl.y+bl.z;vec3 p=vS/1.6;float dist=length(uCam-vW);
+ vec2 ux=p.zy,uy=p.xz,uz=p.xy;vec3 cx=texture(uC,ux).rgb,cy=texture(uC,uy).rgb,cz=texture(uC,uz).rgb,c=cx*bl.x+cy*bl.y+cz*bl.z;
+ vec2 nx=texture(uNr,ux).xy*2.-1.,ny=texture(uNr,uy).xy*2.-1.,nz=texture(uNr,uz).xy*2.-1.;vec3 n=N;n+=(vec3(0.,nx.yx)*bl.x+vec3(ny.x,0.,ny.y)*bl.y+vec3(nz,0.)*bl.z)*.8;n=normalize(n);
+ float rr=length(vS.yz),in_=smoothstep(26.,27.,vS.x)*(1.-smoothstep(3.0,3.15,rr*(vS.x>39.?1.02:1.)));if(vM==3)in_=1.;
+ float big=fb(vS*vec3(.35,.9,.9),4),st=fb(vec3(vS.x*.5,vS.y*6.,vS.z*6.),4);float al=(c.r*.62+.06)*(.75+.5*big)*mix(1.,.72,smoothstep(.45,.7,st));vec3 b=al*(vM==0?vec3(.50,.50,.52):vM==1?vec3(.44,.44,.46):vM==2?vec3(.17,.17,.19):vec3(.34,.33,.33));
+ vec3 wn=vec3(n.x,n.z,-n.y),gn=vec3(N.x,N.z,-N.y);vec4 s=uSM*vec4(vW+gn*4.,1.);vec3 q=s.xyz*.5+.5;float sh=0.;for(int i=0;i<4;i++)sh+=texture(uSh,vec3(q.xy+vec2(i&1,i>>1)*.0006-.0003,q.z-.0012));sh*=.25;if(in_>.5&&vS.x<37.)sh*=smoothstep(33.,40.,vS.x);
+ float d=max(dot(wn,uSun),0.)*sh*smoothstep(-.02,.12,dot(gn,uSun)),ao=vA*vA;vec3 amb=mix(vec3(.30,.27,.46)*.62,vec3(.05,.05,.09),smoothstep(-.7,.5,wn.y));
+ vec3 H=normalize(uSun+V);float sp=pow(max(dot(wn,H),0.),34.)*d;vec3 r=b*(d*vec3(4.4,3.9,3.5)+amb*ao*1.5)+sp*vec3(1.,.85,.7)*.22*(.4+c.r);
+ r+=b*in_*vec3(1.,.62,.30)*.75*ao*(.7+.3*sin(vS.x*5.8));                       // lamplight in the tunnel
+ float far=smoothstep(900.,3200.,dist);vec3 cell=floor(vS*vec3(9.,9.,9.));float hl=h3(cell+3.);vec3 lamp=vec3(1.,.72,.40);
+ if(vM<2&&in_<.5)r+=lamp*(smoothstep(.10,.5,c.g)*1.5*step(.35,h3(floor(p*2.)))+far*step(.9975,hl)*smoothstep(.5,.1,length(fract(vS*9.)-.5))*.9);
+ if(in_>.5)r+=lamp*smoothstep(.10,.5,c.g)*1.4;if(vM==4)r=vec3(1.,.80,.52)*(.95+.05*sin(uT*3.+vS.x));
+ float fr=pow(1.-max(dot(wn,V),0.),4.);r+=amb*fr*.35*ao;r=mix(r,vec3(.17,.15,.27),.16*smoothstep(1200.,5200.,dist));o=vec4(r,1.);}`,['uVP','uCam','uSun','uSM','uC','uNr','uSh','uT']);
+ // ---- glowing air round the Hammer: its own shape blown up and drawn out behind it. Reads the same copies as txPut (32-textured.js) ----
+ MSH.air=mshProg(`layout(location=0)in vec3 aP;layout(location=2)in vec3 aN;layout(location=4)in vec4 m0;layout(location=5)in vec4 m1;layout(location=6)in vec4 m2;layout(location=7)in vec4 m3;uniform mat4 uVP;uniform vec3 uV;uniform float uT,uL,uK;out vec3 vN,vW;out float vD,vL;
+${MSH_N}void main(){mat3 M=mat3(m0.xyz,m1.xyz,m2.xyz);vec3 w=M*(aP/8192.)+m3.xyz,n=normalize(M*aN);float f=dot(n,uV),b=smoothstep(.25,-.6,f);vec3 a=w-uV*dot(w,uV);float t=vn(a*.33+vec3(uT*9.,0.,uT*4.))*.75+vn(a*1.3-uT*17.)*.4;vD=b*(.35+t)*uL;vL=max(f,0.);w+=n*(.22+.5*b)*uK-uV*vD*uK+uV*vL*.5;vN=n;vW=w;gl_Position=uVP*vec4(w,1.);}`,`in vec3 vN,vW;in float vD,vL;out vec4 o;uniform vec3 uCam,uV;uniform float uT,uL,uI;
+${MSH_N}void main(){vec3 V=normalize(uCam-vW);float e=1.-abs(dot(normalize(vN),V)),s=vn(vW*vec3(.7)+uV*uT*46.)*.7+vn(vW*2.1+uV*uT*70.)*.5,q=clamp(vD/max(uL,.1),0.,1.4);
+ vec3 c=mix(vec3(1.,.86,.72),mix(vec3(1.,.42,.14),vec3(.86,.16,.34),smoothstep(.2,1.,q)),smoothstep(0.,.35,q));float a=(vL*vL*.34+.30*pow(e,1.6)+.34*smoothstep(0.,.2,q)*(1.-smoothstep(.45,1.3,q)))*(.45+.8*s)*uI;o=vec4(c*a,1.);}`,['uVP','uV','uT','uL','uK','uI','uCam']);
+ for(let i=0;i<3;i++){const im=new Image(),t=gl.createTexture();im.onload=()=>{gl.activeTexture(gl.TEXTURE9);gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,im);gl.generateMipmap(gl.TEXTURE_2D);for(const[a,b]of[[gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,a,b);gl.activeTexture(gl.TEXTURE0);ZH.tex['cloud'+i]=t};im.src='tx/fx_cloud'+i+'.png'}
+ txSet('mother',()=>txRetry(()=>Promise.all(['c','n'].map(s=>txPic('tx/mother_'+s+'.jpg',TX_SMALL?512:0))),'mothership').then(t=>{if(!t)return;for(const x of t){gl.bindTexture(gl.TEXTURE_2D,x);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.REPEAT);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.REPEAT)}TXR.tex.mother=t}));
+ MSH.ok=true;txWant('mother')}
+// ---- matrices ----
+const mMul=(A,B)=>{const o=new Float32Array(16);for(let c=0;c<4;c++)for(let r=0;r<4;r++){let v=0;for(let k=0;k<4;k++)v+=A[k*4+r]*B[c*4+k];o[c*4+r]=v}return o};
+function mshView(e,look,roll){const F=zhN(vSub(look,e));let R=zhN(vX(F,[0,1,0])),U=vX(R,F);const c=Math.cos(roll),s=Math.sin(roll);[R,U]=[R.map((v,i)=>v*c+U[i]*s),U.map((v,i)=>v*c-R[i]*s)];return{F,R,U,V:[R[0],U[0],-F[0],0,R[1],U[1],-F[1],0,R[2],U[2],-F[2],0,-vDot(R,e),-vDot(U,e),vDot(F,e),1]}}
+const mshLens=(t,a,n,f)=>[1/(t*a),0,0,0,0,1/t,0,0,0,0,(f+n)/(n-f),-1,0,0,2*f*n/(n-f),0];
+// what the sun sees of the mothership, once: it never turns
+function mshShade(sun){const V=mshView([2000+sun[0]*4000,sun[1]*4000,sun[2]*4000],[2000,0,0],0),w=2300,o=[1/w,0,0,0,0,1/w,0,0,0,0,-2/7600,0,0,0,-1-2*200/7600,1],n=SMALL?1024:2048;MSH.SM=mMul(o,V.V);const t=MSH.sm=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.DEPTH_COMPONENT24,n,n,0,gl.DEPTH_COMPONENT,gl.UNSIGNED_INT,null);
+ for(const[a,b]of[[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE],[gl.TEXTURE_COMPARE_MODE,gl.COMPARE_REF_TO_TEXTURE],[gl.TEXTURE_COMPARE_FUNC,gl.LEQUAL]])gl.texParameteri(gl.TEXTURE_2D,a,b);
+ const f=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,f);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.TEXTURE_2D,t,0);gl.drawBuffers([gl.NONE]);gl.viewport(0,0,n,n);gl.enable(gl.DEPTH_TEST);gl.depthMask(true);gl.clear(gl.DEPTH_BUFFER_BIT);gl.disable(gl.CULL_FACE);gl.useProgram(MSH.dep.p);gl.uniformMatrix4fv(MSH.dep.u.uVP,false,MSH.SM);for(const[a,c]of MSH.part){gl.bindVertexArray(a);gl.drawElements(gl.TRIANGLES,c,gl.UNSIGNED_SHORT,0)}gl.bindVertexArray(null);gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.deleteFramebuffer(f)}
+// ---- the shots: where the camera is, what it looks at, the Hammer's pose, how high (km), heat of the air 0..1, shaking 0..1 ----
+const mshJ=(t,f,s)=>Math.sin(t*f+s)*.6+Math.sin(t*f*2.3+s*1.7)*.4;
+function mshShot(t){const C=MSH.cut,sunS=zhN([.62,.40,.68]),still=[0,0,0,0];
+ if(t<C[0]){const u=t/C[0],x=4010+60*Math.max(0,t-1.2)+9*Math.max(0,t-3)**2;return{n:0,e:[5060-40*u,470-22*u,1500-55*u],look:[3000+90*u,-150+8*u,0],fov:.50,roll:-.05,near:20,far:16000,h:420,roll0:.2+t*.0006,sun:sunS,ship:1,q:{p:[x,-70-2.2*Math.max(0,t-4)**2,20],yaw:0,pitch:-.02,roll:0,main:Math.min(1,.55+t*.09)},tl:1.35,th:.45,shake:0}}
+ if(t<C[1]){const u=t-C[0],D=C[1]-C[0],x=3850+75*u+9*u*u,q={p:[x,-46-1.6*Math.max(0,u-3)**2,196+6*u],yaw:-.03*u,pitch:-.03*Math.max(0,u-2.5),roll:.10*plS(2,5,u),main:Math.min(1,.45+.13*u)},f=plS(3.6,5.6,u);
+  return{n:1,e:[4205+16*u,-76+3*u,262+4*u],look:vMix([q.p[0],q.p[1]+4,q.p[2]],[q.p[0]+20,q.p[1]-34,q.p[2]-10],f),fov:.52,roll:.05-.07*f,near:1.2,far:14000,h:420,roll0:.205,sun:sunS,ship:1,q,tl:1.35-.25*f,th:.5,shake:.12*Math.exp(-(((x-4230)/60)**2))}}
+ if(t<C[2]){const u=t-C[1],D=C[2]-C[1],k=u/D,sh=.12+.55*k*k,q={p:[0,0,0],yaw:0,pitch:.30+.03*mshJ(t,3.1,1)*k,roll:.07*mshJ(t,2.3,4)*k,main:0};
+  return{n:2,e:[-34+14*k,15-5*k,-47+8*k],look:[7+3*k,1-1*k,0],fov:.50,roll:.16+.05*mshJ(t,1.3,2)*k,near:.6,far:900,h:88-26*k,roll0:.62+t*.010,sun:zhN([-.42,.42,.80]),q,tl:.15,th:.12+.5*k*(.5+.5*mshJ(t,9,1)),heat:plS(.3,3.6,u),V:zhN([.93,-.36,0]),shake:sh}}
+ if(t<C[3]){const u=t-C[2],D=C[3]-C[2],k=u/D,j=.6+.4*Math.sin(u*2.2),q={p:[.8*mshJ(t,5.3,0)*j,.9*mshJ(t,6.7,3)*j,.7*mshJ(t,4.7,5)*j],yaw:.05*mshJ(t,3.7,2),pitch:.24+.10*mshJ(t,4.3,1)*j,roll:.05+.20*mshJ(t,3.3,6)*j,main:0};
+  return{n:3,e:[37-3*k,-5.5+2*k,20-9*k],look:[5,3.6,-1],fov:.47,roll:-.12+.08*mshJ(t,2.1,2),near:.6,far:900,h:52-20*k,roll0:.86+t*.014,sun:zhN([-.42,.42,.80]),q,tl:.4*mshJ(t,7,3),th:.25+.55*Math.max(0,mshJ(t,8,1)),heat:1-.25*plS(3.2,4.2,u),V:zhN([.93,-.36,0]),shake:1}}
+ const u=t-C[3],D=MSH.len-C[3],k=u/D,q={p:[0,1.2*mshJ(t,3.1,0)*(1-k),1.0*mshJ(t,2.7,3)],yaw:.02*mshJ(t,1.9,2),pitch:-.20+.34*plS(1.4,D,u)+.05*mshJ(t,3.7,1),roll:.14*mshJ(t,2.2,6)*(1-.5*k),main:0};
+ return{n:4,e:[-39+8*k,10+4*k,-26-10*k],look:[9,1-3*k,0],fov:.52,roll:.07*mshJ(t,1.1,2),near:.6,far:1400,h:11-9*k,roll0:1.18+t*.005,sun:zhN([-.42,.42,.80]),q,tl:.5-.9*k,th:.25+.85*plS(1.2,3,u),heat:.35*(1-plS(0,1.1,u)),V:zhN([.90,-.43,0]),shake:.55*(1-.5*k),cloud:1}}
+// ---- one picture ----
+function mshSprite(k,p,s,c,a,add,ax,l){MSH.sp.push([k,p,s,c,a,add,ax,l])}
+function mshFlame(p,ax,l,h,T){const at=n=>p.map((v,i)=>v+ax[i]*n),j=(T*24+p[2]*3|0)%3;mshSprite('plume'+(j+3)%3,at(l*.5-.1),l*.235,[1,.84,.7],.62*h,1,ax,l*(.95+.1*Math.random()));mshSprite('plume'+(j+4)%3,at(l*.27),l*.1,[1,.9,.78],.5*h,1,ax,l*.55);mshSprite('flash',at(.25),1.5+.09*l,[1,.7,.4],.5*h,1)}
+// things that rush by in the air: sparks of burnt armour, cloud banks. They live in metres round the Hammer
+function mshFly(S_,dt){const L=MSH.fl||(MSH.fl=[]);if(MSH.was!==S_.n){MSH.was=S_.n;L.length=0;MSH.acc=0;if(S_.cloud)for(let i=0;i<(SMALL?26:44);i++)mshBank(L,Math.random())}
+ const B=S_.V?S_.V.map(v=>-v):[0,0,0];if(S_.heat>.25&&!S_.cloud){MSH.acc+=dt*(S_.n===3?150:80)*S_.heat*(SMALL?.5:1);while(MSH.acc>1){MSH.acc--;const a=Math.random()*6.28,r=1+Math.random()*6;L.push({k:'spark',p:[10-Math.random()*22,Math.sin(a)*r+3,Math.cos(a)*r],v:B.map(v=>v*(60+Math.random()*90)+(Math.random()-.5)*14),s:.05+Math.random()*.13,t:.25+Math.random()*.5,c:Math.random()<.5?[1,.75,.4]:[1,.45,.2],l:1})}}
+ if(S_.cloud){MSH.acc+=dt*(SMALL?13:22);while(MSH.acc>1){MSH.acc--;mshBank(L,0)}}
+ for(const o of L){o.t-=dt;for(let i=0;i<3;i++)o.p[i]+=o.v[i]*dt}MSH.fl=L.filter(o=>o.t>0)}
+function mshBank(L,u){const v=150+Math.random()*60,a=Math.random()*6.28,r=16+Math.random()**.7*120,sz=14+Math.random()*34;L.push({k:'cloud'+(Math.random()*3|0),p:[260-u*420,Math.sin(a)*r-12+(260-u*420)*-.2,Math.cos(a)*r],v:[-v,v*.24,0],s:sz*1.9,t:2.6*(1-u)+.1,c:[1,.97,1],bank:1,rot:Math.random()*.8-.4})}
+function mshRender(F,dt){const T=F.t,S_=mshShot(Math.min(T,MSH.len-.001)),A=VW/VH,q=S_.q;mshFly(S_,dt);if(!MSH.sm)mshShade(zhN([.62,.40,.68]));
+ bloomBegin();gl.viewport(0,0,gc.width,gc.height);gl.clearColor(0,0,0,1);gl.enable(gl.DEPTH_TEST);gl.depthMask(true);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+ const sk=S_.shake,tm=T*1.,j=i=>(mshJ(tm,31+i*5,i*2)+mshJ(tm,47,i*3)*.6)*sk,e=S_.e.map((v,i)=>v+j(i)*.10),lk=S_.look.map((v,i)=>v+j(i+3)*(S_.ship?.5:.55)),C=mshView(e,lk,S_.roll+j(6)*.012),tn=S_.fov*(A<1.5?1.1:1),P_=mshLens(tn,A,S_.near,S_.far),M=mMul(P_,C.V);MSH.S=S_;
+ // sky
+ {const u=MSH.sky.u;gl.useProgram(MSH.sky.p);gl.depthMask(false);gl.disable(gl.DEPTH_TEST);gl.uniform3fv(u.uR,C.R);gl.uniform3fv(u.uU,C.U);gl.uniform3fv(u.uF,C.F);gl.uniform3fv(u.uSun,S_.sun);gl.uniform2f(u.uTan,tn*A,tn);gl.uniform1f(u.uH,S_.h);gl.uniform1f(u.uRoll,S_.roll0);gl.uniform1f(u.uT,T);gl.uniform1f(u.uDim,S_.ship?.8:Math.max(0,(S_.h-40)/60));gl.bindVertexArray(skyVAO);gl.drawArrays(gl.TRIANGLES,0,3);gl.bindVertexArray(null);gl.enable(gl.DEPTH_TEST);gl.depthMask(true)}
+ const cull=gl.isEnabled(gl.CULL_FACE);gl.disable(gl.CULL_FACE);
+ if(S_.ship){const u=MSH.hull.u;gl.useProgram(MSH.hull.p);gl.uniformMatrix4fv(u.uVP,false,M);gl.uniform3fv(u.uCam,e);gl.uniform3fv(u.uSun,S_.sun);gl.uniformMatrix4fv(u.uSM,false,MSH.SM);gl.uniform1f(u.uT,T);TXR.tex.mother.forEach((x,i)=>{gl.activeTexture(gl.TEXTURE7+i);gl.bindTexture(gl.TEXTURE_2D,x)});gl.activeTexture(gl.TEXTURE9);gl.bindTexture(gl.TEXTURE_2D,MSH.sm);gl.uniform1i(u.uC,7);gl.uniform1i(u.uNr,8);gl.uniform1i(u.uSh,9);for(const[a,n]of MSH.part){gl.bindVertexArray(a);gl.drawElements(gl.TRIANGLES,n,gl.UNSIGNED_SHORT,0)}gl.bindVertexArray(null)}
+ // the Hammer, with the game's own surface but this sun
+ const st=HAM.st;HAM.st={tl:[0,1,2,3].map(i=>S_.tl+(S_.heat>.3?.12*mshJ(T,11+i*2,i):0))};const on=CAM.on;CAM.on=false;for(const k in TXR.q)TXR.q[k].n=0;hamPut(q);
+ // its sisters in the berths
+ if(S_.ship)for(let i=0;i<(SMALL?4:8);i++){const a=.26+1.05*(i%6)+(i>5?.5:0),x=[3540,3330,3540,3110,3330,3540,2900,3110][i],r=250-(3600-x)*.04;hamPut({p:[x,Math.cos(a)*r*.86,-Math.sin(a)*r],yaw:0,pitch:0,roll:-a+PI,main:0,k:0})}
+ CAM.on=on;const keys=['hammera','hammerb','hammerc'],hot=S_.heat||0,u=TXR.u;
+ gl.useProgram(TXR.P);gl.uniformMatrix4fv(u.uVP,false,M);gl.uniform3fv(u.uL,S_.sun);gl.uniform3fv(u.uLC,S_.cloud?[2.3,1.9,1.6]:[1.5+hot*.2,1.3,1.12]);gl.uniform3fv(u.uCam,e);gl.uniform3f(u.uFog,.2,.16,.3);const am=S_.ship?.5:S_.cloud?2.6:.9;gl.uniform3f(u.uSky,.13*am,.13*am,.24*am);gl.uniform3f(u.uGnd,.26*am+hot*1.1,.2*am+hot*.42,.3*am+hot*.14);gl.uniform1f(u.uFD,0);gl.uniform1i(u.uPn,0);gl.uniform1f(u._lf,0);gl.uniform1i(u.uC,7);gl.uniform1i(u.uNr,8);gl.uniform1i(u.uM,9);TXR.tex.hammer.forEach((x,i)=>{gl.activeTexture(gl.TEXTURE7+i);gl.bindTexture(gl.TEXTURE_2D,x)});
+ const each=n_=>{for(const k of keys){const Q=TXR.q[k],v=TXR.vao[k];if(!Q||!Q.n||!v)continue;const n=n_||Q.n;gl.bindVertexArray(v[0]);gl.bindBuffer(gl.ARRAY_BUFFER,TXR.ib);gl.bufferData(gl.ARRAY_BUFFER,Q.a.subarray(0,n*20),gl.DYNAMIC_DRAW);gl.drawArraysInstanced(gl.TRIANGLES,0,v[1],n)}gl.bindVertexArray(null)};each();
+ // see-through: glowing air, flames, sparks, clouds
+ gl.enable(gl.BLEND);gl.depthMask(false);gl.blendFunc(gl.ONE,gl.ONE);
+ if(hot>.02){const a=MSH.air.u;gl.useProgram(MSH.air.p);gl.uniformMatrix4fv(a.uVP,false,M);gl.uniform3fv(a.uV,S_.V);gl.uniform3fv(a.uCam,e);gl.uniform1f(a.uT,T);const fl=.85+.15*mshJ(T,23,1);for(const[l,k,i]of SMALL?[[13,1,.62]]:[[5,.6,.42],[13,1,.32],[26,1.7,.18]]){gl.uniform1f(a.uL,l*(.4+.6*hot));gl.uniform1f(a.uK,k);gl.uniform1f(a.uI,i*hot*fl);each(2)}}
+ for(const k of keys)if(TXR.q[k])TXR.q[k].n=0;
+ MSH.sp.length=0;const X=hamAxes(q);if(S_.th>.05)for(let i=0;i<4;i++){const d=i%2?-1:1,o=HAM_POD[i>>1],w=hamUp(d,HAM.st.tl[i]),N=hamP(q,X,[o[0]-w[0]*HAM_NOZ,o[1]*d-w[1]*HAM_NOZ,o[2]-w[2]*HAM_NOZ]);mshFlame(N,[0,1,2].map(j=>-(X[0][j]*w[0]+X[1][j]*w[1]+X[2][j]*w[2])),4+11*S_.th,Math.min(1,.4+S_.th),T)}
+ if(q.main>.03)for(const e_ of[1,-1])for(const[x,y,z]of HAM_JET)mshFlame(hamP(q,X,[x,y*e_,z]),X[0].map(v=>-v),30*(.35+.65*q.main),.5+.6*q.main,T);
+ HAM.st=st;if(S_.n===0){const p=hamP(q,X,[-16,0,6]);mshSprite('flash',p,60,[1,.62,.34],.55*q.main,1);mshSprite('flare',p,95,[1,.7,.45],.28*q.main,1)}
+ if(hot>.1){mshSprite('flash',[S_.V[0]*13,S_.V[1]*13+3,0],9+2*mshJ(T,19,2),[1,.55,.3],.32*hot,1);if(S_.n===3)mshSprite('flash',[4,2,0],30,[1,.36,.2],.13*hot*(.8+.2*mshJ(T,27,1)),1)}
+ for(const o of MSH.fl||[])if(o.bank){const D=Math.hypot(...vSub(o.p,e)),f=Math.min(1,o.t*3)*Math.min(1,(D-6)/26)*Math.min(1,(330-o.p[0])/90);if(f>.02)mshSprite(o.k,o.p,o.s,[.66,.64,.70],.62*f,0,null,o.rot)}else mshSprite(o.k,o.p,o.s,o.c,Math.min(1,o.t*4),1,zhN(o.v),o.s*34);
+ // vapour off its shoulders in the thick air
+ if(S_.cloud)for(const d of[1,-1])for(const n of[0,1,2,3,4,5]){const p=hamP(q,X,[-9-n*6,9.4*d,6]);mshSprite('cloud'+(n%3),p.map((v,i)=>v+mshJ(T,7+n,i)*.4),1.4+n*1.1,[1,1,1],.34*(1-n/6),0,null,T*2+n)}
+ mshSprites(M,e,C);
+ gl.disable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(true);if(cull)gl.enable(gl.CULL_FACE);gl.activeTexture(gl.TEXTURE0);gl.useProgram(prog);bloomEnd(time)}
+function mshSprites(M,e,C){if(!ZH.ok||!MSH.sp.length)return;const G_=[];let last=null;const srt=MSH.sp.filter(q=>ZH.tex[q[0]]).map(q=>[q,q[5]?1e9:Math.hypot(...vSub(q[1],e))]).sort((a,b)=>b[1]-a[1]).map(q=>q[0]).sort((a,b)=>a[5]-b[5]);
+ for(const[k,p,s,c,a,add,ax,l]of srt){let A,B;if(ax){const to=zhN(vSub(e,p)),sd=zhN(vX(ax,to));A=ax.map(v=>v*l*.5);B=sd.map(v=>v*s)}else{const r=l||0,x=Math.cos(r)*s,y=Math.sin(r)*s;A=C.R.map((v,i)=>v*x+C.U[i]*y);B=C.U.map((v,i)=>v*x-C.R[i]*y)}
+  if(!last||last.k!==k||last.add!==add){last={k,add,g:[]};G_.push(last)}const V=(u,v,U_,W_)=>last.g.push(p[0]+A[0]*u+B[0]*v,p[1]+A[1]*u+B[1]*v,p[2]+A[2]*u+B[2]*v,U_,W_,...c,a);V(-1,-1,0,1);V(1,-1,1,1);V(1,1,1,0);V(-1,-1,0,1);V(1,1,1,0);V(-1,1,0,0)}
+ gl.useProgram(ZH.P);gl.uniformMatrix4fv(ZH.u.vp,false,M);gl.uniform1i(ZH.u.s,0);gl.activeTexture(gl.TEXTURE0);gl.bindVertexArray(ZH.vao);gl.bindBuffer(gl.ARRAY_BUFFER,ZH.vb);
+ for(const g of G_){gl.uniform1f(ZH.u.add,g.add?1:0);gl.blendFunc(g.add?gl.ONE:gl.SRC_ALPHA,g.add?gl.ONE:gl.ONE_MINUS_SRC_ALPHA);gl.bindTexture(gl.TEXTURE_2D,ZH.tex[g.k]);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(g.g),gl.DYNAMIC_DRAW);gl.drawArrays(gl.TRIANGLES,0,g.g.length/9)}gl.bindVertexArray(null)}
+
+// ---- its part of the opening (99-hammer.js): true while it still draws ----
+// sounds of the opening are heard as made, not from a place; a skip fades them out
+MSH.snds=[];function mshSnd(n,o){const v=snd(n,o);if(v)MSH.snds.push(v);return v}
+const MSH_CUE=[[.05,'i_space'],[.9,'i_horn'],[7.25,'i_pass'],[13,'i_entry'],[17.3,'i_stress'],[21.1,'i_cloud']];
+function mshScene(F,dt){try{sndFrame()}catch(e){}const f=$('flyf'),t=F.t;if(F.wait()){F.t=F.sp-.01;F.warm=(F.warm||0)+1;f.style.background='';return false} // while it waits, the place where it lands is drawn behind the black, so that nothing stutters at that cut
+ if(!mshReady()||t>=F.sp){if(t<F.sp&&F.t>0)F.t=F.sp;const u=F.t-F.sp;if(u<.6){f.style.background='#d9d3e6'}else if(f.style.background)f.style.background='';return false}
+ $('flyn').textContent=F.note;if(F.t>0)for(const[a,n]of MSH_CUE)if(t>=a&&!F['c'+n]){F['c'+n]=1;if(t<a+.6)mshSnd(n)}
+ mshRender(F,dt);const cut=MSH.cut.reduce((m,c)=>Math.max(m,1-Math.abs(t-c)/.10),0),end=plS(F.sp-.5,F.sp-.05,t),off=F.t>F.len-.7?1:0;f.style.background=end>0&&!off?'#d9d3e6':'';f.style.opacity=off?1:Math.max(end,F.t<=0?1:1-t/1.6,cut*.85,0);HAM.pose=null;return true}

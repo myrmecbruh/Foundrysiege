@@ -20,6 +20,7 @@ function camMat(){const e=eye(),c=Math.cos(P.yaw),s=Math.sin(P.yaw),cp=Math.cos(
  const tx=asp/f,ty=1/f;CAM.e=e;CAM.f=[-c2[0],-c2[1],-c2[2]];CAM.r=c0;CAM.u=c1;CAM.tx=tx;CAM.ty=ty;CAM.cx=Math.sqrt(1+tx*tx);CAM.cy=Math.sqrt(1+ty*ty);CAM.px=gc.height/2/ty;CAM.on=true}
 // What the camera can see (v2.42). camSees: is a ball at a true height in view, and bigger than a speck? put(), txPut() and the plants ask it, so nothing behind you or outside the picture is drawn.
 // The slack is for what bends with the land. SMALL: phones and tablets, where the lighter models take over nearer (LODK), because the picture has far fewer dots.
+let FOGK=1; // thinner fog while a scene looks far (99-hammer.js)
 const CAM={on:false},SMALL=matchMedia('(pointer:coarse)').matches,LODK=SMALL?.5:1;
 function camSees(x,y,z,R){const C=CAM,e=C.e,a=x-e[0],b=y-e[1],c=z-e[2],d=a*C.f[0]+b*C.f[1]+c*C.f[2],q=R*1.3+.5;if(d<-q)return false;if(R*C.px<d*1.1)return false;
  return Math.abs(a*C.r[0]+b*C.r[1]+c*C.r[2])-d*C.tx<q*C.cx&&Math.abs(a*C.u[0]+b*C.u[1]+c*C.u[2])-d*C.ty<q*C.cy}
