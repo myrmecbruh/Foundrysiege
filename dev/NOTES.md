@@ -1086,3 +1086,9 @@ Test: node dev/world-test.js [dir] [screenshot prefix].
 ## v2.79 – the Hammer remodelled after the user's picture [gospel]
 - "Remodel hammer" with a picture of a smooth armoured gunship; then "make real trim, don't need to use primitives like that around edges". Shape: models/hq/options/round3.py (H3). Edges are `sweep`/`line`: one profile drawn along a rounded path on the shell, never rows of bars. `pane` = a window, hatch or door with round corners in its own bead. The open sides fit the Anvil; no letters or graffiti.
 - The game model comes from the same code with fewer corners (game.py, class Lite; `s.lean`). Rockets, jets, smoke and the solid balls of the wreck (HAM_LIFT, HAM_JET, HAM_SOLID in js/99-hammer.js) follow the new shape: lifting rockets under the four pods, two main engines in the tail.
+
+## v2.80 – what a drone is made of (user, Dec 26: "Drones need health, power, etc. dupe roles from Desynced (we will reskin, rename)", the Rover is the equivalent of its Worker [gospel]; metres, MW and seconds are [slop])
+- CWT in js/99-crew.js: one entry per kind of drone, cwT(d) = the kind of this one (d.k, saved, 'rover' in older saves). New roles are new entries there.
+- In power range each draws mw, plus chg while its charge fills (cwMW, on the HQ's grid). A brownout slows charging. cwEyes = what they see on the map, in whole map cells, like the radar.
+- Built where Desynced builds it: recipe CWR in REC (assembler, 1 circuit + 5 iron plates, 7 s), no longer on the HQ workbench. The finished one leaves the machine by itself (cwOut). [gospel]: only the Runner's counterpart, not in the game yet, is buildable at the Anvil. Two Rovers at the start and the free one after losing all stay until then.
+- Fixed: two Rovers fetching at once could push each other off the same spot at the HQ for ever, and all building stopped (tutorial-test map 7). Near the last spot for 1.5 s counts as there (d._cl in cwDrive).

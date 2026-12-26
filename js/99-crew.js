@@ -5,12 +5,17 @@
 //   ord: {m:'go', x, z, l} | {m:'fol'} | {m:'route', a, b, k} (a, b: buildings, k: an item).   _s: what it does, for the panel. _j: the job in hand. _p: the way there, [[x, y, l] tiles].
 // CW.P: heaps of parts on the ground: {x, z, l, it: {item: n}}.
 // Work, in this order: parts from the HQ to every ghost, heaps to the HQ, liquid metal to the HQ. Belts, pipes, walls and structures (CW_SELF) are done once they have their parts; machines wait for the Zapper.
-const CW={L:[],P:[],v:6.5,turn:3.4,cap:10,T:180,chg:8,hp:140,max:12,lift:6,near:2.9,R:90,safe:14,free:45,nid:1,t:0,gh:[],pw:[],pick:null,ft:0,met:0,q:0,told:{}};
+// Kinds of drones. [gospel] (user, Dec 26): "Drones need health, power, etc. dupe roles from Desynced (we will reskin, rename)", and the Rover is the equivalent of its Worker.
+// n name, hp health, v metres a second, mw power it draws in range, chg more while it charges, T seconds a full charge lasts outside, cap items a trip, eye metres it uncovers on the map.
+// 150 health and the ratio of power use are the Worker's own; the other numbers are [slop]. The list of all roles is in the project's design doc.
+const CWT={rover:{n:'Rover',hp:150,v:6.5,mw:1,chg:4,T:180,cap:10,eye:24}},cwT=d=>CWT[d.k];
+const CW={L:[],P:[],turn:3.4,chg:8,max:12,lift:6,near:2.9,R:90,safe:14,free:45,nid:1,t:0,gh:[],pw:[],pick:null,ft:0,met:0,q:0,told:{}};
 const CW_N=1<<30,cwKey=(x,y,l)=>l*4398046511104+y*W+x,cwL=k=>Math.round(k/4398046511104);
 Object.assign(IT,{rover:{n:'Rover',c:'#8fb04a'}});COL.rover=hx(IT.rover.c);ICON.rover='tx/rover.webp';
 {const cv=ICV.rover=document.createElement('canvas');cv.width=cv.height=48;const i=new Image();i.onload=()=>cv.getContext('2d').drawImage(i,0,0,48,48);i.src=ICON.rover}
-if(!CW_OFF)WB.rover={in:{kit:1,motor:4,gear:4,ic:1},k:1,tm:15};
-DEF.crew={n:'Rover',cost:{},hp:CW.hp,d:''};BH.crew=1;
+// where each kind is built, as in Desynced: its Worker comes out of an assembler for 1 circuit and 5 metal bars in 7 seconds. [gospel] (user, Dec 26): of all kinds only the Runner's counterpart is buildable at the Anvil.
+const CWR=CWT.rover.rec={n:'Rover',in:{ic:1,fe:5},out:'rover',k:1,tm:7};if(!CW_OFF)REC.push(CWR);
+DEF.crew={n:'Rover',cost:{},hp:CWT.rover.hp,d:''};BH.crew=1;
 // ---------- where they can drive ----------
 // cost of a tile of open ground: 0 = no way through, 2 = over a belt or a pipe
 function cwG(x,y){const i=y*W+x;if(rock.get(i)||plK(x,y)===1)return 0;const b=grid.get(i);if(b&&!BELTY[b.t])return 0;const X=(x+.5)*S,Z=(y+.5)*S;if(nodeBy(x,y)&&terrH(X,Z)>.35)return 0;if(RG.on&&rgLiq(X,Z)>.45)return 0;return b||wrecks.has(i)?2:1}
@@ -41,6 +46,10 @@ const cwTile=d=>[Math.floor(d.x/S),Math.floor(d.z/S)];
 // height above the ground of what a wheel stands on
 function cwH(d,x,z){const i=Math.floor(x/S),j=Math.floor(z/S),r=cwRamp(d.l,i,j);if(r)return stSurf(r,x,z);const b=d.l?null:LG.get(Math.floor(z)*LW+Math.floor(x));return STH*d.l+(b&&!b.ghost&&evLow(b)<=0?b.t==='pipe'?.3:.22:stFlB(d.l,i,j)?.05:0)}
 // ---------- power ----------
+// what the drones in range take from the HQ's grid, in MW (05-sim.js)
+const cwMW=()=>{let s=0;for(const d of CW.L)if(d._in)s+=cwT(d).mw+(d.e<.98?cwT(d).chg:0);return s};
+// what they see: places for the map in tiles, moved on by whole map cells (87-map.js)
+const cwEyes=()=>CW.L.filter(d=>d.e>0).map(d=>{const c=v=>(Math.floor(v/S/MPC)+.5)*MPC;return[c(d.x),c(d.z),cwT(d).eye/S]});
 const cwIn=(x,z)=>CW.pw.some(s=>(s.p[0]-x)**2+(s.p[1]-z)**2<=(s.hq?HQ_R:s.r)**2);
 // ---------- what there is to do ----------
 // ghosts: {o, x, z, y height, r half size, w what it lacks}
@@ -68,7 +77,7 @@ function cwDoor(n=0){const c=[];for(let y=hq.y-1;y<=hq.y+hq.fh;y++)for(let x=hq.
 let cwAsk=0;
 function cwReach(o,q){const c=o._cw;if(c&&(c.w===1?time-c.t<60:time-c.t<8&&time>=c.t))return c.w;if(cwAsk>0)return c?c.w:0;cwAsk=1;const s=cwDoor(),cx=(q.x0+q.x1)/2/S,cy=(q.z0+q.z1)/2/S;let w=1;
  const p=cwPath(s[0],s[1],0,cwBy(q),cx,cy);if(!p)w=q.y>CW.lift?'It is '+Math.round(q.y)+' m up: drones need a ramp to a floor near it':'No way there for a drone: cliffs, water or machines are in the way';
- else{let n=0;for(const t of p)if(!cwIn((t[0]+.5)*S,(t[1]+.5)*S))n+=S*1.12;if(2*n/CW.v>CW.T*.85)w='Too far for a drone\'s charge: bring power closer with relays'}
+ else{let n=0;for(const t of p)if(!cwIn((t[0]+.5)*S,(t[1]+.5)*S))n+=S*1.12;if(2*n/CWT.rover.v>CWT.rover.T*.85)w='Too far for a drone\'s charge: bring power closer with relays'}
  o._cw={t:time,w};return w}
 // ---------- choosing work ----------
 function cwPlanFor(d,k,g0,most){const st=[],used=new Set();let left=most,x=g0.x,z=g0.z,g=g0;while(g&&left>0){const n=Math.min(left,cwLacks(g,k,d));used.add(g);if(n>0){st.push({o:g.o,q:g.q,n});left-=n;x=g.x;z=g.z}
@@ -78,7 +87,7 @@ function cwThink(d){const hx_=hq.cx*S,hz=hq.cy*S,sc=g=>Math.hypot(g.x-hx_,g.z-hz
   if(best){const p=cwPlanFor(d,k,best,d.ld.n);if(p.n){d._j={t:'haul',k,st:p.st,n:p.n};return}}d._j={t:'home'};return}
  if(d.e<.3){d._j=cwIn(d.x,d.z)?null:{t:'park'};return}
  let best=null,bk=null,bs=1e9;for(const g of CW.gh){if(!g.w)continue;const s=sc(g);if(s>=bs||!cwSafe(g.x,g.z))continue;let k=null,m=0;for(const i in g.w){const n=Math.min(inv[i]||0,cwLacks(g,i,d));if(n>m){m=n;k=i}}if(!k||cwReach(g.o,g.q)!==1)continue;best=g;bk=k;bs=s}
- if(best){const p=cwPlanFor(d,bk,best,Math.min(CW.cap,inv[bk]));if(p.n){d._j={t:'haul',k:bk,st:p.st,n:p.n,get:1};return}}
+ if(best){const p=cwPlanFor(d,bk,best,Math.min(cwT(d).cap,inv[bk]));if(p.n){d._j={t:'haul',k:bk,st:p.st,n:p.n,get:1};return}}
  for(const h of CW.P)if(!CW.L.some(o=>o!==d&&o._j&&o._j.h===h)&&cwSafe(h.x,h.z)&&cwReach(h,cwPt(h))===1){d._j={t:'pile',h};return}
  let lb=null,ls=CW.R;for(const q of LQ.L){if(q.f||q.at>time||q.n<=0||q._by||q._cw&&q._cw!==d&&q._cw._j&&q._cw._j.h===q)continue;const x=q.x*S,z=q.y*S,s=Math.hypot(x-hx_,z-hz);if(s<ls&&cwSafe(x,z)&&cwReach(q,cwPt({x,z,l:0}))===1){ls=s;lb=q}}
  if(lb){lb._cw=d;d._j={t:'lm',h:lb};return}
@@ -95,9 +104,11 @@ function cwDrive(d,dt){const p=d._p;if(!p)return false;let i=d._i||0;const at=k=
   // something was built in the way since
   for(let k=i;k<Math.min(p.length,t+3);k++)if(!cwOn(p[k][2],p[k][0],p[k][1])){d._p=null;d._gk=null;d.v=0;return false}}
  const t=d._to,[X,Z]=at(t),dx=X-d.x,dz=Z-d.z,D=Math.hypot(dx,dz),last=t>=p.length-1;d.l=p[Math.min(t,p.length-1)][2]===d.l?d.l:D<1.35?p[t][2]:d.l;
- if(D<(last?.25:.7)){if(last){d.v=0;d._i=t;return true}d._i=t+1;d._to=t+1;return false}
+ // two that want the same spot push each other off it for ever: close by for a second and a half is there
+ d._cl=last&&D<1.7?(d._cl||0)+dt:0;
+ if(D<(last?.25:.7)||d._cl>1.5&&d.l===p[t][2]){d._cl=0;if(last){d.v=0;d._i=t;return true}d._i=t+1;d._to=t+1;return false}
  const w=Math.atan2(dz,dx),a=Math.atan2(Math.sin(w-d.h),Math.cos(w-d.h)),tr=Math.max(-CW.turn*dt,Math.min(CW.turn*dt,a*7*dt));d.h+=tr;d._tr=tr/dt;
- const over=!d.l&&LG.get(Math.floor(d.z)*LW+Math.floor(d.x))?.6:1,want=(d.e>0?CW.v:0)*Math.max(0,Math.cos(a))**3*over*Math.min(1,last?.12+D/2.2:.45+D/4);d.v=(d.v||0)+Math.max(-14*dt,Math.min(8*dt,want-(d.v||0)));
+ const over=!d.l&&LG.get(Math.floor(d.z)*LW+Math.floor(d.x))?.6:1,want=(d.e>0?cwT(d).v:0)*Math.max(0,Math.cos(a))**3*over*Math.min(1,last?.12+D/2.2:.45+D/4);d.v=(d.v||0)+Math.max(-14*dt,Math.min(8*dt,want-(d.v||0)));
  let nx=d.x+Math.cos(d.h)*d.v*dt,nz=d.z+Math.sin(d.h)*d.v*dt;
  // two of them give way to the right
  for(const o of CW.L)if(o!==d&&o.l===d.l){const u=o.x-nx,v=o.z-nz,q=Math.hypot(u,v);if(q<1.5&&q>.01){const f=(1.5-q)*1.6*dt;const ax=nx-u/q*f+Math.sin(d.h)*-f,az=nz-v/q*f+Math.cos(d.h)*f;if(cwOn(d.l,Math.floor(ax/S),Math.floor(az/S))){nx=ax;nz=az}}}
@@ -108,8 +119,8 @@ function cwHeap(x,z,l,it){if(!l){const[a,b]=lqSpot(x/S,z/S);x=a*S;z=b*S}let h=CW
 partsOver=(k,n,o)=>{if(CW_OFF||nearHQ()||!o||!hq||!CW.L){inv[k]=(inv[k]||0)+n;return}const l=o.l!==undefined&&STT[o.t]?Math.max(0,o.l-(o.t==='stfloor'&&o.l?1:0)):o.sto||0,p=Math.hypot(P.x-o.cx*S,P.z-o.cy*S)<30;cwHeap(p?P.x*.3+o.cx*S*.7:o.cx*S,p?P.z*.3+o.cy*S*.7:o.cy*S,l,{[k]:n});if(!CW.told.heap){CW.told.heap=1;toast('Your backpack is full: the rest lies in a heap, and a Rover brings it to the HQ')}};
 // ---------- one drone, one step ----------
 function cwOne(d,dt){const inP=cwIn(d.x,d.z),was=d.e;d._in=inP;d.hit=Math.max(0,(d.hit||0)-dt);d._w=(d._w||0)-dt;d._tr=0;
- if(inP)d.e=Math.min(1,d.e+dt/CW.chg);else d.e=Math.max(0,d.e-dt/CW.T*(d.v>.1?1:.35));
- if(inP&&d.hp<CW.hp&&!enemies.some(e=>!e.gd))d.hp=Math.min(CW.hp,d.hp+dt*4);
+ if(inP)d.e=Math.min(1,d.e+dt/CW.chg*Math.min(1,pf));else d.e=Math.max(0,d.e-dt/cwT(d).T*(d.v>.1?1:.35));
+ if(inP&&d.hp<cwT(d).hp&&!enemies.some(e=>!e.gd))d.hp=Math.min(cwT(d).hp,d.hp+dt*4);
  if(d.e<=0){if(was>0){cwStop(d);d._j=null;toast(cwNm(d)+' is out of charge. It wakes when power reaches it: build a relay near it',1)}d._s='out of charge';return}
  if(was>.22&&d.e<=.22&&d.ord)toast(cwNm(d)+' runs low on charge',1);
  // enemies: unarmed drones run home, unless you told them where to be
@@ -126,7 +137,7 @@ const cwPop=(d,k,up)=>{if(pops.length<40)pops.push({x:d.x,y:STH*d.l+1.1,z:d.z,t:
 const cwEnd=d=>{if(d._j&&d._j.t!=='park')d._idle=undefined;d._j=null;d._w=0;cwStop(d)};
 function cwJob(d,j,dt){const K=j.k&&IT[j.k].n.toLowerCase();
  if(j.t==='haul'){j.st=j.st.filter(s=>!s.o.dead&&(cwOwed(s.o)[j.k]||0)>0&&(s.n=Math.min(s.n,cwOwed(s.o)[j.k]))>0);if(!j.st.length){cwEnd(d);return}
-  if(!d.ld){d._s='fetching '+K;if(!cwAtHQ(d,dt)){cwNoWay(d);return}const n=Math.min(CW.cap,inv[j.k]||0,j.st.reduce((a,s)=>a+s.n,0));if(n<=0){cwEnd(d);return}if((d._ld=(d._ld||0)+dt)<.35)return;d._ld=0;inv[j.k]-=n;d.ld={k:j.k,n};cwPop(d,j.k,1);cwStop(d);return}
+  if(!d.ld){d._s='fetching '+K;if(!cwAtHQ(d,dt)){cwNoWay(d);return}const n=Math.min(cwT(d).cap,inv[j.k]||0,j.st.reduce((a,s)=>a+s.n,0));if(n<=0){cwEnd(d);return}if((d._ld=(d._ld||0)+dt)<.35)return;d._ld=0;inv[j.k]-=n;d.ld={k:j.k,n};cwPop(d,j.k,1);cwStop(d);return}
   const s=j.st[0];d._s='bringing '+d.ld.n+' '+K;if(!cwSafe(s.q.x0,s.q.z0)){cwEnd(d);d._j={t:'home'};return}
   // whatever of the load belongs within reach is handed over on the way past
   const by=q=>Math.abs(STH*d.l-q.y)<=CW.lift&&cwGap(q,d.x,d.z)<=CW.near+.2;d._gv=(d._gv||0)-dt;const near=j.st.find(q=>by(q.q));
@@ -136,7 +147,7 @@ function cwJob(d,j,dt){const K=j.k&&IT[j.k].n.toLowerCase();
  if(j.t==='park'){d._s=d._in&&d.e<.95?'charging':'driving home';const p=cwPark(d);if(cwGo(d,(x,y,l)=>!l&&Math.hypot(x-p[0],y-p[1])<1.6,p[0]*S,p[1]*S,'park')===1&&!cwDrive(d,dt)){if((d._w)<=0&&d._in&&d.e>.3){d._w=.6;cwThink(d);if(d._j)cwStop(d);else d._j=j}return}if(!d._p){cwNoWay(d);if(!d._j)d._idle=1;return}cwEnd(d);d._w=.3;return}
  if(j.t==='pile'||j.t==='lm'){const h=j.h,lm=j.t==='lm',x=lm?h.x*S:h.x,z=lm?h.y*S:h.z;if(lm?!LQ.L.includes(h)||h.f||h.n<=0:!CW.P.includes(h)||!Object.keys(h.it).length){cwEnd(d);return}d._s=lm?'collecting liquid metal':'collecting parts';if(!cwSafe(x,z)){cwEnd(d);return}
   if(Math.hypot(d.x-x,d.z-z)>1.9||d.l!==(h.l||0)&&!lm&&Math.abs(d.l-h.l)>1){const q=cwPt({x,z,l:lm?0:h.l}),g=cwGo(d,cwBy(q,1.8),x,z,'h'+x+','+z);if(g===1&&!cwDrive(d,dt))return;if(!g){h._cw=lm?h._cw:null;cwEnd(d);return}}
-  if((d._ld=(d._ld||0)+dt)<.4){d.v=0;return}d._ld=0;const k=lm?'lm':Object.keys(h.it)[0],n=Math.min(CW.cap,lm?h.n:h.it[k]);if(lm){h.n-=n;if(h.n<=0)LQ.L.splice(LQ.L.indexOf(h),1)}else{h.it[k]-=n;if(!h.it[k])delete h.it[k];if(!Object.keys(h.it).length)CW.P.splice(CW.P.indexOf(h),1)}
+  if((d._ld=(d._ld||0)+dt)<.4){d.v=0;return}d._ld=0;const k=lm?'lm':Object.keys(h.it)[0],n=Math.min(cwT(d).cap,lm?h.n:h.it[k]);if(lm){h.n-=n;if(h.n<=0)LQ.L.splice(LQ.L.indexOf(h),1)}else{h.it[k]-=n;if(!h.it[k])delete h.it[k];if(!Object.keys(h.it).length)CW.P.splice(CW.P.indexOf(h),1)}
   d.ld={k,n};cwPop(d,k,1);cwEnd(d)}}
 function cwMove(d,s,dt){const g=cwGo(d,cwBy(s.q),(s.q.x0+s.q.x1)/2,(s.q.z0+s.q.z1)/2,s.o);if(g)cwDrive(d,dt)&&(d._p=null,d._gk=null);else{s.o._cw={t:time,w:'No way there for a drone: something is in the way'};cwEnd(d)}}
 // nothing leads on from here: wait a little, then think again
@@ -155,21 +166,24 @@ function cwOrder(d,dt){const o=d.ord;d._j=null;
  if(d.ld&&d.ld.k!==o.k){d._s='bringing '+IT[d.ld.k].n.toLowerCase()+' to the HQ first';if(go(hq)){inv[d.ld.k]=(inv[d.ld.k]||0)+d.ld.n;cwPop(d,d.ld.k);d.ld=null}return}
  const it=IT[o.k].n.toLowerCase();
  if(!d._in&&d.e<.25&&!d.ld||d._cg){d._cg=d.e<.9;d._s='charging, then on with its route';if(cwAtHQ(d,dt)&&d._in)d.v=0;return}
- if(!d.ld||d._fill&&d.ld.n<CW.cap){d._s='fetching '+it+' from '+nm(o.a);if(!go(o.a))return;d.v=0;if((d._ld=(d._ld||0)+dt)<.3)return;d._ld=0;const n=Math.min(CW.cap-(d.ld?d.ld.n:0),cwTk(o.a,o.k));
-  if(n>0){if(o.a===hq)inv[o.k]-=n;else stTake(o.a,o.k,n);d.ld={k:o.k,n:n+(d.ld?d.ld.n:0)};cwPop(d,o.k,1)}d._wt=(d._wt||0)+.3;if(d.ld&&(d.ld.n>=CW.cap||d._wt>6)){d._fill=0;d._wt=0}else d._fill=1;if(!d.ld)d._s='waiting for '+it+' at '+nm(o.a);return}
+ if(!d.ld||d._fill&&d.ld.n<cwT(d).cap){d._s='fetching '+it+' from '+nm(o.a);if(!go(o.a))return;d.v=0;if((d._ld=(d._ld||0)+dt)<.3)return;d._ld=0;const n=Math.min(cwT(d).cap-(d.ld?d.ld.n:0),cwTk(o.a,o.k));
+  if(n>0){if(o.a===hq)inv[o.k]-=n;else stTake(o.a,o.k,n);d.ld={k:o.k,n:n+(d.ld?d.ld.n:0)};cwPop(d,o.k,1)}d._wt=(d._wt||0)+.3;if(d.ld&&(d.ld.n>=cwT(d).cap||d._wt>6)){d._fill=0;d._wt=0}else d._fill=1;if(!d.ld)d._s='waiting for '+it+' at '+nm(o.a);return}
  d._s='bringing '+d.ld.n+' '+it+' to '+nm(o.b);if(!go(o.b))return;d.v=0;if((d._ld=(d._ld||0)+dt)<.12)return;d._ld=0;
  if(o.b===hq){inv[o.k]=(inv[o.k]||0)+d.ld.n;d.ld.n=0}else if(o.b.ghost||!frameTakes(o.b,o.k)||!stAdd(o.b,o.k)){d._s=nm(o.b)+' takes no more '+it;return}else d.ld.n--;
  if(d.ld.n<=0){cwPop(d,o.k);d.ld=null}}
-const cwNm=d=>'Rover '+d.id;
-function cwSet(d,ord){d.ord=ord;d._j=null;d._gt=null;d._cg=0;d._fill=0;d._w=0;cwStop(d);if(ord&&ord.m==='go'&&!cwIn(ord.x,ord.z)&&time>=(CW.told.far||0)){CW.told.far=time+60;toast('Out of power range there: '+cwNm(d)+' has charge for about '+Math.round(d.e*CW.T/60*2)/2+' minutes of driving')}if(sel===d)lastInfo=''}
+const cwNm=d=>cwT(d).n+' '+d.id;
+function cwSet(d,ord){d.ord=ord;d._j=null;d._gt=null;d._cg=0;d._fill=0;d._w=0;cwStop(d);if(ord&&ord.m==='go'&&!cwIn(ord.x,ord.z)&&time>=(CW.told.far||0)){CW.told.far=time+60;toast('Out of power range there: '+cwNm(d)+' has charge for about '+Math.round(d.e*cwT(d).T/60*2)/2+' minutes of driving')}if(sel===d)lastInfo=''}
 // ---------- all of them ----------
-function cwNew(x,z){const d={id:CW.nid++,x,z,l:0,h:Math.random()*6.28,e:1,hp:CW.hp,ld:null,ord:null};CW.L.push(cwDress(d));return d}
+function cwNew(x,z){const d={id:CW.nid++,k:'rover',x,z,l:0,h:Math.random()*6.28,e:1,hp:CWT.rover.hp,ld:null,ord:null};CW.L.push(cwDress(d));return d}
+// a finished one drives out of the assembler that made it; at the limit it waits inside
+function cwOut(b){if(CW.L.length>=CW.max){if(time>(CW.told.full||0)){CW.told.full=time+90;toast('You have '+CW.max+' Rovers, that is as many as the HQ can guide',1)}return}
+ for(let r=1;r<9;r++)for(let j=-r;j<b.fh+r;j++)for(let i=-r;i<b.fw+r;i++){if(i>-r&&j>-r&&i<b.fw+r-1&&j<b.fh+r-1)continue;const x=Math.floor(b.x)+i,y=Math.floor(b.y)+j;if(cwG(x,y)!==1||!cwPath(x,y,0,(p,q)=>Math.hypot(p-hq.cx,q-hq.cy)<6,hq.cx,hq.cy))continue;stTake(b,'rover');const d=cwNew((x+.5)*S,(y+.5)*S);toast(cwNm(d)+' is ready');snd('c_frame',{at:[d.x,.6,d.z]});return}}
 // what the panel code wants to know about something you can click
-function cwDress(d){Object.defineProperties(d,{t:{value:'crew'},mhp:{value:CW.hp},cx:{get(){return this.x/S}},cy:{get(){return this.z/S}},fw:{value:.7},fh:{value:.7}});return d}
+function cwDress(d){Object.defineProperties(d,{t:{value:'crew'},mhp:{value:cwT(d).hp},cx:{get(){return this.x/S}},cy:{get(){return this.z/S}},fw:{value:.7},fh:{value:.7}});return d}
 function cwStart(){CW.L=[];CW.P=[];CW.gh=[];CW.nid=1;CW.pick=null;CW.ft=0;CW.t=0;CW.met=0;CW.told={};if(CW_OFF)return;CW.pw=[{hq:1,p:[hq.cx*S,hq.cy*S]}];cwTwo()}
 function cwTwo(){for(let i=0;i<2;i++){const d=cwNew(0,0),p=cwPark(d);d.x=(p[0]+.5)*S;d.z=(p[1]+.5)*S;d.h=Math.atan2(d.z-hq.cy*S,d.x-hq.cx*S);d._idle=1}}
-function cwStep(dt){CW.t-=dt;cwAsk-=1;if(CW.t<=0){CW.t=.4;CW.pw=pwSources();cwScan();cwTell()}
- if(inv.rover>0){inv.rover--;if(CW.L.length>=CW.max){for(const k in WB.rover.in)inv[k]=(inv[k]||0)+WB.rover.in[k];toast('You have '+CW.max+' Rovers, that is as many as the HQ can guide',1)}else{const s=cwDoor(CW.nid),d=cwNew((s[0]+.5)*S,(s[1]+.5)*S);toast(cwNm(d)+' is ready');snd('c_frame',{at:[d.x,.6,d.z]})}}
+function cwStep(dt){CW.t-=dt;cwAsk-=1;if(CW.t<=0){CW.t=.4;CW.pw=pwSources();cwScan();cwTell();for(const b of blds)if(b.st&&b.st.rover>=1)cwOut(b);for(const d of CW.L){const q=mpCell(d.x/S,d.z/S);if(d._mc!==q&&d.e>0){d._mc=q;mpShow(d.x/S,d.z/S,cwT(d).eye/S)}}}
+ if(inv.rover>0){inv.rover--;if(CW.L.length>=CW.max){for(const k in CWR.in)inv[k]=(inv[k]||0)+CWR.in[k];toast('You have '+CW.max+' Rovers, that is as many as the HQ can guide',1)}else{const s=cwDoor(CW.nid),d=cwNew((s[0]+.5)*S,(s[1]+.5)*S);toast(cwNm(d)+' is ready');snd('c_frame',{at:[d.x,.6,d.z]})}}
  if(!CW.L.length){CW.ft+=dt;if(CW.ft>CW.free){CW.ft=0;const s=cwDoor(),d=cwNew((s[0]+.5)*S,(s[1]+.5)*S);toast('The HQ has put together a new Rover for you: '+cwNm(d))}}
  for(const d of CW.L.slice()){cwOne(d,dt);
   for(const e of enemies)if(!e.dead&&!EN[e.t].fly&&!d.l&&Math.hypot(e.x*S-d.x,e.y*S-d.z)<1.5+EN[e.t].r){d.hp-=EN[e.t].dmg/EN[e.t].rate*dt;d.hit=.15}
@@ -186,7 +200,7 @@ if(!CW_OFF){const _s=step;step=function(dt){_s(dt);if(!over)cwStep(dt)};const _n
  const _f=fire;fire=function(){const p=tool==='gun'&&aim.hit&&!aim.b&&aim.st;if(!p||!p.ghost||aim.t>16)return _f.apply(this,arguments);zapFire('weld',aim.t);P.kick=1;const miss=payParts(cwOwed(p),nearHQ());if(miss){if(time>weldMsgT){weldMsgT=time+2;toast('Need '+costStr(miss)+', or wait for your Rovers',1)}return}cwDone(p)};
  // old saves: what no longer fits in the pack goes to the HQ, and two Rovers are waiting there
  const _a=svApply;svApply=function(s){cwStart();const r=_a.apply(this,arguments);let n=0;for(const k in pack){const room=Math.max(0,PACK_STACKS-n),m=Math.min(room,pack[k]);if(pack[k]>m)inv[k]=(inv[k]||0)+pack[k]-m;if(m)pack[k]=m;else delete pack[k];n+=m}return r}}
-SV_W.crew=[()=>({L:CW.L.map(d=>({id:d.id,x:d.x,z:d.z,l:d.l,h:d.h,e:d.e,hp:d.hp,ld:d.ld,ord:d.ord&&{...d.ord}})),P:CW.P,nid:CW.nid,met:CW.met,ft:CW.ft}),v=>{if(!v||CW_OFF)return;CW.L=v.L.map(d=>{const q=cwDress({...d,h:d.h||0});if(q.ord&&q.ord.m==='route'&&(!q.ord.a||!q.ord.b))q.ord=null;q._idle=1;return q});CW.P=(v.P||[]).filter(h=>h&&h.it);CW.nid=v.nid||CW.L.length+1;CW.met=v.met||0;CW.ft=v.ft||0}];
+SV_W.crew=[()=>({L:CW.L.map(d=>({id:d.id,k:d.k,x:d.x,z:d.z,l:d.l,h:d.h,e:d.e,hp:d.hp,ld:d.ld,ord:d.ord&&{...d.ord}})),P:CW.P,nid:CW.nid,met:CW.met,ft:CW.ft}),v=>{if(!v||CW_OFF)return;CW.L=v.L.map(d=>{const q=cwDress({...d,k:CWT[d.k]?d.k:'rover',h:d.h||0});if(q.ord&&q.ord.m==='route'&&(!q.ord.a||!q.ord.b))q.ord=null;q._idle=1;return q});CW.P=(v.P||[]).filter(h=>h&&h.it);CW.nid=v.nid||CW.L.length+1;CW.met=v.met||0;CW.ft=v.ft||0}];
 // ---------- clicking on one, and giving orders ----------
 function cwAim(R){const o=eye(),f=fwd();let b=null,bt=R;for(const d of CW.L){const t=raySph(o,f,[d.x,gY(d.x,d.z)+cwH(d,d.x,d.z)+.55,d.z],.95);if(t>0&&t<bt){bt=t;b=d}}return b&&(!aim.hit||bt<aim.t+.8)?b:null}
 const CW_ASK={go:'Aim at the place and click',a:'Click the machine or the HQ it should take from',b:'Click the machine or the HQ it should bring it to'};
@@ -202,7 +216,7 @@ if(!CW_OFF){const _d=actDown;actDown=function(){if(CW.pick&&started&&!over&&!(P.
  const _u=actUp;actUp=function(){const was=acting,d=CLK.cw;CLK.cw=null;if(was&&d&&tool==='gun'&&performance.now()-CLK.t0<=300){CLK.b=null;CLK.foe=1;_u();if(CW.L.includes(d)){sel=d;lastInfo='';CW.met=1;if(locked)try{document.exitPointerLock()}catch(e){}}return}_u()};
  const _t=setTool;setTool=function(t){CW.pick=null;_t(t)};
  const _r=renderInfo;renderInfo=function(){const d=infoB;if(!d||d.t!=='crew')return _r();$('info').style.display='block';const b=(a,l,on)=>`<button data-a="cw${a}"${on?' class="on"':''}>${l}</button>`,o=d.ord,L=t=>`<div class="lbl">${t}</div>`,nm=q=>q===hq?'HQ':DEF[q.t].n;
-  let h=`<h3><button data-a="close" class="ix" title="Close">✕</button>${cwNm(d)}</h3><div class="hpb"><i style="width:${Math.max(0,d.hp/d.mhp*100)|0}%"></i></div><div>${(d._s||'waiting')[0].toUpperCase()+(d._s||'waiting').slice(1)}</div><div>${ic('pow')} charge ${Math.round(d.e*100)}%${d._in?'':' · '+(d.e*CW.T/60).toFixed(1)+' min left'} · carries ${d.ld?d.ld.n+' '+ic(d.ld.k):'nothing'} (up to ${CW.cap} of one kind)</div>`;
+  let h=`<h3><button data-a="close" class="ix" title="Close">✕</button>${cwNm(d)}</h3><div class="hpb"><i style="width:${Math.max(0,d.hp/d.mhp*100)|0}%"></i></div><div>${(d._s||'waiting')[0].toUpperCase()+(d._s||'waiting').slice(1)}</div><div>Health ${Math.ceil(d.hp)}/${d.mhp}</div><div>${ic('pow')} Charge ${Math.round(d.e*100)}%${d._in?` · draws ${cwT(d).mw+(d.e<.98?cwT(d).chg:0)} MW`:' · '+(d.e*cwT(d).T/60).toFixed(1)+' min left'}</div><div>Load ${d.ld?d.ld.n+' '+ic(d.ld.k):'0'} / ${cwT(d).cap}, one kind at a time</div><div>Speed ${cwT(d).v} m/s · sees ${cwT(d).eye} m</div>`;
   h+=L('Orders')+`<div class="seg" style="flex-wrap:wrap">${b('work','Own work',!o)}${b('go','Go there',o&&o.m==='go')}${b('fol','Follow me',o&&o.m==='fol')}${b('route','Route',o&&o.m==='route')}</div>`;
   if(o&&o.m==='route'&&!o.a.dead&&!o.b.dead)h+=L(`From ${nm(o.a)} to ${nm(o.b)}, until you say otherwise`)+`<div class="seg" style="flex-wrap:wrap">${[...new Set([o.k,...cwItems(o.a,o.b)])].map(k=>`<button data-a="cwk" data-k="${k}"${k===o.k?' class="on"':''}>${ic(k)}</button>`).join('')}</div>`;
   else h+=`<div class="lbl">On its own it brings parts to ghosts, then heaps and liquid metal to the HQ. In power range it charges.</div>`;
@@ -231,7 +245,7 @@ MK_SH.rover=[1.6,.8];
 if(!CW_OFF){const _z=zhDraw;zhDraw=function(T){_z(T);cwDraw(T)};
  const _m=minimap;minimap=function(){_m();if(!grid)return;for(const d of CW.L){mc.fillStyle=d.e>0?'#ffe07a':'#ff6b5a';mc.strokeStyle='#000a';mc.lineWidth=1;mc.beginPath();mc.arc(d.x/S*2,d.z/S*2,2.3,0,7);mc.fill();mc.stroke()}};
  const _g=mapDraw;mapDraw=function(){_g();const g=mapC,z=MP.z;for(const d of CW.L){g.fillStyle=d.e>0?'#ffe07a':'#ff6b5a';g.strokeStyle='#000c';g.lineWidth=1.5;g.beginPath();g.arc((d.x/S-MP.x)*z+VW/2,(d.z/S-MP.y)*z+VH/2,Math.max(4,Math.min(7,z)),0,7);g.fill();g.stroke()}};
- const _o=overlay;overlay=function(T){_o(T);if(!grid||!started||over||P.dead>0)return;const at=tool==='gun'?cwAim(18):null;for(const d of CW.L){const D=Math.hypot(d.x-P.x,d.z-P.z);if(d!==at&&!(d.e<=0&&D<60))continue;const q=projT(d.x,(d._y??gY(d.x,d.z))+1.35,d.z);if(q)rich([cwNm(d)+' · ',{i:'pow'},Math.round(d.e*100)+'% · '+(d._s||'waiting')],q[0],q[1],d.e<=0?'#ff8a7a':'#e8f2c8')}
+ const _o=overlay;overlay=function(T){_o(T);if(!grid||!started||over||P.dead>0)return;const at=tool==='gun'?cwAim(18):null;for(const d of CW.L){const D=Math.hypot(d.x-P.x,d.z-P.z);if(d.hp<d.mhp&&D<70){const q=projT(d.x,(d._y??gY(d.x,d.z))+1.1,d.z);if(q)bar2(q[0],q[1],34,d.hp/d.mhp)}if(d!==at&&!(d.e<=0&&D<60))continue;const q=projT(d.x,(d._y??gY(d.x,d.z))+1.35,d.z);if(q)rich([cwNm(d)+' · ',{i:'pow'},Math.round(d.e*100)+'% · '+(d._s||'waiting')],q[0],q[1],d.e<=0?'#ff8a7a':'#e8f2c8')}
   if(CW.pick)rich([CW_ASK[CW.pick.m]],VW/2,VH/2+28*SCR.ui,'#ffe07a')};
  // motors: the nearest two
  const _r=render,ids=['rv0','rv1'];render=function(T,rdt){_r(T,rdt);if(!SND.ctx)return;const L=!started||over||paused?[]:CW.L.filter(d=>d.v>.3).map(d=>[Math.hypot(d.x-P.x,d.z-P.z),d]).filter(q=>q[0]<35).sort((a,b)=>a[0]-b[0]);ids.forEach((id,i)=>{const q=L[i];sndLoop(id,'m_speed',!!q,q?{at:[q[1].x,(q[1]._y||0)+.5,q[1].z],vol:1.2,rate:.8+q[1].v*.06,fade:.2}:{fade:.2})})}}

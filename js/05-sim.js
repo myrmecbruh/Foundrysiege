@@ -6,7 +6,7 @@ function buildOrder(){const dep=new Map(),bl=blds.filter(b=>BELTY[b.t]);
   const base=c&&dep.has(c)&&dep.get(c)>=0?dep.get(c)+1:0;for(let i=path.length-1;i>=0;i--)dep.set(path[i],base+(path.length-1-i))};
  bl.forEach(b=>{if(!dep.has(b))D(b)});order=bl.sort((a,b)=>dep.get(a)-dep.get(b)).concat(blds.filter(b=>!BELTY[b.t]));orderDirty=false}
 function step(dt){time+=dt;partsStep(dt);flowT-=dt;if(flowDirty&&flowT<=0){buildFlow();flowDirty=false;flowT=.4}ordT-=dt;if(orderDirty||ordT<=0){buildOrder();ordT=1}
- if(hqBurn>0)hqBurn-=dt;if(hqBurn<=0&&inv.coal>0){inv.coal--;hqBurn=4}let sup=30+(hqBurn>0?75:0),dem=0,emit=0;for(const b of blds){if(b.t==='gen'&&b.burn>0)sup+=75;const p=DEF[b.t]&&DEF[b.t].pow;if(p&&b.work)dem+=p}
+ if(hqBurn>0)hqBurn-=dt;if(hqBurn<=0&&inv.coal>0){inv.coal--;hqBurn=4}let sup=30+(hqBurn>0?75:0),dem=0,emit=0;for(const b of blds){if(b.t==='gen'&&b.burn>0)sup+=75;const p=DEF[b.t]&&DEF[b.t].pow;if(p&&b.work)dem+=p}dem+=cwMW();
  {const hn=powerStep(dt,sup,dem);sup=hn.sup;dem=hn.dem}supply=sup;demand=dem;pf=dem>0?Math.min(1,sup/dem):1;if(pf<.75&&time-lastBrown>40){lastBrown=time;toast(ic('pow')+' Brownout! Build generators and feed them '+ic('coal'),1)}
  for(const b of order){if(b.dead)continue;upd(b,dt);if(over)return;const pl=DEF[b.t]&&DEF[b.t].pol;if(pl&&b.work)emit+=pl*(pl>0?1:pf);emit+=b.fpol||0}
  pollution=Math.max(0,pollution+emit*dt-pollution*.005*dt);
