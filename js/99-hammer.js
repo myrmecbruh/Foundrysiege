@@ -84,6 +84,8 @@ const hamSay=(t,bad)=>{if(time<HAM.said+4&&time>=HAM.said)return;HAM.said=time;t
 function hamRise(){const R=hamRest();hamSt().up=1;R.dm=0;HAM.lift={t:0,from:R};HAM.wreck=null;snd('w_tier');const c=hamAt();snd('d_boom_s',{at:[c[0]*S,2,c[1]*S]});toast('The Hammer flies again! It goes up into orbit and waits there. Call it at the HQ when you are ready to leave',1)}
 // ---- the opening ----
 // 0 to 5.5 s it brings the Anvil down, lets go at 6.4, climbs and turns away; at HAM_HIT the arm strikes; it falls out of sight and burns on the horizon
+// with a saved game its models come while you play: until they are here the opening waits (a minute at most, then there is none), it never plays without them
+const HAM_LATE=['js/99-hammer-data.js','js/99-tide-data.js','hammer'],hamHere=()=>HAM.ok&&!!TXR.tex.hammer&&!!FOE.K.tide;
 const HAM_HIT=11.8,HAM_LEN=18.5;
 function hamIntro(say){const c=[hq.cx*S,hq.cy*S],g=gY(...c),D=hamDir(),dx=Math.cos(D),dz=Math.sin(D),yaw0=0;let turn=((D-yaw0)%(2*PI)+3*PI)%(2*PI)-PI;
  const side=turn>=0?1:-1,sx=-dz*side,sz=dx*side; // the arm sweeps across the view, away from us
@@ -91,9 +93,9 @@ function hamIntro(say){const c=[hq.cx*S,hq.cy*S],g=gY(...c),D=hamDir(),dx=Math.c
  const n=Math.hypot(dx*.75+sx,dz*.75+sz),wx=(dx*.75+sx)/n,wz=(dz*.75+sz)/n,A=[H[0]-wx*14,H[2]-wz*14];
  const cam=flyCam(27,a=>{const q=Math.cos(a-D);return Math.abs(q+.86)*22});let ended=false;
  const end=()=>{if(ended)return;ended=true;removeEventListener('keydown',skip,true);removeEventListener('pointerdown',skip,true);HAM.pose=null;HAM.foe=null;flyStop();HQD.open=[1,1];if(say)say();toast('The Tide has knocked the <b>Hammer</b> out of the sky. It went down to the <b>'+hamWind()+'</b>. The <b>Anvil</b> is all you have now',1)};
- const skip=e=>{const F=SHP.fly;if(!F||e.repeat)return;e.stopPropagation();e.preventDefault();if(F.t<F.len-.65&&!(F.wait&&F.wait()))F.t=F.len-.65};addEventListener('keydown',skip,true);addEventListener('pointerdown',skip,true);
+ const skip=e=>{const F=SHP.fly;if(!F||e.repeat)return;e.stopPropagation();e.preventDefault();if(F.wait()){F.off=1;F.t=F.len}else if(F.t<F.len-.65)F.t=F.len-.65};addEventListener('keydown',skip,true);addEventListener('pointerdown',skip,true);
  const t0=performance.now();HQD.open=[0,0];
- flyStart({len:HAM_LEN,cam,dark:1,intro:1,note:(isTouch()?'Tap':'Any key')+' to skip',done:end,wait:()=>!(HAM.ok&&TXR.tex.hammer&&FOE.K.tide)&&performance.now()-t0<9000,doors:t=>plS(7,8.4,t),run(F,dt){const t=F.t,ev=(k,f)=>{if(!F[k]&&t<HAM_LEN-.7){F[k]=1;f()}};let look;F.shake=Math.max(0,F.shake-dt*1.6);HAM.foe=null;
+ flyStart({len:HAM_LEN,cam,dark:1,intro:1,note:(isTouch()?'Tap':'Any key')+' to skip',done:end,wait(){const F=SHP.fly;if(F.off||hamHere())return false;for(const k of HAM_LATE)txWant(k);if(performance.now()-t0<60000)return true;F.off=1;F.t=F.len;return false},doors:t=>plS(7,8.4,t),run(F,dt){const w=F.wait(),s=(w?'Loading the opening. ':'')+F.note;if($('flyn').textContent!==s)$('flyn').textContent=s;const t=F.t,ev=(k,f)=>{if(!F[k]&&t<HAM_LEN-.7){F[k]=1;f()}};let look;F.shake=Math.max(0,F.shake-dt*1.6);HAM.foe=null;
   // the arm: its baked movement runs from .5 (at rest under the ground) so that .575 of it is the blow
   const T=9.5,f=(t-HAM_HIT)/T+.575;if(f>0&&f<1){HAM.foe=[A[0],Math.min(0,g-gY(...A))-1,A[1],Math.atan2(wz,wx),f,0,0,0,1.1];SPT=1;dlHold([A[0]+wx*6,g+22,A[1]+wz*6],70,DL_MAG,3.2*plS(0,.2,f)*(1-plS(.85,1,f)));SPT=0;if(f<.3||f>.8){F.d=(F.d||0)+dt*11;while(F.d>1){F.d--;const a=Math.random()*6.283,q=wrR(.2,.3);wfxAdd(0,A[0]+Math.cos(a)*11,1,A[1]+Math.sin(a)*11,Math.cos(a)*4,wrR(2,5),Math.sin(a)*4,wrR(2,3.4),2,wrR(5,8),[q,q*.8,q*.66])}F.shake=Math.max(F.shake,.35)}}
   if(f>0)ev('rise',()=>snd('e_fabdie',{at:[A[0],10,A[1]],rate:.5,vol:1.6}));
@@ -110,7 +112,7 @@ const hamFx=dt=>{HAM.wreck=null;if(HAM.pose)hamJets(HAM.pose,dt)};
 // a new game opens with it (not the tests, /?all, unless /?intro)
 const hamOpens=()=>!!gl&&!!TXR.P&&FOE.ok&&RG.on&&(/[?&]intro\b/.test(location.search)||!TXL.all);
 // ---- loading: before the start when there is no saved game, else in the background ----
-function hamInit(){const K={};setInit('hammer',{hull:HAM_MESH[0][0]},HAM_MESH[1],K,'Hammer');HAM_MESH=null;HAM.ok=true}
+function hamInit(){const K={};setInit('hammer',{hull:HAM_MESH[0][0]},HAM_MESH[1],K,'Hammer');HAM_MESH=null;HAM.ok=true;txWant('hammer')}
 function hamArmInit(){const[h,B]=HAM_ARM,bin=Uint8Array.from(atob(B),c=>c.charCodeAt(0)),w=h.nb*12*(h.F+h.D);foeGrown('tide',{h,bin,bones:new Uint16Array(bin.buffer,h.b,w),nerve:.012,walk:0,loop:1,z:1});Object.assign(FOE_SET.tide,{lod:[90,170,260],mid:45});HAM_ARM=null}
 if(gl&&TXR.P){const now=!TXL.sv&&!TXL.all;if(now)TXL.first.add('hammer');const go=(src,f)=>{if(!now)return txLateJs(src,f);txWait(txRetry(()=>new Promise((ok,no)=>{const e=document.createElement('script');e.src=src;e.onload=ok;e.onerror=()=>{e.remove();no(new Error('missing '+src))};document.head.appendChild(e)}).then(f),src))};go('js/99-hammer-data.js',hamInit);if(FOE.ok)go('js/99-tide-data.js',hamArmInit)}
 // ---- saving ----

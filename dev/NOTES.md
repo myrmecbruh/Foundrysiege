@@ -1079,3 +1079,6 @@ Test: node dev/world-test.js [dir] [screenshot prefix].
 - STACK is 1: the pack holds 20 single items. Old saves: the overflow goes to the HQ stock, two Rovers are waiting.
 - ?built in the address: the old rules for tests (everything finished at once, no drones, stacks of 50). All tests but crew, tutorial, save, turn, load, ui-audit and menu use it.
 - Tests: node dev/crew-test.js, dev/tutorial-test.js; pictures: node dev/crew-shots.js prefix.
+
+## v2.78 – the opening waits for its models
+- With a saved game in the browser, the Hammer and the arm load after the loading screen (txLateJs). A new game started before they were there played the opening without them after 9 s (seen in Firefox on an iPhone). Now they come first in the queue, the scene stays dark with "Loading the opening" until `hamHere()`, for a minute at most, and is left out if they never come. A tap while it loads skips it.
