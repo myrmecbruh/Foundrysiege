@@ -11,12 +11,12 @@ const EQ_L={
  eqprosp:{n:'Prospector',s:'sight',g:'seek',c:'#c9a0ff',tm:20,in:{ic:8,quartz:4,wire:10},d:()=>'Points to the nearest deposit of the ore you choose, on the compass'},
  eqshield:{n:'Shield plates',s:'core',g:'shield',c:'#e0564a',tm:30,in:{lm:10,steel:8,cell:1},d:()=>`Take the first ${EQ.SH} damage, then recharge`},
  eqlift:{n:'Lift pack',s:'back',g:'lift',c:'#ffd76a',tm:30,in:{steel:8,motor:4,tank:1,resin:4},d:()=>`Hold ${isTouch()?'the Lift button':KL(' ')} in the air to climb. Burns resin from your backpack`}};
-// in the game: the pieces whose look the user has picked; the others join EQ_NOW once theirs is (/?all, for tests, has all six)
-const EQ_NOW=['eqspot'],EQ_K=/[?&]all\b/.test(location.search)?Object.keys(EQ_L):Object.keys(EQ_L).filter(k=>EQ_NOW.includes(k)),EQ_SK=Object.keys(EQ_S).filter(s=>EQ_K.some(k=>EQ_L[k].s===s));
+// in the game: the pieces whose look the user has picked (Dec 26: all six). A new piece joins EQ_NOW once its look is; /?all, for tests, has it before
+const EQ_NOW=['eqspot','eqdrill','eqstride','eqprosp','eqshield','eqlift'],EQ_K=/[?&]all\b/.test(location.search)?Object.keys(EQ_L):Object.keys(EQ_L).filter(k=>EQ_NOW.includes(k)),EQ_SK=Object.keys(EQ_S).filter(s=>EQ_K.some(k=>EQ_L[k].s===s));
 // SH shield strength, SW seconds without a hit before it recharges, SR a second; FT seconds of lift on one resin; SEE chunks the prospector reaches
 const EQ={SH:60,SW:6,SR:12,FT:2.6,RUN:1.35,JUMP:10,SEE:8,kn:{},own:{},on:{},seek:'io',sh:0,ft:0,up:false,f:null,scan:null,html:''};
 const eqWorn=g=>{for(const s in EQ.on){const k=EQ.on[s];if(k&&EQ.own[k]&&EQ_L[k].g===g)return k}return null};function eqHas(g){return !!eqWorn(g)}
-for(const k of EQ_K){const q=EQ_L[k];IT[k]={n:q.n,c:q.c};COL[k]=hx(q.c);ICON[k]='tx/ic_'+(EQ_NOW.includes(k)?k:'eqspot')+'.webp';const cv=ICV[k]=document.createElement('canvas');cv.width=cv.height=48;const i=new Image();i.onload=()=>cv.getContext('2d').drawImage(i,0,0,48,48);i.src=ICON[k];
+for(const k of EQ_K){const q=EQ_L[k];IT[k]={n:q.n,c:q.c};COL[k]=hx(q.c);ICON[k]='tx/ic_'+k+'.webp';const cv=ICV[k]=document.createElement('canvas');cv.width=cv.height=48;const i=new Image();i.onload=()=>cv.getContext('2d').drawImage(i,0,0,48,48);i.src=ICON[k];
  Object.defineProperty(WB,k,{value:{in:q.in,k:1,tm:q.tm},enumerable:false,configurable:true})} // not enumerable = not listed on the bench, yet a queue from a save still finds it
 // the bench lists what you know and neither have nor are making
 function eqBench(){for(const k of EQ_K){const e=!!EQ.kn[k]&&!EQ.own[k]&&!(inv[k]>0)&&!wbQ.includes(k);if(Object.prototype.propertyIsEnumerable.call(WB,k)!==e)Object.defineProperty(WB,k,{enumerable:e})}}

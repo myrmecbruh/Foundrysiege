@@ -1104,11 +1104,11 @@ Test: node dev/world-test.js [dir] [screenshot prefix].
 
 ## v2.83 – player equipment, the Spotter first (user, Dec 26: "player equipment, researchable and craftable" and recipes learned from ruins [gospel]; Spotter look B, the Lantern, picked [gospel]; pieces, slots, costs and numbers are [slop])
 - js/99-equipment.js. The first supply pod and every ship and outpost teach the next recipe of EQ_L (eqDue counts searched ruins, so older saves catch up). Made at the HQ workbench, picked up by being near the HQ, takes no room in the pack. One piece a slot; the slots stand under the open backpack (number keys or a tap).
-- EQ_NOW = the pieces players get. Six are built (Spotter, Drill head, Stride drive, Prospector, Shield plates, Lift pack), five wait for their look on the picker (eqdrill, eqstride, eqprosp, eqshield, eqlift). To put one in: its icon tx/ic_<key>.webp, its key in EQ_NOW. /?all has all six for tests.
+- EQ_NOW = the pieces players get: all six since v2.84 (picked Dec 26 [gospel]: Drill head B rock bit, Stride drive B springs, Prospector C coil loop, Shield plates C petals, Lift pack A twin fans). A new piece: entry in EQ_L, icon tx/ic_<key>.webp, three looks on the picker, then its key in EQ_NOW. /?all shows it before that.
 - Other files ask eqHas('overhead') and the like, never for a piece. WB entries of equipment are not enumerable until known, so the bench does not list them.
 - Art: models/equipment (icon = spotB_f.png of spot.sh, 96 px). Test: node dev/equipment-test.js . [screenshot prefix]
 
-## v2.84 The Imp, and one item per claw
+## v2.85 The Imp, and one item per claw
 
 - [gospel] (user, Dec 26): drones never stack, they visibly hold one item per claw; of all kinds only the Imp (Desynced's Runner) can be built at the Anvil; look A of three, the scorpion. Its numbers come from Desynced's ratios (5 health, 9.75 m/s, sees 12 m, 1 MW); the price (3 iron and 3 copper plates, 3 s), two Imps at the start, 24 drones at most, and an Imp as the free replacement are [slop].
 - js/99-crew.js: `CWT[k]` holds each kind's numbers, `CWT[k].rec` what is given back when one is too many. `cwNew(x,z,k)`. Anything in `inv` named after a kind turns into a drone at the HQ. A new kind needs: CWT, IT name, `tx/<k>.webp`, a shadow in js/83-markers.js and MK_SH, a draw function (cwDraw branches on d.k), and its key in the two name checks of js/32-textured.js.
