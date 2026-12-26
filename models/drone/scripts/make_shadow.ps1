@@ -1,4 +1,6 @@
-# The ground drone's shadow picture in Photoshop: out_C/sh_drone.png -> out_R/fx_shade_rover.png. Needs fx_lib.jsx (models/hit_fx/scripts) and fx_shadow.jsx (models/enemy_fx) beside this file.
-$r = (Split-Path $PSScriptRoot) -replace '\\', '/'; Copy-Item "$r/out_C/sh_drone.png" "$r/out_R/sh_rover.png" -Force
-$ps = New-Object -ComObject Photoshop.Application; $l = (Get-Content -Raw "$PSScriptRoot\fx_lib.jsx") -replace 'var DIR = "[^"]*"', "var DIR = `"$r/out_R/`""
-"shadow : $($ps.DoJavaScript("$l`nvar KIND='rover',SH_DIR='$r/out_R/';`n" + (Get-Content -Raw "$PSScriptRoot\fx_shadow.jsx")))"
+# The ground drone's shadow picture in Photoshop: out_<look>/sh_drone.png -> fx_shade_<kind>.png (-Look R or I). Needs fx_lib.jsx (models/hit_fx/scripts) and fx_shadow.jsx (models/enemy_fx) beside this file.
+param([string]$Look = 'R')
+$k = @{R='rover'; I='imp'}[$Look]; $f = @{R='C'; I='I'}[$Look]
+$r = (Split-Path $PSScriptRoot) -replace '\\', '/'; Copy-Item "$r/out_$f/sh_drone.png" "$r/out_$Look/sh_$k.png" -Force
+$ps = New-Object -ComObject Photoshop.Application; $l = (Get-Content -Raw "$PSScriptRoot\fx_lib.jsx") -replace 'var DIR = "[^"]*"', "var DIR = `"$r/out_$Look/`""
+"shadow : $($ps.DoJavaScript("$l`nvar KIND='$k',SH_DIR='$r/out_$Look/';`n" + (Get-Content -Raw "$PSScriptRoot\fx_shadow.jsx")))"
