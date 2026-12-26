@@ -33,6 +33,7 @@ const HOTBAR=[()=>setTool('belt'),()=>frBtn.click(),()=>modBtn.click(),()=>bpBtn
 const HOTKEY_LBL=['1','2','3','4','5','6','7'];
 [tbs.belt,frBtn,modBtn,bpBtn,tbs.wall,tbs.split,tbs.junc].forEach((b,i)=>{if(!b)return;const k=document.createElement('div');k.className='hk';k.innerHTML=KH(HOTKEY_LBL[i]);b.appendChild(k)});
 addEventListener('keydown',e=>{if(!started||e.target&&e.target.tagName==='INPUT')return;const k=e.key.toLowerCase();if(bmKey(k)){e.stopImmediatePropagation();e.preventDefault();return}
+ if(typeof eqKey==='function'&&eqKey(k,e.repeat)){e.stopImmediatePropagation();e.preventDefault();return} // slots of the open backpack (99-equipment.js)
  if(/^[0-9=\-]$/.test(k)){e.stopImmediatePropagation();const i=k==='0'?9:+k-1;if(i>=0&&HOTBAR[i])HOTBAR[i]()}
  if(k==='c'&&!e.repeat)craftMissing();if(k==='g'&&!e.repeat&&!over)packThem()},true);
 // mouse wheel cycles the tools in the order of the bar

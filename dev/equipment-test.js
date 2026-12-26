@@ -1,0 +1,42 @@
+// player equipment: recipes from ruins, bench, wearing, what each piece does, saves. usage: node dev/equipment-test.js [game dir] [screenshot prefix]
+const {chromium}=require('playwright'),fs=require('fs'),path=require('path'),http=require('http');const dir=path.resolve(process.argv[2]||'.'),shot=process.argv[3];
+const T={'.html':'text/html','.js':'text/javascript','.css':'text/css','.webp':'image/webp','.png':'image/png','.jpg':'image/jpeg'};
+const srv=http.createServer((q,r)=>{let u=decodeURIComponent(q.url.split('?')[0]);if(u==='/')u='/index.html';fs.readFile(path.join(dir,u),(e,d)=>{if(e){r.writeHead(404);r.end();return}r.writeHead(200,{'content-type':T[path.extname(u)]||'application/octet-stream'});r.end(d)})}).listen(0,async()=>{
+ const b=await chromium.launch();const pg=await b.newPage({viewport:{width:900,height:506}});const errs=[];pg.on('pageerror',e=>errs.push(e.stack));pg.on('console',m=>{if(m.type()==='error'&&!/GL Driver/.test(m.text()))errs.push(m.text())});
+ let fail=0;const ck=(l,ok,x)=>{if(!ok)fail++;console.log((ok?'ok   ':'FAIL ')+l+(x!==undefined?' ['+JSON.stringify(x)+']':''))};
+ await pg.addInitScript(()=>{localStorage.setItem('fs-tut','skip');localStorage.setItem('fs-snd','{"mute":true}');window.requestAnimationFrame=(r=>f=>window.__stop?0:r(f))(window.requestAnimationFrame.bind(window))});
+ await pg.goto(`http://localhost:${srv.address().port}/?all`,{waitUntil:'domcontentloaded',timeout:90000});await pg.waitForFunction(()=>typeof TXR!=='undefined'&&TXR.pend===0&&!document.getElementById('load'),null,{timeout:120000});
+ const r=await pg.evaluate(()=>{window.__stop=1;document.getElementById('go').click();paused=true;enemies=[];nests=[];waveT=1e9;const o={},run=s=>{for(let i=0;i<s*30;i++){waveT=1e9;step(1/30)}},walk=s=>{for(let i=0;i<s*60;i++)movePlayer(1/60)},home=()=>{P.x=hq.cx*S;P.z=(hq.cy+5.5)*S;P.y=0;P.vy=0},off=()=>{P.x=hq.cx*S+34;P.z=hq.cy*S;P.y=0;P.vy=0;P.ground=true};
+  off();o.none=[EQ_K.some(eqWorn),Object.keys(WB).some(k=>EQ_L[k]),/Your equipment/.test(hqPanel())];
+  // ruins teach: a pod, a second pod, then a ship and an outpost
+  const m=(k,i)=>({ru:k,key:i+',90',parts:[[k,900,900,8,0]]}),keep=[ruAt,ruLoot];ruAt=()=>[900,0,900];ruLoot=()=>({fe:1});o.know=[];['podA','podB','wrB','poA'].forEach((k,i)=>{ruOpen(m(k,50+i));o.know.push(Object.keys(EQ.kn).join())});pack={};CW.P=[];ruLoot=keep[1];ruAt=keep[0];
+  o.listed=Object.keys(WB).filter(k=>EQ_L[k]);o.panel=/data-k="eqspot"/.test(hqPanel());
+  // the bench makes one; it comes to you at the HQ only
+  Object.assign(inv,{fe:900,cu:900,ic:20,motor:20,arm:40,wire:60,gear:60,steel:60,quartz:20,lm:20,cell:5,tank:5,resin:20});hqAction('craft','eqspot');run(1);o.once=Object.keys(WB).includes('eqspot');run(24);o.made=[inv.eqspot,!!EQ.own.eqspot];home();run(.2);o.got=[inv.eqspot,EQ.on.sight,eqHas('overhead'),packUsed()];
+  // all the others
+  for(let i=0;i<4;i++)eqLearn();for(const k of EQ_K.slice(1))hqAction('craft',k);for(let i=0;i<40&&Object.keys(EQ.own).length<6;i++)run(10);o.all=Object.keys(EQ.own).length;o.on={...EQ.on};
+  eqNext('sight');o.next=[EQ.on.sight,eqHas('overhead')];eqNext('sight');o.off=EQ.on.sight;eqNext('sight');o.again=EQ.on.sight;
+  // drill head
+  const shots=on=>{eqWear('zap',on?'eqdrill':null);mineHits=0;const _a=aim,n=homeN.find(n=>ore.get(n[1]*W+n[0])),q=ore.get(n[1]*W+n[0]);P.x=(n[0]+.5)*S+6;P.z=(n[1]+.5)*S;P.y=0;const e=eye(),v=[(n[0]+.5)*S-e[0],.8+gY((n[0]+.5)*S,(n[1]+.5)*S)-e[1],(n[1]+.5)*S-e[2]];P.yaw=Math.atan2(-v[0],-v[2]);P.pitch=Math.asin(v[1]/Math.hypot(...v));tool='gun';doAim();const a=q.a;for(let i=0;i<12;i++)fire();return a-q.a};o.mine=[shots(0),shots(1)];
+  // stride drive: distance in 2 s, jump height
+  const dist=k=>{eqWear('back',k);off();P.yaw=-PI/2;const x=P.x,z=P.z;keys.w=1;walk(1);keys.w=0;const d=Math.hypot(P.x-x,P.z-z);off();walk(.2);P.vy=7.5;let t=0;for(let i=0;i<90;i++){movePlayer(1/60);t=Math.max(t,P.y)}return[+d.toFixed(1),+t.toFixed(1)]};o.stride=[dist(null),dist('eqstride')];
+  // lift pack
+  eqWear('back','eqlift');off();pack={};EQ.ft=0;keys[' ']=1;P.vy=7.5;let t=0;for(let i=0;i<120;i++){movePlayer(1/60);t=Math.max(t,P.y)}const dry=t;off();pack={resin:2};walk(.1);const res=pack.resin;P.vy=7.5;t=0;for(let i=0;i<420;i++){movePlayer(1/60);t=Math.max(t,P.y)}keys[' ']=0;walk(3);o.lift=[+dry.toFixed(1),+t.toFixed(1),res,pack.resin||0,+P.y.toFixed(1)];
+  // shield
+  P.hp=100;run(12);const sh=EQ.sh;hurtPlayer(20);const a=[EQ.sh,P.hp];hurtPlayer(50);const c=[EQ.sh,P.hp];run(3);const w=EQ.sh;run(10);o.shield=[sh,a,c,w,EQ.sh];eqWear('core',null);hurtPlayer(10);o.bare=EQ.sh;eqWear('core','eqshield');
+  // prospector
+  eqWear('sight','eqprosp');home();o.seek={};for(const k of EQ_ORE()){EQ.seek=k;EQ.f=EQ.scan=null;EQ.wait=0;for(let i=0;i<40&&(i<1||EQ.scan);i++)run(1);const f=EQ.f;o.seek[k]=f?Math.round(Math.hypot(f[0]-P.x,f[1]-P.z)):f}
+  EQ.seek='io';EQ.f=null;EQ.wait=0;run(3);const br=Math.min(...homeN.filter(n=>{const q=ore.get(n[1]*W+n[0]);return q&&q.t==='io'}).map(n=>Math.hypot((n[0]+.5)*S-P.x,(n[1]+.5)*S-P.z)));o.near=[EQ.f&&Math.round(Math.hypot(EQ.f[0]-P.x,EQ.f[1]-P.z)),Math.round(br)];
+  // saves
+  EQ.seek='coal';const s=JSON.parse(JSON.stringify(svMake()));newGame();o.fresh=[Object.keys(EQ.kn).length,Object.keys(EQ.own).length,Object.keys(WB).some(k=>EQ_L[k])];svApply(s);o.back=[Object.keys(EQ.kn).length,Object.keys(EQ.own).length,EQ.on,EQ.seek];
+  delete s.players[0].equip;svApply(s);o.old=[Object.keys(EQ.kn).join(),Object.keys(EQ.own).length];return o});
+ ck('nothing at the start',!r.none.some(Boolean),r.none);ck('first pod, no second, then ship and outpost teach a recipe',r.know.join('|')==='eqspot|eqspot|eqspot,eqdrill|eqspot,eqdrill,eqstride',r.know);ck('the bench lists what you know',r.listed.join()==='eqspot,eqdrill,eqstride'&&r.panel,r.listed);ck('only one of each',!r.once);
+ ck('made, waiting at the HQ',r.made[0]===1&&!r.made[1],r.made);ck('picked up at the HQ and worn, no room taken',r.got[0]===0&&r.got[1]==='eqspot'&&r.got[2]&&!r.got[3],r.got);ck('all six',r.all===6&&r.on.sight==='eqspot',r.on);ck('slots change',r.next[0]==='eqprosp'&&!r.next[1]&&r.off===null&&r.again==='eqspot',[r.next,r.off,r.again]);
+ ck('drill head: 4 ore in 12 hits, 6 with it',r.mine.join()==='4,6',r.mine);ck('stride drive: faster, higher',r.stride[1][0]>r.stride[0][0]*1.3&&r.stride[1][1]>r.stride[0][1]*1.5,r.stride);ck('lift pack climbs on resin only, and lands',r.lift[0]<2&&r.lift[1]>10&&r.lift[1]<20&&r.lift[2]===1&&r.lift[4]<1,r.lift);
+ ck('shield takes hits first and recharges',r.shield[0]===60&&r.shield[1].join()==='40,100'&&r.shield[2].join()==='0,90'&&r.shield[3]===0&&r.shield[4]>40&&r.bare===0,r.shield);ck('prospector finds the nearest iron',r.near[0]>0&&Math.abs(r.near[0]-r.near[1])<3,r.near);ck('and the others within reach',Object.values(r.seek).filter(v=>v>0).length>=5,r.seek);
+ ck('a new game starts without',r.fresh.join()==='0,0,false',r.fresh);ck('saved and loaded',r.back[0]===6&&r.back[1]===6&&r.back[2].sight==='eqprosp'&&r.back[3]==='coal',r.back);ck('ruins searched in older saves count',r.old[0]==='eqspot,eqdrill,eqstride'&&r.old[1]===0,r.old);
+ // the slots under the open pack, by keys
+ await pg.evaluate(()=>{for(const k of EQ_K){EQ.kn[k]=EQ.own[k]=1}eqWear('sight','eqprosp');eqWear('zap','eqdrill');eqWear('back','eqlift');eqWear('core','eqshield');pack={resin:3,fe:4};P.x=hq.cx*S+20;P.z=hq.cy*S+20;P.y=0;P.yaw=.8;P.pitch=0;const _b=bpToggle;window.__stop=0;paused=false;requestAnimationFrame(frame);bpToggle(1)});await pg.waitForFunction(()=>BP.o>=1&&eqRow.offsetWidth>0,null,{timeout:60000});if(shot)await pg.screenshot({path:shot+'pack.jpg',quality:88,type:'jpeg',timeout:90000});await pg.evaluate(()=>{window.__stop=1});
+ const t=()=>pg.evaluate(()=>[tool,EQ.on.sight,EQ.seek]);const t0=await t();await pg.keyboard.press('1');const t1=await t();await pg.keyboard.press('1');await pg.keyboard.press('1');await pg.keyboard.press('5');const t2=await t();ck('number keys change slots, not tools',t1[0]===t0[0]&&t1[1]===null&&t2[1]==='eqprosp'&&t2[2]!==t0[2],[t0,t1,t2]);
+ if(shot){await pg.evaluate(()=>{bpToggle(0);window.__stop=0;requestAnimationFrame(frame)});await pg.waitForFunction(()=>BP.v===0,null,{timeout:60000});await pg.screenshot({path:shot+'walk.jpg',quality:88,type:'jpeg',timeout:90000})}
+ ck('no errors',!errs.length,errs.slice(0,3));console.log(fail?'FAIL':'PASS');await b.close();srv.close();process.exit(fail?1:0)});
