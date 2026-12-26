@@ -1,6 +1,6 @@
 # Player equipment
 
-Three looks per piece for the picker page. In the game as icons since v2.83 and v2.84; the Drill head also on the Zapper since v2.85 (bit.py). Names and effects are Claude's suggestions.
+Three looks per piece for the picker page. In the game as icons since v2.83 and v2.84; the Drill head also on the Zapper since v2.86 (bit.py). Names and effects are Claude's suggestions.
 
 - Spotter (camera drone on a cable, opens the overhead build view): `scripts/spotter.py`, picker key `spotter`, pics36.json. **Picked: B, the Lantern.**
 - Drill head (picked B), Stride drive (B), Prospector (C), Shield plates (C), Lift pack (A): `scripts/gear.py`, picker keys `eqdrill`, `eqstride`, `eqprosp`, `eqshield`, `eqlift`, pics38.json.

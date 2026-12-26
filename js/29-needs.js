@@ -1,6 +1,6 @@
 // ---------- pinned "needed for ghosts" list + slimmer toolbar (v1.19) ----------
 // Lists the parts every unfinished frame and module still needs, what is in your backpack and at the HQ.
-// "Craft missing" queues the shortfall on the HQ workbench from anywhere; the Dwarves bring them (99-crew.js), and near the HQ you can pack some yourself.
+// "Craft missing" queues the shortfall on the HQ workbench from anywhere; the drones bring them (99-crew.js), and near the HQ you can pack some yourself.
 function ghostNeeds(){const need={};let n=0;for(const b of blds){if(b.dead)continue;
   if(b.ghost&&!b.paid){n++;for(const i in b.cost){const v=b.cost[i]-((b.got&&b.got[i])||0);if(v>0)need[i]=(need[i]||0)+v}}
   if(b.mods)for(const m of b.mods)if(m.ghost&&!m.paid){n++;const c=modOwed(m);for(const i in c)need[i]=(need[i]||0)+c[i]}}return{need,n}}
@@ -17,7 +17,7 @@ function needsUpdate(){const{need,n}=ghostNeeds(),keys=Object.keys(need),bp=docu
  const wb=wbQ.length?`Workbench: ${wbQ.length} queued`+(wbP>=0?' '+pgBar('wb'):(()=>{const m=wbMissing();return m?' · waiting for '+costStr(m):''})()):'Workbench idle';
  const html=`<div class="nh"><b>Needed for ${n} ghost${n>1?'s':''}</b><button data-n="min" title="${needsMin?'Show':'Hide'} the list">${needsMin?'+':'–'}</button></div>`+(needsMin?'':
   `<table><tr><th></th><th>Need</th><th>Pack</th><th>HQ</th></tr>${rows}</table><div class="nf">${wb}</div><div class="nb"><button data-n="craft"${short?'':' disabled'}>Craft missing${isTouch()?'':` (${KL('c')})`}</button>${near?'<button data-n="take">Pack them'+(isTouch()?'':` (${KL('g')})`)+'</button>':''}</div>`
-  +`<div class="nf">${CW_OFF?near?'At the HQ: welding uses HQ stock.':'Away from the HQ you weld from your pack.':!keys.length?'All parts are there: weld with the Zapper.':CW.L.length?'Your Dwarves bring these from the HQ.':'No Dwarf left: the HQ is making one.'}</div>`);
+  +`<div class="nf">${CW_OFF?near?'At the HQ: welding uses HQ stock.':'Away from the HQ you weld from your pack.':!keys.length?'All parts are there: weld with the Zapper.':CW.L.length?'Your drones bring these from the HQ, one item per claw.':'No drone left: the HQ is making one.'}</div>`);
  if(html!==needsHTML){needsHTML=html;needsEl.innerHTML=html}}
 const escN=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 needsEl.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;e.stopPropagation();const a=b.dataset.n;

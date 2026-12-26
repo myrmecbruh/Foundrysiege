@@ -1,4 +1,4 @@
-// ---------- the Rock bit on the Zapper: what a worn Drill head looks like (v2.85) ----------
+// ---------- the Rock bit on the Zapper: what a worn Drill head looks like (v2.86) ----------
 // Look B [gospel] (picked by the user, Dec 26); how it sits on the tool is [slop]. Meshes: 99-equipment-data.js, pictures tx/eqbit_*, made by models/equipment (bit.py). Tool space as in 43-zapper.js.
 // It rides on a telescope out of the core's bore, in place of the nozzles: drawn in it sits between the four arms; to mine, the arms open, it runs out past them and they close on its neck. Then it turns, and its three cones roll. The other beams leave from the jet in its middle.
 const BIT={ok:false,X0:.72,OUT:3.5,e:0,a:0,w:0,last:0,on:false,

@@ -10,7 +10,7 @@ const srv=http.createServer((q,r)=>{let u=q.url.split('?')[0];if(u==='/')u='/ind
  await pg.goto(`http://localhost:${srv.address().port}/?all`,{waitUntil:'domcontentloaded',timeout:90000});await pg.evaluate(()=>{localStorage.setItem('fs-snd','{"mute":true}')});await ready();
  ck('no Continue button without a save',await pg.evaluate(()=>!document.getElementById('cont')));
  // a factory with a bit of everything
- const a=await pg.evaluate(()=>{window.__stop=1;document.getElementById('go').click();paused=true;tier=3;waveT=9999;for(const k in WB)if(k!=='rover')inv[k]=9999;inv.fe=inv.cu=99999;
+ const a=await pg.evaluate(()=>{window.__stop=1;document.getElementById('go').click();paused=true;tier=3;waveT=9999;for(const k in WB)if(!CWT[k])inv[k]=9999;inv.fe=inv.cu=99999;
   P.x=2;P.z=2;const free=(t,d)=>{for(let r=8;r<40;r++)for(let k=0;k<200;k++){const x=Math.round(hq.cx+(Math.random()-.5)*r*2),y=Math.round(hq.cy+(Math.random()-.5)*r*2);if(!canPlace(t,x,y,d))return place(t,x,y,d,true)}};
   const kinds=['miner','smelter','asm','turret','pole','tesla','gen','scrub','press','fr2'],bs=[];
   for(const n of nodes.slice(0,8)){const f=place('miner',n[0],n[1],0,true);if(f)bs.push(f)}
