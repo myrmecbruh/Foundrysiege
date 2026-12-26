@@ -21,3 +21,7 @@ Picked: C, the Rover (in the game since v2.75). `scripts/rover.py` is its low po
 `scripts/imp.py` holds three looks of the Imp (A scorpion, B hopper, C pup), on the picker as `imp`: `designs=imp.py extra=walker_look.py looks=A views= m= px=560 spp=16 dn=1`. Its `skin`, `hoop`, `horn` and `claw_` make lofted shells with drawn trim; reuse them for the other drones. Picked by the user (Dec 26): A, the scorpion.
 
 `scripts/imp_game.py` is its low poly version, cut into body, wheel, three tail links, claw and finger, and a simple shape for far away. `run_all.py I` on the PC bakes, packs and finishes it, shadow included. Results (out_I): js/99-imp-data.js, tx/imp_c/n/m.jpg, tx/fx_shade_imp.png. tx/imp.webp is walker_look.py's still of `whole=1`, cropped to 96 px. Pictures in the game: dev/imp-shots.js.
+
+## Tier 2 (Dec 26, waiting for picks)
+
+`scripts/tier2.py` holds three looks each of the Salamander, Journeyman and Pig, `scripts/works.py` three of the drone works that builds them; on the picker as `salam`, `journ`, `pig`, `works` (pics39.json). Reuse `arm`, `wheel3`, `track`, `slot`, `fender` and `flame` for the tier 3 drones.
