@@ -117,21 +117,21 @@ stShot=(x,y,z,own)=>{if(!STR.L.length)return false;const h=stHit(x,y,z);if(!h)re
 // a module behind a floor or wall is out of reach
 {const _f=frameRay;frameRay=function(){const r=_f.apply(this,arguments);return r&&aim.hit&&aim.st&&!aim.b&&aim.t<r.t-.2?null:r}}
 // ---------- the piece in hand ----------
-const stMe=()=>Math.max(0,Math.floor((P.y+.6)/STH));
+const stMe=()=>OH.on?OH.l<9?OH.l:0:Math.max(0,Math.floor((P.y+.6)/STH));
 // where the ray meets a level plane, in metres; null if it doesn't within reach
-function stPlane(h){const o=eye(),f=fwd(),t=(h+gY(P.x,P.z)-o[1])/(f[1]||1e-9);return t>0&&t<28?[o[0]+f[0]*t,o[2]+f[2]*t]:null}
+function stPlane(h){const o=eye(),f=fwd(),t=(h+gY(P.x,P.z)-o[1])/(f[1]||1e-9);return t>0&&t<aimR(28)?[o[0]+f[0]*t,o[2]+f[2]*t]:null}
 // pieces line up with the floors round them
 function stSnap(v,l,x,y){let b=null,bd=5;for(const p of STR.L)if(p.t==='stfloor'&&Math.abs(p.l-l)<2){const q=Math.max(Math.abs(p.x+1-x),Math.abs(p.y+1-y))+Math.abs(p.l-l)*.5;if(q<bd){bd=q;b=p}}return b?[mod(b.x,2),mod(b.y,2)]:[mod(Math.floor(x),2),mod(Math.floor(y),2)]}
-function stSpec(){let l=stMe()+STR.z,c=null;const d=buildDir(),a=aim.hit?aim:null;
+function stSpec(){let l=stMe()+STR.z,c=null;const d=buildDir(),a=aim.hit&&!(OH.on&&OH.l<9&&aim.fl!==OH.l&&(!aim.st||aim.fl))?aim:null;
  if(!STR.z&&a&&a.st&&!a.fl){const p=a.st;if(p.t==='stwall'){l=p.l+(tool==='stroof'?0:1);if(stT(tool)!=='stwall'){const f=fwd();c=[a.p[0]+(p.d%2?Math.sign(f[0])*.6:0),a.p[2]+(p.d%2?0:Math.sign(f[2])*.6)]}else return{x:p.x,y:p.y,d:p.d,l}}else if(p.t==='stramp'&&tool==='stfloor'){l=p.l+1;const e=p.d%2?p.y:p.x;return p.d===0?{x:p.x+5,y:p.y,d,l}:p.d===2?{x:p.x-2,y:p.y,d,l}:p.d===1?{x:p.x,y:p.y+5,d,l}:{x:p.x,y:p.y-2,d,l}}}
  else if(!STR.z&&a&&a.fl){l=a.fl;c=[a.p[0],a.p[2]]}
- if(!c)c=stPlane(STH*l+(tool==='stroof'?4:0))||(a?[a.p[0],a.p[2]]:null);if(!c||Math.hypot(c[0]-P.x,c[1]-P.z)>30)return null;
+ if(!c)c=stPlane(STH*l+(tool==='stroof'?4:0))||(a?[a.p[0],a.p[2]]:null);if(!c||Math.hypot(c[0]-P.x,c[1]-P.z)>aimR(30))return null;
  const x=c[0]/S,y=c[1]/S,s=stSnap(0,l,x,y),X=Math.floor((x-s[0])/2)*2+s[0],Y=Math.floor((y-s[1])/2)*2+s[1];
  if(stT(tool)==='stwall'){const u=x-X,v=y-Y,m=Math.min(u,2-u,v,2-v);return m===u?{x:X,y:Y,d:1,l}:m===2-u?{x:X+2,y:Y,d:1,l}:m===v?{x:X,y:Y,d:0,l}:{x:X,y:Y+2,d:0,l}}
  if(tool==='stramp')return d===0?{x:X+1,y:Y,d,l}:d===2?{x:X-4,y:Y,d,l}:d===1?{x:X,y:Y+1,d,l}:{x:X,y:Y-4,d,l};return{x:X,y:Y,d,l}}
 {const _s=spec;spec=function(){if(!STT[tool])return _s.apply(this,arguments);const s=stSpec();STR.sl=s?s.l:0;return s}}
 // ---------- controls ----------
-const stHint=()=>{if(STT[tool])$('hint').innerHTML=`${DEF[tool].n} · ${costStr(DEF[tool].cost)} · storey: <b>${STR.z?'one up':'yours'}</b>, ${isTouch()?'aim at a wall or a ramp to go one up':KL('e')+' changes it'}. ${DEF[tool].d}`};
+const stHint=()=>{if(STT[tool])$('hint').innerHTML=`${DEF[tool].n} · ${costStr(DEF[tool].cost)} · storey: <b>${STR.z?'one up':OH.on?OH.l<9?OH.l||'ground':'where you point':'yours'}</b>, ${isTouch()?'aim at a wall or a ramp to go one up':KL('e')+' changes it'}. ${DEF[tool].d}`};
 {const _s=setTool;setTool=function(t){if(!STT[t])STR.z=0;_s(t);stHint()};
  addEventListener('keydown',e=>{if(!started||!STT[tool]||e.target&&e.target.tagName==='INPUT'||e.key.toLowerCase()!=='e'||bm.open)return;e.stopImmediatePropagation();e.preventDefault();STR.z=STR.z?0:1;stHint()},true)}
 // ---------- new games and saves ----------

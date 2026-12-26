@@ -36,12 +36,12 @@ const _lnSalvage=salvage;salvage=function(x,y){if(wrecks.delete(laneKey(x,y)))re
 let stAim=(x,y,z)=>null;
 // ---------- aiming: the ray reports the lane it is in, and belts are hit one lane at a time ----------
 doAim=function(){const o=eye(),f=fwd();let cur=null,prev=null,lc=null,lp=null,nd,sp;
- for(let t=.2;t<60;t+=.05+t*.002){const x=o[0]+f[0]*t,z=o[2]+f[2]*t,y=o[1]+f[1]*t-gY(x,z);if(y<-.05&&!PL.on)break;const tx=Math.floor(x/S),ty=Math.floor(z/S);
+ for(let t=.2,R=aimR(60);t<R;t+=.05+t*.002){const x=o[0]+f[0]*t,z=o[2]+f[2]*t,y=o[1]+f[1]*t-gY(x,z);if(y<-.05&&!PL.on)break;const tx=Math.floor(x/S),ty=Math.floor(z/S);
   const i=ty*W+tx,li=Math.floor(z)*LW+Math.floor(x);if(i!==cur){prev=cur;cur=i}if(li!==lc){lp=lc;lc=li}let b=grid.get(i);if(b&&BELTY[b.t])b=LG.get(li);
   if(b===hq&&!hqSolid(x,y,z))b=null;if(b&&b.up&&y<b.up&&tool==='gun'&&!legAt(b,x,z))b=null;const wk=!b&&(wrecks.get('L'+li)||wrecks.get(i));let h=b?(b===hq?99:BH[b.t]+(b.up||0)):(rock.get(i)||(nd=nodeBy(tx,ty))&&(tool==='gun'||!grid.get(nd[1]*W+nd[0])))?terrH(x,z):wk?(BELTY[wk.of]?.2:.8):0;
-  {const e=evAt(li,x,z,y);if(e){b=e;h=y}}sp=stAim(x,y,z);if(sp){b=sp.b||null;h=y}if(y<=h)return aim={hit:true,t,b,st:sp&&sp.p||null,fl:sp&&sp.fl||0,w:sp||b&&evLow(b)>0?null:wk||null,rock:!b&&!!rock.get(i),cell:[tx,ty],prev:prev!==null?[tX(prev),tY(prev)]:null,lane:[lX(lc)/2,lY(lc)/2],lprev:lp!==null?[lX(lp)/2,lY(lp)/2]:null,p:[x,y,z]}}return aim={hit:false}};
+  {const e=evAt(li,x,z,y);if(e&&!ohHid(e)){b=e;h=y}}sp=stAim(x,y,z);if(sp){b=sp.b||null;h=y}if(y<=h)return aim={hit:true,t,b,st:sp&&sp.p||null,fl:sp&&sp.fl||0,w:sp||b&&evLow(b)>0?null:wk||null,rock:!b&&!!rock.get(i),cell:[tx,ty],prev:prev!==null?[tX(prev),tY(prev)]:null,lane:[lX(lc)/2,lY(lc)/2],lprev:lp!==null?[lX(lp)/2,lY(lp)/2]:null,p:[x,y,z]}}return aim={hit:false}};
 const _lnCur=curCell;curCell=function(){if(!BELTY[tool])return _lnCur();if(!aim.hit)return null;if(aim.b)return aim.b.t==='belt'?[aim.b.x,aim.b.y]:aim.lprev;if(aim.st&&!aim.fl)return aim.lprev;return aim.rock?aim.lprev:aim.lane};
-const _lnGround=groundCell;groundCell=function(){if(!laneTool())return _lnGround();const o=eye(),f=fwd(),e=evCell(o,f);if(e)return e;if(f[1]>-.02&&!PL.on)return null;const t=rayGround(o,f,60);return t===null?null:[Math.floor(o[0]+f[0]*t)/2,Math.floor(o[2]+f[2]*t)/2]};
+const _lnGround=groundCell;groundCell=function(){if(!laneTool())return _lnGround();const o=eye(),f=fwd(),e=evCell(o,f);if(e)return e;if(f[1]>-.02&&!PL.on)return null;const t=rayGround(o,f,aimR(60));return t===null?null:[Math.floor(o[0]+f[0]*t)/2,Math.floor(o[2]+f[2]*t)/2]};
 // ---------- placing and sweeping, one lane at a time ----------
 const _lnAct=act;act=function(x,y,first,dir){if(!laneTool())return _lnAct(x,y,first,dir);if(over||!started)return;dir=dir??buildDir();const ex=first&&evTop()||(G&&G.z&&tool==='del'?evNear(x,y,G.z):laneB(x,y));if((tool==='split'||tool==='junc')&&ex&&ex.sl){if(first)toast('Not on a ramp: routers and junctions need a level belt',1);return null}
  if(tool==='del'){if(first){const md=delMod(ex);if(md){modGrind(ex,md);return}}if(ex)remove(ex);else salvage(x,y);return}
@@ -56,7 +56,7 @@ const _lnDo=doPaint;doPaint=function(first){if(first||tool!=='del')return _lnDo(
 // G.o start lane, G.d0 the first belt's way, G.d the line's way, G.end last lane reached, all in lanes; G.n lanes laid
 const LINE_FAR=40; // metres: aiming at the horizon must not lay a line to it
 const _lnPaint=doPaint;doPaint=function(first){if(tool!=='belt'){if(first&&tool==='del'&&(evTop()||aim.fl||aim.st))G.z=aim.b&&evLow(aim.b)||aim.fl*5||.5;return _lnPaint(first)}if(first){if(evBegin())return;const d=buildDir(),c0=curCell(),b0=c0&&laneB(c0[0],c0[1]),od=b0&&b0.t==='belt'?b0.d:-1;_lnPaint(true);if(G){G.t0=performance.now();if(od>=0&&!b0.dead){G.b0=b0;G.od=od}}if(G&&G.last){G.o=G.end=G.last.map(v=>Math.round(v*2));G.d0=d;G.n=0}return}
- if(!G.o)return;const c=groundCell();if(!c||(G.g0&&c[0]===G.g0[0]&&c[1]===G.g0[1]))return;G.g0=null;if(Math.hypot(c[0]*2-P.x,c[1]*2-P.z)>LINE_FAR)return;const u=c[0]*2-G.o[0],v=c[1]*2-G.o[1];
+ if(!G.o)return;const c=groundCell();if(!c||(G.g0&&c[0]===G.g0[0]&&c[1]===G.g0[1]))return;G.g0=null;if(Math.hypot(c[0]*2-P.x,c[1]*2-P.z)>aimR(LINE_FAR))return;const u=c[0]*2-G.o[0],v=c[1]*2-G.o[1];
  if(!G.n){const a=Math.abs(u),b=Math.abs(v),h=a===b?G.d0%2===0:a>b;if(!Math.max(a,b)||(G.d0%2===0)!==h&&Math.max(a,b)<2&&!G.up)return;G.d=h?(u>0?0:2):v>0?1:3}
  const d=G.d,far=u*DX[d]+v*DY[d];let at=(G.end[0]-G.o[0])*DX[d]+(G.end[1]-G.o[1])*DY[d];
  while(at<far){const e_=evLay(d);if(e_<0)return;if(e_){at++;continue}const x=(G.end[0]+DX[d])/2,y=(G.end[1]+DY[d])/2,pb=laneB(G.end[0]/2,G.end[1]/2),ex0=laneB(x,y),ex=ex0&&ex0.t==='pipe'&&flDuck(ex0,d)?null:ex0;if(pb&&pb.t==='belt'&&G.mine.has(pb)&&pb.d!==d){pb.d=d;orderDirty=true}

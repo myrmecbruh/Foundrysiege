@@ -214,3 +214,8 @@ html.ph .tb.grp::after{right:4px;top:4px}
 /* on a phone an open tool row takes the place of the fire button and the view's legend until a tool or the world is tapped */
 html.ph body.tr #act,html.ph body.tr #vml,html.ph body.tr #thr{visibility:hidden}
 #flyn{position:fixed;left:0;right:0;bottom:calc(18px + env(safe-area-inset-bottom));z-index:6;text-align:center;font-size:13px;color:#dfe6ee;opacity:.7;text-shadow:0 1px 3px #000;pointer-events:none}
+/* overhead build mode: 99-overhead.js */
+.oh #gl{cursor:none}#ohb{display:flex;flex-direction:column;gap:4px}html #ohb button{display:block!important;width:100%}html.ph #ohb button,html.nar #ohb button{height:34px}
+#ohb .ohl{display:flex;align-items:center;gap:2px;background:#1a1d22e0;border:1px solid #3a414c;border-radius:6px;flex-wrap:wrap;padding:2px}#ohb .ohl span{flex:1 0 100%;order:-1;text-align:center;font-size:12px;color:#e8ecf2}html #ohb .ohl button{flex:1;width:auto}
+.oh #act{display:none}body.touch.oh #act{display:block}
+html.ph .oh #vml{display:none!important}html.ph .oh #hint{-webkit-line-clamp:1}#ctl button.on[data-oh]{border-color:#f2b33d;background:#2c2618;color:#f2b33d}

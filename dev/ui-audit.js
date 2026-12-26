@@ -36,7 +36,9 @@ const srv=http.createServer((q,r)=>{let u=decodeURIComponent(q.url.split('?')[0]
   await step('6views',()=>{viewSet('power');draw()});
   await step('7panel',()=>{viewSet('');const f=blds.find(b=>b.preset==='asm')||blds.find(b=>b.mods);window._f=f;f.ghost=0;for(const m of f.mods){m.ghost=0;m.paid=1;m.wp=1}f.hp=f.mhp;frameCalc(f);P.x=f.cx*S;P.z=f.cy*S+7;sel=f;lastInfo='';draw()});
   await step('7b-panel-view',()=>{viewSet('ore');draw()});
-  await step('8build',()=>{viewSet('');sel=null;setTool('module');bmOpen();bm.fam=2;bm.lock=true;bmDraw();draw()});
+  await step('7c-overhead',()=>{viewSet('');sel=null;nt();ohGo(1);OH.k=1;setTool('stfloor');ohLev(-1);draw()});
+  await step('7d-overhead-view',()=>{viewSet('power');draw();draw()});
+  await step('8build',()=>{viewSet('');ohEnd();nt();sel=null;setTool('module');bmOpen();bm.fam=2;bm.lock=true;bmDraw();draw()});
   await step('9module',()=>{bmClose();setTool('module');draw()});
   for(const[n,i]of[['belts',0],['frames',1],['structure',2]])await step('9b-'+n,`setTool('gun');TG.G[${i}].b.click();draw()`);
   await step('10blueprints',()=>{bpAddFrom(_f);bpAddFrom(_f);bpBtn.click();draw()});

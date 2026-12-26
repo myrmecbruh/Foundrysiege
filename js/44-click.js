@@ -2,7 +2,7 @@
 // The HQ workbench and any ghost open crafting; your other machines open their controls. Holding still zaps (welds, mines, shoots).
 const CLK={t0:0,b:null};
 // what a click would open: the bench inside the HQ, or one of your buildings within reach
-function clickTarget(){if(!aim.hit||aim.t>18||!aim.b||aim.b.dead)return null;const b=aim.b;
+function clickTarget(){if(!aim.hit||aim.t>aimR(18)||!aim.b||aim.b.dead)return null;const b=aim.b;
  if(b===hq){const x=aim.p[0]-hq.cx*S,z=aim.p[2]-hq.cy*S;return x>1.6&&x<3.8&&Math.abs(z)<2.3&&aim.p[1]<3?hq:null}return b}
 const isGhost=b=>!!b&&(b.ghost||(b.mods&&b.mods.some(m=>m.ghost)));
 function enemyInFront(){const o=eye(),f=fwd();for(const e of enemies){const q=raySph(o,f,[e.x*S,EH[e.t],e.y*S],EN[e.t].hr);if(q>0&&q<aim.t)return true}return false}
@@ -23,4 +23,4 @@ function clickExtra(b){if(b===hq||!isGhost(b))return'';const need=ghostOwed(b),k
 $('info').addEventListener('click',e=>{const bt=e.target.closest('button');if(!bt)return;const a=bt.dataset.a;
  if(a==='close'){sel=null;lastInfo='';renderInfo()}else if(a==='craftg'&&sel){const n=ghostOwed(sel);if(Object.keys(n).length)queueFor(n);lastInfo=''}});
 // the panel closes when you walk away from what it shows
-const _clkHud=hud;hud=function(){if(sel&&!sel.dead&&started){const d=sel===hq?16:Math.max(20,(sel.fw||1)*S);if(Math.hypot(P.x-sel.cx*S,P.z-sel.cy*S)>d+8)sel=null}_clkHud()};
+const _clkHud=hud;hud=function(){if(sel&&!sel.dead&&started){const d=sel===hq?16:Math.max(20,(sel.fw||1)*S);if(Math.hypot(P.x-sel.cx*S,P.z-sel.cy*S)>d+8&&!OH.on)sel=null}_clkHud()};

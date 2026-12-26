@@ -1095,3 +1095,9 @@ Test: node dev/world-test.js [dir] [screenshot prefix].
 
 ## v2.81 – the Rover is called Dwarf ([gospel] name, user, Dec 26)
 - Only what the player reads changed. In the code, files and saves it is still `rover`. Also named by the user: Imp (Runner), Golem (Rock), Knocker (Miner Drone), Gremlin (Defense Drone).
+
+## v2.82 – overhead build mode (user, Dec 26: "an overhead build mode that requires one of said pieces of equipment" [gospel]; how it plays, keys and numbers are [slop])
+- js/99-overhead.js. Locked by eqHas('overhead') (true = the piece is owned and worn; from the player equipment). Without it no button, key, tutorial line or entry in Controls; /?all has it for tests.
+- Q or the Overhead button. You stay where you stand; the view goes up to 40 m round you, 12 to 60 m away. PC: free cursor, WASD, wheel, right-drag turns, middle-drag moves. Phone: drag, pinch, twist, the cross in the middle aims. Page up / down = storey you work on, everything above it is hidden. No Zapper from above; a hit on you brings you back.
+- How: OH.on makes eye() and fwd() those of the view and the cursor, P.yaw / P.pitch are the view's. RULES: an aiming reach goes through aimR(metres); the middle of the screen as aim is OH.mx, OH.my while OH.on; ohHid(o) = above the storey you work on.
+- Test: node dev/overhead-test.js . [screenshot prefix]

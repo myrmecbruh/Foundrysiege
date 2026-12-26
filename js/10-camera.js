@@ -5,8 +5,11 @@ function resize(){pr=Math.min(1.5,devicePixelRatio||1);VW=SCR.vw;VH=SCR.vh;gc.wi
 // phones only: once everything is loaded, below 27 pictures a second for 3 seconds on end, the 3D picture gets a step coarser, twice at most, until the page is loaded again. fps: counted every half second in 15-loop.js
 function autoStep(fps){if(!SMALL||!started||over||paused||document.hidden||TXL.n||GL_ON&&!glReady()){autoN=0;return}autoN=fps<27?autoN+1:0;if(autoN>=6&&autoRes>.75){autoN=-6;autoRes*=.84;resize()}}
 addEventListener('resize',resize);resize();
-const eye=()=>[P.x,P.y+1.7+gY(P.x,P.z),P.z], // true height, see 01-plateau.js
- fwd=()=>{const cp=Math.cos(P.pitch);return[-Math.sin(P.yaw)*cp,Math.sin(P.pitch),-Math.cos(P.yaw)*cp]};
+// OH: the overhead build mode (99-overhead.js). While it is on, P.yaw and P.pitch are the overhead view's, eye() is up there and fwd() goes through the cursor.
+// aimR: a reach in metres for aiming, longer from up there
+const OH={on:false,e:null,ray:null,R:130,l:9};const aimR=n=>OH.on?OH.R:n;
+const eye=()=>OH.on&&OH.e?OH.e:[P.x,P.y+1.7+gY(P.x,P.z),P.z], // true height, see 01-plateau.js
+ fwd=()=>{if(OH.on&&OH.ray)return OH.ray();const cp=Math.cos(P.pitch);return[-Math.sin(P.yaw)*cp,Math.sin(P.pitch),-Math.cos(P.yaw)*cp]};
 // half the view's height at 1 m (Options > Field of view). The backpack is posed for 70 degrees, so the view eases there while it is open
 function fovT(){const v=typeof BP!=='undefined'?BP.v:0;return Math.tan((OPT.fov+(70-OPT.fov)*v)*PI/360)}
 function camMat(){const e=eye(),c=Math.cos(P.yaw),s=Math.sin(P.yaw),cp=Math.cos(P.pitch),sp=Math.sin(P.pitch);
@@ -27,7 +30,7 @@ function doAim(){const o=eye(),f=fwd();let cur=null,prev=null,nd;
  for(let t=.2;t<60;t+=.1){const x=o[0]+f[0]*t,z=o[2]+f[2]*t,y=o[1]+f[1]*t-gY(x,z);if(y<-.05&&!PL.on)break;const tx=Math.floor(x/S),ty=Math.floor(z/S);
   const i=ty*W+tx;if(i!==cur){prev=cur;cur=i}let b=grid.get(i);if(b&&(b.fw>1||b.fh>1)&&!(x>b.x*S+INSET&&x<(b.x+b.fw)*S-INSET&&z>b.y*S+INSET&&z<(b.y+b.fh)*S-INSET))b=null;const wk=!b&&wrecks.get(i),h=b?BH[b.t]:(rock.get(i)||(nd=nodeBy(tx,ty))&&!grid.get(nd[1]*W+nd[0]))?terrH(x,z):wk?.8:0; /* ore crystals block the aim too */
   if(y<=h)return aim={hit:true,t,b,w:wk||null,rock:!b&&!!rock.get(i),cell:[tx,ty],prev:prev!==null?[tX(prev),tY(prev)]:null,p:[x,y,z]}}return aim={hit:false}}
-const facing=()=>{const f=fwd();return Math.abs(f[0])>Math.abs(f[2])?(f[0]>0?0:2):(f[2]>0?1:3)};
+const facing=()=>{const f=OH.on?[-Math.sin(P.yaw),0,-Math.cos(P.yaw)]:fwd();return Math.abs(f[0])>Math.abs(f[2])?(f[0]>0?0:2):(f[2]>0?1:3)};
 const buildDir=()=>(facing()+rotOff)%4;
 const big=t=>(typeof BIG!=='undefined'&&BIG[t])||(FP[t]&&(FP[t][0]>1||FP[t][1]>1)); // every welded machine snaps via spec(), even 1x1 presets
 function curCell(){if(!aim.hit)return null;if(tool==='del'||tool==='inspect')return aim.b?[aim.b.x,aim.b.y]:aim.w?[aim.w.x,aim.w.y]:null;

@@ -72,7 +72,7 @@ const evTop=()=>aim.hit&&aim.b&&(evUp(aim.b)||LGH[aim.b.t]&&aim.b.lv)?aim.b:null
 const evAt=(li,x,z,y)=>{const g=LG.get(li),L=EVL.size?EVL.get(li):null;if(evUp(g)){const t=evTopAt(g,x,z);if(y<=t+.28&&y>=t-.3)return g}if(L)for(const b of L){const t=evTopAt(b,x,z);if(y<=t+.28&&y>=t-.3)return b}return null};
 const evNear=(x,y,h)=>evAny(Math.round(x*2),Math.round(y*2)).filter(b=>Math.abs(evLow(b)-h)<=1).sort((a,b)=>Math.abs(evLow(a)-h)-Math.abs(evLow(b)-h))[0]||null;
 // while a line runs above the ground the crosshair moves over a plane at its height, from above or below; looking elsewhere it points at the ground as usual
-function evCell(o,f){if(!G||!G.z||Math.abs(f[1])<.02)return null;const t=(gY(P.x,P.z)+G.z+.2-o[1])/f[1];return t>0&&t<60?[Math.floor(o[0]+f[0]*t)/2,Math.floor(o[2]+f[2]*t)/2]:null}
+function evCell(o,f){if(!G||!G.z||Math.abs(f[1])<.02)return null;const t=(gY(P.x,P.z)+G.z+.2-o[1])/f[1];return t>0&&t<aimR(60)?[Math.floor(o[0]+f[0]*t)/2,Math.floor(o[2]+f[2]*t)/2]:null}
 // the highest belt here that feet at most `max` high can stand on
 function evFloor(x,z,max){let h=0;for(const b of evAny(Math.floor(x),Math.floor(z))){const t=evTopAt(b,x,z)+.22;if(t<=max)h=Math.max(h,t)}return h}
 function evPen(x,z){if(!EVL.size)return -9;let d=-9;const lx=Math.floor(x),lz=Math.floor(z);for(let j=lz-1;j<=lz+1;j++)for(let i=lx-1;i<=lx+1;i++)for(const b of evAny(i,j)){const t=evTopAt(b,Math.max(i,Math.min(i+1,x)),Math.max(j,Math.min(j+1,z)))+.22;
