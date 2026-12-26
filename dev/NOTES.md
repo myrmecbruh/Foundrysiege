@@ -1107,3 +1107,7 @@ Test: node dev/world-test.js [dir] [screenshot prefix].
 - EQ_NOW = the pieces players get: all six since v2.84 (picked Dec 26 [gospel]: Drill head B rock bit, Stride drive B springs, Prospector C coil loop, Shield plates C petals, Lift pack A twin fans). A new piece: entry in EQ_L, icon tx/ic_<key>.webp, three looks on the picker, then its key in EQ_NOW. /?all shows it before that.
 - Other files ask eqHas('overhead') and the like, never for a piece. WB entries of equipment are not enumerable until known, so the bench does not list them.
 - Art: models/equipment (icon = spotB_f.png of spot.sh, 96 px). Test: node dev/equipment-test.js . [screenshot prefix]
+
+## v2.85 – the Rock bit on the Zapper (Drill head look B, picked Dec 26 [gospel]; how it sits on the tool is [slop])
+- js/99-bit.js wraps zapParts: with eqHas('mine') the nozzles are left out and a head with three rolling cones stands on a telescope in the core's bore, drawn in between the arms, run out to mine. BIT.IDLE and BIT.MINE replace ZP.SH.idle and .mine while it is worn, so new poses must leave 1.25 dm of room round the axis up to x = 2.8.
+- Art: models/equipment/scripts/bit.py, bit_bake.py (on the CPU, 70 s), bit_pack.py, then bit.jsx in Photoshop on the PC; tx/eqbit_c/n/m.jpg, js/99-equipment-data.js.
