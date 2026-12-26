@@ -1101,3 +1101,9 @@ Test: node dev/world-test.js [dir] [screenshot prefix].
 - Q or the Overhead button. You stay where you stand; the view goes up to 40 m round you, 12 to 60 m away. PC: free cursor, WASD, wheel, right-drag turns, middle-drag moves. Phone: drag, pinch, twist, the cross in the middle aims. Page up / down = storey you work on, everything above it is hidden. No Zapper from above; a hit on you brings you back.
 - How: OH.on makes eye() and fwd() those of the view and the cursor, P.yaw / P.pitch are the view's. RULES: an aiming reach goes through aimR(metres); the middle of the screen as aim is OH.mx, OH.my while OH.on; ohHid(o) = above the storey you work on.
 - Test: node dev/overhead-test.js . [screenshot prefix]
+
+## v2.83 – player equipment, the Spotter first (user, Dec 26: "player equipment, researchable and craftable" and recipes learned from ruins [gospel]; Spotter look B, the Lantern, picked [gospel]; pieces, slots, costs and numbers are [slop])
+- js/99-equipment.js. The first supply pod and every ship and outpost teach the next recipe of EQ_L (eqDue counts searched ruins, so older saves catch up). Made at the HQ workbench, picked up by being near the HQ, takes no room in the pack. One piece a slot; the slots stand under the open backpack (number keys or a tap).
+- EQ_NOW = the pieces players get. Six are built (Spotter, Drill head, Stride drive, Prospector, Shield plates, Lift pack), five wait for their look on the picker (eqdrill, eqstride, eqprosp, eqshield, eqlift). To put one in: its icon tx/ic_<key>.webp, its key in EQ_NOW. /?all has all six for tests.
+- Other files ask eqHas('overhead') and the like, never for a piece. WB entries of equipment are not enumerable until known, so the bench does not list them.
+- Art: models/equipment (icon = spotB_f.png of spot.sh, 96 px). Test: node dev/equipment-test.js . [screenshot prefix]

@@ -219,3 +219,15 @@ html.ph body.tr #act,html.ph body.tr #vml,html.ph body.tr #thr{visibility:hidden
 #ohb .ohl{display:flex;align-items:center;gap:2px;background:#1a1d22e0;border:1px solid #3a414c;border-radius:6px;flex-wrap:wrap;padding:2px}#ohb .ohl span{flex:1 0 100%;order:-1;text-align:center;font-size:12px;color:#e8ecf2}html #ohb .ohl button{flex:1;width:auto}
 .oh #act{display:none}body.touch.oh #act{display:block}
 html.ph .oh #vml{display:none!important}html.ph .oh #hint{-webkit-line-clamp:1}#ctl button.on[data-oh]{border-color:#f2b33d;background:#2c2618;color:#f2b33d}
+
+/* player equipment (99-equipment.js): slots under the open backpack, the lift button on touch screens */
+#eqr{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(112px + var(--sb));z-index:5;display:none;gap:6px;max-width:calc(100% - 16px);pointer-events:auto}
+#eqr button{display:flex;align-items:center;gap:8px;min-height:44px;padding:4px 12px 4px 8px;background:#1a1d22f0;border:1px solid #3a414c;border-radius:8px;text-align:left;white-space:nowrap}
+#eqr button:disabled{opacity:.5}#eqr button:not(:disabled):hover{border-color:#f2b33d}
+#eqr i{font:600 11px system-ui,sans-serif;color:#8e96a3;align-self:flex-start}#eqr .ri,#eqr .em{width:30px;height:30px}#eqr .em{border:1px dashed #4a525e;border-radius:6px}
+#eqr span{font-size:13px;line-height:1.25}#eqr b{display:block;font-size:11px;font-weight:600;color:#8e96a3}
+#eqr p{margin:0;padding:8px 12px;background:#0d1014d8;border:1px solid #333a44;border-radius:8px;font-size:13px}
+body.pk #hint{visibility:hidden}body.touch #eqr i{display:none}html.ph #eqr{bottom:calc(6px + var(--sb));gap:4px}html.ph #eqr button{padding:2px 8px 2px 6px;gap:5px}html.ph #eqr .ri,html.ph #eqr .em{width:24px;height:24px}html.ph #eqr span{font-size:12px}
+#eqL{position:fixed;right:calc(108px + var(--sr));bottom:calc(108px + var(--sb));width:64px;height:64px;border-radius:50%;background:#1a1d22d0;border:2px solid #ffd76a;color:#ffd76a;font-weight:700;font-size:13px;display:none;touch-action:none}
+html.ph #eqL{right:calc(118px + var(--sr));bottom:calc(74px + var(--sb));width:58px;height:58px}
+html.ph body:has(#eqL[style*="block"]) #hint{right:calc(184px + var(--sr))}
