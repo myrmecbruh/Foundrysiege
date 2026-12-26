@@ -135,7 +135,7 @@ class Ship:
         for i in range(n):
             q=(a+w*(i+.18),a+w*(i+.72));s.box(q if ax=='x' else x,q if ax=='y' else y,z,mat,bev=.025,**k)
     def lamp(s,p,d,r=.12,**k):s.cyl(p,V(p)+V(d).normalized()*.12,r*1.35,'dark',n=12,**k);s.cyl(V(p),V(p)+V(d).normalized()*.135,r,'glow',n=12,bev=0,**k)
-    def skin(s,f,u,v,mat='main',t=.09,n=(8,8),gap=.0,**k):
+    def skin(s,f,u,v,mat='main',t=.09,n=(8,8),gap=.0,keep=False,**k):
         """a curved armour plate: f(u,v,h) gives the point at height h over the hull"""
         bm=bmesh.new();N,W=n;G=[[[bm.verts.new(f(u[0]+(u[1]-u[0])*i/N,v[0]+(v[1]-v[0])*j/W,h)) for j in range(W+1)] for i in range(N+1)] for h in(-.04,t)];I,O=G
         for i in range(N):

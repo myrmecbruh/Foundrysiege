@@ -1082,3 +1082,7 @@ Test: node dev/world-test.js [dir] [screenshot prefix].
 
 ## v2.78 – the opening waits for its models
 - With a saved game in the browser, the Hammer and the arm load after the loading screen (txLateJs). A new game started before they were there played the opening without them after 9 s (seen in Firefox on an iPhone). Now they come first in the queue, the scene stays dark with "Loading the opening" until `hamHere()`, for a minute at most, and is left out if they never come. A tap while it loads skips it.
+
+## v2.79 – the Hammer remodelled after the user's picture [gospel]
+- "Remodel hammer" with a picture of a smooth armoured gunship; then "make real trim, don't need to use primitives like that around edges". Shape: models/hq/options/round3.py (H3). Edges are `sweep`/`line`: one profile drawn along a rounded path on the shell, never rows of bars. `pane` = a window, hatch or door with round corners in its own bead. The open sides fit the Anvil; no letters or graffiti.
+- The game model comes from the same code with fewer corners (game.py, class Lite; `s.lean`). Rockets, jets, smoke and the solid balls of the wreck (HAM_LIFT, HAM_JET, HAM_SOLID in js/99-hammer.js) follow the new shape: lifting rockets under the four pods, two main engines in the tail.

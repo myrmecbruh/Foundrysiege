@@ -22,6 +22,7 @@ for s,t in(('anvil','hqhull'),('hammer','hammer')):
     if not os.path.exists(D+'edge.ok') and not os.path.exists(D+'glow.npy'):print('RES',s,'not baked');continue
     L=lambda n:np.load(D+n+'.npy').astype(np.float32)
     c=sr(np.clip(L('col'),0,1))*(.55+.45*L('ao')[...,:1]) if draft else png(W+'ps_'+s+'/out_c.png');r=L('rough')[...,:1] if draft else png(W+'ps_'+s+'/out_r.png')[...,:1]
+    if s=='hammer':c=np.clip(c,0,1)**.8 # its paint is dark: a little lighter, or it is a black shape in the game's evening light
     met=L('metal')[...,:1]
     H=(lambda X:X) if s=='anvil' else (lambda X:np.asarray(Image.fromarray((np.clip(X,0,1)*255+.5).astype(np.uint8)).resize((2048,2048),Image.LANCZOS),np.float32)/255)
     save(f'tx/{t}_c.jpg',H(c));save(f'tx/{t}_n.jpg',H(np.concatenate([L('normal')[...,:2],r],2)));save(f'tx/{t}_m.jpg',H(np.concatenate([met,(L('glow')[...,:1]>.5).astype(np.float32),L('ao')[...,:1]],2)),True)

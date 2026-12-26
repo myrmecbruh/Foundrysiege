@@ -1,10 +1,10 @@
-# The Anvil and the Hammer (looks B and B, picked by the user on Dec 25) as game models: fewer corners, half of each kept (the game mirrors it), one picture per set.
+# The Anvil and the Hammer (Anvil: look B, picked by the user on Dec 25; Hammer: round3.py, after the user's picture of Dec 26) as game models: fewer corners, half of each kept (the game mirrors it), one picture per set.
 # python3 game.py <work folder> anvil|hammer [count]   -> <work>/<set>/bake/*.npy, meshes.npz, ps/in_*.png for hq_ps.jsx (Photoshop), <set>.blend. Then hq_pack.py.
 import sys,os
 HERE=os.path.dirname(os.path.abspath(__file__));sys.path.insert(0,HERE+'/options')
 import numpy as np
-import round2
-from round2 import *
+import round2,round3
+from round3 import *
 WORK,SET=sys.argv[1].rstrip('/')+'/',sys.argv[2];D=WORK+SET+'/';RES=2048
 for d in('bake','ps'):os.makedirs(D+d,exist_ok=True)
 class Lite(Ship):
@@ -12,7 +12,9 @@ class Lite(Ship):
     def add(s,bm,mat,bev=.05,smooth=False,**k):
         q=[v.co for v in bm.verts];z=sorted(max(p[i] for p in q)-min(p[i] for p in q) for i in range(3))
         if z[2]<.5 or z[1]<.22 or smooth and z[1]<1.6 or bev<.026:bev=0
-        k['seg']=1;return super().add(bm,mat,bev=min(bev,.05),smooth=smooth,**k)
+        k['seg']=1;R=super().add(bm,mat,bev=min(bev,.05),smooth=smooth,**k);f=sys._getframe(1);f=f if f.f_code.co_name!='tube' else f.f_back
+        for o in R:o['by']=f.f_code.co_name+':'+str(f.f_back.f_lineno)
+        return R
     def lathe(s,prof,o,d,mat='main',n=32,**k):
         r=max(p[0] for p in prof);m=5 if r<.1 else 7 if r<.16 else 9 if r<.3 else 12 if r<.6 else 18 if r<1.4 else 28 if r<2.5 else 44
         if k.get('smooth',True) and len(prof)>9 and r<3:prof=prof[:1]+prof[1:-1:2]+prof[-1:]
@@ -21,8 +23,8 @@ class Lite(Ship):
         a,b=V(a),V(b);n=max(1,int((b-a).length/max(step,.42)));u=(b-a).normalized();bm=bmesh.new()
         for i in range(n+1):bmesh.ops.create_cone(bm,cap_ends=False,segments=4,radius1=r*1.3,radius2=0,depth=r*1.2,matrix=M.Translation(a.lerp(b,i/n)+V((0,.5*r*(1 if a.y>0 else -1),0)))@V((0,1 if a.y>0 else -1,0)).to_track_quat('Z','Y').to_matrix().to_4x4())
         s.add(bm,mat,bev=0,**k)
-    def skin(s,f,u,v,mat='main',t=.09,n=(8,8),gap=.0,**k):
-        N=(max(1,min(n[0],3)),max(2,min(n[1],2)));bm=bmesh.new();G=[[[bm.verts.new(f(u[0]+(u[1]-u[0])*i/N[0],v[0]+(v[1]-v[0])*j/N[1],h)) for j in range(N[1]+1)] for i in range(N[0]+1)] for h in(-.02,t)];I,O=G
+    def skin(s,f,u,v,mat='main',t=.09,n=(8,8),gap=.0,keep=False,**k):
+        N=n if keep else (max(1,min(n[0],3)),max(1,min(n[1],2)));bm=bmesh.new();G=[[[bm.verts.new(f(u[0]+(u[1]-u[0])*i/N[0],v[0]+(v[1]-v[0])*j/N[1],h)) for j in range(N[1]+1)] for i in range(N[0]+1)] for h in(-.02,t)];I,O=G
         for i in range(N[0]):
             for j in range(N[1]):bm.faces.new((O[i][j],O[i+1][j],O[i+1][j+1],O[i][j+1]))
             for j in(0,N[1]):bm.faces.new((I[i][j],I[i+1][j],O[i+1][j],O[i][j]))
@@ -36,12 +38,13 @@ class Lite(Ship):
             p0,p1,p2,p3=P[i-1:i+3];n=max(3,int((p2-p1).length/.17))
             for j in range(n):t=j/n;C.append(.5*((2*p1)+(p2-p0)*t+(2*p0-5*p1+4*p2-p3)*t*t+(3*p1-p0-3*p2+p3)*t**3))
         C.append(P[-2]);s.tube(C,[r*(1 if i%2 else .84) for i in range(len(C))],mat,n=7,**k)
-round2.fire=lambda *a,**k:None # the game draws the fire
+round2.fire=round3.fire=lambda *a,**k:None # the game draws the fire
 m=scene();skins(m);m['flame']=flame();paint(m,**COAT2['B'])
 for o in list(bpy.data.objects):bpy.data.objects.remove(o)
 s=Lite(m);OBS=[]
 if SET=='anvil':B2(s,False);s.carve()
-else:K2(s);s.carve(own=[ROOM])
+else:s.mats=coat3(m);H3(s);finish(s)
+TOP=[(sum(len(p.vertices)-2 for p in o.data.polygons),o.get('by','?')) for o in s.objs] if 'count' in sys.argv else []
 def half(objs,name):
     """one mesh of the y>0 side"""
     bm=bmesh.new();mats=[]
@@ -69,6 +72,10 @@ if SET=='anvil':
         for u in list(me.uv_layers):me.uv_layers.remove(u)
         # shapes stay where the game expects them: doors round their own middle, the intake round the hood's inner end
         bmm=bmesh.new();bmm.from_mesh(me);bmesh.ops.triangulate(bmm,faces=bmm.faces[:]);bmm.to_mesh(me);bmm.free();print('RES part',n,[round(min(v.co[i] for v in me.vertices),2) for i in range(3)],[round(max(v.co[i] for v in me.vertices),2) for i in range(3)],[round(x,2) for x in o.matrix_world.translation]);o.name=n;OBS.append(o)
+if 'count' in sys.argv:
+    import collections;C=collections.Counter()
+    for q,nn in TOP:C[nn]+=q
+    print('RES by shape',C.most_common(14))
 print('RES tris',{o.name:len(o.data.polygons) for o in OBS},flush=True)
 if 'count' in sys.argv:
     sys.exit()
