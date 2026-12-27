@@ -21,6 +21,8 @@ const srv=http.createServer((q,r)=>{let u=q.url.split('?')[0];if(u==='/')u='/ind
  await H.evaluate(()=>{document.getElementById('go').click();tier=3;waveT=9999;for(const k in WB)if(!CWT[k])inv[k]=500;inv.fe=inv.cu=5000;inv.am=500;const bs=[];
   for(const n of nodes.slice(0,5)){const f=place('miner',n[0],n[1],0,true);if(f)bs.push(f)}for(let i=0;i<8;i++){for(let k=0;k<400;k++){const x=Math.round(hq.cx+(Math.random()-.5)*40),y=Math.round(hq.cy+(Math.random()-.5)*40),t=['smelter','asm','turret','pole'][i%4];if(!canPlace(t,x,y,0)){bs.push(place(t,x,y,0,true));break}}}
   for(const f of bs){f.ghost=0;f.paid=1;f.hp=f.mhp;for(const m of f.mods){m.ghost=0;m.paid=1}frameCalc(f)}for(const f of bs)if(f.fx.outs.length){const p=f.fx.outs[0];let[x,y]=portLane(f,p);for(let k=0;k<10;k++){const b=place('belt',x/2,y/2,p.face,true);if(!b)break;b.ghost=0;b.paid=1;x+=DX[p.face];y+=DY[p.face]}}pack={fe:3}});
+ // the browser sometimes says twice that a connection is open (seen in 1 of 30 joins on a busy machine): here it always does. Nothing a guest does may count twice
+ await H.evaluate(()=>{const j=ntJoined;ntJoined=c=>{j(c);c.on('open',()=>{if(!c.__d){c.__d=1;c.emit('open')}})}});
  await wait(1500);await H.evaluate(()=>{omOpen();document.querySelector('[data-m=nthost]').click()});const url=await until(H,()=>document.getElementById('ntu')&&document.getElementById('ntu').value);ck('the host gets a link',/#join=\w{8,}/.test(url||''),url||await H.evaluate(()=>NT.say));if(!url)process.exit(1);
  if(shot)await H.screenshot({path:shot+'_menu.png'});await H.evaluate(()=>omClose());const hash=J;
  // ---- three friends open it
@@ -38,6 +40,12 @@ const srv=http.createServer((q,r)=>{let u=q.url.split('?')[0];if(u==='/')u='/ind
  // ---- everyone builds, at the same time
  const built=await Promise.all(all.map((p,i)=>p.evaluate(i=>{const o=[];const c=[hq.cx-22+i*3,hq.cy+14+i*4];for(let k=0;k<600&&o.length<3;k++){const x=Math.round(c[0]+Math.random()*30-15),y=Math.round(c[1]+Math.random()*14-7),t=['fr1','belt','stfloor'][o.length],e=canPlace(t,x,y,0);if(e)continue;const b=place(t,x,y,0,true);if(b)o.push([b.t,b.x,b.y])}return o},i)));
  ck('each places a frame, a belt and a floor',built.every(b=>b.length===3));await wait(1200);const has=await Promise.all(all.map(p=>p.evaluate(L=>L.every(([t,x,y])=>STT[t]?STR.L.some(p=>p.x===x&&p.y===y):blds.some(b=>b.t===t&&b.x===x&&b.y===y)),built.flat())));ck('all twelve stand in all four worlds',has.every(Boolean),has);await same('still the same');
+ // a guest picks the start and the end of a belt (js/99-belt-route.js)
+ const bl=await all[1].evaluate(async()=>{const X=Math.round(P.x/S)-3,Z=Math.round(P.z/S);let at=null;for(let r=0;r<16&&!at;r++)for(const s of[1,-1]){const y=Z+s*r;let ok=true;for(let x=X;x<X+6;x++)for(let q=y-1;q<y+4;q++)if(canPlace('belt',x,q,0))ok=false;if(ok){at=[X,y];break}}if(!at)return null;
+  const at0=[P.x,P.z,P.yaw,P.pitch],tick=()=>new Promise(r=>setTimeout(r,350)),look=(x,z)=>{P.x=at[0]*S+4;P.z=at[1]*S+9;const e=eye();P.yaw=Math.atan2(e[0]-x,e[2]-z);P.pitch=Math.atan2(gY(x,z)-e[1],Math.hypot(x-e[0],z-e[2]));doAim()};
+  const A=[at[0]*2,at[1]*2],B=[A[0]+8,A[1]+4];setTool('belt');for(const p of[A,B]){look(p[0]+.5,p[1]+.5);actDown();await tick();look(p[0]+.5,p[1]+.5);actUp();await tick()}setTool('gun');[P.x,P.z,P.yaw,P.pitch]=at0;
+  return blds.filter(b=>b.t==='belt'&&b.lx>=A[0]&&b.lx<=B[0]&&b.ly>=A[1]&&b.ly<=B[1]).map(b=>[b.lx,b.ly,b.d])});
+ ck('a guest lays a belt by picking start and end',bl&&bl.length===13,bl&&bl.length);await wait(1200);{const h=await Promise.all(all.map(p=>p.evaluate(L=>(L||[]).every(([x,y,d])=>{const b=LG.get(y*LW+x);return b&&b.d===d}),bl)));ck('it stands the same in all four worlds',h.every(Boolean),h);await same('still the same after picking')}
  // a guest welds a frame from its own backpack and gives it a module
  const wd=await G[1].evaluate(([t,x,y])=>{const b=blds.find(b=>b.t===t&&b.x===x&&b.y===y);window.__b=b;P.x=(b.cx+3)*S;P.z=b.cy*S;pack={kit:4,motor:4,gear:4,wire:9,fe:9,cu:9,ic:5,rod:9};return b._n},built[2][0]);
  await G[1].evaluate(()=>new Promise(r=>{let n=0;const f=()=>{aim={hit:true,b:__b,t:3};ntBase1(__b);weld(__b,.17);if(++n>40||!__b.ghost){r()}else setTimeout(f,60)};window.__da=doAim;doAim=()=>{};f()}));
@@ -64,6 +72,13 @@ const srv=http.createServer((q,r)=>{let u=q.url.split('?')[0];if(u==='/')u='/ind
  // ---- enemies
  await G[2].evaluate(()=>{P.x=(hq.cx+38)*S;P.z=hq.cy*S;P.hp=100});await wait(500);const en=await H.evaluate(()=>{startWave();for(let i=0;i<5;i++){spawn('crawl',{cx:0,cy:0});const e=enemies[enemies.length-1],p=NT.pl.get(3);e.x=p.x/S+1.5+i*.4;e.y=p.z/S+1}return[waveN,enemies.length]});
  ck('the raid comes to all',(await Promise.all(G.map(p=>until(p,n=>waveN===n&&enemies.length>0,en[0],8000)))).every(Boolean));ck('they bite Dot, not the host',await until(G[2],()=>P.hp<100||P.dead>0,null,8000),await H.evaluate(()=>P.hp));
+ // equipment on a guest: a Mine, the Harpoon, a Repair charge
+ {const g=G[1],T0=await H.evaluate(()=>{const b=blds.find(b=>b.t==='fr1'&&!b.ghost&&b.hp===b.mhp);b.hp=b.mhp*.5;return b._n});await wait(1200);
+  await g.evaluate(i=>{for(const k of['eqmineb','eqpatch','eqharp'])EQ.kn[k]=EQ.own[k]=1;EQ.n={eqmineb:2,eqpatch:2};const b=NT.b.get(i);P.x=(b.x+b.fw+1)*S;P.z=(b.y+.5)*S;P.y=0;P.ground=true;eqWear('zap','eqharp');eqWear('belt','eqpatch');grItem()},T0);
+  ck('a guest\'s Repair charge mends on the host',await until(H,i=>{const b=NT.b.get(i);return b.hp>=b.mhp*.99},T0,6000));
+  await g.evaluate(()=>{P.x=hq.cx*S+60;P.z=hq.cy*S+60;P.y=0;P.ground=true;eqWear('belt','eqmineb');grItem()});ck('a guest\'s Mine lies for all',await until(H,()=>GR.m.length===1,null,5000)&&await until(G[0],()=>GR.m.length===1,null,5000));
+  await H.evaluate(()=>{GR.m=[]});ck('and is gone for all',await until(g,()=>!GR.m.length,null,6000));
+  const d=await g.evaluate(()=>{const e=enemies.find(e=>!e.dead&&EN[e.t].cost<2);if(!e)return null;P.x=e.x*S+16;P.z=e.y*S;const x=e.x;return[grDrag(e),e._n,x,e.x]});if(d&&d[0])ck('a guest\'s Harpoon drags an enemy on the host',await until(H,([,i,x])=>{const e=NT.e.get(i);return!e||e.x>x+.5},d,3000),d);else console.log('no small enemy to drag',d)}
  const k0=await H.evaluate(()=>kills);await G[2].evaluate(()=>{for(const e of enemies.slice(0,3))hurt(e,400,'zap')});ck('Dot kills three',await until(H,k=>kills>=k+3,k0,5000));await wait(800);const ec=await Promise.all(all.map(p=>p.evaluate(()=>enemies.length)));ck('dead for all',Math.max(...ec)-Math.min(...ec)<=2,ec);
  await H.evaluate(()=>{for(const e of enemies)e.dead=true;spawnQ=[];const b=blds.find(b=>b.t==='fr1'||b.t==='fr2');window.__v=b._n;destroy(b)});const v=await H.evaluate(()=>__v);ck('a lost machine is a wreck for all',(await Promise.all(all.map(p=>until(p,i=>!blds.some(b=>b._n===i)&&wrecks.size>0,v,5000)))).every(Boolean));await same('after the fight');
  // ---- the menu does not stop the others; the host's pause does
