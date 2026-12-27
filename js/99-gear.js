@@ -92,7 +92,8 @@ function grDecoy(){if(!eqHas('decoy')||!grFree())return;if(GR.dc>0){toast('The D
 function grWay(x0,z0,x,z){const X=Math.floor(x/S),Y=Math.floor(z/S),i=Y*W+X,b=grid.get(i);if(b&&!WALK[b.t]||rock.get(i)||plCross(x0/S,z0/S,x/S,z/S))return false;return Math.abs(gY(x,z)-gY(x0,z0))<.7&&rgLiq(x,z)<.4}
 // it marches ahead; at an obstacle, or too far from where it started, it turns on the spot until the way is free. On a floor above ground it marks time
 function grMarch(d,dt){d.ox=d.ox??d.x;d.oz=d.oz??d.z;if(d.y>.3)return;const v=(x,z)=>grWay(d.x,d.z,x,z),a=q=>[d.x-Math.sin(d.h)*q,d.z-Math.cos(d.h)*q],[ax,az]=a(1.1),far=(x,z)=>Math.hypot(x-d.ox,z-d.oz),out=far(ax,az)>GR.DW&&far(ax,az)>far(d.x,d.z);
- if(out||!v(ax,az)){d.s=d.s||(Math.sin(d.x*7+d.z*3)>0?1:-1);d.h+=d.s*dt*2.2;return}d.s=0;d.h+=Math.sin(d.t*1.3)*dt*.35;const[x,z]=a(GR.DV*dt);d.x=x;d.z=z}
+ // d.s the way it turns, kept until it has walked freely for two seconds, so that a corner can't trap it; d.tn a little further round than just free
+ if(out||!v(ax,az)&&grWay(d.x,d.z,d.x,d.z)){d.s=d.s||(Math.sin(d.x*7+d.z*3)>0?1:-1);d.fr=0;d.tn=.25}if(d.tn>0){d.tn-=dt;d.h+=d.s*dt*2.2;return}if((d.fr=(d.fr||0)+dt)>2)d.s=0;d.h+=Math.sin(d.t*1.3)*dt*.35;const[x,z]=a(GR.DV*dt);d.x=x;d.z=z}
 {const _u=updEnemy;updEnemy=function(e,dt){const s=EN[e.t];if(!GR.D.length||!s||e.core)return _u.apply(this,arguments);let d=null,D=GR.DR/S;for(const q of GR.D){const w=Math.hypot(q.x/S-e.x,q.z/S-e.y);if(w<=D){D=w;d=q}}if(!d)return _u.apply(this,arguments);const x=d.x/S,y=d.z/S;if(!s.fly&&plCross(e.x,e.y,x,y))return _u.apply(this,arguments);
   if(e.hit>0)e.hit-=dt;if(D<1.1+s.r){e.ac-=dt;e.hd=Math.atan2(y-e.y,x-e.x);if(e.ac<=0){e.ac=s.rate;d.hp-=s.dmg}return}
   if(!s.fly){const i=Math.floor(e.y+(y-e.y)/D*.8)*W+Math.floor(e.x+(x-e.x)/D*.8),b=enB(i);if(rock.get(i))return _u.apply(this,arguments);if(b)return bite(e,b,dt)}moveTo(e,x,y,dt)}}
