@@ -144,7 +144,8 @@ function ntHear(p,m){p.seen=performance.now();
  if(m.t==='p'){for(const[i,k]of['x','y','z','yaw','pitch','dead','hp'].entries())p[k]=ntN(m.v[i]);p.sel=m.s;p.ground=!!m.g;return}
  if(m.t==='me'){if(m.v&&m.v.P){m.v.id=p.pid;m.v.name=p.name;p.mem=NT.mem[p.pid]=m.v}return}
  if(m.t==='o'&&!p.new){p.no=[];NT.quiet++;try{for(const[k,...a]of m.o)if(Object.prototype.hasOwnProperty.call(NT_DO,k))try{NT_DO[k](p,...a)}catch(e){console.warn('from',p.name,k,e.stack)}}finally{NT.quiet--}p.ack=m.s;if(p.no.length)p.link.send({t:'r',o:p.no})}}
-function ntJoined(c){let p=null;c.on('open',()=>{const link=ntLink(c,m=>{if(p)return ntHear(p,m);if(m.t!=='hi')return;const no=w=>{link.send({t:'no',w});setTimeout(()=>link.close(),1500)};
+// once: a browser may say twice that a connection is open, and then everything that guest did counted double (the lost gears of v2.96)
+function ntJoined(c){let p=null;c.once('open',()=>{const link=ntLink(c,m=>{if(p)return ntHear(p,m);if(m.t!=='hi')return;const no=w=>{link.send({t:'no',w});setTimeout(()=>link.close(),1500)};
    if(m.v!==VER)return no('v'+'er:'+VER);const pid=ntClean(m.id).slice(0,24),old=ntNear().find(q=>q.pid===pid);if(old){old.on=false;old.link.close();NT.pl.delete(old.i)}if(!started)return no('wait');if(ntNear().length>=NT.max-1)return no('full');
    let i=1;while(NT.pl.has(i))i++;p={i,pid,link,on:true,new:true,name:ntClean(m.name||'').trim().slice(0,16)||'Player '+(i+1),x:P.x,y:0,z:P.z,yaw:0,pitch:0,dead:0,hp:100,ack:0,no:[],seen:performance.now(),mem:NT.mem[pid]||null};NT.pl.set(i,p);
    if(p.mem&&p.mem.P){p.x=ntN(p.mem.P.x);p.z=ntN(p.mem.P.z)}toast(ntEsc(p.name)+' has joined');ntAll({t:'who',who:ntWho(),say:p.name+' has joined'},p);ntMenu()},
@@ -162,7 +163,7 @@ const ntUrl=()=>location.origin+location.pathname+location.search+'#join='+NT.co
 function ntJoin(code){NT.role='g';NT.code=code;NT.t0=performance.now();ntClock();ntCard('Looking for the game…');return ntLoad().then(ntTry,()=>ntCard('Could not load the co-op code. Reload the page to try again.',1))}
 function ntTry(){let done=false;const q=NT.peer=ntPeer(),again=w=>{if(done)return;done=true;try{q.destroy()}catch(e){}NT.up=false;NT.link=null;if(NT.end)return;if(performance.now()-NT.t0>60000)return ntCard(w||'The game cannot be reached. Is the host still playing? Some networks also block direct connections between players.',1);ntCard(NT.had?'Connection lost. Trying again…':'Looking for the game…');setTimeout(ntTry,3000)};
  const to=setTimeout(()=>{if(!NT.link)again()},15000);
- q.on('open',()=>{const c=q.connect(NT_PRE+NT.code,{reliable:true,serialization:'raw'});c.on('open',()=>{clearTimeout(to);NT.heard=performance.now();NT.link=ntLink(c,m=>{NT.heard=performance.now();
+ q.once('open',()=>{const c=q.connect(NT_PRE+NT.code,{reliable:true,serialization:'raw'});c.once('open',()=>{clearTimeout(to);NT.heard=performance.now();NT.link=ntLink(c,m=>{NT.heard=performance.now();
    if(m.t==='world'){NT.q=[];ntEnter(m)}else if(m.t==='no'){NT.end=true;ntCard(m.w==='full'?'This game is full: four can play together.':m.w==='wait'?'The host has not started playing yet. Reload the page in a moment.':'The host plays '+ntClean(m.w).slice(4)+', you have '+VER+'. Both reload the page, then try again.',1)}
    else if(m.t==='bye'){NT.end=true;NT.up=false;ntCard('The host has closed the game.',1)}else NT.q.push(m)},()=>{if(NT.up)NT.t0=performance.now();again()});NT.link.send({t:'hi',v:VER,id:ntPid(),name:ntName()})})});
  q.on('error',e=>{if(e.type==='peer-unavailable'||!NT.link)again(e.type==='browser-incompatible'?'This browser cannot connect players.':'')})}
