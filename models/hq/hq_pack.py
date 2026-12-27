@@ -28,7 +28,7 @@ for s,t in(('anvil','hqhull'),('hammer','hammer')):
     save(f'tx/{t}_c.jpg',H(c));save(f'tx/{t}_n.jpg',H(np.concatenate([L('normal')[...,:2],r],2)));save(f'tx/{t}_m.jpg',H(np.concatenate([met,(L('glow')[...,:1]>.5).astype(np.float32),L('ao')[...,:1]],2)),True)
     z=np.load(D+'meshes.npz')
     if s=='hammer':
-        m,b=pack(z,['hammer'],5);open(ROOT+'js/99-hammer-data.js','w',newline='\n').write('// the Hammer at a fifth of its size, one side (the game mirrors it), made in Blender by models/hq/game.py and hq_pack.py: 16 bytes per corner, metres, z up\nHAM_MESH=['+json.dumps(m,separators=(',',':'))+',"'+base64.b64encode(b).decode()+'"];\n')
+        m,b=pack(z,['hammer','podf','podr'],5);open(ROOT+'js/99-hammer-data.js','w',newline='\n').write('// the Hammer at a fifth of its size, one side (the game mirrors it): body, front pod, rear pod, made in Blender by models/hq/game.py and hq_pack.py: 16 bytes per corner, metres, z up\nHAM_MESH=['+json.dumps(m,separators=(',',':'))+',"'+base64.b64encode(b).decode()+'"];\n')
     else:
         old=open(ROOT+'js/37-hq-data.js').read();M=json.loads(re.search(r'const HQM=(\{.*?\}),HQB64',old)[1]);B=base64.b64decode(re.search(r'HQB64="([^"]+)"',old)[1]);o,n=M['hqbay'][0];bay=B[o:o+n*16];m,b=pack(z,['anvil','door','doorlow','intake'],2)
         open(ROOT+'js/37-hq-data.js','w',newline='\n').write('// the Anvil (HQ) and its bay, made in Blender (models/hq/game.py, hq_pack.py; the bay by hq_pavilion/scripts): 16 bytes per corner, positions at half size. hqhull = one side of the hull, door, low door, intake; hqbay = bay (the workbench is in 67-fab-data.js)\nconst HQM='+json.dumps({'hqhull':m,'hqbay':[[len(b),n]]},separators=(',',':'))+',HQB64="'+base64.b64encode(b+bay).decode()+'";\n')

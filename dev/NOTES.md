@@ -1116,3 +1116,30 @@ Test: node dev/world-test.js [dir] [screenshot prefix].
 - Saves from before the Imp get two of them (`crew.imp` marks newer ones).
 - A Route now moves one item a trip, so it is a stopgap, not a belt.
 - Tests: dev/crew-test.js, dev/tutorial-test.js (new step `imp` after the second ore), pictures dev/imp-shots.js.
+
+## v2.86 – the Rock bit on the Zapper (Drill head look B, picked Dec 26 [gospel]; how it sits on the tool is [slop])
+- js/99-bit.js wraps zapParts: with eqHas('mine') the nozzles are left out and a head with three rolling cones stands on a telescope in the core's bore, drawn in between the arms, run out to mine. BIT.IDLE and BIT.MINE replace ZP.SH.idle and .mine while it is worn, so new poses must leave 1.25 dm of room round the axis up to x = 2.8.
+- Art: models/equipment/scripts/bit.py, bit_bake.py (on the CPU, 70 s), bit_pack.py, then bit.jsx in Photoshop on the PC; tx/eqbit_c/n/m.jpg, js/99-equipment-data.js.
+
+## The Hammer's engines (v2.87)
+- [gospel] "Do engines turn realistically to control dropship's motion? Make way bigger jet blasts and dust." How they do it is [slop].
+- The four thruster boxes are meshes of their own (hammerb front, hammerc rear; `part` in models/hq/options/round3.py), each on a round bearing at the end of its arm, axis across the ship. HAM_POD holds the bearings: change them with the model.
+- hamSteer(q, dt) in js/99-hammer.js works the swing (HAM.st.tl, + pushes forward) and throttle (HAM.st.th) out of how the pose really moves: speeding up + weight + drag, left and right apart to turn, harder on one side or end to roll or pitch. Any new flight only has to move the pose and call hamJets. A jump in place starts it afresh. Wreck: HAM_HANG.
+- Flames: tx/fx_plume0..2.png, a gas volume rendered in Blender (models/plume/plume.py) and finished in Photoshop (plume.jsx). hamFlame sprites carry `ham` and are replaced on every picture, so brightness does not depend on the frame rate.
+- Dust: every blast that meets the ground drives puffs out in a ring (hamDust, `d` in a WFX puff = how fast it slows down). Less on phones, while it hovers over the Anvil, towards the camera, and in the opening before the arm strikes (pose.haze).
+
+## The opening from space (v2.88)
+Asked for by the user: a massive mothership, a few shots of entering the atmosphere with turbulence, no turn before the Anvil is cleared, full afterburner only when the turn is almost done, an arm that is far bigger, further away and only grazes the Hammer, and sounds. The shots, times and looks are Claude's.
+- js/99-mothership.js draws the first MSH.len = 25 s itself (F.space in 99-ship.js returns true, the world is not drawn). MSH.cut are its cuts, MSH_CUE its sounds. Over the ground times count from F.sp.
+- While the opening waits for its models and sounds, the landing place is drawn behind the black (F.warm), so that the cut to the ground does not stutter. When the wait ends F.t is put back to 0.
+- The mothership: models/mothership/mothership.py (`pack <js>`), hull detail tile.py, clouds cloud.py, finished in Photoshop (tile.jsx, make_tile.ps1). `outward()` turns every piece to its open side by casting rays: use it when pieces are built from loose faces.
+- The ground part (99-hammer.js): hamUpW(t) is the path, HAM_HIT the moment of the graze, HAM_ARMK the size of the arm, HAM_ARMP where its flank passes the Hammer. FOGK thins the fog while the view goes far up; anything that sets it must put it back to 1.
+- Sounds: models/mothership/sound/r_intro.py, a recipe file for the sound tools (kit.py, make.py, render.py on the PC). Only the finished mixes are in snd/. `late:1` in SFX loads a sound last; sndNow(names) fetches some ahead of all others.
+- dev/hammer-test.js runs the opening with the drawing switched off between pictures and checks the order of the sounds, where the turn starts and when the afterburner is full.
+
+## The mothership, second design (v2.89)
+Asked for by the user: "too close to a Heighliner - cross it with Nostromo and WH40k cathedral ship. Bigger", and the Anvil was missing from some shots.
+- models/mothership/mothership.py is new: 1 unit = 250 m, 15 km long, the great door at x = XM (50). Materials: 0 hull, 1 trim, 2 dark, 3 inside of the door, 4 lamps and windows, 5 bronze roofs, 6 ribs inside the door. Solids made with `conv=True` face away from their middle, all other pieces are turned by outward(): a surface that others cover closely must be a conv one, or it turns inside out and looks black.
+- The hull shader makes the windows: storeys and bays with lights of their own, blended to an even glow far away. The hull tile is used twice, at 160 m and at 825 m.
+- MSH.len is 28 s with one more shot (MSH.cut), so everything over the ground comes 3 s later. Times there count from F.sp / MSH.len, never from F.t.
+- mshAnvil(q) puts the HQ's own parts into the Hammer's hold in space and in the air. The Anvil's doors stayed open during the landing because their time was counted from F.t; fixed.

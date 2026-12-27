@@ -61,7 +61,8 @@ def half(objs,name):
     bmesh.ops.delete(bm,geom=[f for f in bm.faces if f.calc_area()<1e-7],context='FACES')
     me=bpy.data.meshes.new(name);bm.to_mesh(me);bm.free();[me.materials.append(q) for q in mats];o=bpy.data.objects.new(name,me);bpy.context.scene.collection.objects.link(o)
     me.polygons.foreach_set('use_smooth',[True]*len(me.polygons));me.set_sharp_from_angle(angle=math.radians(34));return o
-OBS.append(half(s.objs,'anvil' if SET=='anvil' else 'hammer'))
+OBS.append(half([o for o in s.objs if not o.get('part')],'anvil' if SET=='anvil' else 'hammer'))
+if SET=='hammer':OBS+=[half([o for o in s.objs if o.get('part')==n],n) for n in('podf','podr')] # the swivelling thruster boxes
 for o in s.objs:bpy.data.objects.remove(o)
 if SET=='anvil':
     want=['door','doorlow','intake']
@@ -97,7 +98,7 @@ for o in OBS:
 np.savez(D+'bake/meshes.npz',**out)
 # ---- bake; the whole ship shades itself, so its other half stands beside it ----
 mate=OBS[0].copy();mate.matrix_world=M.Scale(-1,4,V((0,1,0)));scn.collection.objects.link(mate)
-for i,o in enumerate(OBS[1:]):o.matrix_world=M.Translation((60+30*i,0,0))
+for i,o in enumerate(OBS[1:] if SET=='anvil' else []):o.matrix_world=M.Translation((60+30*i,0,0))
 scn.render.engine='CYCLES';scn.cycles.device='CPU';scn.cycles.use_denoising=False;scn.world=scn.world or bpy.data.worlds.new('w');scn.world.light_settings.distance=1.6;used={q for o in OBS for q in o.data.materials if q}
 for q in used:print('RES mat',q.name,[n.type for n in q.node_tree.nodes if n.type.startswith('BSDF') or n.type=='EMISSION'],flush=True)
 def bake(nm,ty,spp):

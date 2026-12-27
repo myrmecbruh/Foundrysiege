@@ -11,7 +11,7 @@ const srv=http.createServer((q,r)=>{let u=decodeURIComponent(q.url.split('?')[0]
  await pg.goto(`http://localhost:${srv.address().port}/`,{waitUntil:'domcontentloaded',timeout:90000});await pg.waitForFunction(()=>typeof TXL!=='undefined'&&TXL.on,null,{timeout:120000,polling:200});
  const mb=sum();ck('fetched before you can start, MB (js as gzip)',mb<62,mb.toFixed(1));
  const E=f=>pg.evaluate(f);
- const a=await E(()=>{document.getElementById('go').click();paused=true;tier=3;for(const k in WB)inv[k]=999;const need=['frame','belt','curve','port_in','port_out','drill','power','furnace','gun','hqhull','hqbay','zapper','fab'];
+ const a=await E(()=>{document.getElementById('go').click();flyStop();paused=true;tier=3;for(const k in WB)inv[k]=999;const need=['frame','belt','curve','port_in','port_out','drill','power','furnace','gun','hqhull','hqbay','zapper','fab'];
   let f=null;for(let a=0;a<200&&!f;a++)f=place('gen',Math.floor(hq.cx)-10+a%20,Math.floor(hq.cy)+7+(a/20|0),0,true);if(f){P.x=f.cx*S;P.z=(f.cy+5)*S}if(f){f.ghost=0;f.paid=1;f.mods.forEach(q=>{q.ghost=0;q.paid=1});frameCalc(f)}render(time,.03);render(time,.03);return{miss:need.filter(k=>!TXR.tex[k]),gen:!!f,n:TXL.n,run:Object.values(TXL.j).filter(j=>j.st).map(j=>j.name)}});
  ck('what stands there at the start is there',!a.miss.length&&a.gen,a.miss);ck('a machine you place is fetched at once',a.run.includes('gencore'),a.run);
  if(shot)await pg.screenshot({path:shot+'_start.png'});

@@ -5,8 +5,8 @@
 // It lies HAM.R tiles out, on a block of land kept flat and free like the enemy core's. hamAt() = its middle in tiles. Saved: END.ham {seen, up: repaired, clr: when its guards were last beaten}, terrain.hk.
 const HAM={R:400,k:0,key:'',at:null,pose:null,wreck:null,lift:null,see:110,sleep:75,share:.22,least:7,cap:45,back:900,fit:7,reach:9,p:0,g:null,smk:0,said:-9,ok:false,arm:false,err:0};
 let HAM_MESH,HAM_ARM;
-// lifting rockets and jets: [x, across, height], one side
-const HAM_LIFT=[[8.7,8.46,1.5],[-9.6,8.6,3.6]],HAM_JET=[[-15.6,1.2,6.1,1]];
+// its four thruster boxes swivel on their bearings (parts hammerb = front, hammerc = rear): HAM_POD = bearing [x, across, height] of one side, leaning by HAM_LEAN; the nozzle hangs HAM_NOZ below it. HAM_JET: the tail engines [x, across, height, size]
+const HAM_LEAN=[Math.sin(.14),Math.cos(.14)],HAM_POD=[[8.7,8.778,3.698],[-9.6,8.928,5.798]],HAM_NOZ=2.3,HAM_JET=[[-15.6,1.2,6.1,1]],HAM_HANG=[.52,-.38,.8,-.62];
 // ---- where it lies ----
 function hamSpot(seed,k){const c=coreAt(),a=Math.atan2(c[1]-HH/2,c[0]-HW/2)+PI*(.45+1.1*hash(Math.abs(seed)%99991+911))+k*.7,B=2*CS;return[(Math.floor((HW/2+Math.cos(a)*HAM.R)/B)+.5)*B,(Math.floor((HH/2+Math.sin(a)*HAM.R)/B)+.5)*B]}
 function hamAt(){const k=mapSeed+','+CORE.k+','+HAM.k;if(HAM.key!==k){HAM.key=k;HAM.at=hamSpot(mapSeed,HAM.k)}return HAM.at}
@@ -26,13 +26,45 @@ const hamGoal=()=>{const n=shpFit();return hamSt().seen?'The Hammer: '+n+' of 3 
 // its three axes in the world: forward, across (the model's +y), up
 function hamAxes(q){const cy=Math.cos(q.yaw),sy=Math.sin(q.yaw),cp=Math.cos(q.pitch),sp=Math.sin(q.pitch),cr=Math.cos(q.roll),sr=Math.sin(q.roll),F=[cy*cp,sp,sy*cp],U=[-cy*sp,cp,-sy*sp],R=[-sy,0,cy];return[F,R.map((v,i)=>v*cr+U[i]*sr),U.map((v,i)=>v*cr-R[i]*sr)]}
 const hamP=(q,M,a)=>q.p.map((v,i)=>v+M[0][i]*a[0]+M[1][i]*a[1]+M[2][i]*a[2]);
-function hamPut(q){if(!HAM.ok||!TXR.tex.hammer)return false;const[F,R,U]=q.M=hamAxes(q);for(const s of[1,-1])txPut('hammera',[...F.map(v=>v*5),...R.map(v=>v*5*s),...U.map(v=>v*5),...q.p],1,q.dm?q.heat||0:Math.max(.35,q.main||0),0,q.dm?12+q.dm:0);return true}
-// flames of its rockets and jets, dust below while it is low
-function hamJets(q,dt){const M=q.M||hamAxes(q),C=[1,.6,.26],E=[1,.92,.72],k=q.k||0,m=q.main||0,g=gY(q.p[0],q.p[2]),low=Math.max(0,1-(q.p[1]-g)/22);SPT=1;
- try{if(zhReady())for(const s of[1,-1]){if(k>.03)for(const[x,y,z]of HAM_LIFT)for(const[w,c]of[[.75,C],[.4,E]])mfJet('mz_jet',hamP(q,M,[x,y*s,z]),M[2].map(v=>-v),4.6*k*(.85+zhR()*.3),w*(.5+.5*k),c,.95,.05);
-   if(m>.03)for(const[x,y,z,r]of HAM_JET)for(const[w,c]of[[1.05,C],[.55,E]])mfJet('mz_jet',hamP(q,M,[x,y*s,z]),M[0].map(v=>-v),7*r*m*(.85+zhR()*.3),w*r*(.5+.5*m),c,.95,.05)}
-  if(k>.03)dlHold(hamP(q,M,[0,0,-1]),30,C,3.2*k*(.9+zhR()*.2));if(m>.1)dlHold(hamP(q,M,[-17,0,6]),24,C,4*m)}finally{SPT=0}
- q.n=(q.n||0)+dt*38*k*low;const b=Math.max(.2,Math.min(1,.18+.82*(EF.day??1)));while(q.n>1){q.n--;const a=Math.random()*6.283,v=wrR(4,12)*k*low,c=wrR(.26,.36)*b;wfxAdd(0,q.p[0]+wrR(-8,9)+Math.cos(a)*2,wrR(.3,.9),q.p[2]+wrR(-2.5,2.5)+Math.sin(a)*2,Math.cos(a)*v,wrR(.3,1.4),Math.sin(a)*v,wrR(1.6,2.8),wrR(.8,1.4),wrR(2.4,4.2),[c,c*.8,c*.64])}}
+// where box n (0 front, 1 rear) of side s pushes when it is swung by a (to the front +), in the model's own axes
+const hamUp=(s,a)=>[Math.sin(a),HAM_LEAN[0]*s*Math.cos(a),HAM_LEAN[1]*Math.cos(a)];
+function hamPut(q){if(!HAM.ok||!TXR.tex.hammer)return false;const M=q.M=hamAxes(q),[F,R,U]=M,g=q.dm?q.heat||0:Math.max(.35,q.main||0),h=q.dm?12+q.dm:0,T=q.dm&&!q.heat?HAM_HANG:q.dm&&HAM.wreck===q?HAM_HANG:HAM.st?HAM.st.tl:[0,0,0,0],[n,c]=HAM_LEAN;
+ for(const s of[1,-1]){txPut('hammera',[...F.map(v=>v*5),...R.map(v=>v*5*s),...U.map(v=>v*5),...q.p],1,g,0,h);
+  for(const e of[0,1]){const t=T[e*2+(s<0)],C=Math.cos(t),N=Math.sin(t),o=HAM_POD[e], // turned about the bearing's axis (0, c, -n): the three columns, then the bearing stays where it is
+   X=[C,-N*n,-N*c],Y=[N*n,c*c*(1-C)+C,-c*n*(1-C)],Z=[N*c,-c*n*(1-C),n*n*(1-C)+C],w=v=>F.map((f,i)=>f*v[0]+R[i]*s*v[1]+U[i]*v[2]),d=o.map((v,i)=>v-X[i]*o[0]-Y[i]*o[1]-Z[i]*o[2]);
+   txPut(e?'hammerc':'hammerb',[...w(X).map(v=>v*5),...w(Y).map(v=>v*5),...w(Z).map(v=>v*5),...w(d).map((v,i)=>v+q.p[i])],1,g,0,h)}}
+ return true}
+// ---- steering: the boxes swing and throttle to give the push its movement needs. The force is worked out from how it really moves: speeding up + holding its weight + air drag, turning by swinging left and right apart, rolling and pitching by pushing harder on one side or end ----
+const HAM_ANG=['yaw','pitch','roll'],angD=(a,b)=>{const d=(a-b)%(2*PI);return d>PI?d-2*PI:d<-PI?d+2*PI:d};
+function hamSteer(q,dt){let s=HAM.st;const A=HAM_ANG.map(k=>q[k]||0);if(!s||Math.hypot(...q.p.map((v,i)=>v-s.p[i]))>8+130*dt)s=HAM.st={p:q.p.slice(),A,v:null,a:[0,0,0],w:[0,0,0],b:[0,0,0],tl:HAM.lift?HAM_HANG.slice():[0,0,0,0],th:[0,0,0,0],n:[0,0,0,0],t:Math.random()*9,age:0};
+ if(!(dt>0))return s;s.t+=dt;s.age+=dt;const f=n=>1-Math.exp(-dt*n),v=q.p.map((x,i)=>(x-s.p[i])/dt),w=A.map((x,i)=>angD(x,s.A[i])/dt);s.p=q.p.slice();s.A=A;
+ if(!s.v)s.v=v;else{const o=s.v,W=s.w;s.v=o.map((x,i)=>x+(v[i]-x)*f(12));s.a=s.a.map((x,i)=>x+(Math.max(-30,Math.min(30,(s.v[i]-o[i])/dt))-x)*f(6));s.w=W.map((x,i)=>x+(w[i]-x)*f(12));s.b=s.b.map((x,i)=>x+(Math.max(-4,Math.min(4,(s.w[i]-W[i])/dt))-x)*f(6));if(s.age<.35)s.a=s.b=[0,0,0]}
+ const M=q.M||hamAxes(q),m=q.main||0,G=[s.a[0]+s.v[0]*.12,s.a[1]+9.8+s.v[1]*.1,s.a[2]+s.v[2]*.12],on=i=>G[0]*M[i][0]+G[1]*M[i][1]+G[2]*M[i][2],fx=on(0)*(1-.35*m),fu=Math.max(4,on(2)),base=Math.atan2(fx*1.7,fu),up=fu/9.8;
+ for(let i=0;i<4;i++){const e=i<2?1:-1,d=i%2?-1:1,n=s.t*(1.7+i*.23)+i*2.1;let t,h;
+  if(q.dm){t=1.25*Math.sin(s.t*(5+i*1.3)+i*2);h=i===2?0:Math.max(0,Math.sin(s.t*(17+i*5)+i))*(Math.random()<.75?1.1:0)} // hit: they flail and sputter, one is out
+  else{t=base-d*(s.b[0]*.9+s.w[0]*.45)+.045*Math.sin(n)+.03*Math.sin(n*2.3);h=(q.k||0)*Math.max(.3,Math.min(1.8,.35+.65*up+d*(s.b[2]*.35+s.w[2]*.12)+e*(s.b[1]*.6+s.w[1]*.25)+.05*Math.sin(n*1.9)))}
+  t=Math.max(-1,Math.min(1,t));const mx=(q.dm?7:1.9)*dt;s.tl[i]+=Math.max(-mx,Math.min(mx,(t-s.tl[i])*f(9)));s.th[i]+=(h-s.th[i])*f(q.dm?30:8)}
+ return s}
+// ---- one flame: a rendered plume (models/plume) from the nozzle p along ax, l long; all of them are thrown out and lit anew for every picture, so they are as bright at any speed ----
+const HAM_T=.2,hamLit=()=>{const L=ZH.sp;L[L.length-1].ham=1};
+function hamFlame(p,ax,l,h){const at=n=>p.map((v,i)=>v+ax[i]*n),t=HAM_T,j=(time*24+p[0]*3|0)%3,F=(k,n,L,w,c,a)=>{mfJet('plume'+k,at(n+L/2),ax,L,w,c,a,t);hamLit()};
+ F(j,-.1,l*(.93+zhR()*.14),l*.235*(.95+zhR()*.1),[1,.84,.7],.62*h);F((j+1)%3,-.1,l*.55,l*.1,[1,.9,.78],.5*h);zhSp('flash','b',at(.25),[0,0,0],1.5+.09*l,[1,.7,.4],.5*h,t,true,0);hamLit()}
+// a puff that is blown out along the ground and slows down
+function hamDust(x,z,vx,vz,vy,t,a,b,c,d){const n=WFX.a.length;wfxAdd(0,x,wrR(.3,1),z,vx,vy,vz,t,a,b,c);if(WFX.a.length>n)WFX.a[n].d=d}
+// flames of its rockets and jets, what they do to the ground, light, dust
+function hamJets(q,dt){const M=q.M||hamAxes(q),k=q.k||0,m=q.main||0,s=hamSteer(q,dt),W=[1,.6,.26],E=eye(),full=(q.over?.4:q.haze??1)*(SMALL?.4:1),day=Math.max(.34,Math.min(1,.18+.82*(EF.day??1)));q.n=q.n||0;SPT=1;
+ try{const Z=zhReady(),lit=[[],[]];if(Z&&dt>0)ZH.sp=ZH.sp.filter(p=>!p.ham);
+  for(let i=0;i<4;i++){const h=s.th[i];if(h<.04)continue;const d=i%2?-1:1,o=HAM_POD[i>>1],u=hamUp(d,s.tl[i]),N=hamP(q,M,[o[0]-u[0]*HAM_NOZ,o[1]*d-u[1]*HAM_NOZ,o[2]-u[2]*HAM_NOZ]),ax=[0,1,2].map(j=>-(M[0][j]*u[0]+M[1][j]*u[1]+M[2][j]*u[2])),b=Math.min(1.25,.45+.7*h),L=17*b;
+   if(Z&&dt>0)hamFlame(N,ax,L,Math.min(1.15,.55+.6*h));lit[i>>1].push([N.map((v,j)=>v+ax[j]*4),h]);
+   // where the blast meets the ground: it splashes out flat, glows, and drives dust and grit away in a ring
+   if(ax[1]>-.3)continue;const g0=gY(N[0],N[2]),D=(N[1]-g0)/-ax[1];if(D>34||D<0)continue;const X=N[0]+ax[0]*D,Y=N[2]+ax[2]*D,g=gY(X,Y),near=Math.max(0,1-D/L),str=Math.min(1.3,h)*(1-D/34);
+   if(Z&&dt>0&&near>.02){const t=HAM_T;zhSp('flash','fl',[X,g+.15,Y],[0,0,0],(3+5*near)*b,[1,.55,.22],.6*near,t,true,0);hamLit();for(let j=0;j<(SMALL?2:4);j++){const a=zhR()*6.283,l=(2.5+5.5*near)*(.6+zhR()*.7),A=[Math.cos(a),.1,Math.sin(a)];mfJet('plume'+j%3,[X+A[0]*l*.5,g+.35+l*.05,Y+A[2]*l*.5],A,l,l*.3,[1,.8,.62],.36*near,t);hamLit()}}
+   s.n[i]+=Math.min(dt,.05)*52*str*full;while(s.n[i]>1){s.n[i]--;const a=Math.random()*6.283,ca=Math.cos(a),sa=Math.sin(a),v=wrR(13,30)*(.35+.75*str),dx=E[0]-X,dz=E[2]-Y,dl=Math.hypot(dx,dz)||1,to=(ca*dx+sa*dz)/dl;if(to>.35&&Math.random()<.35+.7*to)continue; // most of what would blow into our face is left out
+    const c=wrR(.4,.56)*day,big=wrR(.8,1.25);hamDust(X+ca*2+ax[0]*D*.1,Y+sa*2,ca*v+ax[0]*9,sa*v+ax[2]*9,wrR(.3,1.5),wrR(1.5,3.1),1.4*big,wrR(4.2,7.4)*big*(.6+.4*str),[c,c*.8,c*.63],wrR(1.1,1.7));
+    if(Z&&Math.random()<.5){const w=wrR(16,34)*str;zhSp('spark','st',[X+ca*1.5,g+.3,Y+sa*1.5],[ca*w,wrR(1.5,7),sa*w],wrR(.1,.22),near>.2&&Math.random()<.4?[1,.6,.25]:[.42*day,.33*day,.26*day],1,wrR(.4,1),near>.2,0,.7)}}}
+  if(Z&&dt>0&&m>.03)for(const e of[1,-1])for(const[x,y,z,r]of HAM_JET)hamFlame(hamP(q,M,[x,y*e,z]),M[0].map(v=>-v),24*r*(.35+.65*m),.45+.75*m);
+  for(const l of lit)if(l.length){const n=l.length,h=l.reduce((v,x)=>v+x[1],0)/n;dlHold([0,1,2].map(i=>l.reduce((v,x)=>v+x[0][i],0)/n),46,W,6.5*Math.min(1.2,h)*(.88+zhR()*.24))}
+  if(m>.1)dlHold(hamP(q,M,[-20,0,6]),42,W,7*m)}finally{SPT=0}}
 // puffs at a true height
 const hamPuff=(k,p,v,t,a,b,c)=>wfxAdd(k,p[0],p[1]-gY(p[0],p[2]),p[2],...v,t,a,b,c);
 // ---- the wreck: on its belly, nose dug in, one side low ----
@@ -44,7 +76,7 @@ const hamThere=()=>!!grid&&RG.on&&!shpUpNow()&&!HAM.lift;
 function hamPush(x,z,r){const c=hamAt(),u=Math.cos(hamYaw()),v=Math.sin(hamYaw());for(const[a,b,R]of HAM_SOLID){const X=c[0]*S+u*a-v*b,Z=c[1]*S+v*a+u*b,dx=x-X,dz=z-Z,l=Math.hypot(dx,dz),q=R+r;if(l<q){x=X+(l>.01?dx/l:1)*q;z=Z+(l>.01?dz/l:0)*q}}return[x,z]}
 {const _m=movePlayer;movePlayer=function(dt){_m(dt);if(P.dead<=0&&hamThere()&&hamOff(P.x/S,P.z/S)<14)[P.x,P.z]=hamPush(P.x,P.z,.45)};
  const _p=canPlace;canPlace=function(t,x,y,d){if(!shpUpNow()&&RG.on&&hamOff(x+1,y+1)<11)return'Too close to the Hammer';return _p.apply(this,arguments)};
- const _d=drawFoes;drawFoes=function(){if(HAM.foe&&FOE.K.tide)foeAdd('tide',...HAM.foe);return _d.apply(this,arguments)};
+ const _d=drawFoes;drawFoes=function(){if(HAM.foe&&FOE.K.tide)foeAdd('tide',...HAM.foe);if(HAM.drops&&SHP.fly&&FOE.K.drop0){const q=HAM.pose,M=q&&hamAxes(q);for(const d of HAM.drops){const p=d.v?d.p:q&&hamP(q,M,d.on);if(p&&p[1]>gY(p[0],p[2])-1)foeAdd('drop'+d.k,p[0],p[1]-gY(p[0],p[2]),p[2],d.s*9,d.v?1:.45,0,0,0,0,-d.s)}}return _d.apply(this,arguments)};
  const _h=hqDraw;hqDraw=function(){_h.apply(this,arguments);if(HAM.pose)hamPut(HAM.pose);if(HAM.wreck)hamPut(HAM.wreck)}}
 // ---- every frame outside a scene: the Hammer overhead, the wreck, its smoke ----
 function hamTick(dt){HAM.foe=null;const H=HAM,c=hamAt(),x=c[0]*S,z=c[1]*S,d=Math.hypot(x-P.x,z-P.z);
@@ -81,40 +113,52 @@ const hamSay=(t,bad)=>{if(time<HAM.said+4&&time>=HAM.said)return;HAM.said=time;t
   const L=hamGd().length;if(L){hamSay('The Tide still holds it: '+L+' pillager'+(L>1?'s':'')+' left',1);return _f.apply(this,arguments)}const N=hamNext();if(!N){hamSay(hamNeed(),1);return}
   zapFire('weld',t);P.kick=1;const e=eye(),d=fwd(),p=e.map((v,i)=>v+d[i]*t);HAM.p+=.17/HAM.fit;if(Math.random()<.5)burst(p[0]/S,p[2]/S,p[1]-gY(p[0],p[2]),2,'spark',3);if(HAM.p<1)return;HAM.p=0;const[k]=N;if(!--pack[k])delete pack[k];(END.fit=END.fit||{})[k]=1;snd('c_fit',{at:p});const n=shpFit();burst(p[0]/S,p[2]/S,2.5,16,'built',4);
   if(n<3)toast(IT[k].n+' fitted. '+(3-n)+' to go'+(hamNext()?'':'. '+hamNeed()));else hamRise()}}
-function hamRise(){const R=hamRest();hamSt().up=1;R.dm=0;HAM.lift={t:0,from:R};HAM.wreck=null;snd('w_tier');const c=hamAt();snd('d_boom_s',{at:[c[0]*S,2,c[1]*S]});toast('The Hammer flies again! It goes up into orbit and waits there. Call it at the HQ when you are ready to leave',1)}
+function hamRise(){const R=hamRest();hamSt().up=1;R.dm=0;HAM.st=null;HAM.lift={t:0,from:R};HAM.wreck=null;snd('w_tier');const c=hamAt();snd('d_boom_s',{at:[c[0]*S,2,c[1]*S]});toast('The Hammer flies again! It goes up into orbit and waits there. Call it at the HQ when you are ready to leave',1)}
 // ---- the opening ----
-// 0 to 5.5 s it brings the Anvil down, lets go at 6.4, climbs and turns away; at HAM_HIT the arm strikes; it falls out of sight and burns on the horizon
+// First MSH.len seconds in space and in the air (99-mothership.js). Then, counted from there: 0 to 5.5 s it brings the Anvil down, lets go at 6.4 and rises straight up.
+// It turns only once it is clear of the Anvil, its tail engines light up fully when the turn is nearly done, it climbs away [gospel]; at HAM_HIT the tip of the arm, huge and far off, only grazes and splashes it [gospel]; it falls out of sight and burns on the horizon
 // with a saved game its models come while you play: until they are here the opening waits (a minute at most, then there is none), it never plays without them
-const HAM_LATE=['js/99-hammer-data.js','js/99-tide-data.js','hammer'],hamHere=()=>HAM.ok&&!!TXR.tex.hammer&&!!FOE.K.tide;
-const HAM_HIT=11.8,HAM_LEN=18.5;
+const HAM_LATE=['js/99-hammer-data.js','js/99-tide-data.js','js/99-mothership-data.js','hammer','mother'],hamHere=()=>HAM.ok&&!!TXR.tex.hammer&&!!FOE.K.tide&&mshReady();
+// HAM_ARMK: how many times bigger the arm is drawn than it was made (112 m). HAM_ARMP: where its flank brushes the Hammer, HAM_GRZ of the way through its movement: [along the blow, height, from its middle to the Hammer's], in its own metres
+const HAM_HIT=17.1,HAM_LEN=25.5,HAM_ARMK=4.6,HAM_ARMT=15,HAM_GRZ=.59,HAM_ARMP=[23,70,6.3];
+// the way up: [height, metres away], t seconds after it came in
+const hamUpW=t=>{const u=Math.max(0,t-6.4),c=Math.max(0,t-12.9);return[(u<2.6?1.3*u*u:8.8+6.76*(u-2.6))+5.5*c*c,6.5*c*c]};
+const HAM_SND=['space','horn','pass','entry','stress','cloud','come','land','free','servo','burner','arm','whip','splash','fall','crash'].map(n=>'i_'+n);
 function hamIntro(say){const c=[hq.cx*S,hq.cy*S],g=gY(...c),D=hamDir(),dx=Math.cos(D),dz=Math.sin(D),cam=flyCam(27,a=>{const q=Math.cos(a-D);return Math.abs(q+.86)*22}),yaw0=cam[0]<c[0]?PI:0,nx=yaw0?-1:1;let turn=((D-yaw0)%(2*PI)+3*PI)%(2*PI)-PI; // it comes in with its face to us
  const side=turn>=0?1:-1,sx=-dz*side,sz=dx*side; // the arm sweeps across the view, away from us
- const at=t=>{const u=Math.max(0,t-7.8);return[1.55*Math.max(0,t-6.4)**2,5.6*u*u]},[hh,hd]=at(HAM_HIT),H=[c[0]+dx*hd,g+hh,c[1]+dz*hd];
- const n=Math.hypot(dx*.75+sx,dz*.75+sz),wx=(dx*.75+sx)/n,wz=(dz*.75+sz)/n,A=[H[0]-wx*14,H[2]-wz*14];
+ const at=hamUpW,[hh,hd]=at(HAM_HIT),H=[c[0]+dx*hd,g+hh,c[1]+dz*hd],K=HAM_ARMK;
+ // the blow (wx, wz) comes from far behind and from the side; (nx_, nz_): from the arm to the Hammer, on our side of it
+ const wx=sx*.8-dx*.6,wz=sz*.8-dz*.6,sg=(cam[0]-H[0])*-wz+(cam[1]-H[2])*wx>0?1:-1,nx_=-wz*sg,nz_=wx*sg,A=[H[0]-wx*HAM_ARMP[0]*K-nx_*HAM_ARMP[2]*K,H[2]-wz*HAM_ARMP[0]*K-nz_*HAM_ARMP[2]*K],Ay=H[1]+4-HAM_ARMP[1]*K-gY(...A),G=[A[0]+wx*4*K,A[1]+wz*4*K]; // A: its foot, deep under the ground; G: about where it comes out
  let ended=false;
- const end=()=>{if(ended)return;ended=true;removeEventListener('keydown',skip,true);removeEventListener('pointerdown',skip,true);HAM.pose=null;HAM.foe=null;flyStop();HQD.open=[1,1];if(say)say();toast('The Tide has knocked the <b>Hammer</b> out of the sky. It went down to the <b>'+hamWind()+'</b>. The <b>Anvil</b> is all you have now',1)};
+ const end=()=>{if(ended)return;ended=true;removeEventListener('keydown',skip,true);removeEventListener('pointerdown',skip,true);HAM.pose=null;HAM.foe=null;HAM.drops=null;FOGK=1;for(const v of[...(MSH.snds||[])])sndStop(v,.4);$('flyf').style.background='';flyStop();HQD.open=[1,1];if(say)say();toast('The Tide has knocked the <b>Hammer</b> out of the sky. It went down to the <b>'+hamWind()+'</b>. The <b>Anvil</b> is all you have now',1)};
  const skip=e=>{const F=SHP.fly;if(!F||e.repeat)return;e.stopPropagation();e.preventDefault();if(F.wait()){F.off=1;F.t=F.len}else if(F.t<F.len-.65)F.t=F.len-.65};addEventListener('keydown',skip,true);addEventListener('pointerdown',skip,true);
  const t0=performance.now();HQD.open=[0,0];
- flyStart({len:HAM_LEN,cam,dark:1,intro:1,note:(isTouch()?'Tap':'Any key')+' to skip',done:end,wait(){const F=SHP.fly;if(F.off||hamHere())return false;for(const k of HAM_LATE)txWant(k);if(performance.now()-t0<60000)return true;F.off=1;F.t=F.len;return false},doors:t=>plS(7,8.4,t),run(F,dt){const w=F.wait(),s=(w?'Loading the opening. ':'')+F.note;if($('flyn').textContent!==s)$('flyn').textContent=s;const t=F.t,ev=(k,f)=>{if(!F[k]&&t<HAM_LEN-.7){F[k]=1;f()}};let look;F.shake=Math.max(0,F.shake-dt*1.6);HAM.foe=null;
-  // the arm: its baked movement runs from .5 (at rest under the ground) so that .575 of it is the blow
-  const T=9.5,f=(t-HAM_HIT)/T+.575;if(f>0&&f<1){HAM.foe=[A[0],Math.min(0,g-gY(...A))-1,A[1],Math.atan2(wz,wx),f,0,0,0,1.1];SPT=1;dlHold([A[0]+wx*6,g+22,A[1]+wz*6],70,DL_MAG,3.2*plS(0,.2,f)*(1-plS(.85,1,f)));SPT=0;if(f<.3||f>.8){F.d=(F.d||0)+dt*11;while(F.d>1){F.d--;const a=Math.random()*6.283,q=wrR(.2,.3);wfxAdd(0,A[0]+Math.cos(a)*11,1,A[1]+Math.sin(a)*11,Math.cos(a)*4,wrR(2,5),Math.sin(a)*4,wrR(2,3.4),2,wrR(5,8),[q,q*.8,q*.66])}F.shake=Math.max(F.shake,.35)}}
-  if(f>0)ev('rise',()=>snd('e_fabdie',{at:[A[0],10,A[1]],rate:.5,vol:1.6}));
-  if(t<HAM_HIT){const s=1-Math.min(1,t/5.5),q=plS(6.6,10.4,t),[u,v]=at(t),drop=62*s**2.3,back=-46*s*s*nx,P0=[c[0]+back+dx*v,g+drop+u,c[1]+dz*v];HAM.pose={p:P0,yaw:yaw0+turn*q,pitch:.13*Math.min(1,s*2)-.05*plS(8,9.5,t)+.16*plS(9.3,11,t),roll:.16*Math.sin(q*PI)*side,k:t<5.5?.55+.45*Math.sin(Math.min(1,t/5.5)*PI):t<6.3?.3:Math.max(.35,1-.5*plS(8,11,t)),main:plS(7.4,8.8,t),n:HAM.pose&&HAM.pose.n||0};SHP.off=t<5.5?[back,drop,0]:[0,0,0];
-   if(t>=5.5)ev('down',()=>{snd('p_land',{at:[c[0],1,c[1]],vol:2});snd('d_plate',{at:[c[0],1,c[1]],vol:1.3});F.shake=1;for(let i=0;i<16;i++){const a=i/16*6.283,q=wrR(.28,.4);wfxAdd(0,c[0]+Math.cos(a)*5.5,.4,c[1]+Math.sin(a)*4.5,Math.cos(a)*5,.6,Math.sin(a)*5,wrR(2,3.4),1,wrR(3,4.5),[q,q*.8,q*.64])}});if(t>=6.3)ev('free',()=>snd('c_apart',{at:[c[0],6,c[1]]}));
+ flyStart({len:MSH.len+HAM_LEN,sp:MSH.len,cam,dark:1,intro:1,space:mshScene,note:(isTouch()?'Tap':'Any key')+' to skip',done:end,wait(){const F=SHP.fly;if(F.off)return false;const snOk=sndNow(HAM_SND);if(hamHere()){if(F.go||snOk||!SND.ctx)F.go=1;else{F.sw=F.sw||performance.now();if(performance.now()-F.sw>5000)F.go=1}if(!F.go||!(F.warm>3))return true;if(!F.beg){F.beg=1;F.t=0}return false}for(const k of HAM_LATE)txWant(k);if(performance.now()-t0<60000)return true;F.off=1;F.t=F.len;return false},doors:t=>plS(7,8.4,t-MSH.len),run(F,dt){const w=F.wait(),s=(w?'Loading the opening. ':'')+F.note;if($('flyn').textContent!==s)$('flyn').textContent=s;const t=F.t-F.sp,ev=(k,f)=>{if(!F[k]&&t<HAM_LEN-.7){F[k]=1;f()}};let look;F.shake=Math.max(0,F.shake-dt*1.6);HAM.foe=null;FOGK=1-.72*plS(6.5,10,t);
+  // the arm: its baked movement runs so that HAM_GRZ of it is the blow
+  const T=HAM_ARMT,f=(t-HAM_HIT)/T+HAM_GRZ;if(f>0&&f<1){HAM.foe=[A[0],Ay,A[1],Math.atan2(wz,wx),f,0,0,0,1.1];SPT=1;for(const[h,q]of[[40,1],[130,.8]])dlHold([G[0]+wx*q*20,g+h,G[1]+wz*q*20],130,DL_MAG,3.6*plS(0,.2,f)*(1-plS(.85,1,f)));SPT=0;if(f<.34||f>.76){F.d=(F.d||0)+dt*(SMALL?14:30);while(F.d>1){F.d--;const a=Math.random()*6.283,q=wrR(.34,.5)*Math.max(.3,EF.day??1),v=wrR(6,26);hamDust(G[0]+Math.cos(a)*42,G[1]+Math.sin(a)*42,Math.cos(a)*v,Math.sin(a)*v,wrR(4,17),wrR(3,5.4),7,wrR(17,30),[q,q*.8,q*.66],.8)}F.shake=Math.max(F.shake,.55)}F.shake=Math.max(F.shake,.35*plS(.5,.57,f)*(1-plS(.6,.68,f)))}
+  if(f>0)ev('rise',()=>mshSnd('i_arm'));if(t>HAM_HIT-1.35)ev('whip',()=>mshSnd('i_whip'));
+  if(t<HAM_HIT){const s=1-Math.min(1,t/5.5),q=plS(9.5,13.5,t),[u,v]=at(t),burn=plS(12.7,13.7,t),climb=plS(12.9,15.2,t),drop=120*s**2.5,back=-46*s*s*nx,P0=[c[0]+back+dx*v,g+drop+u,c[1]+dz*v];HAM.pose={p:P0,yaw:yaw0+turn*q,pitch:.13*Math.min(1,s*2)-.06*burn*(1-climb)+.60*climb,roll:.17*Math.sin(q*PI)*side,k:t<5.5?.55+.45*Math.sin(Math.min(1,t/5.5)*PI):t<6.3?.3:Math.max(.45,1-.45*plS(13.5,15,t)),main:.10*plS(11,12.4,t)+.90*burn,haze:1-.6*plS(8.6,11,t),n:HAM.pose&&HAM.pose.n||0};SHP.off=t<5.5?[back,drop,0]:[0,0,0];
+   if(t>=0)ev('come',()=>mshSnd('i_come'));if(t>9.3)ev('servo',()=>mshSnd('i_servo'));if(t>12.55)ev('burn',()=>{mshSnd('i_burner');F.shake=Math.max(F.shake,.9)});if(t>=5.5)ev('down',()=>{mshSnd('i_land');F.shake=1;for(let i=0,n=SMALL?20:44;i<n;i++){const a=i/n*6.283,q=wrR(.4,.56)*Math.max(.25,EF.day??1),v=wrR(12,22);hamDust(c[0]+Math.cos(a)*5.5,c[1]+Math.sin(a)*4.5,Math.cos(a)*v,Math.sin(a)*v,wrR(.4,1.6),wrR(1.8,3.2),1.6,wrR(4.4,7),[q,q*.8,q*.64],1.5)}});if(t>=6.3)ev('free',()=>mshSnd('i_free'));
    F.last=HAM.pose;look=[HAM.pose.p[0],HAM.pose.p[1]+4.5-2.5*plS(4,5.5,t)*(1-plS(6.4,7.6,t)),HAM.pose.p[2]]}
-  else{const w=t-HAM_HIT,b=F.last,cx=b.p[0]+(wx*30*Math.min(1,w)+dx*62*w),cy=b.p[1]+6+15*w-8.5*w*w,cz=b.p[2]+(wz*30*Math.min(1,w)+dz*62*w),q={p:[0,0,0],yaw:b.yaw+2.6*w*side,pitch:b.pitch+1.1*w,roll:b.roll+3.4*w*side,k:Math.random()<.5?.7:.1,main:Math.random()<.4?.8:0,dm:.5,heat:1},M=hamAxes(q);q.p=[cx-M[2][0]*6,cy-M[2][1]*6,cz-M[2][2]*6];HAM.pose=w<3.4?q:null;
-   ev('hit',()=>{F.shake=1.6;const p=[H[0],H[1]+6,H[2]];snd('d_boom_l',{at:p,vol:1.8});snd('d_boom_s',{at:p,vol:1.6,rate:.7});SPT=1;dlFlash(p,120,[1,.7,.4],9,.7);if(zhReady()){zhSp('flash','b',p,[0,0,0],9,[1,.86,.6],1,.35,true,1.6);for(let i=0;i<46;i++)zhSp('spark','st',p.slice(),[wx*22+zhV(26),zhV(20)+6,wz*22+zhV(26)],.5+zhR()*.5,[1,.8,.45],1,.7+zhR()*1.1,true,0,.4)}SPT=0;for(let i=0;i<22;i++)hamPuff(1,p.map(v=>v+wrR(-3,3)),[wx*9+wrR(-7,7),wrR(-3,8),wz*9+wrR(-7,7)],wrR(.6,1.2),2.4,5,null)});
-   if(w<3.4){F.s=(F.s||0)+dt*20;while(F.s>1){F.s--;const s=wrR(.1,.17);hamPuff(0,[cx+wrR(-2,2),cy+wrR(-2,2),cz+wrR(-2,2)],[wrR(-1,1),wrR(0,1.5),wrR(-1,1)],wrR(2.6,4),wrR(1.4,2.2),wrR(3.4,5),[s,s,s]);if(Math.random()<.5)hamPuff(1,[cx,cy,cz].map(v=>v+wrR(-1.5,1.5)),[dx*20,wrR(-1,3),dz*20],wrR(.4,.8),1.6,2.6,null)}}
-   const far=[c[0]+dx*225,0,c[1]+dz*225];if(w>3.5)ev('crash',()=>{F.shake=1.1;snd('d_boom_l',{rate:.62,vol:.9});for(let i=0;i<14;i++)wfxAdd(1,far[0]+wrR(-9,9),g-gY(far[0],far[2])+wrR(0,4),far[2]+wrR(-9,9),wrR(-3,3),wrR(4,12),wrR(-3,3),wrR(1,2),5,11,null);SPT=1;dlFlash([c[0]+dx*110,g+12,c[1]+dz*110],120,[1,.62,.3],5,1.2);SPT=0});if(w>3.5){F.c=(F.c||0)+dt*9;while(F.c>1){F.c--;const q=.16*(.4+.6*(EF.day??1));wfxAdd(0,far[0]+wrR(-3,3),g-gY(far[0],far[2])+3,far[2]+wrR(-3,3),1,wrR(8,13),.5,14,4,16,[q,q,q])}}
-   const e=plS(3.2,4.2,w),y=Math.max(g+6,cy);look=[cx*(1-e)+far[0]*e,y*(1-e)+(g+16)*e,cz*(1-e)+far[2]*e]}
-  if(!F.look)F.look=look;const m=1-Math.exp(-dt*7);F.look=F.look.map((v,i)=>v+(look[i]-v)*m);if(f>.1&&f<.9&&t<HAM_HIT+1.2)F.look[1]=Math.max(F.look[1]-dt*3,g+8);return F.look}})}
-const hamFx=dt=>{HAM.wreck=null;if(HAM.pose)hamJets(HAM.pose,dt)};
+  else{const w=t-HAM_HIT,b=F.last,go=66*(1-Math.exp(-.35*w))/.35,kn=26*(1-Math.exp(-1.1*w)),cx=b.p[0]+dx*go+(wx*.4+nx_*.6)*kn,cy=b.p[1]+6+44*w-15.5*w*w,cz=b.p[2]+dz*go+(wz*.4+nz_*.6)*kn,spin=w*w/(w+1.2),q={p:[0,0,0],yaw:b.yaw+.55*spin*side,pitch:b.pitch-.42*w+.12*Math.sin(w*5),roll:b.roll+1.75*spin*side,k:Math.random()<.5?.7:.1,main:Math.random()<.5*Math.exp(-w*.5)?.8:0,dm:.12+.3*plS(.4,2,w),heat:1},M=hamAxes(q);q.p=[cx-M[2][0]*6,cy-M[2][1]*6,cz-M[2][2]*6];HAM.pose=w<5.2?q:null;
+   // the tip only brushes its belly: a sheet of liquid metal bursts over it, some of it stays on
+   ev('hit',()=>{F.shake=1.2;const p=[H[0]-nx_*6,H[1]+4,H[2]-nz_*6];mshSnd('i_splash');SPT=1;dlFlash(p,130,[1,.45,.9],5,.5);if(zhReady()){zhSp('flash','b',p,[0,0,0],7,[1,.6,.95],.8,.3,true,1.6);for(let i=0;i<26;i++)zhSp('spark','st',p.slice(),[wx*20+zhV(30),zhV(22)+10,wz*20+zhV(30)],.4+zhR()*.4,[1,.6,.9],1,.6+zhR()*.9,true,0,.4)}SPT=0;
+    HAM.drops=[];for(let i=0;i<(SMALL?46:90);i++){const a=Math.random()*6.283,v=wrR(4,34);HAM.drops.push({p:[p[0]+wrR(-5,5),p[1]+wrR(-4,3),p[2]+wrR(-5,5)],v:[wx*wrR(18,52)+dx*34+Math.cos(a)*v*.6,wrR(4,40),wz*wrR(18,52)+dz*34+Math.sin(a)*v*.6],s:wrR(.25,1)**2*2.1+.25,k:i%3})}for(let i=0;i<16;i++)HAM.drops.push({on:[wrR(-11,12),wrR(-5.4,5.4),wrR(1.2,3.4)],s:wrR(.8,2.2),k:i%3})});
+   if(w<5.2){if(w>.5)ev('fail',()=>mshSnd('i_fall'));F.s=(F.s||0)+dt*16;while(F.s>1){F.s--;const s=wrR(.1,.17);hamPuff(0,[cx+wrR(-2,2),cy+wrR(-2,2),cz+wrR(-2,2)],[wrR(-1,1),wrR(0,1.5),wrR(-1,1)],wrR(2.6,4),wrR(1.4,2.2),wrR(4,7),[s,s,s]);if(w>.7&&Math.random()<.35)hamPuff(1,[cx,cy,cz].map(v=>v+wrR(-1.5,1.5)),[dx*20,wrR(-1,3),dz*20],wrR(.4,.8),1.6,3,null)}}
+   const far=[c[0]+dx*225,0,c[1]+dz*225];if(w>5.2)ev('crash',()=>{F.shake=1.1;mshSnd('i_crash');for(let i=0;i<14;i++)wfxAdd(1,far[0]+wrR(-9,9),g-gY(far[0],far[2])+wrR(0,4),far[2]+wrR(-9,9),wrR(-3,3),wrR(4,12),wrR(-3,3),wrR(1,2),5,11,null);SPT=1;dlFlash([c[0]+dx*110,g+12,c[1]+dz*110],120,[1,.62,.3],5,1.2);SPT=0});if(w>5.2){F.c=(F.c||0)+dt*9;while(F.c>1){F.c--;const q=.16*(.4+.6*(EF.day??1));wfxAdd(0,far[0]+wrR(-3,3),g-gY(far[0],far[2])+3,far[2]+wrR(-3,3),1,wrR(8,13),.5,14,4,16,[q,q,q])}}
+   const e=plS(4.4,5.6,w),y=Math.max(g+6,cy);look=[cx*(1-e)+far[0]*e,y*(1-e)+(g+16)*e,cz*(1-e)+far[2]*e]}
+  if(!F.look)F.look=look;const m=1-Math.exp(-dt*7);F.look=F.look.map((v,i)=>v+(look[i]-v)*m);for(const d of HAM.drops||[])if(d.v){for(let i=0;i<3;i++)d.p[i]+=d.v[i]*dt;d.v[1]-=16*dt}return F.look}})}
+const hamFx=dt=>{HAM.wreck=null;const q=HAM.pose,F=SHP.fly;if(q&&!q.dm&&F&&(q.k||0)>.1)F.shake=Math.max(F.shake,.3*q.k*Math.max(0,1-(q.p[1]-gY(q.p[0],q.p[2]))/45)); // the ground trembles under its blasts
+ if(HAM.pose)hamJets(HAM.pose,dt)};
 // a new game opens with it (not the tests, /?all, unless /?intro)
 const hamOpens=()=>!!gl&&!!TXR.P&&FOE.ok&&RG.on&&(/[?&]intro\b/.test(location.search)||!TXL.all);
 // ---- loading: before the start when there is no saved game, else in the background ----
-function hamInit(){const K={};setInit('hammer',{hull:HAM_MESH[0][0]},HAM_MESH[1],K,'Hammer');HAM_MESH=null;HAM.ok=true;txWant('hammer')}
-function hamArmInit(){const[h,B]=HAM_ARM,bin=Uint8Array.from(atob(B),c=>c.charCodeAt(0)),w=h.nb*12*(h.F+h.D);foeGrown('tide',{h,bin,bones:new Uint16Array(bin.buffer,h.b,w),nerve:.012,walk:0,loop:1,z:1});Object.assign(FOE_SET.tide,{lod:[90,170,260],mid:45});HAM_ARM=null}
-if(gl&&TXR.P){const now=!TXL.sv&&!TXL.all;if(now)TXL.first.add('hammer');const go=(src,f)=>{if(!now)return txLateJs(src,f);txWait(txRetry(()=>new Promise((ok,no)=>{const e=document.createElement('script');e.src=src;e.onload=ok;e.onerror=()=>{e.remove();no(new Error('missing '+src))};document.head.appendChild(e)}).then(f),src))};go('js/99-hammer-data.js',hamInit);if(FOE.ok)go('js/99-tide-data.js',hamArmInit)}
+function hamInit(){const K={};setInit('hammer',{hull:HAM_MESH[0][0],podf:HAM_MESH[0][1],podr:HAM_MESH[0][2]},HAM_MESH[1],K,'Hammer');HAM_MESH=null;HAM.ok=true;txWant('hammer')}
+function hamArmInit(){const[h,B]=HAM_ARM,K=HAM_ARMK,bin=Uint8Array.from(atob(B),c=>c.charCodeAt(0)),w=h.nb*12*(h.F+h.D),bones=new Uint16Array(bin.buffer,h.b,w);
+ // drawn K times as big: its corners by their scale, and where each bone stands (every fourth number, in half precision) with it
+ h.scale*=K;const un=x=>{const e=x>>10&31,m=x&1023;return(x&32768?-1:1)*(e?2**(e-15)*(1+m/1024):2**-14*m/1024)},hf=v=>{const s=v<0?32768:0;v=Math.abs(v);if(v<2**-14)return s|Math.round(v*2**24);let e=Math.floor(Math.log2(v)),m=Math.round((v/2**e-1)*1024);if(m===1024){m=0;e++}return s|e+15<<10|m};for(let i=3;i<w;i+=4)bones[i]=hf(un(bones[i])*K);
+ foeGrown('tide',{h,bin,bones,nerve:.012,walk:0,loop:1,z:1});Object.assign(FOE_SET.tide,{lod:[250,480,800],mid:45*HAM_ARMK});HAM_ARM=null}
+if(gl&&TXR.P){const now=!TXL.sv&&!TXL.all;if(now){TXL.first.add('hammer');TXL.first.add('mother')}const go=(src,f)=>{if(!now)return txLateJs(src,f);txWait(txRetry(()=>new Promise((ok,no)=>{const e=document.createElement('script');e.src=src;e.onload=ok;e.onerror=()=>{e.remove();no(new Error('missing '+src))};document.head.appendChild(e)}).then(f),src))};go('js/99-hammer-data.js',hamInit);if(FOE.ok)go('js/99-tide-data.js',hamArmInit);go('js/99-mothership-data.js',mshInit)}
 // ---- saving ----
 {const _n=newGame;newGame=function(){HAM.k=0;HAM.g=null;HAM.p=0;HAM.lift=HAM.pose=HAM.wreck=null;return _n.apply(this,arguments)};
  const _t=svTerrain;svTerrain=function(){return{..._t(),hk:HAM.k}};const _s=svSetTerrain;svSetTerrain=function(t){HAM.k=t.hk||0;return _s(t)};
