@@ -1204,7 +1204,7 @@ The user [gospel]: "make sure it's liquid fuel: coherent jet of burning liquid r
 - Menu: Invite friends gives a link (#join=CODE). The code stays the same in one browser. Guests need the same version of the game.
 - The matchmaker is PeerJS's free public one (0.peerjs.com): no account, no promises. The players' browsers talk directly; on some strict networks that fails, and only a relay of our own (an account, may cost money) would cure it.
 - Only the host saves. Guests' places, packs and equipment are kept in the host's save by the id in the guest's browser.
-- Other players are a name tag, a dot on the map and a mark on the compass for now. Their looks wait for the user's pick.
+- Other players: one of twelve cloaked wanderers (below), a name tag, a dot on the map and a mark on the compass.
 - Test: PEER=<folder>/node_modules/peer node dev/net-test.js (npm i peer@1 there): four browsers and a local matchmaker. The real one cannot be reached from the cloud container.
 - The lost gears (fixed in v2.99): the host's end of a PeerJS connection now and then says 'open' twice (1 of 672 joins idle, 22 of 608 on a busy machine). The handlers were then hung on it twice, and everything that guest did counted double. Always c.once('open'). dev/net-test.js now makes every connection do it.
 
@@ -1252,3 +1252,12 @@ Every picture was checked for normal and shine maps; the gaps worth filling are 
 - v3.06: scorch and stain first had cracked, glassy surfaces; the user called that the wrong idea. Now matte ash with streaks, and smooth dried metal. No cracks there.
 - 13 steel sets: normals made 4 to 12 times as steep from the raw bakes on the PC. After a new bake of one of them run steel.py again.
 - Stills: node dev/surface-maps-shots.js [game dir] [prefix] [night|day] [names].
+
+## Twelve looks for co-op (v3.07)
+[gospel] (user, Dec 27): "Make 12 variations like C: cloaked wanderers. Players can choose their look"; all twelve were picked. Their names, the sway, where the player's colour goes and the numbers are [slop]. Anatomy stays ambiguous: no steps, legs, face or hands.
+- js/99-wander.js. A look (js/99-wander-<a..l>-data.js, about 0.8 MB, and four pictures tx/wander<a..l>_*.jpg) is fetched only when somebody in the game wears it; until it is there, the name tag stands alone. Don't add those data files to index.html.
+- The colour picture is baked with white where the player's colour belongs; _k is the mask. wdTint multiplies NT_C in once per player and look.
+- Three pieces: wbody, warm (the Zapper on its arm, turned up and down with the player's view round WD_AT) and wfar (all of it, beyond WD.far metres).
+- The choice is kept as fs-look in the browser (without one, the player's id decides), travels in the hello and in the roster, and goes round again when it is changed while playing ({t:'look'}).
+- Chooser: Esc, Your look; also on the card of a friend's link. Portraits: tx/wander.webp, 6 by 2, cut from the Blender stills.
+- Test: node dev/wander-test.js . [picture prefix] [looks, e.g. abc]; who looks like what among four players: dev/net-test.js.

@@ -1,0 +1,2 @@
+"""The shadow all wanderers share: designs=wander_game.py extra=wander_shade.py looks=G whole=1. drone_shade.py without the arm's way of its own; then fx_shadow.jsx in Photoshop, KIND wander."""
+exec(compile(open(os.path.join(ROOT, 'drone/scripts/drone_shade.py'), encoding='utf-8').read().replace("('walk' if DF == 'walker.py' else 'grip')+q", "'wander'+q").replace("0 if DF in ('walker.py'", "0 if True or DF in ('walker.py'"), 'shade', 'exec'), globals())
