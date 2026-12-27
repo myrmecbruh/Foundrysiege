@@ -196,8 +196,9 @@ function cwStep(dt){CW.t-=dt;cwAsk-=1;if(CW.t<=0){CW.t=.4;CW.pw=pwSources();cwSc
  for(const d of CW.L.slice()){cwOne(d,dt);
   for(const e of enemies)if(!e.dead&&!EN[e.t].fly&&!d.l&&Math.hypot(e.x*S-d.x,e.y*S-d.z)<1.5+EN[e.t].r){d.hp-=EN[e.t].dmg/EN[e.t].rate*dt;d.hit=.15}
   if(d.hp<=0){cwDrop(d);CW.L.splice(CW.L.indexOf(d),1);d.dead=true;burst(d.x/S,d.z/S,STH*d.l+.6,16,'blast',5);toast(cwNm(d)+' was destroyed'+(CW.L.length?'':'. The HQ builds a new one, it takes a moment'),1)}}
- // you pick up a heap you stand on, as far as it fits
- if(!(P.dead>0))for(const h of CW.P.slice()){if(Math.hypot(h.x-P.x,h.z-P.z)>1.3||Math.abs(P.y-STH*h.l)>2)continue;let g=0;for(const k in h.it){const m=packAdd(k,h.it[k]);g+=m;h.it[k]-=m;if(!h.it[k])delete h.it[k]}if(g)snd('p_item',{rate:.8});if(!Object.keys(h.it).length)CW.P.splice(CW.P.indexOf(h),1)}}
+ cwPick()}
+// you pick up a heap you stand on, as far as it fits
+function cwPick(){if(!(P.dead>0))for(const h of CW.P.slice()){if(Math.hypot(h.x-P.x,h.z-P.z)>1.3||Math.abs(P.y-STH*h.l)>2)continue;let g=0;for(const k in h.it){const m=packAdd(k,h.it[k]);g+=m;h.it[k]-=m;if(!h.it[k])delete h.it[k]}if(g)snd('p_item',{rate:.8});if(!Object.keys(h.it).length)CW.P.splice(CW.P.indexOf(h),1)}}
 // say once in a while why a ghost gets nothing
 function cwTell(){if(time<(CW.told.why||0))return;const g=CW.gh.find(g=>g.w&&g.o._cw&&typeof g.o._cw.w==='string'&&time-g.o._cw.t<9);if(g){CW.told.why=time+45;toast('Your drones can\'t supply '+(DEF[g.o.t].n||'a ghost').toLowerCase()+': '+g.o._cw.w,1)}}
 // a line for a ghost: what the drones are doing about it. '' = all its parts are there

@@ -48,9 +48,11 @@ const eqJump=()=>keys[' ']||EQ.btn;
 function eqScan(){const s=EQ.scan;if(!s)return;const t0=performance.now();while(s.i<s.l.length&&performance.now()-t0<1){const[x,y,r]=s.l[s.i++];if(s.b&&s.b[2]<(r-1)*CM){s.i=s.l.length;break}for(const[a,b,t]of mpOre(s.x+x,s.y+y))if(t===s.t){const d=Math.hypot((a+.5)*S-P.x,(b+.5)*S-P.z);if(!s.b||d<s.b[2])s.b=[(a+.5)*S,(b+.5)*S,d]}}
  if(s.i>=s.l.length){EQ.f=s.b||0;EQ.scan=null;EQ.wait=2}}
 const EQ_R=[];for(let y=-EQ.SEE;y<=EQ.SEE;y++)for(let x=-EQ.SEE;x<=EQ.SEE;x++)EQ_R.push([x,y,Math.max(Math.abs(x),Math.abs(y))]);EQ_R.sort((a,b)=>a[2]-b[2]);
-{const _s=step;step=function(dt){_s(dt);if(over||!grid||!hq)return;if(nearHQ())eqTake();eqBench();
+{const _s=step;step=function(dt){_s(dt);eqStep(dt)}}
+// what is on you: runs on every player's own machine
+function eqStep(dt){if(over||!grid||!hq)return;if(nearHQ())eqTake();eqBench();
   if(eqHas('shield')){EQ.st=(EQ.st||0)+dt;if(P.dead>0)EQ.sh=0;else if(EQ.st>EQ.SW)EQ.sh=Math.min(EQ.SH,EQ.sh+EQ.SR*dt)}
-  if(eqHas('seek')){if(EQ.scan)eqScan();else if((EQ.wait=(EQ.wait||0)-dt)<=0)EQ.scan={t:EQ.seek,l:EQ_R,i:0,b:null,x:Math.floor(P.x/CM),y:Math.floor(P.z/CM)}}}}
+  if(eqHas('seek')){if(EQ.scan)eqScan();else if((EQ.wait=(EQ.wait||0)-dt)<=0)EQ.scan={t:EQ.seek,l:EQ_R,i:0,b:null,x:Math.floor(P.x/CM),y:Math.floor(P.z/CM)}}}
 {const _h=cpMark;let on=false;cpMark=function(n,x,z,left,c,k){n=_h.apply(this,arguments);if(on||!left||!EQ.f||!eqHas('seek')||n>=CP.MAX)return n;on=true;try{return _h(n,EQ.f[0],EQ.f[1],false,EQ.seek==='coal'?[.8,.84,.9]:COL[EQ.seek],1.4)}finally{on=false}}}
 // ---------- on the screen ----------
 const eqChip=document.createElement('span');eqChip.className='chip';eqChip.id='hEq';$('hYou').after(eqChip);
