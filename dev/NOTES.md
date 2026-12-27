@@ -1167,6 +1167,14 @@ The user, on an iPhone: "I accidentally build a raised belt somehow". Tapping Be
 - Phones: an open tool row hides the hint; uiPlace keeps the label under the crosshair (#vmw) above the hint; the belt's height stands above the crosshair.
 - No text can be selected outside text fields (style.css, end of js/14-input.js): iPhone browsers opened their own menu over the game after a long or double tap. Tested in Chromium only.
 
+## The flamethrower's liquid jet (v2.94)
+The user [gospel]: "make sure it's liquid fuel: coherent jet of burning liquid rather than a short puff of gas". All numbers and the exact look are [slop].
+- js/97-flame-jet.js: 60 parcels of fuel a second fly in an arc and are drawn as one ribbon. It leaves dark, catches fire, breaks up, splashes off enemies, machines and ground (drops, puddles that burn on). The puddles are looks only and hurt nobody; damage stays in js/97-flame.js.
+- The jet reaches only as far as it has flown: s.fr limits the damage in fltHit. The lance tilts to the arc (fjPitch) and starts at FLT.mz, the muzzle in the model's own metres: change it when the model changes.
+- Light: up to four along each jet, the strongest where it lands, plus the three biggest puddles; about half as strong by day.
+- fjFlame's flames are partly solid, so many over one another stay orange instead of turning white. A picture row passed to the shader as a whole number needs a little added before floor(), or it flips between rows and speckles.
+- Pictures: models/flame/jet (Blender, then Photoshop). Film it: dev/flame-film.js. Test: dev/flame-test.js; its check of the cone sometimes fails at night, also before this version: something hits every enemy there for 28, not found yet.
+
 ## Modules on drones are the frame's own (v2.95)
 - [gospel] (user, Dec 27): "Like Desynced, Modules should be the same cost and process and effect as when built in a frame. They are literally the same object." This replaced the drone panel's buttons, fitting at the HQ and effects of their own (v2.92).
 - d.mods holds frame module records plus `dk`, the deck. Ghosts go through modCandidate, modPlace, cwScan, cwGive, modWeld and frameCalc, all of which know drones now. Never write a price, time or strength for drones: read MOD, TUR.gun, 21-gaps.js. If you change a module's effect in a frame, change it here too.
