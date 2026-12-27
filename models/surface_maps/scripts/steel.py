@@ -1,4 +1,4 @@
-"""Deeper steel normals (v2.98) from the raw float bakes, so nothing turns blocky. Faint dents, scuffs and chips get GAIN times the slope, levelling off at .3; slopes steeper than that stay. A trace of noise hides the 8-bit steps.
+"""Deeper steel normals (v3.04) from the raw float bakes, so nothing turns blocky. Faint dents, scuffs and chips get GAIN times the slope, levelling off at .3; slopes steeper than that stay. A trace of noise hides the 8-bit steps.
 Roughness (blue) is taken from the game's own picture, untouched.   blender -b --factory-startup --python steel.py -- MODELS_DIR
 MODELS_DIR = foundry-siege-models on the PC. Writes out/<set>_n.png; make_maps.ps1 turns them into tx/<set>_n.jpg."""
 import bpy, os, sys

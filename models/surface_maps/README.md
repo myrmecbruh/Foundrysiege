@@ -1,4 +1,4 @@
-# Surface maps (v2.98)
+# Surface maps (v3.04)
 
 Normal and shine pictures for what had none, and deeper normals for 13 steel sets that were too faint to see.
 

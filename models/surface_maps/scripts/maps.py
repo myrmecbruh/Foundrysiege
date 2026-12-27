@@ -1,4 +1,4 @@
-"""Normal and shine pictures for the effects and the machine screens that had none (v2.98). Baked in Blender's Cycles on a flat plane:
+"""Normal and shine pictures for the effects and the machine screens that had none (v3.04). Baked in Blender's Cycles on a flat plane:
 red + green = normal (x right, y up), blue = shine (effects) or roughness (screens).
   blender -b --factory-startup --python models/surface_maps/scripts/maps.py -- [scorch stain dust kick smoke screens]      (or python maps.py with bpy)
 Then make_maps.ps1 (Photoshop) turns out/*.png into the game's tx/*.jpg. The effects' relief follows their own picture in tx/, plus procedural noise."""

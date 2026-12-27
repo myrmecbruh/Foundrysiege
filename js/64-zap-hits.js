@@ -42,7 +42,7 @@ void main(){vec4 t=texture(uS,vU);o=uAdd>.5?vec4(t.rgb*t.a*vC.rgb*vC.a,1.):vec4(
  for(const n of['spark','flash','dust','spore','scorch','mz_jet','mz_star','mz_arc','mz_shot','beam_mine','beam_weld','bead','bolt0','bolt1','bolt2','arcv0','arcv1','arcv2','plume0','plume1','plume2']){const t=gl.createTexture(),i=new Image();i.onload=()=>{gl.activeTexture(gl.TEXTURE9);gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,i);gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,/^bea/.test(n)?gl.REPEAT:gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);gl.activeTexture(gl.TEXTURE0);ZH.tex[n]=t};i.onerror=()=>console.warn('missing picture fx_'+n);i.src='tx/fx_'+n+'.png'}
  for(const n of['scorch','stain','dust','kick'])zhNorm(n);
  ZH.ok=true}
-// v2.98: relief and shine of the pictures that catch light (tx/fx_*_n.jpg from models/surface_maps: red, green = normal, blue = shine)
+// v3.04: relief and shine of the pictures that catch light (tx/fx_*_n.jpg from models/surface_maps: red, green = normal, blue = shine)
 function zhNorm(n){const i=new Image();i.onload=()=>{const t=gl.createTexture();gl.activeTexture(gl.TEXTURE9);gl.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL,gl.NONE);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,i);gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL,gl.BROWSER_DEFAULT_WEBGL);gl.generateMipmap(gl.TEXTURE_2D);for(const[a,b]of[[gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,a,b);gl.activeTexture(gl.TEXTURE0);ZH.nt[n]=t};i.onerror=()=>console.warn('missing picture fx_'+n+'_n');i.src='tx/fx_'+n+'_n.jpg'}
 // ---- spawning ----
 // a debris piece: m mesh, p metres, v m/s, s size, c colour, g glow (hot metal cools from g to 0)
@@ -50,18 +50,19 @@ function zhBit(m,p,v,s,c,t,g){p=p.slice();if(SPT)p[1]-=gY(p[0],p[2]);ZH.bits.pus
 // a sprite: k picture, mode 'b' billboard, 'st' streak along its velocity, 'fl' flat on the ground; add = additive light
 function zhSp(k,mode,p,v,s,c,a,t,add,grow,drag){ZH.sp.push({T:SPT,k,mode,p:p.slice(),v,s,c,a,t,t0:t,add,grow:grow||0,drag:drag||0,rot:zhR()*6.3});if(ZH.sp.length>520)ZH.sp.shift()}
 function zhSparks(p,n,bk,spd){for(let i=0;i<n;i++){const w=spd*(.4+zhR());zhSp('spark','st',p,[bk[0]*w+zhV(spd),Math.abs(bk[1])*w*.7+zhR()*spd*.8,bk[2]*w+zhV(spd)],.08+zhR()*.05,zhR()<.5?[1,.92,.7]:[1,.75,.4],1,.25+zhR()*.35,true,0,1)}}
+const zhDim=c=>{const d=.2+.8*((typeof EF!=='undefined'?EF.day:1)??1);return c.map(v=>v*d)}; // dust has no light of its own: darker at night, as in 72-enemy-fx.js
 const ZH_SOIL=[.30,.24,.20],ZH_DUST=[.62,.55,.48],ZH_STONE=[.52,.5,.49];
 function zhHit(s,p,plant){const f=fwd(),bk=zhN([-f[0]*.7,.7,-f[2]*.7]),up=[p[0]+bk[0]*.03,p[1]+bk[1]*.03,p[2]+bk[2]*.03];
  const metal=s==='steel'||s==='wreck',fc=s==='plant'?FLORA[plant].glowC:[1,.92,.75];
  zhSp('flash','b',up,[0,0,0],metal?.55:.7,fc,1,.16,true,2.2);
  if(s==='soil'){for(let i=0;i<6;i++)zhBit('hfx_soil'+(i%3),up,[bk[0]*2+zhV(3),2+zhR()*3,bk[2]*2+zhV(3)],.06+zhR()*.09,ZH_SOIL.map(c=>c*(.75+zhR()*.5)),1.4+zhR());
-  for(let i=0;i<2;i++)zhSp('dust','b',up,[zhV(.5),.5+zhR()*.4,zhV(.5)],.5+zhR()*.3,ZH_DUST,.55,1.1+zhR()*.5,false,1.8,1.5);zhSparks(up,4,bk,2.5);zhSp('scorch','fl',[p[0],.02,p[2]],[0,0,0],.55+zhR()*.3,[1,1,1],.9,8,false)}
+  for(let i=0;i<2;i++)zhSp('dust','b',up,[zhV(.5),.5+zhR()*.4,zhV(.5)],.5+zhR()*.3,zhDim(ZH_DUST),.55,1.1+zhR()*.5,false,1.8,1.5);zhSparks(up,4,bk,2.5);zhSp('scorch','fl',[p[0],.02,p[2]],[0,0,0],.55+zhR()*.3,[1,1,1],.9,8,false)}
  else if(s==='rock'||s==='ore'){let m='hfx_stone',col=ZH_STONE,n=3;if(s==='ore'){const nd=nodes.find(q=>Math.abs((q[0]+.5)*S-p[0])<=S*1.6&&Math.abs((q[1]+.5)*S-p[2])<=S*1.6&&ore.get(q[1]*W+q[0]));if(nd&&MESH[orePc(ore.get(nd[1]*W+nd[0]).t,0)]){m=orePc(ore.get(nd[1]*W+nd[0]).t,0).slice(0,-1);col=(DP_K[ore.get(nd[1]*W+nd[0]).t]||{}).c||ONE3;n=m.endsWith('r')?2:CHUNKS}}
-  for(let i=0;i<7;i++)zhBit(m+(i%n),up,[bk[0]*3+zhV(4),1.5+zhR()*3.5,bk[2]*3+zhV(4)],.05+zhR()*.07,col,1.4+zhR());zhSparks(up,8,bk,3.5);zhSp('dust','b',up,[zhV(.3),.4,zhV(.3)],.4,[.6,.58,.56],.45,.8,false,1.6,1.5);if(p[1]<.4)zhSp('scorch','fl',[p[0],.02,p[2]],[0,0,0],.4,[1,1,1],.8,8,false)}
+  for(let i=0;i<7;i++)zhBit(m+(i%n),up,[bk[0]*3+zhV(4),1.5+zhR()*3.5,bk[2]*3+zhV(4)],.05+zhR()*.07,col,1.4+zhR());zhSparks(up,8,bk,3.5);zhSp('dust','b',up,[zhV(.3),.4,zhV(.3)],.4,zhDim([.6,.58,.56]),.45,.8,false,1.6,1.5);if(p[1]<.4)zhSp('scorch','fl',[p[0],.02,p[2]],[0,0,0],.4,[1,1,1],.8,8,false)}
  else if(s==='plant'){const F=FLORA[plant],cs=[F.c[1],F.c[3],F.c[4],F.c[5]];for(let i=0;i<7;i++)zhBit('hfx_shred'+(i%3),up,[bk[0]*1.5+zhV(2.5),1+zhR()*2.2,bk[2]*1.5+zhV(2.5)],.07+zhR()*.07,cs[i%4],1.3+zhR()*.6);
   for(let i=0;i<5;i++)zhSp('spore','b',up.map((c,j)=>c+zhV(.15)),[zhV(.6),.3+zhR()*.5,zhV(.6)],.06+zhR()*.06,F.glowC,1,1.2+zhR(),true,0,1.2);zhSparks(up,2,bk,2)}
  else{zhSparks(up,14,bk,4.5);for(let i=0;i<3;i++)zhBit('hfx_sliver'+(i%2),up,[bk[0]*3+zhV(4),1+zhR()*3,bk[2]*3+zhV(4)],.04+zhR()*.04,[.3,.28,.26],1+zhR()*.6,1);
-  zhSp('dust','b',up,[0,.6,0],s==='wreck'?.6:.3,s==='wreck'?[.18,.16,.15]:[.55,.55,.58],s==='wreck'?.7:.35,s==='wreck'?1.8:.6,false,1.8,1)}}
+  zhSp('dust','b',up,[0,.6,0],s==='wreck'?.6:.3,zhDim(s==='wreck'?[.18,.16,.15]:[.55,.55,.58]),s==='wreck'?.7:.35,s==='wreck'?1.8:.6,false,1.8,1)}}
 // ---- update and draw: debris through put() during render (zhDraw), sprites after the see-through pass (flush hook below) ----
 function zhDraw(T){if(!zhReady())return;const now=performance.now()/1000,dt=paused?0:Math.min(.05,now-(ZH.last||now));ZH.last=now;
  for(const b of ZH.bits){b.t-=dt;const p=b.p,v=b.v,rest=p[1]<=b.s*.35&&Math.abs(v[1])<.4;if(!rest){v[1]-=9.8*dt;for(let i=0;i<3;i++){p[i]+=v[i]*dt;b.r[i]+=b.w[i]*dt}if(p[1]<b.s*.35){p[1]=b.s*.35;v[1]*=-.3;v[0]*=.5;v[2]*=.5;for(let i=0;i<3;i++)b.w[i]*=.4}}
@@ -83,7 +84,7 @@ function zhSprites(){if(!ZH.ok||!ZH.sp.length)return;const e=eye(),f=fwd(),R=zhN
   else if(q.mode==='jet'){const to=zhN(p.map((c,i)=>e[i]-c)),x=q.ax,sd=zhN([x[1]*to[2]-x[2]*to[1],x[2]*to[0]-x[0]*to[2],x[0]*to[1]-x[1]*to[0]]);A=x.map(v=>v*q.l*.5);B=sd.map(v=>v*s)} // a flame or bolt along its axis ax, length l
   else if(q.mode==='st'){const sp=Math.hypot(...q.v),ax=sp>.05?q.v.map(x=>x/sp):R,to=zhN(p.map((c,i)=>e[i]-c)),sd=zhN([ax[1]*to[2]-ax[2]*to[1],ax[2]*to[0]-ax[0]*to[2],ax[0]*to[1]-ax[1]*to[0]]),L=s*(1.5+Math.min(4,sp*.5));A=ax.map(x=>x*L);B=sd.map(x=>x*s*.35)}
   else{const c=Math.cos(q.rot),n=Math.sin(q.rot);A=R.map((x,i)=>(x*c+Up[i]*n)*s);B=R.map((x,i)=>(-x*n+Up[i]*c)*s)}
-  const key=(q.add?'a':'n')+(q.k==='scorch'?0:1)+q.k,g=groups[key]||(groups[key]=[]),col=[...q.c,q.a*fade],V=(su,sv_,u_,v)=>{const sv=su<0?sv_*w0:sv_,u=u_?u1:u0;g.push(p[0]+A[0]*su+B[0]*sv,p[1]+A[1]*su+B[1]*sv,p[2]+A[2]*su+B[2]*sv,u,v,...col)};
+  const key=(q.add?'a':'n')+(q.k==='scorch'?0:1)+q.k,g=groups[key]||(groups[key]=[]),col=[...(q.k==='scorch'||q.k==='stain'?zhDim(q.c):q.c),q.a*fade],V=(su,sv_,u_,v)=>{const sv=su<0?sv_*w0:sv_,u=u_?u1:u0;g.push(p[0]+A[0]*su+B[0]*sv,p[1]+A[1]*su+B[1]*sv,p[2]+A[2]*su+B[2]*sv,u,v,...col)};
   V(-1,-1,0,1);V(1,-1,1,1);V(1,1,1,0);V(-1,-1,0,1);V(1,1,1,0);V(-1,1,0,0);if(!q.add&&ZH.nt[q.k]){g.lit=q.mode==='fl'?2:1;const n=g.nb||(g.nb=[]);for(let i=0;i<6;i++)n.push(...A,...B)}}
  gl.useProgram(ZH.P);gl.uniformMatrix4fv(ZH.u.vp,false,VP);gl.uniform1i(ZH.u.s,9);gl.bindVertexArray(ZH.vao);gl.bindBuffer(gl.ARRAY_BUFFER,ZH.vb);gl.enable(gl.BLEND);gl.depthMask(false);gl.disable(gl.CULL_FACE);gl.activeTexture(gl.TEXTURE9);
  const ord=k=>(k[0]==='a'?2:0)+(k[1]==='0'?0:1),cull=gl.isEnabled(gl.CULL_FACE);for(const key of Object.keys(groups).sort((x,y)=>ord(x)-ord(y))){const g=groups[key],add=key[0]==='a';gl.uniform1f(ZH.u.add,add?1:0);gl.blendFunc(add?gl.ONE:gl.SRC_ALPHA,add?gl.ONE:gl.ONE_MINUS_SRC_ALPHA);gl.bindTexture(gl.TEXTURE_2D,ZH.tex[key.slice(2)]);

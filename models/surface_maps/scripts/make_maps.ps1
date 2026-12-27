@@ -6,4 +6,4 @@ $ps = New-Object -ComObject Photoshop.Application
 $js = "var DIR = '" + ($dir -replace '\\','/') + "', LIST = ['" + ($list -join "','") + "'];`n" + (Get-Content -Raw (Join-Path $PSScriptRoot 'maps.jsx'))
 $r = $ps.DoJavaScript($js); "maps : $r"; "Documents open after: $($ps.Documents.Count)"; if ($r -ne 'ok') { exit 1 }
 foreach ($n in $list) { Copy-Item (Join-Path $dir "out\$n.jpg") (Join-Path $tx "$n.jpg") -Force }
-foreach ($k in 'scr2','scr3') { Copy-Item (Join-Path $dir 'out\scr_n.jpg') (Join-Path $tx "${k}_n.jpg") -Force } # the three screen sheets share one glass
+if ($list -contains 'scr_n') { foreach ($k in 'scr2','scr3') { Copy-Item (Join-Path $dir 'out\scr_n.jpg') (Join-Path $tx "${k}_n.jpg") -Force } } # the three screen sheets share one glass
