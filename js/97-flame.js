@@ -2,12 +2,12 @@
 // Sits where a gun sits. Its lance turns to the nearest enemy it can see, and burns everything in a cone in front of it. What it touches goes on burning for a while.
 // 'fire' and 'burn' are kinds of damage of their own: neither armour plates (guns) nor spikes (lightning) in 85-evolve.js weaken them. Numbers: TUR.flame in 00-core.js.
 // Model: 97-flame-data.js (bed, turntable, lance), pictures tx/flame_*, made by models/flame. The jet: 97-flame-jet.js. Flames on what burns: the simulated strips of 58-wrecks.js.
-MOD.flame={n:'Flamethrower',v:SLAB,cost:{motor:2,steel:4,cu:4},rule:'top',pow:2,c:'#a3283a',d:`Turret. Top layer with nothing above. Burns resin fuel from storage, one every ${TUR.flame.fuel} seconds, and only while it fires. It sets fire to every enemy in a wide cone, 12 m reach, and they go on burning. Armour plates and lightning spikes do not help against it. Walls, machines and rock block its flames.`};
+MOD.flame={n:'Flamethrower',v:SLAB,cost:{motor:2,steel:4,cu:4},rule:'top',pow:2,c:'#a3283a',d:`Turret. Top layer with nothing above. Rises out of the frame when loaded and enemies come near. Burns resin fuel from storage, one every ${TUR.flame.fuel} seconds, and only while it fires. It sets fire to every enemy in a wide cone, 12 m reach, and they go on burning. Armour plates and lightning spikes do not help against it. Walls, machines and rock block its flames.`};
 MOD.flame.or=MOD.gun.or;WORK.flame=1;TXV.flame=TXV.gun;TXFRONT.flame=1;MODS.push('flame');MC.flame=hx(MOD.flame.c);BM_ICON.push('flame');
 {const k=BM_FAM.find(f=>f.n==='Defence').k;k.splice(k.indexOf('gun')+1,0,'flame')}
-const FLT={mz:[1,2.7,1.16],s:new WeakMap(),of:new WeakMap(),t:0,snd:0}; // mz: the muzzle in the lance's own space, metres; s: what a module aims at and how it stands (never saved), of: module -> its machine
+const FLT={mz:[1,1.91,.745],s:new WeakMap(),of:new WeakMap(),t:0,snd:0}; // mz: the muzzle in the module's own space with the turret tucked in, metres; s: what a module aims at and how it stands (never saved), of: module -> its machine
 const fltS=m=>{let s=FLT.s.get(m);if(!s)FLT.s.set(m,s={ang:null,pit:0,vp:0,tc:0,tgt:null,cd:0,far:TUR.flame.R*S,last:-9,on0:false,e:0});return s};
-const fltH=(b,m)=>(b.up||0)+Math.max(...m.vx.map(v=>v[2]))+1.16; // height of the lance's hinge
+const fltH=(b,m)=>(b.up||0)+Math.max(...m.vx.map(v=>v[2]))+1.485; // height of the lance's hinge once it is up (99-popup.js)
 const fltIs=m=>m.k==='flame'&&!m.ghost&&!m.ko,fltFuel=m=>m.fuel>0;
 const fltHurt=(e,d,k)=>{const h=e.hit;hurt(e,d,k);e.hit=h}; // no white flash: it would stay lit as long as the fire lasts
 const fltDA=(a,b)=>((a-b)%(2*PI)+3*PI)%(2*PI)-PI;
@@ -19,7 +19,7 @@ function fltHit(b,s,t){const x=tgtX(t)-b.cx,y=tgtY(t)-b.cy,d=Math.hypot(x,y),r=t
    b.fpw+=MOD.flame.pow;const t=s.tgt;if(!t)continue;b.work=true;
    const tx=tgtX(t),ty=tgtY(t),to=Math.atan2(ty-b.cy,tx-b.cx),d=Math.hypot(tx-b.cx,ty-b.cy)*S,q=s.ang===null?0:fltDA(to,s.ang);s.ang=s.ang===null?to:s.ang+Math.max(-T.turn*dt,Math.min(T.turn*dt,q));
    s.pit=fjPitch(Math.max(1.8,d),tgtH(t)*.75+gY(tx*S,ty*S)-mh-gY(b.cx*S,b.cy*S));s.far=Math.min(T.R*S,d+3);
-   if(Math.abs(fltDA(to,s.ang))>.3)continue; // still turning
+   if(Math.abs(fltDA(to,s.ang))>.3||!puUp(b,m))continue; // still turning, or still rising
    if(!fltFuel(m)){if(!stTake(b,'resin'))continue;m.fuel=T.fuel}m.fuel-=dt;m.on=true;if(time-s.last>.25)s.fr=0;s.last=time;s.fr=Math.min(T.R+2,(s.fr||0)+dt*FJ.v*.93/S); // fr: how far the jet has come, in tiles
    
    s.cd-=dt;if(s.cd<=0){s.cd=Math.max(0,s.cd+T.tick);const dmg=T.dmg*T.tick*pw*(m.mult||1);for(const e of enemies.concat(nests)){if(e.dead||!fltHit(b,s,e)||e!==t&&!sees(b,mh,e))continue;if(!e.nest)e.burn=T.burnT;fltHurt(e,dmg,'fire')}}}};

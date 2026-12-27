@@ -81,7 +81,7 @@ void main(){if(vP>3.5&&vP<4.5&&vW.y>vDk.x)discard;if(vC>.5&&vC<1.5&&(vQ.y<0.||vQ
  float e=dm>0.?0.:smoothstep(.12,.5,mm.y);if(vL>.5){vec3 lc=vA.w<.5?vec3(.15,.16,.18):vA.w<1.5?vec3(1.,.7,.2):vA.w<2.5?vec3(.3,1.,.45):vec3(1.,.2,.15);c=mix(lc*(.35+.5*hemi),lc*1.2,step(.5,vA.w)*.9);}else c=mix(c,mix(b*.28,b*1.35+.08,clamp(vA.y,0.,1.)),e);
  if(vP>3.5&&vP<4.5)c+=vec3(1.,.62,.22)*1.6*smoothstep(.028,0.,vDk.x-vW.y); // 70-fab.js: hot edge of an item being built up
  if(vP>4.5){vec2 q=vQ.xz+.5;float on=step(.01,vA.x),l=dot(b,vec3(.33))/max(vA.x,.01),lit=step(q.y,vA.y),ed=smoothstep(.0,.05,min(min(q.x,1.-q.x),min(q.y,1.-q.y)));vec3 s=mix(vec3(l)*vec3(.28,.42,.46),texture(uC,vU).rgb*.95,lit)*vA.x;
-  s+=vec3(1.,.72,.3)*smoothstep(.014,.0,abs(q.y-vA.y))*step(.01,vA.y)*step(vA.y,.99)*vA.x*.8;s*=(.86+.14*sin(q.y*330.))*(.35+.65*ed);c=mix(vec3(.012,.016,.02),s,on)+env*(.03+fr*.3);} // 70-fab.js: a screen, lit from below up to vA.y
+  s+=vec3(1.,.72,.3)*smoothstep(.014,.0,abs(q.y-vA.y))*step(.01,vA.y)*step(vA.y,.99)*vA.x*.8;s*=(.86+.14*sin(q.y*330.))*(.35+.65*ed);c=mix(vec3(.012,.016,.02),s,on)*(1.-.35*smoothstep(.2,.6,nr.z))+env*(.03+fr*.3+.26*smoothstep(.13,.45,nr.z))+uLC*d*(min(pow(max(dot(n,H),0.),pw)*(pw+8.)*.0016,.5)+.22*smoothstep(.13,.45,nr.z)*pow(max(dot(n,H),0.),14.));} // 70-fab.js: a screen, lit from below up to vA.y; smears and dust on its glass catch the light (scr_n: models/surface_maps)
  if(vP<3.5&&vDk.x!=0.){float q=(abs(vDk.x)<1.5?vW.x:vW.z)-vDk.y;c*=1.-smoothstep(.06,.42,q*sign(vDk.x));} // a belt item inside a port, as in 07-gl.js
  if(vP>1.5&&vP<2.5&&vQ.x>.1&&vQ.x<.9&&vQ.z>.16&&vQ.z<.8&&vQ.y>.38)c*=1.-smoothstep(.06,.42,1.-vQ.y); // the tunnel of a port fades to black
  c=mix(c,vec3(1.,.31,.25)*(.4+.6*dot(c,vec3(.33))+.2),vA.z>.9?0.:max(vA.z,0.));if(dm>0.)c+=vec3(1.,.3,.05)*em*vA.y*2.2;float f=1.-exp(-pow(uFD*length(uCam-vW),2.)),al=1.;
@@ -119,7 +119,7 @@ function txDraw(w){if(!TXR.P)return;let any=false;if(w!==2)for(const k in TXR.q)
 // frames and their modules
 // ghost frames and placement previews (GH set) draw tinted and see-through; ghost modules in a built frame draw cyan, fuller as they are welded
 frame3=function(b,T){if(!txOK('frame'))return;const G0=GH?txTint(GH,GH[3]+.2):b.ghost?txTint([.45,.85,1],.25+.35*(b.wp||0)):0;TXG=G0;
- const[nx,ny,nz]=fdim(b),x0=b.x*S,z0=b.y*S,hit=b.hit>0?.55:0;for(let h=0;h<nz;h+=2)for(let i=0;i<nx;i+=2)for(let j=0;j<ny;j+=2){const A=[1,0,0,0,0,1,0,1,0,x0+i,h+(b.up||0),z0+j];txPut('frame0',A,1,0,hit,0);if(!h)txPut(b.hole&&b.hole.has((i>>1)+','+(j>>1))&&txOK('stilts')?STK.hatch:'frame1',A,1,0,hit,0)}if(b.hole)stiltsDraw(b,hit);
+ const[nx,ny,nz]=fdim(b),x0=b.x*S,z0=b.y*S,hit=b.hit>0?.55:0;for(let h=0;h<nz;h+=2)for(let i=0;i<nx;i+=2)for(let j=0;j<ny;j+=2){const A=[1,0,0,0,0,1,0,1,0,x0+i,h+(b.up||0),z0+j];{const q=h===nz-2?puTile(b,i,j):null;txPut(q?q[0]:'frame0',q&&q[1]?[A[6],0,1,1,0,0,0,1,0,A[9],A[10],A[11]]:A,1,0,hit,0)}if(!h)txPut(b.hole&&b.hole.has((i>>1)+','+(j>>1))&&txOK('stilts')?STK.hatch:'frame1',A,1,0,hit,0)}if(b.hole)stiltsDraw(b,hit);
  for(const m of b.mods||[]){TXG=G0<=-2&&m.auto?txTintF(m.k,.75):G0<=-2?G0:G0?txTintF(m.k,-G0%1):m.ghost?txTintF(m.k,.3+.5*(m.wp||0)):0;txMod(b,m,T)}TXG=0};
 // one module, drawn with its Blender model (nothing if its outline can't hold the model; blueprints are brought up to date when loaded)
 function txMod(b,m,T){const k=txName(m.k);if(!txOK(k)||!txR(b,m))return;const[nx,ny,nz]=fdim(b),x0=b.x*S,z0=b.y*S,hit=b.hit>0?.55:0;
@@ -129,7 +129,7 @@ function txMod(b,m,T){const k=txName(m.k);if(!txOK(k)||!txR(b,m))return;const[nx
   const live=!TXG,on=live&&!!m.on&&!m.ko,pw=live&&b.npf>0&&!m.ko,h=Math.max(m.hit>0?.55:hit,live?txHeat(b,m):0);if(m.hit>0)m.hit-=.016;let br=m.ko?.35:isArm(m)&&m.hp!==undefined?.55+.45*m.hp/modMax(m):1,g=m.ko?0:pw?1:.12;
   if(m.k==='furnace'||m.k==='gencore')g=on?.85+.15*Math.sin(T*7):.1;else if(m.k==='battery')g=m.ko?0:b.fx&&b.fx.bat?Math.min(1,.1+(b.batE||0)/(400*b.fx.bat)):.1;else if(m.k==='beacon')g=m.ko?0:.75+.25*Math.sin(T*3);else if(m.k==='store'||m.k==='repair')g=m.ko?0:1;else if(m.k==='arc'&&on)g=.5+.5*Math.random();
   const lk=live&&!m.ko?txLook(b,m):null;if(lk)g=lk[0];
-  const ls=m.ko?3:lk?lk[1]:on?2:WORK[m.k]?(pw?1:0):(m.k==='sw'?(swOK(b)?2:3):live&&!pw&&(m.k==='relay'||m.k==='power')?(ahBlink(b)?3:0):(pw||m.k==='store'||isArm(m))?2:0);const KA=m.ko&&TXR.vao[k+'A'];if(KA)txPut(k+'A',A,.85,.35+.25*Math.sin(T*6+m.vx[0][0]*3)*Math.sin(T*3.7+m.vx[0][1]),h,10.55);else txPut(k+'0',A,br,g,h,ls);
+  const ls=m.ko?3:lk?lk[1]:on?2:WORK[m.k]?(pw?1:0):(m.k==='sw'?(swOK(b)?2:3):live&&!pw&&(m.k==='relay'||m.k==='power')?(ahBlink(b)?3:0):(pw||m.k==='store'||isArm(m))?2:0);const KA=m.ko&&TXR.vao[k+'A'];if(KA)txPut(k+'A',k==='gun'?puSmall(A):A,.85,.35+.25*Math.sin(T*6+m.vx[0][0]*3)*Math.sin(T*3.7+m.vx[0][1]),h,10.55);else if(PU.t[k]&&puDraw(b,m,T,[br,g,h,ls],live)){puTail(b,m,A,on);return}else txPut(k+'0',A,br,g,h,ls);
   if(k==='store'&&live&&!m.ko)stoShow(b,m,A); // what is in it: 70-fab.js
   if(!KA&&TXM[k].m[1][1]){let B=txTurn(m,A,T);if(m.k==='fan')B=txSpin(A,1,[1,.67,1],m.ko?0:T*(pw?12:0));else if(m.k==='drill')B=drillPose(b,m,A,T,on,pw,[br,g,h,ls]);
    else if(m.k==='press')B=txAdd(A,[0,on?-.12-.12*Math.sin(T*6):-.2,0]);else if(m.k==='arm')B=txAdd(A,[on?.34*Math.sin(T*1.7):0,0,0]);
@@ -138,7 +138,7 @@ function txMod(b,m,T){const k=txName(m.k);if(!txOK(k)||!txR(b,m))return;const[nx
   if(live&&m.ko&&Math.random()<.04)burst(A[9]/S,A[11]/S,A[10]+.5,2,'spark',3);
   if(on&&m.k==='drill'&&(!b.up||m.ext>.9*m.dep)&&Math.random()<.06)burst((x0+cw[0])/S,(z0+cw[1])/S,b.up?b.up-m.ext:.2,2,'drill',3);if(on&&m.k==='furnace'&&Math.random()<.05)burst((x0+cw[0])/S,(z0+cw[1])/S,cw[2]+1.4+(b.up||0),1,'ember',2);
   if(on&&m.k==='gencore'&&!b.ghost)wfxChimney(m,[(x0+cw[0]),cw[2]+.9+(b.up||0),(z0+cw[1])]); // coal smoke: 58-wrecks.js
-  if(on&&m.k==='arc'&&m.vx.length){const at2=p=>[0,1,2].map(i=>A[9+i]+A[i]*p[0]+A[3+i]*p[1]+A[6+i]*p[2]),a=at2([1.5,.5,1.85]),c=at2([.5,2.5,1.85]);buIdle(m,a,c)}
+  if(on&&m.k==='arc'&&m.vx.length)puTail(b,m,A,on)
   if(port&&(m.vx[0][2]>0||b.up)&&m.face>=0&&m.face<4)lfDraw(b,m,h)}}; // the conveyor lift: 77-lift.js
 let liftLane=b=>false;
 // belts, corners, routers and junctions: one 1 m lane each, the size they were modelled at

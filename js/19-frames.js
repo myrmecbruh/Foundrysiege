@@ -15,7 +15,7 @@ const MOD={
  press:{n:'Press',v:[[0,0,0],[1,0,0],[2,0,0],[1,1,0]],cost:{motor:1,fe:4},pow:6,pol:1,c:'#5f7f9a',d:'Iron plates to rods (60/min), gears (30/min) or armour (20/min); click it to pick.'},
  drawer:{n:'Drawer',v:[[0,0,0],[1,0,0]],cost:{motor:1,fe:2},pow:4,c:'#b0703a',d:'Copper plates to wire, 60 wire/min.'},
  fan:{n:'Fan',v:[[0,0,0],[1,0,0],[0,0,1],[1,0,1]],cost:{motor:1,fe:2},rule:'fan',pow:2,c:'#9fb0c0',d:'Cools the furnace or generator it touches. Outer face, facing out sideways or up, never down.'},
- gun:{n:'Gun mount',v:SLAB,cost:{motor:1,gear:2,arm:2},rule:'top',pow:4,c:'#454a52',d:'Turret. Top layer with nothing above. Fires ammo from storage: 45 damage a shot, 150 shots a minute, 30 m reach. Walls, machines and rock block its shots, so mount it high.'},
+ gun:{n:'Gun mount',v:SLAB,cost:{motor:1,gear:2,arm:2},rule:'top',pow:4,c:'#454a52',d:'Turret. Top layer with nothing above. Rises out of the frame when loaded and enemies come near. Fires ammo from storage: 45 damage a shot, 150 shots a minute, 30 m reach. Walls, machines and rock block its shots, so mount it high.'},
  gencore:{n:'Generator core',v:CUBE,cost:{motor:1,wire:4,arm:4},pol:5,c:'#6a5a4a',d:'Burns 15 coal/min for 40 MW and gets hot: a fan or a water jacket must touch it. Resin fuel lasts twice as long and makes half the pollution; an ember core burns 10 minutes for 120 MW without smoke. Needs a power hookup to export.'},
  speed:{n:'Speed motor',v:[[0,0,0],[0,1,0]],cost:{motor:1,wire:2},pow:5,tier:2,c:'#4f7fb0',d:'+50% speed for the work module it touches.'}};
 const MODS=Object.keys(MOD),WORK={drill:1,furnace:1,press:1,drawer:1,gencore:1,gun:1};
@@ -25,10 +25,12 @@ const MODS=Object.keys(MOD),WORK={drill:1,furnace:1,press:1,drawer:1,gencore:1,g
  for(const k of MODS){const out=[],keys=new Set();for(const s of seqs){let vs=MOD[k].v.map(v=>s.reduce((a,f)=>f(a),v));const m=[0,1,2].map(i=>Math.min(...vs.map(v=>v[i])));vs=vs.map(v=>v.map((x,i)=>x-m[i]));vs.sort((a,b)=>a[2]-b[2]||a[1]-b[1]||a[0]-b[0]);const key=JSON.stringify(vs);if(!keys.has(key)){keys.add(key);out.push(vs)}if(out.length>=24)break}MOD[k].or=out}})();
 const fdim=b=>[2*b.fw,2*b.fh,2*FR[b.t].H];
 function fOcc(b){const o=new Map();for(const m of b.mods)for(const v of m.vx)o.set(v.join(),m);return o}
+// null, or why a module can't be built yet: {s: a word for its button, t: the sentence}. The Lab adds its own locks (99-research.js)
+let modLock=k=>{const t=MOD[k].tier||1;return t>tier?{s:'Tier '+t,t:'Locked — reach tier '+t}:null};
 // place-check: returns reason string or null
 function modFit(b,k,vx,face){const[nx,ny,nz]=fdim(b),M=MOD[k],occ=fOcc(b),set=new Set(vx.map(v=>v.join()));
  for(const v of vx){if(v[0]<0||v[1]<0||v[2]<0||v[0]>=nx||v[1]>=ny||v[2]>=nz)return 'Does not fit inside the frame';if(occ.has(v.join()))return 'Slots taken'}
- if((M.tier||1)>tier)return 'Locked — reach tier '+M.tier;
+ const lk=modLock(k);if(lk)return lk.t;
  const outer=v=>v[0]===0||v[1]===0||v[0]===nx-1||v[1]===ny-1||v[2]===nz-1;
  if(M.rule==='bottom'){if(vx.some(v=>v[2]!==0))return 'Must be on the bottom layer';if(k==='drill'&&(b.sto||!vx.every(v=>ore.get((b.y+(v[1]>>1))*W+b.x+(v[0]>>1)))))return 'The whole drill must sit directly over an ore node'}
  if(M.rule==='top'&&Math.max(...vx.map(v=>v[2]))!==nz-1)return 'Its top must be the frame\'s top layer';
@@ -89,7 +91,7 @@ const FURN={steel:{in:{fe:2,coal:1},k:1,rate:15,fl:{heat:2},bo:{oxy:1}},resin:{i
 function frameUpd(b,dt){const F=b.fx;b.work=false;b.fpw=0;b.fsup=0;b.fpol=0;if(b.hit>0)b.hit-=dt;if(b.off)return;const pw=F.power?pf:0;
  for(const m of F.work){const M=MOD[m.k];let on=false;
   if(m.k==='gencore'){if(!F.power)continue;if((m.fuel||0)<=0){m.co=stTake(b,'core')?1:0;m.rs=!m.co&&stTake(b,'resin');if(m.co)m.fuel=CORE_T;else if(m.rs||stTake(b,'coal'))m.fuel=(m.rs?8:4)/m.mult}/* an ember core first: three times the power for ten minutes, no smoke; then resin: twice as long as coal, half the pollution */if(m.fuel>0){m.fuel-=dt;b.fsup+=(m.co?120:40)*m.mult*BOON.pow;on=true}}
-  else if(m.k==='gun'){const ak=b.st.amp?'amp':'am';if(!F.power||!b.st[ak])continue;b._amp=ak==='amp';/* piercing rounds go first */const used=gun(b,gunR(b),b.st[ak],dt,TUR.gun.dmg*pw,gunH(b,m));if(used>0){stTake(b,ak,Math.min(used,b.st[ak]));on=true}else on=!!b.tgt}
+  else if(m.k==='gun'){const ak=b.st.amp?'amp':'am';if(!F.power||!b.st[ak])continue;b._amp=ak==='amp';if(!puUp(b,m))b.cd=Math.max(b.cd,dt+.01);/* 99-popup.js: aims, but fires only once it is up *//* piercing rounds go first */const used=gun(b,gunR(b),b.st[ak],dt,TUR.gun.dmg*pw,gunH(b,m));if(used>0){stTake(b,ak,Math.min(used,b.st[ak]));on=true}else on=!!b.tgt}
   else if(pw>0){const rate=m.mult*pw/60;
    if(m.k==='drill'){const v=m.vx.find(v=>ore.get((b.y+(v[1]>>1))*W+b.x+(v[0]>>1))),ni=v&&(b.y+(v[1]>>1))*W+b.x+(v[0]>>1),o=v&&ore.get(ni);if(o&&o.a>0&&stN(b)<F.cap){m.p+=dt*30*rate*BOON.drill;on=true;while(m.p>=1&&stN(b)<F.cap){m.p--;o.a--;stAdd(b,o.t);if(o.a<=0){ore.set(ni,null);groundDirty=true;break}}}}
    if(m.k==='furnace'&&FURN[b.fu]){const r=FURN[b.fu];if(Object.keys(r.in).every(i=>(b.st[i]||0)>=r.in[i])&&(b.st[b.fu]||0)<F.cap*.25){const q=flUse(b,r,dt*r.rate*rate);m.p+=q;on=q>0;if(m.p>=1){m.p=0;for(const i in r.in)stTake(b,i,r.in[i]);stAdd(b,b.fu,r.k)}}}

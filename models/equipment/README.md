@@ -16,3 +16,11 @@ Pictures land in models/drone/look (not in git). Drafts: 4,000 to 42,000 triangl
     python3 models/equipment/scripts/bit_pack.py      (js/99-equipment-data.js, out_bit/c n m.png)
 
 Then bit.jsx in Photoshop with `var DIR = '<folder with the png>'` in front, to tx/eqbit_c/n/m.jpg.
+
+## Second set (Dec 27)
+Looks: gear2.py, gear3.py, second round gear4.py; `sh scripts/gear2.sh 600 20`. In the game since v3.01: heads.py (Zapper heads, mine, claw) baked with
+`cd models/drone/scripts; python3 zt.py -- designs=../../equipment/scripts/heads.py extra=../../equipment/scripts/bit_bake.py out=bake_heads res=1536 views=x dev=CPU` (4 min), then `python3 bit_pack.py heads`, then bit.jsx in Photoshop with `var DIR = '<folder>', SET = 'eqhead'` in front, to tx/eqhead_c/n/m.jpg.
+Icons: icons.jsx in Photoshop, on the looks saved as ic_*.png.
+
+## The Decoy and the Glider's wings (v3.05)
+band.py, as heads.py above with `designs=.../band.py out=bake_band` (2 min), then `python3 bit_pack.py band`, then bit.jsx with `SET = 'eqband'`, to tx/eqband_c/n/m.jpg. sounds.py writes the Decoy's horn and cymbals into snd/.

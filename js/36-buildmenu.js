@@ -32,7 +32,7 @@ const bmSub=()=>Math.min(bm.sub[bm.fam]||0,bmSubs(BM_FAM[bm.fam]).length-1),bmLi
 function bmFam(i){bm.fam=i;bm.hov=null;bm.step=bmSubs(BM_FAM[i]).length>1?1:2}
 function bmDraw(){const F=BM_FAM[bm.fam],G=bmSubs(F),g=bmSub(),K=G[g][1],cur=bmCur(),show=bm.hov||(K.includes(cur)?cur:K[0]),D=FR[show]?DEF[show]:MOD[show],num=(on,i)=>isTouch()?'':`<kbd${on?' class="on"':''}>${i+1}</kbd>`;
  const h=`<div class="bmf">${BM_FAM.map((f,i)=>`<button data-f="${i}" class="${i===bm.fam?'on'+(bm.lock?' lk':''):''}" style="--c:${f.c}">${num(bm.step===0,i)}<b></b><span>${f.n}</span></button>`).join('')}</div>
-<div class="bmr" style="--c:${F.c}">${G.length>1?`<div class="bms" role="tablist">${G.map((s,i)=>`<button role="tab" aria-selected="${i===g}" data-s="${i}" class="${i===g?'on':''}">${num(bm.step===1,i)}${s[0]}</button>`).join('')}</div>`:''}<div class="bmg">${K.map((k,i)=>{const lock=!FR[k]&&(MOD[k].tier||1)>tier;return `<button data-k="${k}" class="${k===cur?'on':''}${lock?' lock':''}">${num(bm.step===2,i)}${bmIc(k)}<span class="n">${bmN(k)}</span><span class="c">${lock?'Tier '+MOD[k].tier:bmCostH(k)}</span></button>`}).join('')}</div>
+<div class="bmr" style="--c:${F.c}">${G.length>1?`<div class="bms" role="tablist">${G.map((s,i)=>`<button role="tab" aria-selected="${i===g}" data-s="${i}" class="${i===g?'on':''}">${num(bm.step===1,i)}${s[0]}</button>`).join('')}</div>`:''}<div class="bmg">${K.map((k,i)=>{const lock=!FR[k]&&modLock(k);return `<button data-k="${k}" class="${k===cur?'on':''}${lock?' lock':''}">${num(bm.step===2,i)}${bmIc(k)}<span class="n">${bmN(k)}</span><span class="c">${lock?lock.s:bmCostH(k)}</span></button>`}).join('')}</div>
 <div class="bmd"><b>${bmN(show)}</b>${!FR[show]&&D.pow?` · ${ic('pow')}${D.pow} MW`:''} · ${D.d}</div></div><button class="bmx" data-x title="Close" aria-label="Close">×</button>`;if(h!==bm.h){bm.h=h;bmEl.innerHTML=h}}
 function bmOpen(){if(!started||over)return;bm.open=true;bm.lock=false;bm.step=0;bm.hov=null;bm.h='';bm.fam=Math.max(0,bmFamOf(bmCur()));bm.sub[bm.fam]=Math.max(0,bmSubs(BM_FAM[bm.fam]).findIndex(s=>s[1].includes(bmCur())));bm.relock=locked;actUp();if(locked)try{document.exitPointerLock()}catch(e){}bmEl.style.display='flex';document.body.classList.add('bmo');bmFit()}
 // the menu sits on the bottom edge, so a branch with more pieces made it taller and slid the branch list under the pointer onto the next branch, which flickered back and forth: size it once for the tallest group of any branch
@@ -40,9 +40,9 @@ function bmFit(){const f0=bm.fam,s0=bm.sub;let mx=0;bmEl.style.minHeight='';for(
 addEventListener('resize',()=>{if(bm.open)bmFit()});
 function bmClose(){if(!bm.open)return;bm.open=false;bmEl.style.display='none';document.body.classList.remove('bmo');if(bm.relock&&!locked&&!lockFail)try{const r=gc.requestPointerLock();if(r&&r.catch)r.catch(()=>{})}catch(e){}}
 function bmToggle(){bm.open?bmClose():bmOpen()}
-function bmPick(k){if(FR[k]){frShape=k;setTool(k)}else{if((MOD[k].tier||1)>tier){toast('Locked — reach tier '+MOD[k].tier,1);return}if(modK!==k){modK=k;modRot=0}setTool('module')}bmClose()}
+function bmPick(k){if(FR[k]){frShape=k;setTool(k)}else{const lk=modLock(k);if(lk){toast(lk.t,1);return}if(modK!==k){modK=k;modRot=0}setTool('module')}bmClose()}
 // E: next unlocked module of the same family
-function bmNext(){const l=BM_FAM[bmFamOf(modK)].k.filter(k=>(MOD[k].tier||1)<=tier);modK=l[(l.indexOf(modK)+1)%l.length]||modK;modRot=0;setTool('module')}
+function bmNext(){const l=BM_FAM[bmFamOf(modK)].k.filter(k=>!modLock(k));modK=l[(l.indexOf(modK)+1)%l.length]||modK;modRot=0;setTool('module')}
 // keys while playing; returns true if the menu used the key
 function bmKey(k){if(!bm.open){if(k==='b'){bmOpen();return true}return false}
  if(k==='escape'||k==='b'){bmClose();return true}if(k==='backspace'||k==='0'){bm.step=bm.step===2&&bmSubs(BM_FAM[bm.fam]).length>1?1:0;if(!bm.step)bm.lock=false;bmDraw();return true}

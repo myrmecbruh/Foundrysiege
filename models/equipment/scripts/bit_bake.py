@@ -1,7 +1,7 @@
-"""Bakes the Rock bit's four pieces into one set of pictures (drone_bake.py with its own folder); see bit.py, then bit_pack.py."""
+"""Bakes small game parts into one set of pictures (drone_bake.py with its own folder, out=...); see bit.py, heads.py, then bit_pack.py."""
 import numpy as np
 KEEP = list(ITEMS); P = {k: PARTS[k]['m'] for k in KEEP}
-D = os.path.join(ROOT, 'equipment/bake_bit')+'/'; os.makedirs(D, exist_ok=True); RES = int(opt.get('res', 2048))
+D = os.path.join(ROOT, 'equipment', opt.get('out', 'bake_bit'))+'/'; os.makedirs(D, exist_ok=True); RES = int(opt.get('res', 2048))
 obs = [P[k] for k in KEEP]
 for o in list(bpy.data.objects):
     if o not in obs: bpy.data.objects.remove(o, do_unlink=True)

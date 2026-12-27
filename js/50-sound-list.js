@@ -105,6 +105,8 @@ Object.assign(SFX,{
  g_arc:{n:3,bus:'m',pri:3,vol:0.862,pit:.04,max:3,ref:7},
  d_mod:{n:4,bus:'m',pri:3,vol:0.634,pit:.07,max:3,ref:6},
  d_plate:{n:4,bus:'m',pri:3,vol:0.505,pit:.06,max:3,ref:6},
+ d_honk:{n:2,bus:'w',pri:2,vol:.09,pit:.04,max:2,ref:7}, // the Decoy's horn and cymbals: models/equipment/scripts/sounds.py
+ d_clash:{n:3,bus:'w',pri:2,vol:.2,pit:.05,max:2,ref:6},
  d_ko:{n:2,bus:'m',pri:4,vol:1.03,pit:.04,max:2,ref:8},
  d_spark:{n:3,bus:'m',pri:1,vol:0.422,pit:.07,max:2},
  d_boom_s:{n:2,bus:'m',pri:4,vol:1.17,pit:.04,max:2,ref:9},
