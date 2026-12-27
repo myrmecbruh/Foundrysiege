@@ -52,9 +52,11 @@ function ruSee(m){if(!RU.seen[m.key])RU.seen[m.key]=[m.ru,Math.round(m.parts[0][
 // ---------- learning ----------
 let ruT=0;
 function ruBoons(){Object.assign(BOON,{drill:1,gun:1,weld:1,pow:1,map:1,run:1});for(const k in RU.art)if(ART[k])ART[k].f();for(const k in TUR){const T=TUR[k];T.R0=T.R0||T.R;T.R=T.R0*BOON.gun}MP.R0=MP.R0||MP.R;MP.R=MP.R0*BOON.map;mpAt=''}
-function ruStudy(dt){if(!RU.st){if(!nearHQ())return;for(const k in ART){if(RU.art[k])continue;const s=pack[k]>0?pack:inv[k]>0?inv:null;if(!s)continue;s[k]--;if(s===pack&&!s[k])delete s[k];RU.st={k,p:0};toast('The HQ takes the '+ic(k)+' '+IT[k].n.toLowerCase()+' apart to learn from it: '+RU.study+' s');snd('c_fit',{at:acAt(hq)});break}return}
+function ruStudy(dt){if(!RU.st){if(pNear((x,y)=>Math.hypot(x-hq.cx,y-hq.cy),1)*S>=HQ_REACH)return;for(const k in ART){if(RU.art[k])continue;const s=pack[k]>0&&nearHQ()?pack:inv[k]>0?inv:null;if(!s)continue;s[k]--;if(s===pack&&!s[k])delete s[k];RU.st={k,p:0};toast('The HQ takes the '+ic(k)+' '+IT[k].n.toLowerCase()+' apart to learn from it: '+RU.study+' s');snd('c_fit',{at:acAt(hq)});break}return}
  RU.st.p+=dt/RU.study;if(RU.st.p<1)return;const k=RU.st.k;RU.st=null;RU.art[k]=1;ruBoons();toast(ic(k)+' '+IT[k].n+' understood. '+ART[k].d);snd('c_fix',{at:acAt(hq)})}
-{const _s=step;step=function(dt){_s(dt);if(over)return;ruStudy(dt);ruT-=dt;if(ruT>0&&ruT<=.5)return;ruT=.5;for(const m of ruNear(RU.find))if(!RU.seen[m.key]){ruSee(m);toast(RUK[m.ru].n+(ruPod(m.ru)?' nearby':' in sight')+(Object.keys(RU.seen).length<3?'. Hold the Zapper on its blinking lamp to search it':''))}}}
+// ruLook: what you come upon. In a shared game everybody looks for themselves (99-net.js)
+{const _s=step;step=function(dt){_s(dt);if(over)return;ruStudy(dt);ruLook(dt)}}
+function ruLook(dt){ruT-=dt;if(ruT>0&&ruT<=.5)return;ruT=.5;for(const m of ruNear(RU.find))if(!RU.seen[m.key]){ruSee(m);toast(RUK[m.ru].n+(ruPod(m.ru)?' nearby':' in sight')+(Object.keys(RU.seen).length<3?'. Hold the Zapper on its blinking lamp to search it':''))}}
 {const _t=thCalc;thCalc=function(){_t();return TH.v+=RU.thr||0}}
 // ---------- saving ----------
 const ruClear=()=>{Object.assign(RU,{got:{},seen:{},n:{shcoil:0,shnav:0,shnoz:0},giv:{},art:{},st:null,thr:0,p:{},said:-9});ruBoons()};
