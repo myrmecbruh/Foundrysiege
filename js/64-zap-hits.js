@@ -6,7 +6,7 @@
 // ray steps past it at a steep angle. Nothing is damaged: only the look and sound change.
 // Plant sizes per kind, from the LOD 0 meshes of 55-flora-data.js: [height, radius] at scale 1.
 const ZH_SZ={needle:[.35,.07],tube:[.35,.08],coil:[.19,.08],ribbon:[.47,.05],bulb:[.31,.16],coral:[.21,.1],tent:[.34,.11],scroll:[.32,.13],harp:[.36,.14],hoops:[.28,.12],plates:[.32,.12],bellows:[.32,.13],cage:[.25,.13],cells:[.27,.14],updrip:[.33,.14],knot:[.23,.11],hand:[.24,.13],maze:[.15,.15],sprout:[.27,.13],finger:[.2,.13],fan:[.28,.13],polyp:[.07,.13],ribs:[.2,.17],tooth:[.18,.12],cup:[.08,.13],marrow:[.33,.12],tide:[.25,.14],drop:[.24,.13],foam:[.07,.13],crest:[.12,.15],rose:[.1,.12],cube:[.07,.13],brine:[.18,.13],hair:[.19,.13],filing:[.16,.14],spiky:[.09,.12],hover:[.22,.12],fern:[.2,.15],plume:[.3,.14],hexa:[.08,.12],pod:[.13,.12],char:[.12,.13],reed:[.5,.14],lash:[.3,.16],spray:[.23,.13],shelf:[.3,.13],bristle:[.26,.14],wick:[.38,.13]};
-const ZH={surf:null,bits:[],sp:[],ok:false,tex:{},P:null,last:0};
+const ZH={nt:{},surf:null,bits:[],sp:[],ok:false,tex:{},P:null,last:0};
 // nearest plant along the ray within tMax: {t,k} or null
 function zhPlant(o,f,tMax){if(!floraAll||!VIS.clut)return null;let best=null,bt=tMax;const R2=(tMax+2)**2,a=f[0]*f[0]+f[2]*f[2];if(a<1e-6)return null;
  for(let k=0;k<floraAll.length;k++){const A=floraAll[k],sz=ZH_SZ[FLORA[k].k]||[.3,.1];for(let i=0;i<A.length;i+=4){const dx=A[i]-o[0],dz=A[i+1]-o[2];if(dx*dx+dz*dz>R2)continue;
@@ -29,14 +29,21 @@ function zhMesh(b64,idx){const raw=atob(b64),u8=new Uint8Array(raw.length);for(l
   mesh('hfx_'+k,g)}}
 function zhInit(){zhMesh(HFXB64,HFXIDX);zhMesh(FLSB64,FLSIDX);zhMesh(SCPB64,SCPIDX);
  const VS=`#version 300 es
-layout(location=0)in vec3 aP;layout(location=1)in vec2 aU;layout(location=2)in vec4 aC;uniform mat4 uVP;out vec2 vU;out vec4 vC;void main(){vU=aU;vC=aC;gl_Position=uVP*vec4(aP,1.);}`;
+layout(location=0)in vec3 aP;layout(location=1)in vec2 aU;layout(location=2)in vec4 aC;layout(location=3)in vec3 aA;layout(location=4)in vec3 aB;uniform mat4 uVP;out vec2 vU;out vec4 vC;out vec3 vA,vB,vP;void main(){vU=aU;vC=aC;vA=aA;vB=aB;vP=aP;gl_Position=uVP*vec4(aP,1.);}`;
  const FS=`#version 300 es
-precision mediump float;in vec2 vU;in vec4 vC;uniform sampler2D uS;uniform float uAdd;out vec4 o;void main(){vec4 t=texture(uS,vU);o=uAdd>.5?vec4(t.rgb*t.a*vC.rgb*vC.a,1.):vec4(t.rgb*vC.rgb,t.a*vC.a);}`;
+precision highp float;in vec2 vU;in vec4 vC;in vec3 vA,vB,vP;uniform sampler2D uS,uN;uniform float uAdd,uLit;uniform vec3 uL,uLC,uE;out vec4 o;
+void main(){vec4 t=texture(uS,vU);o=uAdd>.5?vec4(t.rgb*t.a*vC.rgb*vC.a,1.):vec4(t.rgb*vC.rgb,t.a*vC.a);if(uAdd>.5||uLit<.01)return;
+ vec3 q=texture(uN,vU).rgb,V=normalize(uE-vP),L=normalize(uL),A=normalize(vA),B=normalize(vB),N=normalize(cross(A,B));if(dot(N,V)<0.)N=-N;q.xy=q.xy*2.-1.;vec3 n=normalize(A*q.x+B*q.y+N*sqrt(max(.05,1.-dot(q.xy,q.xy))));
+ float w=uLit>1.5?1.:0.,f=w>.5?(.55+.75*max(dot(n,L),0.))/(.55+.75*max(L.y,0.)):.68+.5*(dot(n,L)*.5+.5); /* on the ground: against flat soil, puffs: wrapped round, bright side and shade side */
+ o.rgb*=f;float sh=q.z*w*pow(max(dot(n,normalize(L+V)),0.),40.);o.rgb+=uLC*sh*.7;o.a=min(1.,o.a+sh*t.a*vC.a*.5);}`;
  const sh=(ty,src)=>{const x=gl.createShader(ty);gl.shaderSource(x,src);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(x));return x};
- const P=gl.createProgram();gl.attachShader(P,sh(gl.VERTEX_SHADER,VS));gl.attachShader(P,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(P);ZH.P=P;ZH.u={vp:gl.getUniformLocation(P,'uVP'),s:gl.getUniformLocation(P,'uS'),add:gl.getUniformLocation(P,'uAdd')};
- ZH.vao=gl.createVertexArray();gl.bindVertexArray(ZH.vao);ZH.vb=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,ZH.vb);for(const[l,n,o]of[[0,3,0],[1,2,12],[2,4,20]]){gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,n,gl.FLOAT,false,36,o)}gl.bindVertexArray(null);
+ const P=gl.createProgram();gl.attachShader(P,sh(gl.VERTEX_SHADER,VS));gl.attachShader(P,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(P);ZH.P=P;ZH.u={vp:gl.getUniformLocation(P,'uVP'),s:gl.getUniformLocation(P,'uS'),add:gl.getUniformLocation(P,'uAdd')};for(const n of['uN','uLit','uL','uLC','uE'])ZH.u[n]=gl.getUniformLocation(P,n);
+ ZH.vao=gl.createVertexArray();gl.bindVertexArray(ZH.vao);ZH.vb=gl.createBuffer();ZH.vn=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,ZH.vb);for(const[l,n,o]of[[0,3,0],[1,2,12],[2,4,20]]){gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,n,gl.FLOAT,false,36,o)}gl.bindVertexArray(null);
  for(const n of['spark','flash','dust','spore','scorch','mz_jet','mz_star','mz_arc','mz_shot','beam_mine','beam_weld','bead','bolt0','bolt1','bolt2','arcv0','arcv1','arcv2','plume0','plume1','plume2']){const t=gl.createTexture(),i=new Image();i.onload=()=>{gl.activeTexture(gl.TEXTURE9);gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,i);gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,/^bea/.test(n)?gl.REPEAT:gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);gl.activeTexture(gl.TEXTURE0);ZH.tex[n]=t};i.onerror=()=>console.warn('missing picture fx_'+n);i.src='tx/fx_'+n+'.png'}
+ for(const n of['scorch','stain','dust','kick'])zhNorm(n);
  ZH.ok=true}
+// v2.98: relief and shine of the pictures that catch light (tx/fx_*_n.jpg from models/surface_maps: red, green = normal, blue = shine)
+function zhNorm(n){const i=new Image();i.onload=()=>{const t=gl.createTexture();gl.activeTexture(gl.TEXTURE9);gl.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL,gl.NONE);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,i);gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL,gl.BROWSER_DEFAULT_WEBGL);gl.generateMipmap(gl.TEXTURE_2D);for(const[a,b]of[[gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,a,b);gl.activeTexture(gl.TEXTURE0);ZH.nt[n]=t};i.onerror=()=>console.warn('missing picture fx_'+n+'_n');i.src='tx/fx_'+n+'_n.jpg'}
 // ---- spawning ----
 // a debris piece: m mesh, p metres, v m/s, s size, c colour, g glow (hot metal cools from g to 0)
 function zhBit(m,p,v,s,c,t,g){p=p.slice();if(SPT)p[1]-=gY(p[0],p[2]);ZH.bits.push({m,p,v,r:[zhR()*6.3,zhR()*6.3,zhR()*6.3],w:[zhV(20),zhV(20),zhV(20)],s,c,t,t0:t,g:g||0});if(ZH.bits.length>200)ZH.bits.shift()}
@@ -65,6 +72,10 @@ function zhDraw(T){if(!zhReady())return;const now=performance.now()/1000,dt=paus
  ZH.sp=ZH.sp.filter(q=>q.t>0)}
 // 'ab' sprites run from p to b, half width s0 at p and s at b; u0..u1 = part of a repeating picture. crk = [name, count]: lightning that jumps to another picture 25 times a second
 function zhCrackle(q){const n=performance.now()/40|0;if(q.cn===n)return;q.cn=n;q.k=q.crk[0]+(zhR()*q.crk[1]|0);if(zhR()<.5){q.s=-q.s;if(q.s0!==undefined)q.s0=-q.s0}}
+// light for one group of sprites: its normal picture on unit 8 and the two sides of every sprite; null puts it all back
+function zhLit(g,t,e){if(!g){gl.uniform1f(ZH.u.uLit,0);gl.disableVertexAttribArray(3);gl.disableVertexAttribArray(4);gl.activeTexture(gl.TEXTURE8);gl.bindTexture(gl.TEXTURE_2D,ZH.o8);gl.activeTexture(gl.TEXTURE9);return}
+ const K=skyState(time);gl.activeTexture(gl.TEXTURE8);ZH.o8=gl.getParameter(gl.TEXTURE_BINDING_2D);gl.bindTexture(gl.TEXTURE_2D,t);gl.activeTexture(gl.TEXTURE9);gl.uniform1i(ZH.u.uN,8);gl.uniform1f(ZH.u.uLit,g.lit);gl.uniform3f(ZH.u.uL,K.L[0],Math.max(.05,K.L[1]),K.L[2]);gl.uniform3fv(ZH.u.uLC,K.LC);gl.uniform3fv(ZH.u.uE,e);
+ gl.bindBuffer(gl.ARRAY_BUFFER,ZH.vn);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(g.nb),gl.STREAM_DRAW);for(const[l,o]of[[3,0],[4,12]]){gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,3,gl.FLOAT,false,24,o)}gl.bindBuffer(gl.ARRAY_BUFFER,ZH.vb)}
 function zhSprites(){if(!ZH.ok||!ZH.sp.length)return;const e=eye(),f=fwd(),R=zhN([-f[2],0,f[0]]),Up=[R[1]*f[2]-R[2]*f[1],R[2]*f[0]-R[0]*f[2],R[0]*f[1]-R[1]*f[0]];
  const groups={};for(const q of ZH.sp){if(q.crk)zhCrackle(q);if(!ZH.tex[q.k])continue;const a0=q.t/q.t0,life=1-a0,s=q.s*(1+q.grow*life),fade=q.k==='scorch'?Math.min(1,q.t/3):q.k==='mz_shot'?1:q.k==='flash'?a0*a0:q.mode==='ab'?.4+.6*a0:q.k==='dust'?a0*Math.min(1,life*8):a0;
   const up=v=>q.T||!PL.on?v:[v[0],v[1]+gY(v[0],v[2]),v[2]];let A,B,p=up(q.p),w0=1,u0=0,u1=1;if(q.mode==='ab'){A=up(q.b).map((x,i)=>(x-p[i])/2);p=p.map((x,i)=>x+A[i]);const to=zhN(p.map((c,i)=>e[i]-c)),sd=zhN([A[1]*to[2]-A[2]*to[1],A[2]*to[0]-A[0]*to[2],A[0]*to[1]-A[1]*to[0]]);B=sd.map(x=>x*s);p=p.map((x,i)=>x+to[i]*(q.near||0));w0=(q.s0??q.s)/q.s;u0=q.u0||0;u1=q.u1??1} // stretched from p to b
@@ -73,10 +84,10 @@ function zhSprites(){if(!ZH.ok||!ZH.sp.length)return;const e=eye(),f=fwd(),R=zhN
   else if(q.mode==='st'){const sp=Math.hypot(...q.v),ax=sp>.05?q.v.map(x=>x/sp):R,to=zhN(p.map((c,i)=>e[i]-c)),sd=zhN([ax[1]*to[2]-ax[2]*to[1],ax[2]*to[0]-ax[0]*to[2],ax[0]*to[1]-ax[1]*to[0]]),L=s*(1.5+Math.min(4,sp*.5));A=ax.map(x=>x*L);B=sd.map(x=>x*s*.35)}
   else{const c=Math.cos(q.rot),n=Math.sin(q.rot);A=R.map((x,i)=>(x*c+Up[i]*n)*s);B=R.map((x,i)=>(-x*n+Up[i]*c)*s)}
   const key=(q.add?'a':'n')+(q.k==='scorch'?0:1)+q.k,g=groups[key]||(groups[key]=[]),col=[...q.c,q.a*fade],V=(su,sv_,u_,v)=>{const sv=su<0?sv_*w0:sv_,u=u_?u1:u0;g.push(p[0]+A[0]*su+B[0]*sv,p[1]+A[1]*su+B[1]*sv,p[2]+A[2]*su+B[2]*sv,u,v,...col)};
-  V(-1,-1,0,1);V(1,-1,1,1);V(1,1,1,0);V(-1,-1,0,1);V(1,1,1,0);V(-1,1,0,0)}
+  V(-1,-1,0,1);V(1,-1,1,1);V(1,1,1,0);V(-1,-1,0,1);V(1,1,1,0);V(-1,1,0,0);if(!q.add&&ZH.nt[q.k]){g.lit=q.mode==='fl'?2:1;const n=g.nb||(g.nb=[]);for(let i=0;i<6;i++)n.push(...A,...B)}}
  gl.useProgram(ZH.P);gl.uniformMatrix4fv(ZH.u.vp,false,VP);gl.uniform1i(ZH.u.s,9);gl.bindVertexArray(ZH.vao);gl.bindBuffer(gl.ARRAY_BUFFER,ZH.vb);gl.enable(gl.BLEND);gl.depthMask(false);gl.disable(gl.CULL_FACE);gl.activeTexture(gl.TEXTURE9);
  const ord=k=>(k[0]==='a'?2:0)+(k[1]==='0'?0:1),cull=gl.isEnabled(gl.CULL_FACE);for(const key of Object.keys(groups).sort((x,y)=>ord(x)-ord(y))){const g=groups[key],add=key[0]==='a';gl.uniform1f(ZH.u.add,add?1:0);gl.blendFunc(add?gl.ONE:gl.SRC_ALPHA,add?gl.ONE:gl.ONE_MINUS_SRC_ALPHA);gl.bindTexture(gl.TEXTURE_2D,ZH.tex[key.slice(2)]);
-  if(key[1]==='0'){gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(-2,-2)}gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(g),gl.STREAM_DRAW);gl.drawArrays(gl.TRIANGLES,0,g.length/9);gl.disable(gl.POLYGON_OFFSET_FILL)}
+  if(key[1]==='0'){gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(-2,-2)}gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(g),gl.STREAM_DRAW);if(g.lit)zhLit(g,ZH.nt[key.slice(2)],e);gl.drawArrays(gl.TRIANGLES,0,g.length/9);if(g.lit)zhLit(null);gl.disable(gl.POLYGON_OFFSET_FILL)}
  gl.activeTexture(gl.TEXTURE0);if(cull)gl.enable(gl.CULL_FACE);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.bindVertexArray(null);gl.useProgram(prog)}
 {const _fl=flush;flush=function(L,tr,scr=false){_fl(L,tr,scr);if(L===''&&tr&&!scr)try{zhSprites()}catch(e){if(!ZH.err)console.warn('hit sprites:',ZH.err=e.message)}}}
 // made on the first frame drawn, once the GL context, its shared instance buffer (IB) and the other meshes exist
