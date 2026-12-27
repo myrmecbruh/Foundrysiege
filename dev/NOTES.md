@@ -1155,7 +1155,7 @@ Asked for by the user: "mix what you have with the two things I mentioned" (the 
 - [gospel] (user, Dec 26 and 27): the name in one word, its shape (14 slots, bottom 2x3, upper 2x4, the overhang is the back), looks: Droneworks B (sleek shell, turbine in the slanting back), Journeyman A, Salamander C, Pig A; one visible item per claw; modules on the drones' backs dictate what a drone does, armed ones fight, unarmed ones run. All numbers, prices, which module fits where and what each one does are [slop].
 - js/99-tier2.js: kinds `salam`, `journ`, `pig` in CWT, their recipes in CWT[k].rec (not in REC). T2 holds the joints of each. t2Part draws one that is still being built.
 - js/99-works.js: module `works`, rule `gate`. b.dw is the kind it builds (saved, in BP_SET). It drives the finished one out itself (wkExit) and never puts a drone into its storage. 1x2x1 frames hold it, both ways round.
-- js/99-backs.js: BK_AT the decks (the Imp has none; under .2 m half width = small), BKM the modules a drone can wear. d.bw is what the player wants, d.bk what is on it; the change happens at the HQ out of its stock. Jobs `fit` and `mend` go through cwThink/cwJob. A gun is a stand-in d._g with a turret's fields, so gun(), gunTilt and the muzzle flashes work on it. cwT(d) returns changed numbers for battery and beacon: always ask cwT(d), not CWT[d.k].
+- js/99-backs.js: see v2.95.
 - A new top-level const must not share a name with one in another file (WK is js/52-sound-works.js): the whole file is dropped with an empty error.
 - /?all&built switches drones off (CW_OFF); tests of drones use /?all.
 - Tests: dev/works-test.js, dev/backs-test.js (each also makes pictures), dev/tier2-shots.js. dev/icons.mjs needs all textures loaded, or late models come out in their old shape or blank.
@@ -1175,7 +1175,15 @@ The user [gospel]: "make sure it's liquid fuel: coherent jet of burning liquid r
 - fjFlame's flames are partly solid, so many over one another stay orange instead of turning white. A picture row passed to the shader as a whole number needs a little added before floor(), or it flips between rows and speckles.
 - Pictures: models/flame/jet (Blender, then Photoshop). Film it: dev/flame-film.js. Test: dev/flame-test.js; its check of the cone sometimes fails at night, also before this version: something hits every enemy there for 28, not found yet.
 
-## Playing together (v2.95)
+## Modules on drones are the frame's own (v2.95)
+- [gospel] (user, Dec 27): "Like Desynced, Modules should be the same cost and process and effect as when built in a frame. They are literally the same object." This replaced the drone panel's buttons, fitting at the HQ and effects of their own (v2.92).
+- d.mods holds frame module records plus `dk`, the deck. Ghosts go through modCandidate, modPlace, cwScan, cwGive, modWeld and frameCalc, all of which know drones now. Never write a price, time or strength for drones: read MOD, TUR.gun, 21-gaps.js. If you change a module's effect in a frame, change it here too.
+- A battery holds 400 MJ next to the drone's own (T x mw). Modules at work draw their MW from the drone. The repair kit heals its own drone and eats the iron plates in its claws. The gun has the turret's damage, rate and reach.
+- [slop]: which module fits on which deck (BK_AT, BKM), the drone's 20 round magazine, when armed drones attack, and that a drone holds still while its parts arrive or you stand beside it.
+- Saves of v2.92 (bk, bw, ac) are turned into records when loaded.
+- Test: dev/backs-test.js.
+
+## Playing together (v2.96)
 [gospel] (user, Dec 27): co-op; one player hosts and friends join by a link; up to four; one shared factory (HQ, storage, research), everyone with their own pack and equipment; one Threat number that does not grow with the number of players. How it works and all numbers are [slop]. Versus: not decided, not built.
 - js/99-net.js; its header says how it works and what new code must do. In short: state in a building's own fields or in a key of NT_W; what happens by itself inside step(), what a player does outside it; allP() and pNear() for "is a player near"; svAt for saved references.
 - Menu: Invite friends gives a link (#join=CODE). The code stays the same in one browser. Guests need the same version of the game.

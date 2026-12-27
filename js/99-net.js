@@ -1,4 +1,4 @@
-// ---------- playing together (v2.95) [gospel, Dec 27: co-op, one player hosts, friends join by link, up to four, one shared factory, one Threat number that does not grow with the number of players. How it works below is Claude's, slop] ----------
+// ---------- playing together (v2.96) [gospel, Dec 27: co-op, one player hosts, friends join by link, up to four, one shared factory, one Threat number that does not grow with the number of players. How it works below is Claude's, slop] ----------
 // The host's browser runs the world. Guests get the whole save when they join, then ten messages a second with what changed. The browsers talk to each other directly (WebRTC); PeerJS and its free
 // matchmaker (js/peerjs.min.js, MIT, loaded only when somebody invites or joins) are only used to find each other.
 // A guest runs its belts and machines too, to look at (ntSim), but there nothing gets hurt, built or lost: the host's word replaces it. Whatever changes on a guest OUTSIDE ntSim is that player's own doing: ntCatch() finds it by comparing with ntBase() and sends it.
@@ -65,8 +65,10 @@ const NT_W={deliv:[()=>deliv,v=>deliv=v],tier:[()=>tier,v=>tier=v],pollution:[()
 // a recipe found by one is known to all
 function ntLearn(){while(Object.keys(EQ.kn).length<eqDue()&&eqLearn());eqBench()}
 // ---------- the host: what is new since the last message ----------
-const NT_CK=['id','k','l','hp','ld','ord','bk','bw','mg','ac'];
-const ntCrew=d=>{const o={};for(const k of NT_CK)if(d[k]!==undefined)o[k]=k==='hp'?Math.ceil(d.hp):k==='ac'||k==='mg'?Math.ceil(d[k]||0):d[k];o.s=d._s||'';o.in=d._in?1:0;return ntEnc(o)};
+const NT_CK=['id','k','l','hp','ld','ord','mods','mg','pri'];
+// the modules on a drone's back, without what only counts on the host (acc)
+const ntBk=d=>(d.mods||[]).map(({k,dk,vx,face,ghost,paid,got,wp,on})=>({k,dk,vx,face,ghost:ghost?1:0,paid:paid?1:0,wp:Math.round((wp||0)*1e4)/1e4,p:0,on:!!on,...(got?{got}:{})}));
+const ntCrew=d=>{const o={};for(const k of NT_CK)if(d[k]!==undefined)o[k]=k==='hp'?Math.ceil(d.hp):k==='mg'?Math.ceil(d[k]||0):k==='mods'?ntBk(d):d[k];o.s=d._s||'';o.in=d._in?1:0;return ntEnc(o)};
 function ntReset(){for(const k of['b','e','n','st','ore','c','rq','took'])NT[k].clear();NT.des.clear();NT.hot.clear();NT.ops=[];NT.w={};NT.cur=0;NT.inv={};
  if(ntH()){NT.id=1;ntTag(hq,'b',0);NT.b.set(0,hq);for(const b of blds)if(b!==hq){ntTag(b,'b',NT.id++);NT.b.set(b._n,b);b._h=ntB(b)}for(const e of enemies)delete e._n;for(const n of nests)delete n._n}}
 // all: look at every building, not only at as many as fit into a few milliseconds
@@ -124,7 +126,11 @@ const NT_DO={
  s(p,L){ntStSet(L);for(const[k]of L)NT.st.delete(k)}, // so that everybody hears of it
  'q+'(p,L){for(const k of L)if(WB[k]&&wbQ.length<30){wbQ.push(k);if(EQ_L[k])NT.eq[k]=p.i}},qc(){wbQ=[];wbP=-1},
  c(p,id,o){const d=CW.L.find(d=>d.id===id);if(!d)return;const q=ntDec(o);if(q&&q.m==='route'&&(!q.a||!q.b||!ntK(q.k)))return;if(q&&q.m==='fol')q.who=p.i;cwSet(d,q)},
- cb(p,id,bw){const d=CW.L.find(d=>d.id===id);if(d&&Array.isArray(bw))bw.forEach((k,i)=>{if((d.bw||d.bk||[])[i]!==k&&(!k||BKM[k]))bkWant(d,i,k)})},
+ cb(p,id,L){const d=CW.L.find(d=>d.id===id);if(!d)return;for(const[a,i,v]of L){if(a==='mg'){d.mg=Math.max(0,ntN(d.mg)+ntN(v));continue}if(a==='pri'){if(['near','tough','fly'].includes(v))d.pri=v;continue}
+   const m=(d.mods||[]).find(m=>m.dk===i),n=v||{};if(a==='-'){if(m){if(m.k==='gun')d.mg=0;d.mods.splice(d.mods.indexOf(m),1)}continue}
+   if(a==='+'){if(!m&&BK_AT[d.k]&&BK_AT[d.k][i]&&BKM[n.k]&&!bkWhy(d,i,n.k))(d.mods=d.mods||[]).push({k:n.k,dk:i,vx:[[0,0,i]],face:-1,ghost:1,paid:0,wp:0,p:0});continue}
+   if(!m||m.k!==n.k)continue;if(n.paid){if(m.paid)for(const k in MOD[m.k].cost)ntGive(k,MOD[m.k].cost[k]);m.paid=1}if(n.got){m.got=m.got||{};for(const k in n.got)m.got[k]=Math.max(0,ntN(m.got[k])+ntN(n.got[k]))}m.wp=Math.min(1,Math.max(0,ntN(m.wp)+ntN(n.wp)));if(n.done)m.ghost=0}
+  d._cap=d._cap||bkCap(d);frameCalc(d)},
  h(p,x,z,l,it){for(const k in it)if(ntK(k)&&it[k]>0)cwHeap(x,z,l,{[k]:it[k]})},
  'h-'(p,x,z,it){const h=CW.P.find(h=>Math.hypot(h.x-x,h.z-z)<.3);if(!h)return;for(const k in it){h.it[k]=(h.it[k]||0)-it[k];if(!(h.it[k]>0))delete h.it[k]}if(!Object.keys(h.it).length)CW.P.splice(CW.P.indexOf(h),1)},
  l(p,x,y,n){const q=LQ.L.find(q=>Math.hypot(q.x-x,q.y-y)<.3);if(q&&(q.n-=n)<=0)LQ.L=LQ.L.filter(o=>o!==q)},
@@ -184,7 +190,7 @@ const NT_GOT={
  e(i,d){if(!EN[d.t]||NT.e.has(i))return;const e=Object.assign(ntDec(d),{tg:null,hit:0});ntTag(e,'e',i);e._x=e.x;e._y=e.y;NT.e.set(i,e);enemies.push(e);evAsk(e.t)},
  ex(i,loud){const e=NT.e.get(i);NT.e.delete(i);if(!e)return;if(loud&&!e.dead){NT.fx++;const k=[inv,kills,LQ.L,ntJ(ST())];inv={...inv};LQ.L=[];try{hurt(e,1e9)}finally{[inv,kills,LQ.L]=k;END.st=JSON.parse(k[3]);NT.fx--}}e.dead=true;enemies=enemies.filter(q=>q!==e)},
  n(L,pl){const old=NT.n;NT.n=new Map();for(const[i,x,y,cx,cy,hp,mhp,terr]of L){const n=old.get(i)||(terr&&TR.p.find(n=>n.terr===terr))||{nest:1,hit:0,...(terr?{terr,g:4,ht:-1e9}:{})};Object.assign(n,{x,y,cx,cy,hp,mhp});ntTag(n,'n',i);NT.n.set(i,n)}for(const[i,n]of old)if(!NT.n.has(i)&&!(n.terr&&!(TR.st[n.terr]||{}).dead)){n.hp=0;try{efDie(n)}catch(e){}}nests=[...NT.n.values()];plan=pl.map(i=>NT.n.get(i)).filter(Boolean);if(!plan.length)plan=null;groundDirty=true},
- c(o,x,z,h){let d=CW.L.find(d=>d.id===o.id);const q=ntDec(o);if(!CWT[q.k])return;if(!d){d=cwDress({id:q.id,k:q.k,x,z,h,e:1,v:0,hp:q.hp});d._idle=1;d._x=x;d._z=z;d._h=h;CW.L.push(d)}for(const k of NT_CK)if(k!=='id'&&k!=='k'){if(q[k]===undefined)delete d[k];else d[k]=q[k]}d.ld=q.ld||null;d.ord=q.ord||null;d.l=q.l||0;d._s=ntClean(q.s||'');d._in=!!q.in;if(sel===d)lastInfo=''},
+ c(o,x,z,h){let d=CW.L.find(d=>d.id===o.id);const q=ntDec(o);if(!CWT[q.k])return;if(!d){d=cwDress({id:q.id,k:q.k,x,z,h,e:1,v:0,hp:q.hp});d._idle=1;d._x=x;d._z=z;d._h=h;CW.L.push(d)}const hot=performance.now()-(d._ct||-1e9)<800;d._pm=null;if(hot)d._pm={mods:q.mods,mg:q.mg,pri:q.pri};else ntCwSet(d,q);for(const k of NT_CK)if(!['id','k','mods','mg','pri'].includes(k)){if(q[k]===undefined)delete d[k];else d[k]=q[k]}d.ld=q.ld||null;d.ord=q.ord||null;d.l=q.l||0;d._s=ntClean(q.s||'');d._in=!!q.in;if(sel===d)lastInfo=''},
  cx(i){const d=CW.L.find(d=>d.id===i);if(!d)return;CW.L.splice(CW.L.indexOf(d),1);d.dead=true;burst(d.x/S,d.z/S,STH*d.l+.6,16,'blast',5)},
  cp(L){for(let i=0;i<L.length;i+=5){const d=CW.L.find(d=>d.id===L[i]);if(d){d._x=L[i+1]/50;d._z=L[i+2]/50;d._h=L[i+3]/100;d.e=L[i+4]/200}}},
  w(k,v){if(Object.prototype.hasOwnProperty.call(NT_W,k))NT_W[k][1](ntDec(v))},
@@ -209,7 +215,13 @@ function ntEdit(b,a,c,stat){const d=ntDiff(a,c,stat);if(!d)return null;const o={
  if(Object.keys(f).length)o.f=f;if(d.x.length)o.x=d.x;if(M.length)o.m=M;return Object.keys(o).length?o:null}
 const ntMine=()=>new Set([aim&&aim.b,sel,infoB,G&&G.t&&G.b].filter(b=>b&&b._k==='b'&&b!==hq&&!b.dead));
 function ntBase1(b){if(b&&b._k==='b'&&b!==hq&&!b.dead&&b._bt!==NT.fr){b._bt=NT.fr;b._b=ntB(b)}}
-function ntBase(){NT.fr=(NT.fr||0)+1;NT.inv={...inv};for(const b of ntMine())ntBase1(b);NT.wq=wbQ.slice();NT.hp=new Map(CW.P.map(h=>[h,{...h.it}]));NT.lq=new Map(LQ.L.map(q=>[q,q.n]));NT.ore=new Map();const x=P.x/S,y=P.z/S;for(const n of nodes)if(Math.abs(n[0]-x)<14&&Math.abs(n[1]-y)<14){const o=ore.get(n[1]*W+n[0]);if(o)NT.ore.set(n,o.a)}NT.hot.clear();NT.od=orderDirty;for(const d of CW.L)d._bw=ntJ(d.bw||null)}
+// a drone's modules, ammo and target: the host's word, but not within a moment of your own work on them (_ct; _pm waits till then)
+function ntCwSet(d,q){const was=d.mods||[];d.mods=(Array.isArray(q.mods)?q.mods:[]).filter(m=>BKM[m.k]&&Array.isArray(m.vx)).map(m=>{const o=was.find(o=>o.dk===m.dk&&o.k===m.k);if(!o)return m;if(!m.got)delete o.got;return Object.assign(o,m)});d.mg=q.mg||0;if(q.pri)d.pri=q.pri;if(BK_AT[d.k])d._cap=bkCap(d);if(sel===d)lastInfo=''}
+const ntCwNow=d=>({m:ntBk(d).map(m=>({...m,got:{...m.got}})),mg:d.mg||0,pri:d.pri});
+function ntCwEdit(d){const a=d._bw,b=ntCwNow(d),L=[];for(const m of a.m)if(!b.m.some(n=>n.dk===m.dk&&n.k===m.k))L.push(['-',m.dk]);
+ for(const n of b.m){let m=a.m.find(m=>m.dk===n.dk&&m.k===n.k);if(!m){L.push(['+',n.dk,{k:n.k}]);m={ghost:1,paid:0,wp:0,got:{}}}const v={},g={};if(n.paid&&!m.paid)v.paid=1;if(n.wp!==m.wp)v.wp=n.wp-m.wp;for(const k in n.got){const c=n.got[k]-(m.got[k]||0);if(c)g[k]=c}if(Object.keys(g).length)v.got=g;if(!n.ghost&&m.ghost)v.done=1;if(Object.keys(v).length)L.push(['=',n.dk,{k:n.k,...v}])}
+ if(b.mg!==a.mg&&!L.some(o=>o[0]==='-'))L.push(['mg',0,b.mg-a.mg]);if(b.pri!==a.pri)L.push(['pri',0,b.pri]);return L}
+function ntBase(){NT.fr=(NT.fr||0)+1;NT.inv={...inv};for(const b of ntMine())ntBase1(b);NT.wq=wbQ.slice();NT.hp=new Map(CW.P.map(h=>[h,{...h.it}]));NT.lq=new Map(LQ.L.map(q=>[q,q.n]));NT.ore=new Map();const x=P.x/S,y=P.z/S;for(const n of nodes)if(Math.abs(n[0]-x)<14&&Math.abs(n[1]-y)<14){const o=ore.get(n[1]*W+n[0]);if(o)NT.ore.set(n,o.a)}NT.hot.clear();NT.od=orderDirty;for(const d of CW.L){if(d._pm&&performance.now()-d._ct>=800){ntCwSet(d,d._pm);d._pm=null}d._bw=ntCwNow(d)}}
 function ntCatch(){const o=NT.ops;NT.ops=[];const now=performance.now();
  for(const[i,b]of NT.b)if(b.dead&&b!==hq){NT.b.delete(i);o.push(['b-',i])}
  for(const b of blds)if(b._n===undefined){ntTag(b,'b',NT.me*1e7+NT.id++);NT.b.set(b._n,b);b._h=ntB(b);b._t=now;ntAsk(b._n);o.push(['b+',b._n,b._h])}
@@ -221,7 +233,7 @@ function ntCatch(){const o=NT.ops;NT.ops=[];const now=performance.now();
  for(const[h,it]of NT.hp)if(!CW.P.includes(h)){NT.took.set(ntTk('h',h.x,h.z),now);o.push(['h-',h.x,h.z,it])}
  for(const[q,n]of NT.lq){const m=LQ.L.includes(q)?q.n:0;if(m<n){if(!m)NT.took.set(ntTk('l',q.x,q.y),now);o.push(['l',q.x,q.y,n-m])}}
  for(const[n,a]of NT.ore){const q=ore.get(n[1]*W+n[0]),m=q?q.a:0;if(m<a)o.push(['o',n[0],n[1],a-m])}
- for(const d of CW.L)if(d._bw!==undefined&&ntJ(d.bw||null)!==d._bw)o.push(['cb',d.id,d.bw]);
+ for(const d of CW.L)if(d._bw){const L=ntCwEdit(d);if(L.length){d._ct=now;o.push(['cb',d.id,L])}}
  {const r=NT.rs,v={got:{},seen:{},giv:{},n:{},thr:RU.thr-r.thr};let any=v.thr!==0;for(const k of['got','seen','giv'])for(const i in RU[k])if(!(i in r[k])){v[k][i]=RU[k][i];any=true}for(const i in RU.n)if(RU.n[i]!==(r.n[i]||0)){v.n[i]=RU.n[i]-(r.n[i]||0);any=true}if(any)o.push(['ru',v]);for(const k in END.fit||{})if(!NT.fit[k])o.push(['fit',k])}
  const dv={};for(const k of new Set([...Object.keys(inv),...Object.keys(NT.inv)])){const v=(inv[k]||0)-(NT.inv[k]||0);if(v)dv[k]=v}if(Object.keys(dv).length)o.unshift(['i',dv]);
  for(const[i,t]of NT.rq)if(now>t){NT.rq.delete(i);const b=NT.b.get(i);if(b&&ntHot(b))ntAsk(i);else o.push(['rq',i])}
