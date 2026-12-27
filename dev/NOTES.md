@@ -1167,7 +1167,15 @@ The user, on an iPhone: "I accidentally build a raised belt somehow". Tapping Be
 - Phones: an open tool row hides the hint; uiPlace keeps the label under the crosshair (#vmw) above the hint; the belt's height stands above the crosshair.
 - No text can be selected outside text fields (style.css, end of js/14-input.js): iPhone browsers opened their own menu over the game after a long or double tap. Tested in Chromium only.
 
-## Belts by picking a start and an end (v2.94)
+## The flamethrower's liquid jet (v2.94)
+The user [gospel]: "make sure it's liquid fuel: coherent jet of burning liquid rather than a short puff of gas". All numbers and the exact look are [slop].
+- js/97-flame-jet.js: 60 parcels of fuel a second fly in an arc and are drawn as one ribbon. It leaves dark, catches fire, breaks up, splashes off enemies, machines and ground (drops, puddles that burn on). The puddles are looks only and hurt nobody; damage stays in js/97-flame.js.
+- The jet reaches only as far as it has flown: s.fr limits the damage in fltHit. The lance tilts to the arc (fjPitch) and starts at FLT.mz, the muzzle in the model's own metres: change it when the model changes.
+- Light: up to four along each jet, the strongest where it lands, plus the three biggest puddles; about half as strong by day.
+- fjFlame's flames are partly solid, so many over one another stay orange instead of turning white. A picture row passed to the shader as a whole number needs a little added before floor(), or it flips between rows and speckles.
+- Pictures: models/flame/jet (Blender, then Photoshop). Film it: dev/flame-film.js. Test: dev/flame-test.js; its check of the cone sometimes fails at night, also before this version: something hits every enemy there for 28, not found yet.
+
+## Belts by picking a start and an end (v2.95)
 Asked for by the user (Dec 27): "I do really like the idea of just picking the start and ends. This would make it much more convenient for player but keep as much control as the player wants". Free curves are on hold. How it plays is [slop].
 - js/99-belt-route.js. A press lays or turns a belt as before, because a drag needs that; letting go without having dragged takes it back and makes the place the start (BLR.s). The next press lays the way shown. A port, intake, router or belt ends the line, open ground is a corner to go on from, the same place again ends it (on a fresh start: lays that one belt).
 - blrPick: aiming at a machine takes its nearest port of the right kind, ghosts included. blrFind: A* over lane, height and way; BLR_C holds what it avoids (metres of belt). It crosses level belts with junctions, climbs over what is lower, and keeps out of lanes where other belts or ports would load onto the line.
