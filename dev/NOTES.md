@@ -1155,7 +1155,7 @@ Asked for by the user: "mix what you have with the two things I mentioned" (the 
 - [gospel] (user, Dec 26 and 27): the name in one word, its shape (14 slots, bottom 2x3, upper 2x4, the overhang is the back), looks: Droneworks B (sleek shell, turbine in the slanting back), Journeyman A, Salamander C, Pig A; one visible item per claw; modules on the drones' backs dictate what a drone does, armed ones fight, unarmed ones run. All numbers, prices, which module fits where and what each one does are [slop].
 - js/99-tier2.js: kinds `salam`, `journ`, `pig` in CWT, their recipes in CWT[k].rec (not in REC). T2 holds the joints of each. t2Part draws one that is still being built.
 - js/99-works.js: module `works`, rule `gate`. b.dw is the kind it builds (saved, in BP_SET). It drives the finished one out itself (wkExit) and never puts a drone into its storage. 1x2x1 frames hold it, both ways round.
-- js/99-backs.js: BK_AT the decks (the Imp has none; under .2 m half width = small), BKM the modules a drone can wear. d.bw is what the player wants, d.bk what is on it; the change happens at the HQ out of its stock. Jobs `fit` and `mend` go through cwThink/cwJob. A gun is a stand-in d._g with a turret's fields, so gun(), gunTilt and the muzzle flashes work on it. cwT(d) returns changed numbers for battery and beacon: always ask cwT(d), not CWT[d.k].
+- js/99-backs.js: see v2.95.
 - A new top-level const must not share a name with one in another file (WK is js/52-sound-works.js): the whole file is dropped with an empty error.
 - /?all&built switches drones off (CW_OFF); tests of drones use /?all.
 - Tests: dev/works-test.js, dev/backs-test.js (each also makes pictures), dev/tier2-shots.js. dev/icons.mjs needs all textures loaded, or late models come out in their old shape or blank.
@@ -1166,3 +1166,11 @@ The user, on an iPhone: "I accidentally build a raised belt somehow". Tapping Be
 - evBtn (js/97-elevated.js) sits beside the Conveyor in the Belts row and cycles the height; E does the same. The Conveyor button always sets it back to "by itself". While a height is set, the Belts button shows it in place of the tool's name.
 - Phones: an open tool row hides the hint; uiPlace keeps the label under the crosshair (#vmw) above the hint; the belt's height stands above the crosshair.
 - No text can be selected outside text fields (style.css, end of js/14-input.js): iPhone browsers opened their own menu over the game after a long or double tap. Tested in Chromium only.
+
+## Modules on drones are the frame's own (v2.95)
+- [gospel] (user, Dec 27): "Like Desynced, Modules should be the same cost and process and effect as when built in a frame. They are literally the same object." This replaced the drone panel's buttons, fitting at the HQ and effects of their own (v2.92).
+- d.mods holds frame module records plus `dk`, the deck. Ghosts go through modCandidate, modPlace, cwScan, cwGive, modWeld and frameCalc, all of which know drones now. Never write a price, time or strength for drones: read MOD, TUR.gun, 21-gaps.js. If you change a module's effect in a frame, change it here too.
+- A battery holds 400 MJ next to the drone's own (T x mw). Modules at work draw their MW from the drone. The repair kit heals its own drone and eats the iron plates in its claws. The gun has the turret's damage, rate and reach.
+- [slop]: which module fits on which deck (BK_AT, BKM), the drone's 20 round magazine, when armed drones attack, and that a drone holds still while its parts arrive or you stand beside it.
+- Saves of v2.92 (bk, bw, ac) are turned into records when loaded.
+- Test: dev/backs-test.js.
