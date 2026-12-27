@@ -1161,16 +1161,21 @@ Asked for by the user: "mix what you have with the two things I mentioned" (the 
 - Tests: dev/works-test.js, dev/backs-test.js (each also makes pictures), dev/tier2-shots.js. dev/icons.mjs needs all textures loaded, or late models come out in their old shape or blank.
 - Art: models/drone (works_game.py, tier2_game.py, letters W and S of run_all.py).
 
-## Second set of player equipment (js/99-gear.js, js/99-heads.js), ten live in v3.01
+## Second set of player equipment (js/99-gear.js, js/99-heads.js), ten live in v3.01, the last four in v3.05
 - Eleven pieces, a fifth slot `belt` and three one-use items are lines of `EQ_L` in js/99-equipment.js. A key joins `EQ_NOW` when its look is picked and `tx/ic_<key>.webp` exists; `/?all` has them all, with the Spotter's icon as a stand-in.
 - Numbers are in `GR`. `use:1` in `EQ_L` = a belt item: made in twos, `EQ.n[key]` of them carried, `EQ.MAX` at most.
 - Keys z (hook), j (belt item), k (decoy) are added to `KEYS` only when the piece is in the game. Touch buttons: `#grb`.
 - Riding Imps are ordinary drones with `d.rk` 1 (on board) or 2 (out); `cwOne` hands them to `rkOne`. They work from the backpack, not from the HQ.
 - Lava hurts without the Heat jacket, but only once `eqheat` is in the game.
-- Looks picked by the user (Dec 27): winch C, wide welder C, arc splitter A, harpoon A, rangefinder A, fault finder C, heat jacket C, repair charge A, mine A, flare A. Glider, Drone rack, Power tap and Decoy were sent back with notes; a second round (gear4.py) waits on the picker, so their keys are not in EQ_NOW. Then: icon, a walking model for the Decoy, and co-op for all four (the rack's Imps, the tap and the decoy only know the host's own player).
+- Looks picked by the user (Dec 27): winch C, wide welder C, arc splitter A, harpoon A, rangefinder A, fault finder C, heat jacket C, repair charge A, mine A, flare A. Glider, Drone rack, Power tap and Decoy were sent back with notes; the second round (gear4.py) was picked the same day: Glider A, Drone rack A, Power tap A, Decoy C. All 20 pieces are in the game.
 - js/99-heads.js: the three Zapper heads (they ride on the Rock bit's telescope and unfold for their work), mines, the winch's claw. Data js/99-heads-data.js is loaded late. What is drawn with txPut has its height above the ground, the hook's rope (cbDraw) its true height.
 - Co-op: grMark(b) before changing machines you don't aim at, grTell(...) for what only the host may do (NT_DO dr, hm, mi, pq in js/99-net.js); mines travel in NT_W.mines; grOwn(dt) is called by step() and by ntGuest().
 - Test: `node dev/gear-test.js`. Art: models/equipment/scripts/gear2.py and gear3.py, `sh gear2.sh 600 20`.
+- js/99-band.js draws the Decoy (three legs with IK, feet that stand still on the ground; its beat is eight counts of BD_BEAT: clash clash clash rest clash honk ...), your own Glider wings and the Power tap's cable. Data js/99-band-data.js (band.py). Other players' wings are not drawn, since other players have no body yet: when they get one, GR.gl has to be sent along.
+- The Decoy marches ahead (grMarch, GR.DV m/s) until something is in the way (grWay) or GR.DW metres are reached, then turns; on a floor above ground it marks time.
+- Rack, tap and decoy work on the host for every player: a guest tells what it wears and carries (grSay, op eg), the host answers with pk (items out of or into the guest's pack). GR.D = everybody's decoys (o = whose, GR.d = yours), GR.T = machines on taps, d.rw = whose rack an Imp rides.
+- The Decoy's horn and cymbals are made by models/equipment/scripts/sounds.py (sines and noise, no recordings).
+
 ## Belt height button (v2.93)
 The user, on an iPhone: "I accidentally build a raised belt somehow". Tapping Belts, then Conveyor while the Conveyor was in hand raised it 1 m, and that is also how one picks the Conveyor.
 - evBtn (js/97-elevated.js) sits beside the Conveyor in the Belts row and cycles the height; E does the same. The Conveyor button always sets it back to "by itself". While a height is set, the Belts button shows it in place of the tool's name.
