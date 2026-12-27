@@ -44,8 +44,8 @@ const srv=http.createServer((q,r)=>{let u=decodeURIComponent(q.url.split('?')[0]
  ck('all up when active',all(r.up,v=>v===1),r.up);ck('  over the frame all the way',!r.far&&r.low>=0,[r.low,r.far]);console.log('     side and height when up',JSON.stringify(r.rUp));
  ck('flame, arc and a gun in the middle of a long frame hit',r.hit.every(Boolean),r.hit);ck('the drone left',r.drone!=='dock',r.drone);ck('turrets stay over the frame in every direction',all(r.turn,v=>v>=0),r.turn);
  if(shot){
-  await pg.evaluate(()=>{window.look=t=>{const e=eye();P.yaw=Math.atan2(e[0]-t[0],e[2]-t[2]);P.pitch=Math.atan2(t[1]-e[1],Math.hypot(t[0]-e[0],t[2]-e[2]))}});
-  const cam=async(n,k,dx,dy,h)=>{const u=await pg.evaluate(([k,dx,dy,h])=>{const f=F[k];P.x=f.cx*S+dx;P.z=f.cy*S+dy;P.y=h;look([f.cx*S,fdim(f)[2]*.8+gY(f.cx*S,f.cy*S),f.cy*S]);return pic()},[k,dx,dy,h]);fs.writeFileSync(`${shot}-${n}.jpg`,Buffer.from(u.split(',')[1],'base64'))};
+  await pg.evaluate(()=>{window.aimCam=t=>{const e=eye();P.yaw=Math.atan2(e[0]-t[0],e[2]-t[2]);P.pitch=Math.atan2(t[1]-e[1],Math.hypot(t[0]-e[0],t[2]-e[2]))}});
+  const cam=async(n,k,dx,dy,h)=>{const u=await pg.evaluate(([k,dx,dy,h])=>{const f=F[k];P.x=f.cx*S+dx;P.z=f.cy*S+dy;P.y=h;aimCam([f.cx*S,fdim(f)[2]*.8+gY(f.cx*S,f.cy*S),f.cy*S]);return pic()},[k,dx,dy,h]);fs.writeFileSync(`${shot}-${n}.jpg`,Buffer.from(u.split(',')[1],'base64'))};
   await pg.evaluate(()=>{enemies=[];for(const f of[F.gun,F.mid]){f.tgt=null;f.pit=0;f.ang=1}tick(3)});
   for(const[n,k,...a]of[['row','radar',1,-9,1],['row2','bed',2,-7,2.2],['long','dish',3,11,2],['arc','arc',-6,4,1.2]])await cam('up-'+n,k,...a);
   for(const k of['gun','flame','radar','bay','bed','relay','arc','dish','mid'])await cam('one-'+k,k,2.6,k==='arc'||k==='dish'||k==='mid'?5.2:-3.6,k==='dish'?3:1.6);
