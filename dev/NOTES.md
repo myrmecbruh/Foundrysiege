@@ -1166,3 +1166,11 @@ The user, on an iPhone: "I accidentally build a raised belt somehow". Tapping Be
 - evBtn (js/97-elevated.js) sits beside the Conveyor in the Belts row and cycles the height; E does the same. The Conveyor button always sets it back to "by itself". While a height is set, the Belts button shows it in place of the tool's name.
 - Phones: an open tool row hides the hint; uiPlace keeps the label under the crosshair (#vmw) above the hint; the belt's height stands above the crosshair.
 - No text can be selected outside text fields (style.css, end of js/14-input.js): iPhone browsers opened their own menu over the game after a long or double tap. Tested in Chromium only.
+
+## Belts by picking a start and an end (v2.94)
+Asked for by the user (Dec 27): "I do really like the idea of just picking the start and ends. This would make it much more convenient for player but keep as much control as the player wants". Free curves are on hold. How it plays is [slop].
+- js/99-belt-route.js. A press lays or turns a belt as before, because a drag needs that; letting go without having dragged takes it back and makes the place the start (BLR.s). The next press lays the way shown. A port, intake, router or belt ends the line, open ground is a corner to go on from, the same place again ends it (on a fresh start: lays that one belt).
+- blrPick: aiming at a machine takes its nearest port of the right kind, ghosts included. blrFind: A* over lane, height and way; BLR_C holds what it avoids (metres of belt). It crosses level belts with junctions, climbs over what is lower, and keeps out of lanes where other belts or ports would load onto the line.
+- R (Rotate) while picking: the corner the other way round. Height setting: the line keeps to that height. Right click, another tool, the Conveyor button or Esc cancels.
+- A line that goes on already is no start: the player is told to put a router on it. Dragging from it still turns it.
+- Test: node dev/belt-route-test.js . [picture]
