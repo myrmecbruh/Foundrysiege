@@ -1,5 +1,5 @@
 // Photoshop finish of the burning fuel: DIR/fuel.png and pool.png (from fuel.py) -> *_f.png and layered .psd. Red = heat, green = wet shine, blue = thickness.
-app.displayDialogs = DialogModes.NO; app.preferences.rulerUnits = Units.PIXELS;
+var U0 = app.preferences.rulerUnits, G0 = app.displayDialogs; app.displayDialogs = DialogModes.NO; app.preferences.rulerUnits = Units.PIXELS;
 function chan(d, i) { d.activeChannels = [d.channels[i]]; }
 function run(n) {
   var d = app.open(new File(DIR + '/' + n + '.png')); d.activeLayer.isBackgroundLayer = false; d.activeLayer.name = 'from Blender';
@@ -12,4 +12,4 @@ function run(n) {
   var o = new PNGSaveOptions(); d.flatten(); d.saveAs(new File(DIR + '/' + n + '_f.png'), o, true, Extension.LOWERCASE); d.close(SaveOptions.DONOTSAVECHANGES);
 }
 var r = []; for (var i = 0, L = ['fuel', 'pool']; i < 2; i++) { try { run(L[i]); r.push(L[i] + ' ok'); } catch (e) { r.push(L[i] + ' ' + e + ' ' + e.line); } }
-r.join(', ');
+app.preferences.rulerUnits = U0; app.displayDialogs = G0; r.join(', ');
