@@ -11,7 +11,7 @@ const CS=48,CM=CS*S,CH_LAND=5,CH_SEEN=3,CH_N=2*CH_SEEN+1,GEN_V=16; // GEN_V: rai
 const chK=(cx,cy)=>cy*65536+cx,chAt=(x,y)=>chunks.get(chK(Math.floor(x/CS),Math.floor(y/CS))),inHome=(x,y)=>x>=0&&y>=0&&x<HW&&y<HH,mod=(a,n)=>((a%n)+n)%n;
 let chunks=new Map(),oreD=new Map(),chCount=0; // oreD: what is left in ore nodes of dropped chunks, tile number -> amount
 let nodeB=new Map(),rockB=new Map(); // tile -> the ore node within 2 tiles; 4x4-tile cell -> stone models standing in it
-const chFocus=()=>[[P.x,P.z]];
+const chFocus=()=>allP().map(p=>[p.x,p.z]);
 // ---- what the seed puts into a chunk. Pure: the same whatever has been loaded before ----
 function chRand(cx,cy,k){let s=(Math.imul(mapSeed^0x51ED270B,0x9E3779B1)^Math.imul(cx+k*977,0x85EBCA77)^Math.imul(cy-k*131,0xC2B2AE3D))|0;return()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 // stone fields: as many as in the starting area on average, but some stretches are stonier than others
