@@ -1,6 +1,6 @@
 """Second round of motherships, from scratch [user: "Start over from scratch. Reset inspo to just Nostromo and DS-9"]: worn industrial hauler hulls and a station of rings, bridges and curved pylons.
 No barrel, no cathedral. 1 unit = 400 m, x forward, z up; each is built round 0,0,0 and then moved to x = CX.
-python3 round2.py pack <js file> [blend] opt=A      A hauler with a ring, B refinery in a wheel, C crown, D claw, E axle, F crescent; `look` and `lite` as in mothership.py"""
+python3 round2.py pack <js file> [blend] opt=A      A hauler with a ring, B refinery in a wheel, C crown, D claw, E axle, F crescent; G, H, I = B with towers, loading booms or tanks where its arms were; `look` and `lite` as in mothership.py"""
 import mothership as M
 from mothership import *
 from options import box,bell,engine,pipes,truss,moved
@@ -128,7 +128,7 @@ def ringed():
     for x,y,q,h in((-15,2,1.5,2.6),(-15,-2,1.3,2.2),(-10,0,1.7,3.0)):drumtank(x,y,z-.1,q,h)
     for x,y,h,d in((8,2,4,1.0),(10,-2.4,3,0),(-4,2.6,3.4,0),(16,3.4,2.4,.7)):mast(x,y,z-2.5,h+2,d)
 # ---- B: a refinery platform with four plain drums sits as the hub of a great wheel, a tug in front of it
-def wheel():
+def wheel(arms=None):
     box(-9.5,9.5,-9.5,9.5,-2.2,.6,.75,d=10,c=.9);box(-7,7,-7,7,-4.4,-2,.7,d=8,c=.8,sides='xyYXz')
     for x,y,q,h in((-5,5,3.4,6.8),(-5,-5,3.6,8.2),(4.8,5,2.9,5.2),(4.8,-5,3.1,6.2)):drumtank(x,y,.6,q,h)
     turned([(.4,1.4),(9.5,1.2),(9.6,1.7),(10.2,1.7),(10.3,1.0),(12,.8),(12.1,.2)],[0,1,1,1,0,1],20)
@@ -137,12 +137,71 @@ def wheel():
     R=20.;ring(R,2.0,1.2,n=96,win=3);ring(R-3.2,.45,.4,n=96,deck=False,win=0,rib=4)
     for i in range(6):spoke(math.radians(30+60*i),9.0 if i%3!=1 else 9.0,R-1.8,1.1,.6)
     for i in range(6):
-        for s in(1,-1):pylon(math.radians(60*i),[(R+1,s*.5),(R+4,s*1.5),(R+3.6,s*4.4),(R+.4,s*6.4)],1.3,.6,.9,.45,10)
+        if arms:arms(i,R)
+        else:
+            for s in(1,-1):pylon(math.radians(60*i),[(R+1,s*.5),(R+4,s*1.5),(R+3.6,s*4.4),(R+.4,s*6.4)],1.3,.6,.9,.45,10)
     hauler(9,17.4,3.0,-1.7,1.2,((.1,.7,.7,.5),),False);hauler(23,33,4.4,-2.2,1.7,((.05,.75,.75,.45),(.1,.5,.5,.4)));box(17,24,-1.6,1.6,1.2,2.6,.5,d=7);hangar(33.2,0,-.4,2.6,1.1);brow(32.4,0,3.5,1.1)
     for s in(1,-1):engine(20.6,30,s*6.2,-.6,1.5,1.7,1.4);engine(-27,-19,s*9,0,1.8,2,1.8);spin(lambda:0,0)
     for s in(1,-1):bell(-9.5,s*4,-.8,1.5);bell(-9.5,0,-3,1.3)
     for x,y in((-1.5,-2.8),(-2,-3.2),(1.2,-2.6),(-1.4,-3.8)):
         for t in(1,-1):moved(lambda:turned([(0,.9),(.4,1.3),(2.2,1.3),(2.6,.9)],[1,0,1],16),lambda X,Y,Z:(x*3+X,t*3.4-Y,-4.4-Z))
+# ---- third round [user: "Option B but something other than those claw arms"]: G towers, H loading booms, I tanks in the arms' place
+def flip(fn): # upside down: what fn builds upwards hangs
+    moved(fn,lambda X,Y,Z:(X,-Y,-Z))
+def tower(h,w): # a refinery tower in steps: decks, collars, a crown of vents, pipes up its sides
+    def b():
+        box(-w*1.5,w*1.5,-w*1.7,w*1.7,.8,2.4,.45,(.05,.3),6,.4,'xyYXZ');z=2.2;k=1.
+        for q in(.42,.33,.25):
+            l=h*q;box(-w*k,w*k,-w*k,w*k,z,z+l,.4,(.04,.24),6,.28*k,'xyYXZ')
+            for s in(1,-1):
+                n=max(2,int(l/.55))
+                for r in range(n):
+                    if R_.random()<.7:zz=z+(r+.3)*l/n;blk(-w*k*.6,w*k*.6,*sorted((s*(w*k+.1),s*(w*k+.2))),zz,zz+.13,4,.01,0,1,s);blk(*sorted((s*(w*k+.1),s*(w*k+.2))),-w*k*.6,w*k*.6,zz,zz+.13,4,.01,0,0,s)
+            z+=l;blk(-w*k*1.22,w*k*1.22,-w*k*1.22,w*k*1.22,z-.25,z+.12,1,.08,0,2,1);k*=.74
+        for s in(1,-1):tube([(w*1.12,s*w*.6,2),(w*1.12,s*w*.6,2+h*.42),(w*.8,s*w*.4,2.2+h*.5),(w*.8,s*w*.4,2+h*.75)],.13,1,5);tube([(-w*1.12,s*w*.4,2),(-w*1.12,s*w*.4,2+h*.4)],.1,1,5)
+        turned([(0,w*.42),(1.1,w*.42),(1.15,w*.6),(1.5,w*.6),(1.6,w*.36),(2.4,w*.3)],[0,1,1,1,0],14,0,0,z)
+        for s in(1,-1):turned([(0,.13),(1.6,.13),(1.65,.2),(1.8,.2)],[0,1,1],8,w*.3*s,w*.34*s,z)
+    return b
+def towers(i,R):
+    if i==0:return
+    h=(0,9,12,14.5,12,9)[i];t=math.radians(60*i);spin(lambda:moved(tower(h,1.55),lambda X,Y,Z:(X+R,Y,Z)),t);spin(lambda:moved(lambda:flip(tower(h*.55,1.35)),lambda X,Y,Z:(X+R,Y,Z)),t)
+def barge(n): # a ship at its berth: a blunt head, containers on a keel, two engines. It points away
+    box(.2,1.+n*2.3,-.55,.55,-.5,.5,.4,(.03,.15),5,.2)
+    for q in range(n):
+        for s in(1,-1):
+            x=1.1+q*2.3;box(x,x+2.,*sorted((s*.6,s*2.1)),-1.,1.,.4,(.03,.16),5,.16);blk(x+.9,x+1.1,*sorted((s*.5,s*2.2)),-1.12,1.12,1,.03,0,2,1)
+    x=1.1+n*2.3;box(x,x+2.1,-1.3,1.3,-.9,1.1,.4,(.03,.2),5,.35);solid([[(x+2.,a*1.2,b) for a,b in((-1,-.8),(1,-.8),(1,1.),(-1,1.))],[(x+3.1,a*.8,b) for a,b in((-1,-.6),(1,-.6),(1,.2),(-1,.2))]],0)
+    for q in range(6):blk(x+2.35,x+2.6,-.85+q*.29,-.65+q*.29,.62,.78,4,.01,.1,0,1)
+    for s in(1,-1):bell(.3,s*1.2,0,.75,14)
+def booms(i,R): # straight lattice cranes that reach out from the rim, a freighter hanging at each side
+    if i==0:return
+    L=(0,9,11,13,11,9)[i]
+    def b():
+        box(R-1.6,R+2.8,-2.,2.,-1.7,1.9,.5,(.05,.3),6,.4);truss(R+2.6,R+L,max(4,int(L/1.5)),[(1.,1.),(-1.,1.),(-1.,-1.),(1.,-1.)],.17)
+        for y in(-.35,.35):tube([(R+2,y,0),(R+L+.4,y,0)],.17,1,6)
+        box(R+L-.2,R+L+2.4,-1.7,1.7,-1.5,1.5,.45,(.04,.25),6,.35);box(R+L+.2,R+L+1.8,-.9,.9,1.4,2.6,.4,(.03,.2),5,.25,'xyYXZ');rows(R+L+.3,R+L+1.7,4,.95,2.,.14,1,1);rows(R+L+.3,R+L+1.7,4,-.95,2.,.14,-1,1)
+        for q in range(5):blk(R+L+2.4,R+L+2.55,-1.2+q*.52,-.9+q*.52,-.2,.2,4,.01,0,0,1)
+        tube([(R+.6,0,1.8),(R+.9,0,4.6)],.22,1,6);tube([(R+.9,0,4.6),(R+L+.6,0,1.6)],.08,1,4);tube([(R+.9,0,4.6),(R+L*.55,0,1.1)],.06,1,4) # a mast and stays hold it up
+        for s in(1,-1):
+            for q in range(3):x=R+4.2+q*1.7;tube([(x,s*.9,-.8),(x,s*1.6,-1.9)],.12,1,5)
+            moved(lambda:barge(2 if L<13 else 3),lambda X,Y,Z:(R+2.4+X*.92,s*3.1+Y,-2.3+Z))
+    spin(b,math.radians(60*i))
+def tank(r,l): # a lying pressure tank: domed ends, hoops, a walkway
+    pf=[(-l,.2*r),(-l+.12*r,.55*r),(-l+.4*r,.86*r),(-l+.8*r,r),(-l*.35,r),(-l*.33,1.06*r),(-l*.22,1.06*r),(-l*.2,r),(l*.2,r),(l*.22,1.06*r),(l*.33,1.06*r),(l*.35,r),(l-.8*r,r),(l-.4*r,.86*r),(l-.12*r,.55*r),(l,.2*r)]
+    turned(pf,[1,0,0,0,1,1,1,0,1,1,1,0,0,0,1],24);studs(r,-l*.15,l*.15,9,r*.14,.2,lit=.5)
+def tanks(i,R): # clusters of standing tanks clamped to the rim, some big, some small, tied by pipes
+    if i==0:return
+    big=(0,2.6,2.9,3.5,2.9,2.6)[i]
+    def b():
+        c=R+2.+big
+        box(R+.8,c+big*.2,-big*1.1,big*1.1,-.7,.7,.5,(.04,.25),6,.3);moved(lambda:tank(big,big*1.75),lambda X,Y,Z:(c+X,Y,Z))
+        for s in(1,-1):
+            r=big*.52;y=s*(big+r+.35);x=R+2.1+r*.9;moved(lambda:tank(r,r*(2.6 if s>0 else 2.)),lambda X,Y,Z:(x+X,y+Y,Z));box(R+.8,x,*sorted((y-.5*s,y+.5*s)),-.5,.5,.4,d=5)
+            for z in(1.,-1.):tube([(x,y,z*r*1.7),(x+.2,y,z*r*2.75),(c,s*big*.35,z*big*1.5)],.18,1,6)
+            for z in(1,-1):moved(lambda:turned([(r*1.6,.42),(r*2.72,.42),(r*2.74,.6),(r*2.95,.6),(r*3.05,.3)],[0,1,1,1],12),lambda X,Y,Z:(x+.1+X,y+z*Y,z*Z)) # a valve at each end, where the pipe comes in
+            tube([(R,s*1.2,1.1),(R+.6,s*1.2,big*1.1),(c-big*.6,s*.6,big*1.55)],.16,1,6)
+        turned([(0,.5),(.5,.5),(.55,.75),(.9,.75)],[0,1,1],12,c,0,big*1.75-.1);mast(c,0,big*1.75+.7,2.2,0)
+    spin(b,math.radians(60*i))
 # ---- C: closest to DS9: two rings, a docking ring and great curved arms, but a hauler's stacked decks, drums and engines are its core
 def crown():
     turned([(-8.6,.6),(-8.2,1.6),(-6.4,2.0),(-6.1,3.0),(-4.2,3.5),(-3.8,5.2),(-1.6,6.0),(1.4,6.0),(1.8,5.2),(2.4,5.0)],[1,0,1,0,1,0,0,1,1],48)
@@ -208,7 +267,7 @@ def shifted(fn):
         fn()
         for i in range(len(VS)):VS[i]=(VS[i][0]+CX,VS[i][1],VS[i][2])
     return f
-M.PAL.update(A=[.40,.39,.36,.30,.30,.30,.44,.31,.16,.36,.29,.22],B=[.37,.36,.31,.43,.39,.29,.42,.22,.12,.33,.30,.27],C=[.33,.29,.27,.26,.24,.25,.42,.38,.33,.42,.30,.19],D=[.30,.31,.33,.41,.40,.38,.45,.26,.10,.38,.27,.18],E=[.43,.42,.40,.31,.30,.29,.40,.18,.11,.31,.28,.27],F=[.34,.31,.30,.28,.25,.25,.45,.40,.33,.46,.33,.20])
-M.ship=shifted(dict(A=ringed,B=wheel,C=crown,D=claw,E=axle,F=crescent)[OPT])
+M.PAL.update(**{k:[.37,.36,.31,.43,.39,.29,.42,.22,.12,.33,.30,.27] for k in 'GHI'});M.PAL.update(A=[.40,.39,.36,.30,.30,.30,.44,.31,.16,.36,.29,.22],B=[.37,.36,.31,.43,.39,.29,.42,.22,.12,.33,.30,.27],C=[.33,.29,.27,.26,.24,.25,.42,.38,.33,.42,.30,.19],D=[.30,.31,.33,.41,.40,.38,.45,.26,.10,.38,.27,.18],E=[.43,.42,.40,.31,.30,.29,.40,.18,.11,.31,.28,.27],F=[.34,.31,.30,.28,.25,.25,.45,.40,.33,.46,.33,.20])
+M.ship=shifted(dict(A=ringed,B=wheel,C=crown,D=claw,E=axle,F=crescent,G=lambda:wheel(towers),H=lambda:wheel(booms),I=lambda:wheel(tanks))[OPT])
 M.CAMS=(('a',(78,-62,30),(20,0,0),34),('c',(-44,-52,34),(18,0,0),34))
 if __name__=='__main__':M.main()
