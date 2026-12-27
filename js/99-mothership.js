@@ -92,14 +92,14 @@ function mshShot(t){const C=MSH.cut,sunS=zhN([.62,.40,.68]),still=[0,0,0,0];
 // ---- one picture ----
 // on phones everything it holds is given back when the opening is over: about 60 MB. Another new game there starts over the landing place
 function mshFree(){if(!SMALL||!MSH.part)return;const D=(t)=>t&&gl.deleteTexture(t);D(MSH.sm);(TXR.tex.mother||[]).forEach(D);TXR.tex.mother=null;gl.deleteBuffer(MSH.vb);for(const[a,,b]of MSH.part){gl.deleteVertexArray(a);gl.deleteBuffer(b)}for(let i=0;i<3;i++){D(ZH.tex['cloud'+i]);delete ZH.tex['cloud'+i]}MSH.part=MSH.vb=MSH.sm=null;MSH.ok=false;MSH.gone=true}
-function mshSprite(k,p,s,c,a,add,ax,l){MSH.sp.push([k,p,s,c,a,add,ax,l])}
+function mshSprite(k,p,s,c,a,add,ax,l,fx){MSH.sp.push([k,p,s,c,a,add,ax,l,fx])}
 function mshFlame(p,ax,l,h,T){const at=n=>p.map((v,i)=>v+ax[i]*n),j=(T*24+p[2]*3|0)%3;mshSprite('plume'+(j+3)%3,at(l*.5-.1),l*.235,[1,.84,.7],.62*h,1,ax,l*(.95+.1*Math.random()));mshSprite('plume'+(j+4)%3,at(l*.27),l*.1,[1,.9,.78],.5*h,1,ax,l*.55);mshSprite('flash',at(.25),1.5+.09*l,[1,.7,.4],.5*h,1)}
 // things that rush by in the air: sparks of burnt armour, cloud banks. They live in metres round the Hammer
 function mshFly(S_,dt){const L=MSH.fl||(MSH.fl=[]);if(MSH.was!==S_.n){MSH.was=S_.n;L.length=0;MSH.acc=0;if(S_.cloud)for(let i=0;i<(SMALL?26:44);i++)mshBank(L,Math.random())}
  const B=S_.V?S_.V.map(v=>-v):[0,0,0];if(S_.heat>.25&&!S_.cloud){MSH.acc+=dt*(S_.n===3?150:80)*S_.heat*(SMALL?.5:1);while(MSH.acc>1){MSH.acc--;const a=Math.random()*6.28,r=1+Math.random()*6;L.push({k:'spark',p:[10-Math.random()*22,Math.sin(a)*r+3,Math.cos(a)*r],v:B.map(v=>v*(60+Math.random()*90)+(Math.random()-.5)*14),s:.05+Math.random()*.13,t:.25+Math.random()*.5,c:Math.random()<.5?[1,.75,.4]:[1,.45,.2],l:1})}}
  if(S_.cloud){MSH.acc+=dt*(SMALL?13:22);while(MSH.acc>1){MSH.acc--;mshBank(L,0)}}
  for(const o of L){o.t-=dt;for(let i=0;i<3;i++)o.p[i]+=o.v[i]*dt}MSH.fl=L.filter(o=>o.t>0)}
-function mshBank(L,u){const v=150+Math.random()*60,a=Math.random()*6.28,r=16+Math.random()**.7*120,sz=14+Math.random()*34;L.push({k:'cloud'+(Math.random()*3|0),p:[260-u*420,Math.sin(a)*r-12+(260-u*420)*-.2,Math.cos(a)*r],v:[-v,v*.24,0],s:sz*1.9,t:2.6*(1-u)+.1,c:[1,.97,1],bank:1,rot:Math.random()*.8-.4})}
+function mshBank(L,u){const v=150+Math.random()*60,a=Math.random()*6.28,r=16+Math.random()**.7*120,sz=14+Math.random()*34;L.push({k:'cloud'+(Math.random()*3|0),p:[260-u*420,Math.sin(a)*r-12+(260-u*420)*-.2,Math.cos(a)*r],v:[-v,v*.24,0],s:sz*1.9,t:2.6*(1-u)+.1,c:[1,.97,1],bank:1,rot:Math.random()*.8-.4,fx:Math.random()<.5?-1:1,w:.8+Math.random()*.5})}
 // the Anvil in the Hammer's hold: the HQ's own parts (38-hq.js) with its doors shut, moved along with the Hammer
 function mshAnvil(q){if(!TXR.tex.hqhull||!TXR.tex.hqbay)return;const X=hamAxes(q),f=X[0],r=X[1],u=X[2],m=(x,y,z)=>f.map((v,i)=>v*x+u[i]*y+r[i]*z),put=(k,a,b,c,o,l)=>{hqPut(k,[...m(...a),...m(...b),...m(...c),...m(...o).map((v,i)=>v+q.p[i])],0,l||0);const Q=TXR.q[k];Q.a[(Q.n-1)*20+16]=.42}; // in the shade of the hold
  for(const s of[1,-1])put('hqhull0',[2,0,0],[0,0,2*s],[0,2,0],[0,0,0]);put('hqbay0',[2,0,0],[0,0,2],[0,2,0],[0,0,0],2.1);
@@ -127,13 +127,11 @@ function mshRender(F,dt){const T=F.t,S_=mshShot(Math.min(T,MSH.len-.001)),A=VW/V
  if(q.main>.03)for(const e_ of[1,-1])for(const[x,y,z]of HAM_JET)mshFlame(hamP(q,X,[x,y*e_,z]),X[0].map(v=>-v),30*(.35+.65*q.main),.5+.6*q.main,T);
  HAM.st=st;if(S_.n===0){const p=hamP(q,X,[-16,0,6]);mshSprite('flash',p,60,[1,.62,.34],.55*q.main,1);mshSprite('flare',p,95,[1,.7,.45],.28*q.main,1)}
  if(hot>.1){mshSprite('flash',[S_.V[0]*13,S_.V[1]*13+3,0],9+2*mshJ(T,19,2),[1,.55,.3],.32*hot,1);if(S_.n===3)mshSprite('flash',[4,2,0],30,[1,.36,.2],.13*hot*(.8+.2*mshJ(T,27,1)),1)}
- for(const o of MSH.fl||[])if(o.bank){const D=Math.hypot(...vSub(o.p,e)),f=Math.min(1,o.t*3)*Math.min(1,(D-6)/26)*Math.min(1,(330-o.p[0])/90);if(f>.02)mshSprite(o.k,o.p,o.s,[.66,.64,.70],.62*f,0,null,o.rot)}else mshSprite(o.k,o.p,o.s,o.c,Math.min(1,o.t*4),1,zhN(o.v),o.s*34);
- // vapour off its shoulders in the thick air
- if(S_.cloud)for(const d of[1,-1])for(const n of[0,1,2,3,4,5]){const p=hamP(q,X,[-9-n*6,9.4*d,6]);mshSprite('cloud'+(n%3),p.map((v,i)=>v+mshJ(T,7+n,i)*.4),1.4+n*1.1,[1,1,1],.34*(1-n/6),0,null,T*2+n)}
+ for(const o of MSH.fl||[])if(o.bank){const D=Math.hypot(...vSub(o.p,e)),f=Math.min(1,o.t*3)*Math.min(1,(D-6)/26)*Math.min(1,(330-o.p[0])/90);if(f>.02)mshSprite(o.k,o.p,o.s,[.66,.64,.70],.62*f,0,null,o.rot,o.fx*o.w)}else mshSprite(o.k,o.p,o.s,o.c,Math.min(1,o.t*4),1,zhN(o.v),o.s*34);
  mshSprites(M,e,C);
  gl.disable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(true);if(cull)gl.enable(gl.CULL_FACE);gl.activeTexture(gl.TEXTURE0);gl.useProgram(prog);bloomEnd(time)}
 function mshSprites(M,e,C){if(!ZH.ok||!MSH.sp.length)return;const G_=[];let last=null;const srt=MSH.sp.filter(q=>ZH.tex[q[0]]).map(q=>[q,q[5]?1e9:Math.hypot(...vSub(q[1],e))]).sort((a,b)=>b[1]-a[1]).map(q=>q[0]).sort((a,b)=>a[5]-b[5]);
- for(const[k,p,s,c,a,add,ax,l]of srt){let A,B;if(ax){const to=zhN(vSub(e,p)),sd=zhN(vX(ax,to));A=ax.map(v=>v*l*.5);B=sd.map(v=>v*s)}else{const r=l||0,x=Math.cos(r)*s,y=Math.sin(r)*s;A=C.R.map((v,i)=>v*x+C.U[i]*y);B=C.U.map((v,i)=>v*x-C.R[i]*y)}
+ for(const[k,p,s,c,a,add,ax,l,fx=1]of srt){let A,B;if(ax){const to=zhN(vSub(e,p)),sd=zhN(vX(ax,to));A=ax.map(v=>v*l*.5);B=sd.map(v=>v*s)}else{const r=l||0,x=Math.cos(r)*s,y=Math.sin(r)*s;A=C.R.map((v,i)=>(v*x+C.U[i]*y)*fx);B=C.U.map((v,i)=>v*x-C.R[i]*y)}
   if(!last||last.k!==k||last.add!==add){last={k,add,g:[]};G_.push(last)}const V=(u,v,U_,W_)=>last.g.push(p[0]+A[0]*u+B[0]*v,p[1]+A[1]*u+B[1]*v,p[2]+A[2]*u+B[2]*v,U_,W_,...c,a);V(-1,-1,0,1);V(1,-1,1,1);V(1,1,1,0);V(-1,-1,0,1);V(1,1,1,0);V(-1,1,0,0)}
  gl.useProgram(ZH.P);gl.uniformMatrix4fv(ZH.u.vp,false,M);gl.uniform1i(ZH.u.s,0);gl.activeTexture(gl.TEXTURE0);gl.bindVertexArray(ZH.vao);gl.bindBuffer(gl.ARRAY_BUFFER,ZH.vb);
  for(const g of G_){gl.uniform1f(ZH.u.add,g.add?1:0);gl.blendFunc(g.add?gl.ONE:gl.SRC_ALPHA,g.add?gl.ONE:gl.ONE_MINUS_SRC_ALPHA);gl.bindTexture(gl.TEXTURE_2D,ZH.tex[g.k]);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(g.g),gl.DYNAMIC_DRAW);gl.drawArrays(gl.TRIANGLES,0,g.g.length/9)}gl.bindVertexArray(null)}
