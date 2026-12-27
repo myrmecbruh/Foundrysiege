@@ -53,8 +53,8 @@ const FMK={};try{if(gl&&TXR.P){setInit('farm',FMM,FMB64,FMK,'grow beds');const H
  const _f=frame3;frame3=function(b,T){_f(b,T);if(!GH&&!b.ghost&&b.mods&&b.fx)for(const m of b.mods)if(m.k==='bed'&&m.cr&&!m.ghost)fmDraw(b,m,T)}}
 // six plants a bed: the young shape grows, then the ripe one takes over and starts to glow
 function fmDraw(b,m,T){if(!txOK('farm')||!txR(b,m)||(b.cx*S-P.x)**2+(b.cy*S-P.z)**2>FARM.see**2)return;const{R,cb,cw}=txR(b,m),C=CROP[m.cr],p=m.p||0,ripe=p>.8,s=ripe?.8+.2*(p-.8)/.2:.25+.7*p/.8,key=FMK['m_'+C.m+(ripe?1:0)],hit=b.hit>0?.55:0,x0=b.x*S,z0=b.y*S,y0=.05+(b.up||0);
- for(let i=0;i<6;i++){const c=[i&1?1.48:.52,.36+.64*(i>>1),.46],q=rv(R,c.map((v,j)=>v-cb[j])).map((v,j)=>v+cw[j]),r=hash(b.x*31+b.y*17+i*7+m.vx[0][0]),a=r*6.283,k=s*(.8+.16*hash(i*13+b.x)),w=Math.sin(T*1.3+r*6+b.x)*.03,x=Math.cos(a)*k,z=Math.sin(a)*k;
-  txPut(key,[x,0,z,-z,0,x,w*k,k,w*.6*k,x0+q[0],y0+q[2]*.94,z0+q[1]],m.ko?.4:1,m.ko?0:ripe?.04+.16*(p-.8)/.2:0,hit,0)}}
+ for(let i=0;i<6;i++){const q=puAt(b,m,[1+(i&1?.48:-.48)*.74,1+(-.64+.64*(i>>1))*.74,.46+PU.up.bed*puE(puP(b,m),0,.7)]),r=hash(b.x*31+b.y*17+i*7+m.vx[0][0]),a=r*6.283,k=s*.74*(.8+.16*hash(i*13+b.x)),w=Math.sin(T*1.3+r*6+b.x)*.03,x=Math.cos(a)*k,z=Math.sin(a)*k;
+  txPut(key,[x,0,z,-z,0,x,w*k,k,w*.6*k,q[0],q[1],q[2]],m.ko?.4:1,m.ko?0:ripe?.04+.16*(p-.8)/.2:0,hit,0)}}
 // ---------- panels, screens, the Power view ----------
 {const _p=framePanel;framePanel=function(b){const h=_p(b);if(b.ghost||!b.fx)return h;const L=fmBeds(b);if(!L.length)return h;
   return L.map((m,i)=>{const C=CROP[m.cr],o=Object.keys(CROP).filter(k=>k===m.cr||fmHave(b,k)>0).map(k=>[k,ic(k)+' '+CROP[k].n]);if(m.cr)o.push(['','Dig up']);

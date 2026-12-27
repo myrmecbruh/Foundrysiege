@@ -1235,3 +1235,11 @@ The user asked for "6 options for the mothership" and "procedural textures so th
 - Playing together: LB is one key of NT_W and only the host changes it. A guest's doings go through lbSend(what, ...) to NT_DO.lb; lbStep runs in ntGuest too.
 - Model: js/99-lab-data.js (lab0 fixed, lab1 sled, lab2 lenses, lab3 column head), made by models/lab (README there). The sled carries the find's own model.
 - The tests' /?all has no research locks, /?all&lab has them. Tests: dev/research-test.js, dev/net-test.js.
+
+## Modules that rise out of the frame (v3.03)
+[gospel] (user, Dec 27): the modules that need the open sky pop up "when powered and active" and tuck in the rest of the time; every module stays inside its frame's footprint at all times, because frames stand side by side; lifts are heavy, closed, believable, and no two modules share one. Looks picked by the user: gun C, flame A, radar C, relay B, bay A, bed B, arc A with jackets that turn like screws, dish B. What counts as active, all times and the pause before firing are [slop].
+- js/99-popup.js; its header has the rules. puP(b, m) is how far one is out (0 to 1), worked out from the game's clock when asked, never saved or sent. puUp says whether a turret may fire. Settings in PU.
+- Turrets rise when loaded and an enemy is within reach + 10 tiles; then they need 1.2 to 1.3 s before the first shot. Tests that count damage must wait for that (see dev/flash-test.js).
+- The new steel is one set of pictures (tx/popup_*); the heads keep their old ones. Meshes: js/99-popup-data.js, written by models/popup/scripts/game.py. How to change a lift: models/popup/README.md.
+- A longer frame's beam across the top is left out where a module rises through it (puTile). Drones' backs and the ship still draw the gun without its lift.
+- Test: dev/popup-test.js . [picture prefix]: every corner of every part, tucked, rising and turning, stays over its frame. Speed: dev/gpu_serve.py with do=popup.
