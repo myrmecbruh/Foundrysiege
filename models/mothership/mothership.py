@@ -1,16 +1,21 @@
-"""The mothership the Hammer comes from: a 15 km cathedral of a freighter. 1 unit = 250 m, x = towards the bow, z up; the great door is at x = XM.
-Stern: a slab-sided engine block with refinery towers. Middle: a nave with flying buttresses over a greebled hull, tanks and barrels hung on its flanks. Bow: a west front with twin towers, a rose window and a pointed door over a ram.
+"""The mothership the Hammer comes from: an armoured barrel with an open round mouth, crossed with a slab-sided freighter and a gothic cathedral. 16 km long.
+1 unit = 400 m, x = towards the mouth, z up; the mouth is at x = XM. Body: courses of overlapping plates, a ribbed way in, a trench of machinery along the keel.
+Freighter: the engine block with its refinery towers, slab-sided modules and tanks on the flanks, pipes. Cathedral: a nave with flying buttresses along its back, a west front over the mouth, a crown of pinnacles round it, galleries of windows, spires below.
 python3 mothership.py pack <js file> [blend]      the game's data (positions, normals, baked sky occlusion, material, indices)
 python3 mothership.py look <picture prefix>       pictures to judge the shape"""
 import bpy,sys,os,math,random,json,base64
 import numpy as np
 from mathutils import Vector as V
 from mathutils.bvhtree import BVHTree
-pi=math.pi;R_=random.Random(5);A=sys.argv[1:];XM=50.;SC=500
+pi=math.pi;R_=random.Random(5);A=sys.argv[1:];XM=40.5;SC=500
 # materials: 0 hull, 1 trim, 2 dark, 3 inside of the door, 4 lamps and windows, 5 bronze roofs, 6 ribs inside the door
 VS=[];FS=[];MT=[];GR=[];CV=[]
+TALLY={}
 def add(vs,fs,m,conv=False):
     """conv: a solid without hollows; its faces are turned away from its middle. All others are turned by outward()"""
+    f_=sys._getframe(1)
+    while f_.f_code.co_name in('grid','solid','ogrid','blk'):f_=f_.f_back
+    q_=f_.f_code.co_name+':%d'%f_.f_lineno;TALLY[q_]=TALLY.get(q_,0)+sum(len(f)-2 for f in fs)
     o=len(VS);g=(GR[-1]+1) if GR else 0;fs=[tuple(f) for f in fs]
     if conv:
         c=sum((V(v) for v in vs),V())/len(vs);q=[]
@@ -31,12 +36,13 @@ def blk(x0,x1,y0,y1,z0,z1,m=0,b=.03,sink=0,face=2,s=1,top=1.):
     """bevelled block; face/s = the side that looks out (0 x, 1 y, 2 z) and is bevelled, sink = how far it goes into what is behind it"""
     L=[[x0,x1],[y0,y1],[z0,z1]];u,v=[k for k in range(3) if k!=face];lo,hi=L[face] if s>0 else L[face][::-1];lo-=s*sink;b=min(b,abs(L[u][1]-L[u][0])*.3,abs(L[v][1]-L[v][0])*.3,abs(hi-lo)*.6);R=[]
     cu,cv=sum(L[u])/2,sum(L[v])/2
-    for h,e,k in((lo,0,1.),(hi-s*b,0,top),(hi,b,top)):
+    lv=((lo,0,1.),(hi-s*b,0,top),(hi,b,top)) if max(x1-x0,y1-y0,z1-z0)>.42 else((lo,0,1.),(hi,b*.7,top)) # small ones taper instead of a bevel
+    for h,e,k in lv:
         r=[]
         for a,c in((0,0),(1,0),(1,1),(0,1)):
             p=[0]*3;p[face]=h;p[u]=cu+(L[u][a]+(e if a==0 else -e)-cu)*k;p[v]=cv+(L[v][c]+(e if c==0 else -e)-cv)*k;r.append(tuple(p))
         R.append(r)
-    n=4;f=[(i*n+j,i*n+(j+1)%n,(i+1)*n+(j+1)%n,(i+1)*n+j) for i in range(2) for j in range(4)]+[(8,9,10,11)];add([p for r in R for p in r],f,m,True)
+    n=4;f=[(i*n+j,i*n+(j+1)%n,(i+1)*n+(j+1)%n,(i+1)*n+j) for i in range(len(R)-1) for j in range(4)]+[tuple(range(len(R)*4-4,len(R)*4))];add([p for r in R for p in r],f,m,True)
 def cone(c,prof,n,m,ax=2,s=1,rot=0.,sq=(1,1)): # turned shape along an axis: prof = (along, radius)
     R=[]
     for h,r in prof:
@@ -58,7 +64,7 @@ def window(c,w,h,face,s,m=4,fr=.35):
     """lancet window: its light and the raised frame round it. c = middle of its foot on the wall"""
     o=arch(w,0,h-w*1.7,2);q=arch(w*(1+fr),-w*fr,h-w*1.7,2);o=[o[0]]+o[2:-2]+[o[-1]];q=[q[0]]+q[2:-2]+[q[-1]];P=lambda y,z,d:((c[0]+y,c[1]+s*d,c[2]+z) if face==1 else (c[0]+s*d,c[1]+y,c[2]+z))
     add([P(y,z,w*.12) for y,z in o],[tuple(range(len(o)))],m);FS_fix(c,face,s)
-    grid([[P(y,z,d) for y,z in r] for r,d in((o,w*.1),(q,w*.5),(q,-.02))],1,True);
+    grid([[P(y,z,d) for y,z in r] for r,d in((o,w*.1),(q,w*.5),(q,-.02))[:3 if w>.09 else 2]],1,True);
 def FS_fix(c,face,s): # the last face looks out
     f=FS[-1];p=[V(VS[i]) for i in f];n=V()
     for k in range(1,len(p)-1):n+=(p[k]-p[0]).cross(p[k+1]-p[0])
@@ -97,181 +103,213 @@ def clad(x0,x1,a0,a1,at,face,s,d,mn=.35,hh=(.02,.22),g=.02):
             for _ in range(R_.randint(1,3)):
                 w,l=R_.uniform(.1,.35)*(u1-u0),R_.uniform(.1,.35)*(v1-v0);p,q=R_.uniform(u0+.06,u1-w-.06),R_.uniform(v0+.06,v1-l-.06);t=h+R_.uniform(.03,.14);z=(min(at,at+s*t),max(at,at+s*t))
                 blk(*((*z,p,p+w,q,q+l) if face==0 else (p,p+w,*z,q,q+l) if face==1 else (p,p+w,q,q+l,*z)),R_.choice((0,1,1,2)),.02,0,face,s)
+PX=[0,3,9,18,27,35,40];PR=[2.7,3.6,4.35,4.75,4.72,4.4,4.1]
+def rad(x):
+    i=max(0,min(len(PX)-2,sum(p<=x for p in PX)-1));t=(x-PX[i])/(PX[i+1]-PX[i]);g=lambda j:(PR[min(len(PR)-1,j+1)]-PR[max(0,j-1)])/(PX[min(len(PX)-1,j+1)]-PX[max(0,j-1)])*(PX[i+1]-PX[i]);h=t*t*(3-2*t)
+    return PR[i]*(1-h)+PR[i+1]*h+(t**3-2*t*t+t)*g(i)+(t**3-t*t)*g(i+1)
+def sec(a,k=1.):  # cross-section: broad shoulders, a flatter belly; a = 0 is up. k = 1 the full shape, 0 = round
+    y,z=math.sin(a),math.cos(a);n=2.5;q=(abs(y)**n+abs(z)**n)**(-1/n);q=1+(q-1)*k;return y*q*(1+.16*k),z*q*(1-.10*k*(z<0))
+def P(x,a,h=0,r=None,k=1.):y,z=sec(a,k);r=(rad(x) if r is None else r)+h;return(x,y*r,z*r)
+def at(a,x,fn,h=0.):
+    """builds something as if it stood on flat ground (z = 0 is the plating at x) and puts it on the barrel at angle a: 0 = on top, pi = below"""
+    o=len(VS);fn();y,z=sec(a);r=rad(x)+h;Y,Z=y*r,z*r;c,s=math.cos(a),math.sin(a)
+    for i in range(o,len(VS)):X,v,u=VS[i];VS[i]=(X,Y+v*c+u*s,Z-v*s+u*c)
+def ogrid(rows,m,close=False,flip=False):grid(rows,m,close)
+def lathe(prof,m,n=72,k=1.,flip=False): # prof: (x, radius); radius follows the hull's section by k
+    ogrid([[P(x,2*pi*j/n,0,r,k) for j in range(n)] for x,r in prof],m,True,flip)
+def plate(x0,x1,a0,a1,h0,h1,th,nx=2,na=2,cut=.09):
+    """one curved slab: bevelled edge, a raised rim along it, a field a step lower. h0/h1: height at its back and front end"""
+    ra=rad((x0+x1)/2);ex,ea=lambda d:d/(x1-x0),lambda d:d/ra/(a1-a0)
+    def ring(d,h): # points round the plate d inside its edge at height h
+        u0,v0=ex(d),ea(d);U=[u0+(1-2*u0)*i/nx for i in range(nx+1)];W=[v0+(1-2*v0)*i/na for i in range(na+1)]
+        L=[(U[i],W[0]) for i in range(nx)]+[(U[nx],W[i]) for i in range(na)]+[(U[nx-i],W[na]) for i in range(nx)]+[(U[0],W[na-i]) for i in range(na)]
+        return[pt(u,v,h) for u,v in L]
+    def pt(u,v,h):
+        # corners cut off
+        c=min(ex(cut*3),.3);cv=min(ea(cut*3),.3);du=min(u,1-u);dv=min(v,1-v);t=1-du/c-dv/cv
+        if t>0:u+=(1 if u<.5 else -1)*t*c*.5;v+=(1 if v<.5 else -1)*t*cv*.5
+        x=x0+(x1-x0)*u;return P(x,a0+(a1-a0)*v,h0+(h1-h0)*u+h)
+    ogrid([ring(0,-th),ring(0,-.06),ring(.045,0),ring(.12,0),ring(.135,-.028)],[2,1,1,1],True,True)
+    d=.135;u0,v0=ex(d),ea(d);ogrid([[pt(u0+(1-2*u0)*i/nx,v0+(1-2*v0)*j/na,-.028) for j in range(na+1)] for i in range(nx+1)],0,flip=False)
 def ship():
-    N=arch(1,0,0)
-    # ---- the hull: three slab-sided boxes with cut corners, clad in blocks
+    # the dark inside that shows between the plates
+    lathe([(.6+i*38.6/24,rad(.6+i*38.6/24)-.42) for i in range(25)],2,64,flip=False)
+    # armour in ten courses, each lapping over the one behind it
+    cuts=[.7,2.9,5.3,8.2,10.7,14.2,17.4,19.6,23.0,26.2,28.3,31.6,34.4,36.4,38.7];num=[12,14,14,16,14,18,20,16,18,20,16,18,16,14]
+    for c,(x0,x1) in enumerate(zip(cuts,cuts[1:])):
+        n=num[c];off=(c%2)*.5
+        for j in range(n):
+            a0,a1=2*pi*(j+off)/n,2*pi*(j+1+off)/n;g=.05/rad(x0);mid=((a0+a1)/2)%(2*pi)
+            if abs(mid-pi)<.2:continue                       # the keel trench stays open
+            hh=R_.uniform(-.035,.05);s=R_.random()
+            if s<.09:continue                                 # a missing plate: what is under it shows
+            if s<.26:                                         # split in two along its length
+                m=x0+(x1-x0)*R_.uniform(.35,.65);plate(x0+.04,m-.04,a0+g,a1-g,-.02+hh,.07+hh,.3,2,3);plate(m+.04,x1+.08,a0+g,a1-g,.0+hh,.11+hh,.3,2,3)
+            elif s<.36:m=a0+(a1-a0)*.5;plate(x0+.04,x1+.08,a0+g,m-g*.6,-.02,.11,.3,3,2);plate(x0+.04,x1+.10,m+g*.6,a1-g,-.06+hh,.09+hh,.3,3,2)
+            else:plate(x0+.04,x1+.08,a0+g,a1-g,-.02+hh,.12+hh,.3,3,3)
+    # what shows where plates are missing or open: girders round, pipes along
+    for x in np.arange(2,38.5,1.9):lathe([(x-.10,rad(x)-.36),(x-.10,rad(x)-.20),(x+.10,rad(x)-.20),(x+.10,rad(x)-.36)],2,40)
+    for a in(.55,1.3,2.05,2.95,3.2,3.45,4.1,5.0,5.7):tube([P(1.2+i*37/22,a,-.22) for i in range(23)],.085,1,5)
+    # the keel trench: a long row of machinery
+    x=2.
+    while x<37:
+        l=R_.uniform(.5,1.9);w=R_.uniform(.5,1.5);y,z=sec(pi)[0],-1;c=P(x+l/2,pi,-.40);q=R_.uniform(-.25,.25);blk(x,x+l*.92,q-w/2,q+w/2,c[2]-R_.uniform(.18,.62),c[2],R_.choice((1,2,2,0)),.04,.1,2,-1);x+=l+.06
+    # the mouth: a massive lip in steps, then a tunnel ribbed like a gun barrel
+    r=rad(38.7)
+    lip=[(38.3,r-.42,2),(38.72,r-.42,2),(38.72,r+.10,1),(38.80,r+.20,1),(39.25,r+.20,0),(39.33,r+.12,1),(39.33,r-.02,2),(39.46,r-.02,1),(39.54,r+.06,1),(40.15,r-.02,0),(40.42,r-.22,1),(40.5,r-.5,1),(40.5,r-.95,0),(40.44,r-1.03,1),(40.2,r-1.10,2),(40.2,r-1.18,1)]
+    lathe([(x,q) for x,q,_ in lip],[m for _,_,m in lip[1:]],96,flip=False)
+    k=lambda x:max(0.,(x-26)/14.2)*.9+.1;x=40.2;q=r-1.18;rows=[];ms=[]
+    def ring(x,q,m):rows.append([P(x,2*pi*j/60,0,q,k(x)) for j in range(60)]);ms.append(m)
+    ring(x,q,3)
+    while x>27.2:
+        for dx,dq,m in((.0,0,3),(-.42,.0,3),(-.445,-.012,4),(-.475,-.012,3),(-.50,-.12,6),(-.64,-.12,6),(-.665,.0,6)):ring(x+dx,q+dq,m)
+        x-=.72;q-=.03
+    ring(26.6,q,3);ogrid(rows,ms[1:],True,False)
+    # the end wall: rings of doors round a dim lamp
+    lathe([(26.62,q+.02),(26.75,q*.72),(27.0,q*.70),(27.0,q*.66),(26.7,q*.64),(26.7,q*.36),(26.95,q*.34),(26.95,q*.27),(26.6,q*.25),(26.6,.02)],[2,1,1,1,2,1,1,1,4],72,.1,flip=False)
+    RL=r # the lip's radius
+    # berths near the mouth: arms that reach in and hold ships, a lamp on each
+    for i in range(5):
+        x=39.35-i*.72;q=r-1.18-.03*(40.2-x)/.72
+        for j in range(12):
+            a=2*pi*(j+.5*(i%2))/12;p=V(P(x,a,0,q,k(x)));o=len(VS)
+            blk(-.06,.06,-.035,.035,0,.20,6,.01,.05,2,1);blk(-.13,.13,-.05,.05,.20,.23,6,.008,0,2,1);blk(.06,.07,-.03,.03,.05,.09,4,.002,0,0,1)
+            u=V((0,-p.y,-p.z)).normalized();t=V((0,-u.z,u.y))
+            for n in range(o,len(VS)):v=VS[n];VS[n]=tuple(p+V((v[0],0,0))+t*v[1]+u*v[2])
+    # ---- freighter: a slab-sided engine block that the barrel is bolted into, clad in machinery
     def core(x0,x1,w,zb,zt,c=.7,m=2,caps=True):
         q=[(w,zb+c),(w,zt-c),(w-c,zt),(-w+c,zt),(-w,zt-c),(-w,zb+c),(-w+c,zb),(w-c,zb)];solid([[(x,y,z) for y,z in q] for x in(x0,x1)],m,caps)
         for s in(1,-1):
-            for z0,z1,sg in((zt-c,zt,1),(zb+c,zb,-1)): # the cut corners carry long ribbed roofs
+            for z0,z1,sg in((zt-c,zt,1),(zb+c,zb,-1)):
                 n=int((x1-x0)/.55)
-                for i in range(n):
-                    x=x0+(x1-x0)*(i+.1)/n;l=(x1-x0)/n*.8;p=[(s*(w+.10),z0-sg*.05),(s*(w-c-.02),z1+sg*.10),(s*(w-c-.02),z1-sg*.2),(s*(w-.15),z0-sg*.05)];add([(xx,y,z) for xx in(x,x+l) for y,z in p],[(0,1,2,3),(4,5,6,7),(0,1,5,4),(1,2,6,5),(2,3,7,6),(3,0,4,7)],5 if sg>0 else 0,True)
-    core(1,13,5.0,-3.6,2.4,1.0);core(12.5,41,2.9,-2.7,1.7);core(40.5,48.5,4.0,-3.0,2.6,.8,2,False) # open: the way in runs through it
-    for s in(1,-1):
-        clad(1.2,12.8,-2.6,1.4,s*5.0,1,s,7);clad(13.2,40.4,-2.0,1.0,s*2.9,1,s,8,.3);clad(41,48.2,-2.2,1.8,s*4.0,1,s,6)
-    clad(1.2,12.8,-4,4,-3.6,2,-1,6);clad(13.2,40.4,-2.2,2.2,-2.7,2,-1,7,.35,(.05,.5));clad(41,48.2,-3.2,3.2,-3.0,2,-1,5);clad(1.2,12.6,-4,4,2.4,2,1,6,.4,(.05,.4))
+                for i in range(n):x=x0+(x1-x0)*(i+.1)/n;l=(x1-x0)/n*.8;p=[(s*(w+.10),z0-sg*.05),(s*(w-c-.02),z1+sg*.10),(s*(w-c-.02),z1-sg*.2),(s*(w-.15),z0-sg*.05)];add([(xx,y,z) for xx in(x,x+l) for y,z in p],[(0,1,2,3),(4,5,6,7),(0,1,5,4),(1,2,6,5),(2,3,7,6),(3,0,4,7)],0,True)
+    core(-3.0,4.6,5.0,-4.0,4.0,1.3)
+    for s in(1,-1):clad(-2.8,4.4,-2.6,2.6,s*5.0,1,s,7,.36,(.04,.32));clad(*sorted((s*4.0,s*4.9)),-2.6,2.6,4.6,0,1,4,.3,(.04,.3))
+    clad(-2.8,4.4,-3.6,3.6,-4.0,2,-1,5,.4,(.05,.4));clad(-2.8,4.4,-3.6,3.6,4.0,2,1,6,.4,(.05,.4))
     # ---- stern: a wall of engines: three great square bells, eight round ones
-    blk(-.2,1.1,-4.7,4.7,-3.3,2.1,1,.15,0,0,-1)
+    blk(-4.2,-2.9,-4.0,4.0,-3.2,3.0,1,.15,0,0,-1)
     for y in(-3,0,3):
         R=[];
         for x,r in((.2,.7),(-.4,.8),(-1.3,1.25),(-2.3,1.38),(-2.36,1.38),(-2.3,1.27),(-1.2,1.05),(-.5,.5),(-.5,.02)):
-            c=r*.25;R.append([(x,y+a*r,.55+b*r) for a,b in((1,-.8),(1,.8),(.8,1),(-.8,1),(-1,.8),(-1,-.8),(-.8,-1),(.8,-1))])
+            c=r*.25;R.append([(x-3.9,y+a*r,.55+b*r) for a,b in((1,-.8),(1,.8),(.8,1),(-.8,1),(-1,.8),(-1,-.8),(-.8,-1),(.8,-1))])
         grid(R,[1,0,0,1,1,2,2,2],True)
-        for x in(-.7,-1.1,-1.5,-1.9):q=1.0+(-x-.5)*.27+.1;grid([[(x+d,y+a*k*q,.55+b*k*q) for a,b in((1,-.8),(1,.8),(.8,1),(-.8,1),(-1,.8),(-1,-.8),(-.8,-1),(.8,-1))] for d,k in((.06,.9),(.05,1.03),(-.05,1.03),(-.06,.9))],1,True)
-    for i in range(8):solid(cone((-.1,-4.1+i*1.17,-2.2),[(0,.2),(.35,.3),(1.0,.48),(1.05,.48),(1.0,.42),(.3,.15),(.3,.01)],14,1,0,-1),[1,0,1,1,2,2],False,False)
+        for x in(-.7,-1.1,-1.5,-1.9):q=1.0+(-x-.5)*.27+.1;grid([[(x-3.9+d,y+a*k*q,.55+b*k*q) for a,b in((1,-.8),(1,.8),(.8,1),(-.8,1),(-1,.8),(-1,-.8),(-.8,-1),(.8,-1))] for d,k in((.06,.9),(.05,1.03),(-.05,1.03),(-.06,.9))],1,True)
+    for i in range(8):solid(cone((-4.0,-4.0+i*1.14,-2.3),[(0,.2),(.35,.3),(1.0,.48),(1.05,.48),(1.0,.42),(.3,.15),(.3,.01)],14,1,0,-1),[1,0,1,1,2,2],False,False)
     # refinery towers on the engine block, tied with pipes and gantries
-    TW=[(3.2,-3.2,1.7,7.5),(3.4,3.1,1.8,8.6),(7.4,-3.3,1.5,6.2),(7.9,3.3,1.5,6.9),(5.4,0,2.1,10.2),(10.9,-2.9,1.2,5.2),(11.0,2.8,1.2,5.6)]
-    for x,y,w,h in TW:spire(x,y,2.4,w,h,win=3 if w>1.6 else 2)
+    TW=[(-1.3,-2.6,1.0,4.0),(-1.1,2.5,1.1,4.6),(1.6,-2.7,.9,3.2),(1.9,2.7,.9,3.6),(.3,0,1.4,6.0),(3.6,-2.2,.7,2.6),(3.7,2.1,.7,2.9)]
+    for x,y,w,h in TW:spire(x,y,4.0,w,h,win=2 if w>.95 else 1)
     for (x,y,w,h),(X,Y,W,H) in((TW[0],TW[4]),(TW[1],TW[4]),(TW[2],TW[4]),(TW[3],TW[4]),(TW[0],TW[2]),(TW[1],TW[3]),(TW[2],TW[5]),(TW[3],TW[6])):
-        for k in(.10,.13,.25):z=2.4+k*min(h,H)*1.1;tube([(x,y,z),((x+X)/2,(y+Y)/2,z+.25),(X,Y,z)],.055 if k<.2 else .1,1)
-    for x,y in((1.9,0),(9.2,-1.1),(9.4,1.2),(9.9,0),(5.5,-3.8),(5.6,3.9)): # stacks and tanks among them
-        r=R_.uniform(.28,.42);h=R_.uniform(1.2,2.6);solid(cone((x,y,2.3),[(0,r),(h,r),(h+.05,r*1.15),(h+.15,r*1.15),(h+.2,r*.8),(h+.5,r*.7)],14,0),[0,1,1,1,2])
+        for k in(.10,.13,.25):z=4.0+k*min(h,H)*1.1;tube([(x,y,z),((x+X)/2,(y+Y)/2,z+.25),(X,Y,z)],.055 if k<.2 else .1,1)
+    for x,y in((-2.1,0),(4.0,-1.1),(4.2,1.2),(4.6,0),(1.2,-3.8),(1.3,3.9)): # stacks and tanks among them
+        r=R_.uniform(.28,.42);h=R_.uniform(1.2,2.6);solid(cone((x,y,4.1),[(0,r),(h,r),(h+.05,r*1.15),(h+.15,r*1.15),(h+.2,r*.8),(h+.5,r*.7)],14,0),[0,1,1,1,2])
+    # slab-sided modules as big as mountains on both flanks, on short necks; left behind them round tanks, right a second pair of modules
+    def module(s,X0,X1,Y0,Z0,H,W,sp):
+        c=.45;q=[(Y0,Z0+c),(Y0,Z0+H-c),(Y0+c,Z0+H),(Y0+W-c*1.3,Z0+H),(Y0+W,Z0+H-c*1.3),(Y0+W,Z0+c),(Y0+W-c,Z0),(Y0+c,Z0)];cy,cz=Y0+W/2,Z0+H/2;L_=X1-X0
+        solid([[(x,s*(cy+(y-cy)*k_),cz+(z-cz)*k_) for y,z in q] for x,k_ in((X0,.74),(X0+.7,1),(X1-1.1,1),(X1-.3,.82),(X1,.6))],[0,2,0,1])
+        a,b=X0+.8,X1-1.2;clad(a,b,Z0+.5,Z0+H-.65,s*(Y0+W),1,s,7,.3,(.04,.36));clad(a,b,*sorted((s*(Y0+.5),s*(Y0+W-.6))),Z0+H,2,1,7,.3,(.04,.42));clad(a,b,*sorted((s*(Y0+.5),s*(Y0+W-.5))),Z0,2,-1,7,.35,(.04,.35));clad(*sorted((s*(cy-W*.26),s*(cy+W*.26))),cz-H*.26,cz+H*.26,X1,0,1,5,.16,(.03,.2))
+        for f in(.2,.5,.8):x=X0+L_*f;blk(x-.5,x+.5,*sorted((s*(Y0-2.2),s*(Y0+.1))),cz-.6,cz+.5,1,.1,0,1,s);tube([(x,s*(Y0-1.6),Z0+H+1.3),(x,s*(Y0+.4),Z0+H-.1)],.12,1);tube([(x-.3,s*(Y0-1.6),Z0-.5),(x-.3,s*(Y0+.3),Z0+.2)],.14,1)
+        solid(cone((X0+.1,s*cy,cz),[(0,H*.15),(.3,H*.2),(1.2,H*.34),(1.7,H*.38),(1.76,H*.38),(1.7,H*.34),(.8,H*.19),(.3,.2),(.3,.01)],16,1,0,-1),[1,0,1,1,1,2,2,2],False,False)
+        for f,h in sp:spire(X0+L_*f,s*(cy+.2),Z0+H-.05,.62,h,1,1,pin=False)
+        for i in range(int(L_/.62)-3):
+            for z in(.40,.62):window((X0+1.0+i*.62,s*(Y0+W+.02),Z0+H*z),.05,.34,1,s,4,.3)
+    for s in(1,-1):module(s,20.5,31.5,5.9,-1.5,2.3,1.6,((.15,1.6),(.36,2.4),(.62,2.0),(.84,1.4)))
+    module(1,8.0,16.6,5.7,-1.2,1.8,1.3,((.3,1.6),(.7,2.0)))
+    for x,r_ in((9.0,1.15),(11.7,1.35),(14.6,1.35),(17.4,1.2)): # tanks
+        Y=-7.0;pf=[(-r_*math.cos(t),max(.02,r_*math.sin(t))) for t in np.linspace(.02,pi-.02,12)];solid(cone((x,Y,-.3),pf,22,0),0,False);solid(cone((x,Y,-.3),[(-.12,r_*.97),(-.10,r_*1.07),(.10,r_*1.07),(.12,r_*.97)],22,1),1,False,False)
+        blk(x-.4,x+.4,Y+r_*.5,-3.8,-1.0,.3,1,.08,0,2,1);blk(x-r_*.7,x+r_*.7,Y-r_*.7,Y+r_*.7,-.5-r_*1.5,-.3-r_*1.4,1,.05,0,2,1);spire(x,Y,-.3+r_*.96,.45,2.0,pin=False)
+        for t in range(6):b=t*pi/3+.3;tube([(x+math.cos(b)*r_*1.05,Y+math.sin(b)*r_*1.05,-.3),(x+math.cos(b)*r_*.6,Y+math.sin(b)*r_*.6,-.3-r_*1.5)],.05,1,5)
+    for y in(-6.7,-7.3):
+        for z in(1.6,2.0):tube([(7.6,y,z),(19,y,z)],.05,1,5)
+    for i in range(19):x=7.6+i*.6;tube([(x,-6.7 if i%2 else -7.3,1.6),(x+.6,-7.3 if i%2 else -6.7,2.0)],.035,1,4)
+    for x in(7.8,10.3,13.1,16,18.8):tube([(x,-7.0,1.7),(x,-4.2,2.6)],.10,1);tube([(x,-7.0,1.6),(x,-4.4,-.6)],.07,1)
+    # patches of machinery that have grown over the plates, and pipes along the whole barrel
+    for a_ in(.78,-.78,1.15,-1.15,2.25,-2.25,2.6,-2.6):
+        for _ in range(3):
+            x=R_.uniform(8,35);l=R_.uniform(1.4,3.2);w_=R_.uniform(.35,.7);at(a_,x+l/2,lambda:(blk(x-.1,x+l+.1,-w_-.08,w_+.08,-.2,.13,2,.03,.1,2,1),clad(x,x+l,-w_,w_,.13,2,1,5,.2,(.03,.28))))
+    for a_ in(.98,-.98,1.95,-1.95,2.05,-2.05,2.8,-2.8):tube([P(7+i*30/24,a_,.24+.02*(i%2)) for i in range(25)],R_.uniform(.05,.10),1,5)
+    # ---- cathedral: galleries of windows along both flanks
+    for s in(1,-1):
+        for a_,X0,X1 in((.62,8.5,36.5),(2.38,8.5,36.5)):
+            n_=int((X1-X0)/.9)
+            for i in range(n_):
+                x=X0+i*.9
+                def bay():
+                    blk(x,x+.82,-.26,.26,-.25,.62,0,.05,.1,2,1);blk(x-.06,x+.04,-.32,.32,-.25,.80,1,.03,.1,2,1)
+                    for q_ in(.16,.38,.60):window((x+q_+.05,s*.26 if a_<pi/2 else s*.26,.08),.065,.44,1,s)
+                    solid(cone((x-.01,s*.24,.8),[(-.05,.08),(.18,.07),(.19,.10),(.24,.10),(.62,.01)],4,1),1)
+                at(s*a_,x+.4,bay,.05)
+    # ribs: at each great pier line a gothic buttress runs down over the barrel's shoulder
+    for x in np.arange(10.4,36,2.74):
+        for s in(1,-1):
+            pts=[P(x,s*t,.34) for t in np.linspace(.70,1.42,9)];grid([[(p_[0]+dx_,p_[1]*k_,p_[2]*k_) for dx_,k_ in((-.10,.90),(-.10,1.),(.10,1.),(.10,.90))] for p_ in pts],1,True,True)
+            at(s*1.42,x,lambda:spire(x,0,.1,.36,1.9,1,1,pin=False))
+    # ---- the nave along its back
+    _o=len(VS)
     # ---- the nave: walls with tall windows, a steep bronze roof, a ridge of pinnacles
-    x0,x1=12.6,47.5;w,z0,z1,zr=1.75,1.6,5.4,7.7;n=26;dx=(x1-x0)/n
-    for a,b,c in((x0,41.,z0),(41.,x1,2.8)):solid([[(x,w,c),(x,w,z1),(x,0,zr),(x,-w,z1),(x,-w,c)] for x in(a,b)],2)
+    x0,x1=9.0,36.4;w,z0,z1,zr=1.75,0.,5.4,7.7;n=20;dx=(x1-x0)/n
+    for a,b,c in((x0,x1,z0),):solid([[(x,w,c),(x,w,z1),(x,0,zr),(x,-w,z1),(x,-w,c)] for x in(a,b)],2)
     for s in(1,-1):
         for i in range(n*2): # roof in ribbed strips
             x=x0+dx/2*(i+.06);l=dx/2*.88;p=[(s*(w+.22),z1-.16),(s*.03,zr+.12),(s*.03,zr-.1),(s*(w-.1),z1-.25)];add([(xx,y,z) for xx in(x,x+l) for y,z in p],[(0,1,2,3),(4,5,6,7),(0,1,5,4),(1,2,6,5),(2,3,7,6),(3,0,4,7)],5,True)
         blk(x0,x1,min(s*w,s*(w+.26)),max(s*w,s*(w+.26)),z1-.42,z1-.2,1,.04,0,1,s)
         # the aisle: a lower roof along the nave's foot
-        solid([[(x,s*(w-.1),3.6),(x,s*2.75,2.7),(x,s*2.75,1.5),(x,s*(w-.1),1.5)] for x in(x0,x1)],5)
+        solid([[(x,s*(w-.1),3.6),(x,s*2.75,2.7),(x,s*2.75,.6),(x,s*(w-.1),.6)] for x in(x0,x1)],5)
         for i in range(n):
             x=x0+dx*(i+.5)
             for q in(-.26,.26):window((x+q*dx,s*(w+.0),3.75),.13,1.18,1,s)
             for q in(-.3,0,.3):window((x+q*dx,s*2.75,1.72),.07,.72,1,s)
         for i in range(n+1): # piers with pinnacles; two flying arches from each to the wall
             x=x0+dx*i;y=s*3.25;big=i%4==0;h=2.9 if big else 2.2
-            blk(x-.16,x+.16,min(y-s*.45,y+s*.22),max(y-s*.45,y+s*.22),.4,1.3+h,1 if big else 0,.04,0,2,1,.9)
+            blk(x-.16,x+.16,min(y-s*.45,y+s*.22),max(y-s*.45,y+s*.22),-.2,1.3+h,1 if big else 0,.04,0,2,1,.9)
             solid(cone((x,s*3.12,1.3+h),[(-.05,.24),(.45,.22),(.47,.28),(.53,.28),(.55,.18),(1.65 if big else 1.25,.01)],4,1),[0,1,1,1,5])
             for zt,zo,t in((4.95,3.9,.15),(3.7,3.0,.12)):
-                P=[];m=7
+                Q=[];m=7
                 for k in range(m+1):
-                    u=k/m;yy=3.1+(w-.03-3.1)*u;zz=zo+(zt-zo)*math.sin(u*pi/2);P.append((s*yy,zz))
-                add([(x+a,y_,z_+b) for y_,z_ in P for a,b in((-.07,t),(.07,t),(.07,-t*(1.6)),(-.07,-t*1.6))],[(4*k+j,4*k+(j+1)%4,4*k+4+(j+1)%4,4*k+4+j) for k in range(m) for j in range(4)],1)
+                    u=k/m;yy=3.1+(w-.03-3.1)*u;zz=zo+(zt-zo)*math.sin(u*pi/2);Q.append((s*yy,zz))
+                add([(x+a,y_,z_+b) for y_,z_ in Q for a,b in((-.07,t),(.07,t),(.07,-t*(1.6)),(-.07,-t*1.6))],[(4*k+j,4*k+(j+1)%4,4*k+4+(j+1)%4,4*k+4+j) for k in range(m) for j in range(4)],1)
     for i in range(n*2+1):
         x=x0+dx/2*i;h=.9 if i%8==0 else .45;solid(cone((x,0,zr),[(-.1,.12),(h*.4,.10),(h*.42,.14),(h*.5,.14),(h*1.3,.01)],4,1),1)
     # ---- the crossing: a broad tower, the tallest spire; transepts to both sides
-    spire(34.4,0,5.6,3.3,9.4,win=4,n=8)
-    for x,y,h in((32.7,1.6,5),(32.7,-1.6,5),(36.1,1.6,5),(36.1,-1.6,5)):spire(x,y,5.0,.7,h,pin=False)
+    spire(24.2,0,5.6,3.3,9.4,win=4,n=8)
+    for x,y,h in((22.5,1.6,5),(22.5,-1.6,5),(25.9,1.6,5),(25.9,-1.6,5)):spire(x,y,5.0,.7,h,pin=False)
     for s in(1,-1):
-        solid([[(34.4+a,y,z) for a,z in((1.35,1.2),(1.35,5.0),(0,6.9),(-1.35,5.0),(-1.35,1.2))] for y in(0,s*4.3)],[0])
+        solid([[(24.2+a,y,z) for a,z in((1.35,-.6),(1.35,5.0),(0,6.9),(-1.35,5.0),(-1.35,-.6))] for y in(0,s*4.3)],[0])
         for a in(1,-1):
             for i in range(8):
-                y=s*(1.7+i*.33);p=[(34.4+a*1.55,4.85),(34.4+a*.03,7.02),(34.4+a*.03,6.8),(34.4+a*1.3,4.8)];add([(X,yy,z) for yy in(y,y+s*.28) for X,z in p],[(0,1,2,3),(4,5,6,7),(0,1,5,4),(1,2,6,5),(2,3,7,6),(3,0,4,7)],5,True)
-            spire(34.4+a*1.5,s*4.3,1.4,.8,7.2,pin=True,win=1)
-        rose(34.4,s*4.32,4.7,.85,1,s)
-        for q in(-.8,-.4,0,.4,.8):window((34.4+q,s*4.3,1.7),.13,1.7,1,s)
-    for x,h in((17.5,5.2),(26.0,6.2),(42.0,5.6)):spire(x,0,6.7,1.25,h,win=2,n=8)
-    # ---- the west front over the bow: orders of arches round the great door, rose window, gable, twin towers
-    ZB,ZS=-1.5,.25;pr=[]
-    def ring(x,w_,m,zb=ZB,k=2.):pr.append(([(x,y,z) for y,z in arch(w_,zb-(w_-1.3)*.25,ZS,8,k)],m))
-    W0=2.55;front=[];
-    for y,z in arch(W0,ZB-.31,ZS,8):front.append((XM-.15,y,z))
-    def out(p,yy,zt,zb): # the same corner on the wall's edge
-        _,y,z=p;cz=.6;d=V((y,z-cz));k=1/max(abs(d.x)/yy,(d.y/(zt-cz)) if d.y>0 else(-d.y/(cz-zb)));return(XM-.15,d.x*k,cz+d.y*k)
-    wall=[out(p,3.4,7.0,-2.9) for p in front];grid([[(48.0,y,z) for _,y,z in wall],wall,front],[0,0],True,False,True)
-    ring(XM-.15,W0,1);n_=6
-    for i in range(n_):
-        w_=W0-(i)*(W0-1.42)/n_;x=XM-.15-i*.10;ring(x+.10,w_-.01,1);ring(x+.10,w_-.09,1);ring(x-.04,w_-.13,0 if i%2 else 1);ring(x-.06,w_-.19,2)
-    grid([r for r,_ in pr],[m for _,m in pr[1:]],True)
-    # the way in: a vault with ribs, each with its line of lamps; it narrows towards a far wall of doors
-    rows=[];ms=[]
-    def rg(x,w_,m):rows.append([(x,y,z) for y,z in arch(w_,ZB+(1.3-w_)*.5,ZS,8)]);ms.append(m)
-    x=XM-.75;w_=1.36;rg(x,w_,3)
-    while x>XM-8.6:
-        for d,e,m in((0,0,3),(-.30,0,3),(-.315,-.012,4),(-.335,-.012,3),(-.35,-.10,6),(-.44,-.10,6),(-.455,0,6)):rg(x+d,w_+e,m)
-        x-=.50;w_-=.012
-    rg(x,w_,3);grid(rows,ms[1:],True)
-    e=arch(w_,ZB+(1.3-w_)*.5,ZS,8);add([(x,y,z) for y,z in e],[tuple(range(len(e)))],2);window((x+.02,0,-1.1),.42,2.2,0,1);
-    for q in(-1,1):window((x+.02,q*.78,-1.1),.16,1.2,0,1)
-    for i in range(12): # arms that hold ships
-        X=XM-1.6-(i//2)*1.0;s=1 if i%2 else -1
-        for zz in(-.75,.15):blk(X-.07,X+.07,min(s*.98,s*1.32),max(s*.98,s*1.32),zz-.05,zz+.05,6,.01,0,1,-s);blk(X-.16,X+.16,min(s*.95,s*1.0),max(s*.95,s*1.0),zz-.02,zz+.02,6,.005,0,1,-s);blk(X+.07,X+.08,min(s*1.02,s*1.10),max(s*1.02,s*1.10),zz-.02,zz+.02,4,.002,0,0,1)
-    rose(XM-.15,0,5.65,.98,0,1)
-    for i in range(13):
-        y=(i-6)*.42
-        if abs(y)>1.2:window((XM-.15,y,4.4),.10,1.0,0,1)
-    blk(XM-.3,XM+.08,-3.4,3.4,6.85,7.05,1,.03,0,0,1);solid([[(X,2.6,7.0),(X,0,9.6),(X,-2.6,7.0)] for X in(47.4,XM-.2)],0)
+                y=s*(1.7+i*.33);p=[(24.2+a*1.55,4.85),(24.2+a*.03,7.02),(24.2+a*.03,6.8),(24.2+a*1.3,4.8)];add([(X,yy,z) for yy in(y,y+s*.28) for X,z in p],[(0,1,2,3),(4,5,6,7),(0,1,5,4),(1,2,6,5),(2,3,7,6),(3,0,4,7)],5,True)
+            spire(24.2+a*1.5,s*4.3,.2,.8,8.4,pin=True,win=1)
+        rose(24.2,s*4.32,4.7,.85,1,s)
+        for q in(-.8,-.4,0,.4,.8):window((24.2+q,s*4.3,1.7),.13,1.7,1,s)
+    for x,h in((13.4,5.2),(18.6,5.8),(31.0,6.0)):spire(x,0,6.7,1.25,h,win=2,n=8)
+    # ---- the west front, high over the mouth: gable, rose window, twin towers
+    XF=37.0;solid([[(X,2.7,-1.2),(X,2.7,6.2),(X,0,8.9),(X,-2.7,6.2),(X,-2.7,-1.2)] for X in(35.6,XF)],0);blk(XF-.1,XF+.14,-2.8,2.8,6.0,6.2,1,.03,0,0,1)
+    rose(XF+.01,0,4.55,1.15,0,1);window((XF,0,6.45),.2,1.7,0,1)
+    for q in(-1.7,-.85,0,.85,1.7):
+        w_=.30;o_=len(VS);window((XF,q,.25),.27,2.55,0,1,4,.3)
+    for i in range(9):window((XF,(i-4)*.5,3.05),.07,.36,0,1,4,.3) if 0 else None
     for s in(1,-1):
-        for i in range(9):solid(cone((XM-.2,s*(2.6-i*.29),7.0+i*.29),[(-.1,.09),(.35,.08),(.36,.12),(.42,.12),(.9,.01)],4,1),1)
-        for q in(.45,1.0):window((XM-.2,s*q,7.2),.13,1.5-q*.7,0,1)
-        spire(48.7,s*4.35,-2.6,2.5,17.2,win=3,n=8);spire(46.0,s*4.3,2.4,1.1,6.0,win=1)
-        for q in range(4):window((XM-.04,s*4.35-.75+q*.5,-2.0),.13,1.6,0,1)
-    window((XM-.2,0,7.3),.2,1.7,0,1);solid(cone((XM-.3,0,9.5),[(-.1,.2),(.5,.15),(.52,.24),(.6,.24),(2.0,.01)],8,1),1)
-    # machinery that has grown over the front: beside the door, over the towers' feet, round their shafts
-    for s in(1,-1):
-        clad(*sorted((s*2.62,s*3.3)),-2.6,4.2,XM-.15,0,1,6,.22,(.03,.2));clad(*sorted((s*3.2,s*5.5)),-2.9,-2.1,XM-.06,0,1,5,.2,(.05,.3));clad(*sorted((s*3.2,s*5.5)),1.6,2.2,XM-.06,0,1,4,.2,(.04,.2))
-        clad(47.5,49.9,-2.4,3.6,s*5.6,1,s,6,.25,(.04,.3));tube([(XM+.05,s*3.02,-2.7),(XM+.05,s*3.02,6.8)],.09,1);tube([(XM+.05,s*2.85,-2.7),(XM+.05,s*2.85,5.0),(XM-.3,s*2.85,5.3)],.06,1)
-        # shoulders: two slab-sided modules as big as mountains, on short necks
-        q=[(5.9,-2.7),(5.5,-2.0),(5.5,-.2),(5.9,.5),(7.5,.5),(8.1,-.3),(8.1,-2.0),(7.6,-2.7)]
-        solid([[(x,s*(6.8+(y-6.8)*k),-1.1+(z+1.1)*k) for y,z in q] for x,k in((33.6,.72),(34.4,1),(45.2,1),(46.4,.8),(47.6,.5))],[0,2,0,1])
-        clad(34.5,45.1,-1.9,-.4,s*8.1,1,s,8,.28,(.04,.34));clad(34.5,45.1,*sorted((s*5.9,s*7.5)),.5,2,1,8,.28,(.04,.4));clad(34.5,45.1,*sorted((s*5.95,s*7.5)),-2.7,2,-1,7,.35,(.04,.3))
-        for x in(36.2,39.8,43.4):blk(x-.55,x+.55,*sorted((s*3.8,s*5.7)),-1.9,-.3,1,.1,0,1,s);tube([(x,s*3.4,1.6),(x,s*5.9,.45)],.12,1);tube([(x-.3,s*3.9,-2.4),(x-.3,s*5.9,-2.4)],.14,1)
-        solid(cone((33.7,s*6.8,-1.1),[(0,.5),(.3,.7),(1.2,1.1),(1.7,1.2),(1.76,1.2),(1.7,1.1),(.8,.6),(.3,.25),(.3,.01)],16,1,0,-1),[1,0,1,1,1,2,2,2],False,False)
-        for x,h in((35.4,2.6),(38.0,3.4),(41.6,2.9),(44.2,2.2)):spire(x,s*6.9,.4,.62,h,1,1,pin=False,win=0)
-        for i in range(16):
-            for z in(-1.55,-.95):window((34.9+i*.64,s*8.12,z),.05,.36,1,s,4,.3)
-    # ---- the ram: a plough of armour under the door, long as a city
-    st=[(46.5,4.0,-2.3,-3.2,-5.2),(50,3.7,-1.95,-3.2,-5.9),(54,2.7,-2.0,-3.3,-6.2),(58,1.35,-2.2,-3.5,-6.0),(61.4,.62,-2.6,-3.6,-5.3),(64.6,.04,-3.2,-3.7,-4.2)]
-    sec=lambda x,w,t,e,b,k=1.:[(x,w*.72*k,t),(x,w*k,t-.35),(x,w*k,e),(x,w*.34*k+.03,b),(x,-w*.34*k-.03,b),(x,-w*k,e),(x,-w*k,t-.35),(x,-w*.72*k,t)]
-    solid([sec(*s) for s in st],[0]*5)
-    I=lambda x,j:float(np.interp(x,[s[0] for s in st],[s[j] for s in st]))
-    for x in np.arange(47.6,63.2,1.05): # bands of armour, each lapping over the next
-        a,b=x,x+.98;R=[]
-        for xx,k,d in((a,1.0,0),(a+.02,1.0,.13),(b-.05,1.0,.06),(b,1.,0)):
-            w,t,e_,bb=(I(xx,j) for j in(1,2,3,4));q=sec(xx,w+d,t+d,e_,bb-d);R.append(q[1:7])
-        grid(R,[1,0,1])
-    for s in(1,-1):
-        for i in range(20):x=47.4+i*.62;w=I(x,1);solid(cone((x,s*w*.80,I(x,2)-.02),[(0,.11),(.45,.09),(.46,.14),(.52,.14),(1.15,.01)],4,1),1)
-        for i in range(34):
-            x=47.2+i*.36;w=I(x,1);window((x,s*(w+.10),I(x,3)+.12),.045,.42,1,s,4,.3)
-    for s in(1,-1): # its flanks: batteries behind arches, rows of windows, machinery
-        for i in range(17):x=47.75+i*.62;w=I(x,1);window((x,s*(w+.11),I(x,3)+.72),.15,.62,1,s,2,.35)
-        for i in range(30):
-            x=47.4+i*.44;w=I(x,1);window((x,s*(w+.11),I(x,3)+.45),.035,.2,1,s,4,.3)
-        for i in range(210):
-            x=R_.uniform(47,61);w=I(x,1);t,e_,b=I(x,2)-.4,I(x,3),I(x,4);l,h=R_.uniform(.08,.6),R_.uniform(.04,.22);d=R_.uniform(.02,.12)
-            if i%3==0:z=R_.uniform(t-.12,t-.02)
-            else: # on the slope below: blocks that step down with it
-                k=R_.uniform(.05,.9);z=e_+(b-e_)*k;w=w*(1-.66*k)+.02
-            w0=I(x+l/2,1)/I(x,1)*w;blk(x,x+l,*sorted((s*(w0-.25),s*(w0+.12+d))),z-h/2,z+h/2,R_.choice((0,1,1,2)),.015,0,1,s)
-    for s in(1,-1):clad(*sorted((s*6.35,s*7.3)),-1.65,-.65,47.6,0,1,5,.15,(.03,.2))
-    blk(50,59.5,-.18,.18,-2.3,-1.85,1,.05,0,2,1)
-    for i in range(9):blk(50.6+i*.95,50.66+i*.95,-.12,.12,-1.86,-1.84,4,.002,0,2,1)
-    # ---- flanks: barrels and tanks carried on pylons (left: three ribbed barrels; right: round tanks and a crane bridge)
-    for x,l,r in((15.2,6.6,1.25),(22.6,6.2,1.45),(37.4,3.2,1.2)):
-        y=5.3;pf=[(0,r*.5),(.15,r*.8),(.5,r)]
-        k=.8
-        while k<l-.8:pf+=[(k,r),(k+.02,r*1.07),(k+.16,r*1.07),(k+.18,r)];k+=.62
-        pf+=[(l-.5,r),(l-.15,r*.86),(l,r*.62),(l-.02,r*.5),(l-.5,r*.45),(l-.5,.02)]
-        solid(cone((x,y,-.6),pf,28,0,0),[1]+[0 if i%4 in(1,) else 1 if i%4 in(2,3) else 0 for i in range(len(pf)-6)]+[1,1,2,2],False,False)
-        for q in(.22,.78):blk(x+l*q-.35,x+l*q+.35,2.7,y-r*.6,-1.3,.1,1,.08,0,2,1);tube([(x+l*q,2.9,-2.2),(x+l*q,y,-.6-r)],.10,1)
-        tube([(x+.3,y-.4,-.6+r+.1),(x+l-.3,y-.4,-.6+r+.1)],.07,1);tube([(x+.3,y-.1,-.6+r+.12),(x+l-.3,y-.1,-.6+r+.12)],.05,1)
-    for x,r in((15.6,1.3),(18.7,1.5),(21.9,1.5),(25.0,1.35),(28.0,1.2)):
-        pf=[(-r*math.cos(t),max(.02,r*math.sin(t))) for t in np.linspace(.02,pi-.02,13)];solid(cone((x,-5.2,-.4),pf,22,0),0,False)
-        for zz,k in((-.05,1.03),(.05,1.03)):pass
-        solid(cone((x,-5.2,-.4),[(-.12,r*.97),(-.10,r*1.07),(.10,r*1.07),(.12,r*.97)],22,1),1,False,False);blk(x-.4,x+.4,-5.2+r*.5,-2.7,-1.1,.2,1,.08,0,2,1)
-        for t in range(6):a=t*pi/3+.3;tube([(x+math.cos(a)*r*1.05,-5.2+math.sin(a)*r*1.05,-.4),(x+math.cos(a)*r*.6,-5.2+math.sin(a)*r*.6,-.4-r*1.5)],.05,1)
-        blk(x-r*.7,x+r*.7,-5.2-r*.7,-5.2+r*.7,-.6-r*1.5,-.4-r*1.4,1,.05,0,2,1);spire(x,-5.2,-.4+r*.96,.5,2.2,pin=False)
-    for z in(1.9,2.35):
-        for y in(-4.9,-5.5):tube([(14.2,y,z),(30,y,z)],.06,1)
-    for i in range(27):x=14.2+i*.6;tube([(x,-4.9 if i%2 else -5.5,1.9),(x+.6,-5.5 if i%2 else -4.9,2.35)],.035,1)
-    for x in(14.4,17.1,20.3,23.4,26.5,29.8):blk(x-.12,x+.12,-5.6,-2.6,1.5,1.85,1,.04,0,2,1);tube([(x,-5.2,1.6),(x,-2.9,-1.2)],.07,1)
-    # pipes along the waist
-    for s in(1,-1):
-        for z,r in((-1.0,.13),(-.65,.08),(.55,.10),(.9,.06)):
-            p=[(13,s*3.12,z)];x=13
-            while x<40:x+=R_.uniform(1.2,3);p+=[(x,s*3.12,p[-1][2])];z_=z+R_.uniform(-.12,.12);p+=[(x+.15,s*3.12,z_)]
-            tube(p,r,1)
-    # ---- underneath: spires that hang like roots, a keel of machinery
-    for x,y,w,h in((15,0,1.4,5.0),(20,1.2,.9,3.4),(20.4,-1.3,.8,2.9),(25.5,0,1.8,7.2),(30.5,1.3,.9,3.6),(31,-1.2,1.0,4.2),(36.5,0,1.5,5.6),(42.5,1.6,.9,3.4),(42.5,-1.6,.9,3.2),(6,0,2.0,4.6),(9.8,2.6,1.0,3.2),(9.6,-2.6,1.0,3.6),(3.2,2.8,1.0,2.6),(3,-2.9,1.0,2.9)):spire(x,y,-2.6 if x>13 else -3.5,w,h,1,-1,pin=w>1.2)
-    x=13.4
-    while x<46:l=R_.uniform(.4,1.6);q=R_.uniform(.4,1.3);blk(x,x+l,-q,q,-3.1-R_.uniform(.1,.6),-2.6,R_.choice((0,1,2,2)),.05,0,2,-1);x+=l+.08
-    # masts
-    for x,y,z,h in((1.6,-4.4,2.2,3.2),(1.6,4.4,2.2,2.6),(12.4,4.2,1.6,2.8),(44.6,3.2,2.4,3.6),(44.6,-3.2,2.4,3.0),(39.6,2.6,1.2,3.4)):
+        for i in range(9):solid(cone((XF-.1,s*(2.7-i*.30),6.2+i*.30),[(-.1,.09),(.35,.08),(.36,.12),(.42,.12),(.9,.01)],4,1),1)
+        for q in(.5,1.05):window((XF,s*q,6.4),.12,1.35-q*.65,0,1)
+        spire(36.0,s*4.0,-1.6,2.2,15.4,win=3,n=8);spire(33.9,s*4.05,-.6,.9,7.4,win=1)
+    solid(cone((XF-.2,0,8.8),[(-.1,.2),(.5,.15),(.52,.24),(.6,.24),(2.0,.01)],8,1),1)
+    for i in range(_o,len(VS)):X,y_,z_=VS[i];VS[i]=(37.2-(37.0-X)*.52,y_*.52,z_*.52+4.42)
+    # behind it the skyline goes on along the back: lesser towers on machinery, lower and lower towards the engines
+    for x,y,w_,h in((21.2,0,1.0,4.6),(19.0,.9,.7,3.0),(18.8,-.9,.7,3.3),(16.6,0,.9,3.9),(14.4,.8,.6,2.4),(14.3,-.9,.6,2.7),(12.0,0,.8,3.2),(9.9,.7,.5,2.0),(9.8,-.7,.5,2.2),(7.9,0,.7,2.6)):spire(x,y,rad(x)*.97,w_,h,win=1 if w_>.65 else 0,pin=w_>.65)
+    clad(7.4,22.4,-1.5,1.5,4.3,2,1,7,.35,(.1,.7))
+    # ---- the mouth's crown: a ring of small towers standing out from the lip, pinnacles that point ahead, windows round it
+    for j in range(28):
+        a_=2*pi*(j+.5)/28;big=j%2==0
+        if abs(((a_+pi)%(2*pi))-pi)>.55:at(a_,39.0,lambda:spire(39.0,0,.16,.36 if big else .24,1.5 if big else .8,5 if big else 1,1,pin=big,win=1 if big else 0))
+    for j in range(48):
+        a_=2*pi*(j+.5)/48;y_,z_=sec(a_);q=RL-.12;solid(cone((40.3,y_*q,z_*q),[(-.1,.07),(.26,.095),(.78 if j%2 else 1.15,.01)],4,1,0,1),1)
+    for j in range(84):
+        a_=2*pi*(j+.5)/84;o_=len(VS);window((40.47,0,-.16),.05,.32,0,1,4,.35);y_,z_=sec(a_);q=RL-.70;c_,s_=math.cos(a_),math.sin(a_)
+        for i in range(o_,len(VS)):X,v,u=VS[i];VS[i]=(X,y_*q+v*c_+u*s_,z_*q-v*s_+u*c_)
+    # ---- below: spires that hang like roots
+    for x,y,w_,h in((9.5,0,1.3,4.6),(13.6,1.3,.8,3.2),(14,-1.4,.8,2.8),(18.5,0,1.7,6.8),(23,1.4,.9,3.4),(23.4,-1.3,.9,3.9),(28.4,0,1.4,5.4),(33,1.5,.8,3.2),(33,-1.5,.8,3.0),(1.5,0,1.9,4.4),(4.4,2.6,.9,3.0),(4.2,-2.6,.9,3.3),(-1.4,2.8,.9,2.4),(-1.6,-2.9,.9,2.7)):spire(x,y,-(rad(x)*.88 if x>6.3 else 4.1),w_,h,1,-1,pin=w_>1.2)
+    for x,y,z,h in((-2.4,-4.4,4.0,3.2),(-2.4,4.4,4.0,2.6),(5.6,4.4,4.0,2.8)):
         tube([(x,y,z),(x,y,z+h)],.05,1,5)
-        for k in(.5,.7,.85):tube([(x-.35*(1.2-k),y,z+h*k),(x+.35*(1.2-k),y,z+h*k)],.025,1,4)
+        for k_ in(.5,.7,.85):tube([(x-.35*(1.2-k_),y,z+h*k_),(x+.35*(1.2-k_),y,z+h*k_)],.025,1,4)
 def rose(x,y,z,r,face,s):
     """round window: light behind twelve petals of stone"""
     P=lambda a,b,d:(x+a,y+s*d,z+b) if face==1 else (x+s*d,y+a,z+b);c=lambda t,q,d:P(math.cos(t)*q,math.sin(t)*q,d)
@@ -297,7 +335,7 @@ def outward():
         if vote.get(g,0)<0:FS[i]=FS[i][::-1]
     print('RES turned',sum(v<0 for v in vote.values()),'of',len(vote),'pieces')
 def mesh():
-    ship();outward();me=bpy.data.meshes.new('mothership');me.from_pydata(VS,[],FS);me.polygons.foreach_set('use_smooth',[True]*len(me.polygons))
+    ship();print('RES most',sorted(TALLY.items(),key=lambda t:-t[1])[:22]);outward();me=bpy.data.meshes.new('mothership');me.from_pydata(VS,[],FS);me.polygons.foreach_set('use_smooth',[True]*len(me.polygons))
     for i in range(7):me.materials.append(bpy.data.materials.new('m%d'%i))
     me.polygons.foreach_set('material_index',MT);me.update();me.set_sharp_from_angle(angle=math.radians(32));ob=bpy.data.objects.new('mothership',me);bpy.context.scene.collection.objects.link(ob);return ob
 def ao(me,ps,ns,n=40,reach=9.):
@@ -326,7 +364,7 @@ if __name__=='__main__':
         o=ao(me,[p for p,_,_ in out],[n for _,n,_ in out]);b=np.zeros(len(out),dtype=[('p','<i2',3),('m','u1'),('a','u1'),('n','i1',3),('_','u1')])
         b['p']=np.round(np.array([p for p,_,_ in out])*SC).astype(int);b['n']=np.round(np.array([n for _,n,_ in out])*127);b['m']=[m for _,_,m in out];b['a']=np.round(np.clip(o,0,1)*255)
         raw=b.tobytes()+np.array(idx,'<u2').tobytes();h=dict(v=len(out),n=len(idx),s=SC,ch=ch)
-        open(A[1],'w').write('// ---------- the mothership, 1 = 250 m, made in Blender by models/mothership/mothership.py: 12 bytes per corner (place, material, shade, normal), then the triangles ----------\nMSH_MESH=['+json.dumps(h,separators=(',',':'))+',"'+base64.b64encode(raw).decode()+'"];\n');print('RES',h,len(raw)//1024,'KB')
+        open(A[1],'w').write('// ---------- the mothership, 1 = 400 m, made in Blender by models/mothership/mothership.py: 12 bytes per corner (place, material, shade, normal), then the triangles ----------\nMSH_MESH=['+json.dumps(h,separators=(',',':'))+',"'+base64.b64encode(raw).decode()+'"];\n');print('RES',h,len(raw)//1024,'KB')
         if len(A)>2:bpy.ops.wm.save_as_mainfile(filepath=A[2],compress=True)
     else:
         sc=bpy.context.scene;sc.render.engine='CYCLES';sc.cycles.samples=12;sc.cycles.use_denoising=True;sc.render.resolution_x=960;sc.render.resolution_y=460;w=bpy.data.worlds.new('w');sc.world=w;w.use_nodes=True;w.node_tree.nodes['Background'].inputs[0].default_value=(.03,.03,.05,1)
@@ -335,5 +373,5 @@ if __name__=='__main__':
             if e:b.inputs['Emission Color'].default_value=(*c,1);b.inputs['Emission Strength'].default_value=e
         l=bpy.data.lights.new('s','SUN');l.energy=5;l.angle=.01;lo=bpy.data.objects.new('s',l);sc.collection.objects.link(lo);lo.rotation_euler=V((.55,-.5,.65)).to_track_quat('Z','Y').to_euler()
         cd=bpy.data.cameras.new('c');cd.clip_end=500;co=bpy.data.objects.new('c',cd);sc.collection.objects.link(co);sc.camera=co
-        for n,p,t,f in(('a',(74,-34,10),(27,0,1),30),('b',(66,-9,3),(49,0,2.5),26),('c',(-20,-30,14),(16,0,1),34),('d',(40,24,6),(26,0,2),26)):
+        for n,p,t,f in(('a',(66,-36,13),(17,0,2),30),('b',(60,-7,1),(38,0,4),26),('c',(-28,-28,14),(12,0,2),32),('d',(40,30,8),(20,0,2),26)):
             co.location=p;co.rotation_euler=(V(t)-V(p)).to_track_quat('-Z','Y').to_euler();cd.lens=f;sc.render.filepath=A[1]+n+'.png';bpy.ops.render.render(write_still=True)
