@@ -1,4 +1,4 @@
-// ---------- belts by picking a start and an end (v2.96) [gospel, Dec 27: "just picking the start and ends ... more convenient for player but keep as much control as the player wants"; how it plays is Claude's proposal] ----------
+// ---------- belts by picking a start and an end (v2.97) [gospel, Dec 27: "just picking the start and ends ... more convenient for player but keep as much control as the player wants"; how it plays is Claude's proposal] ----------
 // A click with the Conveyor picks the start, the next one the end; the game finds the way and shows it before anything is laid. An end on open ground is a corner: the line goes on from there
 // until it reaches a port, an intake, a router or another belt. R takes the corner the other way round, the height setting (97-elevated.js) counts here too, and holding and dragging lays a straight line as before.
 // BLR.s = the start: {x,y,z lane and height, f way out of its port or -1, b the belt to go on from}. BLR.r = the way shown: {c: [cells], e: what is wrong}

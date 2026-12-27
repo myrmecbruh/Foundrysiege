@@ -1183,7 +1183,17 @@ The user [gospel]: "make sure it's liquid fuel: coherent jet of burning liquid r
 - Saves of v2.92 (bk, bw, ac) are turned into records when loaded.
 - Test: dev/backs-test.js.
 
-## Belts by picking a start and an end (v2.96)
+## Playing together (v2.96)
+[gospel] (user, Dec 27): co-op; one player hosts and friends join by a link; up to four; one shared factory (HQ, storage, research), everyone with their own pack and equipment; one Threat number that does not grow with the number of players. How it works and all numbers are [slop]. Versus: not decided, not built.
+- js/99-net.js; its header says how it works and what new code must do. In short: state in a building's own fields or in a key of NT_W; what happens by itself inside step(), what a player does outside it; allP() and pNear() for "is a player near"; svAt for saved references.
+- Menu: Invite friends gives a link (#join=CODE). The code stays the same in one browser. Guests need the same version of the game.
+- The matchmaker is PeerJS's free public one (0.peerjs.com): no account, no promises. The players' browsers talk directly; on some strict networks that fails, and only a relay of our own (an account, may cost money) would cure it.
+- Only the host saves. Guests' places, packs and equipment are kept in the host's save by the id in the guest's browser.
+- Other players are a name tag, a dot on the map and a mark on the compass for now. Their looks wait for the user's pick.
+- Test: PEER=<folder>/node_modules/peer node dev/net-test.js (npm i peer@1 there): four browsers and a local matchmaker. The real one cannot be reached from the cloud container.
+- Open: twice in about a hundred rounds "three take gears from the one stock" lost 10 gears more than were taken (all four agreed on the number). Cause not found; the test now prints who changed the stock.
+
+## Belts by picking a start and an end (v2.97)
 Asked for by the user (Dec 27): "I do really like the idea of just picking the start and ends. This would make it much more convenient for player but keep as much control as the player wants". Free curves are on hold. How it plays is [slop].
 - js/99-belt-route.js. A press lays or turns a belt as before, because a drag needs that; letting go without having dragged takes it back and makes the place the start (BLR.s). The next press lays the way shown. A port, intake, router or belt ends the line, open ground is a corner to go on from, the same place again ends it (on a fresh start: lays that one belt).
 - blrPick: aiming at a machine takes its nearest port of the right kind, ghosts included. blrFind: A* over lane, height and way; BLR_C holds what it avoids (metres of belt). It crosses level belts with junctions, climbs over what is lower, and keeps out of lanes where other belts or ports would load onto the line.

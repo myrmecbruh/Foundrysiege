@@ -55,8 +55,8 @@ function coreGuards(){const c=coreMain();if(!c)return;const alive=enemies.filter
 function coreLash(c){const T=blds.filter(b=>!b.dead&&!b.ghost&&b!==hq&&Math.hypot(b.cx-c.cx,b.cy-c.cy)<CORE.reach).sort((a,b)=>Math.hypot(a.cx-c.cx,a.cy-c.cy)-Math.hypot(b.cx-c.cx,b.cy-c.cy)).slice(0,3),o=[c.cx*S,14,c.cy*S],pd=Math.hypot(P.x/S-c.cx,P.z/S-c.cy);let hit=false;
  const zap=(x,y,z)=>{hit=true;try{mfArc([o,[x,y,z]])}catch(e){}};for(const b of T){zap(b.cx*S,(BH[b.t]||1),b.cy*S);damage(b,CORE.dmg)}
  if(P.dead<=0&&pd<13){zap(P.x,P.y+1,P.z);hurtPlayer(22)}if(hit)snd('w_go',{at:o,vol:.5});return hit}
-{const _s=step;step=function(dt){_s(dt);if(over)return;const c=coreMain(),d=coreOff(P.x/S,P.z/S);CORE.live=d<150;if(d<320)coreAsk(coreLook());
-  if((CORE.nt=(CORE.nt||0)-dt)<=0){CORE.nt=.5;CORE.near=!!c&&(P.dead<=0&&d<CORE.wake||blds.some(b=>b!==hq&&!b.ghost&&!b.dead&&coreOff(b.cx,b.cy)<CORE.wake-14));if(CORE.near)CORE.live=true;else if(c&&blds.some(b=>b!==hq&&coreOff(b.cx,b.cy)<CORE.wake))CORE.live=true;
+{const _s=step;step=function(dt){_s(dt);if(over)return;const c=coreMain(),d=pNear(coreOff,1);CORE.live=d<150;if(d<320)coreAsk(coreLook());
+  if((CORE.nt=(CORE.nt||0)-dt)<=0){CORE.nt=.5;CORE.near=!!c&&(pNear(coreOff)<CORE.wake||blds.some(b=>b!==hq&&!b.ghost&&!b.dead&&coreOff(b.cx,b.cy)<CORE.wake-14));if(CORE.near)CORE.live=true;else if(c&&blds.some(b=>b!==hq&&coreOff(b.cx,b.cy)<CORE.wake))CORE.live=true;
    if(c&&!END.known&&d<110){END.known=1;toast('Something huge moves ahead: this must be the enemy core. It is on your map now',1);snd('w_new',{at:[c.cx*S,8,c.cy*S]})}}
   CORE.open+=dt;for(const q of CORE.dying){q.t+=dt;if(q.end&&q.t>=q.T+1.5&&!q.done){q.done=1;endShow('core')}}CORE.dying=CORE.dying.filter(q=>q.t<q.T||q.end&&!q.done);
   if(!c)return;for(const q of CORE.p)if(q.hit>0)q.hit-=dt;
