@@ -135,17 +135,18 @@ for sg in (-1, 1): X = lambda a, b: sorted((10+sg*a, 10+sg*b)); o.add([block(*X(
 o.add([box(3.2, 16.8, 12.2, 17.8, 26.0, 27.8, 'iron', .2)], bd); o.add(pg(core), bd)
 for q in (-1, 1): o.add(pg([side(q)]), PP[q])
 press(o, bd, PP, (9.4, 20.6))
-o = Opt('dish', 'B', 'Block chain', 'Thick steel blocks run out of two closed magazines, lock together in the middle and stack into a column. The head then leans back and follows its target.', **DF); belt(o)
-for sg in (-1, 1): Y = lambda a, b: sorted((15+sg*a, 15+sg*b)); o.add([box(7.3, 12.7, *Y(13.9, 3.6), 20.3, 23.6, 'iron', .3), box(7.1, 12.9, *Y(13.0, 9.0), 20.1, 23.8, 'plate', .16), box(7.1, 12.9, *Y(6.6, 4.2), 20.1, 24.2, 'plate', .16)])
-BL = 2.15; rc = 1.6
-def link(u, sg):        # u = how far the block has come past the corner
-    if u >= 0: return T(10, 15-sg*1.28, 21.9+rc+u)
-    if u <= -pi/2*rc: return T(10, 15-sg*(1.28+rc-(u+pi/2*rc)), 21.9) @ R(0, sg*pi/2)
-    a = -u/rc; return T(10, 15-sg*(1.28+rc*(1-C(a))), 21.9+rc-rc*S1(a)) @ R(0, sg*a)
+o = Opt('dish', 'B', 'Block chain', 'Two strings of thick steel blocks hang in a closed chute between the cabinets. They run up, lock together and stack into a column. The head then leans back and follows its target.', **DF); o.add(trunk)
+# everything of the lift stays in the pedestal's own slots, y 10 to 20 (the user's drawn shape); it holds on to the posts at y = 20 and to the frame's side rails
+for x, sx in ((0, 1), (20, -1)): o.add(socket(x, 20, sx, -1, 20.05, 23.2, 2.4)+socket(x, 20, sx, -1, .06, 3.3, 2.4)+[box(*sorted((x+sx*.36, x+sx*2.2)), 11.2, 17.0, 18.1, 20.9, 'iron', .2), box(*sorted((x+sx*.3, x+sx*2.4)), 12.4, 15.8, 17.6, 21.3, 'plate', .16)])
+for sg in (-1, 1): Y = lambda a, b: sorted((15+sg*a, 15+sg*b)); o.add([hull([(x, 15+sg*y, z) for x in (7.2, 12.8) for y, z in ((.05, 8.6), (4.3, 8.6), (4.93, 9.4), (4.93, 20.6), (3.2, 22.9), (2.75, 22.9), (2.75, 20.5), (.05, 20.5))], 'iron', .16) if False else box(7.2, 12.8, *Y(4.93, 2.75), 8.6, 21.0, 'iron', .24), hull([(x, 15+sg*y, z) for x in (7.2, 12.8) for y, z in ((4.8, 20.6), (4.8, 21.4), (3.6, 23.1), (2.75, 23.1), (2.75, 20.6))], 'plate', .14)]+[box(7.0, 13.0, *Y(4.97, 3.0), z, z+1.5, 'plate', .16) for z in (10.2, 17.6)])
+o.add([box(7.2, 8.0, 12.0, 18.0, 8.6, 23.0, 'iron', .1), box(12.0, 12.8, 12.0, 18.0, 8.6, 23.0, 'iron', .1), box(7.3, 12.7, 10.6, 19.4, 8.3, 9.2, 'iron', .1)])
+BL = 2.15; zc = 23.3; dc = 1.55; hc = 3.6
+def link(u, sg):        # u = how far the block has come past the place where the two strings meet
+    q = min(1, max(0, -u/hc)); return T(10, 15+sg*(1.28+dc*ease(q)), zc+u) @ R(0, sg*math.atan(dc*6*q*(1-q)/hc))
 for sg in (-1, 1):
-    for k in range(6): o.add([box(-2.0, 2.0, -1.26, 1.26, -BL/2-.02, BL/2+.02, 'iron', .22), box(-2.12, 2.12, -.7, .7, -.6, .6, 'plate', .1)], lambda s, k=k, sg=sg: link(ed(s)+.35-k*BL, sg))
-nod = lambda s: .42*seg(s.p, .6, 1)*(1-.45*(1-C(2*pi*s.a))); PH = (0, 18.6, 25.7); hb = lambda s: bd(s) @ R(0, -nod(s), PH)
-o.add([block(6.2, 13.8, 12.0, 20.0, 23.9, 25.1, 'iron', .6, .2)]+[hull([(q, y, z) for q in w for y, z in ((17.0, 24.6), (20.0, 24.6), (19.4, 26.6), (17.8, 26.6))], 'plate', .12) for w in ((5.6, 6.5), (13.5, 14.4))]+[boss(5.3, 14.7, 18.6, 25.7, .6)], bd); o.add(pg(core), hb); strut(o, lambda s: at(bd(s), (10, 12.6, 24.6)), lambda s: at(hb(s), (10, 7.4, 25.3)), .85); o.add([block(8.4, 11.6, 6.2, 8.6, 24.6, 26.2, 'iron', .3), box(8.6, 11.4, 8.4, 19, 25.3, 26.3, 'iron', .1)], hb)
+    for k in range(6): o.add([box(-1.95, 1.95, -1.26, 1.26, -BL/2-.02, BL/2+.02, 'iron', .22), box(-2.07, 2.07, -.7, .7, -.6, .6, 'plate', .1)], lambda s, k=k, sg=sg: link(ed(s)-.4-k*BL, sg))
+nod = lambda s: .36*seg(s.p, .6, 1)*(1-.45*(1-C(2*pi*s.a))); PH = (0, 18.6, 25.7); hb = lambda s: bd(s) @ R(0, -nod(s), PH)
+o.add([block(6.2, 13.8, 11.0, 19.9, 23.9, 25.1, 'iron', .6, .2)]+[hull([(q, y, z) for q in w for y, z in ((16.6, 24.6), (19.9, 24.6), (19.7, 26.6), (17.5, 26.6))], 'plate', .12) for w in ((5.4, 6.6), (13.4, 14.6))]+[boss(5.0, 15.0, 18.6, 25.7, 1.15, 'iron', 16), boss(6.7, 13.3, 18.6, 25.7, 1.28, 'plate', 16)], bd); o.add(pg(core), hb); o.add([box(8.4, 11.6, 10.3, 18.6, 25.3, 26.4, 'iron', .14)], hb)
 PB = {q: (lambda s, q=q: hb(s) @ R(1, -q*(.46*(1-seg(s.p, .5, 1))), PV)) for q in (-1, 1)}
 for q in (-1, 1): o.add(pg([side(q)]), PB[q])
 press(o, hb, PB)
@@ -161,12 +162,13 @@ for q in (-1, 1):
 # ---------- arc emitter ----------
 AF = dict(fr='fr2', off=(0, 0, 0)); A_ = G['arc0']; PA, PB_ = (2, 4, 5, 8, 9, 11), (20, 22, 23, 24, 25, 26); a0 = [i for i in range(30) if i not in PA+PB_]; ps = lambda ids, c: [xf(A_(*ids), Sc(.86, .86, 1, (*c, 0)))]
 AC = (((5, 25), PA), ((15, 5), PB_)); ea = lambda s: 9.6*seg(s.p, 0, 1); arcs = lambda e: [[5, 25, 18+e], [15, 5, 18+e]]
-def shoes(o): o.add(A_(*a0)); o.add([g for x, sx in ((0, 1), (20, -1)) for y, sy in ((0, 1), (20, -1), (20, 1)) for g in socket(x, y, sx, sy, 8.3, 12.4, 1.75 if (x, y) in ((20, 0), (0, 20)) and sy > 0 else 2.6)])
-o = Opt('arc', 'A', 'Armour jackets', 'Each coil stands inside a split jacket of thick armour. The jackets rise halfway, and the coils climb on out of them.', arc=arcs(9.6), **AF); shoes(o); hf = lambda s: 4.6*seg(s.p, 0, 1)
+def shoes(o): o.add(A_(*a0)); o.add([g for x, sx in ((0, 1), (20, -1)) for y, sy in ((0, 1), (20, -1), (20, 1)) for g in socket(x, y, sx, sy, 6.6, 9.95, 1.75 if (x, y) in ((20, 0), (0, 20)) and sy > 0 else 2.6)])
+o = Opt('arc', 'A', 'Armour jackets', 'Each coil stands inside a jacket of thick armour with a coarse thread. The jackets turn as they screw themselves up out of their nuts, and the coils climb on out of them.', arc=arcs(9.6), **AF); shoes(o); JL = 4.6; hf = lambda s: JL*seg(s.p, 0, 1)
 for (c, ids), sg in zip(AC, (1, -1)):
-    a = 3*pi/4 if sg > 0 else pi/4; L = []
-    for q in (0, pi): L += [ring(3.35, 4.2, 9.4, 18.6, 'iron', c, 4, a+q-.95, a+q+.95), ring(3.3, 4.36, 9.4, 11.2, 'plate', c, 4, a+q-.85, a+q+.85), ring(3.3, 4.36, 16.6, 18.2, 'plate', c, 4, a+q-.85, a+q+.85), ring(4.1, 4.32, 12.2, 15.6, 'black', c, 2, a+q-.4, a+q+.4)]
-    o.add(L+[tub([(9.3, 2.5), (14.9, 2.5)], 'iron', c, 16), tub([(9.35, 3.9), (10.0, 3.9)], 'iron', c, 16)], lift(hf)); o.add(ps(ids, c)+[tub([(9.4, 1.9), (13.0, 1.9)], 'worn', c, 14)], lift(ea)); o.add([tub([(8.6, 2.95), (14.8, 2.95)], 'black', c, 16)])
+    jt = lambda s, c=c, sg=sg: T(0, 0, hf(s)) @ R(2, sg*2*pi*hf(s)/JL, (*c, 0)); L = [ring(3.2, 3.5, 9.45, 18.6, 'iron', c, 20), ring(3.15, 3.82, 17.4, 18.7, 'plate', c, 20, bev=.12), tub([(9.35, 3.5), (10.0, 3.5)], 'iron', c, 16)]
+    L += [helix(3.4, 3.82, 9.6, 17.5, sg*7.9/JL, .9, 'worn', c, 14, k*pi) for k in (0, 1)]+[xf(box(*sorted((c[0]+3.5, c[0]+3.86)), c[1]-.8, c[1]+.8, 17.55, 18.55, 'black', .08), R(2, pi/4+k*pi/2, (*c, 0))) for k in range(4)]
+    o.add(L, jt); o.add([ring(3.6, 4.4, 8.5, 9.95, 'iron', c, 20, bev=.12)]+[xf(box(c[0]+3.9, c[0]+4.72, c[1]-1.0, c[1]+1.0, 8.4, 9.9, 'plate', .12), R(2, k*pi/2, (*c, 0))) for k in range(4)])
+    o.add(ps(ids, c)+[tub([(9.4, 1.9), (13.0, 1.9)], 'worn', c, 14)], lift(ea)); o.add([tub([(8.6, 2.95), (14.8, 2.95)], 'black', c, 16)]); o.add([tub([(9.3, 2.5), (14.9, 2.5)], 'iron', c, 16)], lift(hf))
 o = Opt('arc', 'B', 'One mast, one yoke', 'A single thick mast in the middle lifts both coils together on one heavy crossbeam.', arc=arcs(9.6), **AF); shoes(o); Q = T(10, 15) @ R(2, math.atan2(-20, 10)); QF = lambda g: xf(g, Q)
 o.add([QF(g) for sg in (-1, 1) for g in (block(-3.0, 3.0, *sorted((sg*1.35, sg*3.1)), 6.9, 18.6, 'iron', .5, .2), box(-2.0, 2.0, *sorted((sg*2.9, sg*3.3)), 9.0, 17.0, 'plate', .14), box(-3.3, 3.3, *sorted((sg*1.35, sg*3.4)), 6.9, 9.6, 'plate', .2))])
 o.add([QF(block(-2.3, 2.3, -1.42, 1.42, 7.6, 18.4, 'worn', .4, .14))], lift(lambda s: ea(s)*.5)); o.add([QF(hull([(x, y, z) for x, h in ((-8.4, 1.0), (0, 1.9), (8.4, 1.0)) for y in (-1.2, 1.2) for z in (11.4-h, 12.4)], 'iron', .2)), QF(box(-2.6, 2.6, -1.3, 1.3, 12.0, 17.2, 'plate', .14))]+[ring(1.6, 3.62, 10.3, 12.5, 'iron', c, 16, bev=.14) for c, _ in AC], lift(ea))
@@ -218,13 +220,15 @@ for i in range(3):
     o.add([box(x0-.1, x1+.1, 2.6, 17.4, .35, 2.75, 'iron', .2)]+[box(x0+.5, x1-.5, y, y+.2, .9, 2.2, 'plate', 0) for y in (2.5, 17.3)])
     for k in range(1, n+1): d_ = .13*k; o.add([box(x0+d_, x1-d_, 2.6+d_*2, 17.4-d_*2, .45, 2.9+.02*k, 'plate' if k % 2 else 'iron', .14), box(x0+d_-.06, x1-d_+.06, 2.6+d_*2-.06, 17.4-d_*2+.06, 2.3, 2.75, 'black', 0)], lambda s, k=k, u=u, n=n: T(0, 0, u(s)*k/n))
     o.add(g+[box(x0+.05, x1-.05, 2.7, 17.3, 2.95, 3.7, 'iron', .14)], lambda s, u=u: T(0, 0, u(s)))
-o = Opt('bed', 'B', 'Crossed swing arms', 'The tray stays bolted down. Two thick arches lie across each other at its ends, swing up and hold the lamps high over the plants.'); base(o, 'H'); o.add(kt([F_(*tray)])); o.add([block(3.2, 16.8, 3.2, 16.8, 1.5, 3.8, 'iron', .6, .2), box(5, 15, 3.05, 16.95, 1.9, 3.0, 'plate', .12)])
+o = Opt('bed', 'B', 'Crossed swing arms', 'The tray rides up on a stepped plinth of thick steel shells. Two thick arches lie across each other at its ends, swing up and hold the lamps high over the plants.'); base(o, 'O'); tl = lambda s: 5.2*seg(s.p, 0, .7); bt = lift(tl)
+for i in range(3): r = 7.0-.3*i; o.add([block(10-r, 10+r, 10-r, 10+r, .3, 2.95+.04*i, 'iron', .7, .16), block(10-r-.12, 10+r+.12, 10-r-.12, 10+r+.12, 2.0, 2.7, 'plate', .7, .12)], (lambda s, i=i: T(0, 0, tl(s)*i/3)) if i else None)
+o.add(kt([F_(*tray)])+[block(3.2, 16.8, 3.2, 16.8, 2.9, 3.8, 'iron', .6, .2)], bt)
 for i, sg in enumerate((-1, 1)):
     piv = (10-sg*5.6, 0, 3.0); tip = (10+sg*6.05, 0, 9.0); th1 = sg*-.62; Y0 = 1.75+.0*i; w = .42; ys = [(1.85+i*.95-.45, 1.85+i*.95+.42), (18.15-i*.95-.42, 18.15-i*.95+.45)]
     arm = lambda ya, yb: hull([(x, y, z) for y in (ya, yb) for x, z in ((piv[0]-sg*.9, piv[2]-.6), (piv[0]-sg*.9, piv[2]+.7), (piv[0]+sg*3.0, piv[2]+2.6), (tip[0]+sg*.5, tip[2]-.1), (tip[0]+sg*.7, tip[2]-1.0), (piv[0]+sg*3.6, piv[2]+.4))], 'iron', .14)
-    F2 = lambda s, piv=piv, th1=th1: R(1, th1*seg(s.p, 0, 1), piv); lm = kt([cut(F_(*((2, 3, 6, 7) if sg < 0 else (29, 30, 31, 32))), 2, 7.9, None)])
+    F2 = lambda s, piv=piv, th1=th1: bt(s) @ R(1, th1*seg(s.p, 0, 1), piv); lm = kt([cut(F_(*((2, 3, 6, 7) if sg < 0 else (29, 30, 31, 32))), 2, 7.9, None)])
     o.add(lm+[arm(*q) for q in ys]+[box(*sorted((tip[0]-sg*.2, tip[0]+sg*.75)), ys[0][0]+.1, ys[1][1]-.1, 8.25, 8.95, 'iron', .12)]+[xf(boss(q[0]-.12, q[1]+.12, 0, 0, .8, 'plate'), T(piv[0], 0, piv[2]) @ np.array([[0, -1, 0, 0], [1, 0, 0, 0], [0, 0, 1, 0], [0, 0, 0, 1.]])) for q in ys], F2)
-o.add([block(x-1.3, x+1.3, y0, y1, 1.0, 3.4, 'plate', .3, .12) for x in (4.4, 15.6) for y0, y1 in ((2.9, 3.6), (16.4, 17.1))]+[xf(boss(1.3, 3.6, 0, 0, .5), T(x, 0, 3.0) @ np.array([[0, -1, 0, 0], [1, 0, 0, 0], [0, 0, 1, 0], [0, 0, 0, 1.]])) for x in (4.4, 15.6)]+[xf(boss(16.4, 18.7, 0, 0, .5), T(x, 0, 3.0) @ np.array([[0, -1, 0, 0], [1, 0, 0, 0], [0, 0, 1, 0], [0, 0, 0, 1.]])) for x in (4.4, 15.6)])
+o.add([block(x-1.3, x+1.3, y0, y1, 1.0, 3.4, 'plate', .3, .12) for x in (4.4, 15.6) for y0, y1 in ((2.9, 3.6), (16.4, 17.1))]+[xf(boss(1.3, 3.6, 0, 0, .5), T(x, 0, 3.0) @ np.array([[0, -1, 0, 0], [1, 0, 0, 0], [0, 0, 1, 0], [0, 0, 0, 1.]])) for x in (4.4, 15.6)]+[xf(boss(16.4, 18.7, 0, 0, .5), T(x, 0, 3.0) @ np.array([[0, -1, 0, 0], [1, 0, 0, 0], [0, 0, 1, 0], [0, 0, 0, 1.]])) for x in (4.4, 15.6)], bt)
 o = Opt('bed', 'C', 'Stepped cone and ball', 'Five heavy rings lie inside one another like a folding cup and rise into a cone. The tray leans on a big ball joint and follows the light.'); base(o, 'X'); en = lambda s: 9.4*seg(s.p, 0, .8); sun = lambda s: T(0, 0, en(s)) @ R(1, .3*math.sin(2*pi*s.a)*s.w, (10, 10, 2.6))
 for i in range(6): r = 6.5-.66*i; o.add([tub([(.4, r+.15), (.7, r+.32), (1.1, r+.32), (1.25, r+.12), (2.45, r-.2), (2.6, r-.36)], 'plate' if i % 2 else 'iron', seg=20)], lambda s, i=i: T(0, 0, en(s)*i/5))
 o.add([lathe([(2.6+2.2*S1(a), 2.2*C(a)) for a in np.linspace(-.9, .9, 7)], 'black', (10, 10, 0), seg=16, bev=0)], lambda s: T(0, 0, en(s))); o.add([tub([(3.2, 2.6), (3.75, 4.6)], 'iron'), box(2.95, 17.05, 8.6, 11.4, 3.3, 3.95, 'iron', .14), box(8.6, 11.4, 2.95, 17.05, 3.3, 3.95, 'iron', .14)]+kt([F_(*tray), F_(*lamps)]), sun)

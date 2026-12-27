@@ -22,6 +22,21 @@ fp = lambda g: (len(g['p']), tuple(np.round(np.ptp(g['p'], axis=0), 2)))      # 
 
 def bvh(p): return BVHTree.FromPolygons([tuple(q) for q in p], [(i, i+1, i+2) for i in range(0, len(p), 3)])
 bad = 0; META = {}
+PICK = dict(gun='C', flame='A', radar='C', dish='B', arc='A', relay='B', bay='A', bed='B')      # the user's picks, Dec 27
+bx = lambda x0, x1, y0, y1, z0, z1: (10*x0, 10*x1, 10*y0, 10*y1, 10*z0, 10*z1)
+FULL = [bx(0, 2, 0, 2, 1, 2)]; SHAPE = {k: FULL for k in ('gun', 'flame', 'radar', 'bay', 'bed')}      # the slots each module fills, in frame space; the last box of each reaches up out of the frame
+SHAPE.update(relay=[bx(1, 2, 1, 2, 1, 2)], arc=[bx(0, 2, 0, 3, 0, 1), bx(1, 2, 0, 1, 0, 2), bx(0, 1, 2, 3, 0, 2)], dish=[bx(0, 2, 1, 2, 0, 3), bx(0, 2, 0, 3, 3, 4)])      # dish: as the user drew it
+SKY = dict(dish=(0, 20, 0, 30))
+
+
+def outside(k, tex, q, top):      # how far a part leaves the slots its module fills (points every half unit on its surface)
+    a, b, c = q[0::3], q[1::3], q[2::3]; P_ = [q]
+    for u, v in ((.33, .33), (.5, 0), (0, .5), (.5, .5), (.15, .15), (.7, .15), (.15, .7), (.25, 0), (.75, 0), (0, .25), (0, .75), (.75, .25), (.25, .75)): P_.append(a+(b-a)*u+(c-a)*v)
+    P_ = np.concatenate(P_); d = np.full(len(P_), 1e9)
+    for x0, x1, y0, y1, z0, z1 in SHAPE[k]+([(0, 20, 0, 30, 25, 40)] if k == 'dish' and tex == 'dish' else []):
+        z1 = 1e9 if z1 >= top else z1; d = np.minimum(d, np.max([x0-P_[:, 0], P_[:, 0]-x1, y0-P_[:, 1], P_[:, 1]-y1, z0-P_[:, 2], P_[:, 2]-z1], axis=0))
+    return d.max()
+
 FR_B = {k: bvh(frame(k)[1]['p']) for k in FRS}
 for k in dict.fromkeys(o.k for o in OPTS):
     if only and k != only: continue
@@ -43,6 +58,9 @@ for k in dict.fromkeys(o.k for o in OPTS):
             for i, m in enumerate(A):
                 q = up @ m[:3, :3].T+m[:3, 3]; s = min(q[:, 0].min(), q[:, 1].min(), W[0]-q[:, 0].max(), W[1]-q[:, 1].max()); side = min(side, s)
                 if s < -.02: hit.setdefault('side', set()).add((ni, round(float(s), 1)))
+                if o.d == PICK[k] and i % 4 == 0 and i <= 80:
+                    out_ = outside(k, tex, g['p'] @ m[:3, :3].T+m[:3, 3], top)
+                    if out_ > .06: hit.setdefault('slots', {}); hit['slots'][(ni, tex, *np.round(g['p'].mean(0)).astype(int).tolist())] = max(hit['slots'].get((ni, tex, *np.round(g['p'].mean(0)).astype(int).tolist()), 0), round(float(out_), 2))
                 if i == 0: sh = max(sh, q[:, 2].max())
                 high = max(high, q[:, 2].max())
                 if len(A) > 1 and i % 4 == 0 and i <= 80 and FR_B[o.fr].overlap(bvh(g['p'] @ m[:3, :3].T+m[:3, 3])): hit.setdefault('frame', set()).add((ni, i/FPS))
@@ -58,7 +76,7 @@ for k in dict.fromkeys(o.k for o in OPTS):
                 for k_ in [k_ for k_ in range(len(NN)) if len(NN[k_][2]) == 1]:
                     if NN[n_][0] != 'steel' and tm and B_[n_].overlap(B_[k_]): touch.add((n_, k_, tm))
             if loose: hit.setdefault('loose', []).append((tm, [(n_, NN[n_][0], np.round(np.mean(NN[n_][1]['p'], 0), 1).tolist(), len(NN[n_][1]['p'])//3) for n_ in loose][:4]))
-        ok = not hit and sh <= top+.01; bad += not ok; print(k, o.d, 'ok ' if ok else 'BAD', 'tris', tri, 'lift', sum(len(g['p'])//3 for t_, g, _ in NN if t_ == 'steel'), len({fp(g) for t_, g, A in NN if t_ == 'steel' and len(A) > 1}), 'edge gap %.2f' % side, 'tucked top %.1f of %d' % (sh, top), 'up to %.1f' % high, 'parts', len(NN), sorted(touch)[:6], {a: sorted(b)[:9] for a, b in hit.items()} or '')
+        ok = not hit and sh <= top+.01; bad += not ok; print(k, o.d, 'ok ' if ok else 'BAD', 'tris', tri, 'lift', sum(len(g['p'])//3 for t_, g, _ in NN if t_ == 'steel'), len({fp(g) for t_, g, A in NN if t_ == 'steel' and len(A) > 1}), 'edge gap %.2f' % side, 'tucked top %.1f of %d' % (sh, top), 'up to %.1f' % high, 'parts', len(NN), sorted(touch)[:6], {a: sorted(b)[:9] if not isinstance(b, dict) else b for a, b in hit.items()} or '')
         meta.append(dict(d=o.d, name=o.name, txt=o.txt, fr=o.fr, arc=[[c+f for c, f in zip(q, o.off)] for q in o.arc] if o.arc else None, tri=tri, lift=[sum(len(g['p'])//3 for t_, g, _ in NN if t_ == 'steel'), len({fp(g) for t_, g, A in NN if t_ == 'steel' and len(A) > 1})-(getattr(o, 'hosen', 0) and 2)+(getattr(o, 'hosen', 0) and 1)], hi=round(float(high), 1), nodes=nodes))
     META[k] = meta; Z = lambda q: base64.b64encode(gzip.compress(q, 9)).decode(); cols = np.frombuffer(blob, np.uint8).reshape(-1, 20).T.tobytes(); json.dump(dict(gz=1, mesh=Z(cols), opts=Z(json.dumps(meta, separators=(',', ':')).encode())), open(f'{OUT}/{k}.json', 'w')); print('  ', len(blob)//1024, 'KB', os.path.getsize(f'{OUT}/{k}.json')//1024, 'KB')
 if not only:
