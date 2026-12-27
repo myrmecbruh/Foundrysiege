@@ -21,6 +21,8 @@ const srv=http.createServer((q,r)=>{let u=q.url.split('?')[0];if(u==='/')u='/ind
  await H.evaluate(()=>{document.getElementById('go').click();tier=3;waveT=9999;for(const k in WB)if(!CWT[k])inv[k]=500;inv.fe=inv.cu=5000;inv.am=500;const bs=[];
   for(const n of nodes.slice(0,5)){const f=place('miner',n[0],n[1],0,true);if(f)bs.push(f)}for(let i=0;i<8;i++){for(let k=0;k<400;k++){const x=Math.round(hq.cx+(Math.random()-.5)*40),y=Math.round(hq.cy+(Math.random()-.5)*40),t=['smelter','asm','turret','pole'][i%4];if(!canPlace(t,x,y,0)){bs.push(place(t,x,y,0,true));break}}}
   for(const f of bs){f.ghost=0;f.paid=1;f.hp=f.mhp;for(const m of f.mods){m.ghost=0;m.paid=1}frameCalc(f)}for(const f of bs)if(f.fx.outs.length){const p=f.fx.outs[0];let[x,y]=portLane(f,p);for(let k=0;k<10;k++){const b=place('belt',x/2,y/2,p.face,true);if(!b)break;b.ghost=0;b.paid=1;x+=DX[p.face];y+=DY[p.face]}}pack={fe:3}});
+ // the browser sometimes says twice that a connection is open (seen in 1 of 30 joins on a busy machine): here it always does. Nothing a guest does may count twice
+ await H.evaluate(()=>{const j=ntJoined;ntJoined=c=>{j(c);c.on('open',()=>{if(!c.__d){c.__d=1;c.emit('open')}})}});
  await wait(1500);await H.evaluate(()=>{omOpen();document.querySelector('[data-m=nthost]').click()});const url=await until(H,()=>document.getElementById('ntu')&&document.getElementById('ntu').value);ck('the host gets a link',/#join=\w{8,}/.test(url||''),url||await H.evaluate(()=>NT.say));if(!url)process.exit(1);
  if(shot)await H.screenshot({path:shot+'_menu.png'});await H.evaluate(()=>omClose());const hash=J;
  // ---- three friends open it

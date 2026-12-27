@@ -1191,7 +1191,7 @@ The user [gospel]: "make sure it's liquid fuel: coherent jet of burning liquid r
 - Only the host saves. Guests' places, packs and equipment are kept in the host's save by the id in the guest's browser.
 - Other players are a name tag, a dot on the map and a mark on the compass for now. Their looks wait for the user's pick.
 - Test: PEER=<folder>/node_modules/peer node dev/net-test.js (npm i peer@1 there): four browsers and a local matchmaker. The real one cannot be reached from the cloud container.
-- Open: twice in about a hundred rounds "three take gears from the one stock" lost 10 gears more than were taken (all four agreed on the number). Cause not found; the test now prints who changed the stock.
+- The lost gears (fixed in v2.98): the host's end of a PeerJS connection now and then says 'open' twice (1 of 672 joins idle, 22 of 608 on a busy machine). The handlers were then hung on it twice, and everything that guest did counted double. Always c.once('open'). dev/net-test.js now makes every connection do it.
 
 ## The row of puffs behind the Hammer (v2.97)
 The user saw "visibly repeating main thruster smoke puffs behind the descending Hammer". It was vapour drawn off its shoulders: six cloud pictures in a line on each side, always the same three. Taken out. The tail engines are off during the descent (main: 0) and stay off: they point back, the four pods carry its weight. Cloud banks are mirrored and stretched at random, so that the three pictures are harder to recognise.
