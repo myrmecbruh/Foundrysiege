@@ -60,12 +60,14 @@ const NT_W={deliv:[()=>deliv,v=>deliv=v],tier:[()=>tier,v=>tier=v],pollution:[()
  liquid:[()=>LQ.L.map(({x,y,n,at,h})=>({x,y,n,at,h})),v=>{const fl=LQ.L.filter(q=>q.f>0);LQ.L=fl.concat(v.filter(q=>!fl.some(o=>o.x===q.x&&o.y===q.y)&&!ntTook(ntTk('l',q.x,q.y))).map(q=>({...q,f:0})))}],
  heaps:[()=>CW.P.map(({x,z,l,it})=>({x,z,l,it})),v=>{CW.P=v.filter(h=>h.it&&!ntTook(ntTk('h',h.x,h.z)))}],
  mines:[()=>GR.m.map(({x,z,t})=>({x:Math.round(x*100)/100,z:Math.round(z*100)/100,t:t>0?1:0})),v=>grMines(v)],
+ decoys:[()=>GR.D.map(d=>({o:d.o,x:Math.round(d.x*20)/20,z:Math.round(d.z*20)/20,y:d.y,h:Math.round(d.h*20)/20,hp:Math.ceil(d.hp),t:Math.ceil(d.t)})),v=>grDecoys(v)],
+ taps:[()=>GR.T.map(q=>({i:q.i,n:q.b._n,w:q.w})),v=>{GR.T=v.map(q=>({i:q.i,b:NT.b.get(q.n),w:q.w})).filter(q=>q.b)}],
  ruins:[()=>({got:RU.got,seen:RU.seen,n:RU.n,giv:RU.giv,art:RU.art,st:RU.st,thr:RU.thr}),v=>{const art=ntJ(RU.art);for(const k of['got','seen','giv'])Object.assign(RU[k],v[k]);for(const k in v.n)RU.n[k]=Math.max(RU.n[k]||0,v.n[k]);RU.thr=Math.max(RU.thr,v.thr||0);RU.st=v.st;RU.art=v.art||{};if(ntJ(RU.art)!==art)ruBoons()}],
  lab:[()=>({done:LB.done,cur:LB.cur&&{...LB.cur,p:Math.floor(LB.cur.p*100)/100},in:LB.in,out:LB.out,used:LB.used,keep:LB.keep,pod:LB.pod}),v=>{for(const k of['done','in','out','keep'])LB[k]=v[k]||{};LB.cur=v.cur&&LBP[v.cur.k]?v.cur:null;if(LB.cur)LB.cur.have=LB.cur.have||{};LB.used=v.used||0;LB.pod=v.pod?1:0;lbSync();lastInfo='';bm.h=''}],
  ending:[()=>END,v=>{const w=[END.dead,...END.w.map(h=>h>0)].join(),fit={...END.fit};for(const k in END)if(!(k in v))delete END[k];Object.assign(END,v);if(Object.keys(fit).length)END.fit={...fit,...v.fit};if([END.dead,...END.w.map(h=>h>0)].join()!==w){coreMake();if(!coreWells())CORE.open=0}else for(const q of CORE.p)q.hp=q.core===1?END.hp:END.w[q.i]}],
  terr:[()=>{const st={};for(const k in TR.st){const s=TR.st[k];if(s.dead||s.seen||s.hold||s.hp<1||nests.some(n=>n.terr===k))st[k]={p:s.p,hp:s.hp,thr:s.thr,hold:Math.round(s.hold||0),seen:s.seen,dead:s.dead}}return{t0:TR.t0,xt:TR.xt,st}},v=>{TR.t0=v.t0;TR.xt=v.xt||0;let fall=false;for(const k in v.st){const s=TR.st[k]=TR.st[k]||{hp:1,hold:0},was=s.dead;for(const i in v.st[k])if(v.st[k][i]!==null||i==='p')s[i]=v.st[k][i];if(s.dead&&!was)fall=true}if(fall)TR.t=0}]};
 // ---------- the host: what is new since the last message ----------
-const NT_CK=['id','k','l','hp','ld','ord','mods','mg','pri'];
+const NT_CK=['id','k','l','hp','ld','ord','mods','mg','pri','rk','rw'];
 // the modules on a drone's back, without what only counts on the host (acc)
 const ntBk=d=>(d.mods||[]).map(({k,dk,vx,face,ghost,paid,got,wp,on})=>({k,dk,vx,face,ghost:ghost?1:0,paid:paid?1:0,wp:Math.round((wp||0)*1e4)/1e4,p:0,on:!!on,...(got?{got}:{})}));
 const ntCrew=d=>{const o={};for(const k of NT_CK)if(d[k]!==undefined)o[k]=k==='hp'?Math.ceil(d.hp):k==='mg'?Math.ceil(d[k]||0):k==='mods'?ntBk(d):d[k];o.s=d._s||'';o.in=d._in?1:0;return ntEnc(o)};
@@ -136,6 +138,9 @@ const NT_DO={
  // equipment (99-gear.js): the harpoon drags an enemy or a heap, a Mine is laid, a Repair charge mends the HQ
  dr(p,i,x,y){const e=NT.e.get(i);if(e&&!e.dead&&EN[e.t].cost<2&&Math.hypot(ntN(x)-e.x,ntN(y)-e.y)<6){e.x=ntN(x);e.y=ntN(y)}},hm(p,x,z,u,v,l){const h=CW.P.find(h=>Math.hypot(h.x-x,h.z-z)<.3);if(h){h.x=ntN(u);h.z=ntN(v);h.l=ntN(l)}},
  mi(p,x,z){if(GR.m.length<20)GR.m.push({x:ntN(x),z:ntN(z),t:1.5})},pq(){hq.hp=Math.min(hq.mhp,hq.hp+hq.mhp*.15)},
+ // the Decoy is put down; what a guest wears for the rack and the tap, and what is in its pack
+ dc(p,x,z,y,h){GR.D=GR.D.filter(d=>d.o!==p.i);GR.D.push({o:p.i,x:ntN(x),z:ntN(z),y:ntN(y),h:ntN(h),hp:GR.DH,t:GR.DT})},
+ eg(p,v){const pk={};for(const k in v.pk||{})if(ntK(k)&&v.pk[k]>0)pk[k]=Math.min(99,ntN(v.pk[k]));p.eg={r:v.r?1:0,t:v.t?1:0,q:v.q?1:0,pk,rm:ntN(v.rm)}},
  l(p,x,y,n){const q=LQ.L.find(q=>Math.hypot(q.x-x,q.y-y)<.3);if(q&&(q.n-=n)<=0)LQ.L=LQ.L.filter(o=>o!==q)},
  u(p,k,id,d,src){const t=k==='c'?CORE.p.find(q=>(q.i??-1)===id):k==='t'?TR.p.find(n=>n.terr===id):k==='n'?nests.find(n=>n._n===id):NT.e.get(id);if(t&&!t.dead&&d>0&&d<500)hurt(t,d,typeof src==='string'?src:undefined)},
  o(p,x,y,n){const i=y*W+x,o=ore.get(i);if(!o)return;o.a-=Math.max(0,ntN(n));if(o.a<=0){ore.set(i,null);groundDirty=true}},
@@ -203,7 +208,7 @@ const NT_GOT={
  wr(x,y){const w=wrecks.get(y*W+x);if(w)clearWreck(w)},
  m(t,r){NT.say2=1;try{ntToast(ntSayIn(t),r)}finally{NT.say2=0}},
  lose(){lose()},win(){win()},end(k){if(END_TXT[k])endShow(k)},
- hp(d,i){if(i===NT.me)NT.hurt=(NT.hurt||0)+ntN(d)},eq(k,i){if(i===NT.me&&EQ_L[k])NT.eqGot=k}};
+ hp(d,i){if(i===NT.me)NT.hurt=(NT.hurt||0)+ntN(d)},eq(k,i){if(i===NT.me&&EQ_L[k])NT.eqGot=k},pk(k,n){if(ntK(k))grGot(k,ntN(n))}};
 const ntHot=b=>performance.now()-(b._t||-1e9)<800,ntAsk=i=>{if(!NT.rq.has(i))NT.rq.set(i,performance.now()+900)};
 function ntMerge(h,d){for(const k of d.x||[])delete h[k];Object.assign(h,d.f);for(const i in d.m||{})if(h.mods&&h.mods[i]){for(const k of d.m[i].x||[])delete h.mods[i][k];Object.assign(h.mods[i],d.m[i].f)}}
 function ntTake(m){if(m.t==='who'){ntRoster(m.who);if(m.say)toast(ntEsc(m.say));ntMenu();return}for(const[k,...a]of m.o||[])if(Object.prototype.hasOwnProperty.call(NT_GOT,k))try{NT_GOT[k](...a)}catch(e){console.warn('from the host:',k,e.stack)}if(m.t!=='k')return;
