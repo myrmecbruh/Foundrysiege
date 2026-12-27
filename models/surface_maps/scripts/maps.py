@@ -79,19 +79,17 @@ def save(name, a):
     t = np.degrees(np.arctan(np.hypot(a[..., 0]*2-1, a[..., 1]*2-1))); print('RES', name, a.shape, 'tilt mean %.1f p95 %.1f, blue %.2f' % (t.mean(), np.percentile(t, 95), a[..., 2].mean()), flush=True)
 
 
-def scorch():       # a shallow bowl blown into the soil, a raised crumbly rim, thrown streaks, a middle fused to cracked black glass
-    a = load(os.path.join(TX, 'fx_scorch.png')); al = a[..., 3]; dark = al*(1-a[..., :3].mean(2)); m = Mat(512); S = m.pic(blur(al, 9)); K = m.pic(al-blur(al, 5)); s = al.shape[0]; yy, xx = np.mgrid[:s, :s]/(s-1)*2-1; r = np.hypot(xx, yy); mid = m.pic(np.clip(1-r/.42, 0, 1).astype(np.float32))
-    melt = m.ramp(m.add(mid, m.mul(m.add(m.noise(9), -.5), .55)), .22, .5); cr = m.ramp(m.crack(15, m.vec(loc=(.3, .1, 0))), 0, .075); rim = m.pic(np.exp(-((r-.47)/.12)**2).astype(np.float32)*blur(al, 3))
-    grit = m.mul(m.add(m.noise(42, 8, .7), -.5), m.math('SUBTRACT', 1, m.mul(melt, .85)))
-    h = m.add(m.mul(mid, -.05), m.mul(rim, .035), m.mul(K, -.035), m.mul(m.mul(grit, S), .055), m.mul(m.mul(m.add(cr, -1), melt), .012), m.mul(m.mul(m.noise(7, 2), melt), .03))
-    save('fx_scorch_n', m.bake(h, m.add(m.mul(m.mul(melt, cr), .85), .05)))
+def scorch():       # burnt soil: a shallow blown-out hollow, streaks swept outward, fine loose ash. Matte, only a trace of sheen on the soot (no cracks: the user found cracked glass the wrong idea)
+    a = load(os.path.join(TX, 'fx_scorch.png')); al = a[..., 3]; dark = al*(1-a[..., :3].mean(2)); m = Mat(512); s = al.shape[0]; yy, xx = np.mgrid[:s, :s]/(s-1)*2-1; r = np.hypot(xx, yy)
+    bowl = m.pic((np.clip(1-(r/.5)**2, 0, 1)**2*blur(al, 6)).astype(np.float32)); lip = m.pic((np.exp(-((r-.52)/.13)**2)*blur(al, 5)).astype(np.float32)); K = m.pic(blur(al, 1.2)-blur(al, 7)); S = m.pic(blur(al, 5)); soot = m.pic(np.clip(blur(dark, 4)*1.3-.45, 0, 1))
+    ash = m.mul(m.mul(m.add(m.noise(30, 6, .6), -.5), S), .016); lumps = m.mul(m.mul(m.add(m.noise(7, 3, .5), -.5), S), .03)
+    save('fx_scorch_n', m.bake(m.add(m.mul(bowl, -.05), m.mul(lip, .014), m.mul(K, -.016), ash, lumps), m.mul(soot, m.ramp(m.noise(18, 4), .4, .7, .04, .16))))
 
 
-def stain():        # a thin film of dried metal: tide lines stand up, the middle has shrunk and curls at its cracks
-    a = load(os.path.join(TX, 'fx_stain.png')); al = a[..., 3]; lum = a[..., :3].mean(2)*al; m = Mat(512); E = m.pic(blur(al, 3)); T = m.pic(np.clip((lum-blur(lum, 6))*9, 0, 1)); D = m.pic(blur(al, 14)); film = m.ramp(E, .25, .6)
-    c = m.crack(11, m.vec(loc=(.7, .2, 0), src=None)); curl = m.mul(m.ramp(c, .10, .0), film); gap = m.ramp(c, 0, .022)
-    h = m.add(m.mul(film, .010), m.mul(T, .010), m.mul(curl, .014), m.mul(m.mul(m.add(m.noise(16, 5), -.5), film), .035), m.mul(m.mul(m.add(gap, -1), film), .008))
-    save('fx_stain_n', m.bake(h, m.mul(m.mul(film, gap), m.ramp(m.noise(6, 4), .35, .65, .35, .95))))
+def stain():        # a skin of liquid metal that dried where it ran: smooth, a soft rounded edge, slow ripples, satin shine in patches
+    a = load(os.path.join(TX, 'fx_stain.png')); al = a[..., 3]; m = Mat(512); E = m.pic(np.sqrt(np.clip(blur(np.clip(al*1.6, 0, 1), 9), 0, 1))); film = m.ramp(m.pic(blur(al, 3)), .2, .6)
+    v = m.vec((1, 1.7, 1), (.3, .6, 0), .6); rip = m.mul(m.mul(m.add(m.noise(3.2, 2, .4, v, 1.1), -.5), film), .11); fine = m.mul(m.mul(m.add(m.noise(26, 3, .5), -.5), film), .0035)
+    save('fx_stain_n', m.bake(m.add(m.mul(E, .035), rip, fine), m.mul(film, m.ramp(m.noise(4, 4, .55, None, .5), .38, .66, .12, .62))))
 
 
 def puff(al, lum, m, k, fluff):     # height of a cloud seen from the side: thick where it is dense, its own lit lumps standing out
