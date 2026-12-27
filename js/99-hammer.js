@@ -100,9 +100,9 @@ const hamGd=()=>enemies.filter(e=>e.tr==='ham'&&!e.dead);
 function hamGuards(){const c=hamAt(),B=Math.max(HAM.least,Math.min(HAM.cap,threat()*HAM.share)),g={nest:1,x:Math.floor(c[0]),y:Math.floor(c[1]),cx:c[0],cy:c[1],hp:1,mhp:1},was=nests;nests=was.concat(g);let n=0;
  try{const L=evBuy([g],B),v=evFam(g);for(const[t]of L.slice(0,TR.most+4)){spawn(t,g);const e=enemies[enemies.length-1],a=Math.random()*2*PI,r=8+Math.random()*4;e.x=c[0]+Math.cos(a)*r;e.y=c[1]+Math.sin(a)*r;Object.assign(e,{gd:2,tr:'ham',fam:v.id,hx:c[0],hy:c[1],hr:34});n++}}catch(e){console.warn('pillagers:',e.message)}finally{nests=was}evGrow();return n}
 {const _e=updEnemy;updEnemy=function(e,dt){if(e.tr!=='ham')return _e(e,dt);e.aw=0;_e(e,dt);const q=hamPush(e.x*S,e.y*S,EN[e.t].r*S*.5);if(!EN[e.t].fly&&hamThere()){e.x=q[0]/S;e.y=q[1]/S}}} // they never give up and go: it is theirs
-{const _s=step;step=function(dt){_s(dt);if(over||!grid||!RG.on||shpUpNow()||SHP.fly)return;if((HAM.nt=(HAM.nt||0)-dt)>0)return;HAM.nt=.5;const h=hamSt(),d=hamOff(P.x/S,P.z/S);
+{const _s=step;step=function(dt){_s(dt);if(over||!grid||!RG.on||shpUpNow()||SHP.fly)return;if((HAM.nt=(HAM.nt||0)-dt)>0)return;HAM.nt=.5;const h=hamSt(),d=pNear(hamOff);
   if(!h.seen&&d<HAM.see){h.seen=1;toast('There is the Hammer! It is on your map now. The Tide\'s pillagers are picking it over'+(shpFit()<3?': drive them off, then fit the parts it lost':''),1);snd('w_new')}
-  const L=hamGd();if(d<HAM.sleep&&P.dead<=0){if(HAM.g===null&&!(time-h.clr<HAM.back))HAM.g=hamGuards()?1:null;else if(HAM.g&&!L.length){HAM.g=null;h.clr=time;toast('The pillagers are gone, for now. '+(hamNeed()||'Hold the Zapper on the Hammer to fit the parts'));snd('w_clear')}}
+  const L=hamGd();if(d<HAM.sleep){if(HAM.g===null&&!(time-h.clr<HAM.back))HAM.g=hamGuards()?1:null;else if(HAM.g&&!L.length){HAM.g=null;h.clr=time;toast('The pillagers are gone, for now. '+(hamNeed()||'Hold the Zapper on the Hammer to fit the parts'));snd('w_clear')}}
   else if(d>HAM.sleep+30&&HAM.g){for(const e of L)e.dead=true;HAM.g=null}}}
 // ---- repairing: hold the Zapper on it with a part in your backpack ----
 const hamNext=()=>SHP.parts.find(([k])=>!(END.fit&&END.fit[k])&&pack[k]>0),hamMiss=()=>SHP.parts.filter(([k])=>!(END.fit&&END.fit[k]));

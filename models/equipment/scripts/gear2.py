@@ -217,6 +217,6 @@ def harp_c():      # a turning block of four bolts, one ready
     return b
 
 
-exec(compile(open(os.path.join(ROOT, 'equipment/scripts/gear3.py'), encoding='utf-8').read(), 'gear3', 'exec'), globals()) if os.path.exists(os.path.join(ROOT, 'equipment/scripts/gear3.py')) else None
+for g_ in ('gear3', 'gear4'): exec(compile(open(os.path.join(ROOT, 'equipment/scripts/'+g_+'.py'), encoding='utf-8').read(), g_, 'exec'), globals())
 GK = opt.get('gear', 'winch,glide,rack,welds,arcs,harp').split(','); LOOKS = opt.get('looks', 'A,B,C').split(','); ITEMS = [g+q for g in GK for q in LOOKS]
 for i_ in ITEMS: CON[i_] = (lambda f: lambda: shade(part('m', f())))(globals()[i_[:-1]+'_'+i_[-1].lower()]); RIG[i_] = lambda a, b, t: None

@@ -15,7 +15,8 @@ function svEnc(v,dp){dp=dp|0;if(typeof v==='number')return svNum(v);if(v===null|
  const r=dp>0&&svRef.get(v);if(r)return r;if(Array.isArray(v))return v.map(x=>{const e=svEnc(x,dp+1);return e===undefined?null:e});if(v instanceof Set)return{$s:svEnc([...v],dp+1)};
  const q=Object.getPrototypeOf(v);if(q!==Object.prototype&&q!==null)return undefined;const o={};
  for(const k in v){if(k[0]==='_'||SV_SKIP.has(k)||(k==='r'&&v[k]&&typeof v[k]==='object'))continue;const e=svEnc(v[k],dp+1);if(e!==undefined)o[k]=e}return o}
-function svDec(v){if(v===null||typeof v!=='object')return v;if(Array.isArray(v))return v.map(svDec);if('$b'in v)return blds[v.$b]||null;if('$e'in v)return enemies[v.$e]||null;if('$n'in v)return nests[v.$n]||null;if('$s'in v)return new Set(svDec(v.$s));if('$i'in v)return v.$i*Infinity;
+let svAt=(k,i)=>(k==='b'?blds:k==='e'?enemies:nests)[i]; // a shared game numbers them its own way (99-net.js)
+function svDec(v){if(v===null||typeof v!=='object')return v;if(Array.isArray(v))return v.map(svDec);if('$b'in v)return svAt('b',v.$b)||null;if('$e'in v)return svAt('e',v.$e)||null;if('$n'in v)return svAt('n',v.$n)||null;if('$s'in v)return new Set(svDec(v.$s));if('$i'in v)return v.$i*Infinity;
  const o={};for(const k in v)if(k!=='__proto__')o[k]=svDec(v[k]);return o}
 // a building is saved as what makes it differ from a new one of its kind in that place (a belt is about 30 letters)
 function svB(b){const o=svEnc(b),n=svEnc(mk(b.t,b.x,b.y,b.d)),d={t:b.t,x:b.x,y:b.y,d:b.d};for(const k in o)if(!(k in d)&&JSON.stringify(o[k])!==JSON.stringify(n[k]))d[k]=o[k];const gone=Object.keys(n).filter(k=>!(k in o));if(gone.length)d.$x=gone;return d}

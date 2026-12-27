@@ -233,6 +233,11 @@ body.pk #hint{visibility:hidden}body.touch #eqr i{display:none}html.ph #eqr{bott
 html.ph #grb{right:calc(184px + var(--sr));bottom:calc(74px + var(--sb));flex-direction:row}
 html.ph #eqL{right:calc(118px + var(--sr));bottom:calc(74px + var(--sb));width:58px;height:58px}
 html.ph body:has(#eqL[style*="block"]) #hint{right:calc(184px + var(--sr))}
+/* playing together (99-net.js) */
+#ov .ntj .lg{display:none}#ov .ntj .mob{display:inline}html.ph #om .om1{max-height:100%;overflow:auto;gap:6px;padding:10px 14px}html.ph #om .om1:has(.ntb) button{height:38px;min-height:0}html.ph #om .om1:has(.ntb) .ntb{gap:6px}html.ph #om .om1 h2{margin:0 0 4px;font-size:20px}
+#om .ntb{display:flex;flex-direction:column;gap:8px}#om .ntb label{font-size:12px;line-height:1.4;color:#9aa2ae}#om .ntb input{box-sizing:border-box;width:100%;margin-top:4px;padding:8px;background:#0d0f12;border:1px solid #3a414c;border-radius:8px;color:#e8e6e1;font:13px system-ui}
+#om .ntr{display:flex;gap:8px}#om .om1 .ntr button{flex:1;height:38px;font-size:14px}#om .ntw{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px}#om .ntw i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+#ov .ntn{display:block;margin:10px 0 4px;color:#c9ccd3}#ov .ntn input{padding:8px;margin-left:6px;width:min(200px,50%);background:#0d0f12;border:1px solid #3a414c;border-radius:8px;color:#e8e6e1;font:15px system-ui}
 /* no text selection or callout menu anywhere but in text fields */
 *:not(input):not(textarea){-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .evb i{font-style:normal;font-size:24px;line-height:28px;height:28px;display:block;color:#c9d1dc}.evb.on i{color:#f2b33d}

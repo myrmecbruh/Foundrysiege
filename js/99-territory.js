@@ -37,7 +37,7 @@ const trKnown=k=>TR.st[k]&&TR.st[k].p!==undefined;
 // puts the living ones within R tiles on the map; those not looked for yet follow, so call it again now and then
 function trReveal(x,y,R){if(trOn())trBlocks(x,y,R,(a,b)=>{const k=a+','+b,s=TR.st[k];if(!trKnown(k))TR.want.add(k);else if(s.p&&!s.dead&&Math.hypot(s.p[0]-x,s.p[1]-y)<R)s.seen=1})}
 function trMake(k){const s=TR.st[k],[x,y]=s.p,n={nest:1,terr:k,x,y,cx:x+.5,cy:y+.5,hp:1,mhp:1,hit:0,g:4,ht:-1e9};n.mhp=TR.hp*trR(s)/TR.r0;n.hp=n.mhp*s.hp;return n}
-function trList(){const K=new Set(),far=new Set();if(trOn()){trBlocks(P.x/S,P.z/S,150,(x,y)=>K.add(x+','+y));for(const b of trMine()){trBlocks(b.cx,b.cy,TR.r1+2,(x,y)=>K.add(x+','+y));trBlocks(b.cx,b.cy,130,(x,y)=>far.add(x+','+y))}trBlocks(hq.cx,hq.cy,TR.far,(x,y)=>far.add(x+','+y));for(const k of TR.want)if(trKnown(k))TR.want.delete(k);else far.add(k)}
+function trList(){const K=new Set(),far=new Set();if(trOn()){for(const p of allP())trBlocks(p.x/S,p.z/S,150,(x,y)=>K.add(x+','+y));for(const b of trMine()){trBlocks(b.cx,b.cy,TR.r1+2,(x,y)=>K.add(x+','+y));trBlocks(b.cx,b.cy,130,(x,y)=>far.add(x+','+y))}trBlocks(hq.cx,hq.cy,TR.far,(x,y)=>far.add(x+','+y));for(const k of TR.want)if(trKnown(k))TR.want.delete(k);else far.add(k)}
  const q=k=>{const[x,y]=k.split(',').map(Number),B=TR.B*CS;return Math.hypot((x+.5)*B-P.x/S,(y+.5)*B-P.z/S)};TR.q=[...new Set([...K,...far])].filter(k=>!trKnown(k)).map(k=>[q(k),k]).sort((a,b)=>a[0]-b[0]).map(v=>v[1]);
  const old=new Map([...TR.p,...nests].filter(n=>n.terr).map(n=>[n.terr,n])),L=nests.filter(n=>n.terr);for(const k of K){if(!trKnown(k))continue;const s=TR.st[k];if(!s.p||s.dead)continue;const n=old.get(k)||trMake(k);if(!L.includes(n))L.push(n)}
  TR.p=L;const sig=L.map(n=>n.terr).join(' ');if(sig!==TR.sig){TR.sig=sig;floraAt=[1e9,1e9]}}
@@ -82,12 +82,14 @@ function trMarch(e,dt){if(P.dead<=0&&Math.hypot(P.x/S-e.x,P.z/S-e.y)<foeSee(e))r
  if(e.tg){e.aw=0;const q=rectD(e,e.tg);if(q[2]<.45+s.r)bite(e,e.tg,dt);else trGo(e,q[0],q[1],dt);return}
  if((e.aw=(e.aw||0)+dt)>25){e.dead=true;return} // nothing left to drive off: back into the metal it came from
  const a=Math.atan2(e.y-e.hy,e.x-e.hx)+.4,r=4+(e.ph*7%4);trGo(e,e.hx+Math.cos(a)*r,e.hy+Math.sin(a)*r,dt*.5)}}
-{const _s=step;step=function(dt){if(!over&&grid&&(!plan||!plan.length))trPlan();_s(dt);if(over||!grid)return;if(!RG.wg&&!RG.wl.length)trWarm(1.5);if((TR.t-=dt)<=0){TR.t=.5;if(!OPT.terr&&nests.some(n=>n.terr)){nests=nests.filter(n=>!n.terr);spawnQ=spawnQ.filter(q=>nests.includes(q.n));plan=null}trRest();trList();if(!OPT.terr)for(const e of enemies)if(e.gd===2)e.dead=true;const px=P.x/S,py=P.z/S,M=TR.p.length?trMine():[];
-   for(const n of TR.p){const s=TR.st[n.terr],R=trR(s),d=Math.hypot(px-n.cx,py-n.cy);n.mhp=TR.hp*R/TR.r0;n.hp=n.mhp*s.hp;if(!s.seen&&(d<R+12||mpSeen(n.cx,n.cy)))s.seen=1;
-    n.you=P.dead<=0&&d<R;n.b=M.length?blds.find(b=>b!==hq&&!b.dead&&!b.ghost&&Math.hypot(b.cx-n.cx,b.cy-n.cy)<R):null;
-    if(n.you&&!n.told){n.told=1;toast('You are on a fabricator\'s land: guards are coming. Destroy it to free the land and gain parts',1)}if(d>R+20)n.told=0;
-    if(n.b&&!n.toldB){n.toldB=1;s.seen=1;toast('Your machines stand on a fabricator\'s land, '+endWay(n.cx,n.cy)+'. Its guards attack them until it is destroyed',1)}if(!n.b)n.toldB=0}}
+{const _s=step;step=function(dt){if(!over&&grid&&(!plan||!plan.length))trPlan();_s(dt);if(over||!grid)return;if(!RG.wg&&!RG.wl.length)trWarm(1.5);if((TR.t-=dt)<=0){TR.t=.5;if(!OPT.terr&&nests.some(n=>n.terr)){nests=nests.filter(n=>!n.terr);spawnQ=spawnQ.filter(q=>nests.includes(q.n));plan=null}trRest();trList();if(!OPT.terr)for(const e of enemies)if(e.gd===2)e.dead=true;trMarks()}
   for(const n of TR.p){if(n.hit>0)n.hit-=dt;if(time-n.ht<TR.rest)TR.st[n.terr].hold+=dt;if(n.you||n.b){if((n.g-=dt)<=0){n.g=TR.gap;trGuards(n)}}else n.g=Math.max(4,n.g-dt)}}}
+// what each of them has on its land
+function trMarks(){const px=P.x/S,py=P.z/S,M=TR.p.length?trMine():[];
+   for(const n of TR.p){const s=TR.st[n.terr],R=trR(s),me=Math.hypot(px-n.cx,py-n.cy),d=pNear((x,y)=>Math.hypot(x-n.cx,y-n.cy));n.mhp=TR.hp*R/TR.r0;n.hp=n.mhp*s.hp;if(!s.seen&&(d<R+12||mpSeen(n.cx,n.cy)))s.seen=1;
+    n.you=d<R;n.b=M.length?blds.find(b=>b!==hq&&!b.dead&&!b.ghost&&Math.hypot(b.cx-n.cx,b.cy-n.cy)<R):null;
+    if(P.dead<=0&&me<R&&!n.told){n.told=1;toast('You are on a fabricator\'s land: guards are coming. Destroy it to free the land and gain parts',1)}if(me>R+20)n.told=0;
+    if(n.b&&!n.toldB){n.toldB=1;s.seen=1;toast('Your machines stand on a fabricator\'s land, '+endWay(n.cx,n.cy)+'. Its guards attack them until it is destroyed',1)}if(!n.b)n.toldB=0}}
 // ---- looks: the fabricator's own model, and along the edge of its land the marker of 83-markers.js in the enemies' magenta ----
 {const _d=drawFoes;drawFoes=function(){for(const n of TR.p){const x=n.cx*S,z=n.cy*S;if(!nests.includes(n)&&Math.hypot(x-P.x,z-P.z)<230){fab3(n,time,0);dlHold([x,3.2,z],20,DL_MAG,3.8*foeGlow(n.hp/n.mhp,time,n.x))}}return _d.apply(this,arguments)};
  const _z=zhDraw;zhDraw=function(T){_z(T);for(const n of TR.p){const x=n.cx*S,z=n.cy*S,d=Math.hypot(x-P.x,z-P.z),R=trR(TR.st[n.terr])*S;if(!MK.ok||Math.abs(d-R)>60)continue;const N=Math.round(2*PI*R/5);for(let i=0;i<N;i++){const a=i/N*2*PI,X=x+Math.cos(a)*R,Z=z+Math.sin(a)*R;if((X-P.x)**2+(Z-P.z)**2<3600&&!(rgLiq(X,Z)>0))mkPut('warn',X,terrH(X,Z)+.02,Z,-a-PI/2,0,1.1,1.3,1.1,[1,.2,.86],.55)}}}}
