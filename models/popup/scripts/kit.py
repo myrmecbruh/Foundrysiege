@@ -82,7 +82,8 @@ def grab(bm, uv=None, col=None):
 
 # ---------- new steel, modelled in Blender: bevelled, with burnished corners ----------
 COL = dict(steel=(196, 200, 206), dark=(74, 80, 88), gun=(112, 119, 128), chrome=(226, 230, 236), red=(150, 16, 34), vio=(84, 34, 150), yel=(214, 168, 42), green=(92, 134, 14), org=(192, 92, 22), brass=(190, 146, 70))
-EDGE = (214, 217, 222)
+COL.update(iron=(92, 97, 104), plate=(122, 127, 134), black=(46, 49, 54), rub=(38, 39, 42), worn=(150, 154, 160))
+EDGE = (214, 217, 222); EDG = dict(iron=(138, 142, 148), plate=(160, 164, 169), black=(80, 84, 90), rub=(52, 53, 56), worn=(186, 189, 194))
 
 
 def out(bm, m, bev=.18, smooth=False):
@@ -103,7 +104,7 @@ def out(bm, m, bev=.18, smooth=False):
         L = f.loops[:]
         for a in range(1, len(L)-1):
             for l in (L[0], L[a], L[a+1]):
-                p.append(l.vert.co[:]); fn.append(f.normal[:]); n.append(sm[(f.index, l.vert.index)] if smooth else f.normal[:]); c.append(EDGE if f.material_index == 1 else COL[m])
+                p.append(l.vert.co[:]); fn.append(f.normal[:]); n.append(sm[(f.index, l.vert.index)] if smooth else f.normal[:]); c.append(EDG.get(m, EDGE) if f.material_index == 1 else COL[m])
     bm.free(); p, n, fn = np.array(p), np.array(n), np.array(fn); ax = np.abs(fn).argmax(1); r = np.arange(len(p)); u = np.stack([p[r, (ax+1) % 3], p[r, (ax+2) % 3]], 1)/12+.37
     return 'steel', dict(p=p, n=n, u=u, l=np.zeros(len(p), np.uint8), c=np.array(c, np.uint8))
 

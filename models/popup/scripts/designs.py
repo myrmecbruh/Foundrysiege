@@ -18,54 +18,43 @@ swing = lambda s, A=.9: A*math.sin(2*pi*s.a)*(1 if 0 < s.a < 1 else 0)
 lift = lambda e, z=0: (lambda s: T(0, 0, e(s)+z))
 
 
-# ---------- lifting gear ----------
-def ram(o, x, y, z, r, L, n, ext, at_=None, m='steel', spin=0, thread=False, bot='gun', flange=True):    # n sleeves, one inside the other; ext(s) = how far the top one is out
-    at_ = at_ or STILL
-    for i in range(n):
-        q = r-i*r*.19; g = [lathe([(0, q), (L, q)], bot if i == 0 else 'chrome', (x, y, z), bev=.1)] if not thread or i == 0 else [screw(z, z+L, q, 'chrome', (x, y))]
-        if i < n-1: g += [lathe([(L-.5, q+.3), (L, q+.3)], m, (x, y, z), bev=.1)]
-        if i == 0 and flange: g += [lathe([(0, q+.7), (.4, q+.7)], m, (x, y, z), bev=.1)]+bolts(q+.42, 10, z+.4, (x, y))
-        o.add(g, lambda s, i=i: at_(s) @ T(0, 0, ext(s)*i/(n-1)) @ R(2, spin*i*ext(s), (x, y, 0)))
-
-
-def knees(o, z, a, L, h0, ext, m='steel', wd=.8):        # four folding legs of open strut; a cylinder pushes each knee, geared quadrants keep both halves alike
-    ang = lambda s: math.asin(min(1, (h0+ext(s))/2/L)); hx = hy = 10+a; ng = 12; rq = ng*.56/2/pi
-    for k in range(4):
-        Q = R(2, k*pi/2, (10, 10, 0)); half = lambda y0, y1, w, mm: [box(hx+sg*w-.17, hx+sg*w+.17, y0, y1, z_-.12, z_+.12, mm, .05) for sg in (-1, 1) for z_ in (-.33, .33)]+[bar((hx+sg*w, y0+(y1-y0)*i/5, .33*(1 if i % 2 else -1)), (hx+sg*w, y0+(y1-y0)*(i+1)/5, .33*(-1 if i % 2 else 1)), .2, m=mm, bev=0) for sg in (-1, 1) for i in range(5)]
-        lo = half(hy-L, hy, wd, 'gun')+[rod((hx-wd-.3, hy+q, 0), (hx+wd+.3, hy+q, 0), .42, 'chrome', 14) for q in (0, -L)]; up = half(hy-L, hy, wd*.5, m)+[rod((hx-wd, hy+q, 0), (hx+wd, hy+q, 0), .36, 'chrome', 14) for q in (0, -L)]
-        A = lambda s, Q=Q: Q @ T(0, 0, z) @ R(0, -ang(s), (0, hy, 0)); o.add(lo, A); o.add(up, lambda s, Q=Q: Q @ T(0, 0, z+h0+ext(s)) @ R(0, ang(s), (0, hy, 0)))
-        o.add([box(hx-wd-.55, hx-wd-.25, hy-.5, hy+.5, .7, z+.45, 'red', .07), box(hx+wd+.25, hx+wd+.55, hy-.5, hy+.5, .7, z+.45, 'red', .07), box(hx-wd-.55, hx+wd+.55, hy-.5, hy+.5, .5, .95, 'red', .07), box(hx-.6, hx+.6, 7.6, 8.7, .5, z-.1, 'red', .08), bar((hx, 7.8, .7), (hx, hy, .7), 1.0, .4, 'gun')], lambda s, Q=Q: Q)
-        pa = at(Q, (hx, 8.4, z-.1)); cyl(o, lambda s, pa=pa: pa, lambda s, A=A: at(A(s), (hx, hy-L*.62, 0)), .36, 'gun', Q[:3, 0])
 
 
 # ---------- gun: 74% of its size, so its barrels stay over the frame when it turns ----------
-def gunhead(o, z, base, pin=-pi/2, r=5.2):
-    K = Sc(.74, .74, .74, (10, 9.6, 2.2)); an = lambda s: swing(s, 1.35); t = lambda s: base(s) @ T(0, 0, z-2.2) @ R(2, an(s), (10, 10, 0))
+def gunhead(o, z, base_):
+    K = Sc(.74, .74, .74, (10, 9.6, 2.2)); an = lambda s: swing(s, 1.35); t = lambda s: base_(s) @ T(0, 0, z-2.2) @ R(2, an(s), (10, 10, 0))
     o.add([xf(('gun', G['gun1'].all), K)], t); rec = lambda s: -.55*max(0, math.sin(s.a*2*pi*11))**6*s.w
     for i, L in ((0, (0, 1, 2, 3, 4)), (1, (5, 6, 7, 8, 9))): o.add([xf(G['gun2'](*L), K)], lambda s, i=i: t(s) @ T(0, rec(s) if (math.floor(s.a*11+.25) % 2) == i else 0, 0))
-    slew(o, base, an, z-.52, r, pin=pin); o.add([lathe([(z-.3, r-.7), (z+.25, r-.7)], 'dark', bev=.08)], lambda s: base(s) @ R(2, an(s), (10, 10, 0)))
+    o.add([tub([(z-.4, 5.3), (z+.15, 5.3)], 'black')], base_)
 
 
-def twin(o, e, m, sides=(0, 2), c=0, zm=(.2, 4.05), p0=3.95): return [drive(o, k, c, (.3, 9.5), zm, p0, e, m) for k in sides]       # racks on two sides, bolted to truss and top rail
+E = 7.6; ex = lambda s: E*seg(s.p, 0, 1); bx = lift(ex)
+o = Opt('gun', 'A', 'Armoured keep', 'A square tower of nested armour plate. Everything that moves is behind the walls.'); base(o, 'X')
+for i, r in enumerate((6.6, 5.75, 4.9, 4.05)):
+    z0, z1 = .3, 3.0+.1*i; g = [oct8(r, 1.5, z0, z1-.55, 'iron', .16), oct8(r+.22, 1.6, z1-.75, z1-.05*i, 'plate', .12)]
+    if i < 3: g += [xf(plate(8.2-.9, 11.8+.9, 10-r-.16, 10-r+.1, z0+.45, z1-1.0, 'plate', 0), R(2, k*pi/2, (10, 10, 0))) for k in range(4)]
+    if i == 3: g.append(oct8(5.6, 1.8, 3.3, 3.95, 'iron', .14))
+    o.add(g, lambda s, i=i: T(0, 0, ex(s)*i/3))
+gunhead(o, 4.2, bx)
+o = Opt('gun', 'B', 'Crank wheels', 'Two heavy wheels, one on each side, make half a turn and carry the turret up on their pins.'); base(o, 'H', h=1.3); o.add([block(5.6, 14.4, 6.4, 13.6, .3, 1.65, 'iron', .9, .2), box(4.0, 16.0, 8.4, 11.6, .4, 1.45, 'plate', .14)]); cw = 4.72; pr = 3.8
+def wheel(sg): return [lathe([(-.7, 4.1), (-.55, 4.5), (.55, 4.5), (.7, 4.1)], 'iron', (0, 0, 0), 'x', 24, 0), lathe([(-.8, 2.1), (.8, 2.1)], 'plate', (0, 0, 0), 'x', 16, 0), lathe([(-.86, .9), (.86, .9)], 'black', (0, 0, 0), 'x', 10, 0), hull([(x, y, z) for x in (-.8, .8) for y, z in ((-2.6, 2.4), (2.6, 2.4), (1.5, 3.7), (-1.5, 3.7))], 'plate', .1), lathe([(-.7, .75), (1.5, .75)], 'worn', (0, 0, -pr), 'x', 12, 0) if sg < 0 else lathe([(-1.5, .75), (.7, .75)], 'worn', (0, 0, -pr), 'x', 12, 0)]
+for sg in (-1, 1):
+    x = 10+sg*8.3; an = lambda s, sg=sg: sg*math.acos(max(-1, min(1, 1-ex(s)/pr))); o.add(wheel(sg), lambda s, x=x, an=an: T(x, 10, cw) @ R(0, an(s)))
+    o.add([hull([(10+sg*a, y, z) for a in (9.05, 9.5) for y, z in ((6.6, .3), (13.4, .3), (11.2, 5.9), (8.8, 5.9))], 'plate', .12), boss(*sorted((10+sg*7.5, 10+sg*9.58)), 10, cw, .8), hull([(10+sg*a, y, z) for a in (7.05, 7.5) for y, z in ((13.8, .3), (17.8, .3), (17.6, 1.7), (15, 1.7))], 'iron', .1)])
+o.add([block(3.0, 3.75, 5.0, 15.0, .35, 3.4, 'iron', .3), block(16.25, 17.0, 5.0, 15.0, .35, 3.4, 'iron', .3), box(3.3, 16.7, 6.6, 13.4, 2.3, 3.35, 'iron', .16), box(3.6, 16.4, 7.6, 12.4, 1.75, 2.6, 'plate', .12), oct8(5.5, 1.9, 3.2, 3.95, 'iron', .14)]+[box(x, x+.1, 5.6, 14.4, .55, 1.55, 'black', 0) for x in (2.93, 16.97)], bx); gunhead(o, 4.2, bx)
+o = Opt('gun', 'C', 'Loader arms', 'Two thick slab arms swing the turret up, like the arms of a wheel loader, and links behind them keep it level.'); base(o, 'O'); Ld = 8.0; z0 = 4.0; y0 = 3.5
+th = lambda s: math.asin((ex(s)-3.0)/Ld); tp_ = lambda s: T(0, Ld*C(th(s))-Ld*C(th(St(0))), ex(s))
+for sg in (-1, 1):
+    x = 10+sg*8.2; xx = sorted((x-sg*.75, x+sg*.75)); A = lambda s, y0=y0: T(0, y0, z0) @ R(0, th(s))
+    o.add([hull([(q, y, z) for q in xx for y, z in ((-.9, -.75), (-.9, .75), (3.4, 1.15), (Ld+.8, .6), (Ld+.8, -.6), (3.4, -1.0))], 'iron', .18), hull([(q, y, z) for q in (xx[0]-.1, xx[1]+.1) for y, z in ((1.2, -.45), (1.2, .5), (3.4, .7), (6.4, .35), (6.4, -.35), (3.4, -.6))], 'plate', .06)]+[boss(xx[0]-.25, xx[1]+.25, q, 0, .62) for q in (0, Ld)], A)
+    o.add([box(x-.4, x+.4, -.4, Ld+.4, -.33, .33, 'black', .1)]+[boss(x-.95, x+.95, q, 0, .3) for q in (0, Ld)], lambda s: T(0, y0, z0+1.75) @ R(0, th(s)))
+    o.add([hull([(q, y, z) for q in (xx[0]-.3+.0, xx[0]+.05, xx[1]-.05, xx[1]+.3) for y, z in ((1.6, .3), (5.6, .3), (4.4, 6.3), (2.7, 6.3))], 'iron', .15)]) if False else o.add([hull([(q, y, z) for q in w for y, z in ((1.6, .3), (5.8, .3), (4.4, 6.4), (2.6, 6.4))], 'iron', .1) for w in ((xx[0]-.36, xx[0]-.06), (xx[1]+.06, xx[1]+.42))])
+    o.add([hull([(q, y0+Ld*C(th(St(0)))+y, z) for q in w for y, z in ((-1.0, .4), (1.0, .4), (1.6, 3.7), (-1.6, 3.7))], 'plate', .1) for w in ((xx[0]-.3, xx[0]-.05), (xx[1]+.05, xx[1]+.42))], tp_); strut(o, lambda s, x=x: arr(x, 14.6, 1.4), lambda s, x=x, A=A: at(A(s), (x, 5.2, -.3)), .55)
+    o.add([block(x-.8, x+.8, 13.8, 15.6, .3, 1.3, 'iron', .3)])
+yt = y0+Ld*C(th(St(0))); o.add([box(2.6, 17.4, yt-1.5, yt+1.5, 2.2, 3.5, 'iron', .18), hull([(x, y, z) for z in (3.0, 3.95) for x, y in ((5, yt-5), (15, yt-5), (16, yt-3), (16, yt+3), (15, yt+4.6), (5, yt+4.6), (4, yt+3), (4, yt-3))], 'plate', .15)], tp_); gunhead(o, 4.2, lambda s: tp_(s) @ T(0, yt-10, 0))
 
 
-def slim(o, pts, e, z0, z1, r=.4, m='gun'):        # upright cylinders beside the main lift
-    for x, y in pts: cyl(o, lambda s, x=x, y=y: arr(x, y, z0), lambda s, x=x, y=y: arr(x, y, z1+e(s)), r, m)
-
-
-E = 7.6; ex = lambda s: E*seg(s.p, 0, 1); bx = lift(ex); D4 = [(10+x, 10+y) for x in (-3.6, 3.6) for y in (-3.6, 3.6)]
-o = Opt('gun', 'A', 'Rack towers', 'Pinions climb racks bolted to the frame and push a second pair of racks up twice as fast. A big ram and four cylinders carry the weight in the middle.')
-cradle(o, 'red', 5.2); o.add([ring(0.6, 5.2, .3, .75, 'dark')]); ram(o, 10, 10, .7, 2.4, 2.35, 5, ex, m='red'); slim(o, D4, ex, .95, 3.2); carriage(o, bx, 3.05, 5.6, twin(o, ex, 'red')); o.add([ring(.5, 5.2, 3.0, 3.35, 'dark')], bx); gunhead(o, 4.15, bx)
-def lifttable(o, m, e, xo=6.7, y0=4.6, b=10.8, n=2, h0=.82, r=5.4, z0=1.9, tie=True, c=0):       # scissor lift on tracks, with its rack foot and cylinders
-    cradle(o, m, kind='tracks', tx=xo-.55); s_ = scissor(o, y0, b, z0, h0, n, e, xo, m=m, t=.29); feet(o, xo, y0, y0+b*.99, z0, m=m); zt = z0+n*h0; toprail(o, s_, lift(e), xo, r, zt, m); return zt
-o = Opt('gun', 'B', 'Scissor stack', 'Two storeys of crossed lattice arms. Cylinders push them open while a pinion on the rolling foot runs along its rack.')
-zt = lifttable(o, 'red', ex); carriage(o, bx, zt-.45, 5.5, []); gunhead(o, 4.2, bx)
-o = Opt('gun', 'C', 'Four knees', 'Four lattice legs lie folded along the sides. A cylinder at each one drives its knee until the leg stands.')
-cradle(o, 'red', 4.6); knees(o, 1.75, 7.2, 5.6, .95, ex, 'red'); o.add([box(2.5+a, 3.1+a, 2.5, 17.5, 2.75, 3.2, 'red', .08) for a in (0, 14.4)]+[box(2.5, 17.5, 2.5+a, 3.1+a, 2.75, 3.2, 'red', .08) for a in (0, 14.4)], bx)
-carriage(o, bx, 3.0, 5.6, [(3, 3), (17, 3), (3, 17), (17, 17)]); slim(o, [(10+3.3*C(a), 10+3.3*S1(a)) for a in (.5, .5+2.09, .5+4.19)], ex, .6, 3.1, .5); o.add([ring(.6, 4.6, .3, .7, 'dark')]); o.add([ring(2.6, 5.2, 3.0, 3.3, 'dark')], bx); gunhead(o, 4.2, bx)
-
-
-# ---------- flamethrower ----------
+# ---------- flamethrower: the tanks tip over in every option, hoses follow them ----------
 def lance_y(p):         # 3 units cut out of the barrel, its mouth and hinge keep their shape
     y = p[:, 1]; p[:, 1] = np.where(y < 15, y, np.where(y > 22.6, y-3.6, 15+(y-15)*4/7.6)); return p
 LANCE = [xf(G['flame2'](0, 4, 5, 6, 7, 8, 9, 10, 3), fn=lance_y)]
@@ -73,175 +62,135 @@ def lance(k, y, z): return [xf(g, T(0, y-11.5, z-11.6) @ Sc(k, k, k, (10, 11.5, 
 def cheeks(z, kz=.52, kx=.8, y=0): return [xf(G['flame1'](0, 1, 2, 10, 15, 17, 19), T(0, y, z-5.4) @ Sc(kx, .8, kz, (10, 11.2, 5.4)))]
 def tank(k): return xf(G['flame1'](16, 18, 20, 11, 12, 13), Sc(k, k, k, (13.45, 4.9, 5.4)))
 ptch = lambda s: .12*math.sin(6*pi*s.a)*s.w
-E1 = 7.4; ef = lambda s: E1*seg(s.p, 0, .7); bf = lift(ef)
-def pitchram(o, t, y=11.0, z=7.45, dx=1.0):       # two small cylinders tilt the lance
-    for sg in (-1, 1): cyl(o, lambda s, sg=sg: at(t(s), (10+sg*dx, y-2.6, z-2.4)), lambda s, sg=sg: at(t(s) @ R(0, ptch(s), (0, y, z)), (10+sg*dx, y+1.9, z-.75)), .24, 'red')
-o = Opt('flame', 'A', 'Tanks tip over', 'Rack towers lift the turret you picked, with a short barrel. Its two tanks lie on their sides to fit, and cylinders stand them up once they are out.')
-cradle(o, 'red', 5.2); o.add([ring(.6, 5.2, .3, .75, 'dark')]); ram(o, 10, 10, .7, 2.3, 2.3, 5, ef, m='red'); slim(o, D4, ef, .95, 3.2); carriage(o, bf, 3.0, 5.6, twin(o, ef, 'red')); o.add([ring(.5, 5.2, 2.95, 3.3, 'dark')], bf); slew(o, bf, swing, 3.52, 5.2, pin=-pi/2)
-t = lambda s: bf(s) @ R(2, swing(s), (10, 10, 0)); o.add([*spider(3.6, 7.2, 3.85, 4.15)]+cheeks(4.1), t); o.add(lance(.68, 11.0, 7.45), lambda s: t(s) @ R(0, ptch(s), (0, 11.0, 7.45))); pitchram(o, t)
-for sg in (-1, 1):
-    g = tank(.56); g = xf(g, T(12.0-13.45, 4.3-4.9, 0)); g = g if sg > 0 else xf(g, np.array(T(20) @ np.diag([-1., 1, 1, 1]))); tq = lambda s, sg=sg: t(s) @ T(0, 0, .35*(1-seg(s.p, .6, 1))) @ R(1, sg*pi/2*.985*(1-seg(s.p, .6, 1)), (10+sg*.8, 0, 5.4))
-    o.add([g, box(10+sg*2-1.1, 10+sg*2+1.1, 3.2, 5.4, 4.0, 5.5, 'red', .18), box(10+sg*2-.3, 10+sg*2+.3, 5.2, 6.9, 7.2, 7.8, 'red', .1)], tq); cyl(o, lambda s, sg=sg: at(t(s), (10+sg*5.3, 6.75, 4.35)), lambda s, sg=sg, tq=tq: at(tq(s), (10+sg*2, 6.75, 7.5)), .28, 'gun', (0, 1, 0))
-o = Opt('flame', 'B', 'Tanks stay down', 'Two fat tanks are strapped to the frame. A slim scissor stack between them lifts only the short nozzle, fed by two sliding pipes.')
-XO = 3.9; cradle(o, 'red', kind='tracks', tx=XO-.55); s_ = scissor(o, 4.6, 10.8, 1.9, .82, 2, ex, XO, m='red', t=.29); feet(o, XO, 4.6, 4.6+10.8*.99, 1.9); toprail(o, s_, bx, XO, 3.4, 3.54, 'red')
-P2 = twin(o, ex, 'red', (1, 3), 5.0); carriage(o, bx, 3.1, 4.4, P2)
-for sg in (-1, 1):
-    g = xf(tank(.66), T(10+sg*6.75, 5.6, 4.75) @ R(0, -pi/2) @ T(-13.45, -4.9, -5.4)); o.add([g]); x = 10+sg*6.75
-    for y in (6.9, 11.2): o.add([box(x-1.9, x+1.9, y-.3, y+.3, .4, 2.9, 'red', .1), bar((10+sg*9.1, y, 2.0), (x, y, 2.4), .5), rod((x-2.35, y, 2.6), (x-2.35, y, 4.8), .2, 'chrome', 8), rod((x+2.35, y, 2.6), (x+2.35, y, 4.8), .2, 'chrome', 8), box(x-2.55, x+2.55, y-.3, y+.3, 2.3, 2.75, 'red', .08)])
-    cyl(o, lambda s, sg=sg: arr(10+sg*2.0, 3.4, .75), lambda s, sg=sg: arr(10+sg*2.0, 3.4, 3.3+ex(s)), .4, 'brass'); o.add([bar((10+sg*2.0, 3.4, .55), (10+sg*2.0, .8, .55), .5), rod((10+sg*2, 3.4, 1.0), (10+sg*5.9, 5.8, 2.9), .3, 'brass', 10), bar((10+sg*2-.6, 3.4, .6), (10+sg*3.9, 5, .6), .4)]); o.add([bar((10+sg*2.0, 3.0, 3.35), (10+sg*2.0, 7.0, 3.35), .6)], bx)
-slew(o, bx, swing, 3.6, 3.9, pin=pi/2+.8); t2 = lambda s: bx(s) @ R(2, swing(s), (10, 10, 0)); o.add(cheeks(4.1, .52, .68)+[ring(.8, 4.4, 3.95, 4.25, 'dark')], t2); o.add(lance(.68, 11.0, 7.45), lambda s: t2(s) @ R(0, ptch(s), (0, 11.0, 7.45))); pitchram(o, t2)
-o = Opt('flame', 'C', 'Cobra arm', 'Two hydraulic cylinders rear up a lattice arm that carries the nozzle and keeps it level. It turns on a toothed ring, with one tank across the back as a counterweight.')
-Lk = 8.2; an = lambda s: .02+1.13*seg(s.p, 0, 1); H0 = (4.4, 5.3); tw = lambda s: R(2, swing(s), (10, 10, 0)); cradle(o, 'red', 6.0); slew(o, STILL, swing, 2.3, 6.0, hgt=.7, pin=pi/2, p=.8); o.add([ring(3.4, 6.4, 1.9, 2.32, 'gun')])
-o.add([ring(4.4, 6.9, 2.95, 3.4, 'dark'), *spider(3.0, 7.6, 4.1, 4.5, 12)]+[bar((10+5.6*C(a), 10+5.6*S1(a), 3.3), (10+5.6*C(a+.35), 10+5.6*S1(a+.35), 4.2), .35, m='red') for a in np.arange(12)*pi/6]+[xf(tank(.68), T(6.25, 3.0, 6.4) @ R(1, pi/2) @ T(-13.45, -4.9, -5.4))]+[box(10+sg*2.9-.5, 10+sg*2.9+.5, 3.6, 5.6, 4.3, 6.2, 'red', .18) for sg in (-1, 1)]+[box(10+sg*1.6-.45, 10+sg*1.6+.45, 9.6, 12.0, 4.1, 4.75, 'red', .08) for sg in (-1, 1)], tw)
-AR = []
-for dy, dz, m in ((0, 0, 'red'), (-1.0, 1.35, 'steel')):
-    A = lambda s, dy=dy, dz=dz: tw(s) @ R(0, an(s), (0, H0[0]+dy, H0[1]+dz)); y0, z0 = H0[0]+dy, H0[1]+dz; g = []
-    for sg in (-1, 1): x = 10+sg*2.9; g += [box(x-.28, x+.28, y0-.5, y0+Lk+.5, z0+q-.13, z0+q+.13, m, .06) for q in (-.36, .36)]+[bar((x, y0+Lk*i/7, z0+.36*(1 if i % 2 else -1)), (x, y0+Lk*(i+1)/7, z0+.36*(-1 if i % 2 else 1)), .22, m=m, bev=0) for i in range(7)]
-    o.add(g+[rod((6.4, y0+q, z0), (13.6, y0+q, z0), .42, 'chrome', 12) for q in (0, Lk)]+([rod((7.0, y0+2.7, z0), (13.0, y0+2.7, z0), .34, 'chrome', 12)] if not dy else []), A)
-    if not dy: AR.append(A)
-for sg in (-1, 1): cyl(o, lambda s, sg=sg: at(tw(s), (10+sg*1.6, 11.4, 5.0)), lambda s, sg=sg: at(AR[0](s), (10+sg*1.6, H0[0]+2.7, H0[1])), .46, 'gun')
-hd = lambda s: tw(s) @ T(0, Lk*(C(an(s))-1), Lk*S1(an(s))); o.add([box(7.6, 12.4, H0[0]+Lk-1.6, H0[0]+Lk+.8, 4.7, 7.2, 'dark', .2)], hd); o.add(lance(.58, H0[0]+Lk-.2, 7.2), lambda s: hd(s) @ R(0, ptch(s), (0, H0[0]+Lk, 7.2)))
 
-# ---------- radar: the slab of eyes, narrower so that it turns over its own frame ----------
+E1 = 7.4; ef = lambda s: E1*seg(s.p, 0, .7); bf = lift(ef)
+def flamer(o, zd=3.3):       # turret on a deck: tanks on their sides while tucked, upright once out, each with a hose to the burner
+    t = lambda s: bf(s) @ R(2, swing(s), (10, 10, 0)); lf = lambda s: t(s) @ R(0, ptch(s), (0, 11.0, 7.45)); o.add([oct8(7.0, 3.0, zd+.35, 4.15, 'iron', .16)]+cheeks(4.1), t); o.add(lance(.68, 11.0, 7.45), lf); o.add([tub([(zd-.3, 5.2), (zd+.4, 5.2)], 'black')], bf)
+    o.add([block(8.3, 11.7, 6.2, 8.2, 4.1, 5.6, 'plate', .4)], t)
+    for sg in (-1, 1):
+        g = tank(.56); g = xf(g, T(12.0-13.45, 4.3-4.9, 0)); g = g if sg > 0 else xf(g, np.array(T(20) @ np.diag([-1., 1, 1, 1]))); dn = lambda s: 1-seg(s.p, .6, 1); tq = lambda s, sg=sg: t(s) @ T(0, 0, .35*dn(s)) @ R(1, sg*pi/2*.985*dn(s), (10+sg*.8, 0, 5.4))
+        o.add([g, box(10+sg*2-1.2, 10+sg*2+1.2, 3.0, 5.6, 3.95, 5.5, 'iron', .2)], tq); o.add([boss(*sorted((10+sg*2.2, 10+sg*3.4)), 7.1, 5.0, .55, 'iron')], t)
+        rot = lambda M_, v: M_[:3, :3] @ arr(*v); hose(o, lambda s, sg=sg, tq=tq: at(tq(s), (10+sg*2.0, 5.9, 8.6)), lambda s, sg=sg: at(t(s), (10+sg*3.3, 7.2, 5.0)), lambda s, tq=tq: rot(tq(s), (0, 1, 0)), lambda s, sg=sg: rot(t(s), (sg*.9, -.1, .35)), .36, 8)
+        hose(o, lambda s, sg=sg: at(t(s), (10+sg*1.2, 7.9, 5.2)), lambda s, sg=sg: at(lf(s), (10+sg*1.15, 12.6, 6.35)), lambda s: rot(t(s), (0, .6, .2)), lambda s: rot(lf(s), (0, -.5, -.6)), .26, 5)
+o = Opt('flame', 'A', 'Two closed masts', 'The tank fold you liked, now with hoses. Two thick closed masts at the sides hide the lift, and the turret rides up between them.'); base(o, 'O')
+for sg in (-1, 1):
+    X = lambda a, b: sorted((10+sg*a, 10+sg*b)); x0, x1 = X(9.35, 7.55); o.add([block(x0, x1, 5.9, 14.1, .3, 9.0, 'iron', .5, .18), box(*X(9.5, 9.0), 7.0, 13.0, 2.4, 8.2, 'plate', .14), box(*X(7.6, 7.45), 7.6, 12.4, .8, 8.8, 'black', 0), box(*X(9.4, 7.5), 6.5, 13.5, 8.4, 9.3, 'plate', .16), box(*X(9.62, 9.3), 8.6, 11.4, 8.7, 9.7, 'iron', .1)]+[box(*X(9.56, 9.4), 7.8, 12.2, z, z+.35, 'black', 0) for z in (3.4, 4.3, 5.2)])
+    o.add([box(*X(7.9, 6.9), 8.0, 12.0, .5, 3.95, 'plate', .14)], bf)
+o.add([box(2.9, 17.1, 7.4, 12.6, 1.9, 3.1, 'iron', .22), box(4.5, 15.5, 6.6, 13.4, 2.6, 3.4, 'plate', .16)], bf); flamer(o)
+o = Opt('flame', 'B', 'Twin knees', 'Two broad folding legs lie flat under the turret, side by side, and push it up as they straighten.'); base(o, 'H', h=1.1); LK = 6.6; hk = 1.2; zk = 1.35
+kn = lambda s: math.asin((hk+ef(s))/2/LK)
+for sg in (-1, 1):
+    x0, x1 = (4.4, 9.7) if sg < 0 else (10.3, 15.6); yh = 10+sg*3.6; F = lambda y, sg=sg: -sg*y        # leg folds towards the middle and past it
+    leg = lambda m, w, h: [hull([(q, y, z) for q in (x0+w, x1-w) for y, z in ((-.3, -h), (-.3, h), (LK*.5, h*1.15), (LK+.3, h*.9), (LK+.3, -h*.9), (LK*.5, -h*1.15))], m, .14), box(x0+w+.9, x1-w-.9, 1.4, LK-1.4, -h*1.15-.08, h*1.15+.08, 'plate', .06), boss(x0+w-.12, x1-w+.12, 0, 0, .62), boss(x0+w-.12, x1-w+.12, LK, 0, .62)]
+    D_ = I4 if sg < 0 else np.diag([1, -1, 1, 1.]); Y = yh if sg < 0 else yh; o.add([xf(g, D_) for g in leg('iron', .0, .5)], lambda s, Y=Y, sg=sg: T(0, Y, zk) @ R(0, -sg*kn(s))); o.add([xf(g, D_) for g in leg('iron', .35, .46)], lambda s, Y=Y, sg=sg: T(0, Y, zk+hk+ef(s)) @ R(0, sg*kn(s)))
+    o.add([hull([(q, yh+y, z) for q in w for y, z in ((-1.1, .4), (1.1, .4), (.6, 2.0), (-.6, 2.0))], 'iron', .1) for w in ((x0-.45, x0-.15), (x1+.13, x1+.27) if sg < 0 else (x1+.15, x1+.45))]); o.add([box(x0+.2, x1-.2, yh-.8, yh+.8, 2.55, 3.35, 'iron', .12)], bf)
+o.add([box(4.6, 15.4, 5.6, 14.4, 2.95, 3.5, 'plate', .14)], bf); flamer(o)
+o = Opt('flame', 'C', 'Drum column', 'A wide drum on the base pushes up one thick ribbed column. No joints show at all.'); base(o, 'X'); o.add([tub([(.3, 6.2), (.8, 6.5), (2.2, 6.5), (3.1, 5.9), (3.1, 5.0)], 'iron', seg=24), ring(4.75, 5.5, 2.95, 3.2, 'black', seg=24)]+[xf(block(8.4, 11.6, 2.9, 4.2, .5, 2.4, 'plate', .3), R(2, k*pi/3, (10, 10, 0))) for k in range(6)])
+for i in range(1, 4): r = 4.75-.07*i; o.add([tub([(.38, r-.3), (.75, r), (1.2, r), (1.3, r-.35), (1.65, r-.35), (1.75, r), (2.2, r), (2.3, r-.35), (2.75, r-.35), (2.85, r), (3.1, r)], 'plate' if i == 3 else 'iron', seg=20)], lambda s, i=i: T(0, 0, ef(s)*i/3))
+flamer(o)
+
+# ---------- radar: three plates that slide up past each other, in every option ----------
 KX, KZ = .74, .86; RC = (10, 10, 14.0)
 eyes = lambda f=lambda c: True: G['radar1'](f=lambda c: abs(c[0]-10) < 8 and 9 < c[2] < 18.6 and abs(abs(c[1]-10)-3) < .15 and f(c))
 hulls = lambda lo=None, hi=None: [cut(G['radar1'](i), 2, lo, hi) for i in (59, 60, 61)]
 sides = lambda lo=None, hi=None: [cut(G['radar1'](i), 2, lo, hi) for i in (0, 62)]
 def slab(ky, *g): return [xf(q, Sc(KX, ky, KZ, RC)) for q in g]
+
 E2 = 7.0; er = lambda s: E2*seg(s.p, 0, .55); full = lambda s: 2*pi*ease(s.a); br = lift(er); tr = lambda s: br(s) @ R(2, full(s), (10, 10, 0))
-o = Opt('radar', 'A', 'Lie down and lower', 'Your idea: the slab turns square, slides back on its sled, and two cylinders lay it on its back while the rack towers sink it into the frame.')
-cradle(o, 'vio', 5.2); o.add([ring(.6, 5.2, .3, .75, 'dark')]); ram(o, 10, 10, .7, 2.3, 2.1, 5, er, m='vio'); slim(o, D4, er, .95, 3.0); carriage(o, br, 2.8, 5.6, twin(o, er, 'vio')); o.add([ring(.5, 5.2, 2.75, 3.1, 'dark')], br); slew(o, br, full, 3.32, 5.2, pin=-pi/2)
-o.add([ring(3.5, 5.4, 3.65, 3.9, 'dark')]+[box(10+sg*3.8-.4, 10+sg*3.8+.4, 3.2, 16.4, 3.75, 4.15, 'vio', .1) for sg in (-1, 1)]+[box(9.5, 10.5, 3.2, 16.4, 3.7, 4.0, 'dark', .08)]+[box(5.8, 14.2, 10+q-.4, 10+q+.4, 3.65, 3.9, 'vio', .08) for q in (-5.6, 0, 5.6)], tr)
-tp = lambda s: seg(s.p, .5, 1); zb = 14-7.2*KZ; slide = lambda s: (3.95-10)*(1-tp(s)); sl = lambda s: tr(s) @ T(0, slide(s), 0)     # zb = slab's lower edge
-o.add([box(10+sg*3.8-.6, 10+sg*3.8+.6, 8.9, 16.3, 4.1, 4.5, 'steel', .1) for sg in (-1, 1)]+[box(10+sg*3.8-.6, 10+sg*3.8+.6, 9.4, 10.6, 4.3, 5.4, 'vio', .12) for sg in (-1, 1)]+[box(5.6, 14.4, 15.4, 16.2, 4.1, 4.5, 'steel', .1), rod((4.8, 10, 5.0), (15.2, 10, 5.0), .45, 'chrome', 14)], sl)
-rk = rack(4.2, 16, 9.95, .6, 1, .3, 'chrome', .56); o.add([xf(rk, T(10, 0, 4.12) @ np.array([[0, 1, 0, 0], [0, 0, 1, 0], [1, 0, 0, 0], [0, 0, 0, 1.]]))], tr); o.add([xf(gear(7, .56, .16, 'steel', .56, False), R(0, -pi/2) @ R(2, pi/2)), rod((-4, 0, 0), (4, 0, 0), .2, 'chrome', 8)], lambda s: sl(s) @ T(10, 9.95, 4.75) @ R(0, -slide(s)/.624))
-flat = lambda s: sl(s) @ T(0, 0, 1.85*(1-tp(s))) @ R(0, -pi/2*(1-tp(s)), (0, 10, 5.0)) @ T(0, 0, 5.3-zb)
-o.add(slab(.66, *hulls(), *sides(), eyes()), flat); o.add([xf(G['radar1'](32), T(0, 0, -2.0) @ Sc(.8, .8, .8, (10, 10, 21)))], lambda s: flat(s) @ T(0, 0, -3.2*(1-seg(s.p, .85, 1))))
-o.add([bar((10+sg*3.8, 10, 5.0+(zb-5.3)), (10+sg*3.8, 10, zb+1.6), .9, .9, 'vio') for sg in (-1, 1)], flat)
-for sg in (-1, 1): cyl(o, lambda s, sg=sg: at(sl(s), (10+sg*3.8, 15.8, 4.75)), lambda s, sg=sg: at(flat(s), (10+sg*3.8, 11.6, zb+2.2)), .32, 'vio')
-o = Opt('radar', 'B', 'Folds in half', 'The slab is hinged across its middle. Gears at the hinge swing the upper half over behind the lower one, then the scissor stack closes.')
-zt = lifttable(o, 'vio', er, h0=.76, z0=1.7); carriage(o, br, zt-.5, 5.5, []); slew(o, br, full, zt-.02, 5.2, pin=-pi/2, hgt=.35); o.add(spider(1.4, 5.6, 3.4, 3.75), tr)
-lo = lambda c: c[2] < 13.5; ky = .46; Z0 = 3.55-zb; HB = (0, 10+2.3*ky*1.32, 14); fa = lambda s: -pi*.985*(1-seg(s.p, .45, 1)); low = lambda s: tr(s) @ T(0, 0, Z0); fold = lambda s: low(s) @ R(0, fa(s), (0, HB[1], 13.75))
-o.add(slab(ky, *hulls(None, 14.), *sides(None, 14.), eyes(lo))+[rod((2.75, HB[1], 13.75), (17.25, HB[1], 13.75), .4, 'chrome', 14)], low); o.add(slab(ky, *hulls(14., None), *sides(14., None), eyes(lambda c: c[2] > 14.5)), fold)
-gA, gB = [xf(gear(n_, .5, h_, m_, .32, n_ > 8), R(2, pi/2)) for n_, h_, m_ in ((8, .14, 'chrome'), (18, .2, 'steel'))]; ra, rb = 8*.32/2/pi, 18*.32/2/pi; zi = 13.75-ra-rb; zm_ = zi-rb-ra
-for x in (2.85, 17.15):
-    o.add([xf(gA, T(x, HB[1], 13.75))], fold); o.add([lathe([(-.45, .32), (.45, .32)], 'dark', (x, HB[1], zi), 'x', 10, .04), box(*sorted((x, x+(1.1 if x < 10 else -1.1))), HB[1]-.45, HB[1]+.45, zm_-.45, zm_+.45, 'vio', .08), box(*sorted((x+(.3 if x < 10 else -.3), x+(.6 if x < 10 else -.6))), HB[1]-.3, HB[1]+.3, zm_, 13.75, 'vio', .06)], low)
-    o.add([gB], lambda s, x=x: low(s) @ T(x, HB[1], zi) @ R(0, -fa(s)*8/18+pi/18)); o.add([gA], lambda s, x=x: low(s) @ T(x, HB[1], zm_) @ R(0, fa(s)))
-o.add([xf(G['radar1'](32), T(0, 0, -2.0) @ Sc(.8, .8, .8, (10, 10, 21)))], lambda s: fold(s) @ T(0, 0, -3.2*(1-seg(s.p, .85, 1))))
-o = Opt('radar', 'C', 'Three sliding plates', 'The slab is split into three plates, one behind the other. Pinions between them run up racks on their edges and stack them high.')
-cradle(o, 'vio', 5.2); o.add([ring(.6, 5.2, .3, .75, 'dark')]); ram(o, 10, 10, .7, 2.3, 2.1, 5, er, m='vio'); slim(o, D4, er, .95, 3.0); carriage(o, br, 2.8, 5.6, twin(o, er, 'vio')); o.add([ring(.5, 5.2, 2.75, 3.1, 'dark')], br); slew(o, br, full, 3.32, 5.2, pin=-pi/2); o.add([*spider(1.5, 6.4, 3.68, 3.95), box(4, 16, 11.4, 13.4, 3.7, 4.1, 'vio', .1), box(4, 16, 9.4, 10.6, 3.7, 4.0, 'dark', .1), box(4, 16, 6.8, 8.2, 3.7, 4.0, 'dark', .1)], tr)
-cz = (7.0, 11.9, 16.1, 21.2); ky = .36; dy = 2.4; ups = [lambda s, i=i: ((14+(cz[i]-14)*KZ-zb)-.7*i)*seg(s.p, .45, 1) if i else 0 for i in range(3)]
-for i in range(3):
-    a, b = cz[i], cz[i+1]; h0 = 14+(a-14)*KZ if i else zb; u_ = lambda s, i=i: tr(s) @ T(0, 0, ups[i](s)); yc = 10+(1-i)*dy
-    g = slab(ky, *hulls(a if i else None, b if i < 2 else None), *sides(a if i else None, b if i < 2 else None), eyes(lambda c, a=a, b=b: a <= c[2] < b)); o.add([xf(q, T(0, (1-i)*dy, 3.9-h0)) for q in g], u_)
-    for sg in (-1, 1):
-        x = 10+sg*7.35; Q = T(x, yc) @ R(2, pi/2)       # local x runs along +y
-        if i: o.add([xf(rack(4.0, 8.4, 7.9, .36, 1, .22, 'gun', .56), Q @ T(.45)), box(*sorted((x-sg*.6, x+sg*.18)), yc-.3, yc+.3, 4.3, 5.0, 'vio', .06), box(*sorted((x-sg*.6, x+sg*.18)), yc-.3, yc+.3, 7.3, 7.9, 'vio', .06)], u_)
-        if i < 2: rl = lambda s, i=i: ups[i+1](s)-ups[i](s); r7 = 7*.56/2/pi; gy = yc-dy+.45+r7; o.add([xf(gear(7, .34, .14, 'steel', .56, False), R(2, pi/2) @ R(1, pi))], lambda s, u_=u_, x=x, gy=gy, rl=rl: u_(s) @ T(x, gy, 7.9) @ R(0, rl(s)/r7)); o.add([rod((x-sg*.7, gy, 7.9), (x+sg*.3, gy, 7.9), .15, 'chrome', 8), box(*sorted((x-sg*.65, x-sg*.3)), gy-.4, yc+.2, 7.6, 8.2, 'vio', .06)], u_)
+def plates(o, zd=2.9):
+    cz = (7.0, 11.9, 16.1, 21.2); ky = .36; dy = 2.4; o.add([tub([(zd-.2, 5.0), (zd+.45, 5.0)], 'black')], br); o.add([oct8(6.6, 2.6, zd+.3, 3.95, 'iron', .16), box(3.4, 16.6, 6.2, 13.7, 3.7, 4.15, 'plate', .12)], tr)
+    for i in range(3):
+        a, b = cz[i], cz[i+1]; h0 = 14+(a-14)*KZ if i else zb; u_ = lambda s, i=i: tr(s) @ T(0, 0, (((14+(cz[i]-14)*KZ-zb)-.7*i)*seg(s.p, .45, 1) if i else 0)); yc = 10+(1-i)*dy
+        o.add([xf(q, T(0, (1-i)*dy, 3.9-h0)) for q in slab(ky, *hulls(a if i else None, b if i < 2 else None), *sides(a if i else None, b if i < 2 else None), eyes(lambda c, a=a, b=b: a <= c[2] < b))], u_)
+        if i: o.add([box(10+sg*6.6-.65, 10+sg*6.6+.65, yc+.35, yc+dy-.35, 4.2, 5.6, 'iron', .14) for sg in (-1, 1)], u_)      # closed guide shoes to the plate in front
+zb = 14-7.2*KZ
+o = Opt('radar', 'A', 'Back mast', 'One massive closed mast at the back of the frame. The radar sits on a thick arm that rides up it, like the head of a drill press.'); base(o, 'O')
+o.add([block(4.4, 15.6, .6, 3.6, .3, 9.0, 'iron', .8, .2), box(5.6, 14.4, .52, 1.0, 1.0, 7.6, 'plate', .14), box(7.2, 12.8, 3.5, 3.68, .7, 8.7, 'black', 0), block(4.1, 15.9, .55, 3.9, .3, 2.1, 'plate', .8, .16), box(7.0, 13.0, .4, 1.4, 8.6, 9.75, 'iron', .12)]+[box(x, x+.8, .44, .7, 2.6, 6.0, 'black', 0) for x in (6.6, 8.2, 11.0, 12.6)])
+o.add([hull([(x, y, z) for x in (6.4, 13.6) for y, z in ((3.7, .5), (3.7, 3.4), (12.5, 3.4), (12.5, 2.4), (6.0, .6))], 'iron', .2), box(5.4, 14.6, 5.5, 14.2, 2.3, 3.2, 'plate', .18), box(7.5, 12.5, 2.6, 3.9, .7, 3.3, 'black', .1)], br); plates(o)
+o = Opt('radar', 'B', 'Four corner posts', 'Thick square posts slide out of closed sleeves in the corners and lift the deck by its four horns.'); base(o, 'O', q=1.7)
+for x, sx in ((0, 1), (20, -1)):
+    for y, sy in ((0, 1), (20, -1)): M_ = T(x, y) @ np.diag([sx, sy, 1, 1.]); o.add([xf(g, M_) for g in (block(1.25, 4.75, 1.25, 4.75, .15, 8.2, 'iron', .6, .2), block(1.05, 4.95, 1.05, 4.95, .1, 2.2, 'plate', .7, .16), block(1.1, 4.9, 1.1, 4.9, 6.8, 8.0, 'plate', .7, .16), hull([(.4, .4, z) for z in (4.5, 7.4)]+[(1.9, .45, z) for z in (4.5, 7.4)]+[(.45, 1.9, z) for z in (4.5, 7.4)]+[(2.2, 2.2, z) for z in (4.5, 7.4)], 'iron', .1))]); o.add([xf(g, M_) for g in (block(2.45, 4.0, 2.45, 4.0, .6, 8.9, 'worn', .3, .12), block(2.42, 4.3, 2.42, 4.3, 8.3, 8.95, 'plate', .3, .1))], br); o.add([xf(beam((3.9, 3.9, 2.5), (8.0, 8.0, 2.5), 1.5, 1.1, 'iron', .2), M_)], br)
+o.add([oct8(5.0, 2.0, 1.9, 3.1, 'iron', .2)], br); plates(o)
+o = Opt('radar', 'C', 'Closing legs', 'Four thick legs lie flat along the diagonals. Their feet run inwards in closed channels until the legs stand steep.'); base(o, 'O', q=2.2); Lg = 7.8; rh = 2.5; zf = 1.35
+la = lambda s: math.asin((.35+er(s))/Lg)
+for k in range(4):
+    Q = R(2, pi/4+k*pi/2, (10, 10, 0)) @ T(10, 10); o.add([box(rh+1.0, 11.4, -.95, .95, .3, .95, 'iron', .14), box(rh+1.0, 11.0, -1.2, -.7, .3, 1.5, 'plate', .12), box(rh+1.0, 11.0, .7, 1.2, .3, 1.5, 'plate', .12)], lambda s, Q=Q: Q)
+    o.add([hull([(x, y, z) for x, w, h in ((-.3, .85, .45), (Lg*.45, 1.15, .62), (Lg+.35, .6, .42)) for y in (-w, w) for z in (-h, h)], 'iron', .16), box(1.2, Lg-2.2, -.7, .7, -.72, .72, 'plate', .1), xf(boss(-1.0, 1.0, 0, 0, .55), R(2, pi/2)), xf(boss(-.68, .68, 0, 0, .55), T(Lg) @ R(2, pi/2))], lambda s, Q=Q: Q @ T(rh, 0, zf+.35+er(s)) @ R(1, la(s)))
+    o.add([box(rh-.9, rh+.8, -1.5, -1.05, 1.1, 2.6, 'iron', .1), box(rh-.9, rh+.8, 1.05, 1.5, 1.1, 2.6, 'iron', .1)], lambda s, Q=Q: br(s) @ Q)
+o.add([oct8(4.4, 1.8, 2.25, 3.1, 'iron', .18), oct8(2.0, .7, 1.0, 2.5, 'plate', .16)], br); o.add([oct8(3.7, 1.5, .3, .95, 'plate', .14)]); plates(o)
 
 # ---------- uplink dish ----------
 DF = dict(fr='fr4', off=(0, 0, 0)); D = G['dish0']; trunk = D(21, 42); side = lambda q, f=lambda c: True: D(f=lambda c: c[2] > 31.4 and (c[0] < 9.7) == (q < 0) and abs(c[0]-10) > .6 and c[1] > 0 and f(c)); core = [D(f=lambda c: abs(c[0]-10) <= .6 and c[2] > 26)]
-ed = lambda s: 9.6*seg(s.p, 0, .6); PV = (10, 0, 31.6); pg = lambda g: [xf(q, Sc(.93, .93, 1, (10, 15, 31.6))) for q in g]
-def deck(o, e, ys=(5.0, 25.0), zm1=29.):       # strut deck between the frame's middle rails and posts, with rack towers up to the top rails
-    o.add(trunk); L = []
-    for y in (1.0, 8.9, 21.2, 29.0): L += truss((.55, y, 18.9), (19.45, y, 18.9), 1.6, 9, w=.55, m='vio' if y in (8.9, 21.2) else 'steel')
-    for x in (.8, 19.2): L += truss((x, 1.0, 18.9), (x, 29.0, 18.9), 1.6, 12)
-    for x in (9.4, 10.6): L += [bar((x, 1.0, 19.0), (x, 29.0, 19.0), .5), bar((x, 1.0, 20.4), (x, 29.0, 20.4), .5)]
-    for y in (3.5, 7.0, 13.5, 16.5, 23.0, 26.5): L += [box(.38, 1.2, y-.5, y+.5, 18.7, 19.8, 'vio', .1), box(18.8, 19.62, y-.5, y+.5, 18.7, 19.8, 'vio', .1), bolt((1.15, y, 19.25), (1, 0, 0)), bolt((18.85, y, 19.25), (-1, 0, 0))]
-    for x, sx in ((0, 1), (20, -1)):
-        for y, sy in ((0, 1), (20, -1), (20, 1)): L += shoe(x, y, sx, sy, 20.1, 23.4, 'vio')
-    for q in ((1.6, 1.6, 8.9), (18.4, 1.6, 8.9), (1.6, 28.4, 21.2), (18.4, 28.4, 21.2)): L.append(bar((q[0], q[1], 19.6), (10, q[2], 19.6), .5))
-    o.add(L); P_ = []
-    for x, sg in ((1.6, 1), (18.4, -1)):
-        for y in ys: P_.append(drive(o, 0, 0, (18.6, 38.6), (20.2, zm1), 27.4, e, 'vio', foot=.1, head=39.2, inset=1.6, base=T(x, y) @ R(2, pi/2 if sg > 0 else -pi/2)))
-    return P_
-def headframe(o, base, pts, zc=25.0):         # open strut frame under the dish's head
-    L = [bar((x, 4.0, zc), (x, 26.0, zc), .6, .7, 'vio') for x in (6.0, 14.0)]+[bar((6, y, zc), (14, y, zc), .5) for y in (4.0, 8.9, 15.0, 21.2, 26.0)]+[bar((6, 4, zc), (14, 15, zc), .35), bar((14, 4, zc), (6, 15, zc), .35), bar((6, 26, zc), (14, 15, zc), .35), bar((14, 26, zc), (6, 15, zc), .35)]
-    for x, y in pts: L += [bar((x, y, zc), (6.0 if x < 10 else 14.0, y, zc), .7, .6, 'vio'), box(x-.38, x+.38, y-.38, y+.38, zc-.5, zc+.5, 'vio', .08)]
-    o.add(L, base)
-def panelrams(o, base, P_, ys=(8.5, 21.5)):        # one cylinder pair per panel, from the head's core to the panel's back
-    for q in (-1, 1):
-        for y in ys: cyl(o, lambda s, q=q, y=y: at(base(s), (10+q*5.6, y, 26.4)), lambda s, q=q, y=y: at(P_[q](s), (10+q*4.4, y, 32.6)), .36, 'vio', (0, 1, 0))
-def dishbase(o): P_ = deck(o, ed); b_ = lift(ed); headframe(o, b_, P_); ram(o, 10, 15, 18.9, 1.9, 5.9, 4, ed, m='vio'); slim(o, [(10, 5.2), (10, 24.8), (8.6, 8.9), (11.4, 21.2)], ed, 20.6, 24.8, .5); o.add(pg(core), b_); return b_
-def outr(o, b_): o.add([box(10+q*5.6-.5, 10+q*5.6+.5, y-.5, y+.5, 24.9, 26.7, 'vio', .1) for q in (-1, 1) for y in (8.5, 21.5)], b_)
-o = Opt('dish', 'A', 'Opens like a book', 'Four rack towers climb from the middle rails to the top ones and raise the head. Cylinders then push both panels open, flat to the sky.', **DF); b_ = dishbase(o); outr(o, b_)
-PP = {q: (lambda s, q=q: T(0, 0, ed(s)) @ R(1, -q*(-.10+.62*(1-seg(s.p, .5, 1))+.07*math.sin(4*pi*s.a)*s.w), PV)) for q in (-1, 1)}
+PV = (10, 0, 31.6); pg = lambda g: [xf(q, Sc(.93, .93, 1, (10, 15, 31.6))) for q in g]
+ed = lambda s: 9.6*seg(s.p, 0, .6); bd = lift(ed)
+def belt(o):       # thick girders round the cabinets, clamped to the posts and to the middle rails
+    L = [g for x, sx in ((0, 1), (20, -1)) for y, sy in ((20, -1), (20, 1), (0, 1)) for g in socket(x, y, sx, sy, 20.05, 23.2, 2.4)]+[beam((.42, y, 19.5), (19.58, y, 19.5), 1.9, 2.1) for y in (8.9, 21.1)]+[box(*q, y-1.3, y+1.3, 18.6, 20.6, 'plate', .16) for q in ((.4, 1.9), (18.1, 19.6)) for y in (8.9, 21.1)]+[beam((x, 1.6, 20.7), (x, 9.0, 20.2), 1.2, 1.2) for x in (1.3, 18.7)]
+    o.add(trunk); o.add(L)
+def press(o, base_, P_, ys=(15,), r=.62):        # one fat cylinder under each panel
+    for q in P_:
+        for y in ys: strut(o, lambda s, q=q, y=y: at(base_(s), (10+(q > 0 or -1)*5.7, y, 26.2)), lambda s, q=q, y=y: at(P_[q](s), (10+(q > 0 or -1)*4.6, y, 32.4)), r, 'iron', (0, 1, 0)); o.add([box(*sorted((10+(q > 0 or -1)*4.0, 10+(q > 0 or -1)*6.5)), y-1.0, y+1.0, 25.5, 26.9, 'iron', .16)], base_)
+PP = {q: (lambda s, q=q: bd(s) @ R(1, -q*(-.10+.62*(1-seg(s.p, .5, 1))+.07*math.sin(4*pi*s.a)*s.w), PV)) for q in (-1, 1)}
+o = Opt('dish', 'A', 'The cabinets rise', 'Two thick slabs slide straight up out of the cabinets with the head on top. The panels open once they are clear.', **DF); belt(o)
+for sg in (-1, 1): X = lambda a, b: sorted((10+sg*a, 10+sg*b)); o.add([block(*X(8.6, 2.2), 11.4, 17.5, 17.2, 27.9, 'iron', .8, .2), box(*X(8.72, 8.3), 12.6, 16.3, 18.5, 26.6, 'plate', .14), box(*X(7.4, 3.4), 11.28, 17.6, 18.5, 26.6, 'plate', .14)], bd); o.add([block(*X(9.3, 1.75), 10.6, 18.4, 26.6, 27.5, 'black', .9, .14)])
+o.add([box(3.2, 16.8, 12.2, 17.8, 26.0, 27.8, 'iron', .2)], bd); o.add(pg(core), bd)
 for q in (-1, 1): o.add(pg([side(q)]), PP[q])
-panelrams(o, b_, PP)
-o = Opt('dish', 'B', 'Rises and tips to the sky', 'Rack towers raise the head in one piece. Two long cylinders then tip it back, and it follows a target, slowly nodding.', **DF); P_ = deck(o, ed); eb_ = lift(ed); headframe(o, eb_, P_, 24.2)
-ram(o, 10, 15, 18.9, 1.9, 5.0, 4, ed, m='vio'); slim(o, [(10, 25.2), (10, 5.2), (11.4, 21.2), (8.6, 21.2)], ed, 20.6, 24.0, .5); nod = lambda s: .42*seg(s.p, .6, 1)*(1-.45*(1-C(2*pi*s.a))*1.0); PH = (0, 21.2, 25.6); hb = lambda s: eb_(s) @ R(0, -nod(s), PH)
-o.add([box(10+q*4-.45, 10+q*4+.45, 20.4, 22.0, 24.1, 26.1, 'vio', .1) for q in (-1, 1)]+[rod((5.2, 21.2, 25.6), (14.8, 21.2, 25.6), .42, 'chrome', 14)]+[box(10+q*4-.5, 10+q*4+.5, 13.4, 14.6, 24.1, 24.9, 'vio', .1) for q in (-1, 1)], eb_); o.add(pg(core)+[box(10+q*4-.4, 10+q*4+.4, 5.4, 6.6, 25.2, 26.6, 'vio', .1) for q in (-1, 1)]+[box(10+q*2.6-.4, 10+q*2.6+.4, 4.6, 22.0, 25.2, 26.0, 'steel', .1) for q in (-1, 1)]+[box(5.6, 14.4, 5.5, 6.5, 25.4, 26.0, 'vio', .1)], hb)
-for q in (-1, 1): cyl(o, lambda s, q=q: at(eb_(s), (10+q*4, 14, 24.8)), lambda s, q=q: at(hb(s), (10+q*4, 6, 25.4)), .5, 'vio')
+press(o, bd, PP, (9.4, 20.6))
+o = Opt('dish', 'B', 'Block chain', 'Thick steel blocks run out of two closed magazines, lock together in the middle and stack into a column. The head then leans back and follows its target.', **DF); belt(o)
+for sg in (-1, 1): Y = lambda a, b: sorted((15+sg*a, 15+sg*b)); o.add([box(7.3, 12.7, *Y(13.9, 3.6), 20.3, 23.6, 'iron', .3), box(7.1, 12.9, *Y(13.0, 9.0), 20.1, 23.8, 'plate', .16), box(7.1, 12.9, *Y(6.6, 4.2), 20.1, 24.2, 'plate', .16)])
+BL = 2.15; rc = 1.6
+def link(u, sg):        # u = how far the block has come past the corner
+    if u >= 0: return T(10, 15-sg*1.28, 21.9+rc+u)
+    if u <= -pi/2*rc: return T(10, 15-sg*(1.28+rc-(u+pi/2*rc)), 21.9) @ R(0, sg*pi/2)
+    a = -u/rc; return T(10, 15-sg*(1.28+rc*(1-C(a))), 21.9+rc-rc*S1(a)) @ R(0, sg*a)
+for sg in (-1, 1):
+    for k in range(6): o.add([box(-2.0, 2.0, -1.26, 1.26, -BL/2-.02, BL/2+.02, 'iron', .22), box(-2.12, 2.12, -.7, .7, -.6, .6, 'plate', .1)], lambda s, k=k, sg=sg: link(ed(s)+.35-k*BL, sg))
+nod = lambda s: .42*seg(s.p, .6, 1)*(1-.45*(1-C(2*pi*s.a))); PH = (0, 18.6, 25.7); hb = lambda s: bd(s) @ R(0, -nod(s), PH)
+o.add([block(6.2, 13.8, 12.0, 20.0, 23.9, 25.1, 'iron', .6, .2)]+[hull([(q, y, z) for q in w for y, z in ((17.0, 24.6), (20.0, 24.6), (19.4, 26.6), (17.8, 26.6))], 'plate', .12) for w in ((5.6, 6.5), (13.5, 14.4))]+[boss(5.3, 14.7, 18.6, 25.7, .6)], bd); o.add(pg(core), hb); strut(o, lambda s: at(bd(s), (10, 12.6, 24.6)), lambda s: at(hb(s), (10, 7.4, 25.3)), .85); o.add([block(8.4, 11.6, 6.2, 8.6, 24.6, 26.2, 'iron', .3), box(8.6, 11.4, 8.4, 19, 25.3, 26.3, 'iron', .1)], hb)
 PB = {q: (lambda s, q=q: hb(s) @ R(1, -q*(.46*(1-seg(s.p, .5, 1))), PV)) for q in (-1, 1)}
 for q in (-1, 1): o.add(pg([side(q)]), PB[q])
-outr(o, hb); panelrams(o, hb, PB)
-o = Opt('dish', 'C', 'Four petals', 'Each panel is cut in two. The petals stand folded like a bud, and once the towers have raised them, four cylinders open them into a bowl.', **DF); b_ = dishbase(o); outr(o, b_)
+press(o, hb, PB)
+o = Opt('dish', 'C', 'Great screw', 'One huge screw winds up out of a nut the size of a barrel. At the top, four petals open into a bowl.', **DF); belt(o)
+o.add([oct8(4.6, 1.9, 18.7, 22.4, 'iron', .25, 10, 15), oct8(4.9, 2.0, 19.3, 20.4, 'plate', .16, 10, 15), oct8(4.0, 1.7, 22.3, 23.1, 'black', .12, 10, 15)])
+for i, r in ((1, 3.4), (2, 2.65)): o.add([tub([(17.6, r-.5), (23.6 if i == 1 else 24.6, r-.5)], 'black', (10, 15), 16), helix(r-.7, r, 17.6, 23.4 if i == 1 else 24.4, 3.5 if i == 1 else 4.5, .8, 'worn', (10, 15), 14)]+([oct8(3.7, 1.5, 22.6, 23.8, 'iron', .16, 10, 15)] if i == 1 else []), lambda s, i=i: T(0, 0, ed(s)*i/2) @ R(2, -ed(s)*i*.42, (10, 15, 0)))
+o.add([oct8(4.4, 1.6, 24.2, 25.6, 'iron', .2, 10, 15), box(5.6, 14.4, 7.5, 22.5, 24.7, 25.7, 'plate', .16)], bd); o.add(pg(core), bd)
 for q in (-1, 1):
     for e in (-1, 1):
         g = [cut(D(22 if q < 0 else 62), 1, None if e < 0 else 15., 15. if e < 0 else None), side(q, lambda c, e=e: (c[1] < 15.05) == (e < 0) and not (abs(c[1]-15) < .5 and abs(c[0]-(4.85 if q < 0 else 15.15)) < .15))]
-        pt = lambda s, q=q, e=e: T(0, 0, ed(s)) @ R(0, e*.24*seg(s.p, .5, 1), (0, 15, 31.6)) @ R(1, -q*(.06+.50*(1-seg(s.p, .5, 1))), PV) @ T(0, e*.25, 0); o.add(pg(g), pt); panelrams(o, b_, {q: pt, -q: pt}, ()); y = 15+e*6.5
-        cyl(o, lambda s, q=q, y=y: at(b_(s), (10+q*5.6, y, 26.4)), lambda s, q=q, y=y, pt=pt: at(pt(s), (10+q*4.4, y, 32.6)), .36, 'vio', (0, 1, 0))
+        pt = lambda s, q=q, e=e: bd(s) @ R(0, e*.24*seg(s.p, .5, 1), (0, 15, 31.6)) @ R(1, -q*(.06+.50*(1-seg(s.p, .5, 1))), PV) @ T(0, e*.25, 0); o.add(pg(g), pt); press(o, bd, {q: pt}, (15+e*6.2,), .5)
 
 # ---------- arc emitter ----------
 AF = dict(fr='fr2', off=(0, 0, 0)); A_ = G['arc0']; PA, PB_ = (2, 4, 5, 8, 9, 11), (20, 22, 23, 24, 25, 26); a0 = [i for i in range(30) if i not in PA+PB_]; ps = lambda ids, c: [xf(A_(*ids), Sc(.86, .86, 1, (*c, 0)))]
 AC = (((5, 25), PA), ((15, 5), PB_)); ea = lambda s: 9.6*seg(s.p, 0, 1); arcs = lambda e: [[5, 25, 18+e], [15, 5, 18+e]]
-def gantry(o, z=10.5, h=1.3):          # strut frame round both coils, clamped to the four posts and to the top rails
-    L = [ring(3.62, 4.3, z-.2, z+.25, 'red', c) for c, _ in AC]+[ring(3.62, 4.3, z+h-.25, z+h+.2, 'red', c) for c, _ in AC]+[rod((c[0]+3.95*C(a), c[1]+3.95*S1(a), z), (c[0]+3.95*C(a+.26), c[1]+3.95*S1(a+.26), z+h), .2, 'gun', 8) for c, _ in AC for a in np.arange(12)*pi/6]
-    for x, sx in ((0, 1), (20, -1)):
-        L += truss((x+sx*.76, 2.3, z), (x+sx*.76, 29.2, z), h, 12)
-        for y, sy in ((0, 1), (20, -1), (20, 1)): L += shoe(x, y, sx, sy, z-.4, z+3.4, 'red'); L += shoe(x, y, sx, sy, 5.3, 8.4, 'red', 1.0) if False else []
-    L += truss((2.3, .76, z), (17.7, .76, z), h, 8)+truss((1.0, 29.2, z), (19.0, 29.2, z), h, 8)+truss((.8, 15, z), (19.2, 15, z), h, 9, m='red')
-    for a, b in (((5, 21.2), (5, 15)), ((15, 8.8), (15, 15)), ((8.8, 25), (19.2, 25)), ((11.2, 5), (.8, 5)), ((7.7, 22.3), (15, 15)), ((12.3, 7.7), (5, 15))): L += truss((*a, z), (*b, z), h, 4, w=.45)
-    o.add(L)
-def coildrives(o, e, zm1=16.8):        # two rack towers per coil; stands tie their tops to the frame's top rails
-    out_ = []
-    for (c, ids), sg in zip(AC, (1, -1)):
-        P_ = []; F = T(*c) @ R(2, 0 if sg > 0 else pi)       # coil's own axes: +x and -y face the open middle
-        for a in (0, -pi/2):
-            Q = F @ R(2, a) @ T(5.0, 0) @ R(2, pi/2+pi) @ T(-.95 if a else 0); P_.append(drive(o, 0, 0, (10.4, 19.6), (10.6, zm1), 15.2, e, 'red', foot=None, head=None, base=Q)); k = lambda *p: at(Q, p)
-            o.add([bar(k(-2.3, .3, 10.6), k(-2.3, -1.4, 10.6), .8, .6, 'red'), bar(k(-2.3, .3, 11.6), k(-2.3, -1.4, 11.6), .8, .6, 'red')])
-        o.add([bar((c[0]+sg*5.0, c[1]-sg*2.3, 19.25), (c[0]+sg*2.3, c[1]-sg*5.0, 19.25), .45, .4), bar((c[0]+sg*2.3, c[1]-sg*5.0, 19.25), (c[0]-sg*4.75, c[1]-sg*4.6, 19.25), .5, .45, 'red')]); out_.append(P_)
-    return out_
-o = Opt('arc', 'A', 'Rams and racks', 'Each coil post rides up on a telescopic ram, guided by two rack towers inside a strut frame that clamps to the posts.', arc=arcs(9.6), **AF); o.add(A_(*a0)); gantry(o); PD = coildrives(o, ea)
-def collar(o, c, P_, base, z=13.0): o.add([ring(2.0, 3.45, z, z+.6, 'red', c)]+bolts(2.9, 12, z+.55, c, .2)+[bar((*p, z+.3), (c[0]+(p[0]-c[0])*.55, c[1]+(p[1]-c[1])*.55, z+.3), .8, .5, 'red') for p in P_], base)
-for (c, ids), P_ in zip(AC, PD): ram(o, *c, 5.6, 2.2, 4.4, 4, ea, m='red'); o.add(ps(ids, c), lift(ea)); collar(o, c, P_, lift(ea))
-o = Opt('arc', 'B', 'Coils stretch', 'Lazy tongs on both sides of each coil pull its rings evenly apart along a growing core, driven by the rack towers.', arc=arcs(10.2), **AF); o.add(A_(*a0)); gantry(o); eb = lambda s: 10.2*seg(s.p, 0, 1); PD = coildrives(o, eb, 17.2)
-for (c, (rs, hd_, sh)), P_ in zip(zip(((5, 25), (15, 5)), (((4, 2, 11, 8), 5, 9), ((22, 25, 26, 23), 20, 24))), PD):
-    ram(o, *c, 6.0, 1.75, 9.2, 3, eb, m='brass'); o.add(ps((hd_,), c), lift(eb)); collar(o, c, P_, lift(eb), 16.2)
-    s_ = scissor(o, c[1]-2.1, 4.2, 10.55, 1.42, 4, eb, 2.95, c[0], 'red', .2, False, False); o.add([box(c[0]+q*2.75-.5, c[0]+q*2.75+.5, c[1]-2.7, c[1]+2.6, 9.8, 10.3, 'red', .08) for q in (-1, 1)]+[bar((c[0]+q*2.6, c[1]+j, 10.1), (c[0]+q*3.9, c[1]+j, 10.5), .5) for q in (-1, 1) for j in (-1, 1)])
-    for i, k in enumerate(rs): u = lambda s, i=i: T(0, 0, eb(s)*(i+.5)/4); o.add(ps((k,), c)+[rod((c[0]-3.2, c[1], 11.26+1.42*i), (c[0]+3.2, c[1], 11.26+1.42*i), .22, 'chrome', 10), box(c[0]-2.4, c[0]+2.4, c[1]-.35, c[1]+.35, 10.4+1.5*i, 11.45+1.42*i, 'dark', .06)], u)
-o = Opt('arc', 'C', 'Winding screws', 'Motors turn a big gear at the foot of each post, and it winds up on a thick two-stage screw. Three guide cylinders hold it upright.', arc=arcs(9.0), **AF); o.add(A_(*a0)); gantry(o); ec = lambda s: 9.0*seg(s.p, 0, 1)
+def shoes(o): o.add(A_(*a0)); o.add([g for x, sx in ((0, 1), (20, -1)) for y, sy in ((0, 1), (20, -1), (20, 1)) for g in socket(x, y, sx, sy, 8.3, 12.4, 1.75 if (x, y) in ((20, 0), (0, 20)) and sy > 0 else 2.6)])
+o = Opt('arc', 'A', 'Armour jackets', 'Each coil stands inside a split jacket of thick armour. The jackets rise halfway, and the coils climb on out of them.', arc=arcs(9.6), **AF); shoes(o); hf = lambda s: 4.6*seg(s.p, 0, 1)
 for (c, ids), sg in zip(AC, (1, -1)):
-    w_ = lambda s, sg=sg: sg*.84*ec(s); ram(o, *c, 5.2, 2.4, 5.0, 3, ec, m='red', spin=sg*.42, thread=True); o.add(ps(ids, c), lambda s, c=c, w_=w_: T(0, 0, ec(s)) @ R(2, w_(s), (*c, 0)))
-    slew(o, STILL, w_, 9.35, 3.1, c=c, hgt=.6, pin=(-pi/4 if sg > 0 else 3*pi/4), p=.8); m_ = (c[0]+sg*2.9, c[1]-sg*2.9); o.add([lathe([(9.1, 3.3), (9.3, 3.3)], 'dark', (*c, 0)), lathe([(9.0, .9), (9.3, .9)], 'red', (*m_, 0)), lathe([(10.0, 1.0), (12.6, 1.0)], 'red', (*m_, 0), seg=18), lathe([(12.6, .6), (13.1, .6)], 'chrome', (*m_, 0), seg=14)])
-    for a in (pi*.25, pi*.92, pi*1.58): a = a if sg > 0 else a+pi; p = (c[0]+3.95*C(a), c[1]+3.95*S1(a)); cyl(o, lambda s, p=p: arr(*p, 11.9), lambda s, p=p: arr(*p, 17.0+ec(s)), .3, 'gun')
-    o.add([ring(3.2, 3.7, 16.8, 17.3, 'red', c)]+[bar((c[0]+3.4*C(a), c[1]+3.4*S1(a), 17.05), (c[0]+4.2*C(a), c[1]+4.2*S1(a), 17.05), .7, .5, 'red') for a in [(q if sg > 0 else q+pi) for q in (pi*.25, pi*.92, pi*1.58)]], lift(ec)); o.add([ring(2.2, 3.35, 16.9, 17.2, 'chrome', c)], lift(ec))
+    a = 3*pi/4 if sg > 0 else pi/4; L = []
+    for q in (0, pi): L += [ring(3.35, 4.2, 9.4, 18.6, 'iron', c, 4, a+q-.95, a+q+.95), ring(3.3, 4.36, 9.4, 11.2, 'plate', c, 4, a+q-.85, a+q+.85), ring(3.3, 4.36, 16.6, 18.2, 'plate', c, 4, a+q-.85, a+q+.85), ring(4.1, 4.32, 12.2, 15.6, 'black', c, 2, a+q-.4, a+q+.4)]
+    o.add(L+[tub([(9.3, 2.5), (14.9, 2.5)], 'iron', c, 16), tub([(9.35, 3.9), (10.0, 3.9)], 'iron', c, 16)], lift(hf)); o.add(ps(ids, c)+[tub([(9.4, 1.9), (13.0, 1.9)], 'worn', c, 14)], lift(ea)); o.add([tub([(8.6, 2.95), (14.8, 2.95)], 'black', c, 16)])
+o = Opt('arc', 'B', 'One mast, one yoke', 'A single thick mast in the middle lifts both coils together on one heavy crossbeam.', arc=arcs(9.6), **AF); shoes(o); Q = T(10, 15) @ R(2, math.atan2(-20, 10)); QF = lambda g: xf(g, Q)
+o.add([QF(g) for sg in (-1, 1) for g in (block(-3.0, 3.0, *sorted((sg*1.35, sg*3.1)), 6.9, 18.6, 'iron', .5, .2), box(-2.0, 2.0, *sorted((sg*2.9, sg*3.3)), 9.0, 17.0, 'plate', .14), box(-3.3, 3.3, *sorted((sg*1.35, sg*3.4)), 6.9, 9.6, 'plate', .2))])
+o.add([QF(block(-2.3, 2.3, -1.42, 1.42, 7.6, 18.4, 'worn', .4, .14))], lift(lambda s: ea(s)*.5)); o.add([QF(hull([(x, y, z) for x, h in ((-8.4, 1.0), (0, 1.9), (8.4, 1.0)) for y in (-1.2, 1.2) for z in (11.4-h, 12.4)], 'iron', .2)), QF(box(-2.6, 2.6, -1.3, 1.3, 12.0, 17.2, 'plate', .14))]+[ring(1.6, 3.62, 10.3, 12.5, 'iron', c, 16, bev=.14) for c, _ in AC], lift(ea))
+for c, ids in AC: o.add(ps(ids, c), lift(ea))
+o = Opt('arc', 'C', 'Great springs', 'Each coil sits on a spring of thick flat steel, wound tight like a clock. Let go, it stands up.', arc=arcs(9.6), **AF); shoes(o)
+for (c, ids), sg in zip(AC, (1, -1)): o.add(ps(ids, c)+[tub([(9.2, 3.45), (10.1, 3.45), (10.4, 3.0)], 'iron', c, 16), tub([(5.0, 1.0), (10, 1.0)], 'black', c, 10)], lift(ea)); o.add([tub([(8.2, 3.6), (8.75, 3.6), (9.0, 3.3)], 'iron', c, 16), tub([(8.3, 1.45), (10.9, 1.45)], 'black', c, 12)]); o.add([helix(1.75, 3.3, 0, 1, sg*3.25, .21, 'plate', (0, 0), 16)], lambda s, c=c: T(*c, 8.85) @ np.diag([1, 1, .5+ea(s), 1.]))
 
 # ---------- power relay ----------
-L_ = G['relay0']; coil, clamps = (3, 5, 6, 7, 8, 9, 10), (2, 4, 11, 12); kr = lambda ids, k=.8: [xf(L_(*ids), Sc(k, k, 1, (5, 5, 0)))]; RF = dict(off=(10, 10, 10)); el = lambda s: 9.0*seg(s.p, 0, 1); C5 = (5, 5)
-def nook(o, m='yel'):          # base for one slot: clamped to its corner post, tied to both top rails
-    L = shoe(10, 10, -1, -1, .06, 3.4, m, 2.1)+shoe(10, 10, -1, -1, 6.4, 8.4, m, 1.5); z0, h = .45, 1.2
-    for a, b in (((.7, 9.25), (8.6, 9.25)), ((9.25, .7), (9.25, 8.6)), ((.7, .7), (9.25, .7)), ((.7, .7), (.7, 9.25))): L += truss((*a, z0), (*b, z0), h, 6, w=.4, web=.2)
-    for a, b in (((.7, 9.3), (.7, 9.55)), ((9.3, .7), (9.55, .7))): L += truss((*a, .5), (a[0], a[1], 9.5), .01, 1, w=.4) if False else [bar((*a, .3), (*a, 9.4), .45, m=m), box(b[0]-.55, b[0]+.4, b[1]-.45, b[1]+.12, 8.8, 9.7, m, .08) if b[1] > 5 else box(b[0]-.45, b[0]+.12, b[1]-.4, b[1]+.55, 8.8, 9.7, m, .08)]
-    L += [bar((.7, 9.3, 8.9), (4.6, 9.3, 1.7), .28, m='gun'), bar((9.3, .7, 8.9), (9.3, 4.6, 1.7), .28, m='gun')]+[bar((x, y, z0), (5+(x-5)*.45, 5+(y-5)*.45, z0), .45, m=m) for x in (.8, 9.2) for y in (.8, 9.2)]+[ring(1.7, 2.9, .3, .75, 'gun', C5)]+bolts(2.55, 10, .73, C5, .18)
-    g = rod((8.0, .55, 1.0), (8.0, .2, 1.0), .3, 'chrome', 10); g[1]['l'][:] = 1; o.add(L); o.add([box(7.5, 8.5, .4, .95, .6, 1.4, 'dark', .08), g])
-def rsides(o, e, zm1=8.0, p0=5.3, m='yel'):        # small racks on two sides
-    return [drive(o, k, c, (.35, 9.4), (.5, zm1), p0, e, m, .62, (10, 10), 1.45, .3, 9.2) for k, c in ((2, 0), (3, 0))]
-def rcollar(o, P_, base, z, r1=2.75, m='yel'): o.add([ring(1.5, r1, z, z+.4, m, C5)]+bolts(r1-.4, 10, z+.36, C5, .15)+[bar((*p, z+.2), (5+(p[0]-5)*.5, 5+(p[1]-5)*.5, z+.2), .5, .36, m) for p in P_], base)
-o = Opt('relay', 'A', 'Mast', 'The coil rides up on a telescopic mast. Two small rack towers, bolted to the top rails, drive it.', **RF); nook(o); ram(o, 5, 5, .5, 1.75, 3.6, 4, el, m='yel'); P_ = rsides(o, el); o.add(kr(coil, .8), lift(el)); rcollar(o, P_, lift(el), 2.95)
-slim(o, [(2.1, 2.1), (2.1, 7.9), (7.9, 2.1)], el, .75, 3.2, .3, 'yel'); o.add([bar((x, y, 3.15), (5+(x-5)*.5, 5+(y-5)*.5, 3.15), .4, m='yel') for x, y in ((2.1, 2.1), (2.1, 7.9), (7.9, 2.1))], lift(el))
-o = Opt('relay', 'B', 'Clamps climb along', 'The four clamps ride up halfway on their own cylinders and hold the mast, while the racks drive the coil on to the top.', **RF); nook(o); e5 = lambda s: 10.4*seg(s.p, 0, 1); hf = lambda s: 5.2*seg(s.p, 0, 1); ram(o, 5, 5, .5, 1.75, 3.6, 5, e5, m='yel'); P_ = rsides(o, e5, 8.9, 6.4); o.add(kr(coil, .8), lift(e5)); rcollar(o, P_, lift(e5), 2.95)
-q4 = [(5+a*2.1, 5+b*2.1) for a in (-1, 1) for b in (-1, 1)]; o.add([xf(q, T(0, 0, 1.0) @ Sc(1, 1, .72)) for q in kr(clamps, .56)]+[ring(2.7, 3.5, 4.4, 4.8, 'gun', C5, 32), ring(2.7, 3.5, 6.3, 6.7, 'gun', C5, 32)], lift(hf)); slim(o, q4, hf, .7, 3.2, .28, 'yel')
-o = Opt('relay', 'C', 'Coil stretches', 'Lazy tongs pull the rings evenly apart along a growing core until the cap stands well above the frame.', **RF); nook(o); ram(o, 5, 5, .5, 1.5, 7.4, 3, el, m='yel'); P_ = rsides(o, el, 8.4, 5.2); o.add(kr((5, 7), .8), lift(el)); rcollar(o, P_, lift(el), 7.75)
-s_ = scissor(o, 2.9, 4.2, 1.5, 1.55, 4, el, 2.9, 5, 'yel', .16, False, False); o.add([box(5+q*2.7-.4, 5+q*2.7+.4, 2.8, 7.2, .6, 1.25, 'yel', .08) for q in (-1, 1)])
-for i, k in enumerate((3, 9, 6, 10)): o.add(kr((k,), .72)+[rod((1.9, 5, 2.28+1.55*i), (8.1, 5, 2.28+1.55*i), .17, 'chrome', 10)], lambda s, i=i: T(0, 0, el(s)*(i+.5)/4))
+L_ = G['relay0']; coil = (3, 5, 6, 7, 8, 9, 10); kr = lambda ids, k=.8: [xf(L_(*ids), Sc(k, k, 1, (5, 5, 0)))]; RF = dict(off=(10, 10, 10)); el = lambda s: 9.0*seg(s.p, 0, 1); C5 = (5, 5)
+def nook(o, q=2.3):          # base for one slot: clamped to its corner post, hung from both top rails by thick straps
+    L = socket(10, 10, -1, -1, .06, 3.0, q)+[beam(a, b, .95, 1.1) for a, b in (((.4, .95, .85), (9.0, .95, .85)), ((.95, .4, .85), (.95, 9.0, .85)), ((.4, 9.1, .85), (8.6, 9.1, .85)), ((9.1, .4, .85), (9.1, 8.6, .85)))]
+    L += [hull([(x, y, z) for y in (8.8, 9.55) for x, z in ((.4, .3), (3.4, .3), (3.4, 1.5), (1.9, 3.6), (1.6, 9.4), (.4, 9.4))], 'iron', .12), hull([(x, y, z) for x in (8.8, 9.55) for y, z in ((.4, .3), (3.4, .3), (3.4, 1.5), (1.9, 3.6), (1.6, 9.4), (.4, 9.4))], 'iron', .12), box(.35, 1.65, 9.1, 9.62, 8.7, 9.75, 'plate', .1), box(9.1, 9.62, .35, 1.65, 8.7, 9.75, 'plate', .1), beam((1.5, 1.5, .8), (8.2, 8.2, .8), 1.6, .8, 'plate'), beam((1.5, 8.5, .8), (8.5, 1.5, .8), 1.6, .8, 'plate')]
+    o.add(L); g = box(7.0, 7.8, .28, .5, .6, 1.1, 'chrome', 0); g[1]['l'][:] = 1; o.add([g])
+o = Opt('relay', 'A', 'Corner rail', 'The coil climbs the frame post itself. A solid rail is clamped to the post, and two thick slides run up it one after the other.', **RF); nook(o); K5 = R(2, pi/4, (5, 5, 0))
+o.add([hull([(x, y, z) for z in (.3, 8.85) for x, y in ((9.45, 9.45), (9.45, 7.6), (8.5, 6.65), (6.65, 8.5), (7.6, 9.45))], 'iron', .18), xf(box(8.2+.0, 8.9, 3.9, 6.1, 1.0, 8.6, 'black', 0), K5)])
+o.add([xf(block(7.95, 8.75, 3.95, 6.05, .7, 8.7, 'worn', .2, .1), K5)], lift(lambda s: el(s)/2)); o.add([xf(block(7.2, 8.05, 3.6, 6.4, .7, 8.4, 'plate', .25, .12), K5), tub([(.95, 2.75), (1.75, 2.75)], 'iron', C5, 16), xf(box(5.5, 7.9, 3.7, 6.3, .9, 2.0, 'iron', .14), K5)]+kr(coil, .74), lift(el))
+o = Opt('relay', 'B', 'Cam barrel', 'The coil stands inside a barrel with three thick spiral ribs. It turns as it climbs along them.', **RF); nook(o, 1.7); o.add([helix(2.85, 3.75, .7, 8.8, .5, 2.0, 'iron', C5, 14, k*2*pi/3) for k in range(3)]+[ring(2.85, 3.85, .5, 1.7, 'plate', C5, 16), ring(2.85, 3.85, 7.9, 8.85, 'plate', C5, 16)]); tw = lambda s: R(2, pi*seg(s.p, 0, 1), (5, 5, 0))
+o.add([tub([(.5, 2.45), (4.6, 2.45)], 'black', C5, 14)]); o.add([tub([(.6, 2.2), (4.8, 2.2)], 'black', C5, 14)], lambda s: T(0, 0, el(s)/3)); o.add([tub([(.6, 1.95), (4.8, 1.95)], 'worn', C5, 14)], lambda s: T(0, 0, el(s)*2/3)); o.add(kr(coil, .78)+[xf(boss(2.0, 3.3, 0, 1.4, .5, 'worn'), T(5, 5) @ R(2, k*2*pi/3+.3)) for k in range(3)]+[tub([(1.0, 2.7), (1.8, 2.7)], 'iron', C5, 16)], lambda s: T(0, 0, el(s)) @ tw(s))
+o = Opt('relay', 'C', 'Core stretch', 'The coil itself is the lift. Its rings are clamped to a thick fluted core and spread out along it as it grows.', **RF); nook(o); o.add([oct8(2.9, 1.1, .4, 1.5, 'iron', .16, 5, 5)])
+for i, (r, m) in enumerate(((2.0, 'iron'), (1.72, 'plate'), (1.45, 'iron'))): o.add([oct8(r, r*.42, .6, 7.8, m, .1, 5, 5), oct8(r+.18, r*.45, 7.0, 7.75, 'black', .08, 5, 5)], lambda s, i=i: T(0, 0, el(s)*(i+.0)/2.0))
+o.add(kr((5, 7), .8)+[oct8(2.4, .9, 7.6, 8.4, 'iron', .12, 5, 5)], lift(el))
+for i, k in enumerate((3, 9, 6, 10)): o.add(kr((k,), .8)+[oct8(2.52, .95, 1.8+1.7*i, 2.75+1.7*i, 'iron', .1, 5, 5)], lambda s, i=i: T(0, 0, el(s)*(i+.5)/4.4))
 
 # ---------- drone bay ----------
-def pump(o, f, m, z=.75):        # hydraulic power pack in the middle of the ring, with a pipe to every cylinder
-    L = [box(7.2, 12.8, 8.7, 11.3, z-.45, z-.1, 'dark', .08), bar((3.6, 10, z-.3), (16.4, 10, z-.3), .5), bar((10, 3.6, z-.3), (10, 16.4, z-.3), .5), lathe([(7.4, .55), (9.6, .55)], m, (0, 10.6, z+.25), 'x', 16, .06), lathe([(9.6, .42), (11.0, .42)], 'dark', (0, 10.6, z+.25), 'x', 14, .06), box(11.0, 12.6, 9.0, 11.0, z-.2, z+.6, 'steel', .1)]
-    L += [lathe([(7.5+i*1.15, .42), (8.45+i*1.15, .42)], 'gun', (0, 9.3, z+.2), 'x', 14, .08) for i in range(3)]+[ring(3.5, 3.75, z-.2, z+.05, 'brass', seg=32), rod((11.8, 9.2, z), (13.6, 9.2, z), .13, 'brass', 8)]
-    for p in f: d_ = arr(p[0]-10, p[1]-10); n = np.linalg.norm(d_); L += [rod((10+d_[0]/n*3.6, 10+d_[1]/n*3.6, z-.08), (*p[:2], z-.08), .13, 'brass', 8)]
-    o.add(L)
 B_ = G['d_bay']; pad = [i for i in range(25) if i not in (0, 1, 2, 3, 21, 22, 23, 24)]; kb = lambda g: [xf(q, Sc(.81, .81, .92, (10, 10, 3.0))) for q in g]
 def drone(o, at_, fly=5.0):
     up_ = lambda s: fly*ease(min(1, max(0, min(s.a*3.2, (1-s.a)*3.2)))) if 0 < s.a < 1 else 0; k = .86; sq = lambda s: 1-seg(s.p, .3, 1); w = lambda s: at_(s) @ T(10, 10, 4.0+up_(s)) @ Sc(k) @ T(0, 0, -1.15*sq(s)); o.add([('drone', G['d_body'].all)], w)
@@ -249,24 +198,33 @@ def drone(o, at_, fly=5.0):
         a = math.radians((30, 150, 270)[i]); c = T(5.15*C(a), 5.15*S1(a), 6.2); o.add([('drone', G['d_duct'].all)], lambda s, c=c: w(s) @ c); o.add([('drone', G['d_rot'].all)], lambda s, c=c, i=i: w(s) @ c @ R(2, (-1 if i else 1)*s.a*2*pi*30))
         o.add([('drone', G['d_leg'].all)], lambda s, i=i: w(s) @ R(2, math.radians(i*120-60)) @ T(0, 2.7, 4.0) @ R(0, .76*sq(s)))
 eg = lambda s: 8.4*seg(s.p, 0, 1); bg = lift(eg)
-def padarms(o, base, pts, z=1.75): o.add([bar((*p, z+.25), (10+(p[0]-10)*.72, 10+(p[1]-10)*.72, z+.25), .8, .5, 'green') for p in pts]+[box(p[0]-.38, p[0]+.38, p[1]-.38, p[1]+.38, z, z+.9, 'green', .08) for p in pts], base)
-o = Opt('bay', 'A', 'Scissor pad', 'A wide scissor lift with lattice arms raises the whole pad. Four cylinders push it, and rack towers on two sides keep it level.')
-cradle(o, 'green', kind='tracks', tx=5.6, h=1.3); s_ = scissor(o, 4.2, 11.6, 1.15, .42, 1, eg, 6.2, m='green', t=.2, rackfoot=False); feet(o, 6.2, 4.2, 4.2+11.6*.99, 1.15, .45, m='green'); s2 = scissor(o, 15.8, 11.6, 1.15, .42, 1, eg, 3.6, m='steel', t=.2, rackfoot=False, dirn=-1); o.add([bar((10+q*3.4, .8, .5), (10+q*3.4, 19.2, .5), 1.3, .5, 'green') for q in (-1, 1)]); feet(o, 3.6, 15.8, 15.8-11.6*.99, 1.15, .45, m='green')
-padarms(o, bg, twin(o, eg, 'green', zm=(.2, 8.6), p0=4.6)); o.add([box(10+q*x-.4, 10+q*x+.4, 3.8, 16.2, 1.72, 2.0, 'steel', .08) for q in (-1, 1) for x in (3.4, 6.0)], bg); o.add(kb([B_(*pad)]), bg); drone(o, bg)
-o = Opt('bay', 'B', 'Four rack towers', 'A rack tower on every side of the frame climbs with its pinion and lifts the pad level. The space below stays open.')
-cradle(o, 'green', 5.6, h=1.0); padarms(o, bg, twin(o, eg, 'green', (0, 1, 2, 3), zm=(.2, 8.6), p0=4.6)); o.add([ring(5.0, 6.0, 1.72, 2.1, 'green')], bg); slim(o, [(10+x*3.95, 10+y*3.95) for x in (-1, 1) for y in (-1, 1)], eg, .5, 1.9, .3); o.add(kb([B_(*pad)]), bg); drone(o, bg)
-o = Opt('bay', 'C', 'Launch ramp', 'Six crossed cylinders lift the pad and lean it forward, so the drone leaves at a slant. They can tip it any way.')
-cradle(o, 'green', 6.6, h=1.0); eh = lambda s: 10.4*seg(s.p, 0, .75); lean = lambda s: T(0, 0, eh(s)) @ R(0, -.34*seg(s.p, .7, 1), (10, 10, 2.6)); f, g = hexa(o, lean, 6.6, 5.0, .95, 1.75, .55, 'green', a0=pi/2); pump(o, f, 'green')
-o.add([box(p[0]-.5, p[0]+.5, p[1]-.5, p[1]+.5, .3, 1.0, 'green', .08) for p in f]); o.add([ring(4.4, 5.6, 1.85, 2.2, 'green')]+[box(p[0]-.4, p[0]+.4, p[1]-.4, p[1]+.4, 1.6, 2.1, 'green', .08) for p in g], lean); o.add(kb([B_(*pad)]), lean); drone(o, lean)
+o = Opt('bay', 'A', 'Lifting bags', 'Three flat bags of armoured rubber lie under the pad. They fill one on top of the other and raise it without a single joint.'); base(o, 'X', h=.9); o.add([tub([(.35, 6.6), (.95, 6.6)], 'iron', seg=20)])
+o.add([lathe([(0, 4.9), (.05, 6.1), (.165, 6.5), (.28, 6.1), (.333, 5.0), (.385, 6.1), (.5, 6.5), (.615, 6.1), (.667, 5.0), (.72, 6.1), (.835, 6.5), (.95, 6.1), (1, 4.9)], 'rub', (10, 10, 0), seg=22, bev=0)], lambda s: T(0, 0, .9) @ np.diag([1, 1, .85+eg(s), 1.])); [o.add([ring(4.0, 6.05, -.09, .09, 'plate', seg=20)], lambda s, i=i: T(0, 0, .9+(.85+eg(s))*i/3)) for i in (1, 2)]
+o.add([tub([(1.6, 5.4), (1.95, 5.4)], 'iron')], bg); o.add(kb([B_(*pad)]), bg); drone(o, bg)
+o = Opt('bay', 'B', 'Slab scissors', 'One pair of crossed arms on each side, cut from solid plate as thick as a door, with a fat cylinder between them.'); base(o, 'O', h=1.0); bb = 11.8; h0 = .25; zz = 1.05; an = lambda s: math.asin((h0+eg(s))/bb)
+def slabarm(xs, m, w=.62): return [g for x in xs for g in (hull([(q, y, z) for q in (x-w, x+w) for y, z in ((-.45, -.4), (-.45, .4), (bb/2-1.2, .62), (bb/2+1.2, .62), (bb+.45, .4), (bb+.45, -.4), (bb/2+1.2, -.62), (bb/2-1.2, -.62))], m, .13), box(x-w-.07, x+w+.07, 1.2, bb/2-1.4, -.28, .28, 'black', 0), box(x-w-.07, x+w+.07, bb/2+1.4, bb-1.2, -.28, .28, 'black', 0), boss(x-w-.12, x+w+.12, bb/2, 0, .6))]+[beam((xs[0], q, 0), (xs[1], q, 0), .6, .6, 'iron', .1) for q in (0, bb)]
+YS = 4.1; o.add(slabarm((4.1, 15.9), 'iron'), lambda s: T(0, YS, zz) @ R(0, an(s))); o.add(slabarm((5.5, 14.5), 'plate'), lambda s: T(0, YS+bb*C(an(s)), zz) @ R(0, pi-an(s)))
+o.add([box(x-1.6, x+1.6, 1.4, 18.6, .3, .62, 'iron', .1) for x in (4.8, 15.2)]+[box(x-1.5, x+1.5, YS-.7, YS+.7, .35, 1.1, 'plate', .12) for x in (4.8, 15.2)]); o.add([box(x-1.5, x+1.5, 4.2, 15.8, 1.55, 2.3, 'iron', .1) for x in (4.8, 15.2)], bg)
+strut(o, lambda s: arr(10, YS+bb*.97, .95), lambda s: at(T(0, YS, zz) @ R(0, an(s)), (10, bb*.52, 0)), .5); o.add([beam((4.1, bb*.52, 0), (15.9, bb*.52, 0), .7, .6, 'iron', .1)], lambda s: T(0, YS, zz) @ R(0, an(s))); o.add([beam((3.4, YS+bb*.97, .6), (16.6, YS+bb*.97, .6), 1.4, .55)]); o.add(kb([B_(*pad)]), bg); drone(o, bg)
+o = Opt('bay', 'C', 'Fork and trunnions', 'Two thick posts slide out of closed cases at the sides and carry the pad between them on heavy axles, so it can lean forward to launch.'); base(o, 'O', h=1.2); lean = lambda s: bg(s) @ R(0, -.34*seg(s.p, .7, 1), (10, 10, 2.9))
+for sg in (-1, 1): X = lambda a, b: sorted((10+sg*a, 10+sg*b)); o.add([block(*X(9.35, 7.1), 7.0, 13.0, .3, 8.6, 'iron', .55, .2), box(*X(9.5, 9.0), 7.9, 12.1, 2.4, 7.4, 'plate', .14), block(*X(9.42, 7.03), 6.8, 13.2, 7.3, 9.0, 'plate', .6, .16), box(*X(7.2, 7.02), 9.1, 10.9, 1.8, 8.8, 'black', 0), box(*X(9.62, 9.2), 8.8, 11.2, 8.4, 9.7, 'iron', .1)]); o.add([block(*X(8.95, 7.45), 8.0, 12.0, .32, 9.2, 'worn', .35, .14), boss(*X(8.6, 6.0), 10, 2.9, .85, 'plate'), block(*X(9.1, 7.3), 7.8, 12.2, 8.75, 9.4, 'plate', .4, .1)], bg)
+o.add(kb([B_(*pad)])+[tub([(1.45, 5.0), (1.95, 5.6)], 'iron')], lean); drone(o, lean)
 
 # ---------- grow bed ----------
 F_ = G['m_bed']; bl = [0, 4, 5, 8, 9, 20, 21, 22, 23, 24]; lamps = [2, 3, 6, 7, 29, 30, 31, 32]; tray = [i for i in range(33) if i not in bl+lamps]; kt = lambda g, k=.74: [xf(q, Sc(k, k, 1, (10, 10, 0))) for q in g]; et = lambda s: 6.8*seg(s.p, 0, 1); be = lift(et)
-def under(o, base, z=3.1, pts=(), w=6.6): o.add([bar((10-w, 10+y, z+.3), (10+w, 10+y, z+.3), .7, .6, 'org') for y in (-w+.3, 0, w-.3)]+[bar((10+x, 10-w, z+.3), (10+x, 10+w, z+.3), .5) for x in (-w+.3, 0, w-.3)]+[bar((*p, z+.3), (10+(p[0]-10)*.6, 10+(p[1]-10)*.6, z+.3), .8, .5, 'org') for p in pts]+[box(p[0]-.38, p[0]+.38, p[1]-.38, p[1]+.38, z-.2, z+.8, 'org', .08) for p in pts], base)
-o = Opt('bed', 'A', 'Rack towers and scissors', 'A two-storey scissor stack lifts the tray with its lamps, and rack towers on two sides keep it level.')
-zt = lifttable(o, 'org', et, 6.4, h0=.72, z0=1.75, r=5.6); under(o, be, 2.95, twin(o, et, 'org', zm=(.2, 7.6), p0=4.6)); o.add(kt([F_(*tray), F_(*lamps)]), be)
-o = Opt('bed', 'B', 'Only the lamps rise', 'The tray stays bolted to the strut base. Four rack towers carry the two lamp bars up and leave the plants room to grow tall.')
-cradle(o, 'org', 6.0); under(o, STILL, 3.05); o.add([box(10+x*5-.4, 10+x*5+.4, 10+y*5-.4, 10+y*5+.4, 1.9, 3.3, 'org', .1) for x in (-1, 1) for y in (-1, 1)]); o.add(kt([F_(*tray)])); e8 = lambda s: 8*seg(s.p, 0, 1); b8 = lift(e8)
-P_ = [drive(o, k, c, (.3, 9.5), (.4, 8.8), 5.0, e8, 'org') for k in (0, 2) for c in (-4.7, 4.7)]; o.add(kt([cut(F_(*lamps), 2, 7.6, None)]), b8)
-o.add([bar((p[0], p[1], 8.0), (p[0]+(.9 if p[0] < 10 else -.9), p[1], 8.0), .6, .5, 'org') for p in P_]+[bar((x, min(p[1] for p in P_ if abs(p[0]-x) < 4)-.3, 8.0), (x, max(p[1] for p in P_ if abs(p[0]-x) < 4)+.3, 8.0), .5, .6, 'org') for x in (3.0, 17.0)]+[rod((3.0, 10+y*5.33, 8.0), (17.0, 10+y*5.33, 8.0), .4, 'chrome', 12) for y in (-1, 1)], b8)
-o = Opt('bed', 'C', 'Follows the sun', 'Six crossed cylinders lift the tray and lean it slowly from side to side after the light.'); cradle(o, 'org', 6.8); en = lambda s: 9.4*seg(s.p, 0, .8); sun = lambda s: T(0, 0, en(s)) @ R(1, .3*math.sin(2*pi*s.a)*s.w, (10, 10, 3.6)); f, g = hexa(o, sun, 6.8, 5.2, 2.35, 2.95, .6, 'org', a0=pi/2); pump(o, f, 'org', 1.2)
-o.add([box(p[0]-.5, p[0]+.5, p[1]-.5, p[1]+.5, 1.7, 2.5, 'org', .08) for p in f]); under(o, sun, 3.05); o.add([ring(4.6, 5.8, 2.95, 3.4, 'org')], sun); o.add(kt([F_(*tray), F_(*lamps)]), sun)
+o = Opt('bed', 'A', 'Terraces', 'The bed is cut into three steps. Each stands on its own closed box, and they rise to different heights like a stair, so every row gets light.'); base(o, 'O'); cx_ = (3.0, 7.05, 12.95, 17.0); Hs = (6.8, 4.5, 2.2); pipe = list(range(10, 20)); soil = [i for i in tray if i not in pipe]
+for i in range(3):
+    x0, x1 = cx_[i], cx_[i+1]; u = lambda s, i=i: Hs[i]*seg(s.p, .12*(2-i), .76+.12*(2-i)); n = 3-i; g = [cut(q, 0, None if i == 0 else x0, None if i == 2 else x1) for q in kt([F_(*soil)])]+(kt([F_(*pipe)]) if i == 1 else [])+(kt([F_(2, 3, 6, 7)]) if i == 0 else [])+(kt([F_(29, 30, 31, 32)]) if i == 2 else [])
+    o.add([box(x0-.1, x1+.1, 2.6, 17.4, .35, 2.75, 'iron', .2)]+[box(x0+.5, x1-.5, y, y+.2, .9, 2.2, 'plate', 0) for y in (2.5, 17.3)])
+    for k in range(1, n+1): d_ = .13*k; o.add([box(x0+d_, x1-d_, 2.6+d_*2, 17.4-d_*2, .45, 2.9+.02*k, 'plate' if k % 2 else 'iron', .14), box(x0+d_-.06, x1-d_+.06, 2.6+d_*2-.06, 17.4-d_*2+.06, 2.3, 2.75, 'black', 0)], lambda s, k=k, u=u, n=n: T(0, 0, u(s)*k/n))
+    o.add(g+[box(x0+.05, x1-.05, 2.7, 17.3, 2.95, 3.7, 'iron', .14)], lambda s, u=u: T(0, 0, u(s)))
+o = Opt('bed', 'B', 'Crossed swing arms', 'The tray stays bolted down. Two thick arches lie across each other at its ends, swing up and hold the lamps high over the plants.'); base(o, 'H'); o.add(kt([F_(*tray)])); o.add([block(3.2, 16.8, 3.2, 16.8, 1.5, 3.8, 'iron', .6, .2), box(5, 15, 3.05, 16.95, 1.9, 3.0, 'plate', .12)])
+for i, sg in enumerate((-1, 1)):
+    piv = (10-sg*5.6, 0, 3.0); tip = (10+sg*6.05, 0, 9.0); th1 = sg*-.62; Y0 = 1.75+.0*i; w = .42; ys = [(1.85+i*.95-.45, 1.85+i*.95+.42), (18.15-i*.95-.42, 18.15-i*.95+.45)]
+    arm = lambda ya, yb: hull([(x, y, z) for y in (ya, yb) for x, z in ((piv[0]-sg*.9, piv[2]-.6), (piv[0]-sg*.9, piv[2]+.7), (piv[0]+sg*3.0, piv[2]+2.6), (tip[0]+sg*.5, tip[2]-.1), (tip[0]+sg*.7, tip[2]-1.0), (piv[0]+sg*3.6, piv[2]+.4))], 'iron', .14)
+    F2 = lambda s, piv=piv, th1=th1: R(1, th1*seg(s.p, 0, 1), piv); lm = kt([cut(F_(*((2, 3, 6, 7) if sg < 0 else (29, 30, 31, 32))), 2, 7.9, None)])
+    o.add(lm+[arm(*q) for q in ys]+[box(*sorted((tip[0]-sg*.2, tip[0]+sg*.75)), ys[0][0]+.1, ys[1][1]-.1, 8.25, 8.95, 'iron', .12)]+[xf(boss(q[0]-.12, q[1]+.12, 0, 0, .8, 'plate'), T(piv[0], 0, piv[2]) @ np.array([[0, -1, 0, 0], [1, 0, 0, 0], [0, 0, 1, 0], [0, 0, 0, 1.]])) for q in ys], F2)
+o.add([block(x-1.3, x+1.3, y0, y1, 1.0, 3.4, 'plate', .3, .12) for x in (4.4, 15.6) for y0, y1 in ((2.9, 3.6), (16.4, 17.1))]+[xf(boss(1.3, 3.6, 0, 0, .5), T(x, 0, 3.0) @ np.array([[0, -1, 0, 0], [1, 0, 0, 0], [0, 0, 1, 0], [0, 0, 0, 1.]])) for x in (4.4, 15.6)]+[xf(boss(16.4, 18.7, 0, 0, .5), T(x, 0, 3.0) @ np.array([[0, -1, 0, 0], [1, 0, 0, 0], [0, 0, 1, 0], [0, 0, 0, 1.]])) for x in (4.4, 15.6)])
+o = Opt('bed', 'C', 'Stepped cone and ball', 'Five heavy rings lie inside one another like a folding cup and rise into a cone. The tray leans on a big ball joint and follows the light.'); base(o, 'X'); en = lambda s: 9.4*seg(s.p, 0, .8); sun = lambda s: T(0, 0, en(s)) @ R(1, .3*math.sin(2*pi*s.a)*s.w, (10, 10, 2.6))
+for i in range(6): r = 6.5-.66*i; o.add([tub([(.4, r+.15), (.7, r+.32), (1.1, r+.32), (1.25, r+.12), (2.45, r-.2), (2.6, r-.36)], 'plate' if i % 2 else 'iron', seg=20)], lambda s, i=i: T(0, 0, en(s)*i/5))
+o.add([lathe([(2.6+2.2*S1(a), 2.2*C(a)) for a in np.linspace(-.9, .9, 7)], 'black', (10, 10, 0), seg=16, bev=0)], lambda s: T(0, 0, en(s))); o.add([tub([(3.2, 2.6), (3.75, 4.6)], 'iron'), box(2.95, 17.05, 8.6, 11.4, 3.3, 3.95, 'iron', .14), box(8.6, 11.4, 2.95, 17.05, 3.3, 3.95, 'iron', .14)]+kt([F_(*tray), F_(*lamps)]), sun)

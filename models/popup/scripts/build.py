@@ -17,6 +17,9 @@ def frame(fr):      # inside a longer frame the crossbeam over a pop-up module i
 def pack(g): k = len(g['p']); d = np.zeros(k, np.dtype([('p', '<i2', 3), ('l', 'u1'), ('x', 'u1'), ('n', 'i1', 3), ('y', 'i1'), ('u', '<u2', 2), ('c', 'u1', 4)])); d['p'] = np.round(g['p']*400); d['l'] = g['l']; d['n'] = np.round(np.clip(g['n'], -1, 1)*127); d['u'] = np.round(np.clip(g['u'], 0, 1)*65535); d['c'][:, :3] = g['c']; return d.tobytes()
 
 
+fp = lambda g: (len(g['p']), tuple(np.round(np.ptp(g['p'], axis=0), 2)))      # equal parts are drawn in one go
+
+
 def bvh(p): return BVHTree.FromPolygons([tuple(q) for q in p], [(i, i+1, i+2) for i in range(0, len(p), 3)])
 bad = 0; META = {}
 FR_B = {k: bvh(frame(k)[1]['p']) for k in FRS}
@@ -55,8 +58,8 @@ for k in dict.fromkeys(o.k for o in OPTS):
                 for k_ in [k_ for k_ in range(len(NN)) if len(NN[k_][2]) == 1]:
                     if NN[n_][0] != 'steel' and tm and B_[n_].overlap(B_[k_]): touch.add((n_, k_, tm))
             if loose: hit.setdefault('loose', []).append((tm, [(n_, NN[n_][0], np.round(np.mean(NN[n_][1]['p'], 0), 1).tolist(), len(NN[n_][1]['p'])//3) for n_ in loose][:4]))
-        ok = not hit and sh <= top+.01; bad += not ok; print(k, o.d, 'ok ' if ok else 'BAD', 'tris', tri, 'edge gap %.2f' % side, 'tucked top %.1f of %d' % (sh, top), 'up to %.1f' % high, 'parts', len(NN), sorted(touch)[:6], {a: sorted(b)[:9] for a, b in hit.items()} or '')
-        meta.append(dict(d=o.d, name=o.name, txt=o.txt, fr=o.fr, arc=[[c+f for c, f in zip(q, o.off)] for q in o.arc] if o.arc else None, tri=tri, hi=round(float(high), 1), nodes=nodes))
+        ok = not hit and sh <= top+.01; bad += not ok; print(k, o.d, 'ok ' if ok else 'BAD', 'tris', tri, 'lift', sum(len(g['p'])//3 for t_, g, _ in NN if t_ == 'steel'), len({fp(g) for t_, g, A in NN if t_ == 'steel' and len(A) > 1}), 'edge gap %.2f' % side, 'tucked top %.1f of %d' % (sh, top), 'up to %.1f' % high, 'parts', len(NN), sorted(touch)[:6], {a: sorted(b)[:9] for a, b in hit.items()} or '')
+        meta.append(dict(d=o.d, name=o.name, txt=o.txt, fr=o.fr, arc=[[c+f for c, f in zip(q, o.off)] for q in o.arc] if o.arc else None, tri=tri, lift=[sum(len(g['p'])//3 for t_, g, _ in NN if t_ == 'steel'), len({fp(g) for t_, g, A in NN if t_ == 'steel' and len(A) > 1})-(getattr(o, 'hosen', 0) and 2)+(getattr(o, 'hosen', 0) and 1)], hi=round(float(high), 1), nodes=nodes))
     META[k] = meta; Z = lambda q: base64.b64encode(gzip.compress(q, 9)).decode(); cols = np.frombuffer(blob, np.uint8).reshape(-1, 20).T.tobytes(); json.dump(dict(gz=1, mesh=Z(cols), opts=Z(json.dumps(meta, separators=(',', ':')).encode())), open(f'{OUT}/{k}.json', 'w')); print('  ', len(blob)//1024, 'KB', os.path.getsize(f'{OUT}/{k}.json')//1024, 'KB')
 if not only:
     b = b''; m = {}
