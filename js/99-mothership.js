@@ -1,8 +1,8 @@
 // ---------- the opening's first half: the Hammer leaves a mothership, falls into the air and through the clouds [gospel: "Start showing the Hammer leaving a MASSIVE mothership, Dune style. A few shots of entering the atmosphere, turbulence"] ----------
 // The shots themselves (how long, from where, the look of the ship) are Claude's [slop]. The second half, over the ground, is in 99-hammer.js.
-// Nothing of the world is drawn here: mshRender() makes its own picture: the planet (worked out per dot, a small world so that its curve shows), the mothership (js/99-mothership-data.js, tile tx/mother_*), the Hammer with its real pods, flames and glowing air.
-// Places are metres, y up and away from the planet. The mothership (18 km) lies along x, its round mouth at x = 4050, 2.5 km wide; the Hammer keeps close to its wall.
-// [gospel, Dec 27]: "too close to a Heighliner - cross it with Nostromo and WH40k cathedral ship. Bigger." In the air the Hammer stays at 0,0,0 and the world goes by.
+// Nothing of the world is drawn here: mshRender() makes its own picture: the planet (worked out per dot, a small world so that its curve shows), the mothership (js/99-mothership-data.js, on phones the light -lite.js, tile tx/mother_*), the Hammer with its real pods, flames and glowing air.
+// Places are metres, y up and away from the planet. The mothership (21 km) lies along x, its round mouth at x = 4050, 2.5 km wide; the Hammer keeps close to its wall.
+// [gospel, Dec 27]: "too close to a Heighliner - cross it with Nostromo and WH40k cathedral ship. Bigger.", "mix what you have with the two things I mentioned", "Closest to nostromo". In the air the Hammer stays at 0,0,0 and the world goes by.
 const MSH={len:28,ok:false,sp:[],n:0,cut:[5,10.2,16,20,24.2],k:0};
 let MSH_MESH;
 const vSub=(a,b)=>a.map((v,i)=>v-b[i]),vDot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],vX=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],vMix=(a,b,k)=>a.map((v,i)=>v+(b[i]-v)*k);
@@ -15,7 +15,7 @@ float fb(vec3 p,int n){float a=.5,s=0.;for(int i=0;i<n;i++){s+=a*vn(p);p=p*2.03+
 function mshInit(){const[h,B]=MSH_MESH;MSH_MESH=null;const u8=Uint8Array.from(atob(B),c=>c.charCodeAt(0));
  MSH.h=h;MSH.vb=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,MSH.vb);gl.bufferData(gl.ARRAY_BUFFER,u8.subarray(0,h.v*12),gl.STATIC_DRAW);
  MSH.part=h.ch.map(([v,i],k)=>{const a=gl.createVertexArray();gl.bindVertexArray(a);gl.bindBuffer(gl.ARRAY_BUFFER,MSH.vb);const o=v*12,n=(h.ch[k+1]||[0,h.n])[1]-i;for(const[l,c,t,nr,q]of[[0,3,gl.SHORT,false,0],[1,2,gl.UNSIGNED_BYTE,false,6],[2,3,gl.BYTE,true,8]]){gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,c,t,nr,12,o+q)}
-  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,u8.slice(h.v*12+i*2,h.v*12+(i+n)*2),gl.STATIC_DRAW);gl.bindVertexArray(null);return[a,n]});
+  const ib=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,u8.slice(h.v*12+i*2,h.v*12+(i+n)*2),gl.STATIC_DRAW);gl.bindVertexArray(null);return[a,n,ib]});
  // ---- the sky: stars, a ringless giant, the planet with land, seas, clouds and its air ----
  MSH.sky=mshProg(`layout(location=0)in vec2 aP;out vec2 vP;void main(){vP=aP;gl_Position=vec4(aP,1.,1.);}`,`in vec2 vP;out vec4 o;uniform vec3 uR,uU,uF,uSun;uniform vec2 uTan;uniform float uH,uRoll,uT,uDim;
 #define RP 2600.
@@ -45,17 +45,17 @@ void main(){vec3 d=normalize(uF+uR*vP.x*uTan.x+uU*vP.y*uTan.y);vec3 c=stars(d)*u
  MSH.hull=mshProg(MV,`in vec3 vS,vN,vW;in float vA;flat in int vM;out vec4 o;uniform vec3 uCam,uSun;uniform mat4 uSM;uniform sampler2D uC,uNr;uniform highp sampler2DShadow uSh;uniform float uT;
 ${MSH_N}
 void main(){vec3 N=normalize(vN),V=normalize(uCam-vW),bl=pow(abs(N),vec3(5.));bl/=bl.x+bl.y+bl.z;vec3 p=vS/.4,p2=vS/2.06+.37;float dist=length(uCam-vW);
- vec2 ux=p.zy,uy=p.xz,uz=p.xy;vec3 cx=texture(uC,ux).rgb,cy=texture(uC,uy).rgb,cz=texture(uC,uz).rgb,c=cx*bl.x+cy*bl.y+cz*bl.z,cL=texture(uC,p2.zy).rgb*bl.x+texture(uC,p2.xz).rgb*bl.y+texture(uC,p2.xy).rgb*bl.z;
+ vec2 ux=p.zy,uy=p.xz,uz=p.xy;vec3 cx=texture(uC,ux).rgb,cy=texture(uC,uy).rgb,cz=texture(uC,uz).rgb,c=cx*bl.x+cy*bl.y+cz*bl.z,cL=${SMALL?'vec3(.5)':'texture(uC,p2.zy).rgb*bl.x+texture(uC,p2.xz).rgb*bl.y+texture(uC,p2.xy).rgb*bl.z'};
  vec2 nx=texture(uNr,ux).xy*2.-1.,ny=texture(uNr,uy).xy*2.-1.,nz=texture(uNr,uz).xy*2.-1.;vec3 n=N;n+=(vec3(0.,nx.yx)*bl.x+vec3(ny.x,0.,ny.y)*bl.y+vec3(nz,0.)*bl.z)*.8;
- {vec2 a=texture(uNr,p2.zy).xy*2.-1.,b_=texture(uNr,p2.xz).xy*2.-1.,c_=texture(uNr,p2.xy).xy*2.-1.;n+=(vec3(0.,a.yx)*bl.x+vec3(b_.x,0.,b_.y)*bl.y+vec3(c_,0.)*bl.z)*.9;}n=normalize(n);
+ ${SMALL?'':'{vec2 a=texture(uNr,p2.zy).xy*2.-1.,b_=texture(uNr,p2.xz).xy*2.-1.,c_=texture(uNr,p2.xy).xy*2.-1.;n+=(vec3(0.,a.yx)*bl.x+vec3(b_.x,0.,b_.y)*bl.y+vec3(c_,0.)*bl.z)*.9;}'}n=normalize(n);
  float in_=vM==3||vM==6?1.:0.;
- float big=fb(vS*vec3(.35,.9,.9),4),st=fb(vec3(vS.x*.5,vS.y*6.,vS.z*6.),4);float al=(c.r*.62+.06)*(.70+.65*cL.r)*(.75+.5*big)*mix(1.,.72,smoothstep(.45,.7,st));vec3 b=al*(vM==0?vec3(.40,.405,.42):vM==1?vec3(.55,.52,.47):vM==2?vec3(.17,.17,.18):vM==5?mix(vec3(.36,.29,.17),vec3(.20,.31,.28),smoothstep(.42,.62,big)):vec3(.36,.34,.32));
+ float big=fb(vS*vec3(.35,.9,.9),${SMALL?2:4}),st=fb(vec3(vS.x*.5,vS.y*6.,vS.z*6.),${SMALL?2:4});float al=(c.r*.62+.06)*(.70+.65*cL.r)*(.75+.5*big)*mix(1.,.72,smoothstep(.45,.7,st));vec3 b=al*(vM==0?vec3(.45,.44,.41):vM==1?vec3(.55,.52,.47):vM==2?vec3(.17,.17,.18):vM==5?mix(vec3(.36,.29,.17),vec3(.20,.31,.28),smoothstep(.42,.62,big)):vec3(.36,.34,.32));
  vec3 wn=vec3(n.x,n.z,-n.y),gn=vec3(N.x,N.z,-N.y);vec4 s=uSM*vec4(vW+gn*14.,1.);vec3 q=s.xyz*.5+.5;float sh=0.;for(int i=0;i<4;i++)sh+=texture(uSh,vec3(q.xy+vec2(i&1,i>>1)*.0004-.0002,q.z-.0006));sh*=.25;if(in_>.5)sh*=smoothstep(34.,40.,vS.x);
  float d=max(dot(wn,uSun),0.)*sh*smoothstep(-.02,.12,dot(gn,uSun)),ao=vA*vA;vec3 amb=mix(vec3(.30,.27,.46)*.62,vec3(.05,.05,.09),smoothstep(-.7,.5,wn.y));
  vec3 H=normalize(uSun+V);float sp=pow(max(dot(wn,H),0.),34.)*d;vec3 r=b*(d*vec3(4.4,3.9,3.5)+amb*ao*1.5)+sp*vec3(1.,.85,.7)*.22*(.4+c.r);
  r+=b*in_*vec3(1.,.60,.28)*(.25+vA)*(.5+3.2*pow(.5+.5*cos((vS.x-39.74)*8.7266),5.));                       // lamplight in the tunnel
  float far=smoothstep(1200.,5000.,dist);vec3 cell=floor(vS*14.);float hl=h3(cell+3.);vec3 lamp=vec3(1.,.72,.40);
- if(vM<2&&in_<.5)r+=lamp*(smoothstep(.10,.5,c.g)*1.5*step(.35,h3(floor(p*2.)))+far*step(.9975,hl)*smoothstep(.5,.1,length(fract(vS*14.)-.5))*.9);
+ if(vM<2&&in_<.5)r+=lamp*(smoothstep(.10,.5,c.g)*1.5*step(.35,h3(floor(p*2.)))+far*step(.994,hl)*smoothstep(.5,.1,length(fract(vS*14.)-.5))*.9);
  if(in_>.5)r+=lamp*smoothstep(.10,.5,c.g)*1.4;if(vM==4){ // the windows are walls of rooms: storeys and bays, some dark; close by each has its own light
   vec2 w=abs(N.x)>.6?vS.yz:vS.xz;vec2 g=w*vec2(41.6,27.),i=floor(g),f=abs(fract(g)-.5);float px=dist*.0009*27./400.,k=smoothstep(.46,.36,f.x)*smoothstep(.42,.30,f.y);k=mix(k,.42,smoothstep(.35,1.6,px));
   float on=h3(vec3(i,3.)),lv=mix(on<.34?.05:.35+on,.62,smoothstep(.6,2.2,px)),zone=.35+.9*smoothstep(.3,.7,fb(vec3(w*1.7,1.),3));vec3 hu=mix(vec3(1.,.62,.28),vec3(1.,.84,.60),h3(vec3(i,7.)));r=hu*(k*lv*zone*1.9+.03);if(vS.x>26.&&vS.x<40.4&&length(vS.yz)<3.3)r=vec3(1.,.78,.48)*1.1;}
@@ -73,14 +73,14 @@ const mMul=(A,B)=>{const o=new Float32Array(16);for(let c=0;c<4;c++)for(let r=0;
 function mshView(e,look,roll){const F=zhN(vSub(look,e));let R=zhN(vX(F,[0,1,0])),U=vX(R,F);const c=Math.cos(roll),s=Math.sin(roll);[R,U]=[R.map((v,i)=>v*c+U[i]*s),U.map((v,i)=>v*c-R[i]*s)];return{F,R,U,V:[R[0],U[0],-F[0],0,R[1],U[1],-F[1],0,R[2],U[2],-F[2],0,-vDot(R,e),-vDot(U,e),vDot(F,e),1]}}
 const mshLens=(t,a,n,f)=>[1/(t*a),0,0,0,0,1/t,0,0,0,0,(f+n)/(n-f),-1,0,0,2*f*n/(n-f),0];
 // what the sun sees of the mothership, once: it never turns
-function mshShade(sun){const V=mshView([-4600+sun[0]*16000,900+sun[1]*16000,sun[2]*16000],[-4600,900,0],0),w=9600,o=[1/w,0,0,0,0,1/w,0,0,0,0,-2/32000,0,0,0,-1,1],n=SMALL?2048:4096;MSH.SM=mMul(o,V.V);const t=MSH.sm=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.DEPTH_COMPONENT24,n,n,0,gl.DEPTH_COMPONENT,gl.UNSIGNED_INT,null);
+function mshShade(sun){const V=mshView([-5800+sun[0]*18000,900+sun[1]*18000,sun[2]*18000],[-5800,900,0],0),w=11400,o=[1/w,0,0,0,0,1/w,0,0,0,0,-2/36000,0,0,0,-1,1],n=SMALL?1024:4096;MSH.SM=mMul(o,V.V);const t=MSH.sm=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.DEPTH_COMPONENT24,n,n,0,gl.DEPTH_COMPONENT,gl.UNSIGNED_INT,null);
  for(const[a,b]of[[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE],[gl.TEXTURE_COMPARE_MODE,gl.COMPARE_REF_TO_TEXTURE],[gl.TEXTURE_COMPARE_FUNC,gl.LEQUAL]])gl.texParameteri(gl.TEXTURE_2D,a,b);
  const f=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,f);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.TEXTURE_2D,t,0);gl.drawBuffers([gl.NONE]);gl.viewport(0,0,n,n);gl.enable(gl.DEPTH_TEST);gl.depthMask(true);gl.clear(gl.DEPTH_BUFFER_BIT);gl.disable(gl.CULL_FACE);gl.useProgram(MSH.dep.p);gl.uniformMatrix4fv(MSH.dep.u.uVP,false,MSH.SM);for(const[a,c]of MSH.part){gl.bindVertexArray(a);gl.drawElements(gl.TRIANGLES,c,gl.UNSIGNED_SHORT,0)}gl.bindVertexArray(null);gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.deleteFramebuffer(f)}
 // ---- the shots: where the camera is, what it looks at, the Hammer's pose, how high (km), heat of the air 0..1, shaking 0..1 ----
 const mshJ=(t,f,s)=>Math.sin(t*f+s)*.6+Math.sin(t*f*2.3+s*1.7)*.4;
 function mshShot(t){const C=MSH.cut,sunS=zhN([.62,.40,.68]),still=[0,0,0,0];
- if(t<C[0]){const u=t/C[0];return{n:0,e:[7600-900*u,3000-300*u,7600-500*u],look:[-1500-300*u,150,0],fov:.62,roll:-.05+.03*u,near:60,far:40000,h:420,roll0:.2+t*.0006,sun:sunS,ship:1,far_:1,q:{p:[3300,-70,1036],yaw:0,pitch:0,roll:0,main:.4},tl:1.35,th:.45,shake:0}}
- if(t<C[1]){const u=t-C[0],D=C[1]-C[0],k=plS(.2,3.6,u),x=3950+70*u+26*u*u;return{n:0,e:[6900-40*u,160-15*u,2050-60*u],look:vMix([3900,3300,300],[4250,-60,900],k),fov:.62,roll:.04-.03*k,near:8,far:40000,h:420,roll0:.203+t*.0006,sun:sunS,ship:1,q:{p:[x,-70+3*u,1036-4*u],yaw:0,pitch:.02,roll:0,main:Math.min(1,.5+u*.12)},tl:1.35,th:.45,shake:0}}
+ if(t<C[0]){const u=t/C[0];return{n:0,e:[6900-1000*u,2700-300*u,7300-450*u],look:[-2000-300*u,150,-300],fov:.62,roll:-.05+.03*u,near:60,far:40000,h:420,roll0:.2+t*.0006,sun:sunS,ship:1,far_:1,q:{p:[3300,-70,1036],yaw:0,pitch:0,roll:0,main:.4},tl:1.35,th:.45,shake:0}}
+ if(t<C[1]){const u=t-C[0],D=C[1]-C[0],k=plS(-.6,4.4,u),x=3950+70*u+26*u*u;return{n:0,e:vMix([-1400,1700,5900],[6500,120,2750],k),look:vMix([-3900,500,1500],[4200,-40,950],k),fov:.62,roll:.07-.06*k,near:8,far:40000,h:420,roll0:.203+t*.0006,sun:sunS,ship:1,q:{p:[x,-70+3*u,1036-4*u],yaw:0,pitch:.02,roll:0,main:Math.min(1,.5+u*.12)},tl:1.35,th:.45,shake:0}}
  if(t<C[2]){const u=t-C[1],D=C[2]-C[1],x=3850+75*u+9*u*u,q={p:[x,-46-1.6*Math.max(0,u-3)**2,1212+6*u],yaw:-.03*u,pitch:-.03*Math.max(0,u-2.5),roll:.10*plS(2,5,u),main:Math.min(1,.45+.13*u)},f=plS(3.6,5.6,u);
   return{n:1,e:[4205+16*u,-76+3*u,1278+4*u],look:vMix([q.p[0],q.p[1]+4,q.p[2]],[q.p[0]+20,q.p[1]-34,q.p[2]-10],f),fov:.52,roll:.05-.07*f,near:1.2,far:20000,h:420,roll0:.205,sun:sunS,ship:1,q,tl:1.35-.25*f,th:.5,shake:.12*Math.exp(-(((x-4230)/60)**2))}}
  if(t<C[3]){const u=t-C[2],D=C[3]-C[2],k=u/D,sh=.12+.55*k*k,q={p:[0,0,0],yaw:0,pitch:.30+.03*mshJ(t,3.1,1)*k,roll:.07*mshJ(t,2.3,4)*k,main:0};
@@ -90,6 +90,8 @@ function mshShot(t){const C=MSH.cut,sunS=zhN([.62,.40,.68]),still=[0,0,0,0];
  const u=t-C[4],D=MSH.len-C[4],k=u/D,q={p:[0,1.2*mshJ(t,3.1,0)*(1-k),1.0*mshJ(t,2.7,3)],yaw:.02*mshJ(t,1.9,2),pitch:-.20+.34*plS(1.4,D,u)+.05*mshJ(t,3.7,1),roll:.14*mshJ(t,2.2,6)*(1-.5*k),main:0};
  return{n:4,e:[-39+8*k,10+4*k,-26-10*k],look:[9,1-3*k,0],fov:.52,roll:.07*mshJ(t,1.1,2),near:.6,far:1400,h:11-9*k,roll0:1.18+t*.005,sun:zhN([-.42,.42,.80]),q,tl:.5-.9*k,th:.25+.85*plS(1.2,3,u),heat:.35*(1-plS(0,1.1,u)),V:zhN([.90,-.43,0]),shake:.55*(1-.5*k),cloud:1}}
 // ---- one picture ----
+// on phones everything it holds is given back when the opening is over: about 60 MB. Another new game there starts over the landing place
+function mshFree(){if(!SMALL||!MSH.part)return;const D=(t)=>t&&gl.deleteTexture(t);D(MSH.sm);(TXR.tex.mother||[]).forEach(D);TXR.tex.mother=null;gl.deleteBuffer(MSH.vb);for(const[a,,b]of MSH.part){gl.deleteVertexArray(a);gl.deleteBuffer(b)}for(let i=0;i<3;i++){D(ZH.tex['cloud'+i]);delete ZH.tex['cloud'+i]}MSH.part=MSH.vb=MSH.sm=null;MSH.ok=false;MSH.gone=true}
 function mshSprite(k,p,s,c,a,add,ax,l){MSH.sp.push([k,p,s,c,a,add,ax,l])}
 function mshFlame(p,ax,l,h,T){const at=n=>p.map((v,i)=>v+ax[i]*n),j=(T*24+p[2]*3|0)%3;mshSprite('plume'+(j+3)%3,at(l*.5-.1),l*.235,[1,.84,.7],.62*h,1,ax,l*(.95+.1*Math.random()));mshSprite('plume'+(j+4)%3,at(l*.27),l*.1,[1,.9,.78],.5*h,1,ax,l*.55);mshSprite('flash',at(.25),1.5+.09*l,[1,.7,.4],.5*h,1)}
 // things that rush by in the air: sparks of burnt armour, cloud banks. They live in metres round the Hammer
@@ -113,7 +115,7 @@ function mshRender(F,dt){const T=F.t,S_=mshShot(Math.min(T,MSH.len-.001)),A=VW/V
  // the Hammer, with the game's own surface but this sun
  const st=HAM.st;HAM.st={tl:[0,1,2,3].map(i=>S_.tl+(S_.heat>.3?.12*mshJ(T,11+i*2,i):0))};const on=CAM.on;CAM.on=false;for(const k in TXR.q)TXR.q[k].n=0;hamPut(q);mshAnvil(q);
  // its sisters in the berths
- if(S_.ship&&!S_.far_)for(let i=0;i<(SMALL?4:10);i++){const a=[-1.31,-1.83,-1.05,-2.09,-.79][i%5],R_=1065+(i>4?-12:0),b={p:[i>4?3014:3590,Math.cos(a)*R_*.97,-Math.sin(a)*R_*1.13],yaw:0,pitch:0,roll:-a+PI,main:0,k:0};hamPut(b);mshAnvil(b)}
+ if(S_.ship&&!S_.far_)for(let i=0;i<(SMALL?1:10);i++){const a=[-1.31,-1.83,-1.05,-2.09,-.79][i%5],R_=1065+(i>4?-12:0),b={p:[i>4?3014:3590,Math.cos(a)*R_*.97,-Math.sin(a)*R_*1.13],yaw:0,pitch:0,roll:-a+PI,main:0,k:0};hamPut(b);mshAnvil(b)}
  CAM.on=on;const keys=['hammera','hammerb','hammerc','hqhull0','hqbay0','hqhull1','hqhull2','hqhull3'],hot=S_.heat||0,u=TXR.u;
  gl.useProgram(TXR.P);gl.uniformMatrix4fv(u.uVP,false,M);gl.uniform3fv(u.uL,S_.sun);gl.uniform3fv(u.uLC,S_.cloud?[2.3,1.9,1.6]:[1.5+hot*.2,1.3,1.12]);gl.uniform3fv(u.uCam,e);gl.uniform3f(u.uFog,.2,.16,.3);const am=S_.ship?.5:S_.cloud?2.6:.9;gl.uniform3f(u.uSky,.13*am,.13*am,.24*am);gl.uniform3f(u.uGnd,.26*am+hot*1.1,.2*am+hot*.42,.3*am+hot*.14);gl.uniform1f(u.uFD,0);gl.uniform1i(u.uPn,0);gl.uniform1f(u._lf,0);gl.uniform1i(u.uC,7);gl.uniform1i(u.uNr,8);gl.uniform1i(u.uM,9);
  const each=n_=>{for(const k of keys){const Q=TXR.q[k],v=TXR.vao[k];if(!Q||!Q.n||!v||n_&&k==='hqbay0')continue;const n=n_?Math.min(n_,Q.n):Q.n;if(!n_)TXR.tex[k.slice(0,-1)].forEach((x,i)=>{gl.activeTexture(gl.TEXTURE7+i);gl.bindTexture(gl.TEXTURE_2D,x)});gl.bindVertexArray(v[0]);gl.bindBuffer(gl.ARRAY_BUFFER,TXR.ib);gl.bufferData(gl.ARRAY_BUFFER,Q.a.subarray(0,n*20),gl.DYNAMIC_DRAW);gl.drawArraysInstanced(gl.TRIANGLES,0,v[1],n)}gl.bindVertexArray(null)};each();

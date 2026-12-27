@@ -1143,3 +1143,10 @@ Asked for by the user: "too close to a Heighliner - cross it with Nostromo and W
 - The hull shader makes the windows: storeys and bays with lights of their own, blended to an even glow far away. The hull tile is used twice, at 160 m and at 825 m.
 - MSH.len is 28 s with one more shot (MSH.cut), so everything over the ground comes 3 s later. Times there count from F.sp / MSH.len, never from F.t.
 - mshAnvil(q) puts the HQ's own parts into the Hammer's hold in space and in the air. The Anvil's doors stayed open during the landing because their time was counted from F.t; fixed.
+
+## The mothership, third design, and phones (v2.91)
+Asked for by the user: "mix what you have with the two things I mentioned" (the armoured barrel of v2.88 with the Nostromo and a cathedral ship), "Closest to nostromo". The opening had also stopped iPhones: the page loaded anew over and over, most likely out of memory (not proven; v2.90 was the quick fix).
+- models/mothership/mothership.py: 1 unit = 400 m, about 21 km long, mouth at x = XM (40.5). `pack <js> lite` makes the light version for phones (js/99-mothership-lite.js, 69k triangles against 177k). Change the shape, then pack both. A count that differs in LITE (NR, the points of a ring) must be used in the angle too.
+- The first shot is the whole ship, the second flies along its left side to the mouth. The shadow map covers 11.4 km each way around [-5800,900,0].
+- On SMALL: shadow map 1024, one sister ship, a plainer hull shader, and mshFree() gives everything back when the opening is over. A second new game on the same page then starts over the landing place (MSH.gone).
+- Crash mark (hamMark, 'fs-intro' in localStorage): set while the opening runs, taken away at its end or on pagehide. One crash: the next start leaves out the space part. Two: no opening. HAM_MV is part of the mark; raise it when the opening changes much, so that everyone gets another try.
