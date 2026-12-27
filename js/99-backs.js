@@ -39,7 +39,7 @@ function bkFight(d,dt){const f=bkFoe(d);if(!f)return false;const[t,s]=f;d._j=nul
 {const _o=cwOne;cwOne=function(d,dt){if(!bkHas(d,'gun'))return _o(d,dt);d.mg=d.mg||0;bkGun(d,dt);
   if(d.ord||d.mg<=0&&!(inv.am>0)||d.e<=0){return _o(d,dt)}
   // out of rounds or, in a quiet moment, short of them: to the HQ
-  const foe=bkFoe(d);if(d.mg<=0||!foe&&!d._j&&!d.ld&&d.mg<BKN.mag*.6&&inv.am>0||d._rl8){d._rl8=1;bkPower(d,dt);d._j=null;d._s='fetching ammo';if(cwAtHQ(d,dt)){d.v=0;if((d._ld=(d._ld||0)+dt)>.5){d._ld=0;const n=Math.min(BKN.mag-d.mg,inv.am||0);inv.am-=n;d.mg+=n;d._rl8=0;if(n)cwPop(d,'am',1);cwStop(d)}}return}
+  const foe=bkFoe(d);if(d.mg<=0||!foe&&(!d._j||d._j.t==='park')&&!d.ld&&d.mg<BKN.mag*.6&&inv.am>0||d._rl8){if(!d._rl8){d._rl8=1;cwStop(d)}bkPower(d,dt);d._j=null;d._s='fetching ammo';if(cwAtHQ(d,dt)){d.v=0;if((d._ld=(d._ld||0)+dt)>.5){d._ld=0;const n=Math.min(BKN.mag-d.mg,inv.am||0);inv.am-=n;d.mg+=n;d._rl8=0;if(n)cwPop(d,'am',1);cwStop(d)}}return}
   if(foe&&d.e>.12){if(d.ld&&!d._fg)cwStop(d);d._fg=1;d._fl=0;bkPower(d,dt);if(bkFight(d,dt))return}else if(d._fg){d._fg=0;cwStop(d)}
   _o(d,dt)};
  // the first lines of cwOne: charge, and mending itself in peace

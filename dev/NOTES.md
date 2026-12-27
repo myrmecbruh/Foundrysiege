@@ -1150,3 +1150,13 @@ Asked for by the user: "mix what you have with the two things I mentioned" (the 
 - The first shot is the whole ship, the second flies along its left side to the mouth. The shadow map covers 11.4 km each way around [-5800,900,0].
 - On SMALL: shadow map 1024, one sister ship, a plainer hull shader, and mshFree() gives everything back when the opening is over. A second new game on the same page then starts over the landing place (MSH.gone).
 - Crash mark (hamMark, 'fs-intro' in localStorage): set while the opening runs, taken away at its end or on pagehide. One crash: the next start leaves out the space part. Two: no opening. HAM_MV is part of the mark; raise it when the opening changes much, so that everyone gets another try.
+
+## The Droneworks, the tier 2 drones and modules on backs (v2.92)
+- [gospel] (user, Dec 26 and 27): the name in one word, its shape (14 slots, bottom 2x3, upper 2x4, the overhang is the back), looks: Droneworks B (sleek shell, turbine in the slanting back), Journeyman A, Salamander C, Pig A; one visible item per claw; modules on the drones' backs dictate what a drone does, armed ones fight, unarmed ones run. All numbers, prices, which module fits where and what each one does are [slop].
+- js/99-tier2.js: kinds `salam`, `journ`, `pig` in CWT, their recipes in CWT[k].rec (not in REC). T2 holds the joints of each. t2Part draws one that is still being built.
+- js/99-works.js: module `works`, rule `gate`. b.dw is the kind it builds (saved, in BP_SET). It drives the finished one out itself (wkExit) and never puts a drone into its storage. 1x2x1 frames hold it, both ways round.
+- js/99-backs.js: BK_AT the decks (the Imp has none; under .2 m half width = small), BKM the modules a drone can wear. d.bw is what the player wants, d.bk what is on it; the change happens at the HQ out of its stock. Jobs `fit` and `mend` go through cwThink/cwJob. A gun is a stand-in d._g with a turret's fields, so gun(), gunTilt and the muzzle flashes work on it. cwT(d) returns changed numbers for battery and beacon: always ask cwT(d), not CWT[d.k].
+- A new top-level const must not share a name with one in another file (WK is js/52-sound-works.js): the whole file is dropped with an empty error.
+- /?all&built switches drones off (CW_OFF); tests of drones use /?all.
+- Tests: dev/works-test.js, dev/backs-test.js (each also makes pictures), dev/tier2-shots.js. dev/icons.mjs needs all textures loaded, or late models come out in their old shape or blank.
+- Art: models/drone (works_game.py, tier2_game.py, letters W and S of run_all.py).
