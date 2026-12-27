@@ -38,7 +38,7 @@ const TXL={on:false,all:/[?&]all\b/.test(location.search),n:0,v:0,busy:0,q:[],j:
 try{TXL.sv=localStorage.getItem('fs-save1')||''}catch(e){}
 function txLate(name,f){if(TXL.all)return txWait(f());TXL.n++;const j=TXL.j[name]={name,f,st:0};TXL.q.push(j);if(TXL.on)txNext()}
 function txRun(j){j.st=1;TXL.busy++;Promise.resolve().then(j.f).catch(e=>console.error('late files:',e)).then(()=>{j.st=2;TXL.busy--;TXL.n--;TXL.v++;txNext()})}
-function txNext(){while(TXL.busy<2){const j=TXL.q.shift();if(!j)return;if(!j.st)txRun(j)}}
+function txNext(){if(TXL.hold)return;while(TXL.busy<2){const j=TXL.q.shift();if(!j)return;if(!j.st)txRun(j)}}
 function txWant(k){if(!TXL.on)return;const j=TXL.j[TXL.of[k]||k];if(j&&!j.st)txRun(j)}
 function txSet(name,f,keys=[name]){if(TXL.first.has(name)||keys.some(k=>TXL.sv.includes('"'+k+'"')))txWait(f());else txLate(name,f)}
 function txLateJs(src,f){txLate(src,()=>txRetry(()=>new Promise((ok,no)=>{const e=document.createElement('script');e.src=src;e.onload=ok;e.onerror=()=>{e.remove();no(new Error('missing '+src))};document.head.appendChild(e)}).then(()=>TXL.turn()).then(f),src))}
