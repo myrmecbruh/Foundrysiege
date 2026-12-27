@@ -9,7 +9,7 @@ else if(k==='pipe'){dim=[1.7,1,.5];draws.push([FLK.p_elbow,[1,0,0,0,0,1,0,1,0,.2
 // the Conveyor lift: rails, blades and head as they stand at a port 2 m up, moved into the picture's corner
 else if(k==='lift'){dim=[1,.75,2.45];const _p=txPut,_l=lfPiece,b={x:0,y:0,up:0,t:'fr5',fw:1,fh:1,mods:[]},m={k:'out',vx:[[0,1,2]],face:1,lift:2},l=portLane(b,m);txPut=(q,B)=>draws.push([q,B.slice()]);lfPiece=(q,B)=>{if(B[10]<1.9)draws.push([q,B.slice()])};TXG=1;try{lfDraw(b,m,0)}finally{txPut=_p;lfPiece=_l;TXG=0}
  for(const d of draws){d[1][9]-=l[0];d[1][11]-=l[1]-.1}}
-else{const key=txName(k),v=TXV[k];dim=[0,1,2].map(i=>Math.max(...v.map(c=>c[i]))+1);for(const s of['0','1'])if(TXR.vao[key+s])draws.push([key+s,[1,0,0,0,0,1,0,1,0,0,0,0]]);
+else{const key=txName(k),v=TXV[k];dim=[0,1,2].map(i=>Math.max(...v.map(c=>c[i]))+1);for(const s of k==='lab'?['0','1','2','3']:['0','1'])if(TXR.vao[key+s])draws.push([key+s,[1,0,0,0,0,1,0,1,0,0,0,0]]);
  if(k==='works')draws[1][1]=wkRotor(draws[1][1]);
  // the ones that rise out of their frame (99-popup.js) are shown out, the Drone bay with its drone on it
  if(PU.N[k]){draws=[];dim[2]+={radar:1.25,dish:.75,bay:.95}[k]||PU.up[k];const _p=txPut,_u=puP;txPut=(q,B)=>draws.push([q,B.slice()]);puP=()=>1;TXG=1;try{puDraw({x:0,y:0,cx:1,cy:1,up:0,t:'fr1',fw:1,fh:1,mods:[],st:{},npf:0},{k,vx:v,_a:${+(rest[1]||3.9)}},0,[1,0,0,0],true)}finally{txPut=_p;puP=_u;TXG=0}}}

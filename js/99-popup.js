@@ -1,4 +1,4 @@
-// ---------- modules that rise out of the frame (v3.02) ----------
+// ---------- modules that rise out of the frame (v3.03) ----------
 // The user's rules [gospel, Dec 27]: the modules that need the open sky pop up while they are powered and active and tuck fully into the frame the rest of the time; whatever moves stays over the frame's own footprint;
 // every base holds on to the frame; no two modules share a lift. Looks and lifts are the user's picks. What counts as active, the times and the pause before a turret fires are Claude's [slop].
 // Active: turrets when loaded and an enemy is within reach + PU.far tiles, the drone bay while its drone is about to leave, out or landing (it charges tucked away), dish and bed while they work, radar and relay as long as they have power.

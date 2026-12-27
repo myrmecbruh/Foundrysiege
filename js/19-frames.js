@@ -25,10 +25,12 @@ const MODS=Object.keys(MOD),WORK={drill:1,furnace:1,press:1,drawer:1,gencore:1,g
  for(const k of MODS){const out=[],keys=new Set();for(const s of seqs){let vs=MOD[k].v.map(v=>s.reduce((a,f)=>f(a),v));const m=[0,1,2].map(i=>Math.min(...vs.map(v=>v[i])));vs=vs.map(v=>v.map((x,i)=>x-m[i]));vs.sort((a,b)=>a[2]-b[2]||a[1]-b[1]||a[0]-b[0]);const key=JSON.stringify(vs);if(!keys.has(key)){keys.add(key);out.push(vs)}if(out.length>=24)break}MOD[k].or=out}})();
 const fdim=b=>[2*b.fw,2*b.fh,2*FR[b.t].H];
 function fOcc(b){const o=new Map();for(const m of b.mods)for(const v of m.vx)o.set(v.join(),m);return o}
+// null, or why a module can't be built yet: {s: a word for its button, t: the sentence}. The Lab adds its own locks (99-research.js)
+let modLock=k=>{const t=MOD[k].tier||1;return t>tier?{s:'Tier '+t,t:'Locked — reach tier '+t}:null};
 // place-check: returns reason string or null
 function modFit(b,k,vx,face){const[nx,ny,nz]=fdim(b),M=MOD[k],occ=fOcc(b),set=new Set(vx.map(v=>v.join()));
  for(const v of vx){if(v[0]<0||v[1]<0||v[2]<0||v[0]>=nx||v[1]>=ny||v[2]>=nz)return 'Does not fit inside the frame';if(occ.has(v.join()))return 'Slots taken'}
- if((M.tier||1)>tier)return 'Locked — reach tier '+M.tier;
+ const lk=modLock(k);if(lk)return lk.t;
  const outer=v=>v[0]===0||v[1]===0||v[0]===nx-1||v[1]===ny-1||v[2]===nz-1;
  if(M.rule==='bottom'){if(vx.some(v=>v[2]!==0))return 'Must be on the bottom layer';if(k==='drill'&&(b.sto||!vx.every(v=>ore.get((b.y+(v[1]>>1))*W+b.x+(v[0]>>1)))))return 'The whole drill must sit directly over an ore node'}
  if(M.rule==='top'&&Math.max(...vx.map(v=>v[2]))!==nz-1)return 'Its top must be the frame\'s top layer';

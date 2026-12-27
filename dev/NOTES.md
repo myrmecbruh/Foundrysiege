@@ -1221,7 +1221,17 @@ The user asked for "6 options for the mothership" and "procedural textures so th
 - Shine is one GGX highlight of the sun plus a faint mirror of planet and sky.
 - models/mothership/options.py makes B to F (`opt=B`), all with the same barrel and mouth, so that the shots fit. PAL holds the hull's colours; they go into the data file (h.pal, without it MSH_PAL). When one is picked: pack it and its lite version, look at the first two shots.
 
-## Modules that rise out of the frame (v3.02)
+## The Lab and research (v3.02)
+[gospel] (user, Dec 27): "Probably a mix of all 3. Bring stuff from ruins to lab, unlock themed packages of a few upgrades together"; the plan with 16 packages was picked on a card; its 12 slots are from the shape editor; look: "Microscope arm from B. Coil column from A. Take sled column from A and extend the tunnel out further, and keep tunnel integrated with main box body". What is in which package, costs, times, power and the free pick per tier are [slop].
+- js/99-research.js: LBP is the list of packages (theme, tier, modules, equipment, fitted parts, bonus). Names of things that aren't in the game yet may stand there; they join when they are, also for players who did the package before. A package with nothing in it is hidden and gives no artifact.
+- New module, piece of equipment or fitted part: name it in a package, or leave it free. Pieces of equipment nobody names go to `hands`.
+- Whether a module can be built is asked with modLock(k) (19-frames.js), a fitted part with upLock(k) (98-upgrades.js). Never compare MOD[k].tier yourself.
+- Ruins hand out artifacts for themes that still have packages (lbWant). ruStudy is gone, RU.st is only read from old saves; those are turned over in lbOld and keep all they had (LB.keep).
+- Playing together: LB is one key of NT_W and only the host changes it. A guest's doings go through lbSend(what, ...) to NT_DO.lb; lbStep runs in ntGuest too.
+- Model: js/99-lab-data.js (lab0 fixed, lab1 sled, lab2 lenses, lab3 column head), made by models/lab (README there). The sled carries the find's own model.
+- The tests' /?all has no research locks, /?all&lab has them. Tests: dev/research-test.js, dev/net-test.js.
+
+## Modules that rise out of the frame (v3.03)
 [gospel] (user, Dec 27): the modules that need the open sky pop up "when powered and active" and tuck in the rest of the time; every module stays inside its frame's footprint at all times, because frames stand side by side; lifts are heavy, closed, believable, and no two modules share one. Looks picked by the user: gun C, flame A, radar C, relay B, bay A, bed B, arc A with jackets that turn like screws, dish B. What counts as active, all times and the pause before firing are [slop].
 - js/99-popup.js; its header has the rules. puP(b, m) is how far one is out (0 to 1), worked out from the game's clock when asked, never saved or sent. puUp says whether a turret may fire. Settings in PU.
 - Turrets rise when loaded and an enemy is within reach + 10 tiles; then they need 1.2 to 1.3 s before the first shot. Tests that count damage must wait for that (see dev/flash-test.js).

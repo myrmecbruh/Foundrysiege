@@ -1,4 +1,4 @@
-// modules that rise out of the frame (v3.02): tucked away and up when they should, always over their frame, turrets hold their fire until they are up. usage: node dev/popup-test.js [game dir] [screenshot prefix]
+// modules that rise out of the frame (v3.03): tucked away and up when they should, always over their frame, turrets hold their fire until they are up. usage: node dev/popup-test.js [game dir] [screenshot prefix]
 const {chromium}=require('playwright'),fs=require('fs'),path=require('path'),http=require('http');const dir=path.resolve(process.argv[2]||'.'),shot=process.argv[3];
 const T={'.html':'text/html','.js':'text/javascript','.css':'text/css','.webp':'image/webp','.png':'image/png','.jpg':'image/jpeg','.mp3':'audio/mpeg'};
 const srv=http.createServer((q,r)=>{let u=decodeURIComponent(q.url.split('?')[0]);if(u==='/')u='/index.html';fs.readFile(path.join(dir,u),(e,d)=>{if(e){r.writeHead(404);r.end();return}r.writeHead(200,{'content-type':T[path.extname(u)]||'text/plain'});r.end(d)})}).listen(0,async()=>{

@@ -60,11 +60,10 @@ const NT_W={deliv:[()=>deliv,v=>deliv=v],tier:[()=>tier,v=>tier=v],pollution:[()
  liquid:[()=>LQ.L.map(({x,y,n,at,h})=>({x,y,n,at,h})),v=>{const fl=LQ.L.filter(q=>q.f>0);LQ.L=fl.concat(v.filter(q=>!fl.some(o=>o.x===q.x&&o.y===q.y)&&!ntTook(ntTk('l',q.x,q.y))).map(q=>({...q,f:0})))}],
  heaps:[()=>CW.P.map(({x,z,l,it})=>({x,z,l,it})),v=>{CW.P=v.filter(h=>h.it&&!ntTook(ntTk('h',h.x,h.z)))}],
  mines:[()=>GR.m.map(({x,z,t})=>({x:Math.round(x*100)/100,z:Math.round(z*100)/100,t:t>0?1:0})),v=>grMines(v)],
- ruins:[()=>({got:RU.got,seen:RU.seen,n:RU.n,giv:RU.giv,art:RU.art,st:RU.st,thr:RU.thr}),v=>{const art=ntJ(RU.art);for(const k of['got','seen','giv'])Object.assign(RU[k],v[k]);for(const k in v.n)RU.n[k]=Math.max(RU.n[k]||0,v.n[k]);RU.thr=Math.max(RU.thr,v.thr||0);RU.st=v.st;RU.art=v.art||{};if(ntJ(RU.art)!==art)ruBoons();ntLearn()}],
+ ruins:[()=>({got:RU.got,seen:RU.seen,n:RU.n,giv:RU.giv,art:RU.art,st:RU.st,thr:RU.thr}),v=>{const art=ntJ(RU.art);for(const k of['got','seen','giv'])Object.assign(RU[k],v[k]);for(const k in v.n)RU.n[k]=Math.max(RU.n[k]||0,v.n[k]);RU.thr=Math.max(RU.thr,v.thr||0);RU.st=v.st;RU.art=v.art||{};if(ntJ(RU.art)!==art)ruBoons()}],
+ lab:[()=>({done:LB.done,cur:LB.cur&&{...LB.cur,p:Math.floor(LB.cur.p*100)/100},in:LB.in,out:LB.out,used:LB.used,keep:LB.keep,pod:LB.pod}),v=>{for(const k of['done','in','out','keep'])LB[k]=v[k]||{};LB.cur=v.cur&&LBP[v.cur.k]?v.cur:null;if(LB.cur)LB.cur.have=LB.cur.have||{};LB.used=v.used||0;LB.pod=v.pod?1:0;lbSync();lastInfo='';bm.h=''}],
  ending:[()=>END,v=>{const w=[END.dead,...END.w.map(h=>h>0)].join(),fit={...END.fit};for(const k in END)if(!(k in v))delete END[k];Object.assign(END,v);if(Object.keys(fit).length)END.fit={...fit,...v.fit};if([END.dead,...END.w.map(h=>h>0)].join()!==w){coreMake();if(!coreWells())CORE.open=0}else for(const q of CORE.p)q.hp=q.core===1?END.hp:END.w[q.i]}],
  terr:[()=>{const st={};for(const k in TR.st){const s=TR.st[k];if(s.dead||s.seen||s.hold||s.hp<1||nests.some(n=>n.terr===k))st[k]={p:s.p,hp:s.hp,thr:s.thr,hold:Math.round(s.hold||0),seen:s.seen,dead:s.dead}}return{t0:TR.t0,xt:TR.xt,st}},v=>{TR.t0=v.t0;TR.xt=v.xt||0;let fall=false;for(const k in v.st){const s=TR.st[k]=TR.st[k]||{hp:1,hold:0},was=s.dead;for(const i in v.st[k])if(v.st[k][i]!==null||i==='p')s[i]=v.st[k][i];if(s.dead&&!was)fall=true}if(fall)TR.t=0}]};
-// a recipe found by one is known to all
-function ntLearn(){while(Object.keys(EQ.kn).length<eqDue()&&eqLearn());eqBench()}
 // ---------- the host: what is new since the last message ----------
 const NT_CK=['id','k','l','hp','ld','ord','mods','mg','pri'];
 // the modules on a drone's back, without what only counts on the host (acc)
@@ -141,7 +140,8 @@ const NT_DO={
  u(p,k,id,d,src){const t=k==='c'?CORE.p.find(q=>(q.i??-1)===id):k==='t'?TR.p.find(n=>n.terr===id):k==='n'?nests.find(n=>n._n===id):NT.e.get(id);if(t&&!t.dead&&d>0&&d<500)hurt(t,d,typeof src==='string'?src:undefined)},
  o(p,x,y,n){const i=y*W+x,o=ore.get(i);if(!o)return;o.a-=Math.max(0,ntN(n));if(o.a<=0){ore.set(i,null);groundDirty=true}},
  wr(p,x,y){const w=wrecks.get(y*W+x);if(w)clearWreck(w)},
- ta(){taunt()},ru(p,v){for(const k of['got','seen','giv'])Object.assign(RU[k],v[k]);for(const k in v.n)RU.n[k]=(RU.n[k]||0)+ntN(v.n[k]);RU.thr+=ntN(v.thr);if(v.thr)thCalc();ntLearn()},
+ ta(){taunt()},ru(p,v){for(const k of['got','seen','giv'])Object.assign(RU[k],v[k]);for(const k in v.n)RU.n[k]=(RU.n[k]||0)+ntN(v.n[k]);RU.thr+=ntN(v.thr);if(v.thr)thCalc()},
+ lb(p,a,k,n){if(a==='go'&&LBP[k])lbStart(k);if(a==='stop')lbStop(null);if(a==='art'&&ART[k]&&n>0&&n<100)lbTake(k,Math.floor(n));if(a==='stock'&&ART[k]&&inv[k]>0){const q=Math.floor(inv[k]);inv[k]-=q;lbTake(k,q)}if(a==='out'&&ART[k])LB.out[k]=(LB.out[k]||0)+1;if(a==='pod')LB.pod=1},
  fit(p,k){if(!SHP.parts.some(q=>q[0]===k))return;(END.fit=END.fit||{})[k]=1;if(shpFit()===3&&!shpUpNow())hamRise()},
  ha(p,a){if(a==='sheng'&&shpUpNow()&&!shpOn())shpStart();if(a==='shoff'&&shpOn())shpStop();if(a==='shgo'&&shpOn()&&!END.eng)shpFly()}};
 function ntHear(p,m){p.seen=performance.now();
@@ -251,7 +251,7 @@ function ntSim(dt){time+=dt;waveT=Math.max(0,waveT-dt);lfScan();DRV.t-=dt;if(DRV
  drStep(dt);if((CW.t-=dt)<=0){CW.t=.4;CW.pw=pwSources()}if((RD.k-=dt)<=0){RD.k=.25;rdScan()}
  for(const n of nests)if(n.hit>0)n.hit-=dt;for(const n of TR.p)if(n.hit>0&&!nests.includes(n))n.hit-=dt;const c=coreMain(),cd=coreOff(P.x/S,P.z/S);CORE.live=cd<150;if(cd<320)coreAsk(coreLook());CORE.open+=dt;for(const q of CORE.p)if(q.hit>0)q.hit-=dt}
 // a frame on a guest. What is the player's own (moving, picking up, equipment, finding ruins) runs outside the sim, so that it counts
-function ntGuest(dt){if(!NT.up)return;if(!NT.z&&!over){movePlayer(dt);lqStep(dt);if(!CW_OFF)cwPick();eqStep(dt);grOwn(dt);ruLook(dt);if(nearHQ()&&!RU.st)for(const k in ART)if(pack[k]>0&&!RU.art[k]){pack[k]--;if(!pack[k])delete pack[k];inv[k]=(inv[k]||0)+1;break}}
+function ntGuest(dt){if(!NT.up)return;if(!NT.z&&!over){movePlayer(dt);lqStep(dt);if(!CW_OFF)cwPick();eqStep(dt);grOwn(dt);ruLook(dt);lbStep(dt)}
  if(NT.hurt){const d=NT.hurt;NT.hurt=0;hurtPlayer(d)}ntCatch();NT.sim++;try{const q=NT.q;NT.q=[];for(const m of q)ntTake(m);if(!over&&!NT.z){const k=[inv,deliv,wbQ,wbP];inv={...inv};deliv={...deliv};try{for(let i=0;i<speed;i++)ntSim(dt)}finally{[inv,deliv,wbQ,wbP]=k}}}finally{NT.sim--}
  if(NT.eqGot){const k=NT.eqGot;NT.eqGot=null;inv[k]=EQ_L[k].use?2:1;NT.eqOk=1;try{eqTake()}finally{NT.eqOk=0}inv[k]=0}
  if(!NT.z&&!over){if(!RG.wg&&!RG.wl.length)trWarm(1.5);if((TR.t-=dt)<=0){TR.t=.5;trList();trMarks()}}
@@ -283,7 +283,7 @@ const ntOwn=f=>function(){NT.own++;try{return f.apply(this,arguments)}finally{NT
  const _cn=cwNew;cwNew=function(x,z,k){return ntG()?cwDress({id:0,k,x,z,l:0,h:0,hp:1}):_cn.apply(this,arguments)};
  const _cs=cwSet;cwSet=function(d,o){if(ntG()&&!NT.sim)NT.ops.push(['c',d.id,o?ntEnc(o):null]);return _cs.apply(this,arguments)};
  const _q=eqTake;eqTake=function(){if(ntG()&&!NT.eqOk)return;if(ntH())for(const k in NT.eq)if(inv[k]>0){const p=NT.pl.get(NT.eq[k]);delete NT.eq[k];if(p&&p.on){inv[k]=0;NT.ops.push(['eq',k,p.i])}}return _q.apply(this,arguments)};
- lqStep=ntOwn(lqStep);cwPick=ntOwn(cwPick);eqStep=ntOwn(eqStep);ruLook=ntOwn(ruLook);trMarks=ntOwn(trMarks);
+ lbGuest=ntG;lbSend=(...a)=>{if(!ntG())return false;NT.ops.push(['lb',...a]);return true};lqStep=ntOwn(lqStep);cwPick=ntOwn(cwPick);eqStep=ntOwn(eqStep);ruLook=ntOwn(ruLook);trMarks=ntOwn(trMarks);
  const _ha=hqAction;hqAction=function(a){if(ntG()&&/^sh(eng|off|go)$/.test(a)){if(!nearHQ())toast('Get within '+HQ_REACH+' m of the HQ',1);else NT.ops.push(['ha',a]);return}return _ha.apply(this,arguments)};
  // saving is the host's; it keeps what its guests carry
  const _sv=saveGame;saveGame=function(say){if(ntG())return true;return _sv.apply(this,arguments)};const _m=svMake;svMake=function(){const r=_m.apply(this,arguments);for(const k in NT.mem)r.players.push(NT.mem[k]);return r};
