@@ -1136,3 +1136,10 @@ Asked for by the user: a massive mothership, a few shots of entering the atmosph
 - The ground part (99-hammer.js): hamUpW(t) is the path, HAM_HIT the moment of the graze, HAM_ARMK the size of the arm, HAM_ARMP where its flank passes the Hammer. FOGK thins the fog while the view goes far up; anything that sets it must put it back to 1.
 - Sounds: models/mothership/sound/r_intro.py, a recipe file for the sound tools (kit.py, make.py, render.py on the PC). Only the finished mixes are in snd/. `late:1` in SFX loads a sound last; sndNow(names) fetches some ahead of all others.
 - dev/hammer-test.js runs the opening with the drawing switched off between pictures and checks the order of the sounds, where the turn starts and when the afterburner is full.
+
+## The mothership, second design (v2.89)
+Asked for by the user: "too close to a Heighliner - cross it with Nostromo and WH40k cathedral ship. Bigger", and the Anvil was missing from some shots.
+- models/mothership/mothership.py is new: 1 unit = 250 m, 15 km long, the great door at x = XM (50). Materials: 0 hull, 1 trim, 2 dark, 3 inside of the door, 4 lamps and windows, 5 bronze roofs, 6 ribs inside the door. Solids made with `conv=True` face away from their middle, all other pieces are turned by outward(): a surface that others cover closely must be a conv one, or it turns inside out and looks black.
+- The hull shader makes the windows: storeys and bays with lights of their own, blended to an even glow far away. The hull tile is used twice, at 160 m and at 825 m.
+- MSH.len is 28 s with one more shot (MSH.cut), so everything over the ground comes 3 s later. Times there count from F.sp / MSH.len, never from F.t.
+- mshAnvil(q) puts the HQ's own parts into the Hammer's hold in space and in the air. The Anvil's doors stayed open during the landing because their time was counted from F.t; fixed.
