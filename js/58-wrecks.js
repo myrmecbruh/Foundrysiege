@@ -77,7 +77,7 @@ void main(){vC=aC;vF=aS.y;float fl=aS.x<0.?-1.:1.,a=abs(aS.x)-1.,c=cos(a),s=sin(
 precision highp float;in vec2 vQ;in vec4 vC;in float vF;in vec3 vA,vB;uniform float uM,uLit;uniform vec3 uL,uF;uniform sampler2D uS,uN;out vec4 o;
 vec4 fr(sampler2D S,float i){return texture(S,(vec2(mod(i,6.),floor(i/6.))+clamp(vQ,.008,.992))/6.);}
 void main(){float i=floor(vF);vec4 t=mix(fr(uS,i),fr(uS,min(i+1.,35.)),vF-i);if(uM<.5){o=vec4(t.rgb*vC.rgb,t.a*vC.a);
- if(uLit>.5){vec2 q=mix(fr(uN,i),fr(uN,min(i+1.,35.)),vF-i).xy*2.-1.;vec3 n=normalize(vA*q.x+vB*q.y+uF*sqrt(max(.05,1.-dot(q,q))));o.rgb*=.62+.62*(dot(n,normalize(uL))*.5+.5);}} // v2.98: a bright side and a shade side
+ if(uLit>.5){vec2 q=mix(fr(uN,i),fr(uN,min(i+1.,35.)),vF-i).xy*3.4-1.7;vec3 n=normalize(vA*q.x+vB*q.y+uF*sqrt(max(.05,1.-dot(q,q))));o.rgb*=.35+1.1*(dot(n,normalize(uL))*.5+.5);}} // v2.98: a bright side and a shade side
  else o=vec4(t.rgb*t.a*vC.rgb*vC.a,1.);}`;
  const sh=(t,s)=>{const x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(x));return x};
  const p=gl.createProgram();gl.attachShader(p,sh(gl.VERTEX_SHADER,VS));gl.attachShader(p,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(p));

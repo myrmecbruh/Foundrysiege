@@ -33,9 +33,9 @@ layout(location=0)in vec3 aP;layout(location=1)in vec2 aU;layout(location=2)in v
  const FS=`#version 300 es
 precision highp float;in vec2 vU;in vec4 vC;in vec3 vA,vB,vP;uniform sampler2D uS,uN;uniform float uAdd,uLit;uniform vec3 uL,uLC,uE;out vec4 o;
 void main(){vec4 t=texture(uS,vU);o=uAdd>.5?vec4(t.rgb*t.a*vC.rgb*vC.a,1.):vec4(t.rgb*vC.rgb,t.a*vC.a);if(uAdd>.5||uLit<.01)return;
- vec3 q=texture(uN,vU).rgb,V=normalize(uE-vP),L=normalize(uL),A=normalize(vA),B=normalize(vB),N=normalize(cross(A,B));if(dot(N,V)<0.)N=-N;q.xy=q.xy*2.-1.;vec3 n=normalize(A*q.x+B*q.y+N*sqrt(max(.05,1.-dot(q.xy,q.xy))));
- float w=uLit>1.5?1.:0.,f=w>.5?(.55+.75*max(dot(n,L),0.))/(.55+.75*max(L.y,0.)):.68+.5*(dot(n,L)*.5+.5); /* on the ground: against flat soil, puffs: wrapped round, bright side and shade side */
- o.rgb*=f;float sh=q.z*w*pow(max(dot(n,normalize(L+V)),0.),40.);o.rgb+=uLC*sh*.7;o.a=min(1.,o.a+sh*t.a*vC.a*.5);}`;
+ vec3 q=texture(uN,vU).rgb,V=normalize(uE-vP),L=normalize(uL),A=normalize(vA),B=normalize(vB),N=normalize(cross(A,B));if(dot(N,V)<0.)N=-N;q.xy=(q.xy*2.-1.)*1.7;vec3 n=normalize(A*q.x+B*q.y+N*sqrt(max(.05,1.-dot(q.xy,q.xy))));
+ float w=uLit>1.5?1.:0.,f=w>.5?min((.35+max(dot(n,L),0.))/(.35+max(L.y,0.)),2.2):.35+1.05*(dot(n,L)*.5+.5); /* on the ground: against flat soil, puffs: wrapped round, bright side and shade side */
+ o.rgb*=f;float sh=q.z*w*(pow(max(dot(n,normalize(L+V)),0.),22.)+.3*pow(1.-max(dot(n,V),0.),2.));o.rgb+=uLC*sh*.8;o.a=min(1.,o.a+sh*t.a*vC.a*.5);}`;
  const sh=(ty,src)=>{const x=gl.createShader(ty);gl.shaderSource(x,src);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(x));return x};
  const P=gl.createProgram();gl.attachShader(P,sh(gl.VERTEX_SHADER,VS));gl.attachShader(P,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(P);ZH.P=P;ZH.u={vp:gl.getUniformLocation(P,'uVP'),s:gl.getUniformLocation(P,'uS'),add:gl.getUniformLocation(P,'uAdd')};for(const n of['uN','uLit','uL','uLC','uE'])ZH.u[n]=gl.getUniformLocation(P,n);
  ZH.vao=gl.createVertexArray();gl.bindVertexArray(ZH.vao);ZH.vb=gl.createBuffer();ZH.vn=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,ZH.vb);for(const[l,n,o]of[[0,3,0],[1,2,12],[2,4,20]]){gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,n,gl.FLOAT,false,36,o)}gl.bindVertexArray(null);
