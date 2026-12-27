@@ -229,5 +229,7 @@ html.ph .oh #vml{display:none!important}html.ph .oh #hint{-webkit-line-clamp:1}#
 #eqr p{margin:0;padding:8px 12px;background:#0d1014d8;border:1px solid #333a44;border-radius:8px;font-size:13px}
 body.pk #hint{visibility:hidden}body.touch #eqr i{display:none}html.ph #eqr{bottom:calc(6px + var(--sb));gap:4px}html.ph #eqr button{padding:2px 8px 2px 6px;gap:5px}html.ph #eqr .ri,html.ph #eqr .em{width:24px;height:24px}html.ph #eqr span{font-size:12px}
 #eqL{position:fixed;right:calc(108px + var(--sr));bottom:calc(108px + var(--sb));width:64px;height:64px;border-radius:50%;background:#1a1d22d0;border:2px solid #ffd76a;color:#ffd76a;font-weight:700;font-size:13px;display:none;touch-action:none}
+#grb{position:fixed;right:calc(108px + var(--sr));bottom:calc(180px + var(--sb));display:flex;flex-direction:column;gap:8px;z-index:4}#grb button{width:56px;height:56px;border-radius:50%;background:#1a1d22d0;border:2px solid #8fc24a;color:#cfe8a0;font-weight:700;font-size:13px;touch-action:none;padding:0}#grb .ri{width:30px;height:30px}
+html.ph #grb{right:calc(184px + var(--sr));bottom:calc(74px + var(--sb));flex-direction:row}
 html.ph #eqL{right:calc(118px + var(--sr));bottom:calc(74px + var(--sb));width:58px;height:58px}
 html.ph body:has(#eqL[style*="block"]) #hint{right:calc(184px + var(--sr))}

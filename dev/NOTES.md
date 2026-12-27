@@ -1160,3 +1160,12 @@ Asked for by the user: "mix what you have with the two things I mentioned" (the 
 - /?all&built switches drones off (CW_OFF); tests of drones use /?all.
 - Tests: dev/works-test.js, dev/backs-test.js (each also makes pictures), dev/tier2-shots.js. dev/icons.mjs needs all textures loaded, or late models come out in their old shape or blank.
 - Art: models/drone (works_game.py, tier2_game.py, letters W and S of run_all.py).
+
+## Second set of player equipment (js/99-gear.js), hidden until the looks are picked
+- Eleven pieces, a fifth slot `belt` and three one-use items are lines of `EQ_L` in js/99-equipment.js. A key joins `EQ_NOW` when its look is picked and `tx/ic_<key>.webp` exists; `/?all` has them all, with the Spotter's icon as a stand-in.
+- Numbers are in `GR`. `use:1` in `EQ_L` = a belt item: made in twos, `EQ.n[key]` of them carried, `EQ.MAX` at most.
+- Keys z (hook), j (belt item), k (decoy) are added to `KEYS` only when the piece is in the game. Touch buttons: `#grb`.
+- Riding Imps are ordinary drones with `d.rk` 1 (on board) or 2 (out); `cwOne` hands them to `rkOne`. They work from the backpack, not from the HQ.
+- Lava hurts without the Heat jacket, but only once `eqheat` is in the game.
+- Still to do after the picks: models for the decoy and the mine on the ground (now nothing is drawn), the Zapper heads, icons, tutorial line.
+- Test: `node dev/gear-test.js`. Art: models/equipment/scripts/gear2.py and gear3.py, `sh gear2.sh 600 20`.
