@@ -1202,3 +1202,15 @@ The user [gospel]: "make sure it's liquid fuel: coherent jet of burning liquid r
 - Playing together: LB is one key of NT_W and only the host changes it. A guest's doings go through lbSend(what, ...) to NT_DO.lb; lbStep runs in ntGuest too.
 - Model: js/99-lab-data.js (lab0 fixed, lab1 sled, lab2 lenses, lab3 column head), made by models/lab (README there). The sled carries the find's own model.
 - The tests' /?all has no research locks, /?all&lab has them. Tests: dev/research-test.js, dev/net-test.js.
+- The lost gears (fixed in v2.99): the host's end of a PeerJS connection now and then says 'open' twice (1 of 672 joins idle, 22 of 608 on a busy machine). The handlers were then hung on it twice, and everything that guest did counted double. Always c.once('open'). dev/net-test.js now makes every connection do it.
+
+## The row of puffs behind the Hammer (v2.97)
+The user saw "visibly repeating main thruster smoke puffs behind the descending Hammer". It was vapour drawn off its shoulders: six cloud pictures in a line on each side, always the same three. Taken out. The tail engines are off during the descent (main: 0) and stay off: they point back, the four pods carry its weight. Cloud banks are mirrored and stretched at random, so that the three pictures are harder to recognise.
+
+## Belts by picking a start and an end (v2.98)
+Asked for by the user (Dec 27): "I do really like the idea of just picking the start and ends. This would make it much more convenient for player but keep as much control as the player wants". Free curves are on hold. How it plays is [slop].
+- js/99-belt-route.js. A press lays or turns a belt as before, because a drag needs that; letting go without having dragged takes it back and makes the place the start (BLR.s). The next press lays the way shown. A port, intake, router or belt ends the line, open ground is a corner to go on from, the same place again ends it (on a fresh start: lays that one belt).
+- blrPick: aiming at a machine takes its nearest port of the right kind, ghosts included. blrFind: A* over lane, height and way; BLR_C holds what it avoids (metres of belt). It crosses level belts with junctions, climbs over what is lower, and keeps out of lanes where other belts or ports would load onto the line.
+- R (Rotate) while picking: the corner the other way round. Height setting: the line keeps to that height. Right click, another tool, the Conveyor button or Esc cancels.
+- A line that goes on already is no start: the player is told to put a router on it. Dragging from it still turns it.
+- Test: node dev/belt-route-test.js . [picture]; a guest doing it in co-op: dev/net-test.js
