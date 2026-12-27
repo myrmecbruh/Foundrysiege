@@ -61,9 +61,9 @@ layout(location=0)in vec3 aP;layout(location=1)in vec2 aU;layout(location=2)in v
 precision mediump float;in vec2 vU;in vec4 vC;uniform sampler2D uS;uniform float uM,uDay;uniform highp float uT;out vec4 o;
 vec4 fr(float i){return texture(uS,(vec2(mod(i,6.),floor(i/6.))+clamp(vU,.008,.992))/6.);}
 vec4 rw(float r){return texture(uS,vec2(vU.x,(r+clamp(vU.y,.02,.98))*.25));}
-void main(){if(uM<.5){float i=floor(vC.x);vec4 t=mix(fr(i),fr(min(i+1.,35.)),vC.x-i);vec3 c=t.rgb*t.a;float l=max(c.r,max(c.g,c.b));o=vec4(c*mix(vec3(1.,.52,.22),vec3(1.,.78,.5),smoothstep(.45,1.,l))*vC.y,l*vC.y*.62);return;} // partly solid, so many flames over one another stay orange instead of adding up to white
+void main(){if(uM<.5){float i=floor(vC.x);vec4 t=mix(fr(i),fr(min(i+1.,35.)),vC.x-i);vec3 c=t.rgb*t.a*(1.-smoothstep(.6,.96,vU.y));float l=max(c.r,max(c.g,c.b));o=vec4(c*mix(vec3(1.,.52,.22),vec3(1.,.78,.5),smoothstep(.45,1.,l))*vC.y,l*vC.y*.62);return;} // partly solid, so many flames over one another stay orange instead of adding up to white
  vec4 t,q;if(uM>1.5){t=texture(uS,vU);q=texture(uS,(vU-.5)*.8+.5+vec2(.02*sin(uT*2.),.02*cos(uT*1.7)));}
- else{float r=floor(vC.x),f=vC.x-r;t=rw(r);if(f>.01)t=mix(t,rw(min(r+1.,2.)),smoothstep(0.,1.,f));q=r>2.5?t:texture(uS,vec2(vU.x*.61-uT*.8,(min(r,2.)+clamp(vU.y,.02,.98))*.25));if(q.a<.5)q.r=t.r;}
+ else{float r=floor(vC.x+.004),f=max(vC.x-r,0.);t=mix(rw(r),rw(min(r+1.,2.)),r>2.5?0.:smoothstep(0.,1.,f));q=texture(uS,vec2(vU.x*.61-uT*.8,(min(r,2.)+clamp(vU.y,.02,.98))*.25));if(q.a<.5||r>2.5)q.r=t.r;}
  float a=smoothstep(.3,.62,t.a)*vC.z;if(a<.01)discard;float h=clamp(t.r*.62+q.r*.55-.08,0.,1.),lit=vC.y;
  vec3 raw=vec3(.20,.075,.014)*(.35+uDay)*(.4+t.b)+vec3(1.,.86,.62)*max(t.g-.42,0.)*(.35+.9*uDay)+vec3(.9,.32,.05)*lit*1.2;
  vec3 hot=mix(vec3(.62,.13,.01),vec3(1.,.40,.05),smoothstep(.08,.34,h));hot=mix(hot,vec3(1.,.74,.26),smoothstep(.34,.6,h));hot=mix(hot,vec3(1.,.95,.74),smoothstep(.6,.92,h));hot+=vec3(1.,.8,.5)*max(t.g-.5,0.)*.35;

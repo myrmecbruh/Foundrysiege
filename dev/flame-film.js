@@ -14,7 +14,7 @@ const srv=http.createServer((q,r)=>{let u=decodeURIComponent(q.url.split('?')[0]
   window.shot=()=>{P.x=f.cx*S+C[0];P.y=C[1];P.z=f.cy*S+C[2];const x=f.cx*S+C[3],z=f.cy*S+C[5],e=eye();P.yaw=Math.atan2(e[0]-x,e[2]-z);P.pitch=Math.atan2(C[4]+gY(x,z)-e[1],Math.hypot(x-e[0],z-e[2]))};
   f.st={resin:20};f.pri='near';window.N=0;const G=window.gang=[];
   // a small raid walks in; the first two fall
-  window.frame=(draw)=>{if(N===8){G.push(foe(5.9,.5,'crawl'),foe(6.6,-.7,'crawl'),foe(7.3,.1,'crawl'))}if(N===55)G.push(foe(7.2,.9,'brute'));for(const e of G){if(e.dead)continue;const lim=1.7+G.indexOf(e)*.55;if(e.x-f.cx>lim)e.x-=(e.t==='brute'?.022:.03);e.hd=Math.PI}
+  window.frame=(draw)=>{if(N===8){G.push(foe(6.1,.5,'crawl'),foe(6.6,-.7,'crawl'),foe(7.3,.1,'crawl'))}if(N===55)G.push(foe(7.2,.9,'brute'));for(const e of G){if(e.dead)continue;const lim=2.9+G.indexOf(e)*.6;if(e.x-f.cx>lim)e.x-=(e.t==='brute'?.022:.03);e.hd=Math.PI}
    if(N===95&&G[0])G[0].hp=1;if(N===112&&G[1])G[1].hp=1;if(N===160){f.st={};__m.fuel=.05}N++;for(let i=0;i<2;i++){__now+=1000/60;step(1/60)}shot();render(time,1/30);return draw?gl.canvas.toDataURL('image/jpeg',.93):0};
   for(let i=0;i<4;i++)render(time,.01);await new Promise(r=>setTimeout(r,1500));return'ready '+!!FJ.tex.fuel+!!FJ.tex.fuelpool},[tod==='night',+cam]));
  const vm='';
