@@ -2,6 +2,13 @@
 
 Artifact slug fc47b8e4-19d6-4bed-af27-534911be4e1f. Bump the version in index.html (welcome card) on every publish. Standing approval to republish.
 
+## Not live yet: the wheel mothership, sun behind it, slip into subspace (goes in with the user's pick of `mship3`)
+- User: "Change sun position in that shot to provide dramatic silhouette"; pick "Option B but something other than those claw arms" (models/mothership/round2.py, opt=G towers, H booms, I tanks). The slip into subspace is [slop].
+- MSH_SUN is one direction for all space shots, low behind the ship as the cameras see it: a new camera must look roughly along it. uGl = glow round the sun, uAm = how much light the dark side gets.
+- The slip (shot n:5): the ship moves by `go` along x and all of it beyond uCut is gone. MSH.cut and MSH_CUE hold the times, sound i_slip.
+- BA/BB in the hull shader = the hangar bay's room in the ship's measure: lamplight, never sun. If the bay moves in the model, change them and the shots.
+- Swap the version: python3 round2.py pack js/99-mothership-data.js opt=X, and the same with `lite` for js/99-mothership-lite.js.
+
 ## Layout (since v0.72)
 Multi-file artifact, no build step. Classic <script> tags share one global scope, loaded in order:
 00-core (constants, defs, state, rnd) · 01-world (map gen, newGame) · 02-flow (enemy flow field) · 03-buildings (place/remove/upd, I/O slots INS/OUTS) · 04-enemies · 05-sim (step, waves, win/lose) · 06-ground2d (ground texture, 2D icons, belt geometry helpers) · 07-gl (WebGL init, main + sky shaders, skyState) · 08-geom (mesh builders, rocks/minerals, facetGeom, put/pt/at batching, matOf) · 09-models (bld3, enemy3, item3) · 10-camera (aim, spec) · 11-render · 12-player (terrH, collide, act, paint, fire) · 13-ui (toolbar, inspect panel, HUD, debug panel) · 14-input · 15-loop (frame, begin, boot).

@@ -160,6 +160,7 @@ Object.assign(SFX,{
  i_space:{n:1,bus:'w',pri:4,vol:0.5,max:1,late:1},
  i_horn:{n:1,bus:'w',pri:4,vol:0.95,max:1,late:1},
  i_pass:{n:1,bus:'w',pri:4,vol:0.85,max:1,late:1},
+ i_slip:{n:1,bus:'w',pri:4,vol:0.85,max:1,late:1},
  i_entry:{n:1,bus:'w',pri:4,vol:0.9,max:1,late:1},
  i_stress:{n:1,bus:'w',pri:4,vol:0.6,max:1,late:1},
  i_cloud:{n:1,bus:'w',pri:4,vol:0.7,max:1,late:1},

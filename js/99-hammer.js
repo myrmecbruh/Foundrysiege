@@ -127,7 +127,7 @@ const HAM_LATE=['js/99-hammer-data.js','js/99-tide-data.js',...(hamBad?[]:[MSH_F
 const HAM_HIT=17.1,HAM_LEN=25.5,HAM_ARMK=4.6,HAM_ARMT=15,HAM_GRZ=.59,HAM_ARMP=[23,70,6.3];
 // the way up: [height, metres away], t seconds after it came in
 const hamUpW=t=>{const u=Math.max(0,t-6.4),c=Math.max(0,t-12.9);return[(u<2.6?1.3*u*u:8.8+6.76*(u-2.6))+5.5*c*c,6.5*c*c]};
-const HAM_SND=['space','horn','pass','entry','stress','cloud','come','land','free','servo','burner','arm','whip','splash','fall','crash'].map(n=>'i_'+n);
+const HAM_SND=['space','horn','pass','slip','entry','stress','cloud','come','land','free','servo','burner','arm','whip','splash','fall','crash'].map(n=>'i_'+n);
 function hamIntro(say){if(hamBad>1){if(say)say();return}hamMark(1);const c=[hq.cx*S,hq.cy*S],g=gY(...c),D=hamDir(),dx=Math.cos(D),dz=Math.sin(D),cam=flyCam(27,a=>{const q=Math.cos(a-D);return Math.abs(q+.86)*22}),yaw0=cam[0]<c[0]?PI:0,nx=yaw0?-1:1;let turn=((D-yaw0)%(2*PI)+3*PI)%(2*PI)-PI; // it comes in with its face to us
  const side=turn>=0?1:-1,sx=-dz*side,sz=dx*side; // the arm sweeps across the view, away from us
  const at=hamUpW,[hh,hd]=at(HAM_HIT),H=[c[0]+dx*hd,g+hh,c[1]+dz*hd],K=HAM_ARMK;
