@@ -1160,3 +1160,18 @@ Asked for by the user: "mix what you have with the two things I mentioned" (the 
 - /?all&built switches drones off (CW_OFF); tests of drones use /?all.
 - Tests: dev/works-test.js, dev/backs-test.js (each also makes pictures), dev/tier2-shots.js. dev/icons.mjs needs all textures loaded, or late models come out in their old shape or blank.
 - Art: models/drone (works_game.py, tier2_game.py, letters W and S of run_all.py).
+
+## Belt height button (v2.93)
+The user, on an iPhone: "I accidentally build a raised belt somehow". Tapping Belts, then Conveyor while the Conveyor was in hand raised it 1 m, and that is also how one picks the Conveyor.
+- evBtn (js/97-elevated.js) sits beside the Conveyor in the Belts row and cycles the height; E does the same. The Conveyor button always sets it back to "by itself". While a height is set, the Belts button shows it in place of the tool's name.
+- Phones: an open tool row hides the hint; uiPlace keeps the label under the crosshair (#vmw) above the hint; the belt's height stands above the crosshair.
+- No text can be selected outside text fields (style.css, end of js/14-input.js): iPhone browsers opened their own menu over the game after a long or double tap. Tested in Chromium only.
+
+## Playing together (v2.94)
+[gospel] (user, Dec 27): co-op; one player hosts and friends join by a link; up to four; one shared factory (HQ, storage, research), everyone with their own pack and equipment; one Threat number that does not grow with the number of players. How it works and all numbers are [slop]. Versus: not decided, not built.
+- js/99-net.js; its header says how it works and what new code must do. In short: state in a building's own fields or in a key of NT_W; what happens by itself inside step(), what a player does outside it; allP() and pNear() for "is a player near"; svAt for saved references.
+- Menu: Invite friends gives a link (#join=CODE). The code stays the same in one browser. Guests need the same version of the game.
+- The matchmaker is PeerJS's free public one (0.peerjs.com): no account, no promises. The players' browsers talk directly; on some strict networks that fails, and only a relay of our own (an account, may cost money) would cure it.
+- Only the host saves. Guests' places, packs and equipment are kept in the host's save by the id in the guest's browser.
+- Other players are a name tag, a dot on the map and a mark on the compass for now. Their looks wait for the user's pick.
+- Test: PEER=<folder>/node_modules/peer node dev/net-test.js (npm i peer@1 there): four browsers and a local matchmaker. The real one cannot be reached from the cloud container.
