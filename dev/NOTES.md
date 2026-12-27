@@ -1166,3 +1166,11 @@ The user, on an iPhone: "I accidentally build a raised belt somehow". Tapping Be
 - evBtn (js/97-elevated.js) sits beside the Conveyor in the Belts row and cycles the height; E does the same. The Conveyor button always sets it back to "by itself". While a height is set, the Belts button shows it in place of the tool's name.
 - Phones: an open tool row hides the hint; uiPlace keeps the label under the crosshair (#vmw) above the hint; the belt's height stands above the crosshair.
 - No text can be selected outside text fields (style.css, end of js/14-input.js): iPhone browsers opened their own menu over the game after a long or double tap. Tested in Chromium only.
+
+## The flamethrower's liquid jet (v2.94)
+The user [gospel]: "make sure it's liquid fuel: coherent jet of burning liquid rather than a short puff of gas". All numbers and the exact look are [slop].
+- js/97-flame-jet.js: 60 parcels of fuel a second fly in an arc and are drawn as one ribbon. It leaves dark, catches fire, breaks up, splashes off enemies, machines and ground (drops, puddles that burn on). The puddles are looks only and hurt nobody; damage stays in js/97-flame.js.
+- The jet reaches only as far as it has flown: s.fr limits the damage in fltHit. The lance tilts to the arc (fjPitch) and starts at FLT.mz, the muzzle in the model's own metres: change it when the model changes.
+- Light: up to four along each jet, the strongest where it lands, plus the three biggest puddles; about half as strong by day.
+- fjFlame's flames are partly solid, so many over one another stay orange instead of turning white. A picture row passed to the shader as a whole number needs a little added before floor(), or it flips between rows and speckles.
+- Pictures: models/flame/jet (Blender, then Photoshop). Film it: dev/flame-film.js. Test: dev/flame-test.js; its check of the cone sometimes fails at night, also before this version: something hits every enemy there for 28, not found yet.

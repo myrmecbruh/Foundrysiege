@@ -49,10 +49,10 @@ function fjStep(dt,T){const G=FJ.g;FJ.foe=[];if(FJ.J.length||FJ.dr.length){for(c
   if(Math.random()<dt*.5*q.r*I)wfxSmoke(q.x,.2,q.z,.1,wrR(.05,.09));if(q.t<1&&!q.sc&&q.r>.35&&zhReady()){q.sc=1;zhSp('scorch','fl',[q.x,.02,q.z],[0,0,0],q.r*1.1,[1,1,1],.8,9,false)}}
  FJ.pl=FJ.pl.filter(q=>q.t>0);
  // the three strongest puddles light what stands round them
- const o=SPT;SPT=1;FJ.pl.slice().sort((a,b)=>b.r*Math.min(1,b.t/1.5)-a.r*Math.min(1,a.t/1.5)).slice(0,3).forEach(q=>dlHold([q.x+.15*Math.sin(T*9+q.s),q.y+.55,q.z+.15*Math.cos(T*7+q.s)],5+5*q.r,FJ.C,2.5*Math.min(1,q.t/1.5)*Math.min(1,q.a*3)*Math.min(1,.4+q.r)*(.62+.55*fjN(T,q.s))));SPT=o}
+ const o=SPT;SPT=1;FJ.pl.slice().sort((a,b)=>b.r*Math.min(1,b.t/1.5)-a.r*Math.min(1,a.t/1.5)).slice(0,3).forEach(q=>dlHold([q.x+.15*Math.sin(T*9+q.s),q.y+.55,q.z+.15*Math.cos(T*7+q.s)],5+5*q.r,FJ.C,(1-.45*(EF.day??1))*2.5*Math.min(1,q.t/1.5)*Math.min(1,q.a*3)*Math.min(1,.4+q.r)*(.62+.55*fjN(T,q.s))));SPT=o}
 // the light runs with the fuel: at the lance, twice along the jet, and strongest where it lands
-function fjLight(j,T){const o=SPT;SPT=1;const L=j.p,at=t=>{let b=null,d=.09;for(const p of L){const q=Math.abs(p.t-t);if(q<d){d=q;b=p}}return b};[[.07,6,1.7],[.27,9.5,3],[.5,12,3.6]].forEach(([t,r,k],i)=>{const p=at(t);if(p)dlHold([p.x,p.y+.2+.15*fjN(T,j.s+i),p.z],r,i?FJ.C:[1,.62,.3],k*(.6+.6*fjN(T*1.15,j.s+i*3)))});
- const h=j.hit;if(h&&h[3]>.05)dlHold([h[0]+.3*Math.sin(T*8.3+j.s),h[1]+.9+.35*fjN(T,j.s+7),h[2]+.3*Math.cos(T*6.7+j.s)],18,FJ.C,5.6*h[3]*(.55+.7*fjN(T,j.s+11)));SPT=o}
+function fjLight(j,T){const o=SPT;SPT=1;const L=j.p,at=t=>{let b=null,d=.09;for(const p of L){const q=Math.abs(p.t-t);if(q<d){d=q;b=p}}return b};[[.07,6,1.7],[.27,9.5,3],[.5,12,3.6]].forEach(([t,r,k],i)=>{const p=at(t);if(p)dlHold([p.x,p.y+.2+.15*fjN(T,j.s+i),p.z],r,i?FJ.C:[1,.62,.3],(1-.45*(EF.day??1))*k*(.6+.6*fjN(T*1.15,j.s+i*3)))});
+ const h=j.hit;if(h&&h[3]>.05)dlHold([h[0]+.3*Math.sin(T*8.3+j.s),h[1]+.9+.35*fjN(T,j.s+7),h[2]+.3*Math.cos(T*6.7+j.s)],18,FJ.C,(1-.45*(EF.day??1))*5.6*h[3]*(.55+.7*fjN(T,j.s+11)));SPT=o}
 // ---- drawing ----
 function fjInit(){const VS=`#version 300 es
 layout(location=0)in vec3 aP;layout(location=1)in vec2 aU;layout(location=2)in vec4 aC;uniform mat4 uVP;out vec2 vU;out vec4 vC;void main(){vU=aU;vC=aC;gl_Position=uVP*vec4(aP,1.);}`;
