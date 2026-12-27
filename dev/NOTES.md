@@ -1249,5 +1249,6 @@ Every picture was checked for normal and shine maps; the gaps worth filling are 
 - Sprites: a picture with a tx/fx_*_n.jpg in ZH.nt is lit in zhSprites (zhLit: ground marks against flat soil plus shine, puffs wrapped round). The buffer other files fill for ZH.P keeps its 9 numbers a corner; uLit is 0 outside zhLit. Smoke: smoke_n in 58-wrecks.js.
 - zhDim: dust, scorch marks and stains have no light of their own, so new ones made with a raw colour need it at night.
 - Screens: scr*_n.jpg is one glass for all three sheets, blue = roughness. scr*_m.jpg stays blank on purpose (no metal, no glow map).
+- v3.06: scorch and stain first had cracked, glassy surfaces; the user called that the wrong idea. Now matte ash with streaks, and smooth dried metal. No cracks there.
 - 13 steel sets: normals made 4 to 12 times as steep from the raw bakes on the PC. After a new bake of one of them run steel.py again.
 - Stills: node dev/surface-maps-shots.js [game dir] [prefix] [night|day] [names].
