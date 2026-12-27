@@ -93,7 +93,8 @@ function ntScan(all){const o=NT.ops;NT.ops=[];
  if(all||NT.tk%30===0){const L=[];for(const n of nodes){const i=n[1]*W+n[0],q=ore.get(i),a=q?q.a:0,w=NT.ore.get(i);if(w!==a){if(w!==undefined)L.push(n[0],n[1],a);NT.ore.set(i,a)}}if(L.length)o.push(['o',L])}
  return o}
 function ntFoes(all){const f=[];for(const e of enemies){if(e.dead||e._n===undefined)continue;const s=Math.round(e.x*50)+','+Math.round(e.y*50)+','+Math.ceil(e.hp);if(!all&&e._s===s)continue;e._s=s;f.push(e._n,Math.round(e.x*50),Math.round(e.y*50),Math.round((e.hd||0)*50),Math.ceil(e.hp))}return f}
-const ntWho=()=>[[0,ntName()||'Host'],...ntNear().map(p=>[p.i,p.name])];
+// who plays: number, name, look (99-wander.js)
+const ntWho=()=>[[0,ntName()||'Host',wdMine()],...ntNear().map(p=>[p.i,p.name,p.look])];
 function ntTick(all){const v={};let iv=false;for(const k in inv)if(NT.inv[k]!==inv[k]){v[k]=NT.inv[k]=inv[k];iv=true}for(const k in NT.inv)if(!(k in inv)){v[k]=0;delete NT.inv[k];iv=true}
  const pp=[P,...ntNear()].map((p,i)=>[i?p.i:0,...[p.x,p.y,p.z,p.yaw||0,p.pitch||0].map(v=>Math.round(v*50)/50),p.dead>0?1:0]),ack={};for(const p of ntNear())ack[p.i]=p.ack;
  const m={t:'k',T:+time.toFixed(2),s:speed,z:paused?1:0,w:[waveN,+waveT.toFixed(1),warned?1:0],g:[pf,supply,demand],h:Math.round(hq.hp),hb:+hqBurn.toFixed(1),p:pp,e:ntFoes(all||NT.tk%30===0),a:ack,q:+wbP.toFixed(2),sq:spawnQ.length,o:ntScan(all)};if(iv)m.v=v;if(CORE.near||CORE.live)m.c=[CORE.near?1:0,+CORE.l.toFixed(1)];
@@ -146,12 +147,13 @@ const NT_DO={
  ha(p,a){if(a==='sheng'&&shpUpNow()&&!shpOn())shpStart();if(a==='shoff'&&shpOn())shpStop();if(a==='shgo'&&shpOn()&&!END.eng)shpFly()}};
 function ntHear(p,m){p.seen=performance.now();
  if(m.t==='p'){for(const[i,k]of['x','y','z','yaw','pitch','dead','hp'].entries())p[k]=ntN(m.v[i]);p.sel=m.s;p.ground=!!m.g;return}
+ if(m.t==='look'){p.look=wdOk(m.k);ntAll({t:'who',who:ntWho()});return}
  if(m.t==='me'){if(m.v&&m.v.P){m.v.id=p.pid;m.v.name=p.name;p.mem=NT.mem[p.pid]=m.v}return}
  if(m.t==='o'&&!p.new){p.no=[];NT.quiet++;try{for(const[k,...a]of m.o)if(Object.prototype.hasOwnProperty.call(NT_DO,k))try{NT_DO[k](p,...a)}catch(e){console.warn('from',p.name,k,e.stack)}}finally{NT.quiet--}p.ack=m.s;if(p.no.length)p.link.send({t:'r',o:p.no})}}
 // once: a browser may say twice that a connection is open, and then everything that guest did counted double (the lost gears of v2.96)
 function ntJoined(c){let p=null;c.once('open',()=>{const link=ntLink(c,m=>{if(p)return ntHear(p,m);if(m.t!=='hi')return;const no=w=>{link.send({t:'no',w});setTimeout(()=>link.close(),1500)};
    if(m.v!==VER)return no('v'+'er:'+VER);const pid=ntClean(m.id).slice(0,24),old=ntNear().find(q=>q.pid===pid);if(old){old.on=false;old.link.close();NT.pl.delete(old.i)}if(!started)return no('wait');if(ntNear().length>=NT.max-1)return no('full');
-   let i=1;while(NT.pl.has(i))i++;p={i,pid,link,on:true,new:true,name:ntClean(m.name||'').trim().slice(0,16)||'Player '+(i+1),x:P.x,y:0,z:P.z,yaw:0,pitch:0,dead:0,hp:100,ack:0,no:[],seen:performance.now(),mem:NT.mem[pid]||null};NT.pl.set(i,p);
+   let i=1;while(NT.pl.has(i))i++;p={i,pid,link,on:true,new:true,name:ntClean(m.name||'').trim().slice(0,16)||'Player '+(i+1),look:wdOk(m.look),x:P.x,y:0,z:P.z,yaw:0,pitch:0,dead:0,hp:100,ack:0,no:[],seen:performance.now(),mem:NT.mem[pid]||null};NT.pl.set(i,p);
    if(p.mem&&p.mem.P){p.x=ntN(p.mem.P.x);p.z=ntN(p.mem.P.z)}toast(ntEsc(p.name)+' has joined');ntAll({t:'who',who:ntWho(),say:p.name+' has joined'},p);ntMenu()},
   ()=>{if(!p||!p.on)return;p.on=false;NT.pl.delete(p.i);toast(ntEsc(p.name)+' has left');ntAll({t:'who',who:ntWho(),say:p.name+' has left'});ntMenu()})})}
 const ntEsc=s=>ntClean(s);
@@ -169,7 +171,7 @@ function ntTry(){let done=false;const q=NT.peer=ntPeer(),again=w=>{if(done)retur
  const to=setTimeout(()=>{if(!NT.link)again()},15000);
  q.once('open',()=>{const c=q.connect(NT_PRE+NT.code,{reliable:true,serialization:'raw'});c.once('open',()=>{clearTimeout(to);NT.heard=performance.now();NT.link=ntLink(c,m=>{NT.heard=performance.now();
    if(m.t==='world'){NT.q=[];ntEnter(m)}else if(m.t==='no'){NT.end=true;ntCard(m.w==='full'?'This game is full: four can play together.':m.w==='wait'?'The host has not started playing yet. Reload the page in a moment.':'The host plays '+ntClean(m.w).slice(4)+', you have '+VER+'. Both reload the page, then try again.',1)}
-   else if(m.t==='bye'){NT.end=true;NT.up=false;ntCard('The host has closed the game.',1)}else NT.q.push(m)},()=>{if(NT.up)NT.t0=performance.now();again()});NT.link.send({t:'hi',v:VER,id:ntPid(),name:ntName()})})});
+   else if(m.t==='bye'){NT.end=true;NT.up=false;ntCard('The host has closed the game.',1)}else NT.q.push(m)},()=>{if(NT.up)NT.t0=performance.now();again()});NT.link.send({t:'hi',v:VER,id:ntPid(),name:ntName(),look:wdMine()})})});
  q.on('error',e=>{if(e.type==='peer-unavailable'||!NT.link)again(e.type==='browser-incompatible'?'This browser cannot connect players.':'')})}
 function ntEnter(m){const s=m.s,back=!!NT.up||NT.had;let me=s.players[0];NT.sim++;NT.quiet++;try{OPT.terr=m.terr;newGame();if(!me||!me.P||!me.P.x){me=ntWith(svPlayer);me.P.x+=(m.i-2)*1.6;me.P.z+=1.2}me.tut={};if(back&&NT.had)Object.assign(me,{P:svEnc(P0||P),pack:NT.pk});s.players=[me];svAt=svAt0;svApply(s)}finally{NT.sim--;NT.quiet--;svRef=null}
  TUT.on=false;NT.me=m.i;NT.role='g';ntReset();
@@ -177,7 +179,7 @@ function ntEnter(m){const s=m.s,back=!!NT.up||NT.had;let me=s.players[0];NT.sim+
  blds.forEach(b=>b._h=ntB(b));hq._n=0;hq.hp=m.h;NT.b.set(0,hq);NT.hinv={...inv};NT.un=[];NT.seq=0;ntStDiff();ntRoster(m.who);
  $('ov').style.display='none';started=true;over=false;paused=false;setTool('gun');sel=null;lastInfo='';NT.up=true;evGrow();const f=!NT.had;NT.had=true;if(m.over)lose();ntSeen();ntBase();if(f)toast('You are in '+ntEsc((NT.pl.get(0)||{}).name||'the host')+'\'s world. Everything you build and find belongs to all of you')}
 let P0=null;
-function ntRoster(L){const old=NT.pl;NT.pl=new Map();for(const[i,name]of L||[])if(i!==NT.me)NT.pl.set(i,Object.assign(old.get(i)||{i,x:0,y:0,z:0,yaw:0},{name:ntClean(name).slice(0,16)}))}
+function ntRoster(L){const old=NT.pl;NT.pl=new Map();for(const[i,name,look]of L||[])if(i!==NT.me)NT.pl.set(i,Object.assign(old.get(i)||{i,x:0,y:0,z:0,yaw:0},{name:ntClean(name).slice(0,16),look:wdOk(look)}))}
 function ntSeen(){NT.rs=ntClone(RU);NT.fit={...END.fit}}
 const ntClone=r=>JSON.parse(ntJ({got:r.got,seen:r.seen,giv:r.giv,n:r.n,thr:r.thr}));
 // a toast from the host: pictures come as names between two control letters
@@ -294,7 +296,7 @@ const ntOwn=f=>function(){NT.own++;try{return f.apply(this,arguments)}finally{NT
  const _os=optSave;optSave=function(){if(!ntG())return _os.apply(this,arguments);const t=OPT.terr;OPT.terr=NT.terr0;try{return _os.apply(this,arguments)}finally{OPT.terr=t}};
  // ---------- where the others are ----------
  const oth=()=>[...NT.pl.values()].filter(p=>p.on),_r=render;render=function(T,dt){const k=Math.min(1,(dt||0)*12);for(const p of oth()){if(ntH()){p._x=p.x;p._y=p.y;p._z=p.z}if(p.sx===undefined||Math.hypot(p._x-p.sx,p._z-p.sz)>25){p.sx=p._x;p.sy=p._y;p.sz=p._z}p.sx+=(p._x-p.sx)*k;p.sy+=(p._y-p.sy)*k;p.sz+=(p._z-p.sz)*k;if(ntG()){p.x=p.sx;p.y=p.sy;p.z=p.sz}}return _r.apply(this,arguments)};
- const _ov=overlay;overlay=function(T){_ov.apply(this,arguments);if(!grid||SHP.fly)return;for(const p of oth()){const q=p.sx!==undefined&&proj(p.sx,p.sy+1.9,p.sz);if(!q)continue;const d=Math.hypot(p.sx-P.x,p.sz-P.z),u=SCR.ui,t=p.name+(p.dead?' (down)':d>15?'  '+Math.round(d)+' m':'');oc.font='bold '+fpx(13);oc.textAlign='center';const w=oc.measureText(t).width;oc.fillStyle='#000a';oc.fillRect(q[0]-w/2-7*u,q[1]-15*u,w+14*u,21*u);oc.fillStyle=NT_C[p.i%4];oc.fillRect(q[0]-w/2-7*u,q[1]+4*u,w+14*u,2*u);oc.fillText(t,q[0],q[1]);oc.textAlign='left'}};
+ const _ov=overlay;overlay=function(T){_ov.apply(this,arguments);if(!grid||SHP.fly)return;for(const p of oth()){const q=p.sx!==undefined&&proj(p.sx,p.sy+wdTop(p),p.sz);if(!q)continue;const d=Math.hypot(p.sx-P.x,p.sz-P.z),u=SCR.ui,t=p.name+(p.dead?' (down)':d>15?'  '+Math.round(d)+' m':'');oc.font='bold '+fpx(13);oc.textAlign='center';const w=oc.measureText(t).width;oc.fillStyle='#000a';oc.fillRect(q[0]-w/2-7*u,q[1]-15*u,w+14*u,21*u);oc.fillStyle=NT_C[p.i%4];oc.fillRect(q[0]-w/2-7*u,q[1]+4*u,w+14*u,2*u);oc.fillText(t,q[0],q[1]);oc.textAlign='left'}};
  const _mm=minimap;minimap=function(){_mm();if(!grid)return;mc.setTransform(1,0,0,1,0,0);for(const p of oth()){const x=Math.max(6,Math.min(282,144+(p.x-P.x)/S*2)),y=Math.max(6,Math.min(186,96+(p.z-P.z)/S*2));mc.fillStyle=NT_C[p.i%4];mc.strokeStyle='#000';mc.lineWidth=1.5;mc.beginPath();mc.arc(x,y,5,0,7);mc.fill();mc.stroke()}};
  const _md=mapDraw;mapDraw=function(){_md();for(const p of oth()){const x=(p.x/S-MP.x)*MP.z+VW/2,y=(p.z/S-MP.y)*MP.z+VH/2;mapC.fillStyle=NT_C[p.i%4];mapC.strokeStyle='#000';mapC.lineWidth=2;mapC.beginPath();mapC.arc(x,y,7,0,7);mapC.fill();mapC.stroke();mapC.font='bold 13px system-ui';mapC.textAlign='center';mapC.lineWidth=3;mapC.strokeText(p.name,x,y-12);mapC.fillText(p.name,x,y-12);mapC.textAlign='left'}};
  const _rm=rdMarks;rdMarks=function(n){n=_rm(n);for(const p of oth())n=cpMark(n,p.x,p.z,false,hx(NT_C[p.i%4]),1.2);return n}}

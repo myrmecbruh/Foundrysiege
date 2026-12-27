@@ -136,7 +136,7 @@ def mate_b():
 
 # ---------- C: the Wanderer, heavy layered cloth under a tall load, lenses in the dark of a hood ----------
 def cloak(b, Z, R, m, folds=9, amp=.35, a0=0, a1=360, seed=1, hem=.0, off=(0, 0), th=.16, nz=26, na=220, lean=None):
-    """Hanging cloth between two angles: R(u) = radius from the hem (u = 0) to the top, folds grow toward the hem and wander a little."""
+    """Hanging cloth between two angles: R(u) = radius from the hem (u = 0) to the top, folds grow toward the hem and wander a little. m: a material, or which one at a height u."""
     rnd = random.Random(seed); ph = [rnd.uniform(0, math.tau) for _ in range(6)]; full = a1-a0 >= 359.9; t = bmesh.new(); S = []
     for side in (0, 1):
         G = []
@@ -151,8 +151,9 @@ def cloak(b, Z, R, m, folds=9, amp=.35, a0=0, a1=360, seed=1, hem=.0, off=(0, 0)
         S.append(G)
     n = len(S[0][0]); J = range(n if full else n-1)
     for G in S:
-        for A, B_ in zip(G, G[1:]):
-            for j in J: t.faces.new((A[j], A[(j+1) % n], B_[(j+1) % n], B_[j])).material_index = MI[m]
+        for i, (A, B_) in enumerate(zip(G, G[1:])):
+            for j in J: t.faces.new((A[j], A[(j+1) % n], B_[(j+1) % n], B_[j])).material_index = MI[m((i+.5)/nz) if callable(m) else m]
+    m = m(0) if callable(m) else m
     for i in (0, -1):
         for j in J: t.faces.new((S[0][i][j], S[0][i][(j+1) % n], S[1][i][(j+1) % n], S[1][i][j])).material_index = MI[m]
     if not full:

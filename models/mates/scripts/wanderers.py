@@ -184,9 +184,7 @@ def w_g():      # the Tinker: a low hood under a rack hung with pans, coils and 
 def w_h():      # the Hermit: one unbroken mantle of heavy folds from the ground over the top, round and blunt; a tall slit with a stack of lamps
     b = B(); b.lathe([(.3, 3.6, 'black'), (8, 2.6, 'black'), (15, 1.7, 'black'), (17, .5, 'black')], ax='z', seg=40); T = 18.4
     def R(u): z = u*T; return 5.2-2.55*(z/12.5)**.85 if z < 12.5 else 2.65*math.sqrt(max(.001, 1-((z-12.5)/(T-12.45))**2.6))
-    ln = lambda x, y, z, u: (x, y+.75*u, z); t = B(); cloak(t, (.12, T), R, 'c_plum', 12, .55, 9, 351, seed=52, hem=.1, th=.3, nz=80, na=300, lean=ln)
-    for i, f in enumerate(t.bm.faces):
-        if i < 2*80*300 and i//300 % 80 in (11, 12, 13, 14, 17): f.material_index = MI['clothm']      # woven bands, whole rows of the cloth
+    ln = lambda x, y, z, u: (x, y+.75*u, z); t = B(); cloak(t, (.12, T), R, lambda u: 'clothm' if .13 < u < .195 or .212 < u < .227 else 'c_plum', 12, .55, 9, 351, seed=52, hem=.1, th=.3, nz=80, na=300, lean=ln)
     b.add(t.bm); q = lambda z: R(z/T)+.75*z/T
     for z, r, m in ((15.7, .24, 'visor'), (14.7, .46, 'matel'), (13.55, .34, 'visor'), (12.6, .2, 'matel')): lens(b, (0, q(z)-1.0, z), r, .85, m)
     for s in (-1, 1): sp_tube(b, [(s*.62, q(z)-.75, z) for z in (11.9+.4*i for i in range(11))], .11, 'steel_e', 10); sp_tube(b, [(s*2.3, -3.6, 11.0), (s*2.6, -2.5, 12.6), (s*2.95, -.6, 12.6), (s*2.4, 1.9, 11.9), (s*.6, 3.5, 11.3)], .2, 'cloth2', 10)
