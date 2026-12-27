@@ -1155,7 +1155,7 @@ Asked for by the user: "mix what you have with the two things I mentioned" (the 
 - [gospel] (user, Dec 26 and 27): the name in one word, its shape (14 slots, bottom 2x3, upper 2x4, the overhang is the back), looks: Droneworks B (sleek shell, turbine in the slanting back), Journeyman A, Salamander C, Pig A; one visible item per claw; modules on the drones' backs dictate what a drone does, armed ones fight, unarmed ones run. All numbers, prices, which module fits where and what each one does are [slop].
 - js/99-tier2.js: kinds `salam`, `journ`, `pig` in CWT, their recipes in CWT[k].rec (not in REC). T2 holds the joints of each. t2Part draws one that is still being built.
 - js/99-works.js: module `works`, rule `gate`. b.dw is the kind it builds (saved, in BP_SET). It drives the finished one out itself (wkExit) and never puts a drone into its storage. 1x2x1 frames hold it, both ways round.
-- js/99-backs.js: BK_AT the decks (the Imp has none; under .2 m half width = small), BKM the modules a drone can wear. d.bw is what the player wants, d.bk what is on it; the change happens at the HQ out of its stock. Jobs `fit` and `mend` go through cwThink/cwJob. A gun is a stand-in d._g with a turret's fields, so gun(), gunTilt and the muzzle flashes work on it. cwT(d) returns changed numbers for battery and beacon: always ask cwT(d), not CWT[d.k].
+- js/99-backs.js: see v2.95.
 - A new top-level const must not share a name with one in another file (WK is js/52-sound-works.js): the whole file is dropped with an empty error.
 - /?all&built switches drones off (CW_OFF); tests of drones use /?all.
 - Tests: dev/works-test.js, dev/backs-test.js (each also makes pictures), dev/tier2-shots.js. dev/icons.mjs needs all textures loaded, or late models come out in their old shape or blank.
@@ -1167,9 +1167,38 @@ The user, on an iPhone: "I accidentally build a raised belt somehow". Tapping Be
 - Phones: an open tool row hides the hint; uiPlace keeps the label under the crosshair (#vmw) above the hint; the belt's height stands above the crosshair.
 - No text can be selected outside text fields (style.css, end of js/14-input.js): iPhone browsers opened their own menu over the game after a long or double tap. Tested in Chromium only.
 
-## The Lab and research (not live yet: waits for its shape and look)
+## The flamethrower's liquid jet (v2.94)
+The user [gospel]: "make sure it's liquid fuel: coherent jet of burning liquid rather than a short puff of gas". All numbers and the exact look are [slop].
+- js/97-flame-jet.js: 60 parcels of fuel a second fly in an arc and are drawn as one ribbon. It leaves dark, catches fire, breaks up, splashes off enemies, machines and ground (drops, puddles that burn on). The puddles are looks only and hurt nobody; damage stays in js/97-flame.js.
+- The jet reaches only as far as it has flown: s.fr limits the damage in fltHit. The lance tilts to the arc (fjPitch) and starts at FLT.mz, the muzzle in the model's own metres: change it when the model changes.
+- Light: up to four along each jet, the strongest where it lands, plus the three biggest puddles; about half as strong by day.
+- fjFlame's flames are partly solid, so many over one another stay orange instead of turning white. A picture row passed to the shader as a whole number needs a little added before floor(), or it flips between rows and speckles.
+- Pictures: models/flame/jet (Blender, then Photoshop). Film it: dev/flame-film.js. Test: dev/flame-test.js; its check of the cone sometimes fails at night, also before this version: something hits every enemy there for 28, not found yet.
+
+## Modules on drones are the frame's own (v2.95)
+- [gospel] (user, Dec 27): "Like Desynced, Modules should be the same cost and process and effect as when built in a frame. They are literally the same object." This replaced the drone panel's buttons, fitting at the HQ and effects of their own (v2.92).
+- d.mods holds frame module records plus `dk`, the deck. Ghosts go through modCandidate, modPlace, cwScan, cwGive, modWeld and frameCalc, all of which know drones now. Never write a price, time or strength for drones: read MOD, TUR.gun, 21-gaps.js. If you change a module's effect in a frame, change it here too.
+- A battery holds 400 MJ next to the drone's own (T x mw). Modules at work draw their MW from the drone. The repair kit heals its own drone and eats the iron plates in its claws. The gun has the turret's damage, rate and reach.
+- [slop]: which module fits on which deck (BK_AT, BKM), the drone's 20 round magazine, when armed drones attack, and that a drone holds still while its parts arrive or you stand beside it.
+- Saves of v2.92 (bk, bw, ac) are turned into records when loaded.
+- Test: dev/backs-test.js.
+
+## Playing together (v2.96)
+[gospel] (user, Dec 27): co-op; one player hosts and friends join by a link; up to four; one shared factory (HQ, storage, research), everyone with their own pack and equipment; one Threat number that does not grow with the number of players. How it works and all numbers are [slop]. Versus: not decided, not built.
+- js/99-net.js; its header says how it works and what new code must do. In short: state in a building's own fields or in a key of NT_W; what happens by itself inside step(), what a player does outside it; allP() and pNear() for "is a player near"; svAt for saved references.
+- Menu: Invite friends gives a link (#join=CODE). The code stays the same in one browser. Guests need the same version of the game.
+- The matchmaker is PeerJS's free public one (0.peerjs.com): no account, no promises. The players' browsers talk directly; on some strict networks that fails, and only a relay of our own (an account, may cost money) would cure it.
+- Only the host saves. Guests' places, packs and equipment are kept in the host's save by the id in the guest's browser.
+- Other players are a name tag, a dot on the map and a mark on the compass for now. Their looks wait for the user's pick.
+- Test: PEER=<folder>/node_modules/peer node dev/net-test.js (npm i peer@1 there): four browsers and a local matchmaker. The real one cannot be reached from the cloud container.
+- Open: twice in about a hundred rounds "three take gears from the one stock" lost 10 gears more than were taken (all four agreed on the number). Cause not found; the test now prints who changed the stock.
+
+## The Lab and research (v3.00)
+[gospel] (user, Dec 27): "Probably a mix of all 3. Bring stuff from ruins to lab, unlock themed packages of a few upgrades together"; the plan with 16 packages was picked on a card; its 12 slots are from the shape editor; look: "Microscope arm from B. Coil column from A. Take sled column from A and extend the tunnel out further, and keep tunnel integrated with main box body". What is in which package, costs, times, power and the free pick per tier are [slop].
 - js/99-research.js: LBP is the list of packages (theme, tier, modules, equipment, fitted parts, bonus). Names of things that aren't in the game yet may stand there; they join when they are, also for players who did the package before. A package with nothing in it is hidden and gives no artifact.
 - New module, piece of equipment or fitted part: name it in a package, or leave it free. Pieces of equipment nobody names go to `hands`.
 - Whether a module can be built is asked with modLock(k) (19-frames.js), a fitted part with upLock(k) (98-upgrades.js). Never compare MOD[k].tier yourself.
-- Ruins hand out artifacts for themes that still have packages (lbWant). RU.st and ruStudy are gone; old saves are turned over in lbOld and keep all they had (LB.keep).
-- The tests' /?all has no research locks, /?all&lab has them. Test: dev/research-test.js.
+- Ruins hand out artifacts for themes that still have packages (lbWant). ruStudy is gone, RU.st is only read from old saves; those are turned over in lbOld and keep all they had (LB.keep).
+- Playing together: LB is one key of NT_W and only the host changes it. A guest's doings go through lbSend(what, ...) to NT_DO.lb; lbStep runs in ntGuest too.
+- Model: js/99-lab-data.js (lab0 fixed, lab1 sled, lab2 lenses, lab3 column head), made by models/lab (README there). The sled carries the find's own model.
+- The tests' /?all has no research locks, /?all&lab has them. Tests: dev/research-test.js, dev/net-test.js.

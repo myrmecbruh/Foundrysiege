@@ -1,3 +1,6 @@
 __pycache__/
 models/equipment/bake_bit/
 models/equipment/out_bit/
+models/lab/bake_G/
+models/lab/out/
+models/lab/wip/

@@ -45,7 +45,7 @@ function ruLoot(m){const h=chRand(...m.key.split(',').map(Number),74),art=()=>{c
  if(!LB.pod&&lbLeft('armap').length>(LB.out.armap||0))return{armap:1,kit:6,motor:6};
  const l=[{kit:6,motor:6},{steel:20,arm:10},{ic:25,wire:40},{am:150},{resin:30,cell:4}];return l[Math.floor(h()*l.length)]}
 function ruOpen(m){const c=ruLoot(m);if(CW_OFF&&!ruRoom(c)){RU.p[m.key]=.98;ruSay('No room in your backpack for what is in there',1);return}
- const hp=ruAt(m,RUH[m.ru]),pile={cx:hp[0]/S,cy:hp[2]/S};for(const k of Object.keys(c).sort((a,b)=>!!(RUI[b]||ART[b])-!!(RUI[a]||ART[a]))){partsBack(k,c[k],pile);if(k in RU.n)RU.n[k]++;if(ART[k]){RU.giv[k]=1;LB.out[k]=(LB.out[k]||0)+c[k]}}if(ruPod(m.ru))LB.pod=1;RU.got[m.key]=1;ruSee(m);delete RU.p[m.key];const K=RUK[m.ru];RU.thr+=K.thr;if(K.thr)thCalc();snd('z_ore');snd('p_item',{rate:.7});const at=ruAt(m,RUH[m.ru]);burst(at[0]/S,at[2]/S,1.4,14,'built',4);
+ const hp=ruAt(m,RUH[m.ru]),pile={cx:hp[0]/S,cy:hp[2]/S};for(const k of Object.keys(c).sort((a,b)=>!!(RUI[b]||ART[b])-!!(RUI[a]||ART[a]))){partsBack(k,c[k],pile);if(k in RU.n)RU.n[k]++;if(ART[k]){RU.giv[k]=1;LB.out[k]=(LB.out[k]||0)+c[k];lbSend('out',k)}}if(ruPod(m.ru)){LB.pod=1;lbSend('pod')}RU.got[m.key]=1;ruSee(m);delete RU.p[m.key];const K=RUK[m.ru];RU.thr+=K.thr;if(K.thr)thCalc();snd('z_ore');snd('p_item',{rate:.7});const at=ruAt(m,RUH[m.ru]);burst(at[0]/S,at[2]/S,1.4,14,'built',4);
  const top=Object.keys(c)[0],got=Object.keys(c).map(k=>c[k]+' '+ic(k)+' '+IT[k].n).join(', ');const a=Object.keys(c).find(k=>ART[k]);toast('Found '+got+(RUI[top]?'. A part the Hammer lost: take it to where it crashed':'')+(a?'. Bring the '+IT[a].n.toLowerCase()+' to a Lab':'')+(K.thr?'. +1 Threat':''))}
 function ruSee(m){if(!RU.seen[m.key])RU.seen[m.key]=[m.ru,Math.round(m.parts[0][1]),Math.round(m.parts[0][2])]}
 {const _f=fire;fire=function(){const q=started&&!over&&!(P.dead>0)&&tool==='gun'?ruAim(RU.reach+(P.y>1?2:0)):null;if(!q||enemies.some(e=>{const t=raySph(eye(),fwd(),[e.x*S,EH[e.t],e.y*S],EN[e.t].hr);return t>0&&t<q.t}))return _f.apply(this,arguments);
@@ -53,7 +53,9 @@ function ruSee(m){if(!RU.seen[m.key])RU.seen[m.key]=[m.ru,Math.round(m.parts[0][
 // ---------- learning ----------
 let ruT=0;
 function ruBoons(){Object.assign(BOON,{drill:1,gun:1,weld:1,pow:1,map:1,run:1});for(const k in RU.art)if(ART[k])ART[k].f();for(const k in TUR){const T=TUR[k];T.R0=T.R0||T.R;T.R=T.R0*BOON.gun}MP.R0=MP.R0||MP.R;MP.R=MP.R0*BOON.map;mpAt=''}
-{const _s=step;step=function(dt){_s(dt);if(over)return;ruT-=dt;if(ruT>0&&ruT<=.5)return;ruT=.5;for(const m of ruNear(RU.find))if(!RU.seen[m.key]){ruSee(m);toast(RUK[m.ru].n+(ruPod(m.ru)?' nearby':' in sight')+(Object.keys(RU.seen).length<3?'. Hold the Zapper on its blinking lamp to search it':''))}}}
+// ruLook: what you come upon. In a shared game everybody looks for themselves (99-net.js)
+{const _s=step;step=function(dt){_s(dt);if(over)return;ruLook(dt)}}
+function ruLook(dt){ruT-=dt;if(ruT>0&&ruT<=.5)return;ruT=.5;for(const m of ruNear(RU.find))if(!RU.seen[m.key]){ruSee(m);toast(RUK[m.ru].n+(ruPod(m.ru)?' nearby':' in sight')+(Object.keys(RU.seen).length<3?'. Hold the Zapper on its blinking lamp to search it':''))}}
 {const _t=thCalc;thCalc=function(){_t();return TH.v+=RU.thr||0}}
 // ---------- saving ----------
 const ruClear=()=>{Object.assign(RU,{got:{},seen:{},n:{shcoil:0,shnav:0,shnoz:0},giv:{},art:{},st:null,thr:0,p:{},said:-9});ruBoons()};
