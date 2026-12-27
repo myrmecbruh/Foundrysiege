@@ -1252,7 +1252,7 @@ Every picture was checked for normal and shine maps; the gaps worth filling are 
 - 13 steel sets: normals made 4 to 12 times as steep from the raw bakes on the PC. After a new bake of one of them run steel.py again.
 - Stills: node dev/surface-maps-shots.js [game dir] [prefix] [night|day] [names].
 
-## Twelve looks for co-op (v3.06)
+## Twelve looks for co-op (v3.07)
 [gospel] (user, Dec 27): "Make 12 variations like C: cloaked wanderers. Players can choose their look"; all twelve were picked. Their names, the sway, where the player's colour goes and the numbers are [slop]. Anatomy stays ambiguous: no steps, legs, face or hands.
 - js/99-wander.js. A look (js/99-wander-<a..l>-data.js, about 0.8 MB, and four pictures tx/wander<a..l>_*.jpg) is fetched only when somebody in the game wears it; until it is there, the name tag stands alone. Don't add those data files to index.html.
 - The colour picture is baked with white where the player's colour belongs; _k is the mask. wdTint multiplies NT_C in once per player and look.
