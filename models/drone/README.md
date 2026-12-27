@@ -21,3 +21,11 @@ Picked: C, the Rover (in the game since v2.75). `scripts/rover.py` is its low po
 `scripts/imp.py` holds three looks of the Imp (A scorpion, B hopper, C pup), on the picker as `imp`: `designs=imp.py extra=walker_look.py looks=A views= m= px=560 spp=16 dn=1`. Its `skin`, `hoop`, `horn` and `claw_` make lofted shells with drawn trim; reuse them for the other drones. Picked by the user (Dec 26): A, the scorpion.
 
 `scripts/imp_game.py` is its low poly version, cut into body, wheel, three tail links, claw and finger, and a simple shape for far away. `run_all.py I` on the PC bakes, packs and finishes it, shadow included. Results (out_I): js/99-imp-data.js, tx/imp_c/n/m.jpg, tx/fx_shade_imp.png. tx/imp.webp is walker_look.py's still of `whole=1`, cropped to 96 px. Pictures in the game: dev/imp-shots.js.
+
+## Tier 2 (Dec 26, waiting for picks)
+
+`scripts/tier2.py` holds three looks each of the Salamander, Journeyman and Pig, `scripts/works.py` three of the Droneworks that builds them; on the picker as `salam`, `journ`, `pig`, `works` (pics39.json). Reuse `arm`, `wheel3`, `track`, `slot`, `fender` and `flame` for the tier 3 drones.
+
+Second round (user, Dec 26): the shape of the Droneworks was drawn by the user (2 wide, 3 long below, 4 long above, so its front hangs over the gate): `scripts/works2.py`, stills with works_look.py and `low=1`. Journeyman A is picked. Salamander "Option B but trike" and Pig "Tank treads but no face": `scripts/tier2b.py`. On the picker as `works2`, `salam2`, `pig2` (pics40.json).
+
+`scripts/tier2_game.py` is the game version of the tier 2 drones (Salamander, Journeyman, Pig; looks from tier2.py and tier2b.py): bodies, wheels, a tread link, the two links every arm is made of, and simple versions for far away, all on one set of pictures. `run_all.py S` on the PC bakes, packs and finishes it with the three shadows. Results (out_S): js/99-tier2-data.js, tx/tier2_c/n/m.jpg (from drone_c/n/m.jpg), tx/fx_shade_salam/journ/pig.png. Their claws are the Imp's. tx/salam.webp and so on are walker_look.py's stills of `whole=s`, `j`, `p`. Drawn by js/99-tier2.js; pictures in the game: dev/tier2-shots.js.
