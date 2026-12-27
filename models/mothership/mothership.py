@@ -142,6 +142,7 @@ def plate(x0,x1,a0,a1,h0,h1,th,nx=2,na=2,cut=.09):
     ogrid([ring(0,-th),ring(0,-.06),ring(.045,0),ring(.12,0),ring(.135,-.028)],[2,1,1,1],True,True)
     d=.135;u0,v0=ex(d),ea(d);ogrid([[pt(u0+(1-2*u0)*i/nx,v0+(1-2*v0)*j/na,-.028) for j in range(na+1)] for i in range(nx+1)],0,flip=False)
 RL=0
+CAMS=None # other views for `look`
 PAL={} # the hull's colours by option: most pieces, others, a few, trim
 def barrel(back=22):
     global RL
@@ -424,6 +425,6 @@ def main():
               if e:b.inputs['Emission Color'].default_value=(*c,1);b.inputs['Emission Strength'].default_value=e
         l=bpy.data.lights.new('s','SUN');l.energy=5;l.angle=.01;lo=bpy.data.objects.new('s',l);sc.collection.objects.link(lo);lo.rotation_euler=V((.55,-.5,.65)).to_track_quat('Z','Y').to_euler()
         cd=bpy.data.cameras.new('c');cd.clip_end=500;co=bpy.data.objects.new('c',cd);sc.collection.objects.link(co);sc.camera=co
-        for n,p,t,f in(('a',(62,-40,17),(15,0,1),30),('b',(62,8,3),(36,0,2),26),('c',(-34,-30,16),(8,0,1),32),('d',(44,34,9),(18,0,1),28)):
+        for n,p,t,f in CAMS or(('a',(62,-40,17),(15,0,1),30),('b',(62,8,3),(36,0,2),26),('c',(-34,-30,16),(8,0,1),32),('d',(44,34,9),(18,0,1),28)):
             co.location=p;co.rotation_euler=(V(t)-V(p)).to_track_quat('-Z','Y').to_euler();cd.lens=f;sc.render.filepath=A[1]+n+'.png';bpy.ops.render.render(write_still=True)
 if __name__=='__main__':main()
