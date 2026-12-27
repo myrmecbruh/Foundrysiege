@@ -55,9 +55,10 @@ function lbFinish(k){LB.done[k]=1;if(LB.cur&&LB.cur.k===k)LB.cur=null;lbSync();
 function lbGives(k){const p=LBP[k],o=[];for(const m of lbMods(p))o.push([bmIc(m),MOD[m].n,'module: '+MOD[m].d.replace(/ Opened by the research.*/,'')]);for(const e of lbEq(p))o.push([ic(e),IT[e].n,'equipment, made at the HQ workbench: '+EQ_L[e].d()]);
  for(const m of lbUps(p))o.push([ic(UPG[m].i),IT[UPG[m].i].n+' for the '+MOD[m].n.toLowerCase(),UPG[m].t]);if(p.bon)o.push([ic(p.t),ART[p.t].d,'at once']);return o}
 // ---------- the module ----------
-{const V=[];for(let z=0;z<2;z++)for(let y=0;y<3;y++)for(let x=0;x<2;x++)V.push([x,y,z]);
- Object.assign(MOD,{lab:{n:'Lab',v:V,cost:{motor:2,ic:4,wire:10,arm:4},rule:'free',pow:12,c:'#611ba7',d:'Researches packages of new machines, equipment and upgrades. Carry an artifact from a ruin to it, pick a package, and belt in the parts it asks for.'}});
- MOD.lab.or=[V.slice(),MODNORM(V.map(v=>[-v[1],v[0],v[2]]))];WORK.lab=1;TXV.lab=V;MODS.push('lab');MC.lab=hx(MOD.lab.c);BM_ICON.push('lab');BM_FAM.find(f=>f.n==='Research').k.unshift('lab');WK_LOOP.lab='m_hum';
+// its shape is the user's (Module shape editor, Dec 27): a 2x2x2 block, a tower two high on one corner, an arm two long on the floor. It stands upright, in four directions and mirrored
+{const V=[[0,0,0],[1,0,0],[0,1,0],[1,1,0],[0,2,0],[0,3,0],[0,0,1],[1,0,1],[0,1,1],[1,1,1],[0,0,2],[0,0,3]];
+ Object.assign(MOD,{lab:{n:'Lab',v:V,cost:{motor:2,ic:4,wire:10,arm:4},rule:'free',pow:12,c:'#611ba7',d:'Researches packages of new machines, equipment and upgrades. Carry an artifact from a ruin to it, pick a package, and belt in the parts it asks for. Needs a frame two long and two high.'}});
+ MOD.lab.or=[V.slice(),MODNORM(V.map(v=>[-v[0],v[1],v[2]]))];for(let i=0;i<6;i++)MOD.lab.or.push(MODNORM(MOD.lab.or[i].map(v=>[-v[1],v[0],v[2]])));WORK.lab=1;TXV.lab=V;MODS.push('lab');MC.lab=hx(MOD.lab.c);BM_ICON.push('lab');BM_FAM.find(f=>f.n==='Research').k.unshift('lab');WK_LOOP.lab='m_hum';
  const has=b=>b.fx&&b.fx.work.some(m=>m.k==='lab'),ALL=[...new Set(LB_C.flatMap(c=>c?Object.keys(c.in):[]))];
  const _c=frameCalc;frameCalc=function(b){_c(b);for(const m of b.fx.work)if(m.k==='lab')b.fx.cap+=LB.room};
  // it keeps some of every part research uses, so a mixed belt runs on and the next package starts sooner

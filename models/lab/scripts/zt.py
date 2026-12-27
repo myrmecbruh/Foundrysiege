@@ -293,7 +293,7 @@ S_ = float(opt.get('scale', 1)); scn.render.image_settings.file_format = 'PNG'; 
 for n in names: root(n); CON[n]()
 print('RES tris', {n: sum(len(p.vertices)-2 for o in COLS[n].objects if o.type == 'MESH' for p in o.data.polygons) for n in names})
 sel = [names[int(i)-1] for i in opt.get('c', ','.join(str(i+1) for i in range(len(names)))).split(',')]; ms = opt.get('m', ','.join(MODES)).split(','); views = opt.get('views', 'fp,st').split(',')
-if os.path.basename(DF) not in ('lab.py', 'drone.py', 'walker.py', 'rover.py', 'spotter.py', 'gear.py', 'bit.py') and ('fp' in views or 'extra' in opt): targets()
+if os.path.basename(DF) not in ('lab.py', 'lab2.py', 'drone.py', 'walker.py', 'rover.py', 'spotter.py', 'gear.py', 'bit.py') and ('fp' in views or 'extra' in opt): targets()
 
 
 def rend(p): scn.render.filepath = p; bpy.ops.render.render(write_still=True)
