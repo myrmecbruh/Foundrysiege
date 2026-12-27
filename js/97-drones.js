@@ -10,7 +10,7 @@ const drRoof=(x,z)=>RG.on&&rgRoom(Math.floor(x/S),Math.floor(z/S))<Infinity;
 {const _f=modFit;modFit=function(b,k,vx,face){const e=_f(b,k,vx,face);return e||(k==='bay'&&drRoof((b.x+b.fw/2)*S,(b.y+b.fh/2)*S)?'Needs open sky above it':null)}}
 // ---------- where things are ----------
 // the bay's landing place [x, y, z] and the heading a parked drone has
-function drHome(b,m){const lo=[0,1,2].map(i=>Math.min(...m.vx.map(v=>v[i]))),x=b.x*S+lo[0]+1,z=b.y*S+lo[1]+1,T=txR(b,m);return[x,gY(x,z)+(b.up||0)+.05+(lo[2]+DR_P.deck)*.945,z,T?Math.atan2(T.R[1][1],T.R[0][1]):0]}
+function drHome(b,m){const lo=[0,1,2].map(i=>Math.min(...m.vx.map(v=>v[i]))),x=b.x*S+lo[0]+1,z=b.y*S+lo[1]+1,T=txR(b,m);return[x,gY(x,z)+(b.up||0)+lo[2]+puDeck(1),z,T?Math.atan2(T.R[1][1],T.R[0][1]):0]}
 // true height of whatever stands at a place: ground, machines, the giant things of the regions
 function drTop(x,z){const g=gY(x,z),b=grid.get(Math.floor(z/S)*W+Math.floor(x/S));let h=g+(b&&!b.dead?(BH[b.t]||2)+(b.up||0):0);if(!RG.on)return h;const cx=Math.floor(x/CM),cy=Math.floor(z/CM);
  for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++){if(rgHome(cx+i,cy+j))continue;for(const m of rgMarks(cx+i,cy+j)){if(!m.wall)continue;const tl=m.tilt[0]||m.tilt[1]?m.tilt:null;for(const p of m.parts){const s=p[3],a=x-p[1],c=z-p[2];if(a*a+c*c>2.1*s*s*4)continue;const G=rgGrid(p[0],tl),C=Math.cos(p[4])/s,D=Math.sin(p[4])/s,k=G.N/(2*G.R),u=Math.floor((C*a-D*c+G.R)*k),v=Math.floor((D*a+C*c+G.R)*k);if(u>=0&&v>=0&&u<G.N&&v<G.N)h=Math.max(h,rgBase(m)+G.hi[v*G.N+u]*s)}}}
@@ -33,7 +33,7 @@ function drFly(d,x,y,z,dt,h){const dx=x-d.x,dz=z-d.z,D=Math.hypot(dx,dz),sp=Math
 const drLeave=d=>{if(d._q&&d._q._by)d._q._by=null;d._q=null},drGoal=(d,s)=>{drLeave(d);d.s=s;d.a=0};
 function drTake(b,m){const d=m.dr,q=d.lm<DR.cap&&d.e>DR.low?drPick(b,m):null;drLeave(d);if(!q)return false;d._q=q;q._by=m;d.s='go';d.a=0;return true}
 function drOne(b,m,dt){const d=m.dr,H=drHome(b,m);if(d.s==='dock'){d.x=H[0];d.y=H[1];d.z=H[2];d.h=H[3];d.vx=d.vy=d.vz=0;
-  d._w=(d._w||0)-dt;if(d.e>=DR.go&&!m.ko&&!b.off&&b.npf>0&&d._w<=0){d._w=.5;drTake(b,m)}return}
+  d._w=(d._w||0)-dt;if(d.e>=DR.go&&!m.ko&&!b.off&&b.npf>0&&d._w<=0){d._w=.5;if(d.lm<DR.cap&&drPick(b,m)){d._up=time+2;if(puUp(b,m))drTake(b,m)}}return}
  d.e=Math.max(0,d.e-dt/DR.fly);
  if(d.s==='go'||d.s==='load'){const q=d._q;if(!q||!LQ.L.includes(q)||q.f||d.e<DR.low||(d._sf=(d._sf||0)-dt)<=0&&(d._sf=.4,!drSafe(q.x*S,q.y*S))){if(!drTake(b,m))drGoal(d,d.lm?'give':'back');return}
   const x=q.x*S,z=q.y*S,at=drFly(d,x,gY(x,z)+.08+lqSize(q.n)*.4,z,dt);if(d.s==='go'){if(at)d.s='load';return}
@@ -50,7 +50,7 @@ function drStep(dt){const L=[];for(const b of blds){if(!b.mods||b.dead||b.ghost)
 // ---------- looks: meshes 97-drones-data.js, pictures tx/drone_* (models/drone) ----------
 const DRK={};try{if(gl&&TXR.P){setInit('drone',DRM,DRB64,DRK,'drones');TXR.vao.bay0=TXR.vao[DRK.d_bay];TXR.vao.bay1=TXR.vao[DRK.d_bay1];TXL.of.bay='drone';TXM.bay={m:[DRM.d_bay,DRM.d_bay1]};Object.defineProperty(TXR.tex,'bay',{get:()=>TXR.tex.drone,enumerable:false})}}catch(e){console.error('drone models off:',e)}
 // the whole drone; A = right, forward, up, origin at its feet, at true height (32-textured.js adds no ground to these). tilt of the ducts, turn of the rotors, claw 0 standing on its legs .. 1 shut, share of a full load it holds
-function drPut(A,tilt,rot,claw,fill,hit,far){if(!txOK('drone'))return;const p=(k,B,g=1)=>txPut(DRK['d_'+k],B,1,g,hit,2);p('body',A);DR_P.duct.forEach((c,i)=>{const B=txSpin(txAdd(A,c),0,[0,0,0],tilt);p('duct',B);if(!far)p('rot',txSpin(B,2,[0,0,0],i?rot:-rot));
+function drPut(A,tilt,rot,claw,fill,hit,far){if(!txOK('drone'))return;A=A.map((v,i)=>i<9?v*.86:v);/* so it fits over its bay's frame (99-popup.js) */const p=(k,B,g=1)=>txPut(DRK['d_'+k],B,1,g,hit,2);p('body',A);DR_P.duct.forEach((c,i)=>{const B=txSpin(txAdd(A,c),0,[0,0,0],tilt);p('duct',B);if(!far)p('rot',txSpin(B,2,[0,0,0],i?rot:-rot));
   p('leg',txSpin(txAdd(txSpin(A,2,[0,0,0],(i*120-60)*Math.PI/180),DR_P.leg),0,[0,0,0],-DR_P.shut*claw))});
  if(!far&&fill>.01){const B=txAdd(A,DR_P.liq),k=Math.cbrt(Math.min(1,fill));for(let i=0;i<9;i++)B[i]*=k;p('liq',B)}}
 {const _l=txLook;txLook=(b,m)=>m.k==='bay'?[m._ch?.6+.4*Math.sin(time*5):b.npf>0?1:.05,m.on?2:b.npf>0?1:0]:_l(b,m);

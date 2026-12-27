@@ -1161,6 +1161,16 @@ Asked for by the user: "mix what you have with the two things I mentioned" (the 
 - Tests: dev/works-test.js, dev/backs-test.js (each also makes pictures), dev/tier2-shots.js. dev/icons.mjs needs all textures loaded, or late models come out in their old shape or blank.
 - Art: models/drone (works_game.py, tier2_game.py, letters W and S of run_all.py).
 
+## Second set of player equipment (js/99-gear.js, js/99-heads.js), ten live in v3.01
+- Eleven pieces, a fifth slot `belt` and three one-use items are lines of `EQ_L` in js/99-equipment.js. A key joins `EQ_NOW` when its look is picked and `tx/ic_<key>.webp` exists; `/?all` has them all, with the Spotter's icon as a stand-in.
+- Numbers are in `GR`. `use:1` in `EQ_L` = a belt item: made in twos, `EQ.n[key]` of them carried, `EQ.MAX` at most.
+- Keys z (hook), j (belt item), k (decoy) are added to `KEYS` only when the piece is in the game. Touch buttons: `#grb`.
+- Riding Imps are ordinary drones with `d.rk` 1 (on board) or 2 (out); `cwOne` hands them to `rkOne`. They work from the backpack, not from the HQ.
+- Lava hurts without the Heat jacket, but only once `eqheat` is in the game.
+- Looks picked by the user (Dec 27): winch C, wide welder C, arc splitter A, harpoon A, rangefinder A, fault finder C, heat jacket C, repair charge A, mine A, flare A. Glider, Drone rack, Power tap and Decoy were sent back with notes; a second round (gear4.py) waits on the picker, so their keys are not in EQ_NOW. Then: icon, a walking model for the Decoy, and co-op for all four (the rack's Imps, the tap and the decoy only know the host's own player).
+- js/99-heads.js: the three Zapper heads (they ride on the Rock bit's telescope and unfold for their work), mines, the winch's claw. Data js/99-heads-data.js is loaded late. What is drawn with txPut has its height above the ground, the hook's rope (cbDraw) its true height.
+- Co-op: grMark(b) before changing machines you don't aim at, grTell(...) for what only the host may do (NT_DO dr, hm, mi, pq in js/99-net.js); mines travel in NT_W.mines; grOwn(dt) is called by step() and by ntGuest().
+- Test: `node dev/gear-test.js`. Art: models/equipment/scripts/gear2.py and gear3.py, `sh gear2.sh 600 20`.
 ## Belt height button (v2.93)
 The user, on an iPhone: "I accidentally build a raised belt somehow". Tapping Belts, then Conveyor while the Conveyor was in hand raised it 1 m, and that is also how one picks the Conveyor.
 - evBtn (js/97-elevated.js) sits beside the Conveyor in the Belts row and cycles the height; E does the same. The Conveyor button always sets it back to "by itself". While a height is set, the Belts button shows it in place of the tool's name.
@@ -1203,3 +1213,28 @@ Asked for by the user (Dec 27): "I do really like the idea of just picking the s
 - R (Rotate) while picking: the corner the other way round. Height setting: the line keeps to that height. Right click, another tool, the Conveyor button or Esc cancels.
 - A line that goes on already is no start: the player is told to put a router on it. Dragging from it still turns it.
 - Test: node dev/belt-route-test.js . [picture]; a guest doing it in co-op: dev/net-test.js
+
+## The mothership's hull is procedural, and five more shapes (v3.00)
+The user asked for "6 options for the mothership" and "procedural textures so that repeating is not visible. (Spec and normals also)".
+- hullSkin() in js/99-mothership.js works out colour, bumps, roughness, metal and small lights per dot; tx/mother_* is gone. Plates of four sizes in rows of uneven height and width (cel, plate); every size fades out before it gets smaller than a dot (px). Every piece of the model has a number (last byte of a corner) that shifts its pattern and picks its colour.
+- Materials + 8 are round pieces: their pattern runs round the barrel. The rest is laid on from the side it faces.
+- Shine is one GGX highlight of the sun plus a faint mirror of planet and sky.
+- models/mothership/options.py makes B to F (`opt=B`), all with the same barrel and mouth, so that the shots fit. PAL holds the hull's colours; they go into the data file (h.pal, without it MSH_PAL). When one is picked: pack it and its lite version, look at the first two shots.
+
+## The Lab and research (v3.02)
+[gospel] (user, Dec 27): "Probably a mix of all 3. Bring stuff from ruins to lab, unlock themed packages of a few upgrades together"; the plan with 16 packages was picked on a card; its 12 slots are from the shape editor; look: "Microscope arm from B. Coil column from A. Take sled column from A and extend the tunnel out further, and keep tunnel integrated with main box body". What is in which package, costs, times, power and the free pick per tier are [slop].
+- js/99-research.js: LBP is the list of packages (theme, tier, modules, equipment, fitted parts, bonus). Names of things that aren't in the game yet may stand there; they join when they are, also for players who did the package before. A package with nothing in it is hidden and gives no artifact.
+- New module, piece of equipment or fitted part: name it in a package, or leave it free. Pieces of equipment nobody names go to `hands`.
+- Whether a module can be built is asked with modLock(k) (19-frames.js), a fitted part with upLock(k) (98-upgrades.js). Never compare MOD[k].tier yourself.
+- Ruins hand out artifacts for themes that still have packages (lbWant). ruStudy is gone, RU.st is only read from old saves; those are turned over in lbOld and keep all they had (LB.keep).
+- Playing together: LB is one key of NT_W and only the host changes it. A guest's doings go through lbSend(what, ...) to NT_DO.lb; lbStep runs in ntGuest too.
+- Model: js/99-lab-data.js (lab0 fixed, lab1 sled, lab2 lenses, lab3 column head), made by models/lab (README there). The sled carries the find's own model.
+- The tests' /?all has no research locks, /?all&lab has them. Tests: dev/research-test.js, dev/net-test.js.
+
+## Modules that rise out of the frame (v3.03)
+[gospel] (user, Dec 27): the modules that need the open sky pop up "when powered and active" and tuck in the rest of the time; every module stays inside its frame's footprint at all times, because frames stand side by side; lifts are heavy, closed, believable, and no two modules share one. Looks picked by the user: gun C, flame A, radar C, relay B, bay A, bed B, arc A with jackets that turn like screws, dish B. What counts as active, all times and the pause before firing are [slop].
+- js/99-popup.js; its header has the rules. puP(b, m) is how far one is out (0 to 1), worked out from the game's clock when asked, never saved or sent. puUp says whether a turret may fire. Settings in PU.
+- Turrets rise when loaded and an enemy is within reach + 10 tiles; then they need 1.2 to 1.3 s before the first shot. Tests that count damage must wait for that (see dev/flash-test.js).
+- The new steel is one set of pictures (tx/popup_*); the heads keep their old ones. Meshes: js/99-popup-data.js, written by models/popup/scripts/game.py. How to change a lift: models/popup/README.md.
+- A longer frame's beam across the top is left out where a module rises through it (puTile). Drones' backs and the ship still draw the gun without its lift.
+- Test: dev/popup-test.js . [picture prefix]: every corner of every part, tucked, rising and turning, stays over its frame. Speed: dev/gpu_serve.py with do=popup.
