@@ -26,8 +26,8 @@ const EQ_L={
  eqpatch:{n:'Repair charge',s:'belt',g:'patch',use:1,c:'#ffe14d',tm:10,in:{steel:2,wire:4,fe:4},d:()=>`${isTouch()?'The belt button':KL('j')} mends every machine within ${GR.PR} m. Used up`},
  eqmineb:{n:'Mine',s:'belt',g:'mineb',use:1,c:'#e0564a',tm:10,in:{steel:2,am:10,coal:4},d:()=>`${isTouch()?'The belt button':KL('j')} lays it where you stand. It goes off under the first enemy`},
  eqflareb:{n:'Drone flare',s:'belt',g:'flareb',use:1,c:'#8fc24a',tm:8,in:{coal:4,cu:4,wire:2},d:()=>`${isTouch()?'The belt button':KL('j')} calls your free drones to you for a minute`}};
-// in the game: the pieces whose look the user has picked (Dec 26: all six). A new piece joins EQ_NOW once its look is; /?all, for tests, has it before
-const EQ_NOW=['eqspot','eqdrill','eqstride','eqprosp','eqshield','eqlift'],EQ_K=/[?&]all\b/.test(location.search)?Object.keys(EQ_L):Object.keys(EQ_L).filter(k=>EQ_NOW.includes(k)),EQ_SK=Object.keys(EQ_S).filter(s=>EQ_K.some(k=>EQ_L[k].s===s));
+// in the game: the pieces whose look the user has picked (Dec 26: the first six; Dec 27: ten more). A new piece joins EQ_NOW once its look is; /?all, for tests, has it before
+const EQ_NOW=['eqspot','eqdrill','eqstride','eqprosp','eqshield','eqlift','eqwinch','eqwelds','eqarcs','eqharp','eqrange','eqfault','eqheat','eqpatch','eqmineb','eqflareb'],EQ_K=/[?&]all\b/.test(location.search)?Object.keys(EQ_L):Object.keys(EQ_L).filter(k=>EQ_NOW.includes(k)),EQ_SK=Object.keys(EQ_S).filter(s=>EQ_K.some(k=>EQ_L[k].s===s));
 // SH shield strength, SW seconds without a hit before it recharges, SR a second; FT seconds of lift on one resin; SEE chunks the prospector reaches
 const EQ={SH:60,SW:6,SR:12,FT:2.6,RUN:1.35,JUMP:10,SEE:8,MAX:6,n:{},chips:[],kn:{},own:{},on:{},seek:'io',sh:0,ft:0,up:false,f:null,scan:null,html:''};
 const eqWorn=g=>{for(const s in EQ.on){const k=EQ.on[s];if(k&&EQ.own[k]&&EQ_L[k].g===g)return k}return null};function eqHas(g){return !!eqWorn(g)}

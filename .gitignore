@@ -1,3 +1,5 @@
 __pycache__/
 models/equipment/bake_bit/
 models/equipment/out_bit/
+models/equipment/bake_heads/
+models/equipment/out_heads/

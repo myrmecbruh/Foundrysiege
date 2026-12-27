@@ -5,6 +5,8 @@
 // KR loot reach; TR reach of the tap to drones, TT seconds it runs a machine, TC seconds to fill it in power range; DR how far the decoy is heard, DH its health, DT how long it lasts, DC seconds until the next;
 // LB what lava does a second without the jacket; PR repair reach; MR a mine's trigger, MB its blast, MD its damage; FT seconds a flare lasts; RK how far the rack's Imps go
 const GR={HR:45,HV:16,GV:2.2,GF:2.1,RR:120,FR:90,WR:7,AR:10,AD:6,KR:40,TR:15,TT:180,TC:20,DR:45,DH:200,DT:30,DC:60,LB:14,PR:14,MR:2.2,MB:6,MD:70,FT:60,RK:35,h:null,hc:0,gl:false,tq:1,tb:null,d:null,dc:0,m:[],fl:null,ft:0,F:[],t:0,lv:0,lt:-99,f:0,hit:null,btn:false};
+// co-op (99-net.js): on a guest, work on many machines at once must be marked, else it is not sent; grTell passes on what only the host may do
+const grG=()=>typeof NT!=='undefined'&&ntG(),grMark=b=>{if(grG()&&b!==hq){ntBase1(b);NT.hot.add(b)}},grTell=(...a)=>{if(grG())NT.ops.push(a)};
 const grUse=k=>EQ_K.includes(k),grP=()=>P.y+gY(P.x,P.z),grD=(x,z)=>Math.hypot(x-P.x,z-P.z),grFree=()=>started&&!over&&!paused&&!(P.dead>0)&&!OH.on&&!SHP.fly;
 const grClear=()=>Object.assign(GR,{h:null,hc:0,gl:false,tq:1,tb:null,d:null,dc:0,m:[],fl:null,F:[],lv:0,f:0,hit:null});
 // ---------- grapple winch ----------
@@ -33,13 +35,13 @@ function grLet(v){GR.h=null;P.vy=v;P.ground=false;return false}
   const w=eqHas('wide')&&aim.hit&&aim.t<16&&aim.b&&frameNeedsWork(aim.b)?aim.b:null,o=eye(),f=fwd();GR.f=1;GR.hit=null;try{_f.apply(this,arguments)}finally{GR.f=0}const e=GR.hit;GR.hit=null;
   if(w&&!e)grWide(w);if(e&&eqHas('arcs'))grArc(e);if(eqHas('harp'))e?grDrag(e):grLoot(o,f)}}
 function grWide(b){const q=cwBox(b),L=[];for(const o of blds){if(o===b||o.dead||!frameNeedsWork(o))continue;const c=cwBox(o),d=Math.hypot(Math.max(c.x0-q.x1,q.x0-c.x1,0),Math.max(c.z0-q.z1,q.z0-c.z1,0));if(d<=GR.WR&&Math.abs(c.y-q.y)<6)L.push([d,o])}
- const m=weldMsgT;weldMsgT=1e12;try{for(const[,o]of L.sort((a,b)=>a[0]-b[0]).slice(0,8))(o.ghost?weld:modWeld)(o,.17*BOON.weld)}finally{weldMsgT=m}return L.length}
+ const m=weldMsgT;weldMsgT=1e12;try{for(const[,o]of L.sort((a,b)=>a[0]-b[0]).slice(0,8)){grMark(o);(o.ghost?weld:modWeld)(o,.17*BOON.weld)}}finally{weldMsgT=m}return L.length}
 const grAt=e=>e.nest?[e.cx*S,1.4,e.cy*S]:[e.x*S,EH[e.t],e.y*S];
 function grArc(e){const a=grAt(e),L=enemies.filter(o=>o!==e&&!o.dead).map(o=>{const p=grAt(o);return[Math.hypot(p[0]-a[0],p[2]-a[2]),o,p]}).filter(o=>o[0]<GR.AR).sort((x,y)=>x[0]-y[0]).slice(0,2);for(const[,o,p]of L){try{mfArc([a,p])}catch(_){}hurt(o,GR.AD,'zap')}return L.length}
 // small enemies only: those that cost less than two points of Threat
-function grDrag(e){const s=!e.nest&&EN[e.t];if(!s||s.cost===undefined||s.cost>=2||e.dead)return false;const dx=P.x/S-e.x,dy=P.z/S-e.y,d=Math.hypot(dx,dy);if(d<1.8)return false;const k=Math.min(1.3,d-1.6)/d,x=e.x+dx*k,y=e.y+dy*k;if(!s.fly&&(plCross(e.x,e.y,x,y)||enB(Math.floor(y)*W+Math.floor(x))||rock.get(Math.floor(y)*W+Math.floor(x))))return false;e.x=x;e.y=y;return true}
+function grDrag(e){const s=!e.nest&&EN[e.t];if(!s||s.cost===undefined||s.cost>=2||e.dead)return false;const dx=P.x/S-e.x,dy=P.z/S-e.y,d=Math.hypot(dx,dy);if(d<1.8)return false;const k=Math.min(1.3,d-1.6)/d,x=e.x+dx*k,y=e.y+dy*k;if(!s.fly&&(plCross(e.x,e.y,x,y)||enB(Math.floor(y)*W+Math.floor(x))||rock.get(Math.floor(y)*W+Math.floor(x))))return false;e.x=x;e.y=y;grTell('dr',e._n,x,y);return true}
 function grLoot(o,f){const far=aim.hit?Math.min(GR.KR,aim.t+1.5):GR.KR;let b=null,bt=far;const at=(q,x,z,l)=>{const t=raySph(o,f,[x,gY(x,z)+STH*(l||0)+.4,z],1.1);if(t>0&&t<bt){bt=t;b=q}};for(const q of LQ.L)if(!q.f&&q.at<=time)at({q},q.x*S,q.y*S);for(const h of CW.P)at({h},h.x,h.z,h.l);if(!b)return false;
- if(b.q){if(packRoom('lm')<1){toast('Backpack full',1);return false}b.q.f=1e-3}else{b.h.x=P.x;b.h.z=P.z;b.h.l=stMe()}return true}
+ if(b.q){if(packRoom('lm')<1){toast('Backpack full',1);return false}b.q.f=1e-3}else{const h=b.h;if(grG())NT.took.set(ntTk('h',h.x,h.z),performance.now());grTell('hm',h.x,h.z,P.x,P.z,stMe());h.x=P.x;h.z=P.z;h.l=stMe()}return true}
 // ---------- sight ----------
 const GR_PT=(p,q)=>p&&q&&p[0]>0&&p[0]<VW&&p[1]>50&&p[1]<VH-70;
 function grSee(){const L=enemies.filter(e=>!e.dead).map(e=>[grD(e.x*S,e.y*S),e]).filter(q=>q[0]<GR.RR).sort((a,b)=>a[0]-b[0]).slice(0,24);let n=0;for(const[d,e]of L){const p=proj(e.x*S,EH[e.t]+EN[e.t].k,e.y*S);if(!GR_PT(p,1))continue;n++;const s=Math.max(8,Math.min(46,420/Math.max(4,d)))*SCR.ui,c=proj(e.x*S,EH[e.t]*.7,e.y*S)||p;
@@ -78,21 +80,25 @@ const grBelt=()=>{const k=EQ.on.belt;return k&&EQ.own[k]?k:null};
 function grItem(){const k=grBelt();if(!k||!grFree())return false;if(!(EQ.n[k]>0)){toast('No '+IT[k].n.toLowerCase()+' left: make more at the HQ workbench',1);return false}
  const g=EQ_L[k].g;if(g==='patch'?!grPatch():g==='mineb'?!grMine():!grFlare())return false;EQ.n[k]--;eqBench();EQ.html='';return true}
 function grPatch(){const L=blds.filter(b=>bkHurt(b)&&cwGap(cwBox(b),P.x,P.z)<=GR.PR);if(hq&&hq.hp<hq.mhp&&cwGap(cwHQ(),P.x,P.z)<=GR.PR)L.push(hq);if(!L.length){toast('Nothing within '+GR.PR+' m is damaged',1);return false}
- for(const b of L){if(b===hq){b.hp=Math.min(b.mhp,b.hp+b.mhp*.15);continue}b.hp=b.mhp;let ko=0;for(const m of b.mods||[])if(!m.ghost&&m.hp!==undefined){m.hp=modMax(m);if(m.ko){m.ko=0;ko=1}}if(ko){frameCalc(b);orderDirty=true}burst(b.cx,b.cy,1+(b.up||0),8,'spark',3)}snd('c_frame',{at:[P.x,P.y+1,P.z]});toast('Mended '+L.length+' machine'+(L.length>1?'s':''));return true}
-function grMine(){if(GR.m.length>=20){toast('20 mines lie out already',1);return false}if(!P.ground||P.y>1){toast('Lay it on the ground',1);return false}GR.m.push({x:P.x,z:P.z,t:1.5});snd('p_item',{rate:.7});return true}
+ for(const b of L){if(b===hq){b.hp=Math.min(b.mhp,b.hp+b.mhp*.15);grTell('pq');continue}grMark(b);b.hp=b.mhp;let ko=0;for(const m of b.mods||[])if(!m.ghost&&m.hp!==undefined){m.hp=modMax(m);if(m.ko){m.ko=0;ko=1}}if(ko){frameCalc(b);orderDirty=true}burst(b.cx,b.cy,1+(b.up||0),8,'spark',3)}snd('c_frame',{at:[P.x,P.y+1,P.z]});toast('Mended '+L.length+' machine'+(L.length>1?'s':''));return true}
+function grMine(){if(GR.m.length>=20){toast('20 mines lie out already',1);return false}if(!P.ground||P.y>1){toast('Lay it on the ground',1);return false}GR.m.push({x:P.x,z:P.z,t:1.5,_at:performance.now()});grTell('mi',P.x,P.z);snd('p_item',{rate:.7});return true}
 function grBlow(m){burst(m.x/S,m.z/S,.5,18,'blast',6);snd('c_frame',{at:[m.x,.5,m.z],rate:.5});for(const e of enemies.slice()){const d=Math.hypot(e.x*S-m.x,e.y*S-m.z);if(!e.dead&&!EN[e.t].fly&&d<GR.MB+EN[e.t].r*S)hurt(e,GR.MD*(1-.5*Math.min(1,d/GR.MB)))}}
 function grFlare(){const L=CW.L.filter(d=>!d.rk&&!d.ord&&d.e>0);if(!L.length){toast('No free drone to call',1);return false}for(const d of L)cwSet(d,{m:'fol'});GR.fl={t:GR.FT,l:L.map(d=>d.id)};dlFlash([P.x,P.y+6,P.z],40,[.6,1,.4],4,1.5);toast(L.length+' drone'+(L.length>1?'s are':' is')+' on the way to you');return true}
 const grHome=()=>{if(GR.fl)for(const d of CW.L)if(GR.fl.l.includes(d.id)&&d.ord&&d.ord.m==='fol')cwSet(d,null);GR.fl=null};
 // ---------- each step ----------
-{const _s=step;step=function(dt){_s(dt);if(over||!grid||!hq)return;GR.t-=dt;if(GR.t<=0){GR.t=.5;rkStep()}
-  if(eqHas('tap')){if(!(P.dead>0))for(const d of CW.L)if(!d.rk&&grD(d.x,d.z)<GR.TR)d.e=Math.min(1,d.e+dt/CW.chg);if(cwIn(P.x,P.z))GR.tq=Math.min(1,GR.tq+dt/GR.TC)}
-  if(GR.dc>0)GR.dc-=dt;if(GR.d&&((GR.d.t-=dt)<=0||GR.d.hp<=0)){if(GR.d.hp<=0)burst(GR.d.x/S,GR.d.z/S,.6,12,'blast',4);GR.d=null}
-  if(GR.fl&&(GR.fl.t-=dt)<=0)grHome();
-  for(const m of GR.m.slice()){if(m.t>0){m.t-=dt;continue}if(enemies.some(e=>!e.dead&&!EN[e.t].fly&&Math.hypot(e.x*S-m.x,e.y*S-m.z)<GR.MR+EN[e.t].r)){GR.m.splice(GR.m.indexOf(m),1);grBlow(m)}}
+// what is on you, also on a co-op guest, who does not run step()
+function grOwn(dt){if(over||!grid||!hq)return;if(eqHas('tap')&&cwIn(P.x,P.z))GR.tq=Math.min(1,GR.tq+dt/GR.TC);if(GR.dc>0)GR.dc-=dt;if(GR.fl&&(GR.fl.t-=dt)<=0)grHome();
   // lava burns, now that there is a jacket against it
-  if(grUse('eqheat')&&RG.on&&!(P.dead>0)&&!SHP.fly&&!GR.h&&!eqHas('heat')&&rgLiq(P.x,P.z)>P.y+.1&&WLQ[rgLiqKind(Math.floor(P.x/S),Math.floor(P.z/S))]?.pump==='heat'){GR.lv+=dt;if(GR.lv>=.5){GR.lv=0;hurtPlayer(GR.LB*.5);if(time-GR.lt>20){GR.lt=time;toast('Lava burns you. Get out, or wear a Heat jacket',1)}}}else GR.lv=.4}}
+  if(grUse('eqheat')&&RG.on&&!(P.dead>0)&&!SHP.fly&&!GR.h&&!eqHas('heat')&&rgLiq(P.x,P.z)>P.y+.1&&WLQ[rgLiqKind(Math.floor(P.x/S),Math.floor(P.z/S))]?.pump==='heat'){GR.lv+=dt;if(GR.lv>=.5){GR.lv=0;hurtPlayer(GR.LB*.5);if(time-GR.lt>20){GR.lt=time;toast('Lava burns you. Get out, or wear a Heat jacket',1)}}}else GR.lv=.4}
+{const _s=step;step=function(dt){_s(dt);if(over||!grid||!hq)return;grOwn(dt);GR.t-=dt;if(GR.t<=0){GR.t=.5;rkStep()}
+  if(eqHas('tap')&&!(P.dead>0))for(const d of CW.L)if(!d.rk&&grD(d.x,d.z)<GR.TR)d.e=Math.min(1,d.e+dt/CW.chg);
+  if(GR.d&&((GR.d.t-=dt)<=0||GR.d.hp<=0)){if(GR.d.hp<=0)burst(GR.d.x/S,GR.d.z/S,.6,12,'blast',4);GR.d=null}
+  for(const m of GR.m.slice()){if(m.t>0){m.t-=dt;continue}if(enemies.some(e=>!e.dead&&!EN[e.t].fly&&Math.hypot(e.x*S-m.x,e.y*S-m.z)<GR.MR+EN[e.t].r)){GR.m.splice(GR.m.indexOf(m),1);grBlow(m)}}}}
+// a guest hears which mines lie; one that is gone went off
+function grMines(v){for(const m of GR.m)if(!v.some(q=>Math.hypot(q.x-m.x,q.z-m.z)<.1)&&performance.now()-(m._at||-1e9)>2500){burst(m.x/S,m.z/S,.5,18,'blast',6);snd('c_frame',{at:[m.x,.5,m.z],rate:.5})}
+ GR.m=v.concat(GR.m.filter(m=>performance.now()-(m._at||-1e9)<=2500&&!v.some(q=>Math.hypot(q.x-m.x,q.z-m.z)<.1)))}
 // ---------- the hook's rope: the game's own cable (82-cables.js) ----------
-{const _d=drawCables;drawCables=function(){_d();const h=GR.h;if(!h||!txOK('cable'))return;const c=Math.cos(P.yaw),s=Math.sin(P.yaw),a=[P.x+c*.45-s*.3,grP()+1.05,P.z-s*.45-c*.3],e=h.o.map((v,i)=>v+(h.p[i]-v)*h.k),n=6,p=[];for(let i=0;i<=n;i++)p.push(a.map((v,k)=>v+(e[k]-v)*i/n));cbDraw({A:{hq:1},B:{hq:1},n,p,t:0})}}
+{const _d=drawCables;drawCables=function(){_d();const h=GR.h;if(!h||!txOK('cable'))return;const c=Math.cos(P.yaw),s=Math.sin(P.yaw),a=[P.x+c*.45-s*.3,grP()+1.05,P.z-s*.45-c*.3],e=h.o.map((v,i)=>v+(h.p[i]-v)*h.k),n=Math.max(6,Math.ceil(Math.hypot(...e.map((v,i)=>v-a[i]))/2)),p=[];for(let i=0;i<=n;i++)p.push(a.map((v,k)=>v+(e[k]-v)*i/n));cbDraw({A:{hq:1},B:{hq:1},n,p,t:0})}}
 // ---------- keys, buttons, what the chip shows ----------
 const GR_KEYS=[['eqwinch','z','Fire the grapple hook',grHook],['eqpatch','j','Use the belt item',grItem],['eqdecoy','k','Put down the decoy',grDecoy]].filter(q=>grUse(q[0]));
 for(const[,k,n]of GR_KEYS){KEYS.find(q=>q[0]==='Base')[1].push([k,n]);KEY_ALL.add(k)}
@@ -103,5 +109,5 @@ for(const[k,t,f]of[['hook','Hook',grHook],['decoy','Decoy',grDecoy],['belt','Bel
 {const _h=hud;hud=function(){_h();const on=isTouch()&&started&&!over&&!OH.on&&!(BP.v>0)&&!MP.open;for(const k in grBt){const v=on&&(k==='belt'?!!grBelt():eqHas(k));if(grBt[k]._v!==v){grBt[k]._v=v;grBt[k].style.display=v?'block':'none'}}const b=grBelt();if(b&&grBt.belt._k!==b){grBt.belt._k=b;grBt.belt.innerHTML=ic(b)}}}
 // ---------- saving ----------
 {const _n=newGame;newGame=function(){grClear();return _n.apply(this,arguments)};
- const _w=svMake;svMake=function(){const r=_w.apply(this,arguments);r.players[0].gear={tq:GR.tq,dc:GR.dc,d:GR.d&&{...GR.d},m:GR.m.map(m=>({...m})),fl:GR.fl&&{...GR.fl}};return r};
+ const _w=svMake;svMake=function(){const r=_w.apply(this,arguments);r.players[0].gear={tq:GR.tq,dc:GR.dc,d:GR.d&&{...GR.d},m:GR.m.map(({x,z,t})=>({x,z,t})),fl:GR.fl&&{...GR.fl}};return r};
  const _a=svApply;svApply=function(s){grClear();const r=_a.apply(this,arguments),q=s&&s.players&&s.players[0].gear;if(q){GR.tq=q.tq??1;GR.dc=q.dc||0;GR.d=q.d||null;GR.m=q.m||[];GR.fl=q.fl||null}return r}}

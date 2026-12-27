@@ -59,6 +59,7 @@ const NT_W={deliv:[()=>deliv,v=>deliv=v],tier:[()=>tier,v=>tier=v],pollution:[()
  hour:[()=>Math.floor(grsHour()*2)/2,v=>{if(Math.abs(grsHour()-v-.25)>.6)grsSetHour(v)}],
  liquid:[()=>LQ.L.map(({x,y,n,at,h})=>({x,y,n,at,h})),v=>{const fl=LQ.L.filter(q=>q.f>0);LQ.L=fl.concat(v.filter(q=>!fl.some(o=>o.x===q.x&&o.y===q.y)&&!ntTook(ntTk('l',q.x,q.y))).map(q=>({...q,f:0})))}],
  heaps:[()=>CW.P.map(({x,z,l,it})=>({x,z,l,it})),v=>{CW.P=v.filter(h=>h.it&&!ntTook(ntTk('h',h.x,h.z)))}],
+ mines:[()=>GR.m.map(({x,z,t})=>({x:Math.round(x*100)/100,z:Math.round(z*100)/100,t:t>0?1:0})),v=>grMines(v)],
  ruins:[()=>({got:RU.got,seen:RU.seen,n:RU.n,giv:RU.giv,art:RU.art,st:RU.st,thr:RU.thr}),v=>{const art=ntJ(RU.art);for(const k of['got','seen','giv'])Object.assign(RU[k],v[k]);for(const k in v.n)RU.n[k]=Math.max(RU.n[k]||0,v.n[k]);RU.thr=Math.max(RU.thr,v.thr||0);RU.st=v.st;RU.art=v.art||{};if(ntJ(RU.art)!==art)ruBoons();ntLearn()}],
  ending:[()=>END,v=>{const w=[END.dead,...END.w.map(h=>h>0)].join(),fit={...END.fit};for(const k in END)if(!(k in v))delete END[k];Object.assign(END,v);if(Object.keys(fit).length)END.fit={...fit,...v.fit};if([END.dead,...END.w.map(h=>h>0)].join()!==w){coreMake();if(!coreWells())CORE.open=0}else for(const q of CORE.p)q.hp=q.core===1?END.hp:END.w[q.i]}],
  terr:[()=>{const st={};for(const k in TR.st){const s=TR.st[k];if(s.dead||s.seen||s.hold||s.hp<1||nests.some(n=>n.terr===k))st[k]={p:s.p,hp:s.hp,thr:s.thr,hold:Math.round(s.hold||0),seen:s.seen,dead:s.dead}}return{t0:TR.t0,xt:TR.xt,st}},v=>{TR.t0=v.t0;TR.xt=v.xt||0;let fall=false;for(const k in v.st){const s=TR.st[k]=TR.st[k]||{hp:1,hold:0},was=s.dead;for(const i in v.st[k])if(v.st[k][i]!==null||i==='p')s[i]=v.st[k][i];if(s.dead&&!was)fall=true}if(fall)TR.t=0}]};
@@ -133,6 +134,9 @@ const NT_DO={
   d._cap=d._cap||bkCap(d);frameCalc(d)},
  h(p,x,z,l,it){for(const k in it)if(ntK(k)&&it[k]>0)cwHeap(x,z,l,{[k]:it[k]})},
  'h-'(p,x,z,it){const h=CW.P.find(h=>Math.hypot(h.x-x,h.z-z)<.3);if(!h)return;for(const k in it){h.it[k]=(h.it[k]||0)-it[k];if(!(h.it[k]>0))delete h.it[k]}if(!Object.keys(h.it).length)CW.P.splice(CW.P.indexOf(h),1)},
+ // equipment (99-gear.js): the harpoon drags an enemy or a heap, a Mine is laid, a Repair charge mends the HQ
+ dr(p,i,x,y){const e=NT.e.get(i);if(e&&!e.dead&&EN[e.t].cost<2&&Math.hypot(ntN(x)-e.x,ntN(y)-e.y)<6){e.x=ntN(x);e.y=ntN(y)}},hm(p,x,z,u,v,l){const h=CW.P.find(h=>Math.hypot(h.x-x,h.z-z)<.3);if(h){h.x=ntN(u);h.z=ntN(v);h.l=ntN(l)}},
+ mi(p,x,z){if(GR.m.length<20)GR.m.push({x:ntN(x),z:ntN(z),t:1.5})},pq(){hq.hp=Math.min(hq.mhp,hq.hp+hq.mhp*.15)},
  l(p,x,y,n){const q=LQ.L.find(q=>Math.hypot(q.x-x,q.y-y)<.3);if(q&&(q.n-=n)<=0)LQ.L=LQ.L.filter(o=>o!==q)},
  u(p,k,id,d,src){const t=k==='c'?CORE.p.find(q=>(q.i??-1)===id):k==='t'?TR.p.find(n=>n.terr===id):k==='n'?nests.find(n=>n._n===id):NT.e.get(id);if(t&&!t.dead&&d>0&&d<500)hurt(t,d,typeof src==='string'?src:undefined)},
  o(p,x,y,n){const i=y*W+x,o=ore.get(i);if(!o)return;o.a-=Math.max(0,ntN(n));if(o.a<=0){ore.set(i,null);groundDirty=true}},
@@ -246,14 +250,14 @@ function ntSim(dt){time+=dt;waveT=Math.max(0,waveT-dt);lfScan();DRV.t-=dt;if(DRV
  drStep(dt);if((CW.t-=dt)<=0){CW.t=.4;CW.pw=pwSources()}if((RD.k-=dt)<=0){RD.k=.25;rdScan()}
  for(const n of nests)if(n.hit>0)n.hit-=dt;for(const n of TR.p)if(n.hit>0&&!nests.includes(n))n.hit-=dt;const c=coreMain(),cd=coreOff(P.x/S,P.z/S);CORE.live=cd<150;if(cd<320)coreAsk(coreLook());CORE.open+=dt;for(const q of CORE.p)if(q.hit>0)q.hit-=dt}
 // a frame on a guest. What is the player's own (moving, picking up, equipment, finding ruins) runs outside the sim, so that it counts
-function ntGuest(dt){if(!NT.up)return;if(!NT.z&&!over){movePlayer(dt);lqStep(dt);if(!CW_OFF)cwPick();eqStep(dt);ruLook(dt);if(nearHQ()&&!RU.st)for(const k in ART)if(pack[k]>0&&!RU.art[k]){pack[k]--;if(!pack[k])delete pack[k];inv[k]=(inv[k]||0)+1;break}}
+function ntGuest(dt){if(!NT.up)return;if(!NT.z&&!over){movePlayer(dt);lqStep(dt);if(!CW_OFF)cwPick();eqStep(dt);grOwn(dt);ruLook(dt);if(nearHQ()&&!RU.st)for(const k in ART)if(pack[k]>0&&!RU.art[k]){pack[k]--;if(!pack[k])delete pack[k];inv[k]=(inv[k]||0)+1;break}}
  if(NT.hurt){const d=NT.hurt;NT.hurt=0;hurtPlayer(d)}ntCatch();NT.sim++;try{const q=NT.q;NT.q=[];for(const m of q)ntTake(m);if(!over&&!NT.z){const k=[inv,deliv,wbQ,wbP];inv={...inv};deliv={...deliv};try{for(let i=0;i<speed;i++)ntSim(dt)}finally{[inv,deliv,wbQ,wbP]=k}}}finally{NT.sim--}
- if(NT.eqGot){const k=NT.eqGot;NT.eqGot=null;inv[k]=1;NT.eqOk=1;try{eqTake()}finally{NT.eqOk=0}inv[k]=0}
+ if(NT.eqGot){const k=NT.eqGot;NT.eqGot=null;inv[k]=EQ_L[k].use?2:1;NT.eqOk=1;try{eqTake()}finally{NT.eqOk=0}inv[k]=0}
  if(!NT.z&&!over){if(!RG.wg&&!RG.wl.length)trWarm(1.5);if((TR.t-=dt)<=0){TR.t=.5;trList();trMarks()}}
  paused=NT.z;NT.sv=STR.v;ntStDiff();ntSeen();ntBase()}
 netFrame=dt=>{if(!ntG()||!NT.had)return false;ntGuest(dt);return true};
 function ntSendMe(end){if(!NT.link)return;NT.link.send({t:'p',v:[P.x,P.y,P.z,P.yaw,P.pitch,P.dead>0?1:0,Math.round(P.hp)].map(v=>Math.round(v*100)/100),s:sel&&sel._k==='b'?sel._n:aim&&aim.b?aim.b._n:undefined,g:P.ground?1:0});P0={...P};NT.pk={...pack};
- if(end||(NT.tk++)%20===0){const v={P:svEnc(P),pack:svEnc(pack),equip:{kn:{...EQ.kn},own:{...EQ.own},on:{...EQ.on},seek:EQ.seek,ft:EQ.ft}},s=ntJ(v);if(s!==NT.ms){NT.ms=s;NT.link.send({t:'me',v})}}}
+ if(end||(NT.tk++)%20===0){const v={P:svEnc(P),pack:svEnc(pack),equip:{kn:{...EQ.kn},own:{...EQ.own},on:{...EQ.on},seek:EQ.seek,ft:EQ.ft,n:{...EQ.n}},gear:{tq:GR.tq,dc:GR.dc}},s=ntJ(v);if(s!==NT.ms){NT.ms=s;NT.link.send({t:'me',v})}}}
 // ---------- the rest of the game, told who is who. This file is loaded last, so these come first ----------
 const ntToast=toast;toast=function(t,r){if(NT.sim||NT.fx||NT.quiet)return;if(ntH()&&NT.step&&!NT.own&&!NT.as&&ntNear().length)NT.ops.push(['m',ntSayOut(t),r?1:0]);return ntToast(t,r)};
 // runs f as if the player were p
@@ -265,7 +269,7 @@ const ntOwn=f=>function(){NT.own++;try{return f.apply(this,arguments)}finally{NT
  const _cl=coreLash;coreLash=function(c){return ntAs(ntClose(c.cx,c.cy),()=>_cl(c))};
  const _co=cwOrder;cwOrder=function(d,dt){const o=d.ord;if(o&&o.m==='fol'&&o.who){const p=NT.pl.get(o.who);if(!p||!p.on){cwSet(d,null);return}return ntAs(p,()=>_co(d,dt))}return _co(d,dt)};
  const _hp=hurtPlayer;hurtPlayer=function(d,e){if(NT.sim)return;if(NT.as){const p=NT.as;if(p.dead>0)return;if(e&&e.fam)e.did=(e.did||0)+d;NT.ops.push(['hp',Math.round(d*10)/10,p.i]);return}return _hp.apply(this,arguments)};
- const _h=hurt;hurt=function(t,d,src){if(!ntG()||NT.fx)return _h.apply(this,arguments);if(NT.sim||!t||t.dead)return;t.hit=.1;NT.ops.push(['u',t.core?'c':t.terr?'t':t.nest?'n':'e',t.core?t.i??-1:t.terr||t._n,d,src])};
+ const _h=hurt;hurt=function(t,d,src){if(!ntG()||NT.fx)return _h.apply(this,arguments);if(NT.sim||!t||t.dead)return;if(GR.f&&!GR.hit)GR.hit=t;t.hit=.1;NT.ops.push(['u',t.core?'c':t.terr?'t':t.nest?'n':'e',t.core?t.i??-1:t.terr||t._n,d,src])};
  const _d=damage;damage=function(){if(ntG())return;return _d.apply(this,arguments)};
  const _x=destroy;destroy=function(b,silent){if(ntG()&&NT.sim&&!NT.fx)return;if(!silent)b._loud=1;return _x.apply(this,arguments)};
  const _w=clearWreck;clearWreck=function(w){if(ntH()&&ntNear().length||ntG()&&!NT.sim&&!NT.fx)NT.ops.push(['wr',w.x,w.y]);return _w.apply(this,arguments)};
