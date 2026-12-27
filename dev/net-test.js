@@ -70,6 +70,13 @@ const srv=http.createServer((q,r)=>{let u=q.url.split('?')[0];if(u==='/')u='/ind
  // ---- enemies
  await G[2].evaluate(()=>{P.x=(hq.cx+38)*S;P.z=hq.cy*S;P.hp=100});await wait(500);const en=await H.evaluate(()=>{startWave();for(let i=0;i<5;i++){spawn('crawl',{cx:0,cy:0});const e=enemies[enemies.length-1],p=NT.pl.get(3);e.x=p.x/S+1.5+i*.4;e.y=p.z/S+1}return[waveN,enemies.length]});
  ck('the raid comes to all',(await Promise.all(G.map(p=>until(p,n=>waveN===n&&enemies.length>0,en[0],8000)))).every(Boolean));ck('they bite Dot, not the host',await until(G[2],()=>P.hp<100||P.dead>0,null,8000),await H.evaluate(()=>P.hp));
+ // equipment on a guest: a Mine, the Harpoon, a Repair charge
+ {const g=G[1],T0=await H.evaluate(()=>{const b=blds.find(b=>b.t==='fr1'&&!b.ghost&&b.hp===b.mhp);b.hp=b.mhp*.5;return b._n});await wait(1200);
+  await g.evaluate(i=>{for(const k of['eqmineb','eqpatch','eqharp'])EQ.kn[k]=EQ.own[k]=1;EQ.n={eqmineb:2,eqpatch:2};const b=NT.b.get(i);P.x=(b.x+b.fw+1)*S;P.z=(b.y+.5)*S;P.y=0;P.ground=true;eqWear('zap','eqharp');eqWear('belt','eqpatch');grItem()},T0);
+  ck('a guest\'s Repair charge mends on the host',await until(H,i=>{const b=NT.b.get(i);return b.hp>=b.mhp*.99},T0,6000));
+  await g.evaluate(()=>{P.x=hq.cx*S+60;P.z=hq.cy*S+60;P.y=0;P.ground=true;eqWear('belt','eqmineb');grItem()});ck('a guest\'s Mine lies for all',await until(H,()=>GR.m.length===1,null,5000)&&await until(G[0],()=>GR.m.length===1,null,5000));
+  await H.evaluate(()=>{GR.m=[]});ck('and is gone for all',await until(g,()=>!GR.m.length,null,6000));
+  const d=await g.evaluate(()=>{const e=enemies.find(e=>!e.dead&&EN[e.t].cost<2);if(!e)return null;P.x=e.x*S+16;P.z=e.y*S;const x=e.x;return[grDrag(e),e._n,x,e.x]});if(d&&d[0])ck('a guest\'s Harpoon drags an enemy on the host',await until(H,([,i,x])=>{const e=NT.e.get(i);return!e||e.x>x+.5},d,3000),d);else console.log('no small enemy to drag',d)}
  const k0=await H.evaluate(()=>kills);await G[2].evaluate(()=>{for(const e of enemies.slice(0,3))hurt(e,400,'zap')});ck('Dot kills three',await until(H,k=>kills>=k+3,k0,5000));await wait(800);const ec=await Promise.all(all.map(p=>p.evaluate(()=>enemies.length)));ck('dead for all',Math.max(...ec)-Math.min(...ec)<=2,ec);
  await H.evaluate(()=>{for(const e of enemies)e.dead=true;spawnQ=[];const b=blds.find(b=>b.t==='fr1'||b.t==='fr2');window.__v=b._n;destroy(b)});const v=await H.evaluate(()=>__v);ck('a lost machine is a wreck for all',(await Promise.all(all.map(p=>until(p,i=>!blds.some(b=>b._n===i)&&wrecks.size>0,v,5000)))).every(Boolean));await same('after the fight');
  // ---- the menu does not stop the others; the host's pause does
