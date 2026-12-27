@@ -1,4 +1,4 @@
-// belts by picking start and end (v2.95). usage: node dev/belt-route-test.js [game dir] [picture]
+// belts by picking start and end (v2.96). usage: node dev/belt-route-test.js [game dir] [picture]
 const {chromium}=require('playwright'),fs=require('fs'),path=require('path'),http=require('http');const dir=path.resolve(process.argv[2]||'.'),shot=process.argv[3];
 const T={'.html':'text/html','.js':'text/javascript','.css':'text/css','.webp':'image/webp'};
 const srv=http.createServer((q,r)=>{let u=q.url.split('?')[0];if(u==='/')u='/index.html';fs.readFile(path.join(dir,u),(e,d)=>{if(e){r.writeHead(404);r.end();return}r.writeHead(200,{'content-type':T[path.extname(u)]||'application/octet-stream'});r.end(d)})}).listen(0,async()=>{
