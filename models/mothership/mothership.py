@@ -8,7 +8,7 @@ import bpy,sys,os,math,random,json,base64
 import numpy as np
 from mathutils import Vector as V
 from mathutils.bvhtree import BVHTree
-pi=math.pi;R_=random.Random(5);A=sys.argv[1:];LITE='lite' in A;A=[x for x in A if x!='lite'];XM=40.5;SC=500
+pi=math.pi;R_=random.Random(5);A=sys.argv[1:];LITE='lite' in A;OPT=next((x[4:] for x in A if x.startswith('opt=')),'A');A=[x for x in A if x!='lite' and x[:4]!='opt='];XM=40.5;SC=500
 # materials: 0 hull, 1 trim, 2 dark, 3 inside of the door, 4 lamps and windows, 5 bronze roofs, 6 ribs inside the door
 VS=[];FS=[];MT=[];GR=[];CV=[]
 TALLY={}
@@ -122,7 +122,7 @@ def at(a,x,fn,h=0.):
     """builds something as if it stood on flat ground (z = 0 is the plating at x) and puts it on the barrel at angle a: 0 = on top, pi = below"""
     o=len(VS);fn();y,z=sec(a);r=rad(x)+h;Y,Z=y*r,z*r;c,s=math.cos(a),math.sin(a)
     for i in range(o,len(VS)):X,v,u=VS[i];VS[i]=(X,Y+v*c+u*s,Z-v*s+u*c)
-def ogrid(rows,m,close=False,flip=False):grid(rows,m,close)
+def ogrid(rows,m,close=False,flip=False):grid(rows,m+8 if isinstance(m,int) else [i+8 for i in m],close) # +8: round pieces, their pattern runs round the barrel
 def lathe(prof,m,n=72,k=1.,flip=False): # prof: (x, radius); radius follows the hull's section by k
     if LITE:n=max(24,n//2)
     ogrid([[P(x,2*pi*j/n,0,r,k) for j in range(n)] for x,r in prof],m,True,flip)
@@ -141,14 +141,17 @@ def plate(x0,x1,a0,a1,h0,h1,th,nx=2,na=2,cut=.09):
         x=x0+(x1-x0)*u;return P(x,a0+(a1-a0)*v,h0+(h1-h0)*u+h)
     ogrid([ring(0,-th),ring(0,-.06),ring(.045,0),ring(.12,0),ring(.135,-.028)],[2,1,1,1],True,True)
     d=.135;u0,v0=ex(d),ea(d);ogrid([[pt(u0+(1-2*u0)*i/nx,v0+(1-2*v0)*j/na,-.028) for j in range(na+1)] for i in range(nx+1)],0,flip=False)
-def ship():
+RL=0
+PAL={} # the hull's colours by option: most pieces, others, a few, trim
+def barrel(back=22):
+    global RL
     NR=32 if LITE else 60
     # the dark inside that shows between the plates
     lathe([(20.6+i*18.6/12,rad(20.6+i*18.6/12)-.42) for i in range(13)],2,64,flip=False)
     # armour in ten courses, each lapping over the one behind it
     cuts=[.7,2.9,5.3,8.2,10.7,14.2,17.4,19.6,23.0,26.2,28.3,31.6,34.4,36.4,38.7];num=[12,14,14,16,14,18,20,16,18,20,16,18,16,14]
     for c,(x0,x1) in enumerate(zip(cuts,cuts[1:])):
-        if x1<22:continue
+        if x1<back:continue
         n=num[c];off=(c%2)*.5
         for j in range(n):
             a0,a1=2*pi*(j+off)/n,2*pi*(j+1+off)/n;g=.05/rad(x0);mid=((a0+a1)/2)%(2*pi)
@@ -179,7 +182,6 @@ def ship():
     ring(29.6,q,3);ogrid(rows,ms[1:],True,False)
     # the end wall: rings of doors round a dim lamp
     lathe([(29.62,q+.02),(29.75,q*.72),(30.00,q*.70),(30.00,q*.66),(29.70,q*.64),(29.70,q*.36),(29.95,q*.34),(29.95,q*.27),(29.60,q*.25),(29.60,.02)],[2,1,1,1,2,1,1,1,4],72,.1,flip=False)
-    RL=r # the lip's radius
     # berths near the mouth: arms that reach in and hold ships, a lamp on each
     for i in range(2 if LITE else 5):
         x=39.35-i*.72;q=r-1.18-.03*(40.2-x)/.72
@@ -188,98 +190,31 @@ def ship():
             blk(-.06,.06,-.035,.035,0,.20,6,.01,.05,2,1);blk(-.13,.13,-.05,.05,.20,.23,6,.008,0,2,1);blk(.06,.07,-.03,.03,.05,.09,4,.002,0,0,1)
             u=V((0,-p.y,-p.z)).normalized();t=V((0,-u.z,u.y))
             for n in range(o,len(VS)):v=VS[n];VS[n]=tuple(p+V((v[0],0,0))+t*v[1]+u*v[2])
-    # ---- freighter: broad slab-sided decks stacked round the barrel, which sticks out of their front like a muzzle; every side is clad in machinery
-    def core(x0,x1,w,zb,zt,c=.7,m=2,caps=True):
-        q=[(w,zb+c),(w,zt-c),(w-c,zt),(-w+c,zt),(-w,zt-c),(-w,zb+c),(-w+c,zb),(w-c,zb)];solid([[(x,y,z) for y,z in q] for x in(x0,x1)],m,caps)
-        for s in(1,-1):
-            for z0,z1,sg in((zt-c,zt,1),(zb+c,zb,-1)):
-                n=int((x1-x0)/(1.5 if LITE else .7))
-                for i in range(n):x=x0+(x1-x0)*(i+.1)/n;l=(x1-x0)/n*.8;p=[(s*(w+.10),z0-sg*.05),(s*(w-c-.02),z1+sg*.10),(s*(w-c-.02),z1-sg*.2),(s*(w-.15),z0-sg*.05)];add([(xx,y,z) for xx in(x,x+l) for y,z in p],[(0,1,2,3),(4,5,6,7),(0,1,5,4),(1,2,6,5),(2,3,7,6),(3,0,4,7)],0,True)
-    def deck(x0,x1,w,zb,zt,c,mn,hh,d=8,top=True,low=True,front=True):
-        core(x0,x1,w,zb,zt,c)
-        for s in(1,-1):clad(x0+.15,x1-.15,zb+c+.05,zt-c-.05,s*w,1,s,d,mn,hh)
-        if top:clad(x0+.15,x1-.15,-w+c+.1,w-c-.1,zt,2,1,d,mn*1.35,hh)
-        if low:clad(x0+.15,x1-.15,-w+c+.1,w-c-.1,zb,2,-1,d-1,mn*1.5,hh)
-        if front:clad(-w+.2,w-.2,zb+c*.6,zt-c*.6,x1,0,1,d-2,mn*1.1,hh)
-        clad(-w+.2,w-.2,zb+c*.6,zt-c*.6,x0,0,-1,d-3,mn*1.3,hh)
-    deck(-6,28.5,8.6,-2.3,1.9,.8,.62,(.06,.5),9)
-    deck(-4.5,24.5,6.2,1.7,4.7,.7,.60,(.06,.45),8,low=False)
-    deck(-3,17.5,4.4,4.5,6.3,.5,.55,(.06,.4),7,low=False)
-    deck(-3.5,23,5.6,-4.5,-2.1,.8,.70,(.08,.5),7,top=False)
-    # shoulders: where the front of the wide deck steps back beside the barrel
+    RL=rad(38.7) # the lip's radius
+def core(x0,x1,w,zb,zt,c=.7,m=2,caps=True):
+    q=[(w,zb+c),(w,zt-c),(w-c,zt),(-w+c,zt),(-w,zt-c),(-w,zb+c),(-w+c,zb),(w-c,zb)];solid([[(x,y,z) for y,z in q] for x in(x0,x1)],m,caps)
     for s in(1,-1):
-        for X0,X1,Y0,Y1,Z0,Z1 in((28.3,31.8,5.4,8.2,-1.9,1.2),(31.6,33.6,5.7,7.6,-1.3,.7),(24.3,29.4,3.9,5.9,1.7,3.7)):
-            blk(X0,X1,*sorted((s*Y0,s*Y1)),Z0,Z1,0,.16,0,0,1,.92);clad(X0+.1,X1-.25,Z0+.15,Z1-.15,s*Y1*.985,1,s,5,.4,(.05,.35));clad(X0+.1,X1-.25,*sorted((s*(Y0+.15),s*(Y1-.15))),Z1*.985,2,1,5,.4,(.05,.35));clad(*sorted((s*(Y0+.3),s*(Y1-.3))),Z0+.3,Z1-.3,X1,0,1,4,.35,(.04,.25))
-    # the bridge: a low armoured brow with one long band of windows, under the right shoulder of the barrel only
-    blk(31.5,36.2,-8.0,-5.9,-1.1,.6,0,.25,0,0,1,.8);blk(35.2,36.5,-7.6,-6.3,-.6,.3,1,.1,0,0,1,.9)
-    for q in range(9):window((36.5,-7.5+q*.135,-.12),.045,.22,0,1,4,.3)
-    clad(31.8,35.6,-7.7,-6.2,.52,2,1,5,.3,(.05,.4));tube([(33,-6.9,.6),(33,-6.9,3.4)],.05,1,5);tube([(34.2,-6.5,.6),(34.2,-6.5,2.5)],.035,1,5)
-    # left: a long arm of girders with a crane head
-    for y in(6.3,7.3):
-        for z in(-.8,.1):tube([(33.4,y,z),(41.5,y,z)],.075,1,5)
-    for q in range(14):
-        x=33.4+q*.58
-        for z in(-.8,.1):tube([(x,6.3 if q%2 else 7.3,z),(x+.58,7.3 if q%2 else 6.3,z)],.04,1,4)
-        for y in(6.3,7.3):tube([(x,y,-.8 if q%2 else .1),(x+.58,y,.1 if q%2 else -.8)],.04,1,4)
-    blk(41.2,43.0,6.0,7.6,-1.3,.6,0,.15,0,0,1);clad(6.1,7.5,-1.2,.5,43.0,0,1,4,.3,(.05,.35));tube([(42.3,6.8,-1.3),(42.3,6.8,-3.2)],.07,1,5);blk(42.0,42.6,6.5,7.1,-3.6,-3.2,1,.08,0,2,-1)
-    # two engines as big as the hull is wide, slung out on short thick wings
-    for s in(1,-1):
-        solid([[(x,s*8.0,z+.4*0) for x,z in((-5,1.2),(17,1.2),(17,-1.4),(-5,-1.4))],[(x,s*11.2,z) for x,z in((-6,.9),(13,.9),(13,-1.5),(-6,-1.5))]],0)
-        clad(-4.6,14,*sorted((s*8.6,s*10.7)),1.02,2,1,7,.6,(.06,.4))
-        Y=s*12.2;oc=lambda x,q_,h:[(x,Y+u*q_,-.35+v*h) for u,v in((1,-.55),(1,.55),(.6,1),(-.6,1),(-1,.55),(-1,-.55),(-.6,-1),(.6,-1))]
-        solid([oc(-8.5,1.9,2.3),oc(-7.6,2.35,2.75),oc(11.5,2.35,2.75),oc(13.4,2.0,2.3),oc(14.2,1.55,1.8)],[0,2,0,1])
-        clad(-7.4,11.3,-1.8,1.1,Y+s*2.35,1,s,8,.6,(.06,.45));clad(-7.4,11.3,Y-1.35,Y+1.35,2.4,2,1,7,.6,(.06,.45));clad(-7.4,11.3,Y-1.35,Y+1.35,-3.1,2,-1,6,.7,(.06,.4))
-        for q in range(4): # intakes, one above the other
-            z=-1.5+q*.72;blk(14.0,14.75,Y-1.15,Y+1.15,z,z+.5,1,.08,0,0,1);blk(14.7,14.8,Y-.95,Y+.95,z+.1,z+.4,2,.02,0,0,1)
-        for x in(-6.3,-3.9,-1.5,.9,3.3,5.7,8.1,10.5):grid([oc(x+d_,2.35*e_,2.75*e_) for d_,e_ in((-.16,.96),(-.14,1.07),(.14,1.07),(.16,.96))],1,True)
-        R=[] # its bell
-        for x,q_ in((-8.3,1.0),(-9.0,1.15),(-10.1,1.65),(-11.4,1.85),(-11.48,1.85),(-11.4,1.68),(-10.0,1.4),(-9.0,.7),(-9.0,.02)):R.append(oc(x,q_,q_*1.12))
-        grid(R,[1,0,0,1,1,2,2,2],True)
-        for x in(-9.6,-10.2,-10.8):e_=1.3+(-x-9.0)*.27;grid([oc(x+d_,e_*f_,e_*f_*1.12) for d_,f_ in((.07,.9),(.06,1.04),(-.06,1.04),(-.07,.9))],1,True)
-        for x,h in((-5,1.6),(1.5,2.4),(8,1.9)):spire(x,Y,2.4,.6,h*1.3,1,1,pin=False)
-        for x in(-2,4,10):tube([(x,s*6.0,2.6),(x,s*8.6,2.1),(x,s*10.4,2.2),(x,Y,2.7)],.16,1,6);tube([(x+.45,s*6.0,2.3),(x+.45,s*8.6,1.8),(x+.45,s*10.6,1.9)],.08,1,5)
-    # stern: a wall of round bells between them
-    for y in(-5.4,-1.8,1.8,5.4):solid(cone((-6.0,y,-.2),[(0,.5),(.5,.7),(1.6,1.25),(2.0,1.3),(2.06,1.3),(2.0,1.2),(1.0,.7),(.3,.3),(.3,.01)],18,1,0,-1),[1,0,1,1,1,2,2,2],False,False)
-    for q in range(6):solid(cone((-4.6,-3.8+q*1.5,3.2),[(0,.25),(.4,.35),(1.1,.55),(1.15,.55),(1.1,.47),(.3,.15),(.3,.01)],12,1,0,-1),[1,0,1,1,2,2],False,False)
-    # the refinery on its back: drums in tiers under steep caps, tied by pipes; between them stacks and tanks
-    def drum(x,y,z,q_,h,cap):
-        pf=[(-.3,q_)]
-        for t in range(4):b=h*(t+1)/4.;w_=q_*(1-.09*t);pf+=[(b-h/4+.02,w_),(b-.16,w_),(b-.14,w_*1.09),(b-.02,w_*1.09)]
-        pf+=[(h,q_*.62),(h+q_*.34,q_*.55),(h+q_*.36,q_*.62),(h+q_*.44,q_*.62),(h+q_*.46,q_*.46),(h+cap,.05),(h+cap*1.12,.012)]
-        solid(cone((x,y,z),pf,18,0),([0]+[0,1,1,0]*4+[0,0,1,1,1,5,1,1,1])[:len(pf)-1])
-        for t in range(6):b=t*pi/3+.2;tube([(x+math.cos(b)*q_*1.12,y+math.sin(b)*q_*1.12,z-.1),(x+math.cos(b)*q_*1.0,y+math.sin(b)*q_*1.0,z+h)],.05,1,4)
-        for t in range(12):
-            b=t*pi/6;o_=len(VS);window((q_*.955,0,z+h*.30),.075,h*.15,0,1,4,.3)
-            for i_ in range(o_,len(VS)):X,v,u=VS[i_];c_,s_=math.cos(b),math.sin(b);VS[i_]=(x+X*c_-v*s_,y+X*s_+v*c_,u)
-    DR=[(-.6,2.4,6.2,1.25,3.6,4.2),(-.9,-2.3,6.2,1.15,3.0,3.6),(4.2,-2.2,6.2,1.35,4.3,4.8),(4.4,2.6,6.2,1.0,2.6,3.0),(9.2,-4.9,4.6,.95,2.6,2.8),(12.6,5.0,4.6,1.05,3.2,3.4),(19.5,4.3,4.6,1.0,2.4,3.2),(20.2,-4.3,4.6,.9,2.0,2.8)]
-    for q in DR:drum(*q)
-    for u,v in((0,1),(1,2),(0,3),(2,3),(2,4),(3,5),(5,6),(4,7)):
-        U_,W_=DR[u],DR[v]
-        for t in(.35,.42,.75):z=min(U_[2]+U_[4]*t,W_[2]+W_[4]*t);tube([(U_[0],U_[1],z),((U_[0]+W_[0])/2,(U_[1]+W_[1])/2,z+.22),(W_[0],W_[1],z)],.05 if t<.7 else .10,1,5)
-    for x,y,z in((1.8,.3,6.3),(2.3,-.6,6.3),(-2.2,0,6.3),(7.0,3.3,6.3),(7.6,2.6,6.3),(6.9,-3.4,6.3),(15,-5.2,4.7),(16,-4.8,4.7),(9,5.3,4.7),(22.4,-1.4,4.7),(22.8,1.2,4.7)):
-        q_=R_.uniform(.2,.34);h=R_.uniform(1.0,2.4);solid(cone((x,y,z-.1),[(0,q_),(h,q_),(h+.05,q_*1.2),(h+.15,q_*1.2),(h+.2,q_*.8),(h+.4,q_*.7)],10,0),[0,1,1,1,2])
-    for x,z in((-2.4,3.6),(1.4,3.6),(5.4,3.6),(9.4,3.6)): # round tanks in cradles down the right side
-        for q in(-1,):solid(cone((x+2,q*7.3,2.75),[(-.85*math.cos(t),max(.02,.85*math.sin(t))) for t in np.linspace(.02,pi-.02,9)],16,0),0,False);blk(x+1.6,x+2.4,q*7.3-.5,q*7.3+.5,1.7,2.2,1,.06,.1,2,1)
-    # pipes along the decks, outside everything
-    for s in(1,-1):
-        for y,z,q_ in((8.95,-.7,.13),(8.95,-.35,.07),(8.92,.45,.10),(6.55,2.7,.11),(6.55,3.0,.06),(6.5,3.7,.08)):
-            x=-5.2;e_=27.8 if y>8 else 24;pt_=[(x,s*y,z)]
-            while x<e_:x+=R_.uniform(1.4,3.6);zz=z+R_.uniform(-.14,.14);pt_+=[(min(x,e_),s*y,pt_[-1][2]),(min(x+.16,e_+.2),s*y,zz)]
-            tube(pt_,q_,1,5)
-    # ---- cathedral, grown over the freighter: pointed windows along the decks, piers with flying arches from deck to deck
-    for s in(1,-1):
-        for i in range(17):
-            x=-3.9+i*1.75;big=i%4==0;y=s*7.7;h=1.9 if big else 1.3
-            blk(x-.15,x+.15,*sorted((s*7.4,s*8.0)),1.6,1.8+h,1,.04,0,2,1,.9);solid(cone((x,s*7.7,1.8+h),[(-.05,.24),(.30,.20),(.32,.27),(.40,.27),(1.5 if big else 1.0,.01)],4,1),[0,1,1,5])
-            Q=[(s*(7.5+(6.1-7.5)*u),1.8+h*.75+(4.45-1.8-h*.75)*math.sin(u*pi/2)) for u in(0,.25,.5,.75,1)];add([(x+c_,y_,z_+b_) for y_,z_ in Q for c_,b_ in((-.08,.13),(.08,.13),(.08,-.2),(-.08,-.2))],[(4*t+q,4*t+(q+1)%4,4*t+4+(q+1)%4,4*t+4+q) for t in range(4) for q in range(4)],1)
-            if i<16 and s>0 or i>9 and i<16:
-                for q in(.45,.85,1.25):window((x+q,s*6.24+s*.12,2.45),.11,1.25,1,s,4,.3)
-            if i<16:
-                for q in(.35,.65,.95,1.25):window((x+q,s*8.64+s*.1,-1.35),.065,.5,1,s,4,.3)
-        for i in range(24):window((-2.4+i*.84,s*4.42+s*.12,4.95),.09,.85,1,s,4,.3)
-    for i in range(12):solid(cone((-5.8+i*3.0,8.0*(1 if i%2 else -1),1.75),[(-.1,.15),(.5,.12),(.52,.18),(.6,.18),(1.3,.01)],4,1),1)
-    # ---- the nave along its back
-    _o=len(VS)
+        for z0,z1,sg in((zt-c,zt,1),(zb+c,zb,-1)):
+            n=int((x1-x0)/(1.5 if LITE else .7))
+            for i in range(n):x=x0+(x1-x0)*(i+.1)/n;l=(x1-x0)/n*.8;p=[(s*(w+.10),z0-sg*.05),(s*(w-c-.02),z1+sg*.10),(s*(w-c-.02),z1-sg*.2),(s*(w-.15),z0-sg*.05)];add([(xx,y,z) for xx in(x,x+l) for y,z in p],[(0,1,2,3),(4,5,6,7),(0,1,5,4),(1,2,6,5),(2,3,7,6),(3,0,4,7)],0,True)
+def deck(x0,x1,w,zb,zt,c,mn,hh,d=8,top=True,low=True,front=True):
+    core(x0,x1,w,zb,zt,c)
+    for s in(1,-1):clad(x0+.15,x1-.15,zb+c+.05,zt-c-.05,s*w,1,s,d,mn,hh)
+    if top:clad(x0+.15,x1-.15,-w+c+.1,w-c-.1,zt,2,1,d,mn*1.35,hh)
+    if low:clad(x0+.15,x1-.15,-w+c+.1,w-c-.1,zb,2,-1,d-1,mn*1.5,hh)
+    if front:clad(-w+.2,w-.2,zb+c*.6,zt-c*.6,x1,0,1,d-2,mn*1.1,hh)
+    clad(-w+.2,w-.2,zb+c*.6,zt-c*.6,x0,0,-1,d-3,mn*1.3,hh)
+def drum(x,y,z,q_,h,cap):
+    pf=[(-.3,q_)]
+    for t in range(4):b=h*(t+1)/4.;w_=q_*(1-.09*t);pf+=[(b-h/4+.02,w_),(b-.16,w_),(b-.14,w_*1.09),(b-.02,w_*1.09)]
+    pf+=[(h,q_*.62),(h+q_*.34,q_*.55),(h+q_*.36,q_*.62),(h+q_*.44,q_*.62),(h+q_*.46,q_*.46),(h+cap,.05),(h+cap*1.12,.012)]
+    solid(cone((x,y,z),pf,18,0),([0]+[0,1,1,0]*4+[0,0,1,1,1,5,1,1,1])[:len(pf)-1])
+    for t in range(6):b=t*pi/3+.2;tube([(x+math.cos(b)*q_*1.12,y+math.sin(b)*q_*1.12,z-.1),(x+math.cos(b)*q_*1.0,y+math.sin(b)*q_*1.0,z+h)],.05,1,4)
+    for t in range(12):
+        b=t*pi/6;o_=len(VS);window((q_*.955,0,z+h*.30),.075,h*.15,0,1,4,.3)
+        for i_ in range(o_,len(VS)):X,v,u=VS[i_];c_,s_=math.cos(b),math.sin(b);VS[i_]=(x+X*c_-v*s_,y+X*s_+v*c_,u)
+def nave():
+    """the great church: x 9 to 37, its foot at z = 0"""
     # ---- the nave: walls with tall windows, a steep bronze roof, a ridge of pinnacles
     x0,x1=9.0,36.4;w,z0,z1,zr=1.75,0.,5.4,7.7;n=20;dx=(x1-x0)/n
     for a,b,c in((x0,x1,z0),):solid([[(x,w,c),(x,w,z1),(x,0,zr),(x,-w,z1),(x,-w,c)] for x in(a,b)],2)
@@ -327,7 +262,7 @@ def ship():
         for q in(.5,1.05):window((XF,s*q,6.4),.12,1.35-q*.65,0,1)
         spire(36.0,s*4.0,-1.6,2.2,15.4,win=3,n=8);spire(33.9,s*4.05,-.6,.9,7.4,win=1)
     solid(cone((XF-.2,0,8.8),[(-.1,.2),(.5,.15),(.52,.24),(.6,.24),(2.0,.01)],8,1),1)
-    for i in range(_o,len(VS)):X,y_,z_=VS[i];VS[i]=(22.6-(37.0-X)*.40,y_*.40,z_*.40+4.75)
+def crown():
     # ---- the mouth's crown: a ring of small towers standing out from the lip, pinnacles that point ahead, windows round it
     for j in range(20):
         a_=2*pi*(j+.5)/20;big=j%2==0
@@ -337,6 +272,81 @@ def ship():
     for j in range(84):
         a_=2*pi*(j+.5)/84;o_=len(VS);window((40.47,0,-.16),.05,.32,0,1,4,.35);y_,z_=sec(a_);q=RL-.70;c_,s_=math.cos(a_),math.sin(a_)
         for i in range(o_,len(VS)):X,v,u=VS[i];VS[i]=(X,y_*q+v*c_+u*s_,z_*q-v*s_+u*c_)
+def ship():
+    barrel()
+    # ---- freighter: broad slab-sided decks stacked round the barrel, which sticks out of their front like a muzzle; every side is clad in machinery
+    deck(-6,28.5,8.6,-2.3,1.9,.8,.62,(.06,.5),9)
+    deck(-4.5,24.5,6.2,1.7,4.7,.7,.60,(.06,.45),8,low=False)
+    deck(-3,17.5,4.4,4.5,6.3,.5,.55,(.06,.4),7,low=False)
+    deck(-3.5,23,5.6,-4.5,-2.1,.8,.70,(.08,.5),7,top=False)
+    # shoulders: where the front of the wide deck steps back beside the barrel
+    for s in(1,-1):
+        for X0,X1,Y0,Y1,Z0,Z1 in((28.3,31.8,5.4,8.2,-1.9,1.2),(31.6,33.6,5.7,7.6,-1.3,.7),(24.3,29.4,3.9,5.9,1.7,3.7)):
+            blk(X0,X1,*sorted((s*Y0,s*Y1)),Z0,Z1,0,.16,0,0,1,.92);clad(X0+.1,X1-.25,Z0+.15,Z1-.15,s*Y1*.985,1,s,5,.4,(.05,.35));clad(X0+.1,X1-.25,*sorted((s*(Y0+.15),s*(Y1-.15))),Z1*.985,2,1,5,.4,(.05,.35));clad(*sorted((s*(Y0+.3),s*(Y1-.3))),Z0+.3,Z1-.3,X1,0,1,4,.35,(.04,.25))
+    # the bridge: a low armoured brow with one long band of windows, under the right shoulder of the barrel only
+    blk(31.5,36.2,-8.0,-5.9,-1.1,.6,0,.25,0,0,1,.8);blk(35.2,36.5,-7.6,-6.3,-.6,.3,1,.1,0,0,1,.9)
+    for q in range(9):window((36.5,-7.5+q*.135,-.12),.045,.22,0,1,4,.3)
+    clad(31.8,35.6,-7.7,-6.2,.52,2,1,5,.3,(.05,.4));tube([(33,-6.9,.6),(33,-6.9,3.4)],.05,1,5);tube([(34.2,-6.5,.6),(34.2,-6.5,2.5)],.035,1,5)
+    # left: a long arm of girders with a crane head
+    for y in(6.3,7.3):
+        for z in(-.8,.1):tube([(33.4,y,z),(41.5,y,z)],.075,1,5)
+    for q in range(14):
+        x=33.4+q*.58
+        for z in(-.8,.1):tube([(x,6.3 if q%2 else 7.3,z),(x+.58,7.3 if q%2 else 6.3,z)],.04,1,4)
+        for y in(6.3,7.3):tube([(x,y,-.8 if q%2 else .1),(x+.58,y,.1 if q%2 else -.8)],.04,1,4)
+    blk(41.2,43.0,6.0,7.6,-1.3,.6,0,.15,0,0,1);clad(6.1,7.5,-1.2,.5,43.0,0,1,4,.3,(.05,.35));tube([(42.3,6.8,-1.3),(42.3,6.8,-3.2)],.07,1,5);blk(42.0,42.6,6.5,7.1,-3.6,-3.2,1,.08,0,2,-1)
+    # two engines as big as the hull is wide, slung out on short thick wings
+    for s in(1,-1):
+        solid([[(x,s*8.0,z+.4*0) for x,z in((-5,1.2),(17,1.2),(17,-1.4),(-5,-1.4))],[(x,s*11.2,z) for x,z in((-6,.9),(13,.9),(13,-1.5),(-6,-1.5))]],0)
+        clad(-4.6,14,*sorted((s*8.6,s*10.7)),1.02,2,1,7,.6,(.06,.4))
+        Y=s*12.2;oc=lambda x,q_,h:[(x,Y+u*q_,-.35+v*h) for u,v in((1,-.55),(1,.55),(.6,1),(-.6,1),(-1,.55),(-1,-.55),(-.6,-1),(.6,-1))]
+        solid([oc(-8.5,1.9,2.3),oc(-7.6,2.35,2.75),oc(11.5,2.35,2.75),oc(13.4,2.0,2.3),oc(14.2,1.55,1.8)],[0,2,0,1])
+        clad(-7.4,11.3,-1.8,1.1,Y+s*2.35,1,s,8,.6,(.06,.45));clad(-7.4,11.3,Y-1.35,Y+1.35,2.4,2,1,7,.6,(.06,.45));clad(-7.4,11.3,Y-1.35,Y+1.35,-3.1,2,-1,6,.7,(.06,.4))
+        for q in range(4): # intakes, one above the other
+            z=-1.5+q*.72;blk(14.0,14.75,Y-1.15,Y+1.15,z,z+.5,1,.08,0,0,1);blk(14.7,14.8,Y-.95,Y+.95,z+.1,z+.4,2,.02,0,0,1)
+        for x in(-6.3,-3.9,-1.5,.9,3.3,5.7,8.1,10.5):grid([oc(x+d_,2.35*e_,2.75*e_) for d_,e_ in((-.16,.96),(-.14,1.07),(.14,1.07),(.16,.96))],1,True)
+        R=[] # its bell
+        for x,q_ in((-8.3,1.0),(-9.0,1.15),(-10.1,1.65),(-11.4,1.85),(-11.48,1.85),(-11.4,1.68),(-10.0,1.4),(-9.0,.7),(-9.0,.02)):R.append(oc(x,q_,q_*1.12))
+        grid(R,[1,0,0,1,1,2,2,2],True)
+        for x in(-9.6,-10.2,-10.8):e_=1.3+(-x-9.0)*.27;grid([oc(x+d_,e_*f_,e_*f_*1.12) for d_,f_ in((.07,.9),(.06,1.04),(-.06,1.04),(-.07,.9))],1,True)
+        for x,h in((-5,1.6),(1.5,2.4),(8,1.9)):spire(x,Y,2.4,.6,h*1.3,1,1,pin=False)
+        for x in(-2,4,10):tube([(x,s*6.0,2.6),(x,s*8.6,2.1),(x,s*10.4,2.2),(x,Y,2.7)],.16,1,6);tube([(x+.45,s*6.0,2.3),(x+.45,s*8.6,1.8),(x+.45,s*10.6,1.9)],.08,1,5)
+    # stern: a wall of round bells between them
+    for y in(-5.4,-1.8,1.8,5.4):solid(cone((-6.0,y,-.2),[(0,.5),(.5,.7),(1.6,1.25),(2.0,1.3),(2.06,1.3),(2.0,1.2),(1.0,.7),(.3,.3),(.3,.01)],18,1,0,-1),[1,0,1,1,1,2,2,2],False,False)
+    for q in range(6):solid(cone((-4.6,-3.8+q*1.5,3.2),[(0,.25),(.4,.35),(1.1,.55),(1.15,.55),(1.1,.47),(.3,.15),(.3,.01)],12,1,0,-1),[1,0,1,1,2,2],False,False)
+    # the refinery on its back: drums in tiers under steep caps, tied by pipes; between them stacks and tanks
+    DR=[(-.6,2.4,6.2,1.25,3.6,4.2),(-.9,-2.3,6.2,1.15,3.0,3.6),(4.2,-2.2,6.2,1.35,4.3,4.8),(4.4,2.6,6.2,1.0,2.6,3.0),(9.2,-4.9,4.6,.95,2.6,2.8),(12.6,5.0,4.6,1.05,3.2,3.4),(19.5,4.3,4.6,1.0,2.4,3.2),(20.2,-4.3,4.6,.9,2.0,2.8)]
+    for q in DR:drum(*q)
+    for u,v in((0,1),(1,2),(0,3),(2,3),(2,4),(3,5),(5,6),(4,7)):
+        U_,W_=DR[u],DR[v]
+        for t in(.35,.42,.75):z=min(U_[2]+U_[4]*t,W_[2]+W_[4]*t);tube([(U_[0],U_[1],z),((U_[0]+W_[0])/2,(U_[1]+W_[1])/2,z+.22),(W_[0],W_[1],z)],.05 if t<.7 else .10,1,5)
+    for x,y,z in((1.8,.3,6.3),(2.3,-.6,6.3),(-2.2,0,6.3),(7.0,3.3,6.3),(7.6,2.6,6.3),(6.9,-3.4,6.3),(15,-5.2,4.7),(16,-4.8,4.7),(9,5.3,4.7),(22.4,-1.4,4.7),(22.8,1.2,4.7)):
+        q_=R_.uniform(.2,.34);h=R_.uniform(1.0,2.4);solid(cone((x,y,z-.1),[(0,q_),(h,q_),(h+.05,q_*1.2),(h+.15,q_*1.2),(h+.2,q_*.8),(h+.4,q_*.7)],10,0),[0,1,1,1,2])
+    for x,z in((-2.4,3.6),(1.4,3.6),(5.4,3.6),(9.4,3.6)): # round tanks in cradles down the right side
+        for q in(-1,):solid(cone((x+2,q*7.3,2.75),[(-.85*math.cos(t),max(.02,.85*math.sin(t))) for t in np.linspace(.02,pi-.02,9)],16,0),0,False);blk(x+1.6,x+2.4,q*7.3-.5,q*7.3+.5,1.7,2.2,1,.06,.1,2,1)
+    # pipes along the decks, outside everything
+    for s in(1,-1):
+        for y,z,q_ in((8.95,-.7,.13),(8.95,-.35,.07),(8.92,.45,.10),(6.55,2.7,.11),(6.55,3.0,.06),(6.5,3.7,.08)):
+            x=-5.2;e_=27.8 if y>8 else 24;pt_=[(x,s*y,z)]
+            while x<e_:x+=R_.uniform(1.4,3.6);zz=z+R_.uniform(-.14,.14);pt_+=[(min(x,e_),s*y,pt_[-1][2]),(min(x+.16,e_+.2),s*y,zz)]
+            tube(pt_,q_,1,5)
+    # ---- cathedral, grown over the freighter: pointed windows along the decks, piers with flying arches from deck to deck
+    for s in(1,-1):
+        for i in range(17):
+            x=-3.9+i*1.75;big=i%4==0;y=s*7.7;h=1.9 if big else 1.3
+            blk(x-.15,x+.15,*sorted((s*7.4,s*8.0)),1.6,1.8+h,1,.04,0,2,1,.9);solid(cone((x,s*7.7,1.8+h),[(-.05,.24),(.30,.20),(.32,.27),(.40,.27),(1.5 if big else 1.0,.01)],4,1),[0,1,1,5])
+            Q=[(s*(7.5+(6.1-7.5)*u),1.8+h*.75+(4.45-1.8-h*.75)*math.sin(u*pi/2)) for u in(0,.25,.5,.75,1)];add([(x+c_,y_,z_+b_) for y_,z_ in Q for c_,b_ in((-.08,.13),(.08,.13),(.08,-.2),(-.08,-.2))],[(4*t+q,4*t+(q+1)%4,4*t+4+(q+1)%4,4*t+4+q) for t in range(4) for q in range(4)],1)
+            if i<16 and s>0 or i>9 and i<16:
+                for q in(.45,.85,1.25):window((x+q,s*6.24+s*.12,2.45),.11,1.25,1,s,4,.3)
+            if i<16:
+                for q in(.35,.65,.95,1.25):window((x+q,s*8.64+s*.1,-1.35),.065,.5,1,s,4,.3)
+        for i in range(24):window((-2.4+i*.84,s*4.42+s*.12,4.95),.09,.85,1,s,4,.3)
+    for i in range(12):solid(cone((-5.8+i*3.0,8.0*(1 if i%2 else -1),1.75),[(-.1,.15),(.5,.12),(.52,.18),(.6,.18),(1.3,.01)],4,1),1)
+    # ---- the nave along its back
+    _o=len(VS)
+    nave()
+    for i in range(_o,len(VS)):X,y_,z_=VS[i];VS[i]=(22.6-(37.0-X)*.40,y_*.40,z_*.40+4.75)
+    crown()
     # patches of machinery over the barrel's plates where it leaves the hull, pipes along it, girdles
     for a_ in(.45,-.45,1.15,-1.15,2.25,-2.25,2.75):
         for x,l in((26.6,1.9),(30.4,2.2),(34.6,1.6)):
@@ -375,7 +385,7 @@ def outward():
     print('RES turned',sum(v<0 for v in vote.values()),'of',len(vote),'pieces')
 def mesh():
     ship();print('RES most',sorted(TALLY.items(),key=lambda t:-t[1])[:22]);outward();me=bpy.data.meshes.new('mothership');me.from_pydata(VS,[],FS);me.polygons.foreach_set('use_smooth',[True]*len(me.polygons))
-    for i in range(7):me.materials.append(bpy.data.materials.new('m%d'%i))
+    for i in range(16):me.materials.append(bpy.data.materials.new('m%d'%i))
     me.polygons.foreach_set('material_index',MT);me.update();me.set_sharp_from_angle(angle=math.radians(32));ob=bpy.data.objects.new('mothership',me);bpy.context.scene.collection.objects.link(ob);return ob
 def ao(me,ps,ns,n=40,reach=9.):
     bvh=BVHTree.FromPolygons([v.co for v in me.vertices],[p.vertices for p in me.polygons]);rng=np.random.default_rng(1);D=rng.normal(size=(n,3));D/=np.linalg.norm(D,axis=1)[:,None];o=np.zeros(len(ps))
@@ -389,28 +399,31 @@ def ao(me,ps,ns,n=40,reach=9.):
         o[i]=h/w
     return o
 bpy.ops.wm.read_factory_settings(use_empty=True)
-if __name__=='__main__':
+def main():
     ob=mesh();me=ob.data;me.calc_loop_triangles();print('RES tris',len(me.loop_triangles),'verts',len(me.vertices))
     if A[0]=='pack':
         cn=np.array([c.vector for c in me.corner_normals]);co=np.array([v.co for v in me.vertices]);K={};out=[];idx=[];ch=[[0,0]] # split into parts of up to 65536 corners: [first corner, first index]
         for t in me.loop_triangles:
-            m=t.material_index
+            m=t.material_index;sd=GR[t.polygon_index]*97%251
             if len(out)-ch[-1][0]>65500:ch.append([len(out),len(idx)]);K={}
             for l in t.loops:
-                v=me.loops[l].vertex_index;n=tuple(int(round(x*127)) for x in cn[l]);k=(v,n,m)
-                if k not in K:K[k]=len(out)-ch[-1][0];out.append((co[v],cn[l],m))
+                v=me.loops[l].vertex_index;n=tuple(int(round(x*127)) for x in cn[l]);k=(v,n,m,sd)
+                if k not in K:K[k]=len(out)-ch[-1][0];out.append((co[v],cn[l],m,sd))
                 idx.append(K[k])
-        o=ao(me,[p for p,_,_ in out],[n for _,n,_ in out]);b=np.zeros(len(out),dtype=[('p','<i2',3),('m','u1'),('a','u1'),('n','i1',3),('_','u1')])
-        b['p']=np.round(np.array([p for p,_,_ in out])*SC).astype(int);b['n']=np.round(np.array([n for _,n,_ in out])*127);b['m']=[m for _,_,m in out];b['a']=np.round(np.clip(o,0,1)*255)
+        o=ao(me,[q[0] for q in out],[q[1] for q in out]);b=np.zeros(len(out),dtype=[('p','<i2',3),('m','u1'),('a','u1'),('n','i1',3),('_','u1')])
+        b['p']=np.round(np.array([q[0] for q in out])*SC).astype(int);b['n']=np.round(np.array([q[1] for q in out])*127);b['m']=[q[2] for q in out];b['_']=[q[3] for q in out];b['a']=np.round(np.clip(o,0,1)*255)
         raw=b.tobytes()+np.array(idx,'<u2').tobytes();h=dict(v=len(out),n=len(idx),s=SC,ch=ch)
-        open(A[1],'w').write('// ---------- the mothership, 1 = 400 m, made in Blender by models/mothership/mothership.py: 12 bytes per corner (place, material, shade, normal), then the triangles ----------\nMSH_MESH=['+json.dumps(h,separators=(',',':'))+',"'+base64.b64encode(raw).decode()+'"];\n');print('RES',h,len(raw)//1024,'KB')
+        if PAL.get(OPT):h['pal']=PAL[OPT]
+        open(A[1],'w').write('// ---------- the mothership, 1 = 400 m, made in Blender by models/mothership/mothership.py: 12 bytes per corner (place, material, shade, normal, number of its piece), then the triangles ----------\nMSH_MESH=['+json.dumps(h,separators=(',',':'))+',"'+base64.b64encode(raw).decode()+'"];\n');print('RES',h,len(raw)//1024,'KB')
         if len(A)>2:bpy.ops.wm.save_as_mainfile(filepath=A[2],compress=True)
     else:
         sc=bpy.context.scene;sc.render.engine='CYCLES';sc.cycles.samples=12;sc.cycles.use_denoising=True;sc.render.resolution_x=960;sc.render.resolution_y=460;w=bpy.data.worlds.new('w');sc.world=w;w.use_nodes=True;w.node_tree.nodes['Background'].inputs[0].default_value=(.03,.03,.05,1)
         for i,(c,r,e) in enumerate((((.16,.15,.14),.6,0),((.24,.22,.19),.5,0),((.03,.03,.034),.7,0),((.07,.07,.075),.6,0),((1,.6,.25),.5,5),((.10,.085,.05),.45,0),((.14,.13,.12),.6,0))):
-            t=me.materials[i];t.use_nodes=True;b=t.node_tree.nodes['Principled BSDF'];b.inputs['Base Color'].default_value=(*c,1);b.inputs['Roughness'].default_value=r;b.inputs['Metallic'].default_value=.3
-            if e:b.inputs['Emission Color'].default_value=(*c,1);b.inputs['Emission Strength'].default_value=e
+            for t in(me.materials[i],me.materials[i+8]):
+              t.use_nodes=True;b=t.node_tree.nodes['Principled BSDF'];b.inputs['Base Color'].default_value=(*c,1);b.inputs['Roughness'].default_value=r;b.inputs['Metallic'].default_value=.3
+              if e:b.inputs['Emission Color'].default_value=(*c,1);b.inputs['Emission Strength'].default_value=e
         l=bpy.data.lights.new('s','SUN');l.energy=5;l.angle=.01;lo=bpy.data.objects.new('s',l);sc.collection.objects.link(lo);lo.rotation_euler=V((.55,-.5,.65)).to_track_quat('Z','Y').to_euler()
         cd=bpy.data.cameras.new('c');cd.clip_end=500;co=bpy.data.objects.new('c',cd);sc.collection.objects.link(co);sc.camera=co
         for n,p,t,f in(('a',(62,-40,17),(15,0,1),30),('b',(62,8,3),(36,0,2),26),('c',(-34,-30,16),(8,0,1),32),('d',(44,34,9),(18,0,1),28)):
             co.location=p;co.rotation_euler=(V(t)-V(p)).to_track_quat('-Z','Y').to_euler();cd.lens=f;sc.render.filepath=A[1]+n+'.png';bpy.ops.render.render(write_still=True)
+if __name__=='__main__':main()

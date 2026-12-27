@@ -1161,7 +1161,7 @@ Asked for by the user: "mix what you have with the two things I mentioned" (the 
 - Tests: dev/works-test.js, dev/backs-test.js (each also makes pictures), dev/tier2-shots.js. dev/icons.mjs needs all textures loaded, or late models come out in their old shape or blank.
 - Art: models/drone (works_game.py, tier2_game.py, letters W and S of run_all.py).
 
-## Second set of player equipment (js/99-gear.js, js/99-heads.js), ten live in v2.99
+## Second set of player equipment (js/99-gear.js, js/99-heads.js), ten live in v3.01
 - Eleven pieces, a fifth slot `belt` and three one-use items are lines of `EQ_L` in js/99-equipment.js. A key joins `EQ_NOW` when its look is picked and `tx/ic_<key>.webp` exists; `/?all` has them all, with the Spotter's icon as a stand-in.
 - Numbers are in `GR`. `use:1` in `EQ_L` = a belt item: made in twos, `EQ.n[key]` of them carried, `EQ.MAX` at most.
 - Keys z (hook), j (belt item), k (decoy) are added to `KEYS` only when the piece is in the game. Touch buttons: `#grb`.
@@ -1201,7 +1201,7 @@ The user [gospel]: "make sure it's liquid fuel: coherent jet of burning liquid r
 - Only the host saves. Guests' places, packs and equipment are kept in the host's save by the id in the guest's browser.
 - Other players are a name tag, a dot on the map and a mark on the compass for now. Their looks wait for the user's pick.
 - Test: PEER=<folder>/node_modules/peer node dev/net-test.js (npm i peer@1 there): four browsers and a local matchmaker. The real one cannot be reached from the cloud container.
-- Open: twice in about a hundred rounds "three take gears from the one stock" lost 10 gears more than were taken (all four agreed on the number). Cause not found; the test now prints who changed the stock.
+- The lost gears (fixed in v2.99): the host's end of a PeerJS connection now and then says 'open' twice (1 of 672 joins idle, 22 of 608 on a busy machine). The handlers were then hung on it twice, and everything that guest did counted double. Always c.once('open'). dev/net-test.js now makes every connection do it.
 
 ## The row of puffs behind the Hammer (v2.97)
 The user saw "visibly repeating main thruster smoke puffs behind the descending Hammer". It was vapour drawn off its shoulders: six cloud pictures in a line on each side, always the same three. Taken out. The tail engines are off during the descent (main: 0) and stay off: they point back, the four pods carry its weight. Cloud banks are mirrored and stretched at random, so that the three pictures are harder to recognise.
@@ -1213,3 +1213,10 @@ Asked for by the user (Dec 27): "I do really like the idea of just picking the s
 - R (Rotate) while picking: the corner the other way round. Height setting: the line keeps to that height. Right click, another tool, the Conveyor button or Esc cancels.
 - A line that goes on already is no start: the player is told to put a router on it. Dragging from it still turns it.
 - Test: node dev/belt-route-test.js . [picture]; a guest doing it in co-op: dev/net-test.js
+
+## The mothership's hull is procedural, and five more shapes (v3.00)
+The user asked for "6 options for the mothership" and "procedural textures so that repeating is not visible. (Spec and normals also)".
+- hullSkin() in js/99-mothership.js works out colour, bumps, roughness, metal and small lights per dot; tx/mother_* is gone. Plates of four sizes in rows of uneven height and width (cel, plate); every size fades out before it gets smaller than a dot (px). Every piece of the model has a number (last byte of a corner) that shifts its pattern and picks its colour.
+- Materials + 8 are round pieces: their pattern runs round the barrel. The rest is laid on from the side it faces.
+- Shine is one GGX highlight of the sun plus a faint mirror of planet and sky.
+- models/mothership/options.py makes B to F (`opt=B`), all with the same barrel and mouth, so that the shots fit. PAL holds the hull's colours; they go into the data file (h.pal, without it MSH_PAL). When one is picked: pack it and its lite version, look at the first two shots.

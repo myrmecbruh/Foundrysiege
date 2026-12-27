@@ -122,7 +122,7 @@ function hamRise(){const R=hamRest();hamSt().up=1;R.dm=0;HAM.st=null;HAM.lift={t
 const HAM_MK='fs-intro',HAM_MV='2.91:',hamBad=(()=>{try{const v=localStorage.getItem(HAM_MK)||'';return v.startsWith(HAM_MV)?+v.slice(HAM_MV.length)||0:0}catch(e){return 0}})(),hamMark=on=>{try{if(on)localStorage.setItem(HAM_MK,HAM_MV+(hamBad+1));else if(hamBad)localStorage.setItem(HAM_MK,HAM_MV+hamBad);else localStorage.removeItem(HAM_MK)}catch(e){}};
 addEventListener('pagehide',()=>{if(SHP.fly&&SHP.fly.intro)hamMark(0)});
 const MSH_FILE='js/99-mothership-'+(SMALL?'lite':'data')+'.js';
-const HAM_LATE=['js/99-hammer-data.js','js/99-tide-data.js',...(hamBad?[]:[MSH_FILE,'mother']),'hammer'],hamHere=()=>HAM.ok&&!!TXR.tex.hammer&&!!FOE.K.tide&&(MSH.gone||hamBad>0||mshReady());
+const HAM_LATE=['js/99-hammer-data.js','js/99-tide-data.js',...(hamBad?[]:[MSH_FILE]),'hammer'],hamHere=()=>HAM.ok&&!!TXR.tex.hammer&&!!FOE.K.tide&&(MSH.gone||hamBad>0||mshReady());
 // HAM_ARMK: how many times bigger the arm is drawn than it was made (112 m). HAM_ARMP: where its flank brushes the Hammer, HAM_GRZ of the way through its movement: [along the blow, height, from its middle to the Hammer's], in its own metres
 const HAM_HIT=17.1,HAM_LEN=25.5,HAM_ARMK=4.6,HAM_ARMT=15,HAM_GRZ=.59,HAM_ARMP=[23,70,6.3];
 // the way up: [height, metres away], t seconds after it came in
@@ -162,7 +162,7 @@ function hamArmInit(){const[h,B]=HAM_ARM,K=HAM_ARMK,bin=Uint8Array.from(atob(B),
  // drawn K times as big: its corners by their scale, and where each bone stands (every fourth number, in half precision) with it
  h.scale*=K;const un=x=>{const e=x>>10&31,m=x&1023;return(x&32768?-1:1)*(e?2**(e-15)*(1+m/1024):2**-14*m/1024)},hf=v=>{const s=v<0?32768:0;v=Math.abs(v);if(v<2**-14)return s|Math.round(v*2**24);let e=Math.floor(Math.log2(v)),m=Math.round((v/2**e-1)*1024);if(m===1024){m=0;e++}return s|e+15<<10|m};for(let i=3;i<w;i+=4)bones[i]=hf(un(bones[i])*K);
  foeGrown('tide',{h,bin,bones,nerve:.012,walk:0,loop:1,z:1});Object.assign(FOE_SET.tide,{lod:[250,480,800],mid:45*HAM_ARMK});HAM_ARM=null}
-if(gl&&TXR.P){const now=!TXL.sv&&!TXL.all;if(now){TXL.first.add('hammer');if(!hamBad)TXL.first.add('mother')}const go=(src,f)=>{if(!now)return txLateJs(src,f);txWait(txRetry(()=>new Promise((ok,no)=>{const e=document.createElement('script');e.src=src;e.onload=ok;e.onerror=()=>{e.remove();no(new Error('missing '+src))};document.head.appendChild(e)}).then(f),src))};go('js/99-hammer-data.js',hamInit);if(FOE.ok)go('js/99-tide-data.js',hamArmInit);if(!hamBad)go(MSH_FILE,mshInit)}
+if(gl&&TXR.P){const now=!TXL.sv&&!TXL.all;if(now){TXL.first.add('hammer');}const go=(src,f)=>{if(!now)return txLateJs(src,f);txWait(txRetry(()=>new Promise((ok,no)=>{const e=document.createElement('script');e.src=src;e.onload=ok;e.onerror=()=>{e.remove();no(new Error('missing '+src))};document.head.appendChild(e)}).then(f),src))};go('js/99-hammer-data.js',hamInit);if(FOE.ok)go('js/99-tide-data.js',hamArmInit);if(!hamBad)go(MSH_FILE,mshInit)}
 // ---- saving ----
 {const _n=newGame;newGame=function(){HAM.k=0;HAM.g=null;HAM.p=0;HAM.lift=HAM.pose=HAM.wreck=null;return _n.apply(this,arguments)};
  const _t=svTerrain;svTerrain=function(){return{..._t(),hk:HAM.k}};const _s=svSetTerrain;svSetTerrain=function(t){HAM.k=t.hk||0;return _s(t)};
