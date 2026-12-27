@@ -1239,7 +1239,7 @@ The user asked for "6 options for the mothership" and "procedural textures so th
 - A longer frame's beam across the top is left out where a module rises through it (puTile). Drones' backs and the ship still draw the gun without its lift.
 - Test: dev/popup-test.js . [picture prefix]: every corner of every part, tucked, rising and turning, stays over its frame. Speed: dev/gpu_serve.py with do=popup.
 
-## Twelve looks for co-op (v3.04)
+## Twelve looks for co-op (v3.05)
 [gospel] (user, Dec 27): "Make 12 variations like C: cloaked wanderers. Players can choose their look"; all twelve were picked. Their names, the sway, where the player's colour goes and the numbers are [slop]. Anatomy stays ambiguous: no steps, legs, face or hands.
 - js/99-wander.js. A look (js/99-wander-<a..l>-data.js, about 0.8 MB, and four pictures tx/wander<a..l>_*.jpg) is fetched only when somebody in the game wears it; until it is there, the name tag stands alone. Don't add those data files to index.html.
 - The colour picture is baked with white where the player's colour belongs; _k is the mask. wdTint multiplies NT_C in once per player and look.

@@ -1,6 +1,6 @@
 # How other players look in co-op
 
-The twelve wanderers below are in the game since v3.04 (js/99-wander.js). First came three looks for the picker page (key `mate`, pics48.json): C led to the twelve, A and B are out.
+The twelve wanderers below are in the game since v3.05 (js/99-wander.js). First came three looks for the picker page (key `mate`, pics48.json): C led to the twelve, A and B are out.
 
 - A, the Carapace; B, the Diver; C, the Wanderer. All [slop]. [gospel]: the player's anatomy stays ambiguous, so no head, face, legs or hands. A dome with a slot and an eye on a stalk was thrown out: it looked like a Dalek.
 - `mate` is the player's own colour (NT_C in js/99-net.js).

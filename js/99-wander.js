@@ -1,4 +1,4 @@
-// ---------- how the others look in co-op: twelve cloaked wanderers (v3.04) [gospel, Dec 27: "12 variations like C: cloaked wanderers. Players can choose their look", all twelve picked. Names, sway and numbers are Claude's, slop] ----------
+// ---------- how the others look in co-op: twelve cloaked wanderers (v3.05) [gospel, Dec 27: "12 variations like C: cloaked wanderers. Players can choose their look", all twelve picked. Names, sway and numbers are Claude's, slop] ----------
 // Models: models/mates (README there), in js/99-wander-<a..l>-data.js and tx/wander<a..l>_c/n/m/k.jpg. A look is fetched only when somebody in your game wears it. k says where the player's own colour (NT_C) goes.
 // Everybody's choice travels in the hello and in the roster of 99-net.js (ntWho, ntRoster); it is kept in this browser as 'fs-look'.
 // No steps, no legs, no face: they glide and sway [gospel: anatomy stays ambiguous].
