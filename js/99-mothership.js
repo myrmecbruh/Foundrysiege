@@ -80,7 +80,7 @@ void main(){float gone=uCut-vW.x+(vn(vW*.004+uT*2.)-.5)*420.;if(gone<0.)discard;
  Skin k=hullSkin(uv,floor(vP*250.)+1.,px,dirt,wear);
  float pk=fract(vP*7.77);vec3 b=M==0?(pk<.62?uPal[0]:pk<.90?uPal[1]:uPal[2]):M==1?uPal[3]:M==2?vec3(.12,.12,.13):M==5?mix(vec3(.30,.23,.13),vec3(.15,.25,.22),smoothstep(.40,.62,big+fi*.3-.12)):vec3(.27,.255,.24);
  b*=k.c*(.80+.4*big)*(in_>.5?.55:.47);vec3 n=normalize(N+k.n),wn=vec3(n.x,n.z,-n.y);
- vec4 s=uSM*vec4(vW+gn*14.,1.);vec3 q=s.xyz*.5+.5;float sh=0.;for(int i=0;i<4;i++)sh+=texture(uSh,vec3(q.xy+vec2(i&1,i>>1)*.0004-.0002,q.z-.0006));sh*=.25;if(in_>.5)sh*=smoothstep(34.,40.,vS.x);bool bay=all(greaterThan(vS+N*.02,BA))&&all(lessThan(vS+N*.02,BB));if(bay)sh=0.; // the sun stands behind the ship
+ vec4 s=uSM*vec4(vW+gn*14.,1.);vec3 q=s.xyz*.5+.5;float sh=0.;for(int i=0;i<4;i++)sh+=texture(uSh,vec3(q.xy+vec2(i&1,i>>1)*.0004-.0002,q.z-.0006));sh*=.25;if(in_>.5)sh*=smoothstep(34.,40.,vS.x);bool bay=all(greaterThan(vS+N*.02,BA))&&all(lessThan(vS+N*.02,BB));if(bay||(all(greaterThan(vS,BA-.31))&&all(lessThan(vS,BB+.31))))sh=0.; // the sun stands behind the ship
  float d=max(dot(wn,uSun),0.)*sh*smoothstep(-.02,.12,dot(gn,uSun)),ao=vA*vA*k.d;vec3 amb=uAm*mix(vec3(.30,.27,.46)*.62,vec3(.05,.05,.09),smoothstep(-.7,.5,wn.y));
  // shine: a GGX highlight of the sun, rough or polished plate by plate; metal takes the plate's own colour. The planet and the sky are mirrored faintly
  vec3 H=normalize(uSun+V),F0=mix(vec3(.04),b*1.8+.03,k.m);float nv=max(dot(wn,V),.05),nh=max(dot(wn,H),0.),al=k.r*k.r,a2=al*al,D=a2/(3.1416*pow(nh*nh*(a2-1.)+1.,2.)),fr=pow(1.-max(dot(V,H),0.),5.),G=.25/max(mix(nv,1.,al*.5)*mix(max(dot(wn,uSun),.05),1.,al*.5),.05);
