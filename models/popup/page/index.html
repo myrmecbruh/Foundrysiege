@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Pop-up module options</title>
+<meta name="claude:search" content="Moving 3D options for eight machine modules of a factory game that rise out of their frame while they work. Each module has three options, A, B and C, shown in its frame and without it, in a loop you can pause, scrub and turn by dragging. You tick the ones you like and leave notes, and the choices are saved. Dark grey page, a model viewer and design ballot.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@600;700&family=Saira:wght@400;500;600&display=swap">
+<style>
+.cost{font-size:14px;opacity:.75;margin-top:4px}
+:root{color-scheme:dark;--bg:#24272d;--card:#30343b;--line:#4b515b;--ink:#f1f3f5;--soft:#bcc3cc;--on:#58f2a6}
+*{box-sizing:border-box;min-width:0}html{scroll-padding-top:130px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Saira,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Saira Condensed",Saira,system-ui,sans-serif;line-height:1.05;margin:0}
+h1{font-size:clamp(32px,5vw,46px)}h2{font-size:30px}
+.w{max-width:1240px;margin:auto;padding-inline:16px}
+header{padding-block:26px 18px}header p{margin:8px 0 0;max-width:64ch;color:var(--soft)}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}nav a{color:var(--ink);background:#3b4049;border:1px solid var(--line);border-radius:6px;min-height:44px;padding:0 14px;display:flex;align-items:center;text-decoration:none}
+.bar{position:sticky;top:0;z-index:3;background:#15171b;border-bottom:1px solid var(--line)}
+.bar .w{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:6px 12px;padding-block:8px}
+#save{grid-column:1/-1;color:var(--soft);font-size:14px}#save.bad{color:#ffb3a8}
+button{font:inherit;font-weight:500;color:var(--ink);background:#3b4049;border:1px solid var(--line);border-radius:6px;min-height:44px;padding:0 14px;cursor:pointer}
+button[aria-pressed=true]{background:var(--on);color:#10241a;border-color:var(--on)}
+:focus-visible{outline:3px solid var(--on);outline-offset:2px}
+input[type=range]{width:100%;height:44px;accent-color:var(--on)}
+section h2{background:var(--c);color:var(--i);margin-top:34px;padding-block:10px}
+.note{color:var(--soft);margin:14px 0 0;max-width:70ch}
+.opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;padding-block:14px}
+.o{background:var(--card);border-radius:8px;overflow:hidden;box-shadow:0 0 0 1px var(--line);display:flex;flex-direction:column}
+.o:has(input:checked){box-shadow:0 0 0 4px var(--on)}
+.vs{display:grid;gap:2px;background:#15171b}figure{margin:0;position:relative}figcaption{position:absolute;left:10px;bottom:6px;font-size:14px;color:#fff;text-shadow:0 1px 3px #000}
+canvas{width:100%;aspect-ratio:1.15;display:block;background:#59606b;cursor:grab;touch-action:pan-y}
+.pick{display:flex;gap:12px;align-items:center;padding:10px 12px 2px;min-height:44px;cursor:pointer;font-weight:600;font-size:18px}
+input[type=checkbox]{width:26px;height:26px;margin:0;accent-color:var(--on);flex:none}
+.o p{margin:0;padding:0 12px 10px;font-size:15px;line-height:1.4;color:var(--soft);flex:1}.o button{margin:0 12px 12px}
+.more{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 18px;align-items:center}
+.none{display:flex;gap:10px;align-items:center;min-height:44px;cursor:pointer}
+input[type=text]{font:inherit;width:100%;min-height:44px;color:var(--ink);background:#191b20;border:1px solid var(--line);border-radius:6px;padding:0 12px}::placeholder{color:#a5adb8}
+dialog{border:0;border-radius:10px;background:#15171b;color:var(--ink);padding:14px;width:min(1240px,96vw);max-width:none}dialog::backdrop{background:#000b}
+#dv{display:grid;grid-template-columns:1fr 1fr;gap:8px}.dh{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-weight:600;font-size:20px}
+footer{padding-block:34px 60px}
+@media(max-width:760px){.opts{grid-template-columns:minmax(0,1fr)}.vs{grid-template-columns:1fr 1fr}canvas{aspect-ratio:.85}.more{grid-template-columns:minmax(0,1fr)}#dv{grid-template-columns:minmax(0,1fr)}#dv canvas{aspect-ratio:1.2}}
+</style>
+</head>
+<body>
+<header class="w"><h1>Pick how they pop up</h1><p>Every module that needs open sky, each with three ways to rise while it has power and works. The loop shows it tucked away, rising, working and sinking again. Each option is shown in its frame and without it. Drag a picture to turn it.</p><p>Third round: thick, mostly closed lifts in plain steel, and no two alike. All three flamethrowers keep the tank fold you liked, now with hoses, and all three radars keep the sliding plates.</p><p>Tick every option you like. You can tick more than one, and say what to mix or change in the note.</p><nav id="nav"></nav></header>
+<div class="bar"><div class="w"><button id="play" aria-pressed="false">Pause</button><input type="range" id="scrub" min="0" max="8.95" step="0.05" value="0" aria-label="Moment in the loop"><button id="side" aria-pressed="false">Side by side</button><span id="save" role="status">Loading your choices</span></div></div>
+<main id="main"></main>
+<footer class="w">When you're done, say so in the project thread. I can read your ticks and notes from this page.</footer>
+<dialog id="dlg" aria-labelledby="dn"><div class="dh"><span id="dn"></span><button id="dx">Close</button></div><div id="dv"></div></dialog>
+<script>
+{
+const $=i=>document.getElementById(i),LOOP=9,FPS=20,N=180;
+const FAM={Defence:['#930027','#fff'],Research:['#611ba7','#fff'],Power:['#fdd343','#17191d'],Logistics:['#538200','#fff'],Farming:['#b5560c','#fff']};
+const NOW={gun:1048,flame:4620,radar:4252,dish:1686,arc:1592,relay:752,bay:1880,bed:1754};
+const MODS=[
+ ['gun','Gun mount','Defence','Its barrels used to swing past the edge of the frame when it turned. The turret is 26% smaller here, so every turn stays inside.'],
+ ['flame','Flamethrower','Defence','The barrel is much shorter in all three, and nothing passes the edge in any turn.'],
+ ['radar','Radar','Research','The slab is narrower and lower than today, so that it can spin over its own frame.'],
+ ['dish','Uplink dish','Research','The crossbeam in the middle of the frame top is left out, or the panels could not pass.'],
+ ['arc','Arc emitter','Defence','The crossbeam in the middle of the frame top is left out here too.'],
+ ['relay','Power relay','Power','Its base clamps to one corner post and hangs from both top rails.'],
+ ['bay','Drone bay','Logistics','The drone squats on its legs while tucked away. Today its rotors stand above the frame.'],
+ ['bed','Grow bed','Farming','The tray is smaller where it has to pass the corners of the frame.']];
+
+/* ---- WebGL: the game's own steel shader, one hidden canvas that draws every picture ---- */
+const glc=document.createElement('canvas'),gl=glc.getContext('webgl2',{antialias:true,alpha:true,premultipliedAlpha:true,preserveDrawingBuffer:true});
+const VS=`#version 300 es
+layout(location=0)in vec3 aP;layout(location=1)in float aL;layout(location=2)in vec3 aN;layout(location=3)in vec2 aU;layout(location=4)in vec3 aC;
+uniform mat4 uVP,uM4;out vec3 vN,vW,vC;out vec2 vU;flat out float vL;
+void main(){vec4 w=uM4*vec4(aP/400.,1.);vW=w.xyz;mat3 M=mat3(uM4);vN=M*aN;vU=aU;vC=aC;vL=aL;gl_Position=uVP*w;}`;
+const FS=`#version 300 es
+precision highp float;in vec3 vN,vW,vC;in vec2 vU;flat in float vL;uniform vec3 uCam;uniform float uGlow,uLamp;uniform sampler2D uC,uN,uM;out vec4 o;
+const vec3 L=vec3(.42,.36,.83),LC=vec3(1.75,1.62,1.45),SKY=vec3(.62,.70,.86),GND=vec3(.42,.38,.36);
+void main(){vec3 b=texture(uC,vU).rgb*vC,nr=texture(uN,vU).rgb,mm=texture(uM,vU).rgb,V=normalize(uCam-vW),dx=dFdx(vW),dy=dFdy(vW),fn=normalize(cross(dx,dy));if(dot(fn,V)<0.)fn=-fn;vec3 n=normalize(vN);if(dot(n,fn)<0.)n=-n;
+ vec2 ux=dFdx(vU),uy=dFdy(vU);vec3 py=cross(dy,n),px=cross(n,dx),T=py*ux.x+px*uy.x,B=py*ux.y+px*uy.y;float im=inversesqrt(max(max(dot(T,T),dot(B,B)),1e-20));vec3 t;t.xy=(nr.xy*2.-1.)*1.25;t.z=sqrt(max(.05,1.-dot(t.xy,t.xy)));n=normalize(T*im*t.x+B*im*t.y+n*t.z);
+ vec3 l=normalize(L);float ro=clamp(nr.z,.12,1.),me=mm.x,d=max(dot(n,l),0.);vec3 H=normalize(l+V),r=reflect(-V,n),hemi=mix(GND,SKY,n.z*.5+.5),c=b*(hemi*.8+d*LC*.85)*mix(1.,.68,me);
+ float hz=exp(-abs(r.z)*mix(6.,2.5,ro));vec3 env=mix(GND*.7,SKY*1.25,smoothstep(-.35*ro-.05,.35*ro+.1,r.z))+vec3(.6,.62,.68)*hz*.2;float fr=pow(1.-max(dot(n,V),0.),5.);vec3 f0=mix(vec3(.05),min(b*1.35,vec3(1.)),me);
+ c+=env*(f0+(1.-ro)*fr*.4)*(1.-ro*.55)*.48;float pw=min(2./(ro*ro*ro*ro+.0015),260.);c+=LC*d*pow(max(dot(n,H),0.),pw)*(f0+.04)*min((pw+8.)*.03,1.5);
+ float e=smoothstep(.12,.5,mm.y);if(vL>.5){vec3 lc=uLamp<.5?vec3(.15,.16,.18):uLamp<1.5?vec3(1.,.7,.2):vec3(.3,1.,.45);c=mix(lc*(.35+.5*hemi),lc*1.2,step(.5,uLamp)*.9);}else c=mix(c,mix(b*.28,b*1.35+.08,uGlow),e);
+ o=vec4(c,1.);}`;
+const VA=`#version 300 es
+layout(location=0)in vec2 aP;uniform mat4 uVP;uniform vec3 uA,uB,uSd;out vec2 vU;void main(){vec3 p=mix(uA,uB,aP.x)+uSd*(aP.y-.5);vU=aP;gl_Position=uVP*vec4(p,1.);}`;
+const FA=`#version 300 es
+precision highp float;in vec2 vU;uniform sampler2D uC;uniform float uK;out vec4 o;void main(){vec4 t=texture(uC,vU);o=vec4(mix(t.rgb,vec3(.75,.6,1.),.3)*t.a*uK*1.6,t.a*uK*.5);}`;
+const prog=(v,f)=>{const p=gl.createProgram();for(const[t,s]of[[gl.VERTEX_SHADER,v],[gl.FRAGMENT_SHADER,f]]){const h=gl.createShader(t);gl.shaderSource(h,s);gl.compileShader(h);if(!gl.getShaderParameter(h,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(h));gl.attachShader(p,h)}gl.linkProgram(p);const u={};for(let i=0;i<gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS);i++){const n=gl.getActiveUniform(p,i).name;u[n]=gl.getUniformLocation(p,n)}return{p,u}};
+let P1,P2,quad;const TX={},GEO={},DATA={};
+const mul=(a,b)=>{const o=new Float32Array(16);for(let c=0;c<4;c++)for(let r=0;r<4;r++)for(let k=0;k<4;k++)o[c*4+r]+=a[k*4+r]*b[c*4+k];return o};
+const sub=(a,b)=>a.map((x,i)=>x-b[i]),cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],norm=a=>{const l=Math.hypot(...a);return a.map(x=>x/l)},dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+function tex(k,s){const id=k+'_'+s;if(TX[id])return TX[id].t;const o=TX[id]={t:gl.createTexture()};gl.bindTexture(gl.TEXTURE_2D,o.t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array(s==='n'?[128,128,120,255]:s==='m'?[180,0,255,255]:s==='a'?[0,0,0,0]:[120,124,130,255]));
+ const i=new Image();i.onload=()=>{gl.bindTexture(gl.TEXTURE_2D,o.t);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,i);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);o.ok=dirty=true};i.src='tx/'+(s==='a'?k+'.png':id+'.jpg');return o.t}
+function geo(b64){let u=b64;if(typeof b64==='string'){const s=atob(b64);u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i)}const v=gl.createVertexArray(),b=gl.createBuffer();gl.bindVertexArray(v);gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,u,gl.STATIC_DRAW);
+ for(const[l,c,t,n,o]of[[0,3,gl.SHORT,false,0],[1,1,gl.UNSIGNED_BYTE,false,6],[2,3,gl.BYTE,true,8],[3,2,gl.UNSIGNED_SHORT,true,12],[4,3,gl.UNSIGNED_BYTE,true,16]]){gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,c,t,n,20,o)}gl.bindVertexArray(null);return v}
+let frames,dirty=true,time=0,playing=true,side=false;const views=[];
+const gun=async s=>new Uint8Array(await new Response(new Blob([Uint8Array.from(atob(s),c=>c.charCodeAt(0))]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
+async function unpack(d){if(!d.gz)return d;const m=await gun(d.mesh),n=m.length/20,o=new Uint8Array(m.length);for(let j=0;j<20;j++)for(let i=0,q=j*n;i<n;i++)o[i*20+j]=m[q+i];return{bytes:o,opts:JSON.parse(new TextDecoder().decode(await gun(d.opts)))}}
+const want=k=>DATA[k]||(DATA[k]=fetch(k+'.json').then(r=>{if(!r.ok)throw Error(k);return r.json()}).then(unpack).then(d=>{GEO[k]=geo(d.bytes);DATA[k]={opts:d.opts};dirty=true}).catch(()=>{delete DATA[k]}));
+function mat(a,t){const n=a.length/12,o=new Float32Array(16);let i=0,j=0,f=0;if(n>1){const x=t*FPS;i=Math.floor(x)%n;j=(i+1)%n;f=x-Math.floor(x)}for(let r=0;r<3;r++)for(let c=0;c<4;c++)o[c*4+r]=a[i*12+r*4+c]*(1-f)+a[j*12+r*4+c]*f;o[15]=1;return o}
+function draw(v){const D=DATA[v.k];if(!D||!D.opts||!frames)return;const O=D.opts[v.i],[off,n,[L,H]]=frames.fr[O.fr],c=v.c,dpr=Math.min(2,devicePixelRatio||1),w=Math.round(c.clientWidth*dpr),h=Math.round(c.clientHeight*dpr);if(!w||!h)return;if(c.width!==w||c.height!==h){c.width=w;c.height=h}
+ if(glc.width<w||glc.height<h){glc.width=Math.max(glc.width,w);glc.height=Math.max(glc.height,h)}
+ gl.viewport(0,0,w,h);gl.enable(gl.SCISSOR_TEST);gl.scissor(0,0,w,h);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);
+ const asp=w/h,fv=.5,A=ANG[v.k+v.i]||ANG0,cp=Math.cos(A[1]),dir=[Math.cos(A[0])*cp,Math.sin(A[0])*cp,Math.sin(A[1])],z=dir,x=norm(cross([0,0,1],z)),y=cross(z,x),x0=side?-20:0,x1=side?40:20,ce=[10,10*L,O.hi/2];
+ // the smallest distance from which the whole box shows, then centred
+ const fit=()=>{let d=0,k=Math.tan(fv/2)*.95,lo=[9e9,9e9],up=[-9e9,-9e9];for(const px of[x0,x1])for(const py of[0,20*L])for(const pz of[0,O.hi]){const q=sub([px,py,pz],ce),a=dot(q,x),b=dot(q,y),c=dot(q,z);d=Math.max(d,Math.abs(b)/k+c,Math.abs(a)/(k*asp)+c)}for(const px of[x0,x1])for(const py of[0,20*L])for(const pz of[0,O.hi]){const q=sub([px,py,pz],ce),c=d-dot(q,z),a=dot(q,x)/c,b=dot(q,y)/c;lo=[Math.min(lo[0],a),Math.min(lo[1],b)];up=[Math.max(up[0],a),Math.max(up[1],b)]}const sx=(lo[0]+up[0])/2*d,sy=(lo[1]+up[1])/2*d;for(let i=0;i<3;i++)ce[i]+=x[i]*sx+y[i]*sy;return d};
+ fit();const di=fit(),cam=ce.map((q,i)=>q+dir[i]*di);
+ const f=1/Math.tan(fv/2),ne=di*.2,fa=di*3,VP=mul(new Float32Array([f/asp,0,0,0,0,f,0,0,0,0,(fa+ne)/(ne-fa),-1,0,0,2*fa*ne/(ne-fa),0]),new Float32Array([x[0],y[0],z[0],0,x[1],y[1],z[1],0,x[2],y[2],z[2],0,-dot(x,cam),-dot(y,cam),-dot(z,cam),1]));
+ const t=time,on=t>3&&t<7?Math.min(1,(t-3)*3,(7-t)*3):0,mv=t>1&&t<9;
+ gl.useProgram(P1.p);const u=P1.u;gl.uniformMatrix4fv(u.uVP,false,VP);gl.uniform3fv(u.uCam,cam);gl.uniform1f(u.uGlow,mv?.35+.65*on:.05);gl.uniform1f(u.uLamp,on?2:mv?1:0);gl.uniform1i(u.uC,0);gl.uniform1i(u.uN,1);gl.uniform1i(u.uM,2);
+ const set=k=>['c','n','m'].forEach((s,i)=>{gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,tex(k,s))});
+ for(const sx of side?[-20,0,20]:[0]){
+  if(v.fr){set('frame');gl.bindVertexArray(frames.v);gl.uniformMatrix4fv(u.uM4,false,new Float32Array([1,0,0,0,0,1,0,0,0,0,1,0,sx,0,0,1]));gl.drawArrays(gl.TRIANGLES,off/20,n)}
+  gl.bindVertexArray(GEO[v.k]);let last='';for(const[tx,o,m,a]of O.nodes){if(tx!==last)set(last=tx);const M=mat(a,t);M[12]+=sx;gl.uniformMatrix4fv(u.uM4,false,M);gl.drawArrays(gl.TRIANGLES,o/20,m)}}
+ if(O.arc&&on){gl.useProgram(P2.p);const q=P2.u;gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);gl.depthMask(false);gl.uniformMatrix4fv(q.uVP,false,VP);gl.activeTexture(gl.TEXTURE0);const fr=Math.floor(t*14);gl.bindTexture(gl.TEXTURE_2D,tex('fx_arc'+fr%3,'a'));gl.uniform1i(q.uC,0);gl.uniform1f(q.uK,on*(.6+.4*Math.sin(fr*7.3)));gl.bindVertexArray(quad);
+  for(const sx of side?[-20,0,20]:[0]){const a=O.arc[0].slice(),b=O.arc[1].slice();a[0]+=sx;b[0]+=sx;const s=norm(cross(sub(b,a),dir)).map(x=>x*(fr&1?7:-7));gl.uniform3fv(q.uA,a);gl.uniform3fv(q.uB,b);gl.uniform3fv(q.uSd,s);gl.drawArrays(gl.TRIANGLE_STRIP,0,4)}gl.depthMask(true);gl.disable(gl.BLEND)}
+ const g=c.getContext('2d');g.fillStyle='#69717d';g.fillRect(0,0,w,h);const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#7c8593');gr.addColorStop(1,'#4d535d');g.fillStyle=gr;g.fillRect(0,0,w,h);g.drawImage(glc,0,glc.height-h,w,h,0,0,w,h);v.done=true}
+const ANG={},ANG0=[.92,.34];
+function view(host,k,i,fr){const f=document.createElement('figure'),c=document.createElement('canvas'),b=document.createElement('figcaption');b.textContent=fr?'In its frame':'Without frame';f.append(c,b);host.append(f);const v={k,i,fr,c,vis:false};c.setAttribute('role','img');c.setAttribute('aria-label','Option '+'ABC'[i]+(fr?', in its frame':', without frame'));views.push(v);io.observe(c);c._v=v;let q=null;
+ c.onpointerdown=e=>{q=[e.clientX,e.clientY];c.setPointerCapture(e.pointerId)};c.onpointermove=e=>{if(!q)return;const a=ANG[k+i]||(ANG[k+i]=ANG0.slice());a[0]-=(e.clientX-q[0])*.01;a[1]=Math.min(1.45,Math.max(-.15,a[1]+(e.clientY-q[1])*.008));q=[e.clientX,e.clientY];dirty=true};c.onpointerup=c.onpointercancel=()=>q=null;return v}
+const io=new IntersectionObserver(L=>{for(const e of L){const v=e.target._v;v.vis=e.isIntersecting;if(v.vis){want(v.k);dirty=true}}},{rootMargin:'120px'});
+
+/* ---- the page ---- */
+const OPT={"gun": [["Armoured keep", "A square tower of nested armour plate. Everything that moves is behind the walls.", 3166, 3], ["Crank wheels", "Two heavy wheels, one on each side, make half a turn and carry the turret up on their pins.", 3734, 2], ["Loader arms", "Two thick slab arms swing the turret up, like the arms of a wheel loader, and links behind them keep it level.", 4362, 6]], "flame": [["Two closed masts", "The tank fold you liked, now with hoses. Two thick closed masts at the sides hide the lift, and the turret rides up between them.", 6108, 4], ["Twin knees", "Two broad folding legs lie flat under the turret, side by side, and push it up as they straighten.", 6936, 6], ["Drum column", "A wide drum on the base pushes up one thick ribbed column. No joints show at all.", 7852, 6]], "radar": [["Back mast", "One massive closed mast at the back of the frame. The radar sits on a thick arm that rides up it, like the head of a drill press.", 5792, 3], ["Four corner posts", "Thick square posts slide out of closed sleeves in the corners and lift the deck by its four horns.", 7428, 3], ["Closing legs", "Four thick legs lie flat along the diagonals. Their feet run inwards in closed channels until the legs stand steep.", 7628, 5]], "dish": [["The cabinets rise", "Two thick slabs slide straight up out of the cabinets with the head on top. The panels open once they are clear.", 4600, 3], ["Block chain", "Thick steel blocks run out of two closed magazines, lock together in the middle and stack into a column. The head then leans back and follows its target.", 5340, 7], ["Great screw", "One huge screw winds up out of a nut the size of a barrel. At the top, four petals open into a bowl.", 5660, 5]], "arc": [["Armour jackets", "Each coil stands inside a split jacket of thick armour. The jackets rise halfway, and the coils climb on out of them.", 3080, 2], ["One mast, one yoke", "A single thick mast in the middle lifts both coils together on one heavy crossbeam.", 3164, 2], ["Great springs", "Each coil sits on a spring of thick flat steel, wound tight like a clock. Let go, it stands up.", 3472, 2]], "relay": [["Corner rail", "The coil climbs the frame post itself. A solid rail is clamped to the post, and two thick slides run up it one after the other.", 1304, 2], ["Cam barrel", "The coil stands inside a barrel with three thick spiral ribs. It turns as it climbs along them.", 1832, 3], ["Core stretch", "The coil itself is the lift. Its rings are clamped to a thick fluted core and spread out along it as it grows.", 2032, 3]], "bay": [["Lifting bags", "Three flat bags of armoured rubber lie under the pad. They fill one on top of the other and raise it without a single joint.", 3712, 3], ["Slab scissors", "One pair of crossed arms on each side, cut from solid plate as thick as a door, with a fat cylinder between them.", 4104, 5], ["Fork and trunnions", "Two thick posts slide out of closed cases at the sides and carry the pad between them on heavy axles, so it can lean forward to launch.", 3692, 2]], "bed": [["Terraces", "The bed is cut into three steps. Each stands on its own closed box, and they rise to different heights like a stair, so every row gets light.", 3374, 5], ["Crossed swing arms", "The tray stays bolted down. Two thick arches lie across each other at its ends, swing up and hold the lamps high over the plants.", 4010, 2], ["Stepped cone and ball", "Five heavy rings lie inside one another like a folding cup and rise into a cone. The tray leans on a big ball joint and follows the light.", 4298, 6]]};
+for(const[k,n,f,note]of MODS){const a=document.createElement('a');a.href='#'+k;a.textContent=n;$('nav').append(a);const s=document.createElement('section');s.id=k;s.style.cssText=`--c:${FAM[f][0]};--i:${FAM[f][1]}`;
+ s.innerHTML=`<h2><div class="w">${n}</div></h2><div class="w">${note?`<p class="note">${note}</p>`:''}<div class="opts">${[0,1,2].map(i=>`<div class="o"><div class="vs"></div><label class="pick"><input type="checkbox" id="${k}-${'ABC'[i]}" disabled><span>${'ABC'[i]}. <span class="nm"></span></span></label><p></p><button>Show larger</button></div>`).join('')}</div><div class="more"><label class="none"><input type="checkbox" id="${k}-none" disabled>None of these</label><input type="text" id="${k}-note" maxlength="600" placeholder="Note for the ${n.toLowerCase()}" aria-label="Note for the ${n.toLowerCase()}" disabled></div></div>`;$('main').append(s);
+ s.querySelectorAll('.o').forEach((o,i)=>{const h=o.querySelector('.vs');view(h,k,i,true);view(h,k,i,false);const t=OPT[k][i];o.querySelector('.nm').textContent=t[0];o.querySelector('p').textContent=t[1];const c=document.createElement('p');c.className='cost';c.textContent=t[2].toLocaleString('en')+' triangles ('+NOW[k].toLocaleString('en')+' in the game now), '+t[3]+' kinds of moving lift part';o.querySelector('p').after(c);o.querySelector('button').onclick=()=>{$('dn').textContent=n+', '+'ABC'[i]+'. '+t[0];closeBig();big=[view($('dv'),k,i,true),view($('dv'),k,i,false)];$('dlg').showModal()}})}
+let big=[];function closeBig(){for(const v of big){io.unobserve(v.c);views.splice(views.indexOf(v),1)}big=[];$('dv').textContent=''}
+$('dx').onclick=()=>$('dlg').close();$('dlg').addEventListener('close',closeBig);
+$('play').onclick=()=>{playing=!playing;$('play').textContent=playing?'Pause':'Play'};
+$('scrub').oninput=()=>{time=+$('scrub').value;if(playing)$('play').click();dirty=true};
+$('side').onclick=()=>{side=!side;$('side').setAttribute('aria-pressed',side);dirty=true};
+if(matchMedia('(prefers-reduced-motion:reduce)').matches){$('play').click();time=4;$('scrub').value=4}
+window.__set=(t,s)=>{playing=false;time=t;if(s!==undefined)side=s;for(const v of views)if(v.vis)draw(v)};window.__ok=()=>Object.values(TX).every(x=>x.ok)&&views.filter(v=>v.vis).every(v=>DATA[v.k]&&DATA[v.k].opts);
+if(!gl){$('save').textContent='This browser cannot show 3D pictures (WebGL2 is missing)'}
+else{P1=prog(VS,FS);P2=prog(VA,FA);quad=gl.createVertexArray();gl.bindVertexArray(quad);const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([0,0,1,0,0,1,1,1]),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);gl.bindVertexArray(null);
+ fetch('frames.json').then(r=>r.json()).then(d=>{frames={v:geo(d.mesh),fr:d.fr};dirty=true});
+ let last=0,skip=0;const tick=now=>{requestAnimationFrame(tick);if(document.hidden)return;const dt=Math.min(.1,(now-last)/1000);if(now-last<28)return;last=now;if(playing){time=(time+dt)%LOOP;if(document.activeElement!==$('scrub'))$('scrub').value=time}if(!playing&&!dirty)return;dirty=false;const open=$('dlg').open;for(const v of views)if(v.vis&&(!open||big.includes(v)))draw(v)};if(!/still/.test(location.hash))requestAnimationFrame(tick)}
+
+/* ---- choices, kept in the page's database ---- */
+const KEYS=['A','B','C','none'],say=(t,b)=>{$('save').textContent=t;$('save').classList.toggle('bad',!!b)},st={},saving={},again={},tm={};
+const read=k=>({A:$(k+'-A').checked,B:$(k+'-B').checked,C:$(k+'-C').checked,none:$(k+'-none').checked,note:$(k+'-note').value.trim()});
+(async()=>{const slow=setTimeout(()=>say('Still connecting. Ticking turns on once your saved choices load',true),10000);let db=null;try{db=await window.claude?.use('db')}catch(e){}if(!db){clearTimeout(slow);say('Choices cannot be saved here. Tell me your picks in the project thread instead',true);return}
+ const push=async k=>{if(saving[k]){again[k]=1;return}saving[k]=1;say('Saving');try{do{again[k]=0;await db.doc('picks/'+k).set(read(k))}while(again[k]);saving[k]=0;say('All choices saved')}catch(e){saving[k]=0;say('That change did not save. Trying again',true);clearTimeout(tm[k]);tm[k]=setTimeout(()=>push(k),4000)}};
+ for(const[k]of MODS){for(const q of KEYS)$(k+'-'+q).onchange=e=>{if(e.target.checked)for(const r of q==='none'?['A','B','C']:['none'])$(k+'-'+r).checked=false;push(k)};$(k+'-note').oninput=()=>{clearTimeout(tm[k]);tm[k]=setTimeout(()=>push(k),700)}}
+ let ready=false;db.collection('picks').onSnapshot(q=>{for(const d of q.docs){const k=d.id,v=d.data();if(!$(k+'-A')||saving[k])continue;for(const r of KEYS)$(k+'-'+r).checked=!!v[r];if(document.activeElement!==$(k+'-note'))$(k+'-note').value=String(v.note||'')}
+  if(!ready){ready=true;clearTimeout(slow);for(const i of document.querySelectorAll('main input'))i.disabled=false;say('Choices save as you tick')}},()=>say('Lost the connection to your saved choices. Reload to continue',true))})();
+}
+</script>
+</body>
+</html>

@@ -1,4 +1,4 @@
-const {chromium}=require('playwright'),fs=require('fs'),path=require('path'),http=require('http');const dir=require('path').resolve(process.argv[2]||'src');
+const {chromium}=require('playwright'),fs=require('fs'),path=require('path'),http=require('http');const dir=require('path').resolve(process.argv[2]||'.');
 const T={'.html':'text/html','.js':'text/javascript','.css':'text/css','.webp':'image/webp'};
 const srv=http.createServer((q,r)=>{let u=q.url.split('?')[0];if(u==='/')u='/index.html';fs.readFile(path.join(dir,u),(e,d)=>{if(e){r.writeHead(404);r.end();return}r.writeHead(200,{'content-type':T[path.extname(u)]||'text/plain'});r.end(d)})}).listen(0,async()=>{
  const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});const pg=await b.newPage({viewport:{width:400,height:300}});const errs=[];pg.on('pageerror',e=>errs.push(e.message));

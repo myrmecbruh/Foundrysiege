@@ -1,8 +1,8 @@
 // ---------- ruins and artifacts (v2.55) [gospel: artifacts and ruins to find in the open world; everything about how they work is Claude's] ----------
 // Your own kind was here before you: crashed ships (wrA to wrD), outposts (poA to poC) and supply pods (podA to podC) stand in the regions beyond the plateau, placed by the map's seed (ruPlace, called by rgMarksDo in 86-landmarks.js). They are landmarks: their models say what they block.
 // Each has a place with a blinking lamp (RUH). Hold the Zapper on it to search the ruin; that works once.
-// A ship gives a part for repairing yours, always the one you have found least of (shcoil, shnav, shnoz: used by the endings). An outpost gives an artifact you don't have yet, a pod some goods.
-// An artifact brought near the HQ is taken apart there (ruStudy, 60 s) and improves something for good: BOON (00-core.js) holds the factors. Ships and outposts add 1 Threat each.
+// A ship gives a part for repairing yours, always the one you have found least of (shcoil, shnav, shnoz: used by the endings). Ships and outposts also hold an artifact of a theme the Lab still has packages for (lbWant in 99-research.js), and so does the first pod: the Survey glass. Other pods give some goods.
+// An artifact is for the Lab: its theme's first package brings what the artifact itself does for good, ART.f: BOON (00-core.js) holds the factors. Ships and outposts add 1 Threat each.
 // from: metres from the HQ before the first ship or outpost, and the first pod (user, Dec 25: "Further out!"; the metres are Claude's). RU: got, seen = sites by key 'chunk x,chunk y'; n = parts found so far; giv = artifacts handed out; art = understood ones; st = the one being studied {k, p}; thr = Threat from it. All saved in SV_W.ruins; the rest isn't.
 const RU={B:2,from:[800,450],see:300,find:75,reach:9,study:60,pod:.10,got:{},seen:{},n:{shcoil:0,shnav:0,shnoz:0},giv:{},art:{},st:null,thr:0,p:{},said:-9};
 const RUK={wrA:{n:'Crashed ship',big:16,t:6,thr:1,f:[[0,0,9.5],[-2.5,-8,4.5]],lamp:[-4.7,.2,1.3]},wrB:{n:'Crashed ship',big:14,t:6,thr:1,f:[[0,0,7.5]],lamp:[-3.9,-1.5,1.2]},poA:{n:'Abandoned outpost',big:15,t:6,thr:1,f:[[0,0,9],[-3.6,-13,5]],lamp:[0,4.9,3.7]},podA:{n:'Supply pod',big:3,t:3,thr:0,f:[[0,0,2.6]],lamp:[0,1.4,1.7]},
@@ -40,22 +40,21 @@ function ruAim(R){const o=eye(),f=fwd();let best=null,bt=R;for(const m of ruNear
 const ruSay=(t,bad)=>{if(time<RU.said+3&&time>=RU.said)return;RU.said=time;toast(t,bad)};
 // everything fits in the backpack, or nothing is taken
 function ruRoom(c){let free=PACK_STACKS-packUsed();for(const k in c){const n=pack[k]||0;free-=Math.ceil((n+c[k])/STACK)-Math.ceil(n/STACK)}return free>=0}
-function ruLoot(m){const h=chRand(...m.key.split(',').map(Number),74);if(m.ru[0]==='w'){const k=Object.keys(RUI).reduce((a,b)=>RU.n[b]<RU.n[a]?b:a);return{[k]:1,motor:4,arm:8}}
- if(!ruPod(m.ru)){const l=Object.keys(ART).filter(k=>!RU.giv[k]);return l.length?{[l[Math.floor(h()*l.length)]]:1,ic:10}:{proc:4,servo:4,ic:20}}
+function ruLoot(m){const h=chRand(...m.key.split(',').map(Number),74),art=()=>{const l=lbWant();return l[Math.floor(h()*l.length)]};if(m.ru[0]==='w'){const k=Object.keys(RUI).reduce((a,b)=>RU.n[b]<RU.n[a]?b:a);const a=art();return{[k]:1,...(a?{[a]:1}:{}),motor:4,arm:8}}
+ if(!ruPod(m.ru)){const a=art();return a?{[a]:1,ic:10}:{proc:4,servo:4,ic:20}}
+ if(!LB.pod&&lbLeft('armap').length>(LB.out.armap||0))return{armap:1,kit:6,motor:6};
  const l=[{kit:6,motor:6},{steel:20,arm:10},{ic:25,wire:40},{am:150},{resin:30,cell:4}];return l[Math.floor(h()*l.length)]}
 function ruOpen(m){const c=ruLoot(m);if(CW_OFF&&!ruRoom(c)){RU.p[m.key]=.98;ruSay('No room in your backpack for what is in there',1);return}
- const hp=ruAt(m,RUH[m.ru]),pile={cx:hp[0]/S,cy:hp[2]/S};for(const k of Object.keys(c).sort((a,b)=>!!(RUI[b]||ART[b])-!!(RUI[a]||ART[a]))){partsBack(k,c[k],pile);if(k in RU.n)RU.n[k]++;if(ART[k])RU.giv[k]=1}RU.got[m.key]=1;ruSee(m);delete RU.p[m.key];const K=RUK[m.ru];RU.thr+=K.thr;if(K.thr)thCalc();snd('z_ore');snd('p_item',{rate:.7});const at=ruAt(m,RUH[m.ru]);burst(at[0]/S,at[2]/S,1.4,14,'built',4);
- const top=Object.keys(c)[0],got=Object.keys(c).map(k=>c[k]+' '+ic(k)+' '+IT[k].n).join(', ');toast('Found '+got+(ART[top]?'. Bring the '+IT[top].n.toLowerCase()+' to the HQ to learn from it':RUI[top]?'. A part the Hammer lost: take it to where it crashed':'')+(K.thr?'. +1 Threat':''))}
+ const hp=ruAt(m,RUH[m.ru]),pile={cx:hp[0]/S,cy:hp[2]/S};for(const k of Object.keys(c).sort((a,b)=>!!(RUI[b]||ART[b])-!!(RUI[a]||ART[a]))){partsBack(k,c[k],pile);if(k in RU.n)RU.n[k]++;if(ART[k]){RU.giv[k]=1;LB.out[k]=(LB.out[k]||0)+c[k];lbSend('out',k)}}if(ruPod(m.ru)){LB.pod=1;lbSend('pod')}RU.got[m.key]=1;ruSee(m);delete RU.p[m.key];const K=RUK[m.ru];RU.thr+=K.thr;if(K.thr)thCalc();snd('z_ore');snd('p_item',{rate:.7});const at=ruAt(m,RUH[m.ru]);burst(at[0]/S,at[2]/S,1.4,14,'built',4);
+ const top=Object.keys(c)[0],got=Object.keys(c).map(k=>c[k]+' '+ic(k)+' '+IT[k].n).join(', ');const a=Object.keys(c).find(k=>ART[k]);toast('Found '+got+(RUI[top]?'. A part the Hammer lost: take it to where it crashed':'')+(a?'. Bring the '+IT[a].n.toLowerCase()+' to a Lab':'')+(K.thr?'. +1 Threat':''))}
 function ruSee(m){if(!RU.seen[m.key])RU.seen[m.key]=[m.ru,Math.round(m.parts[0][1]),Math.round(m.parts[0][2])]}
 {const _f=fire;fire=function(){const q=started&&!over&&!(P.dead>0)&&tool==='gun'?ruAim(RU.reach+(P.y>1?2:0)):null;if(!q||enemies.some(e=>{const t=raySph(eye(),fwd(),[e.x*S,EH[e.t],e.y*S],EN[e.t].hr);return t>0&&t<q.t}))return _f.apply(this,arguments);
  zapFire('weld',q.t);P.kick=1;const m=q.m,p=RU.p[m.key]=(RU.p[m.key]||0)+.17/RUK[m.ru].t;if(Math.random()<.5)burst(q.h[0]/S,q.h[2]/S,q.h[1]-gY(q.h[0],q.h[2]),2,'spark',3);if(p>=1)ruOpen(m)}}
 // ---------- learning ----------
 let ruT=0;
 function ruBoons(){Object.assign(BOON,{drill:1,gun:1,weld:1,pow:1,map:1,run:1});for(const k in RU.art)if(ART[k])ART[k].f();for(const k in TUR){const T=TUR[k];T.R0=T.R0||T.R;T.R=T.R0*BOON.gun}MP.R0=MP.R0||MP.R;MP.R=MP.R0*BOON.map;mpAt=''}
-function ruStudy(dt){if(!RU.st){if(pNear((x,y)=>Math.hypot(x-hq.cx,y-hq.cy),1)*S>=HQ_REACH)return;for(const k in ART){if(RU.art[k])continue;const s=pack[k]>0&&nearHQ()?pack:inv[k]>0?inv:null;if(!s)continue;s[k]--;if(s===pack&&!s[k])delete s[k];RU.st={k,p:0};toast('The HQ takes the '+ic(k)+' '+IT[k].n.toLowerCase()+' apart to learn from it: '+RU.study+' s');snd('c_fit',{at:acAt(hq)});break}return}
- RU.st.p+=dt/RU.study;if(RU.st.p<1)return;const k=RU.st.k;RU.st=null;RU.art[k]=1;ruBoons();toast(ic(k)+' '+IT[k].n+' understood. '+ART[k].d);snd('c_fix',{at:acAt(hq)})}
 // ruLook: what you come upon. In a shared game everybody looks for themselves (99-net.js)
-{const _s=step;step=function(dt){_s(dt);if(over)return;ruStudy(dt);ruLook(dt)}}
+{const _s=step;step=function(dt){_s(dt);if(over)return;ruLook(dt)}}
 function ruLook(dt){ruT-=dt;if(ruT>0&&ruT<=.5)return;ruT=.5;for(const m of ruNear(RU.find))if(!RU.seen[m.key]){ruSee(m);toast(RUK[m.ru].n+(ruPod(m.ru)?' nearby':' in sight')+(Object.keys(RU.seen).length<3?'. Hold the Zapper on its blinking lamp to search it':''))}}
 {const _t=thCalc;thCalc=function(){_t();return TH.v+=RU.thr||0}}
 // ---------- saving ----------
@@ -72,7 +71,7 @@ function ruDraw(m,d){if(d>RU.see)return;const[k,x,z,s,a]=m.parts[0],set=k in RUW
 // ---------- on the screen ----------
 {const _o=overlay;overlay=function(T){_o(T);if(!grid||!started||over||P.dead>0||tool!=='gun')return;const q=ruAim(22);if(!q)return;const m=q.m,p=RU.p[m.key]||0,g=gY(q.h[0],q.h[2]),s=proj(q.h[0],q.h[1]-g+1.1,q.h[2]);if(!s)return;const far=q.t>RU.reach;rich([RUK[m.ru].n+(far?': come closer':p?': searching':isTouch()?': hold the button to search':': hold the Zapper on it to search')],s[0],s[1],'#ffd27a');
   if(p>0){const w=110;oc.fillStyle='#0d1014c8';oc.fillRect(s[0]-w/2-3,s[1]+9,w+6,12);oc.fillStyle='#f2b33d';oc.fillRect(s[0]-w/2,s[1]+12,w*Math.min(1,p),6)}}}
-{const _p=hqPanel;hqPanel=function(){const h=_p(),l=Object.keys(RU.art).filter(k=>ART[k]);if(!l.length&&!RU.st)return h;return h+'<div class="lbl">Learned from artifacts</div>'+(RU.st?`<div>${ic(RU.st.k)} ${IT[RU.st.k].n}: ${Math.floor(RU.st.p*20)*5}%</div>`:'')+l.map(k=>`<div>${ic(k)} ${ART[k].d}</div>`).join('')}}
+{const _p=hqPanel;hqPanel=function(){const h=_p(),l=Object.keys(RU.art).filter(k=>ART[k]);return l.length?h+'<div class="lbl">Learned from artifacts</div>'+l.map(k=>`<div>${ic(k)} ${ART[k].d}</div>`).join(''):h}}
 // the nearest ship or outpost you have seen and not searched, on the compass
 {const _h=cpMark;let on=false;cpMark=function(n,x,z,left,c,k){n=_h.apply(this,arguments);if(on||!left)return n;let b=null,bd=600;for(const m of ruMarks()){const d=Math.hypot(m.x-P.x,m.z-P.z);if(!ruPod(m.kind)&&d<bd&&d>12){bd=d;b=m}}if(!b||n>=CP.MAX)return n;on=true;try{const at=(CP.RN+n)*48,r=_h(n,b.x,b.z,true,[.55,.95,.8],1.4);if(r>n)for(let i=0;i<6;i++)CP.buf[at+i*8+4]-=.86;return r}finally{on=false}}}
 // on the map: seen from above, dimmed once searched
