@@ -1150,3 +1150,9 @@ Asked for by the user: "mix what you have with the two things I mentioned" (the 
 - The first shot is the whole ship, the second flies along its left side to the mouth. The shadow map covers 11.4 km each way around [-5800,900,0].
 - On SMALL: shadow map 1024, one sister ship, a plainer hull shader, and mshFree() gives everything back when the opening is over. A second new game on the same page then starts over the landing place (MSH.gone).
 - Crash mark (hamMark, 'fs-intro' in localStorage): set while the opening runs, taken away at its end or on pagehide. One crash: the next start leaves out the space part. Two: no opening. HAM_MV is part of the mark; raise it when the opening changes much, so that everyone gets another try.
+
+## Belt height button (v2.92)
+The user, on an iPhone: "I accidentally build a raised belt somehow". Tapping Belts, then Conveyor while the Conveyor was in hand raised it 1 m, and that is also how one picks the Conveyor.
+- evBtn (js/97-elevated.js) sits beside the Conveyor in the Belts row and cycles the height; E does the same. The Conveyor button always sets it back to "by itself". While a height is set, the Belts button shows it in place of the tool's name.
+- Phones: an open tool row hides the hint; uiPlace keeps the label under the crosshair (#vmw) above the hint; the belt's height stands above the crosshair.
+- No text can be selected outside text fields (style.css, end of js/14-input.js): iPhone browsers opened their own menu over the game after a long or double tap. Tested in Chromium only.

@@ -21,6 +21,7 @@ function uiPlace(){const B=document.body.classList,ph=SCR.ph,H=SCR.H,W=SCR.W,hud
  lySet(vmEl,'top',c);let ly=c;
  if(ph){ly=c+vmEl.offsetHeight+4;if(lyOn(fps)){lySet(fps,'top',ly);ly+=fps.offsetHeight+4}ly=Math.max(ly,left)}else if(lyOn(fps)){lySet(fps,'top',y);y+=fps.offsetHeight+6}
  if(!ph&&W<=600)ly=c+vmEl.offsetHeight+4; // a narrow window has one view button, the legend goes under it
+ if(ph)lySet(vmWh,'top',Math.max(H/2+9,Math.min(H/2+14,H-bh-5-(lyOn(hint)?hint.offsetHeight:0)-vmWh.offsetHeight-3))); // the label under the crosshair stays clear of the hint
  lySet(vmLg,'top',ly);if(ph)lySet(hint,'right',lyOn(vmLg)?W-vmLg.offsetLeft+8:'');
  const lt=ph?left:y,act=!ph&&lyOn($('act'))?$('act').offsetHeight+24:0;for(const e of[needsEl,bpl]){lySet(e,'top',lt);lySet(e,'maxHeight',H-lt-bh-act-(ph?hintH:0)-8)}
  // messages: the free strip between the left panels and the right ones, centred on the screen while that fits
