@@ -59,9 +59,9 @@ for _ in range(int(900*(W/2048)**0)):      # scratches
 gx = np.zeros_like(h); gy = np.zeros_like(h); gx[:, 1:-1] = (h[:, 2:]-h[:, :-2])*.5*px; gy[1:-1] = (h[2:]-h[:-2])*.5*px; hh = np.pad(has, 1); inn_ = hh[1:-1, 2:] & hh[1:-1, :-2] & hh[2:, 1:-1] & hh[:-2, 1:-1]; gx *= inn_; gy *= inn_
 nx, ny, nz = (nb[..., i]*2-1 for i in range(3)); nz = np.maximum(nz, .25); sx, sy = nx/nz-gx, ny/nz-gy; q = 1/np.sqrt(1+sx*sx+sy*sy); ne = np.stack([sx*q*.5+.5, sy*q*.5+.5], 2)
 aoc = np.clip(ao*1.12, 0, 1); lin = lambda c: np.where(c < .04045, c/12.92, ((c+.055)/1.055)**2.4); srgb = lambda c: np.where(c < .0031308, c*12.92, 1.055*np.maximum(c, 1e-6)**(1/2.4)-.055)
-wear = np.clip(near1*ss(-.9, .8, mid+.6*fine+1.0*(aoc-.6)), 0, 1)*metal*(1-blk*.6); grime = np.clip((1-aoc)*1.25+.13*ss(.3, 1.8, big), 0, 1)*(.7+.3*ss(-1, 1, mid))
+wear = np.clip(near1*ss(-.9, .8, mid+.3*fine+1.0*(aoc-.6)), 0, 1)*metal*(1-blk*.6); grime = np.clip((1-aoc)*1.25+.13*ss(.3, 1.8, big), 0, 1)*(.7+.3*ss(-1, 1, mid))
 b = lin(np.clip(col, 0, 1)); flat = np.stack([lum]*3, 2); b = b*(1+.13*big+.07*mid+.05*fine)[..., None]*(1-.35*band)[..., None]
-bare = np.array([.50, .505, .51]); b = b*(1-wear[..., None]*.72)+bare*wear[..., None]*.72; b = np.where((bolt > 0)[..., None], b*1.35+.02, b)*(1-.55*np.clip(-bolt, 0, 1))[..., None]
+bare = np.array([.50, .505, .51]); b = b*(1-wear[..., None]*.6)+bare*wear[..., None]*.6; b = np.where((bolt > 0)[..., None], b*1.35+.02, b)*(1-.55*np.clip(-bolt, 0, 1))[..., None]
 b = b*(1-grime[..., None]*.62)+np.array([.030, .026, .021])*grime[..., None]*.45
 rough = np.clip(.50+.07*mid+.05*big+.18*grime-.20*wear+.05*fine, .2, 1); rough = np.where(rub > .5, .82+.04*mid, rough); met = np.clip(.80-.35*grime+.18*wear, 0, 1)*(1-rub)*(1-.35*blk)
 def png(n, A):

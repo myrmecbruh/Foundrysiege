@@ -17,7 +17,7 @@ function drillPose(b,m,A,T,on,pw,L){const a=m.ko?0:T*(on?7:0),C=txSpin(A,2,[1,1,
  const e=m.ext-(on&&m.ext>=D-.01?.12+.12*Math.sin(T*1.6):0);if(e>.05&&txOK('stilts'))for(let k=1;k<4;k++)txPut(STK['t'+k],txAdd(C,[1,1,-e*k/4]),L[0],0,L[2],0);
  txPut('drill2',txAdd(C,[0,0,-e]),...L);return C}
 // ---------- guns: barrels hinge on a drum at the front of each pod ----------
-const gunH=(b,m)=>(b.up||0)+Math.max(...m.vx.map(v=>v[2]))+.6;
+const gunH=(b,m)=>(b.up||0)+Math.max(...m.vx.map(v=>v[2]))+1.44; // the barrels' hinge once the gun is up (99-popup.js)
 function gunTilt(B,b,L){const to=Math.max(-1.1,Math.min(1.4,b.pit||0));b.vp=(b.vp||0)+(to-(b.vp||0))*.2;const D=txSpin(B,0,[0,1.2,.57],b.vp);txPut('gun2',D,...L);if(txOK('stilts'))for(const x of[.3,1.7])txPut(STK.drum,txAdd(D,[x,1.2,.57]),L[0],0,L[2],0)}
 let stShot=(x,y,z,own)=>false; // structures and machines on upper floors (99-structures.js)
 // can barrels hinged at height mh on machine b see target t? Steps along the shot; the machine the gun stands on never blocks it

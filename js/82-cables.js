@@ -10,7 +10,7 @@ let cbId=0;const cbIds=new WeakMap(),cbB=b=>{let i=cbIds.get(b);if(!i)cbIds.set(
 const cbKey=n=>n.hq?'hq':cbB(n.b)+':'+n.m.vx[0].join(),cbLive=n=>n.hq?!!hq&&!hq.dead:!n.b.dead&&!n.m.ko&&!n.m.ghost&&n.b.mods.includes(n.m);
 const cbPow=n=>n.hq||!n.b.dead&&n.b.npf>0;
 // where a cable plugs in
-const cbEnd=n=>[n.p[0],(n.hq?6.8:n.y+.5)+gY(n.p[0],n.p[1]),n.p[1]];
+const cbEnd=n=>[n.p[0],(n.hq?6.8:n.y+.5+(n.relay?.9*puE(puP(n.b,n.m),0,1):0))+gY(n.p[0],n.p[1]),n.p[1]];
 function cbMake(A,B){const a=cbEnd(A),b=cbEnd(B),d=Math.hypot(b[0]-a[0],b[1]-a[1],b[2]-a[2]),n=Math.max(5,Math.min(46,Math.round(d/.7))),sag=Math.max(.034*d,Math.min(.06*d,Math.min(a[1]-gY(a[0],a[2]),b[1]-gY(b[0],b[2]))-2.3)),p=[],o=[];
  for(let i=0;i<=n;i++){const t=i/n,q=[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t-4*sag*t*(1-t),a[2]+(b[2]-a[2])*t];p.push(q);o.push(q.slice())}
  const c={A,B,n,p,o,l:d*(1+8/3*(sag/d)**2)/n,fa:0,fb:0,ja:0,jb:0,t:0,arc:0,far:false};for(let i=0;i<40;i++)cbStep(c,null);for(let i=0;i<=n;i++)o[i]=p[i].slice();return c}
