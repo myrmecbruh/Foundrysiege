@@ -25,6 +25,11 @@ document.addEventListener('mousemove',e=>{if(locked){look(e.movementX,e.movement
 document.addEventListener('pointerlockchange',()=>{locked=document.pointerLockElement===gc;if(locked)lockFails=0;else actUp()});
 document.addEventListener('pointerlockerror',lockRefused);
 gc.addEventListener('contextmenu',e=>e.preventDefault());
+// phones: a long or double tap started a text selection, and the browser put its own menu ("Search", "Find in Page") over the game
+{const inp=e=>!!(e&&e.closest&&e.closest('input,textarea')),el=n=>n&&n.nodeType===3?n.parentElement:n;
+ gc.addEventListener('touchstart',e=>{const a=document.activeElement;if(inp(a))a.blur();if(e.cancelable)e.preventDefault()},{passive:false});
+ document.addEventListener('selectstart',e=>{if(!inp(el(e.target)))e.preventDefault()});
+ document.addEventListener('selectionchange',()=>{const s=getSelection();if(s&&s.rangeCount&&!s.isCollapsed&&!inp(document.activeElement))s.removeAllRanges()})}
 gc.addEventListener('wheel',e=>{e.preventDefault();const i=TOOLS.indexOf(tool);setTool(TOOLS[(i+(e.deltaY>0?1:TOOLS.length-1))%TOOLS.length])},{passive:false});
 const ab=$('act');let actT=false; // actT: a finger holds the button
 ab.addEventListener('pointerdown',e=>{e.preventDefault();ab.setPointerCapture(e.pointerId);actT=e.pointerType==='touch';actDown()});

@@ -1169,3 +1169,8 @@ Asked for by the user: "mix what you have with the two things I mentioned" (the 
 - Lava hurts without the Heat jacket, but only once `eqheat` is in the game.
 - Still to do after the picks: models for the decoy and the mine on the ground (now nothing is drawn), the Zapper heads, icons, tutorial line.
 - Test: `node dev/gear-test.js`. Art: models/equipment/scripts/gear2.py and gear3.py, `sh gear2.sh 600 20`.
+## Belt height button (v2.93)
+The user, on an iPhone: "I accidentally build a raised belt somehow". Tapping Belts, then Conveyor while the Conveyor was in hand raised it 1 m, and that is also how one picks the Conveyor.
+- evBtn (js/97-elevated.js) sits beside the Conveyor in the Belts row and cycles the height; E does the same. The Conveyor button always sets it back to "by itself". While a height is set, the Belts button shows it in place of the tool's name.
+- Phones: an open tool row hides the hint; uiPlace keeps the label under the crosshair (#vmw) above the hint; the belt's height stands above the crosshair.
+- No text can be selected outside text fields (style.css, end of js/14-input.js): iPhone browsers opened their own menu over the game after a long or double tap. Tested in Chromium only.

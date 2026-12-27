@@ -12,7 +12,9 @@ const srv=http.createServer((q,r)=>{let u=decodeURIComponent(q.url.split('?')[0]
    // every group: opens, every tool in it can be taken, its button says which
    for(const g of TG.G)for(const k of g.k){setTool('gun');g.b.click();ok(g.n+' opens',up()===g.n);tbs[k].click();ok(k+' taken',tool===k,tool);ok(k+' lit',g.b.classList.contains('on')&&tbs[k].classList.contains('on'));ok(k+': row '+(ph?'closes':'stays'),ph&&k!==g.k[0]?true:!!up()===(ph?!!TG.open:true));if(g.b!==frBtn)ok(k+' named',g.b.querySelector('.k').textContent===tbs[k].children[1].textContent)}
    if(ph){setTool('gun');TG.G[0].b.click();tbs.junc.click();ok('row closes once a tool is taken',!up());ok('the fire button is back',getComputedStyle($('act')).visibility==='visible')}
-   setTool('gun');TG.G[0].b.click();tbs.belt.click();if(ph)TG.G[0].b.click();const z=EVB.z;tbs.belt.click();ok('Conveyor again changes its height',EVB.z!==z&&up()==='Belts');
+   setTool('gun');TG.G[0].b.click();tbs.belt.click();if(ph)TG.G[0].b.click();tbs.belt.click();ok('Conveyor again stays a plain belt',EVB.z===-1&&tool==='belt'&&(!ph||!up()));
+   setTool('gun');TG.G[0].b.click();evBtn.click();ok('Height raises it, the row stays',tool==='belt'&&EVB.z===1&&up()==='Belts');ok('the bar shows the height',/↑ 1 m/.test(TG.G[0].b.textContent),TG.G[0].b.textContent);tbs.belt.click();ok('Conveyor puts it back',EVB.z===-1&&!/↑/.test(TG.G[0].b.textContent));
+   {getSelection().selectAllChildren($('hud'));document.dispatchEvent(new Event('selectionchange'));ok('no text can be selected',getSelection().isCollapsed)}
    // hotkeys still pick nested tools at once
    for(const[k,t]of[['1','belt'],['5','wall'],['6','split'],['7','junc'],['8','pipe'],['9','bmot']]){key(k);ok('key '+k,tool===t,tool)}
    key('2');const a=tool;key('2');ok('2 takes the next shape',FR[a]&&FR[tool]&&a!==tool,tool);tbs.fr5.click();ok('the Frame button names the shape',/1×1×2/.test(frBtn.textContent),frBtn.textContent);key('0');const c=tool;key('0');ok('0 takes the next piece',STT[c]&&STT[tool]&&c!==tool,tool);

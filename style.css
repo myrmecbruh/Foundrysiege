@@ -212,7 +212,7 @@ html.nar .bms{flex-wrap:wrap}html.nar .bms button{padding:0 7px;font-size:12px}
 html.ph .bms{margin-bottom:5px}html.ph .bms+.bmg{padding-right:0}
 html.ph .tb.grp::after{right:4px;top:4px}
 /* on a phone an open tool row takes the place of the fire button and the view's legend until a tool or the world is tapped */
-html.ph body.tr #act,html.ph body.tr #vml,html.ph body.tr #thr{visibility:hidden}
+html.ph body.tr #act,html.ph body.tr #hint,html.ph body.tr #vmw,html.ph body.tr #vml,html.ph body.tr #thr{visibility:hidden}
 #flyn{position:fixed;left:0;right:0;bottom:calc(18px + env(safe-area-inset-bottom));z-index:6;text-align:center;font-size:13px;color:#dfe6ee;opacity:.7;text-shadow:0 1px 3px #000;pointer-events:none}
 /* overhead build mode: 99-overhead.js */
 .oh #gl{cursor:none}#ohb{display:flex;flex-direction:column;gap:4px}html #ohb button{display:block!important;width:100%}html.ph #ohb button,html.nar #ohb button{height:34px}
@@ -233,3 +233,6 @@ body.pk #hint{visibility:hidden}body.touch #eqr i{display:none}html.ph #eqr{bott
 html.ph #grb{right:calc(184px + var(--sr));bottom:calc(74px + var(--sb));flex-direction:row}
 html.ph #eqL{right:calc(118px + var(--sr));bottom:calc(74px + var(--sb));width:58px;height:58px}
 html.ph body:has(#eqL[style*="block"]) #hint{right:calc(184px + var(--sr))}
+/* no text selection or callout menu anywhere but in text fields */
+*:not(input):not(textarea){-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.evb i{font-style:normal;font-size:24px;line-height:28px;height:28px;display:block;color:#c9d1dc}.evb.on i{color:#f2b33d}
