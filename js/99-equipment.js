@@ -1,6 +1,6 @@
 // ---------- player equipment ----------
 // [gospel] (user, Dec 26): "player equipment, researchable and craftable: look at inspo games", and recipes are learned from ruins (picked on a card). The six pieces, slots, costs and every number are [slop].
-// Searching a ruin (99-ruins.js) teaches the next recipe of EQ_L you don't know: your first supply pod one, then every ship and outpost one. Then the HQ workbench makes it; you pick it up by being near the HQ, and it takes no room in the backpack.
+// The Lab's research packages teach the recipes (99-research.js names each piece in one; until v2.93 every ruin taught the next). Then the HQ workbench makes it; you pick it up by being near the HQ, and it takes no room in the backpack.
 // One piece a slot. The backpack view (Tab) shows the slots: number keys or a tap change what is in them. EQ.own, on, kn belong to the player (saved with the player), names of pieces are never renamed: they are in saves.
 // eqHas(what) = a piece that gives `what` is owned and worn. Other files ask only that ('overhead': 99-overhead.js).
 const EQ_S={sight:'Sight',back:'Back',core:'Core',zap:'Zapper'};
@@ -21,9 +21,8 @@ for(const k of EQ_K){const q=EQ_L[k];IT[k]={n:q.n,c:q.c};COL[k]=hx(q.c);ICON[k]=
 // the bench lists what you know and neither have nor are making
 function eqBench(){for(const k of EQ_K){const e=!!EQ.kn[k]&&!EQ.own[k]&&!(inv[k]>0)&&!wbQ.includes(k);if(Object.prototype.propertyIsEnumerable.call(WB,k)!==e)Object.defineProperty(WB,k,{enumerable:e})}}
 function eqLearn(){const k=EQ_K.find(k=>!EQ.kn[k]);if(!k)return null;EQ.kn[k]=1;eqBench();return k}
-// how many recipes a set of searched ruins has taught: the first pod and every ship and outpost
+// games from before the Lab: how many recipes a set of searched ruins has taught: the first pod and every ship and outpost
 const eqDue=()=>{let pod=0,big=0;for(const key in RU.got){const s=RU.seen[key];if(!s)continue;if(ruPod(s[0]))pod=1;else big++}return Math.min(EQ_K.length,pod+big)};
-{const _o=ruOpen;ruOpen=function(m){_o.apply(this,arguments);if(!RU.got[m.key])return;while(Object.keys(EQ.kn).length<eqDue()){const k=eqLearn();if(!k)break;setTimeout(()=>{if(EQ.kn[k])toast(`Recipe found: ${ic(k)} <b>${IT[k].n}</b>. ${EQ_L[k].d()}. Make it at the HQ workbench`)},900)}}}
 // ---------- owning and wearing ----------
 function eqWear(s,k){if(k&&(!EQ.own[k]||EQ_L[k].s!==s))return;EQ.on[s]=k||null;EQ.sh=Math.min(EQ.sh,eqHas('shield')?EQ.SH:0);if(!eqHas('seek'))EQ.f=EQ.scan=null;EQ.html='';lastInfo=''}
 const eqOf=s=>EQ_K.filter(k=>EQ.own[k]&&EQ_L[k].s===s);
@@ -65,7 +64,7 @@ const eqRow=document.createElement('div');eqRow.id='eqr';eqRow.setAttribute('rol
 function eqSlots(){const show=BP.want&&BP.o>.4&&started&&!over;if(!show){if(eqRow._on){eqRow._on=0;eqRow.style.display='none'}return}
  const key=JSON.stringify([EQ.own,EQ.on,EQ.kn,EQ.seek]);if(EQ.html!==key){EQ.html=key;const any=Object.keys(EQ.own).length;
   eqRow.innerHTML=any?EQ_SK.map((s,i)=>{const l=eqOf(s),k=EQ.on[s];return`<button data-s="${s}"${l.length?'':' disabled'} title="${k?EQ_L[k].d():EQ_S[s]}"><i>${i+1}</i>${k?ic(k):'<span class="em"></span>'}<span><b>${EQ_S[s]}</b>${k?IT[k].n:l.length?'Nothing on':'Empty'}</span></button>`}).join('')+(eqHas('seek')?`<button data-s="seek" title="Ore the Prospector points to"><i>${EQ_SK.length+1}</i>${ic(EQ.seek)}<span><b>Seeks</b>${IT[EQ.seek].n}</span></button>`:'')
-   :`<p>${Object.keys(EQ.kn).length?'Make equipment at the HQ workbench: you know '+Object.keys(EQ.kn).map(k=>IT[k].n).join(', '):'No equipment yet. Recipes lie in ruins: supply pods from 450 m out, ships and outposts further away'}</p>`}
+   :`<p>${Object.keys(EQ.kn).length?'Make equipment at the HQ workbench: you know '+Object.keys(EQ.kn).map(k=>IT[k].n).join(', '):'No equipment yet. A Lab learns the recipes from artifacts out of ruins: supply pods from 450 m out, ships and outposts further away'}</p>`}
  if(!eqRow._on){eqRow._on=1;eqRow.style.display='flex'}}
 const eqDo=s=>s==='seek'?eqHas('seek')&&eqSeek():eqNext(s);
 eqRow.addEventListener('click',e=>{e.stopPropagation();const b=e.target.closest('button');if(b&&!b.disabled){b.blur();eqDo(b.dataset.s)}});
@@ -79,4 +78,4 @@ const eqClear=()=>{Object.assign(EQ,{kn:{},own:{},on:{},seek:'io',sh:0,ft:0,up:f
  const _w=svMake;svMake=function(){const r=_w.apply(this,arguments);r.players[0].equip={kn:{...EQ.kn},own:{...EQ.own},on:{...EQ.on},seek:EQ.seek,ft:EQ.ft};return r};
  const _a=svApply;svApply=function(s){eqClear();const r=_a.apply(this,arguments),q=s&&s.players&&s.players[0].equip;for(const k of EQ_K)inv[k]=inv[k]||0;
   if(q){for(const f of['kn','own'])for(const k in q[f]||{})if(EQ_K.includes(k))EQ[f][k]=1;for(const s in q.on||{})if(EQ_S[s]&&EQ.own[q.on[s]])EQ.on[s]=q.on[s];if(EQ_ORE().includes(q.seek))EQ.seek=q.seek;EQ.ft=+q.ft||0}
-  while(Object.keys(EQ.kn).length<eqDue()&&eqLearn());eqBench();return r}} // ruins searched before v2.83 count too
+  if(!(s&&s.world&&s.world.lab))while(Object.keys(EQ.kn).length<eqDue()&&eqLearn());eqBench();return r}} // ruins searched before v2.83 count too

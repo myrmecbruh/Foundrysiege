@@ -1166,3 +1166,10 @@ The user, on an iPhone: "I accidentally build a raised belt somehow". Tapping Be
 - evBtn (js/97-elevated.js) sits beside the Conveyor in the Belts row and cycles the height; E does the same. The Conveyor button always sets it back to "by itself". While a height is set, the Belts button shows it in place of the tool's name.
 - Phones: an open tool row hides the hint; uiPlace keeps the label under the crosshair (#vmw) above the hint; the belt's height stands above the crosshair.
 - No text can be selected outside text fields (style.css, end of js/14-input.js): iPhone browsers opened their own menu over the game after a long or double tap. Tested in Chromium only.
+
+## The Lab and research (not live yet: waits for its shape and look)
+- js/99-research.js: LBP is the list of packages (theme, tier, modules, equipment, fitted parts, bonus). Names of things that aren't in the game yet may stand there; they join when they are, also for players who did the package before. A package with nothing in it is hidden and gives no artifact.
+- New module, piece of equipment or fitted part: name it in a package, or leave it free. Pieces of equipment nobody names go to `hands`.
+- Whether a module can be built is asked with modLock(k) (19-frames.js), a fitted part with upLock(k) (98-upgrades.js). Never compare MOD[k].tier yourself.
+- Ruins hand out artifacts for themes that still have packages (lbWant). RU.st and ruStudy are gone; old saves are turned over in lbOld and keep all they had (LB.keep).
+- The tests' /?all has no research locks, /?all&lab has them. Test: dev/research-test.js.
