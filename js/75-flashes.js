@@ -13,7 +13,7 @@ function mfShot(b,D){const to=b.fl;b.fl=null;if(!zhReady())return;const at=v=>[0
   // the round: a glowing streak that reaches the target within a tenth of a second
   const d=to.map((v,i)=>v-q[i]),n=Math.hypot(...d),u=d.map(v=>v/n),L=Math.min(2.6,n*.5);mfJet('mz_shot',q.map((v,i)=>v+u[i]*L*.5),u,L,.085,mfW(c,.35),1,Math.max(.03,(n-L)/260),u.map(v=>v*260))}
  zhSp('mz_star','b',m.map((v,i)=>v+ax[i]*.12),[0,0,0],.62+zhR()*.15,mfW(c,.35),1,.075,true,.5);
- for(let i=0;i<2;i++)zhSp('dust','b',m.map((v,j)=>v+ax[j]*(.2+i*.35)),ax.map((v,j)=>v*(1.6+i*1.4)+(j===1?.35:zhV(.3))),.2+i*.07,[.5,.49,.48],.34,.7+zhR()*.5,false,2.4,2.6);
+ for(let i=0;i<2;i++)zhSp('dust','b',m.map((v,j)=>v+ax[j]*(.2+i*.35)),ax.map((v,j)=>v*(1.6+i*1.4)+(j===1?.35:zhV(.3))),.2+i*.07,zhDim([.5,.49,.48]),.34,.7+zhR()*.5,false,2.4,2.6);
  // an empty casing drops from the pod's outer side
  if(far<45&&MESH.hfx_casing){const o=sd?1:-1,sx=zhN([D[0],D[1],D[2]]),q=at([T[0]+o*.2,1.3,.66]).map((v,i)=>i===1?v+up:v);zhBit('hfx_casing',q,[0,1,2].map(i=>sx[i]*o*(1.5+zhR())+(i===1?1.6+zhR():zhV(.5))),.125,[.8,.56,.22],2.6)}
  // metal sparks where it lands

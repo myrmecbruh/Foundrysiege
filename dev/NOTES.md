@@ -1161,7 +1161,7 @@ Asked for by the user: "mix what you have with the two things I mentioned" (the 
 - Tests: dev/works-test.js, dev/backs-test.js (each also makes pictures), dev/tier2-shots.js. dev/icons.mjs needs all textures loaded, or late models come out in their old shape or blank.
 - Art: models/drone (works_game.py, tier2_game.py, letters W and S of run_all.py).
 
-## Second set of player equipment (js/99-gear.js, js/99-heads.js), ten live in v3.01, the last four in v3.04
+## Second set of player equipment (js/99-gear.js, js/99-heads.js), ten live in v3.01, the last four in v3.05
 - Eleven pieces, a fifth slot `belt` and three one-use items are lines of `EQ_L` in js/99-equipment.js. A key joins `EQ_NOW` when its look is picked and `tx/ic_<key>.webp` exists; `/?all` has them all, with the Spotter's icon as a stand-in.
 - Numbers are in `GR`. `use:1` in `EQ_L` = a belt item: made in twos, `EQ.n[key]` of them carried, `EQ.MAX` at most.
 - Keys z (hook), j (belt item), k (decoy) are added to `KEYS` only when the piece is in the game. Touch buttons: `#grb`.
@@ -1243,3 +1243,11 @@ The user asked for "6 options for the mothership" and "procedural textures so th
 - The new steel is one set of pictures (tx/popup_*); the heads keep their old ones. Meshes: js/99-popup-data.js, written by models/popup/scripts/game.py. How to change a lift: models/popup/README.md.
 - A longer frame's beam across the top is left out where a module rises through it (puTile). Drones' backs and the ship still draw the gun without its lift.
 - Test: dev/popup-test.js . [picture prefix]: every corner of every part, tucked, rising and turning, stays over its frame. Speed: dev/gpu_serve.py with do=popup.
+
+## Surface maps (v3.04)
+Every picture was checked for normal and shine maps; the gaps worth filling are filled (user: "Proceed with adds"). Sources and steps: models/surface_maps/README.md.
+- Sprites: a picture with a tx/fx_*_n.jpg in ZH.nt is lit in zhSprites (zhLit: ground marks against flat soil plus shine, puffs wrapped round). The buffer other files fill for ZH.P keeps its 9 numbers a corner; uLit is 0 outside zhLit. Smoke: smoke_n in 58-wrecks.js.
+- zhDim: dust, scorch marks and stains have no light of their own, so new ones made with a raw colour need it at night.
+- Screens: scr*_n.jpg is one glass for all three sheets, blue = roughness. scr*_m.jpg stays blank on purpose (no metal, no glow map).
+- 13 steel sets: normals made 4 to 12 times as steep from the raw bakes on the PC. After a new bake of one of them run steel.py again.
+- Stills: node dev/surface-maps-shots.js [game dir] [prefix] [night|day] [names].
