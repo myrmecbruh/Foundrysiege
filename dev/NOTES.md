@@ -1161,13 +1161,15 @@ Asked for by the user: "mix what you have with the two things I mentioned" (the 
 - Tests: dev/works-test.js, dev/backs-test.js (each also makes pictures), dev/tier2-shots.js. dev/icons.mjs needs all textures loaded, or late models come out in their old shape or blank.
 - Art: models/drone (works_game.py, tier2_game.py, letters W and S of run_all.py).
 
-## Second set of player equipment (js/99-gear.js), hidden until the looks are picked
+## Second set of player equipment (js/99-gear.js, js/99-heads.js), ten live in v2.99
 - Eleven pieces, a fifth slot `belt` and three one-use items are lines of `EQ_L` in js/99-equipment.js. A key joins `EQ_NOW` when its look is picked and `tx/ic_<key>.webp` exists; `/?all` has them all, with the Spotter's icon as a stand-in.
 - Numbers are in `GR`. `use:1` in `EQ_L` = a belt item: made in twos, `EQ.n[key]` of them carried, `EQ.MAX` at most.
 - Keys z (hook), j (belt item), k (decoy) are added to `KEYS` only when the piece is in the game. Touch buttons: `#grb`.
 - Riding Imps are ordinary drones with `d.rk` 1 (on board) or 2 (out); `cwOne` hands them to `rkOne`. They work from the backpack, not from the HQ.
 - Lava hurts without the Heat jacket, but only once `eqheat` is in the game.
-- Still to do after the picks: models for the decoy and the mine on the ground (now nothing is drawn), the Zapper heads, icons, tutorial line.
+- Looks picked by the user (Dec 27): winch C, wide welder C, arc splitter A, harpoon A, rangefinder A, fault finder C, heat jacket C, repair charge A, mine A, flare A. Glider, Drone rack, Power tap and Decoy were sent back with notes; a second round (gear4.py) waits on the picker, so their keys are not in EQ_NOW. Then: icon, a walking model for the Decoy, and co-op for all four (the rack's Imps, the tap and the decoy only know the host's own player).
+- js/99-heads.js: the three Zapper heads (they ride on the Rock bit's telescope and unfold for their work), mines, the winch's claw. Data js/99-heads-data.js is loaded late. What is drawn with txPut has its height above the ground, the hook's rope (cbDraw) its true height.
+- Co-op: grMark(b) before changing machines you don't aim at, grTell(...) for what only the host may do (NT_DO dr, hm, mi, pq in js/99-net.js); mines travel in NT_W.mines; grOwn(dt) is called by step() and by ntGuest().
 - Test: `node dev/gear-test.js`. Art: models/equipment/scripts/gear2.py and gear3.py, `sh gear2.sh 600 20`.
 ## Belt height button (v2.93)
 The user, on an iPhone: "I accidentally build a raised belt somehow". Tapping Belts, then Conveyor while the Conveyor was in hand raised it 1 m, and that is also how one picks the Conveyor.
@@ -1200,3 +1202,14 @@ The user [gospel]: "make sure it's liquid fuel: coherent jet of burning liquid r
 - Other players are a name tag, a dot on the map and a mark on the compass for now. Their looks wait for the user's pick.
 - Test: PEER=<folder>/node_modules/peer node dev/net-test.js (npm i peer@1 there): four browsers and a local matchmaker. The real one cannot be reached from the cloud container.
 - Open: twice in about a hundred rounds "three take gears from the one stock" lost 10 gears more than were taken (all four agreed on the number). Cause not found; the test now prints who changed the stock.
+
+## The row of puffs behind the Hammer (v2.97)
+The user saw "visibly repeating main thruster smoke puffs behind the descending Hammer". It was vapour drawn off its shoulders: six cloud pictures in a line on each side, always the same three. Taken out. The tail engines are off during the descent (main: 0) and stay off: they point back, the four pods carry its weight. Cloud banks are mirrored and stretched at random, so that the three pictures are harder to recognise.
+
+## Belts by picking a start and an end (v2.98)
+Asked for by the user (Dec 27): "I do really like the idea of just picking the start and ends. This would make it much more convenient for player but keep as much control as the player wants". Free curves are on hold. How it plays is [slop].
+- js/99-belt-route.js. A press lays or turns a belt as before, because a drag needs that; letting go without having dragged takes it back and makes the place the start (BLR.s). The next press lays the way shown. A port, intake, router or belt ends the line, open ground is a corner to go on from, the same place again ends it (on a fresh start: lays that one belt).
+- blrPick: aiming at a machine takes its nearest port of the right kind, ghosts included. blrFind: A* over lane, height and way; BLR_C holds what it avoids (metres of belt). It crosses level belts with junctions, climbs over what is lower, and keeps out of lanes where other belts or ports would load onto the line.
+- R (Rotate) while picking: the corner the other way round. Height setting: the line keeps to that height. Right click, another tool, the Conveyor button or Esc cancels.
+- A line that goes on already is no start: the player is told to put a router on it. Dragging from it still turns it.
+- Test: node dev/belt-route-test.js . [picture]; a guest doing it in co-op: dev/net-test.js

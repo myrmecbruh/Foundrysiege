@@ -79,7 +79,8 @@ function grDecoy(){if(!eqHas('decoy')||!grFree())return;if(GR.dc>0){toast('The D
 const grBelt=()=>{const k=EQ.on.belt;return k&&EQ.own[k]?k:null};
 function grItem(){const k=grBelt();if(!k||!grFree())return false;if(!(EQ.n[k]>0)){toast('No '+IT[k].n.toLowerCase()+' left: make more at the HQ workbench',1);return false}
  const g=EQ_L[k].g;if(g==='patch'?!grPatch():g==='mineb'?!grMine():!grFlare())return false;EQ.n[k]--;eqBench();EQ.html='';return true}
-function grPatch(){const L=blds.filter(b=>bkHurt(b)&&cwGap(cwBox(b),P.x,P.z)<=GR.PR);if(hq&&hq.hp<hq.mhp&&cwGap(cwHQ(),P.x,P.z)<=GR.PR)L.push(hq);if(!L.length){toast('Nothing within '+GR.PR+' m is damaged',1);return false}
+const grHurt=b=>!b.dead&&!b.ghost&&b!==hq&&(b.hp<b.mhp||b.mods&&b.mods.some(m=>!m.ghost&&m.hp!==undefined&&m.hp<modMax(m)));
+function grPatch(){const L=blds.filter(b=>grHurt(b)&&cwGap(cwBox(b),P.x,P.z)<=GR.PR);if(hq&&hq.hp<hq.mhp&&cwGap(cwHQ(),P.x,P.z)<=GR.PR)L.push(hq);if(!L.length){toast('Nothing within '+GR.PR+' m is damaged',1);return false}
  for(const b of L){if(b===hq){b.hp=Math.min(b.mhp,b.hp+b.mhp*.15);grTell('pq');continue}grMark(b);b.hp=b.mhp;let ko=0;for(const m of b.mods||[])if(!m.ghost&&m.hp!==undefined){m.hp=modMax(m);if(m.ko){m.ko=0;ko=1}}if(ko){frameCalc(b);orderDirty=true}burst(b.cx,b.cy,1+(b.up||0),8,'spark',3)}snd('c_frame',{at:[P.x,P.y+1,P.z]});toast('Mended '+L.length+' machine'+(L.length>1?'s':''));return true}
 function grMine(){if(GR.m.length>=20){toast('20 mines lie out already',1);return false}if(!P.ground||P.y>1){toast('Lay it on the ground',1);return false}GR.m.push({x:P.x,z:P.z,t:1.5,_at:performance.now()});grTell('mi',P.x,P.z);snd('p_item',{rate:.7});return true}
 function grBlow(m){burst(m.x/S,m.z/S,.5,18,'blast',6);snd('c_frame',{at:[m.x,.5,m.z],rate:.5});for(const e of enemies.slice()){const d=Math.hypot(e.x*S-m.x,e.y*S-m.z);if(!e.dead&&!EN[e.t].fly&&d<GR.MB+EN[e.t].r*S)hurt(e,GR.MD*(1-.5*Math.min(1,d/GR.MB)))}}
