@@ -1183,3 +1183,4 @@ The user [gospel]: "make sure it's liquid fuel: coherent jet of burning liquid r
 - Only the host saves. Guests' places, packs and equipment are kept in the host's save by the id in the guest's browser.
 - Other players are a name tag, a dot on the map and a mark on the compass for now. Their looks wait for the user's pick.
 - Test: PEER=<folder>/node_modules/peer node dev/net-test.js (npm i peer@1 there): four browsers and a local matchmaker. The real one cannot be reached from the cloud container.
+- Open: twice in about a hundred rounds "three take gears from the one stock" lost 10 gears more than were taken (all four agreed on the number). Cause not found; the test now prints who changed the stock.
