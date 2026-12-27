@@ -62,7 +62,7 @@ function lbGives(k){const p=LBP[k],o=[];for(const m of lbMods(p))o.push([bmIc(m)
  Object.assign(MOD,{lab:{n:'Lab',v:V,cost:{motor:2,ic:4,wire:10,arm:4},rule:'free',pow:12,c:'#611ba7',d:'Researches packages of new machines, equipment and upgrades. Carry an artifact from a ruin to it, pick a package, and belt in the parts it asks for. Needs a frame two long and two high.'}});
  MOD.lab.or=[V.slice(),MODNORM(V.map(v=>[-v[0],v[1],v[2]]))];for(let i=0;i<6;i++)MOD.lab.or.push(MODNORM(MOD.lab.or[i].map(v=>[-v[1],v[0],v[2]])));WORK.lab=1;TXV.lab=V;MODS.push('lab');MC.lab=hx(MOD.lab.c);BM_ICON.push('lab');BM_FAM.find(f=>f.n==='Research').k.unshift('lab');WK_LOOP.lab='m_hum';
  const has=b=>b.fx&&b.fx.work.some(m=>m.k==='lab'),ALL=[...new Set(LB_C.flatMap(c=>c?Object.keys(c.in):[]))];
- const _c=frameCalc;frameCalc=function(b){_c(b);for(const m of b.fx.work)if(m.k==='lab')b.fx.cap+=LB.room};
+ const _c=frameCalc;frameCalc=function(b){_c(b);if(b.fx)for(const m of b.fx.work)if(m.k==='lab')b.fx.cap+=LB.room} // drones with modules have no fx;
  // it keeps some of every part research uses, so a mixed belt runs on and the next package starts sooner
  const _u=frameUses;frameUses=function(b){const u=_u(b);if(has(b))ALL.forEach(i=>u.add(i));return u};
  const _n=frameIns;frameIns=function(b){const s=_n(b);if(has(b))for(const i of ALL)if(!s.includes(i))s.push(i);return s};

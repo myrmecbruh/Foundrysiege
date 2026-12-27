@@ -1191,17 +1191,6 @@ The user [gospel]: "make sure it's liquid fuel: coherent jet of burning liquid r
 - Only the host saves. Guests' places, packs and equipment are kept in the host's save by the id in the guest's browser.
 - Other players are a name tag, a dot on the map and a mark on the compass for now. Their looks wait for the user's pick.
 - Test: PEER=<folder>/node_modules/peer node dev/net-test.js (npm i peer@1 there): four browsers and a local matchmaker. The real one cannot be reached from the cloud container.
-- Open: twice in about a hundred rounds "three take gears from the one stock" lost 10 gears more than were taken (all four agreed on the number). Cause not found; the test now prints who changed the stock.
-
-## The Lab and research (v3.00)
-[gospel] (user, Dec 27): "Probably a mix of all 3. Bring stuff from ruins to lab, unlock themed packages of a few upgrades together"; the plan with 16 packages was picked on a card; its 12 slots are from the shape editor; look: "Microscope arm from B. Coil column from A. Take sled column from A and extend the tunnel out further, and keep tunnel integrated with main box body". What is in which package, costs, times, power and the free pick per tier are [slop].
-- js/99-research.js: LBP is the list of packages (theme, tier, modules, equipment, fitted parts, bonus). Names of things that aren't in the game yet may stand there; they join when they are, also for players who did the package before. A package with nothing in it is hidden and gives no artifact.
-- New module, piece of equipment or fitted part: name it in a package, or leave it free. Pieces of equipment nobody names go to `hands`.
-- Whether a module can be built is asked with modLock(k) (19-frames.js), a fitted part with upLock(k) (98-upgrades.js). Never compare MOD[k].tier yourself.
-- Ruins hand out artifacts for themes that still have packages (lbWant). ruStudy is gone, RU.st is only read from old saves; those are turned over in lbOld and keep all they had (LB.keep).
-- Playing together: LB is one key of NT_W and only the host changes it. A guest's doings go through lbSend(what, ...) to NT_DO.lb; lbStep runs in ntGuest too.
-- Model: js/99-lab-data.js (lab0 fixed, lab1 sled, lab2 lenses, lab3 column head), made by models/lab (README there). The sled carries the find's own model.
-- The tests' /?all has no research locks, /?all&lab has them. Tests: dev/research-test.js, dev/net-test.js.
 - The lost gears (fixed in v2.99): the host's end of a PeerJS connection now and then says 'open' twice (1 of 672 joins idle, 22 of 608 on a busy machine). The handlers were then hung on it twice, and everything that guest did counted double. Always c.once('open'). dev/net-test.js now makes every connection do it.
 
 ## The row of puffs behind the Hammer (v2.97)
@@ -1214,3 +1203,13 @@ Asked for by the user (Dec 27): "I do really like the idea of just picking the s
 - R (Rotate) while picking: the corner the other way round. Height setting: the line keeps to that height. Right click, another tool, the Conveyor button or Esc cancels.
 - A line that goes on already is no start: the player is told to put a router on it. Dragging from it still turns it.
 - Test: node dev/belt-route-test.js . [picture]; a guest doing it in co-op: dev/net-test.js
+
+## The Lab and research (v3.00)
+[gospel] (user, Dec 27): "Probably a mix of all 3. Bring stuff from ruins to lab, unlock themed packages of a few upgrades together"; the plan with 16 packages was picked on a card; its 12 slots are from the shape editor; look: "Microscope arm from B. Coil column from A. Take sled column from A and extend the tunnel out further, and keep tunnel integrated with main box body". What is in which package, costs, times, power and the free pick per tier are [slop].
+- js/99-research.js: LBP is the list of packages (theme, tier, modules, equipment, fitted parts, bonus). Names of things that aren't in the game yet may stand there; they join when they are, also for players who did the package before. A package with nothing in it is hidden and gives no artifact.
+- New module, piece of equipment or fitted part: name it in a package, or leave it free. Pieces of equipment nobody names go to `hands`.
+- Whether a module can be built is asked with modLock(k) (19-frames.js), a fitted part with upLock(k) (98-upgrades.js). Never compare MOD[k].tier yourself.
+- Ruins hand out artifacts for themes that still have packages (lbWant). ruStudy is gone, RU.st is only read from old saves; those are turned over in lbOld and keep all they had (LB.keep).
+- Playing together: LB is one key of NT_W and only the host changes it. A guest's doings go through lbSend(what, ...) to NT_DO.lb; lbStep runs in ntGuest too.
+- Model: js/99-lab-data.js (lab0 fixed, lab1 sled, lab2 lenses, lab3 column head), made by models/lab (README there). The sled carries the find's own model.
+- The tests' /?all has no research locks, /?all&lab has them. Tests: dev/research-test.js, dev/net-test.js.
