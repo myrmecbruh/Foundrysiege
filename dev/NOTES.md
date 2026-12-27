@@ -1199,4 +1199,4 @@ Asked for by the user (Dec 27): "I do really like the idea of just picking the s
 - blrPick: aiming at a machine takes its nearest port of the right kind, ghosts included. blrFind: A* over lane, height and way; BLR_C holds what it avoids (metres of belt). It crosses level belts with junctions, climbs over what is lower, and keeps out of lanes where other belts or ports would load onto the line.
 - R (Rotate) while picking: the corner the other way round. Height setting: the line keeps to that height. Right click, another tool, the Conveyor button or Esc cancels.
 - A line that goes on already is no start: the player is told to put a router on it. Dragging from it still turns it.
-- Test: node dev/belt-route-test.js . [picture]
+- Test: node dev/belt-route-test.js . [picture]; a guest doing it in co-op: dev/net-test.js
