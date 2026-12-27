@@ -10,7 +10,7 @@ const srv=http.createServer((q,r)=>{let u=decodeURIComponent(q.url.split('?')[0]
  const r=await pg.evaluate(()=>{
   window.__hold=1;document.getElementById('go').click();window.__now=performance.now();const o={};tier=3;P.hp=1e9;enemies=[];spawnQ=[];waveT=1e9;tod0=.2-time/GRS.daylen;
   const free=(X,Y,w,h)=>{for(let j=-1;j<=h;j++)for(let i=-1;i<=w;i++){const c=(Y+j)*W+X+i;if(grid.get(c)||rock.get(c)||ore.get(c)||Math.abs(gY((X+i)*S,(Y+j)*S)-gY(X*S,Y*S))>.02)return false}return true};
-  let s=null;for(let r=12;r<60&&!s;r++)for(let k=0;k<r*6&&!s;k++){const a=k/(r*6)*6.283,X=Math.round(hq.cx+Math.cos(a)*r),Y=Math.round(hq.cy+Math.sin(a)*r);if(free(X,Y,12,8))s=[X,Y]}
+  let s=null;for(let r=28;r<76&&!s;r++)/* out of reach of the HQ's own guns */for(let k=0;k<r*6&&!s;k++){const a=k/(r*6)*6.283,X=Math.round(hq.cx+Math.cos(a)*r),Y=Math.round(hq.cy+Math.sin(a)*r);if(free(X,Y,20,9))s=[X,Y]}
   o.spot=s;if(!s)return o;
   const put=(t,x,y,mods)=>{const f=place(t,x,y,0,true);f.ghost=0;f.paid=1;f.hp=f.mhp;for(const[k,c,cd]of mods)f.mods.push({k,vx:c.map(v=>canon(f,...v)),face:cd?cdir(f,cd):-1,p:0});for(const m of f.mods){m.ghost=0;m.paid=1}frameCalc(f);return f};
   const top=[[0,0,1],[1,0,1],[0,1,1],[1,1,1]],pw=['power',[[1,0,0]],'back'],sh=(k,dx,dy,dz)=>MOD[k].v.map(v=>[v[0]+dx,v[1]+dy,v[2]+dz]),F=window.F={};
@@ -36,6 +36,8 @@ const srv=http.createServer((q,r)=>{let u=decodeURIComponent(q.url.split('?')[0]
   o.up=P_();o.rUp=each(reach);o.hit=[A1.hp<1e6,A2.hp<1e6,A3.hp<1e6];o.drone=M('bay').dr.s;
   // turrets turn all the way round, aim high and low
   o.turn={};for(const k of['gun','flame','mid']){const f=F[k],m=M(k);let lo=1e9;for(let a=0;a<6.28;a+=.4)for(const t of[-.7,0,.8]){f.ang=a;f.pit=t;if(k==='flame')Object.assign(fltS(m),{ang:a,pit:t,last:time});for(let i=0;i<30;i++)draw(f,()=>{});lo=Math.min(lo,reach(k)[0])}o.turn[k]=+lo.toFixed(3)}
+  // and while they are still on their way up, whatever they aim at
+  o.half={};{const _p=puP;let q=1;puP=(b,m)=>m.k==='gun'||m.k==='flame'?(puS(m).w=true,puS(m).p=q):_p(b,m);for(const k of['gun','flame','mid']){const f=F[k],m=M(k);let lo=1e9,at=0;for(q=.05;q<1;q+=.05)for(const a of[.8,2.4,3.9,5.5]){f.ang=a;if(k==='flame')Object.assign(fltS(m),{ang:a,last:time});for(let i=0;i<12;i++)draw(f,()=>{});const v=reach(k)[0];if(v<lo){lo=v;at=q}}o.half[k]=[+lo.toFixed(3),+at.toFixed(2)]}puP=_p}
   o.err=[FLT.err,MF.err];return o});
  if(!r.spot){console.log('no free spot');process.exit(2)}
  const all=(o,f)=>Object.entries(o).every(([k,v])=>f(v,k));
@@ -43,6 +45,7 @@ const srv=http.createServer((q,r)=>{let u=decodeURIComponent(q.url.split('?')[0]
  ck('with power only radar and relay are up',all(r.idle,(v,k)=>v===(k==='radar'||k==='relay'?1:0)),r.idle);ck('the gun is up before it fires (seconds)',r.first[1]>.97&&r.first[0]<2,r.first);
  ck('all up when active',all(r.up,v=>v===1),r.up);ck('  over the frame all the way',!r.far&&r.low>=0,[r.low,r.far]);console.log('     side and height when up',JSON.stringify(r.rUp));
  ck('flame, arc and a gun in the middle of a long frame hit',r.hit.every(Boolean),r.hit);ck('the drone left',r.drone!=='dock',r.drone);ck('turrets stay over the frame in every direction',all(r.turn,v=>v>=0),r.turn);
+ ck('  and on their way up',all(r.half,v=>v[0]>=0),r.half);
  if(shot){
   await pg.evaluate(()=>{window.aimCam=t=>{const e=eye();P.yaw=Math.atan2(e[0]-t[0],e[2]-t[2]);P.pitch=Math.atan2(t[1]-e[1],Math.hypot(t[0]-e[0],t[2]-e[2]))}});
   const cam=async(n,k,dx,dy,h)=>{const u=await pg.evaluate(([k,dx,dy,h])=>{const f=F[k];P.x=f.cx*S+dx;P.z=f.cy*S+dy;P.y=h;aimCam([f.cx*S,fdim(f)[2]*.8+gY(f.cx*S,f.cy*S),f.cy*S]);return pic()},[k,dx,dy,h]);fs.writeFileSync(`${shot}-${n}.jpg`,Buffer.from(u.split(',')[1],'base64'))};

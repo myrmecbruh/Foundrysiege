@@ -4,7 +4,7 @@
 // Active: turrets when loaded and an enemy is within reach + PU.far tiles, the drone bay while its drone is about to leave, out or landing (it charges tucked away), dish and bed while they work, radar and relay as long as they have power.
 // How far one is out is worked out from the game's clock whenever somebody asks (puP), so it is never saved or sent, and is the same for the simulation and the picture.
 // Meshes and movement: 99-popup-data.js, pictures tx/popup_* (the new steel; the heads keep their own), made by models/popup. The gun's turret is still drawn from gun1 and gun2, as on ships and drones.
-const PU={t:{gun:1.2,flame:1.3,arc:1.3,radar:2.2,dish:2.6,relay:2.2,bay:2,bed:2.4},far:10,hold:{gun:5,flame:5,arc:5,dish:6,bed:6,bay:1},up:{gun:.76,flame:.74,arc:.96,relay:.9,bay:.84,bed:.52,dish:.96},gate:{gun:.5,flame:.74},
+const PU={t:{gun:1.2,flame:1.3,arc:1.3,radar:2.2,dish:2.6,relay:2.2,bay:2,bed:2.4},far:10,hold:{gun:5,flame:5,arc:5,dish:6,bed:6,bay:1},up:{gun:.76,flame:.74,arc:.96,relay:.9,bay:.84,bed:.52,dish:.96},gate:{gun:.86,flame:.74},
  shoe:{gun:['shoe_big',0],flame:['shoe_big',0],bay:['shoe_big',0],bed:['shoe_big',0],dish:['shoe_big',0],radar:['shoe_small',0],relay:['shoe_small',0],arc:['shoe_small',.66]},s:new WeakMap(),K:null,V:[],N:{},ok:false};
 const puIs=m=>!!PU.t[m.k],puE=(p,a,b)=>{const t=Math.min(1,Math.max(0,(p-a)/(b-a)));return t*t*t*(t*(6*t-15)+10)};
 const puS=m=>{let s=PU.s.get(m);if(!s)PU.s.set(m,s={p:0,t:time,c:-9,w:false,l:-99,a:0});return s};
