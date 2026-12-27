@@ -1,4 +1,4 @@
-// ---------- playing together (v2.94) [gospel, Dec 27: co-op, one player hosts, friends join by link, up to four, one shared factory, one Threat number that does not grow with the number of players. How it works below is Claude's, slop] ----------
+// ---------- playing together (v2.95) [gospel, Dec 27: co-op, one player hosts, friends join by link, up to four, one shared factory, one Threat number that does not grow with the number of players. How it works below is Claude's, slop] ----------
 // The host's browser runs the world. Guests get the whole save when they join, then ten messages a second with what changed. The browsers talk to each other directly (WebRTC); PeerJS and its free
 // matchmaker (js/peerjs.min.js, MIT, loaded only when somebody invites or joins) are only used to find each other.
 // A guest runs its belts and machines too, to look at (ntSim), but there nothing gets hurt, built or lost: the host's word replaces it. Whatever changes on a guest OUTSIDE ntSim is that player's own doing: ntCatch() finds it by comparing with ntBase() and sends it.
