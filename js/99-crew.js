@@ -9,7 +9,8 @@
 // One visible item per claw, nothing stacks, and of all kinds only the Imp (its Runner) is built at the Anvil: [gospel] (user, Dec 26). Imp: 0.03 of the Dwarf's health, 1.5 times its speed, half its sight.
 // n name, hp health, v metres a second, turn radians a second, mw power it draws in range, chg more while it charges, T seconds a full charge lasts outside, cap claws, so items a trip, eye metres it uncovers on the map.
 // 150 health and the ratio of power use are the Worker's own; the other numbers are [slop]. The list of all roles is in the project's design doc.
-const CWT={rover:{n:'Dwarf',hp:150,v:6.5,turn:3.4,mw:1,chg:4,T:180,cap:1,eye:24},imp:{n:'Imp',hp:5,v:9.75,turn:5,mw:1,chg:4,T:180,cap:1,eye:12}},cwT=d=>CWT[d.k];
+const CWT={rover:{n:'Dwarf',hp:150,v:6.5,turn:3.4,mw:1,chg:4,T:180,cap:1,eye:24},imp:{n:'Imp',hp:5,v:9.75,turn:5,mw:1,chg:4,T:180,cap:1,eye:12}};let cwT=d=>CWT[d.k]; // 99-backs.js: what is on its back can change them
+
 const CW={L:[],P:[],chg:8,max:24,lift:6,near:2.9,R:90,safe:14,free:45,nid:1,t:0,gh:[],pw:[],pick:null,ft:0,met:0,q:0,told:{}};
 const CW_N=1<<30,cwKey=(x,y,l)=>l*4398046511104+y*W+x,cwL=k=>Math.round(k/4398046511104);
 Object.assign(IT,{rover:{n:'Dwarf',c:'#8fb04a'},imp:{n:'Imp',c:'#8fb04a'}});
@@ -259,7 +260,7 @@ function cwDraw(T){const k=paused?0:.2;for(const d of CW.L){const D=Math.hypot(d
   const F=zhN([c,d._pi,s]),U0=zhN([-c*d._pi-R0[0]*d._ro,1,-s*d._pi-R0[1]*d._ro]),R=[U0[1]*F[2]-U0[2]*F[1],U0[2]*F[0]-U0[0]*F[2],U0[0]*F[1]-U0[1]*F[0]].map(v=>-v),q=R[0]*R0[0]+R[2]*R0[1]<0?-1:1,X=zhN(R.map(v=>v*q)),A=[...X,...F,...U0,d.x,d._y,d.z];
   const hs=[[1,1],[-1,1],[1,-1],[-1,-1]].map(([a,b],i)=>hw[i]-d._y-(F[1]*b*.47+X[1]*a*.485));d._hs=(d._hs||hs).map((v,i)=>v+(hs[i]-v)*Math.min(1,k*2.5));
   if(!paused){const w=(d.v||0)/RV.w/60,u=(d._tr||0)*.485/RV.w/60;d._rs=((d._rs||0)+w-u)%6.2832;d._rl=((d._rl||0)+w+u)%6.2832}
-  cwPut(A,d._hs,d._rs||0,d._rl||0,d.hit>0?.55:0,D>38,d.e>0?1:.05);if(d.ld)cwLoad(A,d.ld,[0,.39,.6]);if(!d.l&&!cwRamp(0,...cwTile(d)))mkShade('rover',d.x,d.z,d.h,1);
+  cwPut(A,d._hs,d._rs||0,d._rl||0,d.hit>0?.55:0,D>38,d.e>0?1:.05);bkDraw(d,A,d.hit>0?.55:0,d.e>0?1:.05);if(d.ld)cwLoad(A,d.ld,[0,.39,.6]);if(!d.l&&!cwRamp(0,...cwTile(d)))mkShade('rover',d.x,d.z,d.h,1);
   if(D<50&&d.e>0)dlHold([d.x+c*2.3,d._y+.45,d.z+s*2.3],4.5,[1,.88,.62],.4);if(!paused&&d.v>3&&D<45&&!d.l&&Math.random()<.1)buDust([d.x-c*.6,.08,d.z-s*.6],1,.35,ZH_DUST,.16)}
  for(const h of CW.P){if(Math.hypot(h.x-P.x,h.z-P.z)>90)continue;let i=0;for(const k in h.it)for(let n=Math.min(4,Math.ceil(h.it[k]/6));n>0&&i<14;n--,i++){const a=i*2.4,r=.16*Math.sqrt(i)*1.6;item3(k,h.x+Math.cos(a)*r,h.z+Math.sin(a)*r,STH*h.l+.03+(i%3===2?.12:0),(i*.37)%1)}}}
 MK_SH.rover=[1.6,.8];MK_SH.imp=[1.6,.8];

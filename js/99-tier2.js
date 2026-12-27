@@ -31,7 +31,7 @@ function t2Draw(d,D,k){if(!txOK('tier2'))return;const m=T2[d.k],c=Math.cos(d.h),
  const F=zhN([c,d._pi,s]),U=zhN([-c*d._pi-R0[0]*d._ro,1,-s*d._pi-R0[1]*d._ro]),X=zhN([F[1]*U[2]-F[2]*U[1],F[2]*U[0]-F[0]*U[2],F[0]*U[1]-F[1]*U[0]]),A=[...X,...F,...U,d.x,d._y,d.z];
  // how far the right and the left side have rolled, in metres
  if(!paused){const w=(d.v||0)/60,u=(d._tr||0)*m.bx/60;d._mr=((d._mr||0)+w-u)%1e4;d._ml=((d._ml||0)+w+u)%1e4}
- const hit=d.hit>0?.55:0,g=d.e>0?1:.05,p=(q,B)=>txPut(T2K[q],B,1,g,hit,2);p.g=g;p.hit=hit;p(m.b+(far?'far':'body'),A);
+ const hit=d.hit>0?.55:0,g=d.e>0?1:.05,p=(q,B)=>txPut(T2K[q],B,1,g,hit,2);p.g=g;p.hit=hit;p(m.b+(far?'far':'body'),A);bkDraw(d,A,hit,g);
  for(let i=0;i<m.wh.length;i++){const[x,y,z,r,q,both]=m.wh[i],sd=both?0:x>0?1:-1,roll=(sd>0?d._mr:sd<0?d._ml:(d._mr+d._ml)/2)||0;let up=0;if(m.sus&&!far){const v=Math.max(-m.sus,Math.min(m.sus,G(x,y)-d._y-F[1]*y-X[1]*x)),K='_w'+i;up=to(K,v,2.5)}
   p(q+(far?'f':''),txSpin(txSpin(txAdd(A,[x,y,z+up]),2,[0,0,0],sd<0?PI:0),0,[0,0,0],(sd<0?1:-1)*(roll/r%6.2832)))}
  if(m.tr&&!far){t2Tread(A,m.tr,m.tr.x,-(d._mr||0),p);t2Tread(A,m.tr,-m.tr.x,-(d._ml||0),p)}
@@ -41,3 +41,5 @@ function t2Draw(d,D,k){if(!txOK('tier2'))return;const m=T2[d.k],c=Math.cos(d.h),
  if(!d.l&&!cwRamp(0,...cwTile(d)))mkShade(d.k,d.x,d.z,d.h,1);
  if(D<50&&d.e>0)dlHold([d.x+c*(m.lamp[0]+1.6),d._y+m.lamp[1],d.z+s*(m.lamp[0]+1.6)],4,[1,.88,.62],.35);if(!paused&&d.v>3&&D<45&&!d.l&&Math.random()<.12)buDust([d.x-c*.6,.08,d.z-s*.6],1,.35,ZH_DUST,.16)}
 for(const k in T2){CW_DR[k]=t2Draw;MK_SH[k]=[1.6,.8]}
+// one that is still being built, standing at A (right, forward, up, place): its parts by how far it is, 0..1
+function t2Part(k,A,u){if(!T2[k]||!txOK('tier2'))return;const m=T2[k],p=(q,B)=>txPut(T2K[q],B,1,.05,0,0);p.g=.05;p.hit=0;p(m.b+'body',A);if(u>.3)for(const[x,y,z,r,q,both]of m.wh)p(q,txSpin(txAdd(A,[x,y,z]),2,[0,0,0],both||x>0?0:PI));if(u>.3&&m.tr)for(const s of[1,-1])t2Tread(A,m.tr,s*m.tr.x,0,p);if(u>.6)m.arms.forEach((a,i)=>{if(u>.6+.3*i/m.arms.length)t2Arm(A,a,0,-.3,p)})}
