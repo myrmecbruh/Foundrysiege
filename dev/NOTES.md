@@ -1192,3 +1192,11 @@ The user [gospel]: "make sure it's liquid fuel: coherent jet of burning liquid r
 - Other players are a name tag, a dot on the map and a mark on the compass for now. Their looks wait for the user's pick.
 - Test: PEER=<folder>/node_modules/peer node dev/net-test.js (npm i peer@1 there): four browsers and a local matchmaker. The real one cannot be reached from the cloud container.
 - Open: twice in about a hundred rounds "three take gears from the one stock" lost 10 gears more than were taken (all four agreed on the number). Cause not found; the test now prints who changed the stock.
+
+## Modules that rise out of the frame (v2.97)
+[gospel] (user, Dec 27): the modules that need the open sky pop up "when powered and active" and tuck in the rest of the time; every module stays inside its frame's footprint at all times, because frames stand side by side; lifts are heavy, closed, believable, and no two modules share one. Looks picked by the user: gun C, flame A, radar C, relay B, bay A, bed B, arc A with jackets that turn like screws, dish B. What counts as active, all times and the pause before firing are [slop].
+- js/99-popup.js; its header has the rules. puP(b, m) is how far one is out (0 to 1), worked out from the game's clock when asked, never saved or sent. puUp says whether a turret may fire. Settings in PU.
+- Turrets rise when loaded and an enemy is within reach + 10 tiles; then they need 1.2 to 1.3 s before the first shot. Tests that count damage must wait for that (see dev/flash-test.js).
+- The new steel is one set of pictures (tx/popup_*); the heads keep their old ones. Meshes: js/99-popup-data.js, written by models/popup/scripts/game.py. How to change a lift: models/popup/README.md.
+- A longer frame's beam across the top is left out where a module rises through it (puTile). Drones' backs and the ship still draw the gun without its lift.
+- Test: dev/popup-test.js . [picture prefix]: every corner of every part, tucked, rising and turning, stays over its frame. Speed: dev/gpu_serve.py with do=popup.

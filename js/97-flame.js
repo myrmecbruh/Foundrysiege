@@ -2,10 +2,10 @@
 // Sits where a gun sits. Its lance turns to the nearest enemy it can see, and burns everything in a cone in front of it. What it touches goes on burning for a while.
 // 'fire' and 'burn' are kinds of damage of their own: neither armour plates (guns) nor spikes (lightning) in 85-evolve.js weaken them. Numbers: TUR.flame in 00-core.js.
 // Model: 97-flame-data.js (bed, turntable, lance), pictures tx/flame_*, made by models/flame. The jet: 97-flame-jet.js. Flames on what burns: the simulated strips of 58-wrecks.js.
-MOD.flame={n:'Flamethrower',v:SLAB,cost:{motor:2,steel:4,cu:4},rule:'top',pow:2,c:'#a3283a',d:`Turret. Top layer with nothing above. Burns resin fuel from storage, one every ${TUR.flame.fuel} seconds, and only while it fires. It sets fire to every enemy in a wide cone, 12 m reach, and they go on burning. Armour plates and lightning spikes do not help against it. Walls, machines and rock block its flames.`};
+MOD.flame={n:'Flamethrower',v:SLAB,cost:{motor:2,steel:4,cu:4},rule:'top',pow:2,c:'#a3283a',d:`Turret. Top layer with nothing above. Rises out of the frame when loaded and enemies come near. Burns resin fuel from storage, one every ${TUR.flame.fuel} seconds, and only while it fires. It sets fire to every enemy in a wide cone, 12 m reach, and they go on burning. Armour plates and lightning spikes do not help against it. Walls, machines and rock block its flames.`};
 MOD.flame.or=MOD.gun.or;WORK.flame=1;TXV.flame=TXV.gun;TXFRONT.flame=1;MODS.push('flame');MC.flame=hx(MOD.flame.c);BM_ICON.push('flame');
 {const k=BM_FAM.find(f=>f.n==='Defence').k;k.splice(k.indexOf('gun')+1,0,'flame')}
-const FLT={mz:[1,2.7,1.16],s:new WeakMap(),of:new WeakMap(),t:0,snd:0}; // mz: the muzzle in the lance's own space, metres; s: what a module aims at and how it stands (never saved), of: module -> its machine
+const FLT={mz:[1,1.91,.745],s:new WeakMap(),of:new WeakMap(),t:0,snd:0}; // mz: the muzzle in the module's own space with the turret tucked in, metres; s: what a module aims at and how it stands (never saved), of: module -> its machine
 const fltS=m=>{let s=FLT.s.get(m);if(!s)FLT.s.set(m,s={ang:null,pit:0,vp:0,tc:0,tgt:null,cd:0,far:TUR.flame.R*S,last:-9,on0:false,e:0});return s};
 const fltH=(b,m)=>(b.up||0)+Math.max(...m.vx.map(v=>v[2]))+1.485; // height of the lance's hinge once it is up (99-popup.js)
 const fltIs=m=>m.k==='flame'&&!m.ghost&&!m.ko,fltFuel=m=>m.fuel>0;
