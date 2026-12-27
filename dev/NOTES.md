@@ -1203,3 +1203,10 @@ Asked for by the user (Dec 27): "I do really like the idea of just picking the s
 - R (Rotate) while picking: the corner the other way round. Height setting: the line keeps to that height. Right click, another tool, the Conveyor button or Esc cancels.
 - A line that goes on already is no start: the player is told to put a router on it. Dragging from it still turns it.
 - Test: node dev/belt-route-test.js . [picture]; a guest doing it in co-op: dev/net-test.js
+
+## The mothership's hull is procedural, and five more shapes (v3.00)
+The user asked for "6 options for the mothership" and "procedural textures so that repeating is not visible. (Spec and normals also)".
+- hullSkin() in js/99-mothership.js works out colour, bumps, roughness, metal and small lights per dot; tx/mother_* is gone. Plates of four sizes in rows of uneven height and width (cel, plate); every size fades out before it gets smaller than a dot (px). Every piece of the model has a number (last byte of a corner) that shifts its pattern and picks its colour.
+- Materials + 8 are round pieces: their pattern runs round the barrel. The rest is laid on from the side it faces.
+- Shine is one GGX highlight of the sun plus a faint mirror of planet and sky.
+- models/mothership/options.py makes B to F (`opt=B`), all with the same barrel and mouth, so that the shots fit. PAL holds the hull's colours; they go into the data file (h.pal, without it MSH_PAL). When one is picked: pack it and its lite version, look at the first two shots.

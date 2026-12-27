@@ -44,7 +44,7 @@ void main(){vec3 d=normalize(uF+uR*vP.x*uTan.x+uU*vP.y*uTan.y);vec3 c=stars(d)*u
  // Its skin is worked out per dot, nothing is a picture and nothing repeats: plates of four sizes in rows of uneven height and width, each piece of the model with a number of its own (aN.w) that shifts them. hullSkin gives colour, bumps (normal), roughness and metal (shine), small lights
  const MV=`layout(location=0)in vec3 aP;layout(location=1)in vec2 aM;layout(location=2)in vec4 aN;uniform mat4 uVP;out vec3 vS,vN,vW;out float vA;flat out int vM;flat out float vP;void main(){vS=aP/${h.s}.;vN=aN.xyz;vP=fract(aN.w*127./251.+1.);vW=vec3((vS.x-40.5)*400.+4050.,vS.z*400.,-vS.y*400.);vA=aM.y/255.;vM=int(aM.x);gl_Position=uVP*vec4(vW,1.);}`;
  MSH.dep=mshProg(MV,`out vec4 o;void main(){o=vec4(1.);}`,['uVP']);
- MSH.hull=mshProg(MV,`in vec3 vS,vN,vW;in float vA;flat in int vM;flat in float vP;out vec4 o;uniform vec3 uCam,uSun,uPal[4];uniform mat4 uSM;uniform highp sampler2DShadow uSh;uniform float uT;
+ MSH.hull=mshProg(MV,`in vec3 vS,vN,vW;in float vA;flat in int vM;flat in float vP;out vec4 o;uniform vec3 uCam,uSun,uPal[4];uniform mat4 uSM;uniform highp sampler2DShadow uSh;uniform float uT,uPx;
 ${MSH_N}
 float h2(vec2 p){vec3 q=fract(vec3(p.xyx)*vec3(.1031,.1030,.0973));q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
 // uneven steps along a line: number of the step, how far from its lower and its upper end
@@ -68,7 +68,7 @@ Skin hullSkin(vec2 uv,float s,float px,float dirt,float wear){Skin k=Skin(vec3(1
    ${SMALL?'':'if(px<.0036){f=smoothstep(.0036,.0009,px);Plate g=plate(u.yx+.11,vec2(.0105,.0062),s+d.id*77.);vec3 z=T_;T_=B_;B_=z;on=step(.4,fract(d.id*37.));joint(k,g.e,.00028,px,on*f*.8);k.c*=mix(1.,.88+.24*g.id,f*on);k.r+=(g.id-.5)*.16*f*on;}'}}}
  k.c*=mix(1.,.62,dirt);k.r=clamp(k.r+dirt*.25-wear*.10,.16,.95);k.m*=1.-.5*dirt;return k;}
 void main(){vec3 N=normalize(vN),V=normalize(uCam-vW);float dist=length(uCam-vW);int M=vM&7;bool rd=vM>7;float in_=M==3||M==6?1.:0.;vec3 gn=vec3(N.x,N.z,-N.y);
- float px=dist*.0011/400./max(.25,abs(dot(gn,V)));vec2 uv;
+ float px=dist*uPx/400./max(.25,abs(dot(gn,V)));vec2 uv;
  if(rd){float a=atan(vS.y,vS.z);uv=vec2(vS.x,a*(in_>.5?3.2:4.3));T_=vec3(1,0,0);B_=vec3(0.,cos(a),-sin(a));}
  else{vec3 q=abs(N);if(q.x>q.y&&q.x>q.z){uv=vS.yz;T_=vec3(0,1,0);B_=vec3(0,0,1);}else if(q.y>q.z){uv=vS.xz;T_=vec3(1,0,0);B_=vec3(0,0,1);}else{uv=vS.xy;T_=vec3(1,0,0);B_=vec3(0,1,0);}uv+=vP*vec2(37.1,23.3);}
  float big=fb(vS*vec3(.35,.9,.9),${SMALL?2:4}),st=fb(vec3(vS.x*.5,vS.y*6.,vS.z*6.),${SMALL?2:4}),fi=fb(vS*vec3(9.,13.,13.)+vP*9.,${SMALL?2:3});
@@ -86,9 +86,9 @@ void main(){vec3 N=normalize(vN),V=normalize(uCam-vW);float dist=length(uCam-vW)
  float far=smoothstep(1200.,5000.,dist);vec3 cell=floor(vS*14.);float hl=h3(cell+3.);vec3 lamp=vec3(1.,.72,.40);r+=lamp*k.l*(M<3||in_>.5?1.5:0.);
  if(M<2)r+=lamp*far*step(.994,hl)*smoothstep(.5,.1,length(fract(vS*14.)-.5))*.9;
  if(M==4){ // the windows are walls of rooms: storeys and bays, some dark; close by each has its own light
-  vec2 w=abs(N.x)>.6?vS.yz:vS.xz;vec2 g=w*vec2(41.6,27.),i=floor(g),f=abs(fract(g)-.5);float px=dist*.0009*27./400.,k=smoothstep(.46,.36,f.x)*smoothstep(.42,.30,f.y);k=mix(k,.42,smoothstep(.35,1.6,px));
+  vec2 w=abs(N.x)>.6?vS.yz:vS.xz;vec2 g=w*vec2(41.6,27.),i=floor(g),f=abs(fract(g)-.5);float px=dist*uPx*.8*27./400.,k=smoothstep(.46,.36,f.x)*smoothstep(.42,.30,f.y);k=mix(k,.42,smoothstep(.35,1.6,px));
   float on=h3(vec3(i,3.)),lv=mix(on<.34?.05:.35+on,.62,smoothstep(.6,2.2,px)),zone=.35+.9*smoothstep(.3,.7,fb(vec3(w*1.7,1.),3));vec3 hu=mix(vec3(1.,.62,.28),vec3(1.,.84,.60),h3(vec3(i,7.)));r=hu*(k*lv*zone*1.9+.03);if(vS.x>26.&&vS.x<40.4&&length(vS.yz)<3.3)r=vec3(1.,.78,.48)*1.1;}
- fr=pow(1.-max(dot(wn,V),0.),4.);r+=amb*fr*.35*ao;r=mix(r,vec3(.17,.15,.27),.22*smoothstep(3000.,18000.,dist));o=vec4(r,1.);}`,['uVP','uCam','uSun','uSM','uSh','uT','uPal[0]']);
+ fr=pow(1.-max(dot(wn,V),0.),4.);r+=amb*fr*.35*ao;r=mix(r,vec3(.17,.15,.27),.22*smoothstep(3000.,18000.,dist));o=vec4(r,1.);}`,['uVP','uCam','uSun','uSM','uSh','uT','uPx','uPal[0]']);
  // ---- glowing air round the Hammer: its own shape blown up and drawn out behind it. Reads the same copies as txPut (32-textured.js) ----
  MSH.air=mshProg(`layout(location=0)in vec3 aP;layout(location=2)in vec3 aN;layout(location=4)in vec4 m0;layout(location=5)in vec4 m1;layout(location=6)in vec4 m2;layout(location=7)in vec4 m3;uniform mat4 uVP;uniform vec3 uV;uniform float uT,uL,uK;out vec3 vN,vW;out float vD,vL;
 ${MSH_N}void main(){mat3 M=mat3(m0.xyz,m1.xyz,m2.xyz);vec3 w=M*(aP/8192.)+m3.xyz,n=normalize(M*aN);float f=dot(n,uV),b=smoothstep(.25,-.6,f);vec3 a=w-uV*dot(w,uV);float t=vn(a*.33+vec3(uT*9.,0.,uT*4.))*.75+vn(a*1.3-uT*17.)*.4;vD=b*(.35+t)*uL;vL=max(f,0.);w+=n*(.22+.5*b)*uK-uV*vD*uK+uV*vL*.5;vN=n;vW=w;gl_Position=uVP*vec4(w,1.);}`,`in vec3 vN,vW;in float vD,vL;out vec4 o;uniform vec3 uCam,uV;uniform float uT,uL,uI;
@@ -139,7 +139,7 @@ function mshRender(F,dt){const T=F.t,S_=mshShot(Math.min(T,MSH.len-.001)),A=VW/V
  // sky
  {const u=MSH.sky.u;gl.useProgram(MSH.sky.p);gl.depthMask(false);gl.disable(gl.DEPTH_TEST);gl.uniform3fv(u.uR,C.R);gl.uniform3fv(u.uU,C.U);gl.uniform3fv(u.uF,C.F);gl.uniform3fv(u.uSun,S_.sun);gl.uniform2f(u.uTan,tn*A,tn);gl.uniform1f(u.uH,S_.h);gl.uniform1f(u.uRoll,S_.roll0);gl.uniform1f(u.uT,T);gl.uniform1f(u.uDim,S_.ship?.8:Math.max(0,(S_.h-40)/60));gl.bindVertexArray(skyVAO);gl.drawArrays(gl.TRIANGLES,0,3);gl.bindVertexArray(null);gl.enable(gl.DEPTH_TEST);gl.depthMask(true)}
  const cull=gl.isEnabled(gl.CULL_FACE);gl.disable(gl.CULL_FACE);
- if(S_.ship){const u=MSH.hull.u;gl.useProgram(MSH.hull.p);gl.uniformMatrix4fv(u.uVP,false,M);gl.uniform3fv(u.uCam,e);gl.uniform3fv(u.uSun,S_.sun);gl.uniformMatrix4fv(u.uSM,false,MSH.SM);gl.uniform1f(u.uT,T);gl.uniform3fv(u['uPal[0]'],MSH.h.pal||MSH_PAL);gl.activeTexture(gl.TEXTURE9);gl.bindTexture(gl.TEXTURE_2D,MSH.sm);gl.uniform1i(u.uSh,9);for(const[a,n]of MSH.part){gl.bindVertexArray(a);gl.drawElements(gl.TRIANGLES,n,gl.UNSIGNED_SHORT,0)}gl.bindVertexArray(null)}
+ if(S_.ship){const u=MSH.hull.u;gl.useProgram(MSH.hull.p);gl.uniformMatrix4fv(u.uVP,false,M);gl.uniform3fv(u.uCam,e);gl.uniform3fv(u.uSun,S_.sun);gl.uniformMatrix4fv(u.uSM,false,MSH.SM);gl.uniform1f(u.uT,T);gl.uniform1f(u.uPx,1.5*tn/gc.height);gl.uniform3fv(u['uPal[0]'],MSH.h.pal||MSH_PAL);gl.activeTexture(gl.TEXTURE9);gl.bindTexture(gl.TEXTURE_2D,MSH.sm);gl.uniform1i(u.uSh,9);for(const[a,n]of MSH.part){gl.bindVertexArray(a);gl.drawElements(gl.TRIANGLES,n,gl.UNSIGNED_SHORT,0)}gl.bindVertexArray(null)}
  // the Hammer, with the game's own surface but this sun
  const st=HAM.st;HAM.st={tl:[0,1,2,3].map(i=>S_.tl+(S_.heat>.3?.12*mshJ(T,11+i*2,i):0))};const on=CAM.on;CAM.on=false;for(const k in TXR.q)TXR.q[k].n=0;hamPut(q);mshAnvil(q);
  // its sisters in the berths
