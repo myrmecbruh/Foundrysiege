@@ -1239,6 +1239,14 @@ The user asked for "6 options for the mothership" and "procedural textures so th
 - A longer frame's beam across the top is left out where a module rises through it (puTile). Drones' backs and the ship still draw the gun without its lift.
 - Test: dev/popup-test.js . [picture prefix]: every corner of every part, tucked, rising and turning, stays over its frame. Speed: dev/gpu_serve.py with do=popup.
 
+## Surface maps (v3.04)
+Every picture was checked for normal and shine maps; the gaps worth filling are filled (user: "Proceed with adds"). Sources and steps: models/surface_maps/README.md.
+- Sprites: a picture with a tx/fx_*_n.jpg in ZH.nt is lit in zhSprites (zhLit: ground marks against flat soil plus shine, puffs wrapped round). The buffer other files fill for ZH.P keeps its 9 numbers a corner; uLit is 0 outside zhLit. Smoke: smoke_n in 58-wrecks.js.
+- zhDim: dust, scorch marks and stains have no light of their own, so new ones made with a raw colour need it at night.
+- Screens: scr*_n.jpg is one glass for all three sheets, blue = roughness. scr*_m.jpg stays blank on purpose (no metal, no glow map).
+- 13 steel sets: normals made 4 to 12 times as steep from the raw bakes on the PC. After a new bake of one of them run steel.py again.
+- Stills: node dev/surface-maps-shots.js [game dir] [prefix] [night|day] [names].
+
 ## Twelve looks for co-op (v3.05)
 [gospel] (user, Dec 27): "Make 12 variations like C: cloaked wanderers. Players can choose their look"; all twelve were picked. Their names, the sway, where the player's colour goes and the numbers are [slop]. Anatomy stays ambiguous: no steps, legs, face or hands.
 - js/99-wander.js. A look (js/99-wander-<a..l>-data.js, about 0.8 MB, and four pictures tx/wander<a..l>_*.jpg) is fetched only when somebody in the game wears it; until it is there, the name tag stands alone. Don't add those data files to index.html.

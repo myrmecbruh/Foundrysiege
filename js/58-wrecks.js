@@ -70,21 +70,23 @@ function wfxLive(dt){for(const b of blds){if(!b.mods||b.ghost||!wrNear(b.cx*S,b.
  if(FR[b.t]&&b.hp<b.mhp*.5){const e=b._se||(b._se=[b.cx*S,fdim(b)[2]+.3,b.cy*S,.8]);e[0]=b.cx*S;e[2]=b.cy*S;e.s=(e.s||0)+dt*3*(1-b.hp/b.mhp);while(e.s>1){e.s--;wfxSmoke(e[0],e[1],e[2],.3)}}}}
 // --- drawing: soft camera-facing sprites after the see-through pass, smoke blended, fire and sparks added (bloom picks them up) ---
 function wfxInit(){const VS=`#version 300 es
-layout(location=0)in vec2 aQ;layout(location=1)in vec4 aP;layout(location=2)in vec4 aC;layout(location=3)in vec2 aS;uniform mat4 uVP;uniform vec3 uR,uU;out vec2 vQ;out vec4 vC;out float vF;
-void main(){vC=aC;vF=aS.y;float fl=aS.x<0.?-1.:1.,a=abs(aS.x)-1.,c=cos(a),s=sin(a);vQ=vec2(aQ.x*fl*.5+.5,.5-aQ.y*.5);vec2 q=vec2(c*aQ.x-s*aQ.y,s*aQ.x+c*aQ.y);gl_Position=uVP*vec4(aP.xyz+(uR*q.x+uU*q.y)*aP.w,1.);}`;
+layout(location=0)in vec2 aQ;layout(location=1)in vec4 aP;layout(location=2)in vec4 aC;layout(location=3)in vec2 aS;uniform mat4 uVP;uniform vec3 uR,uU;out vec2 vQ;out vec4 vC;out float vF;out vec3 vA,vB;
+void main(){vC=aC;vF=aS.y;float fl=aS.x<0.?-1.:1.,a=abs(aS.x)-1.,c=cos(a),s=sin(a);vQ=vec2(aQ.x*fl*.5+.5,.5-aQ.y*.5);vec2 q=vec2(c*aQ.x-s*aQ.y,s*aQ.x+c*aQ.y);vA=(uR*c+uU*s)*fl;vB=uU*c-uR*s;gl_Position=uVP*vec4(aP.xyz+(uR*q.x+uU*q.y)*aP.w,1.);}`;
  // vF = place on the strip, 0..35: two neighbouring frames are blended, so the motion stays smooth
  const FS=`#version 300 es
-precision mediump float;in vec2 vQ;in vec4 vC;in float vF;uniform float uM;uniform sampler2D uS;out vec4 o;
-vec4 fr(float i){return texture(uS,(vec2(mod(i,6.),floor(i/6.))+clamp(vQ,.008,.992))/6.);}
-void main(){float i=floor(vF);vec4 t=mix(fr(i),fr(min(i+1.,35.)),vF-i);if(uM<.5)o=vec4(t.rgb*vC.rgb,t.a*vC.a);else o=vec4(t.rgb*t.a*vC.rgb*vC.a,1.);}`;
+precision highp float;in vec2 vQ;in vec4 vC;in float vF;in vec3 vA,vB;uniform float uM,uLit;uniform vec3 uL,uF;uniform sampler2D uS,uN;out vec4 o;
+vec4 fr(sampler2D S,float i){return texture(S,(vec2(mod(i,6.),floor(i/6.))+clamp(vQ,.008,.992))/6.);}
+void main(){float i=floor(vF);vec4 t=mix(fr(uS,i),fr(uS,min(i+1.,35.)),vF-i);if(uM<.5){o=vec4(t.rgb*vC.rgb,t.a*vC.a);
+ if(uLit>.5){vec2 q=mix(fr(uN,i),fr(uN,min(i+1.,35.)),vF-i).xy*3.4-1.7;vec3 n=normalize(vA*q.x+vB*q.y+uF*sqrt(max(.05,1.-dot(q,q))));o.rgb*=.35+1.1*(dot(n,normalize(uL))*.5+.5);}} // v3.04: a bright side and a shade side
+ else o=vec4(t.rgb*t.a*vC.rgb*vC.a,1.);}`;
  const sh=(t,s)=>{const x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(x));return x};
  const p=gl.createProgram();gl.attachShader(p,sh(gl.VERTEX_SHADER,VS));gl.attachShader(p,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(p));
- for(const n of['uVP','uR','uU','uM','uS'])WFX.u[n]=gl.getUniformLocation(p,n);WFX.P=p;WFX.vao=gl.createVertexArray();gl.bindVertexArray(WFX.vao);
+ for(const n of['uVP','uR','uU','uM','uS','uN','uL','uF','uLit'])WFX.u[n]=gl.getUniformLocation(p,n);WFX.P=p;WFX.vao=gl.createVertexArray();gl.bindVertexArray(WFX.vao);
  const q=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,q);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,-1,1,1,-1,1,1]),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
  WFX.buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,WFX.buf);for(const[l,n,o]of[[1,4,0],[2,4,16],[3,2,32]]){gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,n,gl.FLOAT,false,40,o);gl.vertexAttribDivisor(l,1)}gl.bindVertexArray(null);
- for(const n of['fire','smoke'])txWait(txRetry(()=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>{const t=gl.createTexture();gl.activeTexture(gl.TEXTURE9);gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,i);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);for(const w of[gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,w,gl.CLAMP_TO_EDGE);gl.activeTexture(gl.TEXTURE0);ok(t)};i.onerror=()=>no(new Error('missing picture fx_'+n));i.src='tx/fx_'+n+'.webp'}),n).then(t=>{if(t)WFX.tex[n]=t}))}
+ for(const n of['fire','smoke','smoke_n'])txWait(txRetry(()=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>{const t=gl.createTexture();gl.activeTexture(gl.TEXTURE9);gl.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL,n==='smoke_n'?gl.NONE:gl.BROWSER_DEFAULT_WEBGL);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,i);gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL,gl.BROWSER_DEFAULT_WEBGL);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);for(const w of[gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,w,gl.CLAMP_TO_EDGE);gl.activeTexture(gl.TEXTURE0);ok(t)};i.onerror=()=>no(new Error('missing picture fx_'+n));i.src='tx/fx_'+n+(n==='smoke_n'?'.jpg':'.webp')}),n).then(t=>{if(t)WFX.tex[n]=t}))}
 function wfxDraw(){const A=WFX.a;if(!A.length||!WFX.P)return;const e=eye(),cam=[VP[0],VP[4],VP[8]],up=[VP[1],VP[5],VP[9]],nr=v=>{const l=Math.hypot(...v)||1;return v.map(x=>x/l)},R=nr(cam),U=nr(up);
- gl.useProgram(WFX.P);gl.uniformMatrix4fv(WFX.u.uVP,false,VP);gl.uniform3fv(WFX.u.uR,R);gl.uniform3fv(WFX.u.uU,U);gl.uniform1i(WFX.u.uS,9);gl.activeTexture(gl.TEXTURE9);gl.bindVertexArray(WFX.vao);gl.bindBuffer(gl.ARRAY_BUFFER,WFX.buf);
+ gl.useProgram(WFX.P);gl.uniformMatrix4fv(WFX.u.uVP,false,VP);gl.uniform3fv(WFX.u.uR,R);gl.uniform3fv(WFX.u.uU,U);gl.uniform1i(WFX.u.uS,9);const nt=WFX.tex.smoke_n,K=skyState(time);gl.activeTexture(gl.TEXTURE8);const o8=gl.getParameter(gl.TEXTURE_BINDING_2D);if(nt)gl.bindTexture(gl.TEXTURE_2D,nt);gl.uniform1i(WFX.u.uN,8);gl.uniform1f(WFX.u.uLit,nt?1:0);gl.uniform3f(WFX.u.uL,K.L[0],Math.max(.05,K.L[1]),K.L[2]);gl.uniform3fv(WFX.u.uF,[R[1]*U[2]-R[2]*U[1],R[2]*U[0]-R[0]*U[2],R[0]*U[1]-R[1]*U[0]]);gl.activeTexture(gl.TEXTURE9);gl.bindVertexArray(WFX.vao);gl.bindBuffer(gl.ARRAY_BUFFER,WFX.buf);
  const day=.2+.8*(EF.day??1),pass=k=>{const tx=WFX.tex[k?'fire':'smoke'];if(!tx)return;let n=0,a=WFX.arr;const ps=A.filter(p=>p.k===k);if(!k)ps.sort((p,q)=>((q.x-e[0])**2+(q.z-e[2])**2)-((p.x-e[0])**2+(p.z-e[2])**2));
   if(ps.length*10>a.length)a=WFX.arr=new Float32Array(ps.length*20);
   for(const p of ps){const l=p.t/p.t0,v=1-l,o=n++*10;a[o]=p.x;a[o+1]=p.y+gY(p.x,p.z);a[o+2]=p.z;a[o+3]=p.s0+(p.s1-p.s0)*(k?v:Math.sqrt(v));
@@ -93,7 +95,7 @@ function wfxDraw(){const A=WFX.a;if(!A.length||!WFX.P)return;const e=eye(),cam=[
    a[o+8]=(p.sd%1<.5?-1:1)*(1+(k?(p.sd-20)*.012:p.sd*.157));a[o+9]=k?30*((p.c&&p.c[3]||0)*l+v):v*35} // the flame has burnt out by frame 30
   if(!n)return;gl.bindTexture(gl.TEXTURE_2D,tx);gl.bufferData(gl.ARRAY_BUFFER,a.subarray(0,n*10),gl.DYNAMIC_DRAW);gl.uniform1f(WFX.u.uM,k);gl.drawArraysInstanced(gl.TRIANGLES,0,6,n)};
  gl.enable(gl.BLEND);gl.depthMask(false);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);pass(0);gl.blendFunc(gl.ONE,gl.ONE);pass(1);
- gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.disable(gl.BLEND);gl.depthMask(true);gl.bindVertexArray(null);gl.activeTexture(gl.TEXTURE0);gl.useProgram(prog)}
+ gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.disable(gl.BLEND);gl.depthMask(true);gl.bindVertexArray(null);gl.activeTexture(gl.TEXTURE8);gl.bindTexture(gl.TEXTURE_2D,o8);gl.activeTexture(gl.TEXTURE0);gl.useProgram(prog)}
 let wfxLast=0;const wrNear=(x,z,r)=>(x-P.x)**2+(z-P.z)**2<r*r;
 const _wfxFlush=flush;flush=function(L,tr,scr=false){_wfxFlush(L,tr,scr);if(L!==''||!tr||scr)return;const now=performance.now(),rdt=wfxLast?Math.min(.1,(now-wfxLast)/1000):0;wfxLast=now;
  if(!paused&&grid){wfxLive(rdt);wfxStep(rdt)}wfxDraw()};
