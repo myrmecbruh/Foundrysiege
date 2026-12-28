@@ -80,8 +80,8 @@ const srv=http.createServer((q,r)=>{let u=decodeURIComponent(q.url.split('?')[0]
   for(const b of blds.filter(b=>b.t==='belt'))remove(b);run(.5);log('HQ stock after removing belts '+JSON.stringify({fe:inv.fe,cu:inv.cu}));
   const key=l=>l[1]*LW+l[0],out2=p=>[portLane(as,p)[0]+DX[p.face],portLane(as,p)[1]+DY[p.face]],I=as.fx.ins;
   // which smelter feeds which input: try both pairings
-  const SMR=[sm,sm2].filter(Boolean).flatMap(runKeys); // keep the way into both smelters open
-  let paired=false;for(const[a1,a2]of[[0,1],[1,0]]){const keep=blds.length;RES=new Set([key(portLane(as,I[a2])),key(out2(I[a2])),key(outLane(as)),...SMR]);const ok1=route(outLane(sm),toPort(as,I[a1]),'plates smelter 1 → assembler');RES=new Set([key(outLane(as)),...SMR]);const ok2=sm2&&route(outLane(sm2),toPort(as,I[a2]),'plates smelter 2 → assembler');RES=new Set();if(ok1&&ok2){paired=true;break}fail=Math.max(0,fail-(ok1?0:1)-(ok2?0:1));for(const b of blds.filter(b=>b.t==='belt'))remove(b)}
+  const SMR=[sm,sm2].filter(Boolean).flatMap(runKeys); // keep the way into both smelters open, and (below) the second one's output, or the first belt can run across it
+  let paired=false;for(const[a1,a2]of[[0,1],[1,0]]){const keep=blds.length;RES=new Set([key(portLane(as,I[a2])),key(out2(I[a2])),key(outLane(as)),...(sm2?[key(so2)]:[]),...SMR]);const ok1=route(outLane(sm),toPort(as,I[a1]),'plates smelter 1 → assembler');RES=new Set([key(outLane(as)),...SMR]);const ok2=sm2&&route(outLane(sm2),toPort(as,I[a2]),'plates smelter 2 → assembler');RES=new Set();if(ok1&&ok2){paired=true;break}fail=Math.max(0,fail-(ok1?0:1)-(ok2?0:1));for(const b of blds.filter(b=>b.t==='belt'))remove(b)}
   if(!paired){fail++;log('FAIL plates belts')}RES=new Set(SMR);route(outLane(as),toHQ,'ammo belt to HQ');
   // iron to the nearer smelter, copper to the other
   const near=(m,a,c)=>Math.hypot(m.cx-a.cx,m.cy-a.cy)<=Math.hypot(m.cx-c.cx,m.cy-c.cy);const[si,sc]=sm2&&!near(m1,sm,sm2)?[sm2,sm]:[sm,sm2];

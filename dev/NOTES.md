@@ -1270,3 +1270,8 @@ Every picture was checked for normal and shine maps; the gaps worth filling are 
 - The Mender is still `repair` in the code. Kits of three slots in older saves and wrecks are cut to two in svApply (wldOld); blueprints go through bpUpgrade.
 - The old kit's meshes stay unused inside 31-textured-data.js and 59-wreck-data.js (their entries are gone), its pictures are deleted.
 - Looks: models/welder/README.md. Test: node dev/welder-test.js . [picture prefix].
+
+## Test fixes after v3.08 (no change to the game)
+- tutorial-test.js: the first plates belt could run across the second smelter's output (maps 101 and 115: "start lane blocked"). That lane is now kept free.
+- sound-world-test.js fight: the gun check waits for the gun to rise out of its frame (v3.03), and "new fabricator" is checked with Options > Game > Fabricators everywhere off, because raids add none while it is on (v2.71).
+- In the cloud container run at most two browser tests at a time. With more, memory runs out and the page crashes, or shaders fail with an empty "Error" in sh(). That is not a fault in the game.
