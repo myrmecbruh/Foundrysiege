@@ -1292,7 +1292,7 @@ Every picture was checked for normal and shine maps; the gaps worth filling are 
 ## Slot sizes on drones' backs (v3.11)
 [gospel] (user, Dec 28, on a card): small = a module of 1 block, medium = up to 4, large = up to 8, and the Welder (3 blocks) on the Pig only for now.
 - BKS and the fifth number of each deck in BK_AT (js/99-backs.js). bkFits compares it with MOD[k].v.length, so a module that changes shape changes slot by itself; bkNote writes the line in its description.
-- Which kinds work on a drone at all stays BKM. Don't add kinds without asking the user.
+- Every module may go on a drone if it fits, except power hookup, input and output [gospel] (Dec 28).
 - Drones saved with a module that no longer fits lose it on loading; its parts go to the HQ.
 - Tests: dev/backs-test.js, dev/welder-test.js (its drone is a Pig now).
 
@@ -1300,7 +1300,7 @@ Every picture was checked for normal and shine maps; the gaps worth filling are 
 Picked by the user from old, current and touch-up side by side. models/welder/scripts/weld_bake.py now bakes without Blender's margin and adds its own (`edge`): with several objects in one picture, the margin of one part was painted over the islands of the part before it (red specks on the Mender's foot). Bake with res=1536 mar=.002.
 - [gospel] (user, Dec 28): "Clear stuff like this with me first next time". Refits and touch-ups of models are shown before release too.
 
-## Relay, radar, armour and flamethrower on drones (v3.13)
+## Relay, radar, armour and flamethrower on drones (v3.14)
 [gospel] (user, Dec 28): "All modules should be allowed if they have space". These five can work as in a frame; power hookup, input and output never go on a drone [gospel] (Dec 28): drones charge without a cable, and claws do the ports' work.
 - js/99-backs-frame.js: bkBody(d, 'net' or 'work') is a stand-in frame that sits where the drone is, so buildNets, pwSources, rdScan and frameUpd run the frames' own code on it. bkFrames lists them; loops over blds that should see drones' modules take [...blds, ...bkFrames(kind)].
 - A new module for drones: an entry in BKM (99-backs.js), its kind in BKF if frame code must run it, bkOn and bkSay for the panel, its light in bkPut. BKW: what a weapon shoots; d.mg counts it.
