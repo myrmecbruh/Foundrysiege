@@ -3,7 +3,7 @@ const {chromium}=require('playwright'),fs=require('fs'),path=require('path'),htt
 const T={'.html':'text/html','.js':'text/javascript','.css':'text/css','.webp':'image/webp'};
 const srv=http.createServer((q,r)=>{let u=q.url.split('?')[0];if(u==='/')u='/index.html';fs.readFile(path.join(dir,u),(e,d)=>{if(e){r.writeHead(404);r.end();return}r.writeHead(200,{'content-type':T[path.extname(u)]||'text/plain'});r.end(d)})}).listen(0,async()=>{
  const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});const ctx=await b.newContext({viewport:{width:1100,height:700}});const pg=await ctx.newPage();const errs=[];pg.on('pageerror',e=>errs.push(e.stack.split('\n').slice(0,3).join('|')));pg.on('console',m=>{if(m.type()==='error')errs.push(m.text())});
- const url=`http://localhost:${srv.address().port}/?all&built`;await pg.goto(url);await pg.waitForTimeout(500);await pg.evaluate(()=>localStorage.setItem('fs-tut','skip'));await pg.reload();await pg.waitForTimeout(500);await pg.click('#go');await pg.waitForTimeout(500);
+ const url=`http://localhost:${srv.address().port}/?all&built`;pg.setDefaultTimeout(120000);await pg.goto(url);await pg.waitForTimeout(500);await pg.evaluate(()=>localStorage.setItem('fs-tut','skip'));await pg.reload();await pg.waitForTimeout(500);await pg.click('#go');await pg.waitForTimeout(500);
  const r=await pg.evaluate(()=>{paused=true;const out=[];tier=3;for(const k of PARTS.concat(['am','fe','cu','ic']))inv[k]=9000;P.x=-50*S;P.z=-50*S;
   const spot=(t,d)=>{for(let a=0;a<900;a++){const rr=9+(a/30|0),x=hq.cx+Math.round(Math.cos(a*.9)*rr),y=hq.cy+Math.round(Math.sin(a*.9)*rr);P.x=-50*S;const f=place(t,x,y,d,true);if(f)return f}return null};
   const build=f=>{f.ghost=0;f.paid=1;f.hp=f.mhp;for(const m of f.mods){m.ghost=0;m.paid=1;m.hp=modMax(m)}frameCalc(f)};
@@ -12,7 +12,7 @@ const srv=http.createServer((q,r)=>{let u=q.url.split('?')[0];if(u==='/')u='/ind
   const fit=(f,k)=>{const[nx,ny,nz]=fdim(f);for(const o of MOD[k].or)for(let x=0;x<nx;x++)for(let y=0;y<ny;y++)for(let z=0;z<nz;z++){const vx=o.map(v=>[v[0]+x,v[1]+y,v[2]+z]);let face=-1;if(MOD[k].rule==='port'){const fs=portFaces(f,vx[0]);face=fs.length?fs[0]:-1}if(k==='fan')face=fanFace(f,vx);if(!modFit(f,k,vx,face)){f.mods.push({k,vx,face,ghost:0,paid:1,wp:0,p:0,hp:0});f.mods[f.mods.length-1].hp=modMax(f.mods[f.mods.length-1]);frameCalc(f);return true}}return false};
   out.push('fit store '+fit(src,'store')+' armor '+fit(src,'armor'));src.fin='io';src.fout='fe';frameCalc(src);
   // save via the panel button
-  sel=src;infoB=src;lastInfo='';renderInfo();const btn=[...document.querySelectorAll('#info button')].find(x=>x.textContent.includes('Save as blueprint'));out.push('save button '+!!btn);btn&&btn.click();
+  sel=src;infoB=src;lastInfo='';renderInfo();const btn=[...document.querySelectorAll('#info button')].find(x=>x.textContent.trim()==='Blueprint');out.push('save button '+!!btn);btn&&btn.click();
   out.push('BPS '+BPS.length+' tool '+tool+' name '+(BPS[0]&&BPS[0].name)+' list visible '+(getComputedStyle(document.getElementById('bpl')).display));
   const key=tool,canonOf=f=>{const map=bpCanon(f);return JSON.stringify(f.mods.map(m=>[m.k,m.vx.map(v=>map.get(v.join())),m.face>=0&&m.face<4&&MOD[m.k].rule==='port'?['front','back','right','left'].find(d=>cdir(f,d)===m.face):null]).sort())};
   const ref=canonOf(src);

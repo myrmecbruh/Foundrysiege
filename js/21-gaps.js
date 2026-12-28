@@ -42,7 +42,7 @@ const _frameUpd=frameUpd;frameUpd=function(b,dt){const F=b.fx,saved=pf;const gat
 // ---------- power networks ----------
 // nodes: the HQ (reach 14 m), every frame's power hookup and relays. Relays link anything within 12 m; hookups link to hookups within 3 m (touching frames); parts of one frame are linked.
 let pnets=[],pnetT=0;const RELAY_R=12,HQ_R=34,relR=m=>m&&m.up?RELAY_R*2:RELAY_R/* a power cell doubles a relay's reach, both ways: 98-upgrades.js */; // the HQ powers everything within 34 m, so the guaranteed starting nodes (~30 m) work without poles
-let bkFrames=()=>[]; // drones with modules, each as a stand-in frame: 99-backs-frame.js
+let bkFrames=()=>[],bkSize=()=>1; // drones with modules, each as a stand-in frame: 99-backs-frame.js
 function buildNets(){const nodes=[{hq:1,p:[hq.cx*S,hq.cy*S]}];for(const b of[...blds,...bkFrames('net')]){if(!b.mods||b.ghost||b.dead)continue;const live=b.mods.filter(m=>!m.ghost&&!m.ko);for(const m of live)if(m.k==='power'||m.k==='relay'){const w=slotW(b,m.vx[0]);nodes.push({b,m,relay:m.k==='relay',r:relR(m),p:[w[0],w[2]],y:w[1]})}}
  const par=nodes.map((_,i)=>i),f=i=>par[i]===i?i:(par[i]=f(par[i])),u=(a,c)=>{par[f(a)]=f(c)};pnLinks=[];
  for(let i=0;i<nodes.length;i++)for(let j=i+1;j<nodes.length;j++){const A=nodes[i],B=nodes[j],d=Math.hypot(A.p[0]-B.p[0],A.p[1]-B.p[1]);let ok=false;
@@ -69,7 +69,7 @@ const _setTool3=setTool;setTool=function(t){_setTool3(t);poBtn.classList.toggle(
 for(const t in tbs){const e=tbs[t].querySelector('.k');if(DEF[t])e.innerHTML=costStr(DEF[t].cost)}poBtn.querySelector('.k').innerHTML=costStr(DEF.pole.cost);
 {const nm=tbs.asm&&tbs.asm.querySelector('div');if(nm)nm.textContent='Assembler'}
 const _framePanel=framePanel;framePanel=function(b){let h=_framePanel(b);if(b.ghost)return h;const L=t=>`<div class="lbl">${t}</div>`,F=b.fx;
- const N=b.net;h=(F.power?(N&&b.npf>0?`<div>${ic('pow')} network ${Math.round(N.sup)}/${Math.round(N.dem)} MW${N.cap?' · battery '+Math.round(N.stored)+'/'+N.cap+' MJ':''}${b.npf<1?' · <span style="color:#ffc24a">'+Math.round(b.npf*100)+'%</span>':''}</div>`:'<div style="color:#ff6b5a">'+pwDead(b)+'. Get within '+HQ_R+' m of the HQ, or chain relays '+RELAY_R+' m apart</div>'):'')+h;
+ const N=b.net;h=(F.power?(N&&b.npf>0?`<div>${ic('pow')} network ${Math.round(N.sup)}/${Math.round(N.dem)} MW${N.cap?' · battery '+Math.round(N.stored)+'/'+N.cap+' MJ':''}${b.npf<1?' · <span style="color:#ffc24a">'+Math.round(b.npf*100)+'%</span>':''}</div>`:''):'')+h;
  if(b.mods.some(m=>m.k==='arm'&&!m.ghost))h+=L('Assembler makes')+`<div class="seg" style="flex-wrap:wrap">`+REC.map((x,i)=>x.old&&i!==b.ar?'':`<button data-a="set" data-k="ar" data-v="${i}" class="${i===(b.ar||0)?'on':''}">${ic(x.out)} ${x.n}</button>`).join('')+`</div>`+(REC[b.ar||0].old?`<div>The ${REC[b.ar].old} makes ${IT[REC[b.ar].out].n.toLowerCase()} now. This assembler carries on until you change it.</div>`:'');
  if(F.sw)h+=L('Switch: run only when')+seg('sw',[['always','Always'],['notfull','Output not full'],['spare','Spare power'],['wave','During a wave']],b.sw);return h};
 const _setOpt=setOpt;setOpt=function(b,k,v){if(k==='ar'||k==='fu'){if(k==='ar'){if(REC[+v]?.old)return;b.ar=+v}else b.fu=v;for(const m of b.mods)m.p=0;frameCalc(b);return}_setOpt(b,k,v)};

@@ -14,13 +14,13 @@ const srv=http.createServer((q,r)=>{let u=decodeURIComponent(q.url.split('?')[0]
   await pg.goto(`http://localhost:${srv.address().port}/?all`,{waitUntil:'commit'});if(out){await pg.waitForSelector('#lchg');await pg.waitForTimeout(700);await pg.screenshot({path:out+s.n+'-0load.jpg',quality:80,type:'jpeg'})}
   await pg.waitForFunction(()=>!document.getElementById('load'),null,{timeout:180000});
   const step=async(n,f)=>{try{await pg.evaluate(f)}catch(e){errs.push(n+': '+e.message)}
-   const r=await pg.evaluate(()=>{const Q=['#hud .chip','#ctl button','.tutg','#goal','#mm','#thr','#fps','#vmb','#vml','#needs','#bpl','#info','#act','#hint','#bar','#tray','#bm','.toast','#vmw','#sndp','#mix','#dbg','#om .oc','#ov .card','#map .mpb','#map .mpk'],L=[],R=[];
+   const r=await pg.evaluate(()=>{const Q=['#hud .chip','#ctl button','.tutg','#goal','#mm','#thr','#fps','#vmb','#vml','#needs','#bpl','#info','#act','#hint','#bar','#hold','#thp','#ohb','#tray','#bm','.toast','#vmw','#sndp','#mix','#dbg','#om .oc','#ov .card','#map .mpb','#map .mpk'],L=[],R=[];
      const loc=e=>{const b=e.getBoundingClientRect(),u=SCR.ui;return SCR.rot?{left:b.top,right:b.bottom,top:SCR.pw-b.right,bottom:SCR.pw-b.left,width:b.height,height:b.width}:{left:b.left/u,right:b.right/u,top:b.top/u,bottom:b.bottom/u,width:b.width/u,height:b.height/u}};
      const vis=e=>{const c=getComputedStyle(e);return c.display!=='none'&&c.visibility!=='hidden'&&e.offsetWidth>0&&e.textContent.trim()+e.tagName!=='DIV'};
      const modal=[...document.querySelectorAll('#om,#ov,#map,#sndp,#mix')].find(e=>getComputedStyle(e).display!=='none');
      for(const q of Q)for(const e of document.querySelectorAll(q))if(vis(e)&&(!modal||modal.contains(e)||modal===e)){const b=loc(e);L.push([q+(e.id&&!q.startsWith('#'+e.id)?'#'+e.id:''),b,e])}
      for(let i=0;i<L.length;i++){const a=L[i][1];if(a.left<-1||a.top<-1||a.right>SCR.W+1||a.bottom>SCR.H+1)R.push('OFF '+L[i][0]+' '+[a.left,a.top,a.right,a.bottom].map(Math.round));
-      for(let j=i+1;j<L.length;j++){const c=L[j][1],x=Math.min(a.right,c.right)-Math.max(a.left,c.left),y=Math.min(a.bottom,c.bottom)-Math.max(a.top,c.top);if(x>1&&y>1&&!L[i][2].contains(L[j][2])&&!L[j][2].contains(L[i][2]))R.push('OVER '+L[i][0]+' × '+L[j][0]+' '+Math.round(x)+'x'+Math.round(y))}}
+      for(let j=i+1;j<L.length;j++){const c=L[j][1],x=Math.min(a.right,c.right)-Math.max(a.left,c.left),y=Math.min(a.bottom,c.bottom)-Math.max(a.top,c.top);if(/#vmb|#thp/.test(L[i][0]+L[j][0]))continue; /* lists that open on a tap and close with the next lie over the rest */if(x>1&&y>1&&!L[i][2].contains(L[j][2])&&!L[j][2].contains(L[i][2]))R.push('OVER '+L[i][0]+' × '+L[j][0]+' '+Math.round(x)+'x'+Math.round(y))}}
      const F={};for(const[,,e]of L)for(const t of[e,...e.querySelectorAll('*')]){if(![...t.childNodes].some(n=>n.nodeType===3&&n.data.trim())||!vis(t))continue;const z=SCR.ui;const f=parseFloat(getComputedStyle(t).fontSize)*z;if(f<11){const k=(t.closest('[id]')||t).id+' '+t.tagName+'.'+t.className+' '+f;F[k]=t.textContent.trim().slice(0,18)}
        if(getComputedStyle(t).overflow!=='visible'&&t.scrollWidth>t.clientWidth+1&&!/auto|scroll/.test(getComputedStyle(t).overflowX))R.push('CUT '+(t.closest('[id]')||t).id+' "'+t.textContent.trim().slice(0,30)+'"')}
      for(const k in F)R.push('SMALL '+k+' "'+F[k]+'"');
@@ -40,7 +40,12 @@ const srv=http.createServer((q,r)=>{let u=decodeURIComponent(q.url.split('?')[0]
   await step('7d-overhead-view',()=>{viewSet('power');draw();draw()});
   await step('8build',()=>{viewSet('');ohEnd();nt();sel=null;setTool('module');bmOpen();bm.fam=2;bm.lock=true;bmDraw();draw()});
   await step('9module',()=>{bmClose();setTool('module');draw()});
-  for(const[n,i]of[['belts',0],['frames',1],['structure',2]])await step('9b-'+n,`setTool('gun');TG.G[${i}].b.click();draw()`);
+  await step('9b-belts',()=>{setTool('gun');TG.G[0].b.click();draw()});
+  await step('9b-frames',()=>{setTool('fr4');draw()});await step('9b-structure',()=>{setTool('stfloor');draw()});
+  await step('9c-view',()=>{setTool('gun');$('bVw').click();draw()});await step('9d-threat',()=>{$('thr').click();draw()});
+  for(const k of['Ports','Parts'])await step('9e-'+k,`muPop('');P.x=_f.cx*S;P.z=_f.cy*S+7;sel=_f;draw();$('info').querySelector('[data-mt=${k}]').click();draw()`);
+  for(const k of['Craft','Stock','Hammer','Gear'])await step('9f-'+k,`P.x=hq.cx*S;P.z=(hq.cy+4)*S;sel=hq;draw();$('info').querySelector('[data-mt=${k}]').click();draw()`);
+  await step('9g-ghost',()=>{const g=blds.find(b=>b.ghost&&b.mods);P.x=g.cx*S;P.z=g.cy*S+7;sel=g;draw()});await step('9h-off',()=>{sel=null;draw()});
   await step('10blueprints',()=>{bpAddFrom(_f);bpAddFrom(_f);bpBtn.click();draw()});
   await step('11sound',()=>{setTool('gun');$('bV').click();draw()});
   await step('12mixer',()=>{$('bV').click();mixToggle();draw()});

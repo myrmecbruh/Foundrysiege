@@ -25,7 +25,7 @@ const srv=http.createServer((q,r)=>{let u=decodeURIComponent(q.url.split('?')[0]
   // a drill digs whatever deposit it stands on
   o.dig={};const nd=nodes.find(n=>{const q=ore.get(n[1]*W+n[0]);return q&&!grid.get(n[1]*W+n[0])});const save=ore.get(nd[1]*W+nd[0]);let mi=null;for(const k of RAWS){ore.set(nd[1]*W+nd[0],{t:k,a:3000});if(!mi){mi=place('miner',nd[0],nd[1],0,true);mi.ghost=0;for(const m of mi.mods){m.ghost=0;m.paid=1}}frameCalc(mi);mi.st={};run(mi,2.2);o.dig[k]=mi.st[k]||0}ore.set(nd[1]*W+nd[0],save);remove(mi);
   // HQ takes them; the stock list only shows what you have
-  inv.steel=0;const h0=hqPanel();inv.steel=5;inv.sap=3;o.hq=[/Steel/.test(h0.split('Workbench')[0]),/alt="Steel"/.test(hqPanel()),/alt="Sap"/.test(hqPanel())];
+  inv.steel=0;const h0=hqPanel();inv.steel=5;inv.sap=3;o.hq=[/Steel/.test(h0.split('data-tab="Stock"')[1]),/alt="Steel"/.test(hqPanel()),/alt="Sap"/.test(hqPanel())];
   // save and load, blueprint settings
   setOpt(sm,'fu','steel');sm.st={steel:3};const at=[sm.x,sm.y],sv=JSON.stringify(svMake());svApply(JSON.parse(sv));const s2=cellB(...at);window.sm=s2;o.save=[s2.fu,s2.st.steel,inv.steel];o.bp=BP_SET.includes('fu');o.name=bpSuggest({m:s2.mods.map(m=>[m.k]),set:{fu:'steel'}},'');
   const old=JSON.parse(sv);for(const q of old.world.blds)if(q&&q.fu)delete q.fu;svApply(old);const s3=cellB(...at);s3.st={io:3};let e=0;try{frameCalc(s3);run(s3,8.2)}catch(x){e=x.message}o.oldsave=[s3.st.fe||0,e];window.sm=s3;setOpt(s3,'fu','steel');
