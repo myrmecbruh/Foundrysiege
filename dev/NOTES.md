@@ -2,6 +2,13 @@
 
 Artifact slug fc47b8e4-19d6-4bed-af27-534911be4e1f. Bump the version in index.html (welcome card) on every publish. Standing approval to republish.
 
+## v3.15: a memory budget for phones
+- User: "Can you dynamically allocate max memory? So different browsers on different phones just stay under the limit?" No browser tells a page its limit, and Safari and Firefox don't even tell the phone's memory (navigator.deviceMemory: Chrome only). So js/00-memory.js counts (MEM.used) and keeps under MEM.cap. All numbers are guesses to be tuned: 850 MB where the phone says nothing, 600 / 800 / 1000 by deviceMemory, never under 560 (about what remains when everything is as small as it gets).
+- Over the cap, once a second (MEM.room): sets not drawn for 20 s are deleted, then sounds not heard for 90 s, then the biggest pictures are halved on the card from their own mipmaps (MEM.half, not under 256).
+- Learning: localStorage fs-mem is marked "in view" every second and unmarked on pagehide or when hidden. Marked less than two minutes ago at the start = the browser closed the page: cap = 85% of what was used. 600 good seconds give 5% back; after two sudden ends it stays under 90% of what failed.
+- RULES: a set can now vanish at any time between two frames. Ask txOK(key) / rgPics / dpReady every frame, never keep the textures themselves, and don't test TXR.tex.x directly unless x is in TX_KEEP. Pictures loaded in another way: MEM.add(id, get, free), free = null if they can only be made smaller. A sound can be missing: sndMake asks for it again.
+- MEM.base (260) stands for the program and the world; check with dev/phone-memory.js, which prints the budget too. Test: node dev/memory-test.js . | ?mem=600 forces a budget on any device; the Debug panel shows the count.
+
 ## v3.13: phone memory (user's iPhone reloaded a few seconds after the opening)
 - Cause, measured on an emulated iPhone 13: all held back pictures loaded within 13 s of the opening's end: pictures 529 to 1143 MB, everything 1121 to 1842 MB. Now about 970 MB in play.
 - On phones every `txSet` is lazy: stored in TXL.j, fetched by txWant when txOK or txDraw first asks for it. So always ask `txOK(key)` before using TXR.tex[key]; a set that uses another set's pictures must say so in TXL.of (as js/99-popup.js does).
@@ -1314,3 +1321,29 @@ Picked by the user from old, current and touch-up side by side. models/welder/sc
 - Armour on a drone takes the whole hit until it breaks (cwHurt), the Zapper or a Welder mends it (bkWorn).
 - [slop]: no cable is drawn to a drone's relay, a drone's flamethrower holds 20 resin fuel, radar is blind under a roof.
 - Test: dev/backs-frame-test.js . [picture prefix].
+
+## Every module on a drone, storages, outputs first (v3.16)
+[gospel] (user, Dec 28): all modules may go on a drone if they fit; "The drone counts as their frame"; press and drawer need no parking; no power hookup, input or output; "belts should be off limits to drones. They can access resources waiting in storages"; "outputs get priority over drones when it comes to moving resources".
+- js/99-backs-work.js: press, drawer and cell charger turn the load into something else while it drives (d.ld.q = what lies in the claws half done, d.pr = what a press makes on a Route); drill parks at the ore (job 'mine', or where a Go there points at an ore); Storage bay +4 visible items (cwT().cap); Drone bay's collector lands on its Pig; cell socket keeps one charged cell for outside power range. BKX = modules that fit but have nothing to work with, BKNO = why ports and hookup don't go on.
+- js/99-crew.js: cwFree(b, k, own) = what a drone may take from a machine. 0 while an output port moved something in the last 2 s (b._ot, set in frameUpd), else all but one. cwFrom picks the HQ or a storage (a machine with a Storage bay) for its own work; j.src is where a haul starts. Take from machines only through these.
+- [slop]: own work never takes what the storage's machine works with; the drill digs what the HQ has least of; the 2 s and the one item left; a press with two claws makes rods or gears, not armour plates (3 iron).
+- Test: dev/backs-work-test.js . [picture prefix] [modules].
+
+## Tracks, dust and worn paths (v3.17)
+[gospel] (user, Dec 28): "Add tracks and dust up for each drone, player, enemy, all moving things - as appropriate per movement method and terrain"; "high traffic kills grass/ground cover dynamically so we will see high traffic areas". Which mark, how deep, how long and every number are [slop].
+- js/99-tracks.js; its header says what a new mover needs. Enemies' feet and trails stay in 72-enemy-fx.js, and EF_GR there decides what each ground does for everybody. New there: EF_WET (no print in liquid, it splashes in the liquid's colour, lava spits embers) and no prints on hot Ember ground.
+- Tracks: TK_K has a line per drone (where its wheels are, width, metres a strip covers). A strip grows with the wheel, so no gap behind it. Players and friends leave a brushed band of cloth, never feet or wheels (anatomy stays ambiguous). The Decoy leaves small prints of its three feet, the collector blows dust outward while low.
+- Pictures: the four strips are place 3 of tx/fx_prints.webp, which was empty, so no new texture. models/enemy_fx: prints3.py (Blender), make_prints3.ps1 (Photoshop), pack_prints.py.
+- Wear: WR.m, a byte per square metre and chunk, only where something went. Plants shrink and go one by one (wrKeeps in floraCull), the soil turns packed and pale through the fourth channel of the splat map (1 = untouched); the ground seen from above (gcTick) redraws the 12 m blocks that changed. Saved as world.wear. WR.BACK = seconds per step of growing back, 0 = never.
+- Looks only, worked out in every browser by itself: nothing goes over the net.
+- Test and pictures: node dev/tracks-test.js . [prefix] [check,soil,sap,shell,quartz,salt,lode,ember,path,dust,player]; PHONE=1 for the phones' ground.
+
+## Cleaner menus (v3.18)
+[gospel] (user, Dec 28): clean up the menus, research first; picked "All five screens" from the mockups (https://claude.ai/artifact/RH6U9jidRp4YLztfvbN1oP). Details not in the mockups are [slop].
+- js/99-menus.js; its header has the rules. Keep it the last UI script: it sorts what the others put in the toolbar, the panels and the pause menu.
+- Main screen: a new permanent chip or button needs a good reason. Materials show where they are spent, health only while hurt, View and Threat open a list (muPop).
+- Toolbar: six buttons. Tools of any other file end up in a hidden box; what is placed comes from the build menu (BM_FAM, bmTool) and shows its card (muHold) instead of the bar.
+- Build menu: touch selects, Place or a second tap takes; a mouse click takes at once. Number keys: family, heading, piece, as before; Structures is 9.
+- Panels: framePanel, hqPanel and wrappers write HTML as before. muInfo sorts by heading (muTab); data-tab and data-foot choose a tab by hand. All tabs are in the page, the others hidden, and only changed parts are redrawn, so a list keeps its scroll. Drone panels are not touched.
+- Problems: vmWhy(b) feeds the strip on top. Don't add a second line about power to framePanel.
+- Tests: dev/menu-test.js, dev/ui-audit.js, dev/turn-test.js. ui-audit still reports the start card with Continue as too tall on small screens; it was before, too.

@@ -59,7 +59,7 @@ const srv=http.createServer((q,r)=>{let u=decodeURIComponent(q.url.split('?')[0]
   fitChips(m1,TUT_MODS,wantHQ(m1));G('fitted');build(m1,'miner modules');run(2);G('welded, npf '+m1.npf);
   route(outLane(m1),toHQ,'iron belt to HQ');for(let s=0;s<90&&tick()==='belt';s++)run(2);G('iron in HQ');expect('bp','after first belt');
   // ---- 10-12 blueprint copy on copper, belted to the HQ
-  panel(m1,'Save as blueprint');G('saved, tool '+tool);
+  panel(m1,'Blueprint');G('saved, tool '+tool);
   const bt=tool;let d2=wantHQ({cx:cuN[0]+.5,cy:cuN[1]+.5});const m2=place(bt,cuN[0],cuN[1],m1.d,true);if(!m2){fail++;log('FAIL blueprint copy not placed: '+canPlace(bt,cuN[0],cuN[1],m1.d))}
   else{build(m2,'copper miner');run(2);G('copper miner npf '+m2.npf);route(outLane(m2),toHQ,'copper belt to HQ');for(let s=0;s<90&&tick()==='belt2';s++)run(2)}expect('imp','after copper into HQ');
   goHQ();sel=infoB=hq;lastInfo='';renderInfo();clickImp();for(let s=0;s<60&&tick()==='imp';s++)run(1);G('Imp made, '+CW.L.map(d=>d.k)+', plates '+inv.fe+' '+inv.cu);expect('tuf','Imp made');
@@ -71,7 +71,7 @@ const srv=http.createServer((q,r)=>{let u=decodeURIComponent(q.url.split('?')[0]
   const sp=spot('fr5',dS,mid,(x,y)=>Math.hypot(x-hq.cx,y-hq.cy)<14&&Math.hypot(x-hq.cx,y-hq.cy)>8);const sm=place('fr5',sp[0],sp[1],dS,true);G('smelter frame at '+sp+' d'+dS);build(sm,'smelter frame');expect('smfit','smelter welded');
   clickChip('button[data-lay="smelter"]');G('laid out '+sm.mods.map(m=>m.k).join(','));build(sm,'smelter modules');run(2);G('smelter npf '+sm.npf);expect('sm2','smelter built');
   // second smelter: blueprint copy two tiles to the side
-  panel(sm,'Save as blueprint');const sbp=tool,side=(dS+1)%4;let sm2=null;for(const k of[2,-2,3,-3,4,-4]){sm2=place(sbp,sm.x+DX[side]*k,sm.y+DY[side]*k,sm.d,true);if(sm2)break}
+  panel(sm,'Blueprint');const sbp=tool,side=(dS+1)%4;let sm2=null;for(const k of[2,-2,3,-3,4,-4]){sm2=place(sbp,sm.x+DX[side]*k,sm.y+DY[side]*k,sm.d,true);if(sm2)break}
   if(!sm2){fail++;log('FAIL second smelter not placed')}else{build(sm2,'second smelter');run(2);G('second smelter npf '+sm2.npf)}expect('asf','two smelters');
   // ---- assembler in front of the two smelters
   const so=outLane(sm),so2=sm2?outLane(sm2):so,ap=spot('fr4',dS,[((so[0]+so2[0])>>2)+DX[dS]*3,((so[1]+so2[1])>>2)+DY[dS]*3],()=>true);const as=place('fr4',ap[0],ap[1],dS,true);G('assembler frame at '+ap);build(as,'assembler frame');expect('asfit','assembler welded');

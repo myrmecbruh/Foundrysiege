@@ -16,5 +16,5 @@ if(!CW_OFF){
  cwHurt=function(d,a){d.hit=.15;const m=(d.mods||[]).find(m=>isArm(m)&&!m.ghost&&!m.ko);if(!m){d.hp-=a;return}
   modHp(m);m.hp-=a;if(m.hp<=0){m.hp=0;m.ko=1;frameCalc(d);burst(d.x/S,d.z/S,STH*d.l+.8,12,'ko',5);toast(cwNm(d)+' has lost its armour: hold the Zapper on it to repair it',1)}}}
 // ---------- its panel: is it at work, and a word about it ----------
-function bkOn(d,m){if(m.ko)return false;if(m.k==='relay')return bkBody(d,'net').npf>0;return!!m.on||m.k==='battery'||m.k==='beacon'||isArm(m)}
-function bkSay(d,m){if(m.k==='relay')return bkOn(d,m)?' passes power on, '+relR(m)+' m around':' <span style="color:#ffc24a">no power in reach</span>';if(isArm(m))return' '+Math.ceil(modHp(m).hp)+'/'+modMax(m)+(m.ko?' <span style="color:#ffc24a">broken: hold the Zapper on it</span>':'');if(m.k==='radar')return m.on?' sees '+Math.round((m.r||RD.r0)*S/10)*10+' m':' blind';return''}
+let bkOn=(d,m)=>{if(m.ko)return false;if(m.k==='relay')return bkBody(d,'net').npf>0;return!!m.on||m.k==='battery'||m.k==='beacon'||isArm(m)};
+let bkSay=(d,m)=>{if(m.k==='relay')return bkOn(d,m)?' passes power on, '+relR(m)+' m around':' <span style="color:#ffc24a">no power in reach</span>';if(isArm(m))return' '+Math.ceil(modHp(m).hp)+'/'+modMax(m)+(m.ko?' <span style="color:#ffc24a">broken: hold the Zapper on it</span>':'');if(m.k==='radar')return m.on?' sees '+Math.round((m.r||RD.r0)*S/10)*10+' m':' blind';return''};

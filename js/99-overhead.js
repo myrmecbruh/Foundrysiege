@@ -69,13 +69,13 @@ const OH_KEYS=[['q','Overhead view'],['pageup','Storey up (overhead)'],['pagedow
 // 0 to 8, then all. Up from the ground goes one past the highest storey in use, so a new one can be started
 function ohLev(d){if(!OH.want)return;const top=Math.min(8,1+STR.L.reduce((a,p)=>Math.max(a,p.l),0));let l=OH.l>8?(d<0?top:9):OH.l+d;if(l>top)l=9;OH.l=Math.max(0,l);STR.z=0;if(STT[tool])stHint();ohUI()}
 addEventListener('keydown',e=>{if(!started||e.repeat||e.target&&e.target.tagName==='INPUT'||bm.open||OM.open)return;const k=e.key.toLowerCase();if(k==='q'&&ohOK()&&!MP.open&&!BP.want)ohGo(!OH.want);else if(OH.on&&(k==='pageup'||k==='pagedown')){e.preventDefault();ohLev(k==='pageup'?1:-1)}});
-// ---------- buttons under the views ----------
-const ohEl=document.createElement('div');ohEl.id='ohb';ohEl.innerHTML='<button data-oh="go" title="">Overhead</button><div class="ohl" role="group" aria-label="Storey"><button data-oh="-1" aria-label="Storey down">▼</button><span></span><button data-oh="1" aria-label="Storey up">▲</button></div>';
-vmEl.insertBefore(ohEl,vmEl.lastChild);const ohBt=ohEl.firstChild; // on a phone it sits beside the menu buttons: under the views it would push their legend into the toolbar
-ohBt.addEventListener('click',e=>{e.stopPropagation();ohBt.blur();ohGo(!OH.want)});addEventListener('resize',()=>ohUI());
-ohEl.addEventListener('click',e=>{e.stopPropagation();const b=e.target.closest('button');if(!b)return;b.blur();ohLev(+b.dataset.oh)});
+// ---------- a line in the View list, and the storey buttons beside the minimap while it is on ----------
+const ohBt=document.createElement('button'),ohSt=document.createElement('div');ohBt.dataset.oh='go';ohBt.textContent='Overhead';vmEl.append(ohBt);
+ohSt.id='ohb';ohSt.setAttribute('role','group');ohSt.setAttribute('aria-label','Storey');ohSt.innerHTML='<button data-oh="1" aria-label="Storey up">▲</button><span></span><button data-oh="-1" aria-label="Storey down">▼</button>';document.body.append(ohSt);
+ohBt.addEventListener('click',e=>{e.stopPropagation();ohBt.blur();muPop('');ohGo(!OH.want)});addEventListener('resize',()=>ohUI());
+ohSt.addEventListener('click',e=>{e.stopPropagation();const b=e.target.closest('button');if(!b)return;b.blur();ohLev(+b.dataset.oh)});
 function ohUI(){const ok=ohOK();if(ok!==OH.ok){OH.ok=ok;const g=KEYS.find(q=>q[0]==='Base')[1];for(const k of OH_KEYS){const i=g.findIndex(q=>q[0]===k[0]);if(ok&&i<0){g.push(k);KEY_ALL.add(k[0])}else if(!ok&&i>=0){g.splice(i,1);KEY_ALL.delete(k[0])}}}
- const b=ohBt,to=SCR.ph?$('ctl'):ohEl;if(b.parentNode!==to)to.prepend(b);b.textContent=SCR.ph?'Top':'Overhead';b.style.display=ok?'':'none';ohEl.style.display=ok&&(!SCR.ph||OH.want)?'':'none';b.classList.toggle('on',!!OH.want);b.setAttribute('aria-pressed',!!OH.want);b.title=`Build from above (${KL('q')})`;ohEl.lastChild.style.display=OH.want?'':'none';
- ohEl.querySelector('span').textContent=OH.l>8?'All':OH.l?'Fl. '+OH.l:'Ground';document.body.classList.toggle('oh',!!OH.on);if(started)uiPlace()}
+ const b=ohBt;b.style.display=ok?'':'none';ohSt.style.display=ok&&OH.want?'':'none';b.classList.toggle('on',!!OH.want);b.setAttribute('aria-pressed',!!OH.want);b.title=`Build from above (${KL('q')})`;
+ ohSt.querySelector('span').textContent=OH.l>8?'All':OH.l?'Fl. '+OH.l:'Ground';document.body.classList.toggle('oh',!!OH.on);if(started)uiPlace()}
 {const _h=hud;hud=function(){_h();if(ohOK()!==OH.ok)ohUI()}}
 ohUI();

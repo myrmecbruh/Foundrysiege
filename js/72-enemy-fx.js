@@ -49,18 +49,20 @@ function efPrints(SKY){if(!EF.n||!EF.tex.prints)return;gl.useProgram(EF.P);plSet
 const EF_GR={soil:{d:EF_DUST,n:1,c:EF_SOIL,p:1,snd:'soil'},
  sap:{d:[.46,.38,.22],n:.45,c:[.19,.13,.07],p:1,x:'spore',snd:'moss'},shell:{d:[.9,.84,.72],n:1.5,c:[.62,.57,.47],p:1,snd:'grit'},quartz:{d:[.72,.78,.72],n:.3,c:[.5,.68,.62],m:'hfx_sliver',mn:2,p:.45,x:'glint',snd:'glass'},
  salt:{d:[.95,.88,.84],n:.8,c:[.8,.72,.68],m:'hfx_stone',mn:3,p:.8,snd:'crust'},brine:{d:[.8,.76,.8],n:0,c:null,p:0,x:'splash',snd:'splash'},lode:{d:[.26,.23,.28],n:.6,c:[.1,.09,.11],m:'hfx_sliver',mn:2,p:.8,x:'filings',snd:'grit'},
- ember:{d:[.34,.3,.28],n:1.25,c:[.12,.1,.09],p:.9,snd:'ash'},hot:{d:[.34,.3,.28],n:1,c:[.12,.1,.09],p:.7,x:'ember',snd:'ash'},
+ ember:{d:[.34,.3,.28],n:1.25,c:[.12,.1,.09],p:.9,snd:'ash'},hot:{d:[.34,.3,.28],n:1,c:[.12,.1,.09],p:0,x:'ember',snd:'ash'},
  io:{d:[.55,.33,.22],n:1,c:[.26,.15,.1],p:1,snd:'grit'},co:{d:[.5,.46,.32],n:1,c:[.25,.23,.16],p:1,snd:'grit'},coal:{d:[.16,.15,.15],n:1.3,c:[.09,.085,.08],p:.9,snd:'ash'}};
+// liquid a foot or wheel goes through (WLQ, 01-water.js): no print, it splashes. sc its colour; lava spits embers instead
+const EF_WET=[null,[.55,.72,.6],[.8,.84,.8],[.6,.8,.84],[.86,.74,.7],[.12,.1,.14]].map(c=>c&&{d:c,n:0,c:null,p:0,x:'splash',sc:c,snd:'splash'}).concat({d:[.34,.3,.28],n:0,c:null,p:0,x:'ember',snd:'ash'});
 const EF_RG=[null,'sap','shell','quartz','salt','lode','ember'];
 // the ground at a place in metres: a deposit within reach first, then the region, else the plain soil
-function efGround(x,z){const X=x/S,Y=z/S,i=Math.floor(X),j=Math.floor(Y);for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){const o=ore.get((j+b)*W+i+a);if(o&&EF_GR[o.t])return EF_GR[o.t]}
+function efGround(x,z){if(rgLiq(x,z)>.06){const w=EF_WET[rgLiqR(Math.floor(x/S),Math.floor(z/S))||1];if(w)return w}const X=x/S,Y=z/S,i=Math.floor(X),j=Math.floor(Y);for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){const o=ore.get((j+b)*W+i+a);if(o&&EF_GR[o.t])return EF_GR[o.t]}
  const t=RG.on?rgMain(X,Y):0;return t===4&&rgPool(X,Y)?EF_GR.brine:t===6&&rgHot(X,Y)>.58?EF_GR.hot:EF_GR[EF_RG[t]]||EF_GR.soil}
 // something heavy or light (q 0..1) comes down at x, z: up = the foot tears free again, less of everything
 function efStepFx(g,x,z,q,up){const k=(up?.4:1),s=.22+.8*q,v=(.6+1.6*q)*(up?.6:1),D=Math.hypot(x-P.x,z-P.z);let n=g.n*k*(.45+5.5*q);n=Math.floor(n+Math.random());
  if(n)efDust(x,z,n,s,v,.38+.17*q,g.d);if(g.c){let m=k*(.35+4*q);m=Math.floor(m+Math.random());if(m)efClods(x,z,m,.05+.5*q,1.5+1.1*q,g)}
  if(!g.x||D>45)return;const m=Math.floor(k*(1.2+6*q)*(D>25?.5:1)+Math.random());
  for(let i=0;i<m;i++){const a=Math.random()*6.283,w=efR(.3,1)*v,p=[x+Math.cos(a)*s*.5,.06,z+Math.sin(a)*s*.5];
-  if(g.x==='splash'){efSp('dust','st',p,[Math.cos(a)*w*1.4,efR(1.2,2.6)*(.6+q),Math.sin(a)*w*1.4],efR(.035,.07)*(1+q),[.86,.84,.9],.8,efR(.35,.6)*(1+.4*q),false,0,.4);if(i%3===0)efSp('kick','b',[p[0],s*.3,p[2]],[Math.cos(a)*w*.4,.3+.5*q,Math.sin(a)*w*.4],s*efR(.35,.6),[.86,.84,.9],.32,efR(.25,.45),false,1.3,2,0)}
+  if(g.x==='splash'){efSp('dust','st',p,[Math.cos(a)*w*1.4,efR(1.2,2.6)*(.6+q),Math.sin(a)*w*1.4],efR(.035,.07)*(1+q),g.sc||[.86,.84,.9],.8,efR(.35,.6)*(1+.4*q),false,0,.4);if(i%3===0)efSp('kick','b',[p[0],s*.3,p[2]],[Math.cos(a)*w*.4,.3+.5*q,Math.sin(a)*w*.4],s*efR(.35,.6),g.sc||[.86,.84,.9],.32,efR(.25,.45),false,1.3,2,0)}
   else if(g.x==='spore')efSp('spore','b',p,[Math.cos(a)*w*.5,efR(.15,.5),Math.sin(a)*w*.5],efR(.05,.11),[.62,.95,.55],.8,efR(1.4,2.8),true,.3,1.4);
   else if(g.x==='glint')efSp('spark','st',p,[Math.cos(a)*w,efR(.8,2)*(.6+q),Math.sin(a)*w],efR(.02,.045),[.7,1,.92],.8,efR(.25,.5),true,0,.6);
   else if(g.x==='filings')efSp('dust','b',p,[Math.cos(a)*w*.35,efR(.35,1),Math.sin(a)*w*.35],efR(.018,.04)*(1+q),[.2,.18,.23],1,efR(1.2,2.6),false,0,.9); // iron filings do not fall back at once here: the ground itself is magnetic
