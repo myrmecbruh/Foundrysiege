@@ -1386,3 +1386,9 @@ Picked by the user from old, current and touch-up side by side. models/welder/sc
 - Cost for 24 drones, measured in Chromium with its CPU slowed 6 times as a stand-in for a phone: springs 0.37 ms a frame, cannon-es 3.9 ms, Rapier 2.7 ms (and 1.6 MB more to load), before any machine or belt is a collider.
 - Known: at 20 m/s stopping in 6 m is 3.4 g, at 30 m/s it will be 7.7 g.
 - Test: node dev/ride-test.js .
+
+## Button flashes, standing drones, start sound (v3.25)
+- [gospel] (user, Dec 28): "add button flashes to tell player click was successful". js/99-menus.js, .bfl in style.css: one listener for all buttons, nothing to do for new ones.
+- A drone that nobody drives (cwRoll not called in a step) runs its speed down to 0 in js/99-ride.js. Before, what was left from rolling out stayed in d.v for ever, and the wheels and the motor sound with it.
+- u_start (acStart, js/51-sound-actions.js) waits until the opening is over.
+- Test: node dev/feedback-test.js .
