@@ -38,22 +38,37 @@ if opt.get('dev') != 'CPU':
 scn.cycles.use_denoising = False; scn.world = W_st; W_st.light_settings.distance = 4; used = [m for m in M.values()]
 
 
+MASK = [None]
+
+
+def edge(Q, m, n=10):       # the margin round the islands, only where nothing is: Blender's own margin of one part paints over the islands of the part before it
+    Q = Q.copy(); m = m.copy()
+    for _ in range(n):
+        s = np.zeros_like(Q); c = np.zeros(m.shape, np.float32)
+        for a, d in ((0, 1), (0, -1), (1, 1), (1, -1)): k = np.roll(m, d, a); s += np.roll(Q, d, a)*k[..., None]; c += k
+        g = ~m & (c > 0); Q[g] = s[g]/c[g][:, None]; m |= g
+    return Q
+
+
 def bake(nm, ty, spp, ms, **kw):
     im = bpy.data.images.new(nm, RES, RES, float_buffer=True, alpha=False); im.colorspace_settings.name = 'Non-Color'
     for m in ms: n = m.node_tree.nodes.get('BAKE') or m.node_tree.nodes.new('ShaderNodeTexImage'); n.name = 'BAKE'; n.image = im; m.node_tree.nodes.active = n
-    sel_(); scn.cycles.samples = spp; bpy.ops.object.bake(type=ty, margin=10, use_clear=False, **kw); Q = np.empty(RES*RES*4, np.float32); im.pixels.foreach_get(Q); np.save(D+nm+'.npy', Q.reshape(RES, RES, 4)[..., :3].astype(np.float16)); bpy.data.images.remove(im); print('RES baked', nm, flush=True)
+    sel_(); scn.cycles.samples = spp; bpy.ops.object.bake(type=ty, margin=0, use_clear=False, **kw); Q = np.empty(RES*RES*4, np.float32); im.pixels.foreach_get(Q); Q = Q.reshape(RES, RES, 4)[..., :3]
+    if nm == 'mask': MASK[0] = Q[..., 0] > .5
+    else: np.save(D+nm+'.npy', edge(Q, MASK[0]).astype(np.float16))
+    bpy.data.images.remove(im); print('RES baked', nm, flush=True)
 
 
-bake('normal', 'NORMAL', 8, used)
-for what, spp in (('col', 16), ('rough', 8), ('metal', 8), ('glow', 4)):
+for what, spp in (('mask', 1), ('col', 16), ('rough', 8), ('metal', 8), ('glow', 4)):
     for m in used:
         nt = m.node_tree; o = next(n for n in nt.nodes if n.type == 'OUTPUT_MATERIAL'); q = nt.nodes['Principled BSDF']; e = nt.nodes.get('EM') or nt.nodes.new('ShaderNodeEmission'); e.name = 'EM'
         for l in list(e.inputs[0].links): nt.links.remove(l)
-        if what == 'glow': v = float(m.name in GLOW); e.inputs[0].default_value = (v, v, v, 1)
+        if what in ('glow', 'mask'): v = float(what == 'mask' or m.name in GLOW); e.inputs[0].default_value = (v, v, v, 1)
         else:
             s = q.inputs[dict(col='Base Color', rough='Roughness', metal='Metallic')[what]]
             if s.links: nt.links.new(s.links[0].from_socket, e.inputs[0])
             else: v = s.default_value; e.inputs[0].default_value = tuple(v) if what == 'col' else (v, v, v, 1)
         nt.links.new(e.outputs[0], o.inputs[0])
     bake(what, 'EMIT', spp, used)
-bake('ao', 'AO', 64, used)
+for m in used: nt = m.node_tree; nt.links.new(nt.nodes['Principled BSDF'].outputs[0], next(n for n in nt.nodes if n.type == 'OUTPUT_MATERIAL').inputs[0])
+bake('normal', 'NORMAL', 8, used); bake('ao', 'AO', 64, used)
