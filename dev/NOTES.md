@@ -1322,7 +1322,14 @@ Picked by the user from old, current and touch-up side by side. models/welder/sc
 - [slop]: no cable is drawn to a drone's relay, a drone's flamethrower holds 20 resin fuel, radar is blind under a roof.
 - Test: dev/backs-frame-test.js . [picture prefix].
 
-## Tracks, dust and worn paths (v3.16)
+## Every module on a drone, storages, outputs first (v3.16)
+[gospel] (user, Dec 28): all modules may go on a drone if they fit; "The drone counts as their frame"; press and drawer need no parking; no power hookup, input or output; "belts should be off limits to drones. They can access resources waiting in storages"; "outputs get priority over drones when it comes to moving resources".
+- js/99-backs-work.js: press, drawer and cell charger turn the load into something else while it drives (d.ld.q = what lies in the claws half done, d.pr = what a press makes on a Route); drill parks at the ore (job 'mine', or where a Go there points at an ore); Storage bay +4 visible items (cwT().cap); Drone bay's collector lands on its Pig; cell socket keeps one charged cell for outside power range. BKX = modules that fit but have nothing to work with, BKNO = why ports and hookup don't go on.
+- js/99-crew.js: cwFree(b, k, own) = what a drone may take from a machine. 0 while an output port moved something in the last 2 s (b._ot, set in frameUpd), else all but one. cwFrom picks the HQ or a storage (a machine with a Storage bay) for its own work; j.src is where a haul starts. Take from machines only through these.
+- [slop]: own work never takes what the storage's machine works with; the drill digs what the HQ has least of; the 2 s and the one item left; a press with two claws makes rods or gears, not armour plates (3 iron).
+- Test: dev/backs-work-test.js . [picture prefix] [modules].
+
+## Tracks, dust and worn paths (v3.17)
 [gospel] (user, Dec 28): "Add tracks and dust up for each drone, player, enemy, all moving things - as appropriate per movement method and terrain"; "high traffic kills grass/ground cover dynamically so we will see high traffic areas". Which mark, how deep, how long and every number are [slop].
 - js/99-tracks.js; its header says what a new mover needs. Enemies' feet and trails stay in 72-enemy-fx.js, and EF_GR there decides what each ground does for everybody. New there: EF_WET (no print in liquid, it splashes in the liquid's colour, lava spits embers) and no prints on hot Ember ground.
 - Tracks: TK_K has a line per drone (where its wheels are, width, metres a strip covers). A strip grows with the wheel, so no gap behind it. Players and friends leave a brushed band of cloth, never feet or wheels (anatomy stays ambiguous). The Decoy leaves small prints of its three feet, the collector blows dust outward while low.
