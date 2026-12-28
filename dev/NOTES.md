@@ -1357,4 +1357,4 @@ Picked by the user from old, current and touch-up side by side. models/welder/sc
 - Older games (pwAdopt, js/98-unpowered.js): hookups are taken out, 2 wire and 1 iron each go to the HQ. Where a hookup had passed power on and something would go dark, it becomes a relay. Blueprints lose theirs in bpLoad.
 - The first cell of tx/icons.webp still shows the hookup; BM_ICON keeps its place. Its meshes stay unused in 31-textured-data.js and 59-wreck-data.js, its pictures are deleted.
 - Test: node dev/cable-tree-test.js . [picture prefix] (replaces hookup-test.js).
-- Failing before this change too: gases-test "nitrogen: 1.5 times as fast", load-test "no file lies there unused" (the wanderer files).
+- Failing before this change too: gases-test "nitrogen: 1.5 times as fast", load-test "no file lies there unused" (the wanderer files), sound-world-test "moving over the deck" and "inside the ship".
