@@ -1338,6 +1338,16 @@ Picked by the user from old, current and touch-up side by side. models/welder/sc
 - Looks only, worked out in every browser by itself: nothing goes over the net.
 - Test and pictures: node dev/tracks-test.js . [prefix] [check,soil,sap,shell,quartz,salt,lode,ember,path,dust,player]; PHONE=1 for the phones' ground.
 
+## Cleaner menus (v3.18)
+[gospel] (user, Dec 28): clean up the menus, research first; picked "All five screens" from the mockups (https://claude.ai/artifact/RH6U9jidRp4YLztfvbN1oP). Details not in the mockups are [slop].
+- js/99-menus.js; its header has the rules. Keep it the last UI script: it sorts what the others put in the toolbar, the panels and the pause menu.
+- Main screen: a new permanent chip or button needs a good reason. Materials show where they are spent, health only while hurt, View and Threat open a list (muPop).
+- Toolbar: six buttons. Tools of any other file end up in a hidden box; what is placed comes from the build menu (BM_FAM, bmTool) and shows its card (muHold) instead of the bar.
+- Build menu: touch selects, Place or a second tap takes; a mouse click takes at once. Number keys: family, heading, piece, as before; Structures is 9.
+- Panels: framePanel, hqPanel and wrappers write HTML as before. muInfo sorts by heading (muTab); data-tab and data-foot choose a tab by hand. All tabs are in the page, the others hidden, and only changed parts are redrawn, so a list keeps its scroll. Drone panels are not touched.
+- Problems: vmWhy(b) feeds the strip on top. Don't add a second line about power to framePanel.
+- Tests: dev/menu-test.js, dev/ui-audit.js, dev/turn-test.js. ui-audit still reports the start card with Continue as too tall on small screens; it was before, too.
+
 ## Power cables as a tree, no hookups (v3.19)
 [gospel] (user, Dec 28): "Remove power hookups from the game. Cables should now run from the Hammer or nearest Relay to the closest upper corner of frames needing power ... a branching tree of power cables from sources of power to the consuming frames being the 'leaves'." "Hammer" is read as the Anvil, the HQ. Reach is unchanged: HQ 34 m, relay 12 m (24 with a power cell).
 - buildNets (js/21-gaps.js): the HQ and the relays are joined by the shortest cables without rings; every frame with a module that takes or gives power (pwNeeds, pwLeaf) hangs on the nearest one. Frames conduct nothing, so a frame no longer passes power to its neighbour or from relay to relay. A new module that needs power needs `pow` above 0, or a place in pwNeeds.

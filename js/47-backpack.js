@@ -1,4 +1,4 @@
-// ---------- the backpack you can see (v1.44; v1.46: the zapper's claw fetches it and holds it by the bar on top): Tab or I, or tap the Pack chip ----------
+// ---------- the backpack you can see (v1.44; v1.46: the zapper's claw fetches it and holds it by the bar on top): Tab or I, or the Backpack button ----------
 // Meshes: 46-pack-data.js, pictures: tx/pack_*. Made in Blender with the zapper's kit (models/backpack: bp.py, bp_bake.py, bp_pack.py).
 // Purely mechanical: it swings up into view, two armoured doors open on side hinges driven by pistons, then the 5x4 bay rack slides out.
 // Each bay holds one stack (STACK items); the item pictures sit over the bays.
@@ -57,5 +57,4 @@ function bpAlone(){const a=BP.AT,W_=VW/VH,f=.5+.5*Math.min(1,W_/1.3);let M=zM(zT
  const r=_bpZ(T);if(ZP.pose==='carry'&&BP.v>.35&&ZP.R){bpPut(zM(ZP.R,BP.TOFF));txDraw()}else if(BP.el)BP.el.style.display='none';return r}}
 {const _bpW=zapWant;zapWant=function(now){return BP.v>0&&BP.ok?'carry':_bpW(now)}}
 addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(!started||e.repeat)return;if(k==='tab'||k==='i'){e.preventDefault();bpToggle()}else if(k==='escape'&&BP.want)bpToggle(0)});
-{const h=$('hPk');if(h){h.style.pointerEvents='auto';h.style.cursor='pointer';h.title='Backpack';h.addEventListener('click',e=>{e.stopPropagation();bpToggle()})}}
 try{if(gl&&TXR.P)bpInit()}catch(e){console.error('backpack model off:',e)}

@@ -56,7 +56,7 @@ const _bpPlace=place;place=function(t,x,y,d,quiet){const b=_bpPlace(t,x,y,d,quie
 // ghost preview: presets and blueprints draw as their frame with modules (not the old building models)
 let prevF=null;function prevFrame(t,x,y,d){if(prevF&&prevF.k===t+','+x+','+y+','+d)return prevF.b;const p=PRESET[t],b=mk(p.fr,x,y,d);frameInit(b,t);b.ghost=1;prevF={k:t+','+x+','+y+','+d,b};return b}
 // toolbar button: click to pick the current blueprint, click again for the next one
-const bpBtn=mkTool('Blueprint',()=>{if(!BPS.length){toast('No blueprints yet — Click a built frame and press “Save as blueprint”',1);return}
+const bpBtn=mkTool('Blueprints',()=>{if(!BPS.length){toast('No blueprints yet — Click a built frame and press “Blueprint”',1);return}
  if(tool.startsWith('bp')&&PRESET[tool]){const i=BPS.findIndex(x=>bpKey(x.id)===tool);bpCur=BPS[(i+1)%BPS.length].id}if(!PRESET[bpKey(bpCur)])bpCur=BPS[0].id;setTool(bpKey(bpCur))});
 const bpList=(()=>{const e=document.createElement('div');e.id='bpl';document.body.appendChild(e);return e})();
 function bpRefresh(){bpBtn.querySelector('.k').textContent=BPS.length?BPS.length+' saved':'none';
@@ -68,6 +68,6 @@ bpList.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')e.t
 bpList.addEventListener('change',e=>{const r=e.target.closest('.bprow');if(r&&e.target.dataset.b==='name')bpRename(+r.dataset.id,e.target.value)});
 const _bpSetTool=setTool;setTool=function(t){_bpSetTool(t);if(t.startsWith('bp')&&PRESET[t]){bpCur=+t.slice(2);$('hint').innerHTML=`${DEF[t].n} — ${costStr(DEF[t].cost)} · ${DEF[t].d}`}bpRefresh()};
 // frame panel: save the inspected frame as a blueprint
-const _bpFramePanel=framePanel;framePanel=function(b){let h=_bpFramePanel(b);if(b.ghost||!b.mods.length)return h;return h+`<div class="row"><button data-a="bpsave">Save as blueprint</button></div>`};
+const _bpFramePanel=framePanel;framePanel=function(b){let h=_bpFramePanel(b);if(b.ghost||!b.mods.length)return h;return h+`<div class="row"><button data-a="bpsave">Blueprint</button></div>`};
 $('info').addEventListener('click',e=>{const bt=e.target.closest('button');if(bt&&bt.dataset.a==='bpsave'&&infoB){const bp=bpAddFrom(infoB);if(bp)setTool(bpKey(bp.id))}});
 bpLoad();bpRefresh();

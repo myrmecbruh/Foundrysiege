@@ -94,12 +94,12 @@ function vmTags(L,max){L.sort((a,b)=>a.d-b.d);const put_=[];for(const l of L){if
 // ---------- buttons and legend ----------
 const vmEl=document.createElement('div'),vmLg=document.createElement('div');vmEl.id='vmb';vmLg.id='vml';document.body.append(vmEl,vmLg);
 vmEl.setAttribute('role','group');vmEl.setAttribute('aria-label','View');
-vmEl.innerHTML=VM_L.map(([k,n])=>`<button data-v="${k}">${n}</button>`).join('')+'<button data-v="next" class="vn"></button>';
-vmEl.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;b.blur();b.dataset.v==='next'?viewNext():viewSet(b.dataset.v)});
-function vmUI(){for(const b of vmEl.children){const on=b.dataset.v===VMD.m;b.classList.toggle('on',on||b.dataset.v==='next'&&!!VMD.m);if(b.dataset.v!=='next')b.setAttribute('aria-pressed',on)}
- vmEl.title='View ('+KL('v')+')';vmEl.lastChild.textContent='View: '+VM_L.find(v=>v[0]===VMD.m)[1];vmLegend()}
+vmEl.innerHTML=VM_L.map(([k,n])=>`<button data-v="${k}">${n}</button>`).join('');
+vmEl.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;b.blur();if('v'in b.dataset){viewSet(b.dataset.v);muPop('')}});
+function vmUI(){for(const b of vmEl.querySelectorAll('[data-v]')){const on=b.dataset.v===VMD.m;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)}
+ $('bVw').title='What the picture shows ('+KL('v')+' goes to the next)';vmLegend()}
 const vmRow=(c,l,n)=>`<div><i style="background:${VM_H[c]}"></i>${l}<b>${n}</b></div>`;
-function vmLegend(){const show=started&&!over;vmEl.style.display=show?'':'none';let h='';if(vmOn()){const c={good:0,warn:0,bad:0,idle:0,src:0};
+function vmLegend(){let h='';if(vmOn()){const c={good:0,warn:0,bad:0,idle:0,src:0};
   if(VMD.m==='power'){for(const b of blds){const v=b!==hq&&vmPower(b);if(v)c[v[0]]++}
    h='<h4>Power</h4>'+vmRow('src','Makes power',c.src)+vmRow('good','Powered',c.good)+(c.warn?vmRow('warn','Not enough power',c.warn):'')+vmRow('bad','No power',c.bad)+(c.idle?vmRow('idle','Switched off',c.idle):'');
    const N=pnets.filter(n=>n.sup>0||n.stored>0);N.sort((a,b)=>b.hq-a.hq);h+=N.slice(0,4).map((n,i)=>`<p>${n.hq?'HQ network':'Network '+(i+1)}: uses ${Math.round(n.dem)} of ${Math.round(n.sup)} MW${n.cap?', battery '+Math.round(n.stored)+'/'+n.cap+' MJ':''}</p>`).join('')}
