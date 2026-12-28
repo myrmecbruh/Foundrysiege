@@ -24,10 +24,10 @@ addEventListener('orientationchange',()=>{for(const t of[120,500])setTimeout(()=
 <!-- CHANGELOG: newest first, keep exactly 5, one short line each. Each new version adds its line on top and drops the bottom one. -->
 <ul id="lchg">
 <li><b>v3.14</b> More modules ride on drones: the relay on any drone with a slot, so power goes where it goes, and radar, armour, healing armour and flamethrower on the Pig. They work as in a frame</li>
+<li><b>v3.13</b> Phones: the game no longer takes twice the memory right after the opening, which could make it reload. Machines you haven't built yet load their pictures when you first need them, so a new one can appear a moment later.</li>
 <li><b>v3.12</b> The Small Battery has its dark steel back, and the Mender lost the stray red specks on its foot</li>
  <li><b>v3.11</b> Slot sizes on drones' backs: a small slot takes a module of 1 block, the Pig's medium one up to 4. So only the Pig can carry the Welder now; from smaller drones its parts are back at the HQ</li>
  <li><b>v3.10</b> A new mothership in the opening: a refinery wheel behind a great tug, with loading booms and freighters round its rim, black against the sun. The Hammer flies out of its hangar bay, and the mothership slips away into subspace</li>
- <li><b>v3.09</b> The battery is now the Small Battery, and it and the Mender take one block instead of two, in frames and on drones. Those you have shrink by themselves and keep what they do</li>
 </ul></div></div>
 <script>/* loading screen: counts the game's scripts, then the textures each module asks for (every new Image), then hides once the world is built and drawn */
 (function(){const NS=180,L={s:0,i:0,id:0,ready:false},f=document.getElementById('lfill'),m=document.getElementById('lmsg');

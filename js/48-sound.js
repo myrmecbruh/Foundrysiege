@@ -35,13 +35,20 @@ function sndInit(){if(SND.ctx||SND.off)return;const AC=window.AudioContext||wind
   B.all.gain.value=0;sndMix();sndLoad()}catch(e){SND.ctx=null;SND.off=true;console.warn('sound off:',e.message)}}
 // the press that starts the shift is also the one that switches sound on: that sound loads first and plays as soon as it is there
 const sndFirst=n=>SFX[n].late?9:n==='u_start'?0:n[0]==='z'||n[0]==='u'?1:n[0]==='p'||n[0]==='c'?2:3;
+// file -> sound. Phones keep them at half the rate, which takes half the memory (all of them: about 75 MB instead of 150)
+let sndHalf=null;
+function sndDec(d){if(sndHalf===null){sndHalf=false;if(SMALL)try{const O=window.OfflineAudioContext||window.webkitOfflineAudioContext;sndHalf=new O(1,1,24000)}catch(e){}}
+ const go=(c,b)=>new Promise((ok,no)=>{const p=c.decodeAudioData(b,ok,no);if(p&&p.catch)p.catch(no)});if(!sndHalf)return go(SND.ctx,d);const k=d.slice(0);return go(sndHalf,d).catch(()=>go(SND.ctx,k))}
 // sounds that are needed soon, ahead of the rest (the opening); true once all of them are here or have failed
 SND.now={};
 function sndNow(names){let ok=true;for(const n of names){if(!SFX[n]||!SND.ctx)continue;if(SND.buf[n]&&SND.buf[n][0]||SND.now[n]===2)continue;ok=false;if(SND.now[n])continue;SND.now[n]=1;const b=SND.buf[n]=SND.buf[n]||[];
- fetch('snd/'+n+'_1.mp3').then(r=>{if(!r.ok)throw Error(r.status);return r.arrayBuffer()}).then(d=>new Promise((a,e)=>{const p=SND.ctx.decodeAudioData(d,a,e);if(p&&p.catch)p.catch(e)})).then(x=>{b[0]=x;SND.now[n]=2}).catch(()=>{SND.miss=(SND.miss||0)+1;SND.now[n]=2})}return ok}
-async function sndLoad(){const q=[],t0=performance.now();for(const n in SFX)if(SFX[n].f)SND.buf[n]=SND.buf[SFX[n].f]=[];for(const n of Object.keys(SFX).sort((a,b)=>sndFirst(a)-sndFirst(b))){if(SFX[n].f)continue;SND.buf[n]=SND.buf[n]||[];for(let i=1;i<=SFX[n].n;i++)q.push([n,i])}
+ fetch('snd/'+n+'_1.mp3').then(r=>{if(!r.ok)throw Error(r.status);return r.arrayBuffer()}).then(d=>sndDec(d)).then(x=>{b[0]=x;SND.now[n]=2}).catch(()=>{SND.miss=(SND.miss||0)+1;SND.now[n]=2})}return ok}
+// the opening is over: its long sounds take about 60 MB
+function sndDrop(names){for(const n of names){SND.buf[n]=[];delete SND.now[n]}}
+async function sndLoad(){const q=[],t0=performance.now();for(const n in SFX)if(SFX[n].f)SND.buf[n]=SND.buf[SFX[n].f]=[];for(const n of Object.keys(SFX).sort((a,b)=>sndFirst(a)-sndFirst(b))){if(SFX[n].f)continue;SND.buf[n]=SND.buf[n]||[];if(SFX[n].late&&SMALL)continue; // the opening asks for its own (sndNow)
+  for(let i=1;i<=SFX[n].n;i++)q.push([n,i])}
  const one=async()=>{while(q.length){const[n,i]=q.shift();if(SND.now[n])continue;try{const r=await fetch('snd/'+n+'_'+i+'.mp3');if(!r.ok)throw Error(r.status);
-  const d=await r.arrayBuffer();SND.buf[n][i-1]=await new Promise((a,b)=>{const p=SND.ctx.decodeAudioData(d,a,b);if(p&&p.catch)p.catch(b)})}catch(e){SND.miss=(SND.miss||0)+1}if(SND.want===n&&performance.now()-t0<1500){SND.want='';snd(n)}}};
+  const d=await r.arrayBuffer();SND.buf[n][i-1]=await sndDec(d)}catch(e){SND.miss=(SND.miss||0)+1}if(SND.want===n&&performance.now()-t0<1500){SND.want='';snd(n)}}};
  await Promise.all([one(),one(),one(),one()]);SND.ready=true}
 function sndPick(n){const a=SND.buf[n],ok=[];if(a)for(let i=0;i<a.length;i++)if(a[i])ok.push(i);if(!ok.length)return null;let i=ok[Math.random()*ok.length|0];if(ok.length>1)while(i===SND.last[n])i=ok[Math.random()*ok.length|0];SND.last[n]=i;return a[i]}
 function sndStop(v,t){if(v.dead)return;v.dead=true;const n=SND.ctx.currentTime;try{v.g.gain.cancelScheduledValues(n);v.g.gain.setTargetAtTime(0,n,(t||.02)/3);v.s.stop(n+(t||.02)*2)}catch(e){}}

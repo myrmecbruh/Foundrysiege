@@ -2,6 +2,13 @@
 
 Artifact slug fc47b8e4-19d6-4bed-af27-534911be4e1f. Bump the version in index.html (welcome card) on every publish. Standing approval to republish.
 
+## v3.13: phone memory (user's iPhone reloaded a few seconds after the opening)
+- Cause, measured on an emulated iPhone 13: all held back pictures loaded within 13 s of the opening's end: pictures 529 to 1143 MB, everything 1121 to 1842 MB. Now about 970 MB in play.
+- On phones every `txSet` is lazy: stored in TXL.j, fetched by txWant when txOK or txDraw first asks for it. So always ask `txOK(key)` before using TXR.tex[key]; a set that uses another set's pictures must say so in TXL.of (as js/99-popup.js does).
+- Close every ImageBitmap after its upload (`b.close()`). Large colour pictures are 768 or 1024 on phones, normals and spec 512.
+- Sounds are decoded at 24 kHz on phones (sndDec); the opening's sounds are dropped after it (sndDrop).
+- Measure: `node dev/phone-memory.js . 14` (total per moment, what is loaded). Keep play under about 1000 MB there.
+
 ## v3.10: the wheel mothership, sun behind it, slip into subspace
 - User: "Change sun position in that shot to provide dramatic silhouette"; pick "Option B but something other than those claw arms" (models/mothership/round2.py, opt=G towers, H booms, I tanks), then H, the loading booms. The slip into subspace is [slop].
 - MSH_SUN is one direction for all space shots, low behind the ship as the cameras see it: a new camera must look roughly along it. uGl = glow round the sun, uAm = how much light the dark side gets.
