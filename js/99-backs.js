@@ -5,7 +5,7 @@
 // A frame's storage is what a drone has in its claws. One exception, Claude's: a gun keeps 20 rounds (d.mg), as many as the smallest frame holds.
 const BK_AT={rover:[[0,-.2,.525,.17]],salam:[[0,-.24,.42,.175]],journ:[[0,.2,.485,.175],[0,-.2,.485,.175]],pig:[[0,-.09,.555,.27]]};
 // s: how much of the deck's width it takes
-const BKM={repair:{s:.62},battery:{s:.8},beacon:{s:.8},gun:{big:1,s:1}},BKN={bat:400,heal:5,plate:25,mag:20,near:17,seek:46}; // bat, heal, plate: as in 21-gaps.js
+const BKM={repair:{s:.95},battery:{s:.95},beacon:{s:.8},gun:{big:1,s:1}},BKN={bat:400,heal:5,plate:25,mag:20,near:17,seek:46}; // bat, heal, plate: as in 21-gaps.js
 for(const k in BKM)MOD[k].d+=k==='gun'?' Also fits on a Pig\'s back.':' Also fits on the back of a drone.';
 const bkMod=(d,k)=>d.mods&&d.mods.find(m=>m.k===k&&!m.ghost),bkHas=(d,k)=>!!bkMod(d,k),bkGhost=d=>!!d.mods&&d.mods.some(m=>m.ghost);
 // why module k can't go on deck i of drone d; null = it can

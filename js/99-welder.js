@@ -51,16 +51,16 @@ if(!CW_OFF){
   const nm=(DEF[j.o.t].n||'a machine').toLowerCase();if(Math.abs(STH*d.l-j.q.y)<=WLD.up&&cwGap(j.q,d.x,d.z)<=WLD.drive){cwStop(d);d._s=(n===1?'repairing ':'welding ')+nm;return}
   d._s='on its way to '+(n===1?'repair ':'weld ')+nm;const g=cwGo(d,cwBy(j.q,WLD.drive-.6),(j.q.x0+j.q.x1)/2,(j.q.z0+j.q.z1)/2,j.o);if(g===1){if(cwDrive(d,dt)){d._p=null;d._gk=null}}else if(!g){j.o._cw={t:time,w:'No way there for a drone: something is in the way'};cwEnd(d)}};
  const _c=cwState;cwState=function(o){const s=_c(o);return s==='Parts are here: weld it with the Zapper'&&CW.L.some(d=>bkHas(d,'welder'))?s+', or a drone with a Welder does it':s}}
-// ---------- older games: the Repair kit took three slots, the Mender takes two of them ----------
-function wldOld(L){let n=0;for(const m of L||[])if(m&&m.k==='repair'&&m.vx&&m.vx.length>2){const v=m.vx.slice().sort((a,b)=>a[2]-b[2]||a[1]-b[1]||a[0]-b[0]);let p=null;for(const a of v)for(const b of v)if(!p&&a!==b&&b[2]===a[2]+1&&a[0]===b[0]&&a[1]===b[1])p=[a,b];for(const a of v)for(const b of v)if(!p&&a!==b&&Math.abs(a[0]-b[0])+Math.abs(a[1]-b[1])+Math.abs(a[2]-b[2])===1)p=[a,b];m.vx=p||v.slice(0,2);delete m._tk;n++}return n}
+// ---------- older games: the Mender (once the Repair kit, three slots) and the battery (two) take one slot since v3.09 ----------
+function wldOld(L){let n=0;for(const m of L||[])if(m&&(m.k==='repair'||m.k==='battery')&&m.vx&&m.vx.length>1){m.vx=[m.vx.slice().sort((a,b)=>a[2]-b[2]||a[1]-b[1]||a[0]-b[0])[0]];delete m._tk;n++}return n}
 {const _a=svApply;svApply=function(){const r=_a.apply(this,arguments);for(const b of blds)if(b.mods&&b.t!=='crew'&&wldOld(b.mods))frameCalc(b);for(const w of wrecks.values())if(w&&w.mods)wldOld(w.mods);return r}}
-// ---------- looks: js/99-welder-data.js, tx/welder_*, made by models/welder (weld_game.py). welder1 is the head with the tools, mender1 the cap with the three arms ----------
-try{if(gl&&TXR.P&&typeof WLDM!=='undefined'){const K={};setInit('welder',WLDM,WLDB64,K,'welder');for(const i of[0,1]){TXR.vao['welder'+i]=TXR.vao[K['welder'+i]];TXR.vao['repair'+i]=TXR.vao[K['mender'+i]]}
- for(const[k,n]of[['welder','welder'],['repair','mender']])TXM[k]={m:[WLDM[n+'0'],WLDM[n+'1']]};TXL.of.repair='welder';Object.defineProperty(TXR.tex,'repair',{get:()=>TXR.tex.welder,enumerable:true})}}catch(e){console.error('Welder model off:',e)}
+// ---------- looks: js/99-welder-data.js, tx/welder_* (weld_game.py) and js/99-small-data.js, tx/small_* (small_game.py: Mender and Small Battery, one slot each), made by models/welder. welder1 is the head with the tools, mender1 the cap with the three arms ----------
+try{if(gl&&TXR.P&&typeof WLDM!=='undefined'&&typeof SMLM!=='undefined'){const K={};setInit('welder',WLDM,WLDB64,K,'welder');setInit('small',SMLM,SMLB64,K,'small');
+ for(const[k,D,n]of[['welder',WLDM,'welder'],['repair',SMLM,'mender'],['battery',SMLM,'battery']]){for(const i of[0,1])if(D[n+i])TXR.vao[k+i]=TXR.vao[K[n+i]];TXM[k]={m:[D[n+'0'],D[n+'1']||[0,0]]};if(D===SMLM){TXL.of[k]='small';Object.defineProperty(TXR.tex,k,{get:()=>TXR.tex.small,enumerable:true})}}}}catch(e){console.error('Welder model off:',e)}
 {const _l=txLook;txLook=(b,m)=>m.k==='welder'||m.k==='repair'?[m.on?.8+.2*Math.sin(time*23)*Math.sin(time*7):b.npf>0?.3:.05,m.on?2:b.npf>0?1:0]:_l(b,m);
  const _t=txTurn;txTurn=(m,A,T)=>{if(m.k!=='welder'&&m.k!=='repair')return _t(m,A,T);const dt=Math.max(0,Math.min(.1,T-(m._t??T))),go=m.on&&!m.ko&&!m.ghost;m._t=T;
   if(m.k==='repair'){if(!paused){m._w=(m._w||0)+((go?1:0)-(m._w||0))*Math.min(1,dt*3);m._a=((m._a||0)+m._w*1.6*dt)%(2*PI)}const B=txSpin(A,2,[.5,.5,0],m._a||0);
-   if(go&&!TXG&&!paused&&Math.random()<.12){const c=txAdd(A,[.5+(Math.random()-.5)*.6,.5+(Math.random()-.5)*.6,.3]);if((c[9]-P.x)**2+(c[11]-P.z)**2<900){burst(c[9]/S,c[11]/S,c[10],1,'spark',2);dlHold([c[9],c[10]+gY(c[9],c[11]),c[11]],2,[1,.75,.4],.4)}}return B}
+   if(go&&!TXG&&!paused&&Math.random()<.12){const c=txAdd(A,[.5+(Math.random()-.5)*.6,.5+(Math.random()-.5)*.6,.2]);if((c[9]-P.x)**2+(c[11]-P.z)**2<900){burst(c[9]/S,c[11]/S,c[10],1,'spark',2);dlHold([c[9],c[10]+gY(c[9],c[11]),c[11]],2,[1,.75,.4],.4)}}return B}
   // repairing, the head brings one tool after the other to the bottom, where the torch welds; building, the torch stays there
   if(!paused){const to=go&&m._tg&&wldNeed(m._tg)===1?Math.floor(T/WLD.turn)%3*2*PI/3:0,d=Math.atan2(Math.sin(to-(m._a||0)),Math.cos(to-(m._a||0)));m._a=(m._a||0)+Math.max(-3.4*dt,Math.min(3.4*dt,d))}
   if(go&&!TXG&&!paused)wldArc(m,A);return txSpin(A,1,WLD.ax,m._a||0)}}

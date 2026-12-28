@@ -1275,3 +1275,9 @@ Every picture was checked for normal and shine maps; the gaps worth filling are 
 - tutorial-test.js: the first plates belt could run across the second smelter's output (maps 101 and 115: "start lane blocked"). That lane is now kept free.
 - sound-world-test.js fight: the gun check waits for the gun to rise out of its frame (v3.03), and "new fabricator" is checked with Options > Game > Fabricators everywhere off, because raids add none while it is on (v2.71).
 - In the cloud container run at most two browser tests at a time. With more, memory runs out and the page crashes, or shaders fail with an empty "Error" in sh(). That is not a fault in the game.
+
+## Small Battery and Mender in one block (v3.09)
+[gospel] (user, Dec 28): "Make battery and mender 1 block instead", "(Rename to Small Battery)". Cost, 400 MJ, repair speed and the drones' slot rules are as before.
+- Both are `[[0,0,0]]` (js/21-gaps.js, 27-shapes.js, TXV in 32-textured.js). The bottle and cell modules, which used the battery's shape, keep two slots by their own list in js/95-bottles.js.
+- Batteries and Menders of more slots in older saves and wrecks keep their lowest slot (wldOld, js/99-welder.js); blueprints go through bpUpgrade.
+- Looks: the same designs refitted, one set of pictures (tx/small_*, js/99-small-data.js), made by models/welder (small_game.py). The old battery's meshes stay unused in 31-textured-data.js and 59-wreck-data.js, its pictures are deleted.
