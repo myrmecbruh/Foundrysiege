@@ -1,10 +1,10 @@
-// ---------- filling the design gaps: assembler arm, power networks + relays, battery, switch, repair kit, beacon ----------
+// ---------- filling the design gaps: assembler arm, power networks + relays, battery, switch, Mender (`repair`: called Repair kit until v3.08), beacon ----------
 Object.assign(MOD,{
  arm:{n:'Assembler arm',v:[0,1].flatMap(x=>[0,1,2].flatMap(y=>[0,1].map(z=>[x,y,z]))).filter(v=>!(v[0]===1&&v[1]===2&&v[2]===1)),cost:{motor:2,ic:1},rule:'arm',pow:12,pol:3,c:'#6f8fb0',d:'Builds parts, ammo and circuits (click it to pick the recipe). Needs empty space directly above it for the arm to swing.'},
  relay:{n:'Power relay',v:[[0,0,0]],cost:{wire:3,rod:1},rule:'top',c:'#e6c84a',d:'Top layer. Carries power to other relays and frames up to 12 m away. Green lamp: linked. Red lamp: out of reach.'},
- battery:{n:'Battery',v:[[0,0,0],[0,0,1]],cost:{wire:2,fe:4},tier:2,c:'#3fa86a',d:'Stores 400 MJ for its power network: about 30 s of ride-through.'},
+ battery:{n:'Small Battery',v:[[0,0,0]],cost:{wire:2,fe:4},tier:2,c:'#3fa86a',d:'Stores 400 MJ for its power network: about 30 s of ride-through.'},
  sw:{n:'Switch',v:[[0,0,0]],cost:{wire:2,fe:1},tier:2,c:'#8a7fd0',d:'Runs the frame only when its rule is true (click it to set it).'},
- repair:{n:'Repair kit',v:[[0,0,0],[1,0,0],[0,1,0]],cost:{motor:1,fe:2},pow:1,tier:2,c:'#c94a4a',d:'Heals the frame and its modules 5 HP/s, using 1 iron plate per 25 HP from storage.'},
+ repair:{n:'Mender',v:[[0,0,0]],cost:{gear:1,wire:2,fe:2},pow:1,tier:2,c:'#930027',d:'Heals the frame and its modules 5 HP/s, using 1 iron plate per 25 HP from storage.'},
  beacon:{n:'Beacon',v:[[0,0,0]],cost:{wire:1,fe:1},rule:'top',pow:.5,c:'#7ff0ff',d:'Top layer. Light at night and a marker on the minimap.'}});
 WORK.arm=1;WORK.repair=1;
 for(const k of['arm','relay','battery','sw','repair','beacon']){MODS.push(k);MC[k]=hx(MOD[k].c)}
@@ -32,7 +32,7 @@ const _frameCalc=frameCalc;frameCalc=function(b){_frameCalc(b);const F=b.fx,live
 for(const b of blds||[])if(b.mods)frameCalc(b);
 // switch rules
 function swOK(b){switch(b.sw){case 'notfull':return stN(b)<b.fx.cap*.9;case 'spare':return (b.npf??0)>=1&&(b.netSpare||0)>0;case 'wave':return enemies.length>0;default:return true}}
-// frameUpd: network power, switch gate, arm and repair kit
+// frameUpd: network power, switch gate, arm and Mender
 const _frameUpd=frameUpd;frameUpd=function(b,dt){const F=b.fx,saved=pf;const gate=!F.sw||swOK(b);pf=gate?(b.npf??0):0;
  try{_frameUpd(b,dt)}finally{pf=saved}
  if(b.off||!F.power||!gate)return;const pw=b.npf??0;if(pw<=0)return;

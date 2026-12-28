@@ -22,7 +22,7 @@ const LBP={
  guard:{n:'Guard crew',t:'argun',r:3},
  steam:{n:'Full steam',t:'arpow',r:1,mod:['turb'],eq:['eqtap'],bon:1},
  stored:{n:'Stored power',t:'arpow',r:2,up:['battery','relay']},
- hands:{n:'Fast hands',t:'arweld',r:1,eq:['eqwelds','eqpatch'],bon:1},
+ hands:{n:'Fast hands',t:'arweld',r:1,mod:['welder'],eq:['eqwelds','eqpatch'],bon:1},
  crew:{n:'Bigger crew',t:'arweld',r:2,mod:['works','bay'],eq:['eqrack','eqflareb']},
  full:{n:'Full crew',t:'arweld',r:3}};
 // a piece of equipment no package names is learned with the first building package

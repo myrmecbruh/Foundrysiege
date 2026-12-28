@@ -1268,3 +1268,23 @@ Every picture was checked for normal and shine maps; the gaps worth filling are 
 - The choice is kept as fs-look in the browser (without one, the player's id decides), travels in the hello and in the roster, and goes round again when it is changed while playing ({t:'look'}).
 - Chooser: Esc, Your look; also on the card of a friend's link. Portraits: tx/wander.webp, 6 by 2, cut from the Blender stills.
 - Test: node dev/wander-test.js . [picture prefix] [looks, e.g. abc]; who looks like what among four players: dev/net-test.js.
+
+## The Welder and the Mender (v3.08)
+[gospel] (user, Dec 28): "Add a module that welds. Primarily used to allow drones to weld", also in frames; "a small cheap self-repair module (redo shape and model) called Mender, and a bigger ranged build-and-repair module called Welder"; their shapes (Module shape editor), looks (Welder C, Mender A) and "remember color coding". Reach, prices, power, speed, package and what a drone does first are [slop].
+- js/99-welder.js; its header has the rules. wldNeed(o): 1 damaged, 2 a ghost with all its parts. wldStep is one step of a Welder, in a frame or on a drone; WLD.force makes modNext take the module the Welder means, not the one the player aims at.
+- Repairs: 5 health a second, one plate per 25, as the Mender. Building: half as fast as a player with the Zapper. Damage comes first; without plates it only builds.
+- On a drone: job {t:'weld', o, q}, before hauling; work list WLD.L, made in cwScan. One drone per machine. On the rear of a Journeyman's two decks it looks backwards.
+- The Mender is still `repair` in the code. Kits of three slots in older saves and wrecks are cut to two in svApply (wldOld); blueprints go through bpUpgrade.
+- The old kit's meshes stay unused inside 31-textured-data.js and 59-wreck-data.js (their entries are gone), its pictures are deleted.
+- Looks: models/welder/README.md. Test: node dev/welder-test.js . [picture prefix].
+
+## Test fixes after v3.08 (no change to the game)
+- tutorial-test.js: the first plates belt could run across the second smelter's output (maps 101 and 115: "start lane blocked"). That lane is now kept free.
+- sound-world-test.js fight: the gun check waits for the gun to rise out of its frame (v3.03), and "new fabricator" is checked with Options > Game > Fabricators everywhere off, because raids add none while it is on (v2.71).
+- In the cloud container run at most two browser tests at a time. With more, memory runs out and the page crashes, or shaders fail with an empty "Error" in sh(). That is not a fault in the game.
+
+## Small Battery and Mender in one block (v3.09)
+[gospel] (user, Dec 28): "Make battery and mender 1 block instead", "(Rename to Small Battery)". Cost, 400 MJ, repair speed and the drones' slot rules are as before.
+- Both are `[[0,0,0]]` (js/21-gaps.js, 27-shapes.js, TXV in 32-textured.js). The bottle and cell modules, which used the battery's shape, keep two slots by their own list in js/95-bottles.js.
+- Batteries and Menders of more slots in older saves and wrecks keep their lowest slot (wldOld, js/99-welder.js); blueprints go through bpUpgrade.
+- Looks: the same designs refitted, one set of pictures (tx/small_*, js/99-small-data.js), made by models/welder (small_game.py). The old battery's meshes stay unused in 31-textured-data.js and 59-wreck-data.js, its pictures are deleted.

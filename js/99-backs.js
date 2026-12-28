@@ -5,7 +5,7 @@
 // A frame's storage is what a drone has in its claws. One exception, Claude's: a gun keeps 20 rounds (d.mg), as many as the smallest frame holds.
 const BK_AT={rover:[[0,-.2,.525,.17]],salam:[[0,-.24,.42,.175]],journ:[[0,.2,.485,.175],[0,-.2,.485,.175]],pig:[[0,-.09,.555,.27]]};
 // s: how much of the deck's width it takes
-const BKM={repair:{s:.62},battery:{s:.8},beacon:{s:.8},gun:{big:1,s:1}},BKN={bat:400,heal:5,plate:25,mag:20,near:17,seek:46}; // bat, heal, plate: as in 21-gaps.js
+const BKM={repair:{s:.95},battery:{s:.95},beacon:{s:.8},gun:{big:1,s:1}},BKN={bat:400,heal:5,plate:25,mag:20,near:17,seek:46}; // bat, heal, plate: as in 21-gaps.js
 for(const k in BKM)MOD[k].d+=k==='gun'?' Also fits on a Pig\'s back.':' Also fits on the back of a drone.';
 const bkMod=(d,k)=>d.mods&&d.mods.find(m=>m.k===k&&!m.ghost),bkHas=(d,k)=>!!bkMod(d,k),bkGhost=d=>!!d.mods&&d.mods.some(m=>m.ghost);
 // why module k can't go on deck i of drone d; null = it can
@@ -33,10 +33,10 @@ function bkTake(d,m){const at={cx:d.x/S,cy:d.z/S,sto:d.l},c=m.paid||!m.ghost?MOD
  const _m=cwMove;cwMove=function(d,s,dt){if(s.o.t==='crew'){if(d._tq&&Math.hypot(d._tq[0]-s.o.x,d._tq[1]-s.o.z)>1.2)d._gk=null;if(!d._gk||!d._tq)d._tq=[s.o.x,s.o.z]}return _m(d,s,dt)}}
 // one that gets a module holds still while the parts come close, and while you stand beside it with the Zapper
 function bkWait(d){if(!bkGhost(d)||d.ord||d.ld||d._j&&d._j.t!=='park'||d.e<=0||!cwSafe(d.x,d.z))return false;if(d._hold>time)return true;return tool==='gun'&&!(P.dead>0)&&Math.hypot(P.x-d.x,P.z-d.z)<9||CW.L.some(o=>o!==d&&o.ld&&o._j&&o._j.t==='haul'&&o._j.st[0]&&o._j.st[0].o===d)}
-// ---------- repair kit: heals what it sits on, a plate for every 25 health ----------
+// ---------- Mender: heals what it sits on, a plate for every 25 health ----------
 function bkHeal(d,dt){const m=bkMod(d,'repair');if(!m)return;m.on=false;if(d.hp>=d.mhp||d.e<=0)return;if(!(m.acc>0)){if(!d.ld||d.ld.k!=='fe')return;m.acc=BKN.plate;if(!--d.ld.n)d.ld=null}const h=Math.min(BKN.heal*dt,m.acc);m.acc-=h;d.hp=Math.min(d.mhp,d.hp+h);m.on=true;if(Math.random()<dt*4)burst(d.x/S,d.z/S,STH*d.l+.7,1,'spark',2)}
 {const _t=cwThink;cwThink=function(d){const m=bkMod(d,'repair');if(m&&!d.ld&&d.hp<d.mhp&&!(m.acc>0)&&d.e>=.15&&inv.fe>0){d._j={t:'plate'};return}_t(d)};
- const _j=cwJob;cwJob=function(d,j,dt){if(j.t!=='plate')return _j(d,j,dt);if(d.hp>=d.mhp||d.ld){cwEnd(d);return}d._s='fetching an iron plate for its repair kit';if(!cwAtHQ(d,dt)){cwNoWay(d);return}d.v=0;if((d._ld=(d._ld||0)+dt)<.35)return;d._ld=0;if(inv.fe>0){inv.fe--;d.ld={k:'fe',n:1};cwPop(d,'fe',1)}cwEnd(d)}}
+ const _j=cwJob;cwJob=function(d,j,dt){if(j.t!=='plate')return _j(d,j,dt);if(d.hp>=d.mhp||d.ld){cwEnd(d);return}d._s='fetching an iron plate to mend itself';if(!cwAtHQ(d,dt)){cwNoWay(d);return}d.v=0;if((d._ld=(d._ld||0)+dt)<.35)return;d._ld=0;if(inv.fe>0){inv.fe--;d.ld={k:'fe',n:1};cwPop(d,'fe',1)}cwEnd(d)}}
 // ---------- gun mount ----------
 // the gun itself stands on the drone as if it were a turret: a stand-in with the turret's own fields
 function bkGun(d,dt){const m=bkMod(d,'gun'),g=d._g=d._g||{tc:0,cd:0,ang:d.h,pit:0};g.pri=d.pri||'near';g.cx=d.x/S;g.cy=d.z/S;const was=g.ang,ok=d.e>0&&d.mg>0;if(ok&&gun(g,gunR(),d.mg,dt,TUR.gun.dmg,STH*d.l+1))d.mg--;if(!ok)g.tgt=null;
@@ -73,9 +73,9 @@ if(!CW_OFF){const _r=renderInfo;let last='',base='';renderInfo=function(){const 
 // ---------- looks: the frame modules' own models, small, on the deck ----------
 function bkDraw(d,A,hit,g){const c=tool==='module'&&modAim&&modAim.b===d&&BKM[modK]&&BK_AT[d.k]?modAim:null;if(!d.mods&&!c)return;for(const m of d.mods||[]){TXG=m.ghost?txTintF(m.k,.3+.5*(m.wp||0)):0;try{bkPut(d,A,m,hit,g)}finally{TXG=0}}
  if(c&&!(d.mods||[]).some(m=>m.dk===c.dk)){TXG=txTint(c.err?[1,.35,.3,.45]:[.35,1,.5,.45],.55);try{bkPut(d,A,{k:modK,dk:c.dk},0,g)}finally{TXG=0}}}
-function bkPut(d,A,m,hit,g){const k=m.k,at=BK_AT[d.k][m.dk],n=txName(k);if(!at||!txOK(n))return;const big=k==='gun'?2:1,s=at[3]*2*BKM[k].s/big,B=A.slice();for(let j=0;j<9;j++)B[j]*=s;const o=txAdd(B,[(at[0]/s)-big/2,(at[1]/s)-big/2,at[2]/s]);o[10]-=gY(o[9],o[11]);const on=d.e>0&&!m.ghost;
- const l=k==='repair'?on?1:.12:k==='battery'?on?.1+.9*d.e:.05:k==='beacon'?on?.75+.25*Math.sin(time*3):.05:g;txPut(n+'0',o,1,l,hit,on?2:0);
- if(k!=='gun'){if(TXR.vao[n+'1'])txPut(n+'1',o,1,l,hit,on?2:0);return}
+function bkPut(d,A,m,hit,g){const k=m.k;let at=BK_AT[d.k][m.dk];const n=txName(k);if(!at||!txOK(n))return;const big=k==='gun'?2:1,s=at[3]*2*BKM[k].s/big,B=A.slice();for(let j=0;j<9;j++)B[j]*=s;if(k==='welder'&&at[1]<0&&BK_AT[d.k].length>1){for(let j=0;j<6;j++)B[j]*=-1;at=[-at[0],-at[1],at[2]]} /* on the rear of two decks it looks backwards, clear of the other one */ const o=txAdd(B,[(at[0]/s)-big/2,(at[1]/s)-big/2,at[2]/s]);o[10]-=gY(o[9],o[11]);const on=d.e>0&&!m.ghost;
+ const l=k==='repair'||k==='welder'?on&&m.on?1:.12:k==='battery'?on?.1+.9*d.e:.05:k==='beacon'?on?.75+.25*Math.sin(time*3):.05:g;txPut(n+'0',o,1,l,hit,on?2:0);
+ if(k!=='gun'){if(TXR.vao[n+'1'])txPut(n+'1',txTurn(m,o,time),1,l,hit,on?2:0);return}
  // the barrels turn on their ring, whatever way the drone looks
  const q=!TXG&&d._g||{ang:d.h,pit:0};q.cx=d.x/S;q.cy=d.z/S;const a=(q.ang??d.h)-d.h,X=[0,1,2].map(r=>B[r]*Math.cos(a)-B[3+r]*Math.sin(a)),Y=[0,1,2].map(r=>B[3+r]*Math.cos(a)+B[r]*Math.sin(a)),c=txAdd(o,[1,1,0]);
  const G=[...X,...Y,B[6],B[7],B[8],0,0,0];for(let r=0;r<3;r++)G[9+r]=c[9+r]-X[r]-Y[r];gunTilt(G,q,[1,g,hit,on?2:0]);txPut('gun1',G,1,g,hit,on?2:0)}

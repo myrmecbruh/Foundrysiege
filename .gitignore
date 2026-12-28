@@ -4,6 +4,10 @@ models/equipment/out_bit/
 models/lab/bake_G/
 models/lab/out/
 models/lab/wip/
+models/welder/bake_weld/
+models/welder/out/
+models/welder/bake_small/
+models/welder/out_small/
 models/equipment/bake_heads/
 models/equipment/bake_band/
 models/equipment/out_heads/
