@@ -69,7 +69,7 @@ const NT_W={deliv:[()=>deliv,v=>deliv=v],tier:[()=>tier,v=>tier=v],pollution:[()
 // ---------- the host: what is new since the last message ----------
 const NT_CK=['id','k','l','hp','ld','ord','mods','mg','pri','rk','rw'];
 // the modules on a drone's back, without what only counts on the host (acc)
-const ntBk=d=>(d.mods||[]).map(({k,dk,vx,face,ghost,paid,got,wp,on})=>({k,dk,vx,face,ghost:ghost?1:0,paid:paid?1:0,wp:Math.round((wp||0)*1e4)/1e4,p:0,on:!!on,...(got?{got}:{})}));
+const ntBk=d=>(d.mods||[]).map(({k,dk,vx,face,ghost,paid,got,wp,on,hp,ko,r})=>({k,dk,vx,face,ghost:ghost?1:0,paid:paid?1:0,wp:Math.round((wp||0)*1e4)/1e4,p:0,on:!!on,...(got?{got}:{}),...(hp!==undefined?{hp:Math.ceil(hp),ko:ko?1:0}:{}),...(r?{r:Math.round(r)}:{})}));
 const ntCrew=d=>{const o={};for(const k of NT_CK)if(d[k]!==undefined)o[k]=k==='hp'?Math.ceil(d.hp):k==='mg'?Math.ceil(d[k]||0):k==='mods'?ntBk(d):d[k];o.s=d._s||'';o.in=d._in?1:0;return ntEnc(o)};
 function ntReset(){for(const k of['b','e','n','st','ore','c','rq','took'])NT[k].clear();NT.des.clear();NT.hot.clear();NT.ops=[];NT.w={};NT.cur=0;NT.inv={};
  if(ntH()){NT.id=1;ntTag(hq,'b',0);NT.b.set(0,hq);for(const b of blds)if(b!==hq){ntTag(b,'b',NT.id++);NT.b.set(b._n,b);b._h=ntB(b)}for(const e of enemies)delete e._n;for(const n of nests)delete n._n}}
@@ -130,7 +130,7 @@ const NT_DO={
  'q+'(p,L){for(const k of L)if(WB[k]&&wbQ.length<30){wbQ.push(k);if(EQ_L[k])NT.eq[k]=p.i}},qc(){wbQ=[];wbP=-1},
  c(p,id,o){const d=CW.L.find(d=>d.id===id);if(!d)return;const q=ntDec(o);if(q&&q.m==='route'&&(!q.a||!q.b||!ntK(q.k)))return;if(q&&q.m==='fol')q.who=p.i;cwSet(d,q)},
  cb(p,id,L){const d=CW.L.find(d=>d.id===id);if(!d)return;for(const[a,i,v]of L){if(a==='mg'){d.mg=Math.max(0,ntN(d.mg)+ntN(v));continue}if(a==='pri'){if(['near','tough','fly'].includes(v))d.pri=v;continue}
-   const m=(d.mods||[]).find(m=>m.dk===i),n=v||{};if(a==='-'){if(m){if(m.k==='gun')d.mg=0;d.mods.splice(d.mods.indexOf(m),1)}continue}
+   const m=(d.mods||[]).find(m=>m.dk===i),n=v||{};if(a==='-'){if(m){if(BKW[m.k])d.mg=0;d.mods.splice(d.mods.indexOf(m),1)}continue}
    if(a==='+'){if(!m&&BK_AT[d.k]&&BK_AT[d.k][i]&&BKM[n.k]&&!bkWhy(d,i,n.k))(d.mods=d.mods||[]).push({k:n.k,dk:i,vx:[[0,0,i]],face:-1,ghost:1,paid:0,wp:0,p:0});continue}
    if(!m||m.k!==n.k)continue;if(n.paid){if(m.paid)for(const k in MOD[m.k].cost)ntGive(k,MOD[m.k].cost[k]);m.paid=1}if(n.got){m.got=m.got||{};for(const k in n.got)m.got[k]=Math.max(0,ntN(m.got[k])+ntN(n.got[k]))}m.wp=Math.min(1,Math.max(0,ntN(m.wp)+ntN(n.wp)));if(n.done)m.ghost=0}
   d._cap=d._cap||bkCap(d);frameCalc(d)},

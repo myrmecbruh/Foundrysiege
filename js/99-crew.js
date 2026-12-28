@@ -190,11 +190,12 @@ function cwDress(d){Object.defineProperties(d,{t:{value:'crew'},mhp:{value:cwT(d
 function cwStart(){CW.L=[];CW.P=[];CW.gh=[];CW.nid=1;CW.pick=null;CW.ft=0;CW.t=0;CW.met=0;CW.told={};if(CW_OFF)return;CW.pw=[{hq:1,p:[hq.cx*S,hq.cy*S]}];cwFirst()}
 // a game starts with two of each
 function cwFirst(L=['rover','rover','imp','imp']){for(const k of L){const d=cwNew(0,0,k),p=cwPark(d);d.x=(p[0]+.5)*S;d.z=(p[1]+.5)*S;d.h=Math.atan2(d.z-hq.cy*S,d.x-hq.cx*S);d._idle=1}}
+let cwHurt=(d,a)=>{d.hp-=a;d.hit=.15}; // armour on its back: 99-backs-frame.js
 function cwStep(dt){CW.t-=dt;cwAsk-=1;if(CW.t<=0){CW.t=.4;CW.pw=pwSources();cwScan();cwTell();for(const b of blds)if(b.st)for(const k in CWT)if(b.st[k]>=1)cwOut(b,k);for(const d of CW.L){const q=mpCell(d.x/S,d.z/S);if(d._mc!==q&&d.e>0){d._mc=q;mpShow(d.x/S,d.z/S,cwT(d).eye/S)}}}
  for(const k in CWT)if(inv[k]>0){inv[k]--;const r=CWT[k].rec.in;if(CW.L.length>=CW.max){for(const i in r)inv[i]=(inv[i]||0)+r[i];cwFull()}else{const s=cwDoor(CW.nid),d=cwNew((s[0]+.5)*S,(s[1]+.5)*S,k);toast(cwNm(d)+' is ready');snd('c_frame',{at:[d.x,.6,d.z]})}}
  if(!CW.L.length){CW.ft+=dt;if(CW.ft>CW.free){CW.ft=0;const s=cwDoor(),d=cwNew((s[0]+.5)*S,(s[1]+.5)*S,'imp');toast('The HQ has put together a new Imp for you: '+cwNm(d))}}
  for(const d of CW.L.slice()){cwOne(d,dt);
-  for(const e of enemies)if(!e.dead&&!EN[e.t].fly&&!d.l&&Math.hypot(e.x*S-d.x,e.y*S-d.z)<1.5+EN[e.t].r){d.hp-=EN[e.t].dmg/EN[e.t].rate*dt;d.hit=.15}
+  for(const e of enemies)if(!e.dead&&!EN[e.t].fly&&!d.l&&Math.hypot(e.x*S-d.x,e.y*S-d.z)<1.5+EN[e.t].r)cwHurt(d,EN[e.t].dmg/EN[e.t].rate*dt)
   if(d.hp<=0){cwDrop(d);CW.L.splice(CW.L.indexOf(d),1);d.dead=true;burst(d.x/S,d.z/S,STH*d.l+.6,16,'blast',5);toast(cwNm(d)+' was destroyed'+(CW.L.length?'':'. The HQ builds a new one, it takes a moment'),1)}}
  cwPick()}
 // you pick up a heap you stand on, as far as it fits

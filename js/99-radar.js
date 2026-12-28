@@ -10,7 +10,7 @@ MOD.radar.or=[SLAB.map(v=>v.slice())];WORK.radar=1;TXV.radar=SLAB;TXFRONT.radar=
  const _u=frameUpd;frameUpd=function(b,dt){_u.apply(this,arguments);for(const m of b.fx.work){if(m.k!=='radar')continue;const pw=!b.off&&b.fx.power&&!(b.fx.sw&&!swOK(b))?b.npf??0:0;m.on=pw>0;if(!m.on)continue;
   b.work=true;b.fpw+=MOD.radar.pow*m.mult;m.r=Math.min(RD.R,(m.r||RD.r0)+(RD.R-RD.r0)/RD.t*dt*pw*m.mult)}}}
 // ---- the running ones as [x, y, reach], reach in whole map cells so the map's masks are not redrawn for every step ----
-function rdScan(){const L=[];for(const b of blds)if(b.mods&&!b.dead&&!b.ghost)for(const m of b.mods)if(m.k==='radar'&&!m.ghost&&!m.ko&&m.on){const r=Math.floor((m.r||RD.r0)/MPC)*MPC;L.push([b.cx,b.cy,r]);if(m._r!==r){m._r=r;mpShow(b.cx,b.cy,r)}}
+function rdScan(){const L=[];for(const b of[...blds,...bkFrames('work')])if(b.mods&&!b.dead&&!b.ghost)for(const m of b.mods)if(m.k==='radar'&&!m.ghost&&!m.ko&&m.on){const r=Math.floor((m.r||RD.r0)/MPC)*MPC;const c=b.dr?mpCell(b.cx,b.cy):0;L.push([b.cx,b.cy,r]);if(m._r!==r||m._rc!==c){m._r=r;m._rc=c;mpShow(b.cx,b.cy,r)}}
  RD.L=L;MP.eyes=L;if(++RD.n%4===1)for(const q of L)trReveal(...q)} // fabricators in reach: once a second, new places turn up on a later call
 {const _s=step;step=function(dt){_s(dt);if(over||!grid)return;if((RD.k-=dt)<=0){RD.k=.25;rdScan()}};
  const clear=()=>{RD.L=MP.eyes=[];RD.k=0};const _n=newGame;newGame=function(){clear();return _n.apply(this,arguments)};const _a=svApply;svApply=function(){clear();return _a.apply(this,arguments)}}

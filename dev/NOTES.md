@@ -1295,3 +1295,11 @@ Every picture was checked for normal and shine maps; the gaps worth filling are 
 - Which kinds work on a drone at all stays BKM. Don't add kinds without asking the user.
 - Drones saved with a module that no longer fits lose it on loading; its parts go to the HQ.
 - Tests: dev/backs-test.js, dev/welder-test.js (its drone is a Pig now).
+
+## Relay, radar, armour and flamethrower on drones (v3.12)
+[gospel] (user, Dec 28): "All modules should be allowed if they have space". These five can work as in a frame; how the others (hookup, ports, storage, drill, press and so on) work on a drone waits for the user's word.
+- js/99-backs-frame.js: bkBody(d, 'net' or 'work') is a stand-in frame that sits where the drone is, so buildNets, pwSources, rdScan and frameUpd run the frames' own code on it. bkFrames lists them; loops over blds that should see drones' modules take [...blds, ...bkFrames(kind)].
+- A new module for drones: an entry in BKM (99-backs.js), its kind in BKF if frame code must run it, bkOn and bkSay for the panel, its light in bkPut. BKW: what a weapon shoots; d.mg counts it.
+- Armour on a drone takes the whole hit until it breaks (cwHurt), the Zapper or a Welder mends it (bkWorn).
+- [slop]: no cable is drawn to a drone's relay, a drone's flamethrower holds 20 resin fuel, radar is blind under a roof.
+- Test: dev/backs-frame-test.js . [picture prefix].

@@ -42,17 +42,18 @@ const _frameUpd=frameUpd;frameUpd=function(b,dt){const F=b.fx,saved=pf;const gat
 // ---------- power networks ----------
 // nodes: the HQ (reach 14 m), every frame's power hookup and relays. Relays link anything within 12 m; hookups link to hookups within 3 m (touching frames); parts of one frame are linked.
 let pnets=[],pnetT=0;const RELAY_R=12,HQ_R=34,relR=m=>m&&m.up?RELAY_R*2:RELAY_R/* a power cell doubles a relay's reach, both ways: 98-upgrades.js */; // the HQ powers everything within 34 m, so the guaranteed starting nodes (~30 m) work without poles
-function buildNets(){const nodes=[{hq:1,p:[hq.cx*S,hq.cy*S]}];for(const b of blds){if(!b.mods||b.ghost||b.dead)continue;const live=b.mods.filter(m=>!m.ghost&&!m.ko);for(const m of live)if(m.k==='power'||m.k==='relay'){const w=slotW(b,m.vx[0]);nodes.push({b,m,relay:m.k==='relay',r:relR(m),p:[w[0],w[2]],y:w[1]})}}
+let bkFrames=()=>[]; // drones with modules, each as a stand-in frame: 99-backs-frame.js
+function buildNets(){const nodes=[{hq:1,p:[hq.cx*S,hq.cy*S]}];for(const b of[...blds,...bkFrames('net')]){if(!b.mods||b.ghost||b.dead)continue;const live=b.mods.filter(m=>!m.ghost&&!m.ko);for(const m of live)if(m.k==='power'||m.k==='relay'){const w=slotW(b,m.vx[0]);nodes.push({b,m,relay:m.k==='relay',r:relR(m),p:[w[0],w[2]],y:w[1]})}}
  const par=nodes.map((_,i)=>i),f=i=>par[i]===i?i:(par[i]=f(par[i])),u=(a,c)=>{par[f(a)]=f(c)};pnLinks=[];
  for(let i=0;i<nodes.length;i++)for(let j=i+1;j<nodes.length;j++){const A=nodes[i],B=nodes[j],d=Math.hypot(A.p[0]-B.p[0],A.p[1]-B.p[1]);let ok=false;
   if(A.b&&A.b===B.b)ok=true;else if(A.hq||B.hq){const o=A.hq?B:A;ok=d<=HQ_R||(o.relay&&d<=o.r+4)}else if(A.relay||B.relay)ok=d<=Math.max(A.relay?A.r:0,B.relay?B.r:0);else ok=d<=3.2;
-  if(ok){u(i,j);if((A.relay||B.relay||A.hq||B.hq)&&A.b!==B.b)pnLinks.push([A,B])}}
+  if(ok){u(i,j);if((A.relay||B.relay||A.hq||B.hq)&&A.b!==B.b&&!(A.b&&A.b.dr)&&!(B.b&&B.b.dr)/* no cable to a drone: it drives about */)pnLinks.push([A,B])}}
  const nets=new Map();nodes.forEach((n,i)=>{const r=f(i);if(!nets.has(r))nets.set(r,{frames:new Set(),hq:false,stored:0});const N=nets.get(r);if(n.hq)N.hq=true;else N.frames.add(n.b)});
  const old=pnets;pnets=[...nets.values()];// carry battery charge over by matching frames
  for(const N of pnets){let s=0;for(const b of N.frames)s+=b.batE||0;N.stored=s}}
 let pnLinks=[];
 function powerStep(dt,legacySup,legacyDem){pnetT-=dt;if(pnetT<=0){pnetT=.5;buildNets()}
- for(const b of blds)if(b.mods)b.npf=0;let hqNet=null;
+ for(const b of[...blds,...bkFrames('net')])if(b.mods)b.npf=0;let hqNet=null;
  for(const N of pnets){let sup=N.hq?legacySup:0,dem=N.hq?legacyDem:0,cap=0;for(const b of N.frames){if(b.dead||!b.fx)continue;sup+=b.fsup||0;dem+=b.fpw||0;cap+=400*(b.fx.bat||0)}
   let stored=0;for(const b of N.frames)stored+=b.batE||0;let npf=sup>0||stored>0?1:0; // a network with nothing to draw on is dead, even when idle
   if(dem>sup){const need=(dem-sup)*dt;if(stored>=need){stored-=need}else{npf=dem>0?Math.min(1,(sup+stored/dt)/dem):1;stored=0}}else stored=Math.min(cap,stored+(sup-dem)*dt);
