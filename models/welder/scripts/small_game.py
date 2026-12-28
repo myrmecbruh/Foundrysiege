@@ -2,7 +2,7 @@
 E0 foot and mast, E1 the cap with its three arms, which turns on the z axis; Q0 the battery. Dm, 10 = a slot, z 0..9.9; the baked parts are moved to the corner of the slot (x+5, y+5).
 Look and check: python zt.py -- designs=small_game.py extra=weld_look.py out=/folder. Bake: small_game.py with weld_bake.py, then weld_pack.py small (README)."""
 _g = open(os.path.join(ROOT, 'welder/scripts/weld_game.py'), encoding='utf-8').read(); exec(compile(_g.split('def W0():')[0], 'game_head', 'exec'), globals())
-M['yel'] = wear('yel', '#fdd343', chip=.68); M['yel_e'] = wear('yel_e', '#fdd343', steel='#b9bdbe', chip=.6); M['cell'] = plain('cool_cell', '#dcecf2', 0, .3, 2)
+M['yel'] = wear('yel', '#fdd343', chip=.65); M['yel_e'] = wear('yel_e', '#fdd343', steel='#b9bdbe', chip=.6); M['drum'] = wear('drum', '#6a7076', steel='#8d9297', chip=.66, metal=.72, rough=.42); M['rim'] = wear('rim', '#2c3136', steel='#9a9fa3', chip=.6, metal=.5, rough=.45); M['cell'] = plain('cool_cell', '#dcecf2', 0, .3, 2)
 ML[:] = list(M); MI.clear(); MI.update({k: i for i, k in enumerate(ML)})
 
 
@@ -24,10 +24,10 @@ def E1():
 
 
 def Q0():
-    b = B(); b.lathe([(.1, 4.4, 'gun'), (.3, 4.75, 'steel_e'), (1.0, 4.75, 'dark'), (1.25, 4.45, 'steel_e'), (1.3, 3.8, 'gun')], ax='z', seg=60)
+    b = B(); b.lathe([(.1, 4.4, 'gun'), (.3, 4.75, 'rim'), (1.0, 4.75, 'dark'), (1.25, 4.45, 'rim'), (1.3, 3.8, 'gun')], ax='z', seg=60)
     for k in range(3):
-        z = 1.3+k*2.15; b.lathe([(z, 3.7, 'gun'), (z+.05, 4.25, 'dark'), (z+.25, 4.5, 'steel_e'), (z+1.6, 4.5, 'steel'), (z+1.8, 4.25, 'steel_e'), (z+1.85, 3.7, 'gun'), (z+2.15, 3.7, 'gun')], ax='z', seg=60)
-        block(b, -1.35, 1.35, 3.6, 4.72, z+.28, [(-.1, 0, 'gun'), (0, .1, 'gun'), (0, 1.2, 'dark'), (-.1, 1.3, 'steel_e')], 9)
+        z = 1.3+k*2.15; b.lathe([(z, 3.7, 'gun'), (z+.05, 4.25, 'rim'), (z+.32, 4.5, 'drum'), (z+1.53, 4.5, 'rim'), (z+1.8, 4.25, 'rim'), (z+1.85, 3.7, 'gun'), (z+2.15, 3.7, 'gun')], ax='z', seg=60)
+        block(b, -1.35, 1.35, 3.6, 4.72, z+.28, [(-.1, 0, 'gun'), (0, .1, 'gun'), (0, 1.2, 'dark'), (-.1, 1.3, 'rim')], 9)
         b.box(-1.05, 1.05, 4.6, 4.82, z+.55, z+1.33, 'cell', 0)       # the window: how full it is
         for s in (-1, 1): t = B(); t.box(-.5, .5, 4.3, 4.78, z+.55, z+1.3, 'steel_e', .06); at(b, t, s*115)
     horn(b, [(0, -4.45, 1.0), (0, -4.45, 4.5), (0, -4.45, 7.9)], (1.9, .7), (1.9, .7), 'dark', n=20, e=6, k=1); horn(b, [(0, -4.76, 1.3), (0, -4.76, 4.5), (0, -4.76, 7.6)], (.8, .16), (.8, .16), 'steel_e', n=8, k=1)
