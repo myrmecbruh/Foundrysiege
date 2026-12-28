@@ -1328,3 +1328,12 @@ Picked by the user from old, current and touch-up side by side. models/welder/sc
 - js/99-crew.js: cwFree(b, k, own) = what a drone may take from a machine. 0 while an output port moved something in the last 2 s (b._ot, set in frameUpd), else all but one. cwFrom picks the HQ or a storage (a machine with a Storage bay) for its own work; j.src is where a haul starts. Take from machines only through these.
 - [slop]: own work never takes what the storage's machine works with; the drill digs what the HQ has least of; the 2 s and the one item left; a press with two claws makes rods or gears, not armour plates (3 iron).
 - Test: dev/backs-work-test.js . [picture prefix] [modules].
+
+## Tracks, dust and worn paths (v3.17)
+[gospel] (user, Dec 28): "Add tracks and dust up for each drone, player, enemy, all moving things - as appropriate per movement method and terrain"; "high traffic kills grass/ground cover dynamically so we will see high traffic areas". Which mark, how deep, how long and every number are [slop].
+- js/99-tracks.js; its header says what a new mover needs. Enemies' feet and trails stay in 72-enemy-fx.js, and EF_GR there decides what each ground does for everybody. New there: EF_WET (no print in liquid, it splashes in the liquid's colour, lava spits embers) and no prints on hot Ember ground.
+- Tracks: TK_K has a line per drone (where its wheels are, width, metres a strip covers). A strip grows with the wheel, so no gap behind it. Players and friends leave a brushed band of cloth, never feet or wheels (anatomy stays ambiguous). The Decoy leaves small prints of its three feet, the collector blows dust outward while low.
+- Pictures: the four strips are place 3 of tx/fx_prints.webp, which was empty, so no new texture. models/enemy_fx: prints3.py (Blender), make_prints3.ps1 (Photoshop), pack_prints.py.
+- Wear: WR.m, a byte per square metre and chunk, only where something went. Plants shrink and go one by one (wrKeeps in floraCull), the soil turns packed and pale through the fourth channel of the splat map (1 = untouched); the ground seen from above (gcTick) redraws the 12 m blocks that changed. Saved as world.wear. WR.BACK = seconds per step of growing back, 0 = never.
+- Looks only, worked out in every browser by itself: nothing goes over the net.
+- Test and pictures: node dev/tracks-test.js . [prefix] [check,soil,sap,shell,quartz,salt,lode,ember,path,dust,player]; PHONE=1 for the phones' ground.
