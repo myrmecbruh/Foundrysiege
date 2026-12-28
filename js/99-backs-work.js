@@ -1,9 +1,9 @@
 // ---------- modules that make, dig, store and collect, on a drone's back ----------
 // [gospel] (user, Dec 28): "All modules should be allowed if they have space". "The drone counts as their frame": its claws are the storage, its charge is the power. Press and drawer work while it drives; only what is tied to a place parks.
-// Not on a drone [gospel]: power hookup (they charge without one), input and output (the claws do that), and no belts.
+// Not on a drone [gospel]: input and output (the claws do that), and no belts.
 // How: 99-backs-frame.js's stand-in frame. 'make' holds a press, drawer or cell charger and gets the load as its storage: d.ld.q = what lies in the claws while it is half done ({item: n}). 'drill' stands on the ore the drone parks at (d._ore = its tile). 'bay' is home to a Drone bay's collector.
 // Claude's: which ore it digs on its own (the one the HQ has least of), what a socket does (keeps one charged cell for the way outside power range), and that the rest fit but do nothing alone.
-const BKNO={power:'Drones charge without a hookup, anywhere in power range',in:'No ports on a drone: its claws load it',out:'No ports on a drone: its claws unload it',lift:'A lift only serves a port, and drones have none'};
+const BKNO={in:'No ports on a drone: its claws load it',out:'No ports on a drone: its claws unload it',lift:'A lift only serves a port, and drones have none'};
 // modules that have nothing to work with, one on a back with no pipes and no neighbours. The sentence is shown when one is put on, and in the panel
 const BKX={sw:'does nothing, a drone has no cable to switch',speed:'does nothing, it speeds up the module it touches and there is no room for another',fan:'does nothing, it cools the machine it touches',jacket:'does nothing, it cools the machine it touches',
  pport:'does nothing, no pipe reaches a drone',pump:'does nothing, it pumps into pipes and none reach a drone',fill:'does nothing, it fills from pipes and none reach a drone',drain:'does nothing, it empties into pipes and none reach a drone',

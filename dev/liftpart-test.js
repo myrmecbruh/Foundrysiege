@@ -15,8 +15,8 @@ const srv=http.createServer((q,r)=>{let u=q.url.split('?')[0];if(u==='/')u='/ind
   const row=[];for(let i=0;i<6;i++)row.push(belt(X*2+2+i,Y*2,0));step(1/60);
   // the player stands south-east of a slot and looks at it
   const look=(b,v)=>{const q=slotW(b,v);P.x=q[0]+(b===B?-2.2:2.2);P.z=q[2]-1.2;P.y=0;const e=eye();P.yaw=Math.atan2(e[0]-q[0],e[2]-q[2]);P.pitch=Math.atan2(q[1]-e[1],Math.hypot(e[0]-q[0],e[2]-q[2]))};
-  modK='power';setTool('module');bmPick('lift');ok('picked from the build menu at tier 3',modK==='lift');
-  modK='power';tier=1;bmPick('lift');ok('locked at tier 1',modK==='power'&&modFit(A,'lift',op.vx,0)==='Locked — reach tier 2');ok('the menu says so',(bmOpen(),bm.fam=2,bmDraw(),bmEl.querySelector('[data-k=lift]').textContent.includes('Tier 2')));bmClose();tier=2;bmPick('lift');ok('open at tier 2',modK==='lift');
+  modK='relay';setTool('module');bmPick('lift');ok('picked from the build menu at tier 3',modK==='lift');
+  modK='relay';tier=1;bmPick('lift');ok('locked at tier 1',modK==='relay'&&modFit(A,'lift',op.vx,0)==='Locked — reach tier 2');ok('the menu says so',(bmOpen(),bm.fam=2,bmDraw(),bmEl.querySelector('[data-k=lift]').textContent.includes('Tier 2')));bmClose();tier=2;bmPick('lift');ok('open at tier 2',modK==='lift');
   ok('without a lift the line has ramps: '+row.map(lv).join(' '),row.map(lv).join('')==='3\\2\\1\\0/1/2/');
   look(A,[1,0,3]);let c=modCandidate();ok('aiming at the port fits a lift'+(c&&c.err?' ('+c.err+')':''),!!c&&!c.err&&c.b===A&&c.vx[0].join()==='1,0,3');
   modPlace();const g=A.mods.find(m=>m.k==='lift');ok('a ghost waits on the port',!!g&&g.ghost===1&&A.mods.length===3&&frameNeedsWork(A));ok('the ramp works on until it is welded',!op.lift&&evIn(row[0])===3);

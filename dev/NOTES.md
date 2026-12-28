@@ -1357,3 +1357,14 @@ Picked by the user from old, current and touch-up side by side. models/welder/sc
 - Panels: framePanel, hqPanel and wrappers write HTML as before. muInfo sorts by heading (muTab); data-tab and data-foot choose a tab by hand. All tabs are in the page, the others hidden, and only changed parts are redrawn, so a list keeps its scroll. Drone panels are not touched.
 - Problems: vmWhy(b) feeds the strip on top. Don't add a second line about power to framePanel.
 - Tests: dev/menu-test.js, dev/ui-audit.js, dev/turn-test.js. ui-audit still reports the start card with Continue as too tall on small screens; it was before, too.
+
+## Power cables as a tree, no hookups (v3.21)
+[gospel] (user, Dec 28): "Remove power hookups from the game. Cables should now run from the Hammer or nearest Relay to the closest upper corner of frames needing power ... a branching tree of power cables from sources of power to the consuming frames being the 'leaves'." "Hammer" is read as the Anvil, the HQ. Reach is unchanged: HQ 34 m, relay 12 m (24 with a power cell).
+- buildNets (js/21-gaps.js): the HQ and the relays are joined by the shortest cables without rings; every frame with a module that takes or gives power (pwNeeds, pwLeaf) hangs on the nearest one. Frames conduct nothing, so a frame no longer passes power to its neighbour or from relay to relay. A new module that needs power needs `pow` above 0, or a place in pwNeeds.
+- F.power is always true now; b.npf > 0 says whether a frame has power.
+- Reach is measured to the nearest edge of the footprint (pwRect, pwGapB); for a relay module from its slot, as before (pwGap). pwMust: frames that say "No power" when out of reach.
+- [slop]: a frame with a relay in it needs no cable of its own; generators, sockets and batteries hang on the tree like machines, and a generator needs a relay (or the HQ) in reach to share; a drone's relay reaches frames without a visible cable, and is the last choice; when a nearer relay takes a frame over, its old cable just goes, without falling.
+- Older games (pwAdopt, js/98-unpowered.js): hookups are taken out, 2 wire and 1 iron each go to the HQ. Where a hookup had passed power on and something would go dark, it becomes a relay. Blueprints lose theirs in bpLoad.
+- The first cell of tx/icons.webp still shows the hookup; BM_ICON keeps its place. Its meshes stay unused in 31-textured-data.js and 59-wreck-data.js, its pictures are deleted.
+- Test: node dev/cable-tree-test.js . [picture prefix] (replaces hookup-test.js).
+- Failing before this change too: gases-test "nitrogen: 1.5 times as fast", load-test "no file lies there unused" (the wanderer files), sound-world-test "moving over the deck" and "inside the ship".

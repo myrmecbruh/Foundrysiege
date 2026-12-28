@@ -12,7 +12,7 @@ const T0=Date.now();const srv=http.createServer((q,r)=>{let u=decodeURIComponent
   window.run=(s,f)=>{for(let i=0;i<s*10;i++){waveT=999;enemies=[];step(1/10);if(f&&f())return i/10}return s};
   window.O=[Math.floor(hq.cx+16),Math.floor(hq.cy-2)];for(let j=-9;j<=9;j++)for(let i=4;i<=26;i++)rock.set(Math.floor(hq.cy+j)*W+Math.floor(hq.cx+i),0);
   window.mkL=()=>{const f=place('fr4',O[0],O[1],1,true);f.ghost=0;f.paid=1;f.hp=f.mhp;const[nx,ny]=fdim(f);let vx=null;for(const q of MOD.lab.or)for(let x=0;x<nx&&!vx;x++)for(let y=0;y<ny&&!vx;y++){const v=q.map(c=>[c[0]+x,c[1]+y,c[2]]);if(!modFit(f,'lab',v,-1))vx=v}const has=new Set(vx.map(v=>v.join()));let fr=null;for(let x=0;x<nx;x++)for(let y=0;y<ny;y++)if(!has.has([x,y,0].join())&&portFaces(f,[x,y,0]).length)fr=[x,y,0];
-   f.mods.push({k:'lab',vx,face:-1,ghost:0,paid:1,wp:1,p:0},{k:'power',vx:[fr],face:portFaces(f,fr)[0],ghost:0,paid:1,wp:1,p:0});frameCalc(f);orderDirty=true;return f};
+   f.mods.push({k:'lab',vx,face:-1,ghost:0,paid:1,wp:1,p:0});frameCalc(f);orderDirty=true;return f};
   const away=()=>{P.x=(hq.cx-60)*S;P.z=hq.cy*S};window.near=f=>{P.x=f.cx*S+5;P.z=f.cy*S;P.y=0;P.dead=0};window.go=(f,k)=>{const ok=lbStart(k);f.st={...LB_C[LBP[k].r].in};run(500,()=>LB.done[k]);return ok&&!!LB.done[k]};
   // the user's shape: in the frame two long and two high only, eight ways
   o.fit=Object.keys(FR).map(t=>{const f=place(t,O[0],O[1],1,true);f.ghost=0;const[nx,ny,nz]=fdim(f);let n=0;for(const q of MOD.lab.or)for(let x=0;x<nx;x++)for(let y=0;y<ny;y++)for(let z=0;z<nz;z++)if(!modFit(f,'lab',q.map(c=>[c[0]+x,c[1]+y,c[2]+z]),-1))n++;destroy(f,true);return n});o.shape=[MOD.lab.v.length,new Set(MOD.lab.or.map(q=>JSON.stringify(MODNORM(q)))).size];

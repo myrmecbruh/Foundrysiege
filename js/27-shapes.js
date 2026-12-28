@@ -9,8 +9,7 @@
  Object.assign(MOD.drawer,{v:[[0,0,0],[1,0,0],[0,0,1]],d:'A small lathe: copper plates to wire, 60 wire/min.'});
  Object.assign(MOD.filter,{v:box(0,1,0,2,0,1),rule:'outer',d:'An air handler on an outer face. Cleans smoke out of the air and lowers Threat while it runs (half the cleaning without a fan touching it).'});
  Object.assign(MOD.furnace,{v:box(0,1,0,1,0,0).concat([[0,0,1],[1,0,1],[0,1,1],[1,0,2]]),d:'Stepped furnace with a chimney. Ore to plates, 15/min. It gets hot: a fan or a water jacket must touch it, or it slows down and then burns out.'});
- Object.assign(MOD.gencore,{v:box(0,1,0,1,0,0).concat([[0,0,1],[0,1,1]]),d:'Engine block with a raised head. Burns 15 coal/min for 40 MW and gets hot: a fan or a water jacket must touch it. Needs a power hookup to export.'});
- Object.assign(MOD.power,{rule:'outer',d:'Any outer face. Gives this frame power; every frame with powered modules needs its own. Links to the HQ within 34 m, a relay within 12 m, or the hookup of another frame within 3 m. Touching frames do not share power without it.'});
+ Object.assign(MOD.gencore,{v:box(0,1,0,1,0,0).concat([[0,0,1],[0,1,1]]),d:'Engine block with a raised head. Burns 15 coal/min for 40 MW and gets hot: a fan or a water jacket must touch it. A cable takes its power to the nearest relay or the HQ.'});
  Object.assign(MOD.repair,{v:[[0,0,0]],d:'Small and cheap: three arms that mend what they stand on. Repairs its own frame and the modules in it, 5 health a second, with 1 iron plate per 25 from storage.'});
  Object.assign(MOD.sw,{rule:'outer',d:'Any outer face. Runs the frame only when its rule is true (click it to set it).'});
  // one model for both ports: same housing, opposite markings and belt direction
@@ -33,15 +32,15 @@ function modTurn(how){const ors=MOD[modK].or,cur=ors[modRot%ors.length],key=v=>J
 const _shFlip=flip;flip=function(){if(tool==='module'){modTurn('tip');return}_shFlip()};
 // presets rebuilt around the new shapes
 {const box=(x0,x1,y0,y1,z0,z1)=>{const o=[];for(let z=z0;z<=z1;z++)for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)o.push([x,y,z]);return o},sh=(k,dx,dy,dz)=>MOD[k].v.map(v=>[v[0]+dx,v[1]+dy,v[2]+dz]);
- PRESET.miner.m=[['drill',box(0,1,0,1,0,0)],['power',[[0,0,1]]],['out',[[1,1,1]],'front']];
- PRESET.turret.m=[['in',[[0,0,0]],'back'],['power',[[1,0,0]]],['armor',[[0,1,0],[1,1,0]]],['gun',box(0,1,0,1,1,1)]];
- PRESET.smelter={fr:'fr5',m:[['furnace',sh('furnace',0,0,0)],['out',[[1,1,1]],'front'],['in',[[0,0,2]],'back'],['fan',[[0,1,2],[1,1,2],[0,1,3],[1,1,3]]],['power',[[0,0,3]]]]};
- PRESET.gen={fr:'fr3',m:[['in',[[0,0,0]],'back'],['power',[[1,0,0]]],['gencore',sh('gencore',0,1,0)],['fan',[[1,3,0],[1,4,0],[1,3,1],[1,4,1]]]]};
- PRESET.press={fr:'fr2',m:[['in',[[0,0,0]],'back'],['power',[[1,0,0]]],['press',[[0,1,0],[0,2,0],[0,3,0],[1,2,0]]],['drawer',[[0,2,1],[0,3,1],[1,2,1]]],['out',[[1,3,0]],'front']]};
- PRESET.asm={fr:'fr4',m:[['in',[[0,0,0]],'back'],['in',[[1,0,0]],'back'],['power',[[0,0,1]]],['arm',sh('arm',0,1,0)],['out',[[1,3,0]],'front']]};
- PRESET.tesla={fr:'fr2',m:[['power',[[0,0,0]]],['sw',[[1,0,0]]],['armor',[[0,0,1],[1,0,1]]],['arc',sh('arc',0,1,0)]]};
- PRESET.scrub={fr:'fr3',m:[['filter',sh('filter',0,0,0)],['power',[[0,3,0]]],['fan',[[1,3,0],[1,4,0],[1,3,1],[1,4,1]]]]};
- PRESET.uplink={fr:'fr4',m:[['in',[[0,0,0]],'back'],['power',[[1,0,0]]],['armor',[[0,0,1],[1,0,1]]],['store',box(0,1,2,3,0,0)],['store',box(0,1,2,3,1,1)],['store',[[0,3,2],[1,3,2],[0,3,3],[1,3,3]]],['dish',sh('dish',0,0,0)]]};
+ PRESET.miner.m=[['drill',box(0,1,0,1,0,0)],['out',[[1,1,1]],'front']];
+ PRESET.turret.m=[['in',[[0,0,0]],'back'],['armor',[[0,1,0],[1,1,0]]],['gun',box(0,1,0,1,1,1)]];
+ PRESET.smelter={fr:'fr5',m:[['furnace',sh('furnace',0,0,0)],['out',[[1,1,1]],'front'],['in',[[0,0,2]],'back'],['fan',[[0,1,2],[1,1,2],[0,1,3],[1,1,3]]]]};
+ PRESET.gen={fr:'fr3',m:[['in',[[0,0,0]],'back'],['gencore',sh('gencore',0,1,0)],['fan',[[1,3,0],[1,4,0],[1,3,1],[1,4,1]]]]};
+ PRESET.press={fr:'fr2',m:[['in',[[0,0,0]],'back'],['press',[[0,1,0],[0,2,0],[0,3,0],[1,2,0]]],['drawer',[[0,2,1],[0,3,1],[1,2,1]]],['out',[[1,3,0]],'front']]};
+ PRESET.asm={fr:'fr4',m:[['in',[[0,0,0]],'back'],['in',[[1,0,0]],'back'],['arm',sh('arm',0,1,0)],['out',[[1,3,0]],'front']]};
+ PRESET.tesla={fr:'fr2',m:[['sw',[[1,0,0]]],['armor',[[0,0,1],[1,0,1]]],['arc',sh('arc',0,1,0)]]};
+ PRESET.scrub={fr:'fr3',m:[['filter',sh('filter',0,0,0)],['fan',[[1,3,0],[1,4,0],[1,3,1],[1,4,1]]]]};
+ PRESET.uplink={fr:'fr4',m:[['in',[[0,0,0]],'back'],['armor',[[0,0,1],[1,0,1]]],['store',box(0,1,2,3,0,0)],['store',box(0,1,2,3,1,1)],['store',[[0,3,2],[1,3,2],[0,3,3],[1,3,3]]],['dish',sh('dish',0,0,0)]]};
  PRESET.pole.m=[['armor',[[0,0,0],[1,0,0]]],['relay',[[0,0,1]]]];
  for(const t in PRESET){const p=PRESET[t];if(p.bp)continue;FP[t]=FP[p.fr];BH[t]=BH[p.fr];const c=Object.assign({},DEF[p.fr].cost);for(const[k]of p.m)for(const i in MOD[k].cost)c[i]=(c[i]||0)+MOD[k].cost[i];DEF[t].cost=c;
   DEF[t].d=`Preset: ${DEF[p.fr].n} frame with `+p.m.map(m=>MOD[m[0]].n.toLowerCase()).join(', ')+'. Place it, then weld the frame and each module with the Zapper.'}

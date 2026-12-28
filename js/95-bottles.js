@@ -12,7 +12,7 @@ Object.assign(MOD,{
  fill:{n:'Filler',v:[[0,0,0],[0,0,1]],cost:{gear:2,cu:4,fe:4},pow:4,c:'#6a9c12',d:'Fills 30 bottles or gas tanks a minute, 10 in each, with what the pipes of its machine carry: bottles with water or liquid metal, tanks with oxygen or nitrogen. Belt the full ones to an emptier.'},
  drain:{n:'Emptier',v:[[0,0,0],[0,0,1]],cost:{gear:2,cu:4,fe:4},c:'#6a9c12',d:'Empties bottles and gas tanks into its machine, for what stands beside it or for the pipes at its port. Needs no power. The empties leave through the output port: belt them back to the filler.'},
  charg:{n:'Cell charger',v:[[0,0,0],[0,0,1]],cost:{wire:8,motor:1,fe:4},pow:BOT.mw,c:'#d9b23a',d:'Charges power cells: 120 MJ each, one in 6 seconds. Belt the charged ones to a socket, beyond the reach of your poles.'},
- sock:{n:'Cell socket',v:[[0,0,0],[0,0,1]],cost:{wire:6,cu:4,fe:4},c:'#d9b23a',d:'Runs the machines on its power hookup from charged cells: up to 20 MW, and only what they need. The empty cells leave through the output port: belt them back to the charger.'}});
+ sock:{n:'Cell socket',v:[[0,0,0],[0,0,1]],cost:{wire:6,cu:4,fe:4},c:'#d9b23a',d:'Powers its machine, and by cable the nearest relay or the HQ, from charged cells: up to 20 MW, and only what they need. The empty cells leave through the output port: belt them back to the charger.'}});
 WK_LOOP.charg=WK_LOOP.sock='m_batt';for(const k in BOT_K){MOD[k].or=[[[0,0,0],[0,0,1]]];WORK[k]=1;MODS.push(k);MC[k]=hx(MOD[k].c);BM_ICON.push(k);TXV[k]=[[0,0,0],[0,0,1]];TXFRONT[k]=1}
 FLM_K.push('fill','drain');BM_FAM.find(f=>f.n==='Logistics').k.push('fill','drain');BM_FAM.find(f=>f.n==='Power').k.push('charg','sock');
 {const live=(b,f)=>{for(const m of b.mods)if(BOT_K[m.k]&&!m.ghost&&!m.ko)f(BOT_K[m.k],m.k)};
@@ -56,5 +56,5 @@ try{if(gl&&TXR.P){const K={};setInit('bott',BTM,BTB64,K,'bottles and cells');for
   return m.k==='fill'?n+': no '+FLUID[m.fk||'water'].n.toLowerCase()+'. '+(flLive(b,'pport','cond','pump').length?'Its pipes are empty':'Fit a pipe port and lay a pipe'):m.k==='drain'?n+': the pipes are full':null};
  const _w=vmWhy;vmWhy=function(b){const w=_w(b);if(!w||!b.fx||b.ghost)return w;const so=b.fx.work.filter(m=>m.k==='sock');
   if(so.length&&b.fx.power&&!(b.npf>0)&&!b.off)return['bad','No power: its socket has no charged cell','Belt in charged cells from a charger, or link the frame to a powered relay.'];
-  if(w[1]==='Needs no power'){if(so.length)return['bad','No power hookup','A socket sends its power out through a power hookup: fit one on an outer face of this frame.'];const l=b.fx.work.map(m=>vmIdle(b,m)).filter(Boolean);if(l.length)return['warn','Needs no power, but is waiting',l.join('. ')+'.']}
+  if(w[1]==='Needs no power'){const l=b.fx.work.map(m=>vmIdle(b,m)).filter(Boolean);if(l.length)return['warn','Needs no power, but is waiting',l.join('. ')+'.']}
   return w}}

@@ -7,10 +7,10 @@
 const CBK={},CB={on:new Map(),off:[],sig:null,hq:null,t:0,acc:0,snap:0};
 const CB_R=1.15,CB_STEP=1/60,CB_G=9.8,CB_NEAR=75,CB_LIFE=26; // CB_R = thickness, beyond CB_NEAR metres they hang still, fallen ones are gone after CB_LIFE s
 let cbId=0;const cbIds=new WeakMap(),cbB=b=>{let i=cbIds.get(b);if(!i)cbIds.set(b,i=++cbId);return i};
-const cbKey=n=>n.hq?'hq':cbB(n.b)+':'+n.m.vx[0].join(),cbLive=n=>n.hq?!!hq&&!hq.dead:!n.b.dead&&!n.m.ko&&!n.m.ghost&&n.b.mods.includes(n.m);
+const cbKey=n=>n.hq?'hq':cbB(n.b)+':'+(n.leaf?'top':n.m.vx[0].join()),cbLive=n=>n.hq?!!hq&&!hq.dead:n.leaf?pwLeaf(n.b):!n.b.dead&&!n.m.ko&&!n.m.ghost&&n.b.mods.includes(n.m);
 const cbPow=n=>n.hq||!n.b.dead&&n.b.npf>0;
 // where a cable plugs in
-const cbEnd=n=>[n.p[0],(n.hq?6.8:n.y+.5+(n.relay?.9*puE(puP(n.b,n.m),0,1):0))+gY(n.p[0],n.p[1]),n.p[1]];
+const cbEnd=n=>[n.p[0],(n.hq?6.8:n.leaf?n.y:n.y+.5+(n.relay?.9*puE(puP(n.b,n.m),0,1):0))+gY(n.p[0],n.p[1]),n.p[1]];
 function cbMake(A,B){const a=cbEnd(A),b=cbEnd(B),d=Math.hypot(b[0]-a[0],b[1]-a[1],b[2]-a[2]),n=Math.max(5,Math.min(46,Math.round(d/.7))),sag=Math.max(.034*d,Math.min(.06*d,Math.min(a[1]-gY(a[0],a[2]),b[1]-gY(b[0],b[2]))-2.3)),p=[],o=[];
  for(let i=0;i<=n;i++){const t=i/n,q=[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t-4*sag*t*(1-t),a[2]+(b[2]-a[2])*t];p.push(q);o.push(q.slice())}
  const c={A,B,n,p,o,l:d*(1+8/3*(sag/d)**2)/n,fa:0,fb:0,ja:0,jb:0,t:0,arc:0,far:false};for(let i=0;i<40;i++)cbStep(c,null);for(let i=0;i<=n;i++)o[i]=p[i].slice();return c}
@@ -48,7 +48,9 @@ function cbTick(){const dt=Math.max(0,Math.min(.1,time-CB.t));CB.t=time;CB.dt=Ma
  if(CB.hq!==hq){CB.hq=hq;CB.on.clear();CB.off=[];CB.sig=null;CB.pv=null}
  if(CB.sig!==pnLinks){CB.sig=pnLinks;const was=CB.on;CB.on=new Map();for(const[A,B]of pnLinks){if(!cbLive(A)||!cbLive(B))continue;const k=cbKey(A)+'|'+cbKey(B),c=was.get(k);if(c){c.A=A;c.B=B;CB.on.set(k,c);was.delete(k)}
    else{CB.off=CB.off.filter(q=>q.k!==k);const q=cbMake(A,B);q.k=k;CB.on.set(k,q)}}
-  for(const c of was.values()){cbDrop(c);CB.off.push(c)}}
+  // a machine that found a nearer relay changes its cable without a crash: the old one is just gone
+  const got=new Set();for(const c of CB.on.values())for(const n of[c.A,c.B])got.add(n.hq?'hq':n.b);const has=n=>cbLive(n)&&(n.hq||got.has(n.b));
+  for(const c of was.values()){if(has(c.A)&&has(c.B))continue;cbDrop(c);CB.off.push(c)}}
  for(const[k,c]of CB.on)if(!cbLive(c.A)||!cbLive(c.B)){CB.on.delete(k);cbDrop(c);CB.off.push(c)}
  while(CB.off.length>24)CB.off.shift();CB.off=CB.off.filter(c=>(c.t+=dt)<CB_LIFE);if(!dt)return;
  CB.acc=Math.min(.05,CB.acc+dt);let ns=0;while(CB.acc>=CB_STEP){CB.acc-=CB_STEP;ns++}const push=cbPushers();CB.pv=[P.x,P.z];for(const e of enemies){(e.cbv??=[0,0])[0]=e.vx??e.x*S;e.cbv[1]=e.vz??e.y*S}

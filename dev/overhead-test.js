@@ -24,7 +24,7 @@ const srv=http.createServer((q,r)=>{let u=decodeURIComponent(q.url.split('?')[0]
    const d0=OH.d;gc.dispatchEvent(new WheelEvent('wheel',{deltaY:-300,bubbles:true,cancelable:true}));ok('wheel zooms, keeps the tool',OH.d<d0&&tool==='gun',[d0,OH.d]);OH.d=34;run(.1);camMat();
    // building
    setTool('fr1');rotOff=0;at(P.x+9,P.z-1);doAim();const n=blds.length;actDown();actUp();const f=blds[blds.length-1];ok('a frame goes down under the cursor',blds.length===n+1&&f.t==='fr1'&&Math.hypot(f.cx*S-P.x-9,f.cy*S-P.z+1)<2.1,f&&[f.t,f.cx*S-P.x,f.cy*S-P.z]);
-   setTool('module');modK='power';modRot=0;at(f.cx*S,f.cy*S);doAim();const c=frameRay();ok('aims into the frame',c&&c.b===f);
+   setTool('module');modK='store';modRot=0;at(f.cx*S,f.cy*S);doAim();const c=frameRay();ok('aims into the frame',c&&c.b===f);
    setTool('belt');const m=blds.length;at(P.x-9.5,P.z-3.5);doAim();actDown();for(let i=1;i<=8;i++){at(P.x-9.5+i,P.z-3.5);doAim();doPaint(false)}actUp();const L=blds.slice(m).filter(q=>q.t==='belt');ok('a belt line by dragging',L.length>=8&&L.every(q=>q.d===0),L.length);
    setTool('del');at(L[3].cx*S,L[3].cy*S);doAim();actDown();actUp();ok('takes apart',L[3].dead);
    // turning the view turns what you place

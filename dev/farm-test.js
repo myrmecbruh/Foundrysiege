@@ -24,7 +24,7 @@ const srv=http.createServer((q,r)=>{let u=decodeURIComponent(q.url.split('?')[0]
   run(5,a,0,false);wet(a,0);const p0=m.p;run(3,a,0,false);o.dry=[m.p===p0,vmIdle(a,m)];
   m.p=0;m.n=0;a.st={};let used=0;{const _t=flTake;for(let i=0;i<601;i++){wet(a,15);a.npf=0;frameUpd(a,.1);used+=15-wet(a);time+=.1}}o.day=[a.st.co,Math.round(used),a.fpw,a.fpol,a.fx.prod.has('co')];
   // dark: nothing without power, 4 MW of lamps with it
-  sun(0);const p1=m.p;run(3,a,0);const p2=m.p,why=vmIdle(a,m);o.dark=[p1===p2,why];const c=mk1(X+2,Y,[['power',[[1,0,0]],'back']]),mc=M(c,'bed');c.st={sdp:1};run(30,c,1);o.lamp=[mc.cr,+mc.p.toFixed(1),c.fpw,mc._lit,c.st.sdp||0];sun(1);
+  sun(0);const p1=m.p;run(3,a,0);const p2=m.p,why=vmIdle(a,m);o.dark=[p1===p2,why];const c=mk1(X+2,Y,[]),mc=M(c,'bed');c.st={sdp:1};run(30,c,1);o.lamp=[mc.cr,+mc.p.toFixed(1),c.fpw,mc._lit,c.st.sdp||0];sun(1);
   // every 4th harvest leaves a seed, three at most; it waits in the machine, unless a port is set to send it
   a.st={};m.n=0;for(let i=0;i<20;i++){m.p=1;frameUpd(a,.01);delete a.st.co}o.seeds=[a.st.sdm,m.n,frameUses(a).has('sdm')];a.fout='sdm';o.send=frameUses(a).has('sdm');a.fout='any';
   // full storage: it waits, ripe
