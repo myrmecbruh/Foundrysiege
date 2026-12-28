@@ -17,8 +17,8 @@ addEventListener('keydown',e=>{if(e.repeat||e.target&&e.target.tagName==='INPUT'
 // ---------- power ----------
 const vmLive=b=>b.mods?b.mods.filter(m=>!m.ghost&&!m.ko):[];
 // colour name and words for a machine, or null when power has nothing to do with it
-function vmPower(b){if(b===hq)return['src',''];if(!b.mods||b.ghost||b.dead)return null;const L=vmLive(b),node=L.some(m=>m.k==='power'||m.k==='relay');
- if(!L.some(m=>m.k==='power')&&L.some(m=>MOD[m.k].pow||m.k==='gencore'))return['bad','No power hookup'];if(!node)return null;
+function vmPower(b){if(b===hq)return['src',''];if(!b.mods||b.ghost||b.dead)return null;if(!pwLeaf(b)&&!vmLive(b).some(m=>m.k==='relay'))return null;
+ if(!(b.npf>0)&&!pwMust(b)&&!pwNodes(b).length)return['idle',''];
  if(!(b.npf>0))return['bad','']; // 69-power-range.js writes why over it
  if(b.off)return['idle','Switched off'];if(b.fsup>0)return['src','+'+Math.round(b.fsup)+' MW'];const u=b.fpw>0?+b.fpw.toFixed(1)+' MW':'';
  return b.npf<.995?['warn',(u?u+' ':'')+'at '+Math.round(b.npf*100)+'%']:['good',u]}
@@ -33,14 +33,11 @@ function vmIdle(b,m){if(m.on)return null;const n=MOD[m.k].n,st=b.st,full=stN(b)>
   case 'gencore':return m.fuel>0?null:n+': waiting for coal, resin fuel or an ember core';case 'gun':return st.am?null:n+': no ammo'}return null}
 // [colour, headline, what to do about it]
 function vmWhy(b){if(!b||!b.mods||b.dead)return null;if(b.ghost)return['idle','Not built yet','Hold the Zapper on it to weld the frame, then its modules.'];
- const L=vmLive(b),hk=b.mods.filter(m=>m.k==='power'),rl=L.some(m=>m.k==='relay'),up=hk.filter(m=>L.includes(m)),uses=b.mods.some(m=>MOD[m.k].pow||m.k==='gencore');
- const nb=blds.find(o=>o.mods&&!o.ghost&&!o.dead&&o.npf>0&&vmTouch(b,o)),side=nb?'Frames side by side do not share power by themselves. ':'';
- if(!up.length&&!rl&&!uses&&!hk.length)return b.mods.length?['idle','Needs no power','']:['idle','Empty frame','Fit modules into it with the Build menu ('+KL('b')+').'];
- if(!up.length&&(uses||!rl)){const g=hk[0];if(g)return g.ko?['bad','Its power hookup is knocked out','Hold the Zapper on it to repair it.']:['bad','Its power hookup is not welded yet','Hold the Zapper on it until it is solid.'];
-  return['bad','No power hookup',side+'Every frame that uses power needs its own: fit a Power hookup on an outer face'+(nb?', close to the hookup next door (3 m at most).':'.')]}
- if(!(b.npf>0)){const g=Math.min(1e9,...pwNodes(b).map(n=>pwGap(n[0],n[1],n[2],pwSources(b))));if(g<=0)return['bad','Connecting…',''];
-  const N=nb&&vmLive(nb).some(m=>m.k==='power'),t=rl?'Its relay must stand within '+RELAY_R+' m of a powered relay ('+RELAY_R*2+' m if either holds a power cell), or in the HQ\'s range.':N?'The hookups of two frames link only within 3 m of each other. Move this one closer to the hookup next door, or build a power relay within '+RELAY_R+' m of both.':'Build a power relay within '+RELAY_R+' m of it, and chain more until one is in the yellow range.';
-  return['bad','No power: '+(rl||!N?pwFar(g):'hookup too far from the one next door'),(rl?'':side)+t]}
+ const rl=vmLive(b).some(m=>m.k==='relay');
+ if(!rl&&!pwLeaf(b))return b.mods.length?['idle',b.mods.some(m=>m.ghost)?'Its modules are not welded yet':'Needs no power',b.mods.some(m=>m.ghost)?'Hold the Zapper on them until they are solid.':'']:['idle','Empty frame','Fit modules into it with the Build menu ('+KL('b')+').'];
+ if(!(b.npf>0)){const give=vmLive(b).filter(m=>PW_GIVE[m.k]).map(m=>vmIdle(b,m)).filter(Boolean);if(give.length)return['bad','Makes no power',give.join('. ')+'.'];
+  const g=pwMiss(b,pwSources(b));if(g<=0)return['bad','Connecting…',''];
+  return['bad','No power: '+pwFar(g),rl?'Its relay must stand within '+RELAY_R+' m of a powered relay ('+RELAY_R*2+' m if either holds a power cell), or in the HQ\'s range.':'A cable comes by itself from the HQ within '+HQ_R+' m, or from a powered relay within '+RELAY_R+' m. Build a power relay near it, and chain more until one is in the yellow range.']}
  if(b.off)return['idle','Switched off','Look at it and press '+KL('t')+', or open its panel, to switch it on.'];
  if(b.fx.sw&&!swOK(b))return['idle','Its switch keeps it off','Rule: '+{notfull:'output not full',spare:'spare power',wave:'during a wave'}[b.sw]+'. Click the machine to change it.'];
  const w=b.fx.work.map(m=>vmIdle(b,m)).filter(Boolean),ws=w.length?w.join('. ')+'.':'';

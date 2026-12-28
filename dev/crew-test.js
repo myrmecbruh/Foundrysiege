@@ -19,7 +19,7 @@ const srv=http.createServer((q,r)=>{let u=decodeURIComponent(q.url.split('?')[0]
   const p1=place('pipe',X,Y+2,0,true),w1=place('wall',X+2,Y+3,0,true),j1=toJunc(B[7],true);t=run(40,()=>![p1,w1,j1].some(b=>b.ghost));ok('pipe, wall and junction too',t>0,t.toFixed(1)+' s '+said.slice(-3).join('|'));
   // a machine: parts come, the player welds
   const f=place('fr1',X-3,Y-4,0,true);t=run(40,()=>!Object.keys(cwOwed(f)).length);ok('a frame gets its parts and waits for the Zapper',t>0&&f.ghost&&/weld/.test(cwState(f)),t.toFixed(1)+' s '+cwState(f));weld(f,99);ok('welding takes nothing from you',!f.ghost&&!Object.keys(pack).length);
-  f.mods.push({k:'power',vx:[[0,0,0]],face:-1,ghost:1,paid:0,wp:0,p:0},{k:'store',vx:[[0,0,1]],face:-1,ghost:1,paid:0,wp:0,p:0});frameCalc(f);const k0=JSON.stringify(ghostOwed(f));t=run(60,()=>!Object.keys(cwOwed(f)).length);ok('modules get theirs',t>0,t.toFixed(1)+' s '+k0);while(f.mods.some(m=>m.ghost))modWeld(f,9);
+  f.mods.push({k:'store',vx:[[0,0,1]],face:-1,ghost:1,paid:0,wp:0,p:0});frameCalc(f);const k0=JSON.stringify(ghostOwed(f));t=run(60,()=>!Object.keys(cwOwed(f)).length);ok('modules get theirs',t>0,t.toFixed(1)+' s '+k0);while(f.mods.some(m=>m.ghost))modWeld(f,9);
   // taken apart far from the HQ with a full pack: a heap, brought home
   P.x=(X+3)*S;P.z=(Y+5)*S;pack={rod:20};const h0=inv.fe;const j=place('fr1',X+3,Y-4,0,true);t=run(40,()=>!Object.keys(cwOwed(j)).length);weld(j,99);const i0=inv.kit;const far=Math.hypot(P.x-hq.cx*S,P.z-hq.cy*S);remove(j);ok('what doesn\'t fit in the pack lies in a heap',CW.P.length===1&&inv.kit===i0,far|0);P.x+=20;t=run(60,()=>inv.kit===i0+1);ok('and a Rover brings it to the HQ',t>0&&!CW.P.length,t.toFixed(1));pack={};
   // walls of machines: a way round; no way at all

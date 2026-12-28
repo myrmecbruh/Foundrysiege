@@ -30,13 +30,13 @@ const srv=http.createServer((q,r)=>{let u=decodeURIComponent(q.url.split('?')[0]
   let tb=null;for(const c of free){const v=[c,[c[0]+1,c[1],c[2]]].map(q=>canon(g,...q));if(!modFit(g,'turb',v,-1)&&v.some(q=>gx.some(w=>Math.abs(q[0]-w[0])+Math.abs(q[1]-w[1])+Math.abs(q[2]-w[2])===1))){tb=v;break}}o.tbFit=!!tb;
   if(tb){g.mods.push({k:'turb',vx:tb,face:-1,p:0});frameCalc(g);flBuild();const T=M(g,'turb');g.st={coal:9};vol(g,'water',0);run(1,[g]);const s0=g.fsup;o.tdry=vmIdle(g,T);vol(g,'water',30);run(30,[g],1,()=>cool(g));o.turb=[s0,g.fsup,vol(g,'water'),T.on];g.off=0;gc.ko=1;frameCalc(g);run(.2,[g]);o.toff=[T.on,vmIdle(g,T)];gc.ko=0;frameCalc(g)}
   // separator: 30 oxygen and 120 nitrogen a minute, first port oxygen, second nitrogen
-  const s=frame('fr2',X+9,Y,0,[['sep',cube(0)],['power',[[0,2,0]],'left'],['pport',[[0,3,0]],'left'],['pport',[[1,3,0]],'right']]);flBuild();vol(s,'oxy',0);vol(s,'nit',0);run(8,[s]);o.sep=[vol(s,'oxy'),vol(s,'nit'),s.fpw,M(s,'sep').on];run(60,[s]);o.sepFull=[M(s,'sep').on,/full/.test(vmIdle(s,M(s,'sep')))];run(1,[s],0);
+  const s=frame('fr2',X+9,Y,0,[['sep',cube(0)],['pport',[[0,3,0]],'left'],['pport',[[1,3,0]],'right']]);flBuild();vol(s,'oxy',0);vol(s,'nit',0);run(8,[s]);o.sep=[vol(s,'oxy'),vol(s,'nit'),s.fpw,M(s,'sep').on];run(60,[s]);o.sepFull=[M(s,'sep').on,/full/.test(vmIdle(s,M(s,'sep')))];run(1,[s],0);
   const P0=s.mods.filter(m=>m.k==='pport').map(m=>portLane(s,m));for(const[x,y]of P0){place('pipe',x/2,y/2,3,true)}s.fv={oxy:20,nit:20};FLN.list=[];flBuild();o.two=P0.map(([x,y])=>flAt(x,y)&&flAt(x,y)._fl.k);
   // gas tanks: filled with oxygen, emptied elsewhere; the two never mix
-  const u=frame('fr2',X+12,Y,0,[['sep',cube(0)],['power',[[0,2,0]],'left'],['fill',up(1,2)]]);flBuild();u.st={tank:4,bot:2};run(60,[u]);o.tanks=[(u.st.tanko||0)+(u.st.tankn||0),u.st.tank||0,u.st.bot,u.fx.prod.has('tanko')];
+  const u=frame('fr2',X+12,Y,0,[['sep',cube(0)],['fill',up(1,2)]]);flBuild();u.st={tank:4,bot:2};run(60,[u]);o.tanks=[(u.st.tanko||0)+(u.st.tankn||0),u.st.tank||0,u.st.bot,u.fx.prod.has('tanko')];
   const e=frame('fr1',X+15,Y,0,[['drain',up(0,0)],['drain',up(0,1)]]);flBuild();e.st={tanko:1,tankn:1};run(5,[e],0);flBuild();o.unmix=[e.fv&&1,vol(e,'oxy'),vol(e,'nit'),e.st.tank||0];
   // guns: nitrogen fires faster, piercing rounds first, stronger and not learnt from
-  const gn=frame('fr1',X+17,Y,0,[['in',[[0,0,0]],'back'],['power',[[1,0,0]],'back'],['gun',cube(1).filter(v=>v[2]<2)]]);flBuild();const foe=()=>{const e={t:Object.keys(EN)[0],x:gn.cx+3,y:gn.cy,hp:1e6,mhp:1e6,a:0,sp:0};return e};const _s=sees;let log=[];
+  const gn=frame('fr1',X+17,Y,0,[['in',[[0,0,0]],'back'],['gun',cube(1).filter(v=>v[2]<2)]]);flBuild();const foe=()=>{const e={t:Object.keys(EN)[0],x:gn.cx+3,y:gn.cy,hp:1e6,mhp:1e6,a:0,sp:0};return e};const _s=sees;let log=[];
   const shoot=(st,nit)=>{const t=foe();enemies=[t];const h0=hurt;log=[];hurt=function(q,d,src){log.push([d,src])};gn.st={...st};gn.tgt=t;gn.tc=1e9;gn.cd=0;try{run(6,[gn],1,()=>{if(gn._fk.nit)gn._fk.nit.vol=nit?30:0})}finally{hurt=h0}enemies=[];return[log.length,...(log[0]||[])]};
   o.gun=[shoot({am:200},0),shoot({am:200},1),shoot({am:200,amp:200},0)];o.amLeft=[gn.st.am,gn.st.amp];gn.st={am:5};o.gunTakes=[frameTakes(gn,'amp'),frameUses(gn).has('amp')];enemies=[];
   // armour that heals itself, 4 HP a second, not once knocked out

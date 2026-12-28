@@ -14,7 +14,7 @@ const r=await pg.evaluate(()=>{const o={};try{window.__stop=1;document.getElemen
   o.why=['relay','radar','flame','armor','harm'].map(k=>[bkWhy(mk('rover',9,9,[]),0,k),bkWhy(mk('pig',9,9,[]),0,k)]);CW.L=[];
   // a relay passes the grid on, wherever the drone goes, as long as something with power is in reach
   const D=HQ_R/S,a=mk('rover',D-1,0,['relay']),b=mk('journ',D+4,0,['relay']),c=mk('rover',D+9,0,[]);run(3);o.relay=[bkOn(a,a.mods[0]),bkOn(b,b.mods[0]),c._in];a.ord={m:'go',x:(hq.cx+D-8)*S,z:hq.cy*S,l:0};a.x=a.ord.x;run(3);o.away=[bkOn(a,a.mods[0]),bkOn(b,b.mods[0]),c._in];
-  a.x=a.ord.x=(hq.cx+D-1)*S;const fx=Math.floor(hq.cx+D+8),f=place('fr1',fx,Math.floor(hq.cy)+1,0,true);f.mods=[{k:'power',vx:[[0,0,0]],face:2,ghost:0,paid:1,wp:1,p:0}];f.ghost=0;f.paid=f.wp=1;frameCalc(f);run(3);o.frame=f.npf;o.cable=pnLinks.length;
+  a.x=a.ord.x=(hq.cx+D-1)*S;const fx=Math.floor(hq.cx+D+8),f=place('fr1',fx,Math.floor(hq.cy)+1,0,true);f.mods=[{k:'drawer',vx:[[0,0,0],[1,0,0],[0,0,1]],face:-1,ghost:0,paid:1,wp:1,p:0}];f.ghost=0;f.paid=f.wp=1;frameCalc(f);run(3);o.frame=f.npf;o.cable=pnLinks.length;
   // radar: runs on the charge, uncovers the map and moves with it
   CW.L=[];const r=mk('pig',5,-14,['radar']);run(6);o.radar=[r.mods[0].on,RD.L.length,Math.hypot(RD.L[0][0]-r.x/S,RD.L[0][1]-r.z/S)<1,cwT(r).mw-CWT.pig.mw,r.mods[0].r>RD.r0];r.e=0;r.x=r.ord.x=(hq.cx+80)*S;run(1);o.blind=[r.mods[0].on,RD.L.length];
   // armour: takes the hits, breaks, is repaired with the Zapper; healing armour mends itself

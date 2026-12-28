@@ -1,14 +1,14 @@
 // ---------- power range on the ground, tile by tile, while you build (user, Dec 24: "Any time you're building we should be able to see if frame is in power range, tile-by-tile") (v2.09) ----------
-// Each tile asks: would a power hookup (or the relay you hold) standing on it get power? Yellow = anywhere on it, striped yellow = only on part of it, red = nowhere.
-// Same rules as buildNets, through pwGap (69-power-range.js). The tiles under the frame you are placing are brighter: green, amber or red.
+// Each tile asks: would a frame that touches it get a cable? Yellow = yes, red = no. With a relay in hand: would the relay link standing on it? Striped yellow = only on part of it.
+// Same rules as buildNets, through pwGap and pwGapB (69-power-range.js). The tiles under the frame you are placing are brighter: green, amber or red.
 // Shown with a frame, a blueprint or a module in hand, and the yellow ones in the Power view too. Drawn by a small shader of its own, laid over the land.
 const PT={ok:null,sig:'',t:0,n:0,fn:0,R:21,tiles:new Map()}; // R in tiles
 const ptBuild=()=>tool==='module'||!!FR[tool]||!!(PRESET[tool]&&FR[PRESET[tool].fr]);
 const ptOn=()=>started&&!over&&P.dead<=0&&(ptBuild()||VMD.m==='power'&&vmMask());
-// what you hold links as a relay does (12 m to anything powered) or as a hookup (3 m to another hookup)
+// what you hold links as a relay does, or hangs on one as a frame does
 const ptRelay=()=>tool==='module'?modK==='relay':PRESET[tool]?PRESET[tool].m.some(m=>m[0]==='relay'):false;
 // 2 = the whole tile, 1 = part of it, 0 = none
-function ptTile(x,y,rel,src){let n=0;for(const[a,b]of SLAB)if(pwGap(x*S+a+.5,y*S+b+.5,rel,src)<=0)n++;return n===4?2:n?1:0}
+function ptTile(x,y,rel,src){if(!rel)return pwGapB({x,y,fw:1,fh:1},src)<=0?2:0;let n=0;for(const[a,b]of SLAB)if(pwGap(x*S+a+.5,y*S+b+.5,rel,src)<=0)n++;return n===4?2:n?1:0}
 function ptQuads(out,x,y,st){for(let j=0;j<2;j++)for(let i=0;i<2;i++)for(const[u,v]of[[0,0],[0,1],[1,1],[0,0],[1,1],[1,0]]){const X=x*S+i+u,Z=y*S+j+v;out.push(X,gY(X,Z)+.035,Z,(i+u)/2,(j+v)/2,st)}}
 function ptInit(){const VS=`#version 300 es
 layout(location=0)in vec3 aP;layout(location=1)in vec3 aT;uniform mat4 uVP;out vec3 vT;out vec3 vW;void main(){vT=aT;vW=aP;gl_Position=uVP*vec4(aP,1.);}`,FS=`#version 300 es
@@ -28,7 +28,7 @@ function ptScan(){if(!PT.ok)ptInit();const now=performance.now(),rel=ptRelay(),p
  for(let y=py-PT.R;y<=py+PT.R;y++)for(let x=px-PT.R;x<=px+PT.R;x++){if((x-px)**2+(y-py)**2>PT.R*PT.R)continue;const i=y*W+x,b=grid.get(i);if(b&&!BELTY[b.t]||rock.get(i)||plErr('fr1',x,y))continue;const st=ptTile(x,y,rel,src);PT.tiles.set(x+','+y,st);ptQuads(v,x,y,st)}
  PT.n=ptFill(PT.a,v)}
 function ptDraw(){if(!ptOn()||PT.ok===false)return;ptScan();const own=[],sp=tool!=='module'&&ptBuild()?spec():null,view=VMD.on&&VMD.m==='power';
- if(sp){const[w,h]=fpOf(tool,sp.d),rel=ptRelay();for(let y=sp.y;y<sp.y+h;y++)for(let x=sp.x;x<sp.x+w;x++)if(!plErr('fr1',x,y))ptQuads(own,x,y,10+ptTile(x,y,rel,PT.src))}
+ if(sp){const[w,h]=fpOf(tool,sp.d),rel=ptRelay(),all=!rel&&pwGapB({x:sp.x,y:sp.y,fw:w,fh:h},PT.src)<=0;/* one tile in reach is enough for a frame */for(let y=sp.y;y<sp.y+h;y++)for(let x=sp.x;x<sp.x+w;x++)if(!plErr('fr1',x,y))ptQuads(own,x,y,10+(all?2:ptTile(x,y,rel,PT.src)))}
  PT.fn=own.length?ptFill(PT.f,own):0;const cull=gl.isEnabled(gl.CULL_FACE),at=ptBuild()?sp?[(sp.x+.5)*S,0,(sp.y+.5)*S]:aim.hit?aim.p:[P.x,0,P.z]:[1e6,0,1e6];
  gl.useProgram(PT.p);gl.uniformMatrix4fv(PT.u.uVP,false,VP);gl.uniform3fv(PT.u.uE,eye());gl.uniform3fv(PT.u.uA,at);gl.uniform1f(PT.u.uV,view?1:0);
  gl.enable(gl.BLEND);if(view)gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ZERO,gl.ONE_MINUS_SRC_ALPHA);else gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);gl.disable(gl.CULL_FACE);gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(-2,-2);
