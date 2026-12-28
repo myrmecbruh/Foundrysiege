@@ -1,5 +1,5 @@
-"""The tier 3 ground drones in the game (user's picks, Dec 28: Porter A, Ram B, Mule C, Golem B, Pilot A, Tinker C, Overseer B; claws: shutters, "Just do D"). Two sets of pictures, fewer sides: looks=T holds Porter, Ram, Mule and what all share, looks=U the Golem, Pilot, Tinker and Overseer. Built from tier3t.py with the low poly helpers of tier2_game.py.
-Pieces: oneb (Porter), twob (Ram), mfront, mcart, mlink (the Mule's first cart, the others, a coupling), gbody, gthigh, gshin (joint at 0, along +y), gfoot, pbody, tbody, tring (the Tinker's toothed ring with its tools, middle at 0), tfork (its middle above the wheel's), obody;
+"""The tier 3 ground drones in the game (user's picks, Dec 28: Porter A, Ram B, Mule C, the crab Golem (gol_d), Pilot A, Tinker C, Overseer B; claws: shutters, "Just do D"). Two sets of pictures, fewer sides: looks=T holds Porter, Ram, Mule and what all share, looks=U the Golem, Pilot, Tinker and Overseer. Built from tier3t.py with the low poly helpers of tier2_game.py.
+Pieces: oneb (Porter), twob (Ram), mfront, mcart, mlink (the Mule's first cart, the others, a coupling), gbody, gthigh, gshin (joint at 0, along +y), pbody, tbody, tring (the Tinker's toothed ring with its tools, middle at 0), tfork (its middle above the wheel's), obody;
 wheels wpor wmul wpil wtin wove (hub outward along +x); rlink (one tread link, outward +z); shut (a closed shutter, outward +z), blade (one of its six, hinge at 0), hose (.2 m of tentacle along +y). The claws are the Imp's.
 <body>far: all of it but the wheels, for far away; <wheel>f their wheels. Joints and mounts are printed as RES T3. Baked by drone_bake.py with designs=tier3_game.py looks=T, then U (mm=FRACTION). whole=por (ram mul gol pil tin ove) st=i gives one put together."""
 _g = open(os.path.join(ROOT, 'drone/scripts/tier2_game.py'), encoding='utf-8').read(); exec(compile(_g.split('jou = jou_a')[0], 'tier2_game_load', 'exec'), globals()); _l, _r = _L, _R
@@ -78,20 +78,31 @@ def cart(i):
 def mlink(): b = B(); pipe(b, [(0, -1.3, 0), (0, 0, 0), (0, 1.3, 0)], .24, 'steel_e', .3); return _L(b, [(-.5, .3, 'gun'), (-.45, .48, 'steel_e'), (.45, .48, 'steel'), (.5, .3, 'gun')], ax='z', seg=12)
 
 
-# ---------- the Golem's legs ----------
-LEG = [((4.2, y, 6.4), (6.9, y+d, 6.9), (7.2, y+d*1.3, 0)) for y, d in ((5.0, 1.1), (0, 0), (-5.0, -1.1))]; _leg = leg
-def leg(b, *a, **k): return b
+# ---------- the Golem: a crab. Its hip barrels belong to the body; a thigh and a bowed shin with its tip move ----------
+GL1, GL2 = 3.4, 9.15       # hip to knee, knee to the point of the foot
+BOWL = [(3.2, .5), (3.25, 1.7), (3.55, 2.9), (4.15, 4.0), (5.0, 4.85), (6.0, 5.4), (7.0, 5.62), (7.4, 5.64)]
 
 
-def gthigh():
-    w = 1.55; L = 2.75; b = B(); s = (1, 0, 0); horn(b, [(0, 0, 0), (0, L/2, .3), (0, L, 0)], (1.05*w, 1.25*w), (.8*w, .9*w), 'steel', s); horn(b, [(0, L*.15, .66*w), (0, L/2, .86*w), (0, L*.85, .52*w)], (.8*w, .16), (.6*w, .12), 'green', s); joint_(b, (0, 0, 0), .8*w, .66*w); return joint_(b, (0, L, 0), .68*w, .66*w)
+def crabhull(b):
+    return _L(b, [(z, r, 'gun' if z < 3.5 else 'steel') for z, r in mixs(BOWL, 1 if FAR else 2)[1:]]+[(7.42, 5.8, 'steel_e'), (7.8, 5.9, 'steel_e'), (7.92, 5.78, 'green'), (7.98, 5.3, 'steel_e'), (7.84, 5.2, 'dark'), (7.84, .5, 'dark')], ax='z', seg=22 if FAR else 44)
 
 
-def gshin():       # from the knee down, its outer side +z
-    w = 1.55; L = 5.75; b = B(); s = (1, 0, 0); horn(b, [(0, 0, 0), (0, L/2, .28), (0, L, 0)], (.8*w, .95*w), (.5*w, .5*w), 'steel', s); b.rod((0, -.2, -.9), (0, L*.55, -.6), .15*w, 'copper_e'); b.rod((0, L*.3, -.68), (0, L*.75, -.46), .22*w, 'gun'); return joint_(b, (0, L, 0), .42*w, .66*w)
+def crableg(b, h, f):       # only the barrel
+    H, A = polar(h, 4.6, 5.9), polar(h, 6.25, 6.1); L = (A-H).length; t = B(); _L(t, [(0, 1.15, 'gun'), (.5, 1.2, 'steel_e'), (.75, 1.2, 'steel'), (.95, .92, 'gun'), (L-.35, .88, 'steel'), (L, .8, 'steel_e')], ax='z', seg=16); return ori(b, t, H, A-H)
 
 
-def gfoot(): w = 1.55; return _L(B(), [(0, w*.96, 'black'), (.14*w, w*1.1, 'black'), (.3*w, w*1.06, 'steel_e'), (.42*w, w*.8, 'steel'), (.7*w, w*.4, 'steel_e')], ax='z', seg=18)
+def gthigh():       # from the hip along +y, its back +z
+    L = GL1; b = B(); s = (1, 0, 0); horn(b, [(0, 0, -.1), (0, L/2, .42), (0, L, 0)], (1.6, 1.8), (1.15, 1.35), 'steel', s); horn(b, [(0, L*.16, 1.1), (0, L/2, 1.33), (0, L*.86, .86)], (1.15, .18), (.85, .14), 'green', s); b.rod((0, L*.1, -.95), (0, L*.62, -.62), .17, 'copper_e'); b.rod((0, L*.02, -1.0), (0, L*.36, -.8), .27, 'gun')
+    joint_(b, (0, 0, 0), 1.05, .95); return joint_(b, (0, L, 0), .95, .88)
+
+
+def gshin():       # from the knee to the point of its foot, its outer side +z
+    L = GL2; N = (0, 6.42, .86); b = B(); s = (1, 0, 0); horn(b, [(0, 0, 0), (0, 1.45, .8), (0, 3.25, 1.3), N], (1.35, 1.7), (.95, 1.05), 'steel', s); horn(b, [(0, .75, 1.22), (0, 3.3, 2.04), (0, 5.5, 1.62)], (.42, .34), (.24, .2), 'steel_e', s)
+    horn(b, [(0, 6.3, .87), (0, 7.7, .6), (0, L, 0)], (.92, 1.1), (.2, .2), 'gun', s); horn(b, [(0, 6.35, 1.22), (0, 7.55, .95), (0, 8.6, .4)], (.5, .2), (.18, .12), 'steel_e', s); return joint_(b, N, .62, .62)
+
+
+def knee(a, f):       # where the knee is for a hip at a and a foot at f
+    d = f-a; D = max(GL2-GL1+.01, d.length); u = d.normalized(); q = V((d.x, d.y, 0)).normalized(); n = (V((0, 0, 1))-u*u.z).normalized() if abs(u.z) < .999 else q; n = n if n.dot(q) > 0 or n.z > 0 else -n; c = (GL1**2-GL2**2+D*D)/2/D; return a+u*c+n*math.sqrt(max(0, GL1**2-c*c))
 
 
 def span(b, t, p, q, L, side):       # a link of length L laid from p to q
@@ -99,8 +110,8 @@ def span(b, t, p, q, L, side):       # a link of length L laid from p to q
 
 
 def legs(b):
-    for h, k, f in LEG:
-        for s in (1, -1): X = lambda p: V((p[0]*s, p[1], p[2])); a = X(f)+V((0, 0, 1.16)); side = (0, 1, 0) if s < 0 else (0, -1, 0); span(b, gthigh(), X(h), X(k), 2.75, side); span(b, gshin(), X(k), a, 5.75, side); put(b, gfoot(), 1, X(f))
+    for h, f in CLEG:
+        for s in (1, -1): a, p = polar(s*h, 6.25, 6.1), polar(s*f, 8.55, 0); k = knee(a, p); side = V((0, 0, 1)).cross(p-a).normalized(); span(b, gthigh(), a, k, GL1, -side); span(b, gshin(), k, p, GL2, -side)
     return b
 
 
@@ -126,7 +137,7 @@ def tring():
 # ---------- wheels: name, radius, half width, hub ----------
 WH = dict(wpor=(2.05, .72, 5), wmul=(1.85, .36, 5), wpil=(1.85, 1.0, 6), wtin=(1.4, .38, 6), wove=(1.7, .5, 5))
 PL = dict(por=('wpor', [(3.35, y, 2.1) for y in (4.3, -4.1)]), mul=('wmul', [(2.75, 0, 1.9)]), pil=('wpil', [(3.8, y, 1.9) for y in (5.4, -5.4)]), ove=('wove', [(4.85, y, 1.75) for y in (6.0, -6.0)]))
-BODY = dict(oneb=lambda: mouths(por_a(0), MT['por']), twob=lambda: mouths(ram_b(0), MT['ram']), mfront=lambda: cart(0), mcart=lambda: cart(1), gbody=lambda: mouths(gol_b(0), MT['gol']), pbody=lambda: mouths(pil_a(0), MT['pil']), tbody=lambda: mouths(tbody(), MT['tin']), obody=lambda: mouths(ove_b(0), MT['ove']))
+BODY = dict(oneb=lambda: mouths(por_a(0), MT['por']), twob=lambda: mouths(ram_b(0), MT['ram']), mfront=lambda: cart(0), mcart=lambda: cart(1), gbody=lambda: mouths(gol_d(0), MT['gol']), pbody=lambda: mouths(pil_a(0), MT['pil']), tbody=lambda: mouths(tbody(), MT['tin']), obody=lambda: mouths(ove_b(0), MT['ove']))
 KEY = dict(por='oneb', ram='twob', mul='mfront', gol='gbody', pil='pbody', tin='tbody', ove='obody')
 
 
@@ -177,7 +188,7 @@ def slim(t): bmesh.ops.transform(t.bm, matrix=Mx.Diagonal((.95, 1, 1, 1)), verts
 LOOKS = [opt.get('looks', 'T')]; W_ = opt.get('whole')
 if W_: ITEMS = [n+q for n in W_.split(',') for q in opt.get('st', 'i')]; [(CON.__setitem__(i, (lambda n, q: lambda: shade(part('m', whole(n, q))))(i[:3], i[3])), RIG.__setitem__(i, lambda a, b, t: None)) for i in ITEMS]
 else:
-    FN_ = dict(BODY, mlink=mlink, gthigh=gthigh, gshin=gshin, gfoot=gfoot, tring=tring, tfork=tfork, rlink=lambda: slim(plink()), shut=shut, blade=blade, hose=hose, **{k: (lambda a: lambda: _wheel(*a, 26, 16))(a) for k, a in WH.items()}, **{k+'f': (lambda a: lambda: _wheel(*a, 12, 0))(a) for k, a in WH.items()})
+    FN_ = dict(BODY, mlink=mlink, gthigh=gthigh, gshin=gshin, tring=tring, tfork=tfork, rlink=lambda: slim(plink()), shut=shut, blade=blade, hose=hose, **{k: (lambda a: lambda: _wheel(*a, 26, 16))(a) for k, a in WH.items()}, **{k+'f': (lambda a: lambda: _wheel(*a, 12, 0))(a) for k, a in WH.items()})
     FF = [k+'far' for k in BODY]; SET_T = 'oneb twob mfront mcart mlink rlink shut blade hose wpor wmul wporf wmulf onebfar twobfar mfrontfar mcartfar'.split(); ITEMS = [k for k in [*FN_, *FF] if (k in SET_T) == (LOOKS[0] == 'T')]; FN_ = {k: f for k, f in FN_.items() if k in ITEMS}; FF = [k for k in FF if k in ITEMS]
     for i_ in ITEMS: RIG[i_] = lambda a, b, t: None
     for i_ in FN_: CON[i_] = (lambda f: lambda: shade(part('m', f())))(FN_[i_])
