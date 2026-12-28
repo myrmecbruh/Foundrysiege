@@ -9,10 +9,10 @@ const CAN={water:['botw','bot'],lm:['botl','bot'],oxy:['tanko','tank'],nit:['tan
 FLU.fill={any:true};FLU.drain={any:true,f:(b,m)=>({any:true,mk:Object.keys(CAN).filter(k=>(m.held?m.fk===k:b.st[CAN[k][0]]>0)||flVol(b,k)>.01)})};
 const btSet=(m,k)=>m.k==='fill'?[CAN[k][1],CAN[k][0]]:m.k==='drain'?CAN[k]:BOT_K[m.k],btKs=b=>Object.keys(CAN).filter(k=>b._fk&&b._fk[k]);
 Object.assign(MOD,{
- fill:{n:'Filler',v:MOD.battery.v,cost:{gear:2,cu:4,fe:4},pow:4,c:'#6a9c12',d:'Fills 30 bottles or gas tanks a minute, 10 in each, with what the pipes of its machine carry: bottles with water or liquid metal, tanks with oxygen or nitrogen. Belt the full ones to an emptier.'},
- drain:{n:'Emptier',v:MOD.battery.v,cost:{gear:2,cu:4,fe:4},c:'#6a9c12',d:'Empties bottles and gas tanks into its machine, for what stands beside it or for the pipes at its port. Needs no power. The empties leave through the output port: belt them back to the filler.'},
- charg:{n:'Cell charger',v:MOD.battery.v,cost:{wire:8,motor:1,fe:4},pow:BOT.mw,c:'#d9b23a',d:'Charges power cells: 120 MJ each, one in 6 seconds. Belt the charged ones to a socket, beyond the reach of your poles.'},
- sock:{n:'Cell socket',v:MOD.battery.v,cost:{wire:6,cu:4,fe:4},c:'#d9b23a',d:'Runs the machines on its power hookup from charged cells: up to 20 MW, and only what they need. The empty cells leave through the output port: belt them back to the charger.'}});
+ fill:{n:'Filler',v:[[0,0,0],[0,0,1]],cost:{gear:2,cu:4,fe:4},pow:4,c:'#6a9c12',d:'Fills 30 bottles or gas tanks a minute, 10 in each, with what the pipes of its machine carry: bottles with water or liquid metal, tanks with oxygen or nitrogen. Belt the full ones to an emptier.'},
+ drain:{n:'Emptier',v:[[0,0,0],[0,0,1]],cost:{gear:2,cu:4,fe:4},c:'#6a9c12',d:'Empties bottles and gas tanks into its machine, for what stands beside it or for the pipes at its port. Needs no power. The empties leave through the output port: belt them back to the filler.'},
+ charg:{n:'Cell charger',v:[[0,0,0],[0,0,1]],cost:{wire:8,motor:1,fe:4},pow:BOT.mw,c:'#d9b23a',d:'Charges power cells: 120 MJ each, one in 6 seconds. Belt the charged ones to a socket, beyond the reach of your poles.'},
+ sock:{n:'Cell socket',v:[[0,0,0],[0,0,1]],cost:{wire:6,cu:4,fe:4},c:'#d9b23a',d:'Runs the machines on its power hookup from charged cells: up to 20 MW, and only what they need. The empty cells leave through the output port: belt them back to the charger.'}});
 WK_LOOP.charg=WK_LOOP.sock='m_batt';for(const k in BOT_K){MOD[k].or=[[[0,0,0],[0,0,1]]];WORK[k]=1;MODS.push(k);MC[k]=hx(MOD[k].c);BM_ICON.push(k);TXV[k]=[[0,0,0],[0,0,1]];TXFRONT[k]=1}
 FLM_K.push('fill','drain');BM_FAM.find(f=>f.n==='Logistics').k.push('fill','drain');BM_FAM.find(f=>f.n==='Power').k.push('charg','sock');
 {const live=(b,f)=>{for(const m of b.mods)if(BOT_K[m.k]&&!m.ghost&&!m.ko)f(BOT_K[m.k],m.k)};

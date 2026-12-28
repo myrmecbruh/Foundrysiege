@@ -11,7 +11,7 @@
  Object.assign(MOD.furnace,{v:box(0,1,0,1,0,0).concat([[0,0,1],[1,0,1],[0,1,1],[1,0,2]]),d:'Stepped furnace with a chimney. Ore to plates, 15/min. It gets hot: a fan or a water jacket must touch it, or it slows down and then burns out.'});
  Object.assign(MOD.gencore,{v:box(0,1,0,1,0,0).concat([[0,0,1],[0,1,1]]),d:'Engine block with a raised head. Burns 15 coal/min for 40 MW and gets hot: a fan or a water jacket must touch it. Needs a power hookup to export.'});
  Object.assign(MOD.power,{rule:'outer',d:'Any outer face. Gives this frame power; every frame with powered modules needs its own. Links to the HQ within 34 m, a relay within 12 m, or the hookup of another frame within 3 m. Touching frames do not share power without it.'});
- Object.assign(MOD.repair,{v:[[0,0,0],[0,0,1]],d:'Small and cheap: three arms that mend what they stand on. Repairs its own frame and the modules in it, 5 health a second, with 1 iron plate per 25 from storage.'});
+ Object.assign(MOD.repair,{v:[[0,0,0]],d:'Small and cheap: three arms that mend what they stand on. Repairs its own frame and the modules in it, 5 health a second, with 1 iron plate per 25 from storage.'});
  Object.assign(MOD.sw,{rule:'outer',d:'Any outer face. Runs the frame only when its rule is true (click it to set it).'});
  // one model for both ports: same housing, opposite markings and belt direction
  MC.in=MC.out=hx('#8a929c');

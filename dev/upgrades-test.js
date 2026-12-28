@@ -13,7 +13,7 @@ const srv=http.createServer((q,r)=>{let u=decodeURIComponent(q.url.split('?')[0]
   const sv=JSON.stringify(svMake()),at=[pr.x,pr.y];fit(pr,'press');o.back=[pack.servo,M(pr,'press').up,M(pr,'press').mult];fit(pr,'press');modGrind(pr,M(pr,'press'));o.grind=pack.servo;
   const as=mk('asm');inv.proc=2;fit(as,'arm');o.arm=[M(as,'arm').mult,inv.proc];
   const tu=mk('turret'),r0=gunR(tu)*S;fit(tu,'gun');o.gun=[r0,gunR(tu)*S];
-  const f=mk('fr1');f.mods.push({k:'battery',vx:[canon(f,0,0,0),canon(f,0,0,1)],face:-1,p:0,paid:1});frameCalc(f);const b0=f.fx.bat;inv.cell=1;fit(f,'battery');o.bat=[b0,f.fx.bat];M(f,'battery').ko=1;frameCalc(f);o.batKo=f.fx.bat;
+  const f=mk('fr1');f.mods.push({k:'battery',vx:[canon(f,0,0,0)],face:-1,p:0,paid:1});frameCalc(f);const b0=f.fx.bat;inv.cell=1;fit(f,'battery');o.bat=[b0,f.fx.bat];M(f,'battery').ko=1;frameCalc(f);o.batKo=f.fx.bat;
   const g=mk('gen'),G=M(g,'gencore');g.st={core:1,coal:9};G.fuel=0;frameUpd(g,1/30);const s1=g.fsup,q1=g.fpol;o.fuel=Math.round(G.fuel);o.gpanel=/Ember core: 9:59/.test(framePanel(g));G.fuel=0;frameUpd(g,1/30);o.gen=[s1,q1,g.fsup,g.fpol>0,g.st.coal,frameUses(g).has('core')];
   // relays: two far out, 20 m apart; the first is powered by hand (it stands at the edge of the HQ's reach)
   {const ry=hq.cy|0,at=d=>{let q=null;for(let a=0;a<30&&!q;a++){const X=(hq.cx+d/S|0),Y=ry+a;for(let i=-1;i<2;i++)for(let j=-1;j<2;j++){rock.set((Y+j)*W+X+i,0);ore.set((Y+j)*W+X+i,null)}q=place('fr1',X,Y,0,true)}q.ghost=0;q.paid=1;q.hp=q.mhp;q.mods=[{k:'relay',vx:[canon(q,0,0,1)],face:-1,p:0,paid:1}];frameCalc(q);return q};
