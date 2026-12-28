@@ -55,7 +55,7 @@ const txFrame=()=>new Promise(r=>{const t=setTimeout(r,100);requestAnimationFram
 function txUp(b,unit=gl.TEXTURE7){const T=gl.TEXTURE_2D,w=b.width,h=b.height,on=(t,f)=>{const u=gl.getParameter(gl.ACTIVE_TEXTURE);gl.activeTexture(unit);gl.bindTexture(T,t);f();gl.activeTexture(u)};
  const p=TXL.up.then(async()=>{const t=gl.createTexture(),an=gl.getExtension('EXT_texture_filter_anisotropic'),n=Math.max(64,Math.floor(524288/w));await txFrame();
   on(t,()=>{gl.texStorage2D(T,Math.floor(Math.log2(Math.max(w,h)))+1,gl.RGBA8,w,h);gl.texParameteri(T,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);if(an)gl.texParameteri(T,an.TEXTURE_MAX_ANISOTROPY_EXT,8)});
-  for(let y=0;y<h;y+=n){on(t,()=>{gl.pixelStorei(gl.UNPACK_SKIP_ROWS,y);gl.texSubImage2D(T,0,0,y,w,Math.min(n,h-y),gl.RGBA,gl.UNSIGNED_BYTE,b);gl.pixelStorei(gl.UNPACK_SKIP_ROWS,0)});await txFrame()}
+  for(let y=0,m=n;y<h;){on(t,()=>{gl.pixelStorei(gl.UNPACK_SKIP_ROWS,y);gl.texSubImage2D(T,0,0,y,w,Math.min(m,h-y),gl.RGBA,gl.UNSIGNED_BYTE,b);gl.pixelStorei(gl.UNPACK_SKIP_ROWS,0)});y+=m;const t0=performance.now();await txFrame();m=performance.now()-t0>50?n*4:n} /* long frames: bigger strips, or it would take for ever */
   b.close();on(t,()=>gl.generateMipmap(T));return t});TXL.up=p.catch(()=>{});return p}
 // the loading screen is gone (index.html)
 window.__ldDone=()=>{if(TXL.on)return;TXL.on=true;TXL.sv='';const o=['items','cable','stilts','bpack','wall'],p=j=>/^js\/99-(hammer|tide|mothership)/.test(j.name)?-2:j.name.startsWith('tx/')?-1:o.includes(j.name)?o.indexOf(j.name):9;TXL.q.sort((a,b)=>p(a)-p(b));txNext()};
