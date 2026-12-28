@@ -2,6 +2,11 @@
 
 Artifact slug fc47b8e4-19d6-4bed-af27-534911be4e1f. Bump the version in index.html (welcome card) on every publish. Standing approval to republish.
 
+## v3.23: automatic quality
+- User: "dynamically adjust quality to maintain 30+ fps (this is top to-do priority)". AQ, AQ_L, autoStep, aqSet in js/10-camera.js; replaces the phones-only autoRes. Steps and waiting times are guesses. Off with ?all (tests), in flights and while pictures load.
+- New costly things can take part: read AQ.far (reach of details), AQ.glow or AQ.n, or LODK, at drawing time. Distances worked out from LODK at load must be listed in aqFar.
+- The counter shows "auto −2" when two steps down. Test: node dev/quality-test.js .
+
 ## v3.15: a memory budget for phones
 - User: "Can you dynamically allocate max memory? So different browsers on different phones just stay under the limit?" No browser tells a page its limit, and Safari and Firefox don't even tell the phone's memory (navigator.deviceMemory: Chrome only). So js/00-memory.js counts (MEM.used) and keeps under MEM.cap. All numbers are guesses to be tuned: 850 MB where the phone says nothing, 600 / 800 / 1000 by deviceMemory, never under 560 (about what remains when everything is as small as it gets).
 - Over the cap, once a second (MEM.room): sets not drawn for 20 s are deleted, then sounds not heard for 90 s, then the biggest pictures are halved on the card from their own mipmaps (MEM.half, not under 256).

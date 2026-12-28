@@ -8,7 +8,7 @@ const OM_Q={Low:{res:.7,aa:0,bloom:0,bump:0,clut:.4},Medium:{res:SMALL?1:.85,aa:
 const omFull=()=>!!document.documentElement.requestFullscreen;
 const visSave=()=>{try{localStorage.setItem('fs-vis',JSON.stringify(VIS))}catch(e){}$('fps').style.display=VIS.fps?'':'none';if($('dbg').style.display==='block')visUI()};
 const omQ=()=>Object.keys(OM_Q).find(q=>Object.entries(OM_Q[q]).every(([k,v])=>(k in OPT?OPT[k]:VIS[k])===v))||'';
-function omApply(){resize();gc.style.filter=OPT.bright===1?'':`brightness(${OPT.bright})`}
+function omApply(){if(!OPT.auto&&AQ.n)aqSet(0);resize();gc.style.filter=OPT.bright===1?'':`brightness(${OPT.bright})`}
 // ---- rows ----
 const omR=(id,l,v,a,b,st,u,t)=>`<label class="or"><span>${l}</span><input type="range" data-o="${id}" min="${a}" max="${b}" step="${st}" value="${v}" aria-label="${l}"><output>${v}${u||''}</output></label>${t?`<small>${t}</small>`:''}`;
 const omC=(id,l,on,t)=>`<label class="or ock"><span>${l}</span><input type="checkbox" data-o="${id}"${on?' checked':''}></label>${t?`<small>${t}</small>`:''}`;
@@ -17,7 +17,7 @@ const omPc=v=>Math.round(v*100);
 const omTut=()=>{if(started)return TUT.on;let s=null;try{s=localStorage.getItem('fs-tut')}catch(e){}return !tutOff(s)};
 const OM_BODY={
  gfx:()=>omS('q','Quality',Object.keys(OM_Q).map(q=>[q,q]),omQ())+(omFull()?omC('full','Fullscreen',!!document.fullscreenElement):'')
-  +omR('res','Resolution',omPc(OPT.res),50,150,5,'%','Lower is faster, higher is sharper.')+omR('fov','Field of view',OPT.fov,60,95,1,'°')+omR('bright','Brightness',omPc(OPT.bright),60,160,5,'%')
+  +omR('res','Resolution',omPc(OPT.res),50,150,5,'%','Lower is faster, higher is sharper.')+omC('auto','Automatic quality',OPT.auto,'Lowers the picture a little when it runs under 30 frames a second, and raises it again when there is room.')+omR('fov','Field of view',OPT.fov,60,95,1,'°')+omR('bright','Brightness',omPc(OPT.bright),60,160,5,'%')
   +omS('aa','Edge smoothing',[[0,'Off'],[2,'2×'],[4,'4×']],OPT.aa)+omC('bloom','Glow',VIS.bloom)+omC('bump','Surface detail',VIS.bump)+omR('clut','Plant density',omPc(Math.min(2,VIS.clut)),0,200,10,'%'),
  snd:()=>omC('mute','Mute all',SND.mute)+[['all','Master'],...Object.entries(SND_BUS)].map(([k,l])=>omR('v_'+k,l,omPc(SND.vol[k]),0,100,1)).join('')+(started&&!over?'<div class="orow"><button data-m="mix">Open mixer</button></div>':''),
  ctl:()=>omR('sens',isTouch()?'Look speed':'Mouse speed',omPc(OPT.sens),20,300,5,'%')+omC('invert','Invert up and down',OPT.invert)+(isTouch()?'':'<div class="okn">Click a key, then press the new one. Esc cancels.</div>'
@@ -76,7 +76,7 @@ omEl.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)retur
  else if(d.m==='save'){b.textContent=saveGame()?'Saved':'Could not save';setTimeout(()=>{if(b.isConnected)b.textContent='Save game'},1800)}
  else if(d.m==='quit'){if(!saveGame()&&!OM.lose){OM.lose=true;b.textContent='Could not save. Quit anyway?';return}location.reload()}
  else if(d.m==='mix'){omClose();if(!MIX.open)mixToggle()}else if(d.m==='dbg'){omClose();if(!omShown('dbg'))dbgToggle()}
- else if(d.m==='reset'){const T=OM.tab;if(T==='gfx'){for(const k of['res','aa','fov','bright'])OPT[k]=OPTDEF[k];Object.assign(VIS,{bloom:1,bump:1,clut:1});optSave();visSave();omApply()}
+ else if(d.m==='reset'){const T=OM.tab;if(T==='gfx'){for(const k of['res','aa','fov','bright','auto'])OPT[k]=OPTDEF[k];Object.assign(VIS,{bloom:1,bump:1,clut:1});optSave();visSave();omApply()}
   else if(T==='snd'){Object.assign(SND.vol,SND_DEF);SND.mute=false;sndMix();sndSave();sndIcon()}else if(T==='ctl'){OPT.sens=1;OPT.invert=0;OPT.keys={};OM.wait=null;optSave();omLabels()}
   else{Object.assign(VIS,{fps:1,comp:1});visSave();omSet('terr',1)}omDraw()}});
 document.addEventListener('fullscreenchange',()=>{if(OM.open&&OM.view==='opt')omDraw()});
