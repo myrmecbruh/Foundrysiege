@@ -53,5 +53,5 @@ function fltBurning(dt){for(const e of enemies){if(!(e.burn>0)||e.dead)continue;
 // ---------- sound: one roar for all that fire near you, a burst when one lights ----------
 Object.assign(SFX,{g_flame:{n:1,bus:'m',pri:3,vol:.45,loop:1,ref:8},g_flame_on:{n:2,bus:'m',pri:3,vol:.6,pit:.05,max:3,ref:8}});
 {const _r=render;render=function(T,rdt){if(grid&&started&&!over&&!paused)fltBurning(Math.min(.1,rdt||0));_r.apply(this,arguments);if(!SND.ctx||!grid)return;if(!started||over){sndLoop('flg_flame','g_flame',false);return}if(paused)return;const n=acNow();if(n-FLT.snd<.1)return;FLT.snd=n;
-  const o={};for(const b of blds){if(!b.mods||b.dead||!wkNear(b,70))continue;for(const m of b.mods){if(m.k!=='flame')continue;const s=fltS(m),at=[b.cx*S,fltH(b,m),b.cy*S],on=m.on||time-s.last<.15;if(on){wkAdd(o,'g_flame',at,1);if(!s.on0)snd('g_flame_on',{at})}s.on0=on}}
+  const o={};for(const b of[...blds,...bkFrames('work')]){if(!b.mods||b.dead||!wkNear(b,70))continue;for(const m of b.mods){if(m.k!=='flame')continue;const s=fltS(m),at=[b.cx*S,fltH(b,m),b.cy*S],on=m.on||time-s.last<.15;if(on){wkAdd(o,'g_flame',at,1);if(!s.on0)snd('g_flame_on',{at})}s.on0=on}}
   wkLoops('fl',o,['g_flame'],1)}}

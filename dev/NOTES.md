@@ -2,6 +2,20 @@
 
 Artifact slug fc47b8e4-19d6-4bed-af27-534911be4e1f. Bump the version in index.html (welcome card) on every publish. Standing approval to republish.
 
+## v3.15: a memory budget for phones
+- User: "Can you dynamically allocate max memory? So different browsers on different phones just stay under the limit?" No browser tells a page its limit, and Safari and Firefox don't even tell the phone's memory (navigator.deviceMemory: Chrome only). So js/00-memory.js counts (MEM.used) and keeps under MEM.cap. All numbers are guesses to be tuned: 850 MB where the phone says nothing, 600 / 800 / 1000 by deviceMemory, never under 560 (about what remains when everything is as small as it gets).
+- Over the cap, once a second (MEM.room): sets not drawn for 20 s are deleted, then sounds not heard for 90 s, then the biggest pictures are halved on the card from their own mipmaps (MEM.half, not under 256).
+- Learning: localStorage fs-mem is marked "in view" every second and unmarked on pagehide or when hidden. Marked less than two minutes ago at the start = the browser closed the page: cap = 85% of what was used. 600 good seconds give 5% back; after two sudden ends it stays under 90% of what failed.
+- RULES: a set can now vanish at any time between two frames. Ask txOK(key) / rgPics / dpReady every frame, never keep the textures themselves, and don't test TXR.tex.x directly unless x is in TX_KEEP. Pictures loaded in another way: MEM.add(id, get, free), free = null if they can only be made smaller. A sound can be missing: sndMake asks for it again.
+- MEM.base (260) stands for the program and the world; check with dev/phone-memory.js, which prints the budget too. Test: node dev/memory-test.js . | ?mem=600 forces a budget on any device; the Debug panel shows the count.
+
+## v3.13: phone memory (user's iPhone reloaded a few seconds after the opening)
+- Cause, measured on an emulated iPhone 13: all held back pictures loaded within 13 s of the opening's end: pictures 529 to 1143 MB, everything 1121 to 1842 MB. Now about 970 MB in play.
+- On phones every `txSet` is lazy: stored in TXL.j, fetched by txWant when txOK or txDraw first asks for it. So always ask `txOK(key)` before using TXR.tex[key]; a set that uses another set's pictures must say so in TXL.of (as js/99-popup.js does).
+- Close every ImageBitmap after its upload (`b.close()`). Large colour pictures are 768 or 1024 on phones, normals and spec 512.
+- Sounds are decoded at 24 kHz on phones (sndDec); the opening's sounds are dropped after it (sndDrop).
+- Measure: `node dev/phone-memory.js . 14` (total per moment, what is loaded). Keep play under about 1000 MB there.
+
 ## v3.10: the wheel mothership, sun behind it, slip into subspace
 - User: "Change sun position in that shot to provide dramatic silhouette"; pick "Option B but something other than those claw arms" (models/mothership/round2.py, opt=G towers, H booms, I tanks), then H, the loading booms. The slip into subspace is [slop].
 - MSH_SUN is one direction for all space shots, low behind the ship as the cameras see it: a new camera must look roughly along it. uGl = glow round the sun, uAm = how much light the dark side gets.
@@ -1292,7 +1306,7 @@ Every picture was checked for normal and shine maps; the gaps worth filling are 
 ## Slot sizes on drones' backs (v3.11)
 [gospel] (user, Dec 28, on a card): small = a module of 1 block, medium = up to 4, large = up to 8, and the Welder (3 blocks) on the Pig only for now.
 - BKS and the fifth number of each deck in BK_AT (js/99-backs.js). bkFits compares it with MOD[k].v.length, so a module that changes shape changes slot by itself; bkNote writes the line in its description.
-- Which kinds work on a drone at all stays BKM. Don't add kinds without asking the user.
+- Every module may go on a drone if it fits, except power hookup, input and output [gospel] (Dec 28).
 - Drones saved with a module that no longer fits lose it on loading; its parts go to the HQ.
 - Tests: dev/backs-test.js, dev/welder-test.js (its drone is a Pig now).
 
@@ -1300,7 +1314,15 @@ Every picture was checked for normal and shine maps; the gaps worth filling are 
 Picked by the user from old, current and touch-up side by side. models/welder/scripts/weld_bake.py now bakes without Blender's margin and adds its own (`edge`): with several objects in one picture, the margin of one part was painted over the islands of the part before it (red specks on the Mender's foot). Bake with res=1536 mar=.002.
 - [gospel] (user, Dec 28): "Clear stuff like this with me first next time". Refits and touch-ups of models are shown before release too.
 
-## Tracks, dust and worn paths (v3.13)
+## Relay, radar, armour and flamethrower on drones (v3.14)
+[gospel] (user, Dec 28): "All modules should be allowed if they have space". These five can work as in a frame; power hookup, input and output never go on a drone [gospel] (Dec 28): drones charge without a cable, and claws do the ports' work.
+- js/99-backs-frame.js: bkBody(d, 'net' or 'work') is a stand-in frame that sits where the drone is, so buildNets, pwSources, rdScan and frameUpd run the frames' own code on it. bkFrames lists them; loops over blds that should see drones' modules take [...blds, ...bkFrames(kind)].
+- A new module for drones: an entry in BKM (99-backs.js), its kind in BKF if frame code must run it, bkOn and bkSay for the panel, its light in bkPut. BKW: what a weapon shoots; d.mg counts it.
+- Armour on a drone takes the whole hit until it breaks (cwHurt), the Zapper or a Welder mends it (bkWorn).
+- [slop]: no cable is drawn to a drone's relay, a drone's flamethrower holds 20 resin fuel, radar is blind under a roof.
+- Test: dev/backs-frame-test.js . [picture prefix].
+
+## Tracks, dust and worn paths (v3.16)
 [gospel] (user, Dec 28): "Add tracks and dust up for each drone, player, enemy, all moving things - as appropriate per movement method and terrain"; "high traffic kills grass/ground cover dynamically so we will see high traffic areas". Which mark, how deep, how long and every number are [slop].
 - js/99-tracks.js; its header says what a new mover needs. Enemies' feet and trails stay in 72-enemy-fx.js, and EF_GR there decides what each ground does for everybody. New there: EF_WET (no print in liquid, it splashes in the liquid's colour, lava spits embers) and no prints on hot Ember ground.
 - Tracks: TK_K has a line per drone (where its wheels are, width, metres a strip covers). A strip grows with the wheel, so no gap behind it. Players and friends leave a brushed band of cloth, never feet or wheels (anatomy stays ambiguous). The Decoy leaves small prints of its three feet, the collector blows dust outward while low.

@@ -12,7 +12,7 @@ const WLD={R:7,up:6,heal:5,plate:25,rate:.5,drive:5.4,L:[],ax:[.5,0,1.47],tip:[.
  BKM.welder={s:1.05};bkNote('welder')} // 3 blocks: only a Pig's medium slot takes it
 // ---------- what there is to weld ----------
 // 1: damaged, 2: a ghost with all its parts, 0: nothing to do
-function wldNeed(o){if(!o||o.dead||o===hq)return 0;if(o.t==='crew'){if(!CW.L.includes(o)||o.hp<=0)return 0;return o.hp<o.mhp-.01?1:bkGhost(o)&&wldMod(o)?2:0}
+function wldNeed(o){if(!o||o.dead||o===hq)return 0;if(o.t==='crew'){if(!CW.L.includes(o)||o.hp<=0)return 0;return o.hp<o.mhp-.01||bkWorn(o)?1:bkGhost(o)&&wldMod(o)?2:0}
  if(o.ghost)return CW_SELF[o.t]&&!CW_OFF||Object.keys(cwOwed({t:o.t,ghost:o.ghost,paid:o.paid,cost:o.cost,got:o.got})).length?0:2;
  if(o.t==='pipe')return o.brk?2:o.hp<o.mhp?1:0;if(o.hp<o.mhp-.01||o.mods&&o.mods.some(m=>!m.ghost&&(m.ko||m.hp!==undefined&&m.hp<modMax(m))))return 1;return o.mods&&wldMod(o)?2:0}
 const wldMod=o=>o.mods.find(m=>m.ghost&&(m.paid||!Object.keys(modOwed(m)).length));
@@ -28,7 +28,7 @@ function wldStep(m,p,dt,has,plate){const fix=m.acc>0||has();if(!m._tg||!wldNeed(
  m.on=true;if(lbGuest())return true;if(o.ghost){weld(o,WLD.rate*dt);return true}if(o.t==='pipe'){modWeld(o,WLD.rate*dt);return true}
  const g=wldMod(o);WLD.force=g;g.paid=1;try{modWeld(o,WLD.rate*dt)}finally{WLD.force=null}return true}
 // knocked-out modules first, then damaged ones, then the machine itself
-function wldHeal(o,h){if(o.t!=='crew'&&o.mods){const m=o.mods.find(m=>!m.ghost&&m.ko)||o.mods.find(m=>!m.ghost&&m.hp!==undefined&&m.hp<modMax(m));if(m){m.hp=Math.min(modMax(m),(m.hp||0)+h);if(m.ko&&m.hp>=modMax(m)){m.ko=0;frameCalc(o);snd('c_fix',{at:acAt(o)})}return}}o.hp=Math.min(o.mhp,o.hp+h)}
+function wldHeal(o,h){if(o.mods){const m=o.mods.find(m=>!m.ghost&&m.ko)||o.mods.find(m=>!m.ghost&&m.hp!==undefined&&m.hp<modMax(m));if(m){m.hp=Math.min(modMax(m),(m.hp||0)+h);if(m.ko&&m.hp>=modMax(m)){m.ko=0;frameCalc(o);snd('c_fix',{at:acAt(o)})}return}}o.hp=Math.min(o.mhp,o.hp+h)}
 // ---------- in a frame ----------
 {const has=b=>b.fx&&b.fx.work.some(m=>m.k==='welder');
  const _u=frameUses;frameUses=function(b){const u=_u(b);if(has(b))u.add('fe');return u};
