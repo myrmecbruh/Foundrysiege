@@ -90,9 +90,19 @@ def iris(b, p, d, r=1.0):       # a closed shutter of six blades
     t.lathe([(.05, .16, 'gun'), (.16, .14, 'copper_e'), (.18, .05, 'gun')], ax='z', seg=16); return ori(b, t, p, d)
 
 
+def cut(b, p, d, w, r=1.0, floor=-.62):       # a real opening in the hull behind a mount, so no plating comes up through it
+    M_ = Mx.Translation(V(p)) @ V(d).normalized().to_track_quat('Z', 'Y').to_matrix().to_4x4() @ Mx.Scale(w, 4); I = M_.inverted(); P = [V((C_(k*math.tau/16)*r, S1(k*math.tau/16)*r, 0)) for k in range(16)]
+
+    def near(): return [f for f in b.bm.faces if (lambda Q: min(q.z for q in Q) < 1.5 and max(q.z for q in Q) > floor and all(min(q[i] for q in Q) < r and max(q[i] for q in Q) > -r for i in (0, 1)))([I @ v.co for v in f.verts])]
+    for c, n in [(q, q) for q in P]+[(V((0, 0, floor)), V((0, 0, 1)))]:
+        F = near(); E = {e for f in F for e in f.edges}; bmesh.ops.bisect_plane(b.bm, geom=F+list(E)+list({v for e in E for v in e.verts}), plane_co=M_ @ c, plane_no=(M_.to_3x3() @ n).normalized(), dist=1e-5)
+    in_ = lambda q: floor < q.z < 1.5 and math.hypot(q.x, q.y) < r*.995
+    bmesh.ops.delete(b.bm, geom=[f for f in near() if in_(I @ f.calc_center_median())], context='FACES'); return b
+
+
 def ten_d(b, st):       # shutters on the shoulders of a smooth hull: idle claws are gone from sight
     z = 4.4; S = cast(b, [(-2.8, z, .8, .8, .7, 2.3), (-2.35, z, 1.7, 1.45, 1.2, 2.5), (-1, z, 2.1, 1.75, 1.4, 2.6), (1, z, 2.1, 1.75, 1.4, 2.6), (2.35, z, 1.7, 1.45, 1.2, 2.5), (2.8, z, .8, .8, .7, 2.3)], 2.6, (-9, -8), (-2.4, 2.4)); hoop(b, near_(S, 0), .16, .08, 'green'); axles(b, 2.75, 1.85, .36, 3.6, 5, 1.7)
-    M_ = [(V((s*1.52, q*1.28, z+1.35)), V((s*.72, 0, .7)).normalized()) for s, q in Y4]
+    M_ = [(V((s*1.64, q*1.42, z+1.45)), V((s*.73, q*.1, .68)).normalized()) for s, q in Y4]; [cut(b, p, d, 1.) for p, d in M_]
     for p, d in M_: iris(b, p, d) if st == 'i' else socket(b, p, d, .98, 'steel', 'steel_e', .35)
     return M_, 'braid', z
 

@@ -1,6 +1,6 @@
 """The seven picked tier 3 drones with the picked claws (user, Dec 28: "Just do D"): shutters in the hull, a braided hose behind each. Idle claws are gone from sight, cargo sits at the mount, a tentacle only comes out to take or put down.
 Items <drone><state>: por ram mul gol pil tin ove, with i idle, h holding, r reaching. MT = the mounts of each drone: place, direction, size, and where its tentacle goes in the reaching picture.
-Stills: designs=tier3t.py extra=walker_look.py fam=por,ram st=ihr views= m= px=600 spp=16 dn=1 set=battletech_chosen_set.blend."""
+Stills: designs=tier3t.py extra=walker_look.py fam=por,ram st=ihr views= m= px=600 spp=16 dn=1 set=battletech_chosen_set.blend; bare=1 leaves the decks empty."""
 _t = open(os.path.join(ROOT, 'drone/scripts/tentacle.py'), encoding='utf-8').read(); exec(compile(_t.split("\nLOOKS = opt.get('looks'")[0], 'tentacle_head', 'exec'), globals())
 def arm(b, *a, **k): return b       # the old arms and their turntables are gone
 
@@ -14,13 +14,13 @@ def vents(b, *a, **k): return b       # the Porter's slats made way for its shut
 def pairs(*R): return [((s*x, y, z), (s*dx, dy, dz), w, t and (s*t[0], *t[1:])) for (x, y, z), (dx, dy, dz), w, t in R for s in (-1, 1)]
 
 
-MT = dict(por=pairs(((1.05, 1.3, 4.12), (.5, 0, .87), .85, None), ((1.0, 3.85, 3.85), (.5, .1, .87), .85, (2.6, 9.6, 2.7))),
-          ram=pairs(((1.75, -1.05, 4.75), (.85, 0, .5), .85, (7.4, -.6, 2.7)), ((.98, -5.85, 4.45), (.4, -.85, .3), .8, None)),
-          gol=pairs(((1.12, 5.35, 7.95), (0, .4, .9), .95, (1.6, 10.6, 3.0)), ((3.2, 5.3, 7.9), (.15, .4, .9), .9, None), ((1.12, -5.35, 7.95), (0, -.4, .9), .95, None), ((3.2, -5.3, 7.9), (.15, -.4, .9), .9, None)),
-          pil=pairs(((.95, 2.7, 5.75), (.6, .65, .4), .72, (1.7, 8.2, 2.4)), ((.95, -2.95, 5.75), (.6, -.65, .4), .72, None)),
-          tin=pairs(((1.32, 2.28, 2.85), (.5, .866, .15), .72, (3.4, 6.6, 2.4))),
-          ove=pairs(((1.3, 3.9, 7.9), (.6, .45, .65), .82, (2.6, 9.6, 2.7)), ((1.15, -4.1, 7.7), (.55, -.6, .55), .82, None)))
-FN = dict(por=por_a, ram=ram_b, gol=gol_b, pil=pil_a, tin=tin_c, ove=ove_b)
+MT = dict(por=pairs(((1.27, 1.33, 4.36), (.5, 0, .87), .85, None), ((1.06, 3.89, 4.03), (.49, .13, .86), .85, (2.6, 9.6, 2.7))),
+          ram=pairs(((1.82, 0, 4.39), (.94, 0, .35), .85, (7.4, .4, 2.7)), ((1.09, -6.27, 4.58), (.4, -.86, .3), .8, None)),
+          gol=pairs(*[((S1(a*D2R)*r, C_(a*D2R)*r, z), (S1(a*D2R)*C_(e*D2R), C_(a*D2R)*C_(e*D2R), S1(e*D2R)), .74, t) for a, z, r, e, t in ((27, 6.45, 5.62, -8, (2.4, 10.6, 3.0)), (49, 6.45, 5.62, -8, None), (25, 4.5, 4.62, -38, None), (53, 4.5, 4.62, -38, None))]),
+          pil=pairs(((1.12, 2.9, 5.9), (.62, .67, .41), .72, (1.7, 8.2, 2.4)), ((1.27, -3.24, 5.75), (.75, -.6, .27), .72, None)),
+          tin=pairs(((1.4, 2.38, 2.88), (.49, .86, .14), .72, (3.4, 6.6, 2.4))),
+          ove=pairs(((1.2, 4.52, 7.95), (.6, .43, .67), .82, (2.6, 9.6, 2.7)), ((1.24, -4.5, 7.84), (.54, -.63, .56), .82, None)))
+FN = dict(por=por_a, ram=ram_b, gol=gol_d, pil=pil_a, tin=tin_c, ove=ove_b)
 
 
 def mount(b, p, d, w, st, k, o=None):       # one mount of size w: shut, with cargo at its mouth, or with its tentacle out to o
@@ -36,7 +36,8 @@ def mount(b, p, d, w, st, k, o=None):       # one mount of size w: shut, with ca
 
 def drone(n, st):
     if n == 'mul': return mule('D', st)
-    b = FN[n](1)
+    b = FN[n](0 if opt.get('bare') else 1)
+    for p, d, w, _ in MT[n]: cut(b, p, d, w)
     for k, (p, d, w, o) in enumerate(MT[n]): mount(b, p, d, w, st, k, o)
     return b
 

@@ -57,7 +57,7 @@ def hose(n=10):       # a length of tentacle, 2 dm along +y
     b = B(); _L(b, [(-.06, .34, 'dark'), (.86, .34, 'dark'), (.88, .44, 'copper_e'), (1.12, .44, 'copper_e'), (1.14, .34, 'dark'), (2.06, .34, 'dark')], ax='y', seg=n); return b
 
 
-def mouths(b, L): [socket(b, (0, 0, 0), (0, 0, 1)) for _ in ()]; [put_o(b, p, d, w) for p, d, w, _ in L]; return b
+def mouths(b, L): [socket(b, (0, 0, 0), (0, 0, 1)) for _ in ()]; [cut(b, p, d, w) for p, d, w, _ in L]; [put_o(b, p, d, w) for p, d, w, _ in L]; return b
 
 
 def put_o(b, p, d, w):

@@ -131,7 +131,7 @@ def ram_b(load):       # a hydraulic ram on four short treads: the whole front i
 
     def side(t):
         for y in (2.0, -4.1): tread(t, 3.55, [(y-1.35, 1.05, .85), (y+1.35, 1.05, .85), (y, 2.9, .75)], .95, 24, [(y, .72, .42)]); axle(t, 1.7, 2.8, y, 2.7, .8); fender(t, 3.55, y, 2.4, 1.72, 2.0, 50, 130)
-        b_ = [(1.55, 3.2, 5.2), (1.85, 4.5, 5.35), (1.75, 5.9, 5.3)]; pipe(t, b_, .17, 'black'); beam(t, (1.95, 3.0, 3.5), (1.95, -5.0, 3.5), .35, .9, 'steel_e'); pipe(t, [(1.4, -5.6, 5.4), (1.95, -5.0, 5.1), (2.05, -2.6, 5.05), (1.5, -1.9, 5.3)], .17)
+        b_ = [(1.55, 3.2, 5.2), (1.85, 4.5, 5.35), (1.75, 5.9, 5.3)]; pipe(t, b_, .17, 'black'); beam(t, (1.95, 3.0, 3.0), (1.95, -5.0, 3.0), .35, .75, 'steel_e'); pipe(t, [(1.4, -5.6, 5.4), (1.95, -5.0, 5.1), (2.05, -2.6, 5.05), (1.5, -1.9, 5.3)], .17)
     both(b, side); [horn(b, [(-1.9, y, 4.7), (0, y, 5.95), (1.9, y, 4.7)], (.7, .4), (.7, .4), 'steel', (0, 1, 0)) for y in (-1.6, 1.6)]
     deck(b, .1, 6.45, MD, 'gunA' if load else None); deck(b, -4.55, 6.3, SM, 'cell' if load else None); lamp1(b, [(0, 2.6, 5.7), (0, 3.1, 6.35), (0, 3.4, 6.6)], .4)
     for s in (-1, 1): arm(b, [(s*1.75, 3.1, 4.9), (s*3.3, 4.4, 6.9), (s*3.6, 6.6, 5.9)], 90, load, s > 0, .95); arm(b, [(s*1.75, -5.3, 4.7), (s*2.6, -6.6, 6.2), (s*2.4, -8.4, 5.0)], 90, load, 2 if s > 0 else 0, .95)
@@ -232,6 +232,37 @@ def drum(b, y, r, w, n=16):       # a road roller's drum with sunk ends and cast
     for s in (-1, 1):
         for k in range(6): a = k*60*D2R; beam(b, (s*(w-.32), y+C_(a)*r*.2, r+S1(a)*r*.2), (s*(w-.32), y+C_(a)*r*.8, r+S1(a)*r*.8), .4, .5, 'steel')
         b.lathe([(-.2, .9, 'steel_e'), (.3, .9, 'green'), (.5, .6, 'green_e'), (.55, .2, 'gun')] if s > 0 else [(-.55, .2, 'gun'), (-.5, .6, 'green_e'), (-.3, .9, 'green'), (.2, .9, 'steel_e')], ax='x', c=(s*w, y, r), seg=30)
+    return b
+
+
+BOWL = [(3.2, .5), (3.25, 1.7), (3.55, 2.9), (4.15, 4.0), (5.0, 4.85), (6.0, 5.4), (7.0, 5.62), (7.4, 5.64)]       # the crab's hull: height, radius
+CLEG = [(75, 60), (114, 108), (153, 154)]       # its legs on one side: where the hip sits and where the foot stands, in degrees from straight ahead
+
+
+def polar(a, r, z): return V((S1(a*D2R)*r, C_(a*D2R)*r, z))
+
+
+def crableg(b, h, f):       # a barrel out of the hull, a thigh up over the rim, a long bowed shin, a pointed tip
+    H, A, K, N, F = polar(h, 4.6, 5.9), polar(h, 6.25, 6.1), polar((h+f)/2, 7.75, 9.1), polar(f, 9.0, 2.7), polar(f, 8.55, 0); s = V((0, 0, 1)).cross(K-A).normalized(); u = s.cross((K-A).normalized()); u = u if u.z > 0 else -u; o = polar(f, 1, 0)
+    t = B(); L = (A-H).length; t.lathe([(0, 1.15, 'gun'), (.5, 1.2, 'steel_e'), (.75, 1.2, 'steel'), (.95, .92, 'gun'), (L-.35, .88, 'steel'), (L, .8, 'steel_e')], ax='z', seg=36); ori(b, t, H, A-H)
+    horn(b, [A-u*.1, (A+K)/2+u*.42, K], (1.6, 1.8), (1.15, 1.35), 'steel', s); horn(b, [A.lerp(K, .16)+u*1.1, (A+K)/2+u*1.33, A.lerp(K, .86)+u*.86], (1.15, .18), (.85, .14), 'green', s); b.rod(A.lerp(K, .1)-u*.95, A.lerp(K, .62)-u*.62, .17, 'copper_e', 14); b.rod(A.lerp(K, .02)-u*1.0, A.lerp(K, .36)-u*.8, .27, 'gun', 16)
+    M_ = K.lerp(N, .5)+o*.85; horn(b, [K, K.lerp(N, .22)+o*.62, M_, N], (1.35, 1.7), (.95, 1.05), 'steel', s); horn(b, [K.lerp(N, .1)+o*1.16, M_+o*.74, N.lerp(K, .14)+o*.72], (.42, .34), (.24, .2), 'steel_e', s)       # the shin with a ridge down its outer side
+    horn(b, [N+V((0, 0, .15)), N.lerp(F, .45)+o*.12, F], (.92, 1.1), (.2, .2), 'gun', s); horn(b, [N+V((0, 0, .1))+o*.34, N.lerp(F, .4)+o*.42, N.lerp(F, .82)+o*.16], (.5, .2), (.18, .12), 'steel_e', s)
+    for p, r, w in ((A, 1.05, .95), (K, .95, .88), (N, .62, .62)): t = B(); joint_(t, (0, 0, 0), r, w); bmesh.ops.transform(t.bm, matrix=Mx.Translation(p) @ s.to_track_quat('X', 'Z').to_matrix().to_4x4(), verts=t.bm.verts); b.add(t.bm)
+    return b
+
+
+def ori(b, t, pos, d): bmesh.ops.transform(t.bm, matrix=Mx.Translation(V(pos)) @ V(d).to_track_quat('Z', 'Y').to_matrix().to_4x4(), verts=t.bm.verts); return b.add(t.bm)
+
+
+def crabhull(b): return b.lathe([(z, r, 'gun' if z < 3.5 else 'steel') for z, r in mixs(BOWL, 4)]+[(7.42, 5.8, 'steel_e'), (7.5, 5.9, 'steel_e'), (7.8, 5.9, 'steel_e'), (7.92, 5.78, 'green'), (7.98, 5.45, 'green'), (7.98, 5.3, 'steel_e'), (7.84, 5.2, 'dark'), (7.84, .5, 'dark')], ax='z', seg=96, a0=0)
+
+
+def gol_d(load):       # a crab after the user's sketch (Dec 28): a deep bowl with a flat top, two clusters of four ports in front, six legs that arch up over the rim
+    b = B(); crabhull(b); deck(b, 0, 8.3, LG, 'furnaceA' if load else None)
+    for a in (9, 94.5, 133.5, 172): [sweep(b, [tuple(polar(s*a, r+.0, z)) for z, r in mixs(BOWL, 4)[3:]], .085, 'gun', 8) for s in (-1, 1)]       # the seams between its plates
+    b.lathe([(2.75, .4, 'gun'), (2.85, 1.3, 'steel_e'), (3.15, 1.5, 'steel'), (3.4, 1.9, 'gun')], ax='z', seg=44)
+    for s in (-1, 1): [crableg(b, s*h, s*f) for h, f in CLEG]
     return b
 
 
