@@ -9,6 +9,16 @@ Artifact slug fc47b8e4-19d6-4bed-af27-534911be4e1f. Bump the version in index.ht
 - RULES: a set can now vanish at any time between two frames. Ask txOK(key) / rgPics / dpReady every frame, never keep the textures themselves, and don't test TXR.tex.x directly unless x is in TX_KEEP. Pictures loaded in another way: MEM.add(id, get, free), free = null if they can only be made smaller. A sound can be missing: sndMake asks for it again.
 - MEM.base (260) stands for the program and the world; check with dev/phone-memory.js, which prints the budget too. Test: node dev/memory-test.js . | ?mem=600 forces a budget on any device; the Debug panel shows the count.
 
+## v3.20: icon
+[gospel] pick (user, Dec 28): the furnace mouth with a tentacle spiralling out over the rim. Sizes in icon/, sources and how to redo them in models/icon. manifest.json says `display: browser` on purpose: a Home Screen app of its own keeps separate saves on iPhones.
+
+## v3.19: opening, strike far away, camera that stands still, more dust
+- User, Dec 28: "waaaay more dustoff debris", "tentacle strike and hammer crash must happen way further away", "tentacle model picker" (picked `arm1` F), "pick a fixed angle for landing/tentacle swipe shot" (picked `cam1` A). `dust1` ticked. The "hammer ascension sidecar shot" (hamSide, HAM_CUT=null) is built but off: the user wants it changed first.
+- Landing part 36 s: blow at HAM_HIT 23.4, crash HAM_DOWN 7 s later, at the real wreck (hamAt). The strike is HAM_FAR 550 m out, HAM_SIDE beside the way to the wreck, so the fall crosses the picture.
+- hamCam: the camera from HAM_VIEW, moved up to .4 rad round the Anvil so no stone hides it. F.cam may hold a true height as third value. FARK (js/10-camera.js) = how far the picture reaches, 3000 in the opening, 450 else.
+- Arm shapes: models/hq/tide.py opt=A to F, live one is F: python3 tide.py js/99-tide-data.js opt=F.
+- Dust ages by performance.now (js/58-wrecks.js): stills made by stepping render() must step that clock too, or it never thins out.
+
 ## v3.13: phone memory (user's iPhone reloaded a few seconds after the opening)
 - Cause, measured on an emulated iPhone 13: all held back pictures loaded within 13 s of the opening's end: pictures 529 to 1143 MB, everything 1121 to 1842 MB. Now about 970 MB in play.
 - On phones every `txSet` is lazy: stored in TXL.j, fetched by txWant when txOK or txDraw first asks for it. So always ask `txOK(key)` before using TXR.tex[key]; a set that uses another set's pictures must say so in TXL.of (as js/99-popup.js does).
@@ -1347,3 +1357,23 @@ Picked by the user from old, current and touch-up side by side. models/welder/sc
 - Panels: framePanel, hqPanel and wrappers write HTML as before. muInfo sorts by heading (muTab); data-tab and data-foot choose a tab by hand. All tabs are in the page, the others hidden, and only changed parts are redrawn, so a list keeps its scroll. Drone panels are not touched.
 - Problems: vmWhy(b) feeds the strip on top. Don't add a second line about power to framePanel.
 - Tests: dev/menu-test.js, dev/ui-audit.js, dev/turn-test.js. ui-audit still reports the start card with Continue as too tall on small screens; it was before, too.
+
+## Power cables as a tree, no hookups (v3.21)
+[gospel] (user, Dec 28): "Remove power hookups from the game. Cables should now run from the Hammer or nearest Relay to the closest upper corner of frames needing power ... a branching tree of power cables from sources of power to the consuming frames being the 'leaves'." "Hammer" is read as the Anvil, the HQ. Reach is unchanged: HQ 34 m, relay 12 m (24 with a power cell).
+- buildNets (js/21-gaps.js): the HQ and the relays are joined by the shortest cables without rings; every frame with a module that takes or gives power (pwNeeds, pwLeaf) hangs on the nearest one. Frames conduct nothing, so a frame no longer passes power to its neighbour or from relay to relay. A new module that needs power needs `pow` above 0, or a place in pwNeeds.
+- F.power is always true now; b.npf > 0 says whether a frame has power.
+- Reach is measured to the nearest edge of the footprint (pwRect, pwGapB); for a relay module from its slot, as before (pwGap). pwMust: frames that say "No power" when out of reach.
+- [slop]: a frame with a relay in it needs no cable of its own; generators, sockets and batteries hang on the tree like machines, and a generator needs a relay (or the HQ) in reach to share; a drone's relay reaches frames without a visible cable, and is the last choice; when a nearer relay takes a frame over, its old cable just goes, without falling.
+- Older games (pwAdopt, js/98-unpowered.js): hookups are taken out, 2 wire and 1 iron each go to the HQ. Where a hookup had passed power on and something would go dark, it becomes a relay. Blueprints lose theirs in bpLoad.
+- The first cell of tx/icons.webp still shows the hookup; BM_ICON keeps its place. Its meshes stay unused in 31-textured-data.js and 59-wreck-data.js, its pictures are deleted.
+- Test: node dev/cable-tree-test.js . [picture prefix] (replaces hookup-test.js).
+- Failing before this change too: gases-test "nitrogen: 1.5 times as fast", load-test "no file lies there unused" (the wanderer files), sound-world-test "moving over the deck" and "inside the ship".
+
+## Max speeds, brakes and moving bodies of drones (v3.22)
+[gospel] (user, Dec 28): max speeds of 5 m/s per point of Desynced's, 12 m to reach them, 6 m to stop; "lots of bumping, swaying, acceleration & deceleration squat, and other secondary motion to give them character".
+- Speeds: cwSpd(kind) in js/99-crew.js knows all 15 kinds, also those not in the game yet. A new kind takes v:cwSpd('porter').
+- cwRoll drives in steps of at most 0.3 m and brakes for the end and for corners. What sets d.v=0 anywhere else doesn't stop a drone at once: js/99-ride.js lets it roll out over 6 m.
+- cwRide(d, A, D) in js/99-ride.js: springs for the body (heave, pitch, roll) and for what hangs in the claws. A = the wheels' place, the result = the body's. A new kind needs a line in RIDE and must draw wheels, treads or feet with A, the rest with the result. Looks only.
+- Cost for 24 drones, measured in Chromium with its CPU slowed 6 times as a stand-in for a phone: springs 0.37 ms a frame, cannon-es 3.9 ms, Rapier 2.7 ms (and 1.6 MB more to load), before any machine or belt is a collider.
+- Known: at 20 m/s stopping in 6 m is 3.4 g, at 30 m/s it will be 7.7 g.
+- Test: node dev/ride-test.js .

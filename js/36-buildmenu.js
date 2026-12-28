@@ -4,7 +4,7 @@
 // Pointing at a branch previews it; clicking it (or its number) locks it, so the pointer can cross the others. Click another branch to switch (v1.71).
 const BM_FAM=[
  {n:'Frames',c:'#9aa8ba',fr:1,k:FRS},
- {n:'Power',c:'#fdd343',k:['power','relay','battery','gencore']},
+ {n:'Power',c:'#fdd343',k:['relay','battery','gencore']},
  {n:'Logistics',c:'#538200',k:['in','out','store','speed']},
  {n:'Environment',c:'#2d8fc6',k:['fan','filter','beacon']},
  {n:'Research',c:'#611ba7',k:['dish']},
@@ -14,13 +14,13 @@ const BM_FAM=[
 for(const k of MODS)if(!BM_FAM.some(f=>f.k.includes(k)))BM_FAM[7].k.push(k); // a module added later still shows up
 // groups inside a family, [name, modules]. A family without an entry shows all its modules at once. A module that no group names lands in a last group, More, so it can always be built.
 const BM_SUB={
- Power:[['Grid',['power','relay','battery']],['Generators',['gencore','turb']],['Power cells',['charg','sock']]],
+ Power:[['Grid',['relay','battery']],['Generators',['gencore','turb']],['Power cells',['charg','sock']]],
  Logistics:[['Ports',['in','out','pport','lift']],['Storage',['store','fill','drain']],['Transport',['speed','bay']]],
  Environment:[['Cooling',['fan','jacket','cond']],['Water and air',['pump','sep','filter','beacon']]],
  Defence:[['Turrets',['gun','flame','arc']],['Protection',['armor','harm','repair']]],
  Production:[['Raw materials',['drill','bed']],['Heat',['furnace','burn']],['Workshop',['press','drawer','arm']]]};
 function bmSubs(F){const D=BM_SUB[F.n];if(!D)return[['',F.k]];const o=D.map(([n,k])=>[n,k.filter(m=>F.k.includes(m))]).filter(g=>g[1].length),r=F.k.filter(k=>!D.some(g=>g[1].includes(k)));if(r.length)o.push(['More',r]);return o}
-const BM_ICON=FRS.concat(MODS.slice()),BM_COLS=8; // order of tx/icons.webp, made by dev/icons.mjs
+const BM_ICON=FRS.concat('power',MODS.slice())/* the first cell held the power hookup, gone since v3.21 */,BM_COLS=8; // order of tx/icons.webp, made by dev/icons.mjs
 // the building pieces, from js/99-structures.js; 'wall' is the plain one
 const BM_ST={stfloor:0,stwall:1,stwall2:2,stwall3:3,stramp:4,stroof:5},bmPart=k=>MOD[k]||DEF[k],bmTool=k=>FR[k]||k==='wall'||k in BM_ST;
 BM_FAM.push({n:'Structures',c:'#b08a63',k:[...Object.keys(BM_ST),'wall']});

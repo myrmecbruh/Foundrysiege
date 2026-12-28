@@ -19,7 +19,7 @@ const srv=http.createServer((q,r)=>{let u=q.url.split('?')[0];if(u==='/')u='/ind
   f=mk('fr2');out.push('floating store: '+(modFit(f,'store',sh('store',0,0,1),-1)||'ALLOWED'));f.mods.push({k:'battery',vx:[[0,0,0]],face:-1,ghost:0,paid:1});out.push('store resting on one battery: '+(modFit(f,'store',sh('store',0,0,1),-1)||'ok'));
   // gun top rule; power outer
   f=mk('fr1');out.push('gun on bottom of 1x1x1: '+(modFit(f,'gun',sh('gun',0,0,0),-1)||'ALLOWED')+' | gun on top: '+(f.mods.push({k:'store',vx:sh('store',0,0,0),face:-1}),modFit(f,'gun',sh('gun',0,0,1),-1)||'ok'));
-  f=mk('fr4');out.push('power inside (not outer): '+(modFit(f,'power',[[0,1,1]],-1)?'refused':'ALLOWED (1,1 is edge?)'));
+  f=mk('fr4');out.push('beacon inside (not outer): '+(modFit(f,'beacon',[[0,1,1]],-1)?'refused':'ALLOWED (1,1 is edge?)'));
   // rotation keys
   setTool('module');modK='press';modRot=0;const s0=JSON.stringify(MOD.press.or[0]);rotate();const s1=JSON.stringify(MOD.press.or[modRot]);flip();const s2=JSON.stringify(MOD.press.or[modRot]);
   out.push('press R changes '+(s0!==s1)+', M tips to height '+(Math.max(...JSON.parse(s2).map(v=>v[2]))+1));

@@ -15,11 +15,12 @@ function fovT(){const v=typeof BP!=='undefined'?BP.v:0;return Math.tan((OPT.fov+
 function camMat(){const e=eye(),c=Math.cos(P.yaw),s=Math.sin(P.yaw),cp=Math.cos(P.pitch),sp=Math.sin(P.pitch);
  const c0=[c,0,-s],c1=[s*sp,cp,c*sp],c2=[s*cp,-sp,c*cp],dt=(v)=>v[0]*e[0]+v[1]*e[1]+v[2]*e[2];
  const V=[c0[0],c1[0],c2[0],0,c0[1],c1[1],c2[1],0,c0[2],c1[2],c2[2],0,-dt(c0),-dt(c1),-dt(c2),1];
- const f=1/fovT(),n=.08,fa=450,asp=VW/VH,Pm=[f/asp,0,0,0,0,f,0,0,0,0,(fa+n)/(n-fa),-1,0,0,2*fa*n/(n-fa),0];
+ const f=1/fovT(),n=.08,fa=FARK,asp=VW/VH,Pm=[f/asp,0,0,0,0,f,0,0,0,0,(fa+n)/(n-fa),-1,0,0,2*fa*n/(n-fa),0];
  for(let c_=0;c_<4;c_++)for(let r=0;r<4;r++){let v=0;for(let k=0;k<4;k++)v+=Pm[k*4+r]*V[c_*4+k];VP[c_*4+r]=v}
  const tx=asp/f,ty=1/f;CAM.e=e;CAM.f=[-c2[0],-c2[1],-c2[2]];CAM.r=c0;CAM.u=c1;CAM.tx=tx;CAM.ty=ty;CAM.cx=Math.sqrt(1+tx*tx);CAM.cy=Math.sqrt(1+ty*ty);CAM.px=gc.height/2/ty;CAM.on=true}
 // What the camera can see (v2.42). camSees: is a ball at a true height in view, and bigger than a speck? put(), txPut() and the plants ask it, so nothing behind you or outside the picture is drawn.
 // The slack is for what bends with the land. SMALL: phones and tablets, where the lighter models take over nearer (LODK), because the picture has far fewer dots.
+let FARK=450; // how far the picture reaches in metres; a scene can look further
 let FOGK=1; // thinner fog while a scene looks far (99-hammer.js)
 const CAM={on:false},SMALL=matchMedia('(pointer:coarse)').matches,LODK=SMALL?.5:1;
 function camSees(x,y,z,R){const C=CAM,e=C.e,a=x-e[0],b=y-e[1],c=z-e[2],d=a*C.f[0]+b*C.f[1]+c*C.f[2],q=R*1.3+.5;if(d<-q)return false;if(R*C.px<d*1.1)return false;

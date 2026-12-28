@@ -28,7 +28,7 @@ function shpPanel(){if(!IT[SHP.parts[0][0]])return'';const n=shpFit(),up=shpUpNo
   if(a==='sheng'&&shpUpNow()&&!shpOn())shpStart();if(a==='shoff'&&shpOn())shpStop();if(a==='shgo'&&shpOn()&&!END.eng&&hqBay())shpFly()}}
 {const _g=endGoal;endGoal=function(){const L=_g();if(shpOn())L.unshift(END.eng>0?'Hold the Anvil: the Hammer is here in '+shpClock(END.eng):'The Hammer is here: step into the Anvil and leave');else if(shpUpNow())L.push('The Hammer waits in orbit: call it at the HQ');else if(shpKnown())L.push(hamGoal());return L};
  const _h=hud;hud=function(){_h.apply(this,arguments);if(TUT.on||!grid||!TIERS[tier]||END.known||!shpKnown())return;const h=$('goal').innerHTML+' · '+endGoal().join(' · ');if($('goal').innerHTML!==h)$('goal').innerHTML=h}}
-// ---- a scene: F = {len, cam: [x, z] in metres, run(F, dt) moves things and returns where to look [x, true height, z], done()} ----
+// ---- a scene: F = {len, cam: [x, z] in metres and a true height if it isn't at eye height, run(F, dt) moves things and returns where to look [x, true height, z], done()} ----
 function flyStart(F){actUp();for(const k in keys)keys[k]=0;sel=null;lastInfo='';if(MP.open)mapToggle(0);SHP.fly=Object.assign({t:0,shake:0},F);HQD.feed=[];document.body.classList.add('fly');let f=$('flyf');if(!f){f=document.createElement('div');f.id='flyf';document.body.append(f)}f.style.opacity=F.dark?1:0;let n=$('flyn');if(!n){n=document.createElement('div');n.id='flyn';document.body.append(n)}n.textContent=F.note||''}
 function flyStop(){SHP.fly=null;FOGK=1;SHP.off=[0,0,0];document.body.classList.remove('fly');if($('flyf'))$('flyf').style.opacity=0;if($('flyn'))$('flyn').textContent=''}
 // where the least is in the way, r metres from the HQ; want(angle) = what an angle costs besides
@@ -46,7 +46,7 @@ END_TXT.ship=['You leave','The Hammer climbs out of the dust with the Anvil in i
  const _z=zapDraw;zapDraw=function(){if(!SHP.fly)return _z.apply(this,arguments)};const _f=fire;fire=function(){if(!SHP.fly)return _f.apply(this,arguments)};const _m=movePlayer;movePlayer=function(dt){if(!SHP.fly)return _m(dt)};
  const _k=damage;damage=function(){if(!SHP.fly)return _k.apply(this,arguments)};
  const _r=render;render=function(T,rdt){const F=SHP.fly,dt=paused?0:Math.min(.1,rdt||0);if(!F){if(grid&&started)hamTick(dt);return _r.apply(this,arguments)}
-  if(F.wait&&F.wait())F.t=0;else F.t+=dt;if(F.space&&F.space(F,dt))return;const K=[P.x,P.y,P.z,P.yaw,P.pitch,P.dead],L=F.run(F,dt),sh=.02*F.shake;P.x=F.cam[0];P.z=F.cam[1];P.y=0;P.dead=0;const ey=1.7+gY(P.x,P.z),dx=L[0]-P.x,dz=L[2]-P.z;P.yaw=Math.atan2(-dx,-dz)+efR(-sh,sh)*.4;P.pitch=Math.max(-.3,Math.min(1.35,Math.atan2(L[1]-ey,Math.hypot(dx,dz))))+efR(-sh,sh)*.4;hamFx(dt);
+  if(F.wait&&F.wait())F.t=0;else F.t+=dt;if(F.space&&F.space(F,dt))return;const K=[P.x,P.y,P.z,P.yaw,P.pitch,P.dead],L=F.run(F,dt),sh=.02*F.shake;P.x=F.cam[0];P.z=F.cam[1];P.y=F.cam[2]===undefined?0:F.cam[2]-1.7-gY(P.x,P.z);P.dead=0;const ey=1.7+P.y+gY(P.x,P.z),dx=L[0]-P.x,dz=L[2]-P.z;P.yaw=Math.atan2(-dx,-dz)+efR(-sh,sh)*.4;P.pitch=Math.max(-1,Math.min(1.35,Math.atan2(L[1]-ey,Math.hypot(dx,dz))))+efR(-sh,sh)*.4;hamFx(dt);
   try{_r.apply(this,arguments)}finally{[P.x,P.y,P.z,P.yaw,P.pitch,P.dead]=K}
   $('flyf').style.opacity=F.dark?Math.max(0,1-(F.t-(F.sp||0))/.8,Math.min(1,(F.t-F.len+.7)/.6)):F.t<.5?F.t*2:F.t<1.1?Math.max(0,1-(F.t-.5)/.6):Math.max(0,Math.min(1,(F.t-F.len+2.4)/2));if(F.t>=F.len)F.done()};
  // its roar: the flamethrower's, deeper

@@ -11,7 +11,7 @@ const srv=http.createServer((q,r)=>{let u=q.url.split('?')[0];if(u==='/')u='/ind
   // drill
   const n=nodes.find(n=>Math.hypot(n[0]-hq.cx,n[1]-hq.cy)*S<32&&!canPlace('fr2',n[0],n[1],0)&&!ore.get(n[1]*W+n[0]+1));P.x=(n[0]-3)*S;P.z=(n[1]-3)*S;const f=at('fr2',n[0],n[1],0),sl=o=>[[o,0,0],[o+1,0,0],[o,1,0],[o+1,1,0]];
   ck('drill on the node fits',!modFit(f,'drill',sl(0),-1));ck('drill half on it is refused',!!modFit(f,'drill',sl(1),-1),modFit(f,'drill',sl(1),-1));ck('drill beside it is refused',!!modFit(f,'drill',sl(2),-1));
-  if(f.up!==undefined)ck('frame over ore is raised and the rule still holds',f.up>0,f.up);add(f,'drill',sl(0));add(f,'power',[[0,0,1]]);{const n0=ore.get(n[1]*W+n[0]).a;for(let i=0;i<900;i++)step(1/30);ck('the drill mines',ore.get(n[1]*W+n[0]).a<n0,n0-ore.get(n[1]*W+n[0]).a+' ore')}f.mods.pop();frameCalc(f);const bp=bpAddFrom(f),t=bpKey(bp.id);remove(f);
+  if(f.up!==undefined)ck('frame over ore is raised and the rule still holds',f.up>0,f.up);add(f,'drill',sl(0));{const n0=ore.get(n[1]*W+n[0]).a;for(let i=0;i<900;i++)step(1/30);ck('the drill mines',ore.get(n[1]*W+n[0]).a<n0,n0-ore.get(n[1]*W+n[0]).a+' ore')}const bp=bpAddFrom(f),t=bpKey(bp.id);remove(f);
   ck('blueprint on the node fits',!canPlace(t,n[0],n[1],0));ck('blueprint one tile off is refused',!!canPlace(t,n[0]-1,n[1],0),canPlace(t,n[0]-1,n[1],0));
   for(let d=0;d<4;d++){setTool(t);const s0=curCell,a0=aim;aim={hit:true,t:5,cell:n};curCell=()=>[n[0],n[1]];rotOff=(d-facing()+4)%4;const s=spec();ck('blueprint turned '+d+' lines its drill up',!canPlace(t,s.x,s.y,s.d),canPlace(t,s.x,s.y,s.d)||'fits');rotOff=0;curCell=s0;aim=a0}
   setTool('gun');

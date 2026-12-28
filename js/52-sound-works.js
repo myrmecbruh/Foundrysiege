@@ -1,7 +1,7 @@
 // ---------- sounds of the works: machines, belts, power, the HQ (sound batches 3 and 5) ----------
 // Looks at the factory eight times a second. All machines of one kind near you share one loop, placed where most of them are.
 const WK={t:0,fu:null,seen:new WeakMap(),pw:true,nodes:null,left:0,doors:[1,1],dir:[0,0],beac:0,plug:0,alarm:0,err:''};
-const WK_LOOP={drill:'m_drill',furnace:'m_furnace',drawer:'m_drawer',gencore:'m_gen',fan:'m_fan',speed:'m_speed',filter:'m_filter',battery:'m_batt',power:'m_hum',relay:'m_hum',repair:'m_repair',dish:'m_uplink'},WK_R=34;
+const WK_LOOP={drill:'m_drill',furnace:'m_furnace',drawer:'m_drawer',gencore:'m_gen',fan:'m_fan',speed:'m_speed',filter:'m_filter',battery:'m_batt',relay:'m_hum',repair:'m_repair',dish:'m_uplink'},WK_R=34;
 // adds one source to a kind: near ones weigh most
 function wkAdd(o,n,p,rate,g){const d=Math.hypot(p[0]-P.x,p[1]-P.y-1.7,p[2]-P.z);const w=(g||1)/(d*d+9),q=o[n]||(o[n]={w:0,m:0,x:0,y:0,z:0,r:0});q.w+=w;q.m=Math.max(q.m,w);q.x+=p[0]*w;q.y+=p[1]*w;q.z+=p[2]*w;q.r+=rate*w}
 // runs the loops of a group: many sources are a little louder than one. Phones keep only the strongest few
@@ -21,9 +21,9 @@ function wkMachines(){const o={},far={n:0,x:0,z:0};let hot=0;
   let dish=false,ko=0;for(const m of b.mods)if(m.ko&&!m.ghost)ko++;
   for(const m of b.mods){if(m.ghost)continue;if(m.ko){s.spk-=.125*speed/ko;if(s.spk<=0){s.spk=1.2+Math.random()*4;snd('d_spark',{at:slotW(b,m.vx[0])})}continue}
    const n=WK_LOOP[m.k];let on=!!m.on&&!b.off;
-   if(m.k==='power'||m.k==='relay')on=pw>0;else if(m.k==='battery')on=pw>0&&(b.batE||0)>1;else if(m.k==='fan'||m.k==='speed')on=b.work&&!b.off;
+   if(m.k==='relay')on=pw>0;else if(m.k==='battery')on=pw>0&&(b.batE||0)>1;else if(m.k==='fan'||m.k==='speed')on=b.work&&!b.off;
    const p=s.m.get(m)||{p:m.p||0,on:null};
-   if(n&&on)wkAdd(o,n,slotW(b,m.vx[0]),m.k==='relay'||m.k==='power'||m.k==='battery'?1:m.k==='gencore'?1:rate,m.k==='power'?.6:1);
+   if(n&&on)wkAdd(o,n,slotW(b,m.vx[0]),m.k==='relay'||m.k==='battery'?1:m.k==='gencore'?1:rate);
    if(m.k==='gencore'){if(p.on===false&&on)snd('m_light',{at});if(on)hot++}
    if(m.k==='press'&&on&&(m.p||0)<p.p)snd('m_press',{at:slotW(b,m.vx[0]),rate:.92+.08*rate});
    if(m.k==='arm'&&on){s.arm-=.125*speed;if(s.arm<=0){s.arm=.8+Math.random()*.9;snd('m_arm',{at:slotW(b,m.vx[0]),rate})}}
