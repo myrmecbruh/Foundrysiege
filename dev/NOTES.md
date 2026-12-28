@@ -1357,3 +1357,12 @@ Picked by the user from old, current and touch-up side by side. models/welder/sc
 - Panels: framePanel, hqPanel and wrappers write HTML as before. muInfo sorts by heading (muTab); data-tab and data-foot choose a tab by hand. All tabs are in the page, the others hidden, and only changed parts are redrawn, so a list keeps its scroll. Drone panels are not touched.
 - Problems: vmWhy(b) feeds the strip on top. Don't add a second line about power to framePanel.
 - Tests: dev/menu-test.js, dev/ui-audit.js, dev/turn-test.js. ui-audit still reports the start card with Continue as too tall on small screens; it was before, too.
+
+## Max speeds, brakes and moving bodies of drones (v3.21)
+[gospel] (user, Dec 28): max speeds of 5 m/s per point of Desynced's, 12 m to reach them, 6 m to stop; "lots of bumping, swaying, acceleration & deceleration squat, and other secondary motion to give them character".
+- Speeds: cwSpd(kind) in js/99-crew.js knows all 15 kinds, also those not in the game yet. A new kind takes v:cwSpd('porter').
+- cwRoll drives in steps of at most 0.3 m and brakes for the end and for corners. What sets d.v=0 anywhere else doesn't stop a drone at once: js/99-ride.js lets it roll out over 6 m.
+- cwRide(d, A, D) in js/99-ride.js: springs for the body (heave, pitch, roll) and for what hangs in the claws. A = the wheels' place, the result = the body's. A new kind needs a line in RIDE and must draw wheels, treads or feet with A, the rest with the result. Looks only.
+- Cost for 24 drones, measured in Chromium with its CPU slowed 6 times as a stand-in for a phone: springs 0.37 ms a frame, cannon-es 3.9 ms, Rapier 2.7 ms (and 1.6 MB more to load), before any machine or belt is a collider.
+- Known: at 20 m/s stopping in 6 m is 3.4 g, at 30 m/s it will be 7.7 g.
+- Test: node dev/ride-test.js .

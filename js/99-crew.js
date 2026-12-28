@@ -9,7 +9,10 @@
 // One visible item per claw, nothing stacks, and of all kinds only the Imp (its Runner) is built at the Anvil: [gospel] (user, Dec 26). Imp: 0.03 of the Dwarf's health, 1.5 times its speed, half its sight.
 // n name, hp health, v metres a second, turn radians a second, mw power it draws in range, chg more while it charges, T seconds a full charge lasts outside, cap claws, so items a trip, eye metres it uncovers on the map.
 // 150 health and the ratio of power use are the Worker's own; the other numbers are [slop]. The list of all roles is in the project's design doc.
-const CWT={rover:{n:'Dwarf',hp:150,v:6.5,turn:3.4,mw:1,chg:4,T:180,cap:1,eye:24},imp:{n:'Imp',hp:5,v:9.75,turn:5,mw:1,chg:4,T:180,cap:1,eye:12}};let cwT=d=>CWT[d.k]; // 99-backs.js: what is on its back can change them
+// Speed: [gospel] (user, Dec 28): these are MAX SPEEDS, 5 m/s for each point of Desynced's; every drone needs 12 m to reach it and 6 m to stop from it.
+// cwSpd: Desynced's points by our name, also of the kinds that aren't in the game yet. The three flyers at the end were not in the user's list, theirs follow Desynced's proportions
+const cwSpd=(P=>k=>P[k]*5)({rover:2,imp:3,salam:4,journ:3,pig:2,porter:4,ram:3,mule:6,golem:2,pilot:4,tinker:2,overseer:5,moth:6,knocker:3,gremlin:6}),CW_UP=12,CW_DN=6;
+const CWT={rover:{n:'Dwarf',hp:150,v:cwSpd('rover'),turn:3.4,mw:1,chg:4,T:180,cap:1,eye:24},imp:{n:'Imp',hp:5,v:cwSpd('imp'),turn:5,mw:1,chg:4,T:180,cap:1,eye:12}};let cwRide=(d,A)=>A/* 99-ride.js: how the body moves on its wheels */;let cwT=d=>CWT[d.k]; // 99-backs.js: what is on its back can change them
 
 const CW={L:[],P:[],chg:8,max:24,lift:6,near:2.9,R:90,safe:14,free:45,nid:1,t:0,gh:[],pw:[],pick:null,ft:0,met:0,q:0,told:{}};
 const CW_N=1<<30,cwKey=(x,y,l)=>l*4398046511104+y*W+x,cwL=k=>Math.round(k/4398046511104);
@@ -84,7 +87,7 @@ function cwDoor(n=0){const c=[];for(let y=hq.y-1;y<=hq.y+hq.fh;y++)for(let x=hq.
 let cwAsk=0;
 function cwReach(o,q){const c=o._cw;if(c&&(c.w===1?time-c.t<60:time-c.t<8&&time>=c.t))return c.w;if(cwAsk>0)return c?c.w:0;cwAsk=1;const s=cwDoor(),cx=(q.x0+q.x1)/2/S,cy=(q.z0+q.z1)/2/S;let w=1;
  const p=cwPath(s[0],s[1],0,cwBy(q),cx,cy);if(!p)w=q.y>CW.lift?'It is '+Math.round(q.y)+' m up: drones need a ramp to a floor near it':'No way there for a drone: cliffs, water or machines are in the way';
- else{let n=0;for(const t of p)if(!cwIn((t[0]+.5)*S,(t[1]+.5)*S))n+=S*1.12;if(2*n/CWT.rover.v>CWT.rover.T*.85)w='Too far for a drone\'s charge: bring power closer with relays'}
+ else{let n=0;for(const t of p)if(!cwIn((t[0]+.5)*S,(t[1]+.5)*S))n+=S*1.12;if(2*n/CWT.rover.v>CWT.rover.T*.7)w='Too far for a drone\'s charge: bring power closer with relays'}
  o._cw={t:time,w};return w}
 // ---------- where parts come from: the HQ and storages ----------
 // [gospel] (user, Dec 28): "belts should be off limits to drones. They can access resources waiting in storages. Outputs get priority over drones when it comes to moving resources, as players deliberately built them."
@@ -116,10 +119,11 @@ const cwPt=h=>({x0:h.x,z0:h.z,x1:h.x,z1:h.z,y:STH*(h.l||0)});
 function cwGo(d,goal,x,z,key){if(d._gk===key&&d._p)return d._p.length?1:2;if(d._gk===key&&d._nt>time)return 0;const[a,b]=cwTile(d);d._gk=key;d._i=0;
  let s=[a,b,d.l];if(!cwOn(d.l,a,b)){s=null;for(let r=1;r<6&&!s;r++)for(let j=-r;j<=r&&!s;j++)for(let i=-r;i<=r;i++)if(cwOn(d.l,a+i,b+j)||d.l&&!stFlB(d.l,a,b)&&cwG(a+i,b+j)){s=[a+i,b+j,cwOn(d.l,a+i,b+j)?d.l:0];break}if(!s){d._p=null;d._nt=time+3;return 0}}
  const p=cwPath(...s,goal,x/S,z/S);if(!p){d._p=null;d._nt=time+3;return 0}d._p=p;return 1}
-// drives along d._p; true = there
-function cwDrive(d,dt){const p=d._p;if(!p)return false;let i=d._i||0;const at=k=>[(p[k][0]+.5)*S,(p[k][1]+.5)*S];
+// drives along d._p; true = there. In short steps, so that a fast one doesn't jump past a corner
+function cwDrive(d,dt){const n=Math.min(12,Math.ceil(Math.max(.01,(d.v||0)*dt/.3)));for(let i=0;i<n;i++){if(cwRoll(d,dt/n))return true;if(!d._p)return false}return false}
+function cwRoll(d,dt){const p=d._p;if(!p)return false;let i=d._i||0;const at=k=>[(p[k][0]+.5)*S,(p[k][1]+.5)*S];
  // look ahead: the furthest of the next tiles in a straight drive
- if((d._lk=(d._lk||0)-dt)<=0||d._to===undefined||d._to<i||d._pp!==p){d._pp=p;d._lk=.25;let t=i;if(!cwRamp(d.l,...cwTile(d)))for(let k=i+1;k<Math.min(p.length,i+14);k++){if(p[k][2]!==d.l||cwRamp(p[k][2],p[k][0],p[k][1]))break;if(cwClear(d.l,d.x,d.z,...at(k)))t=k}d._to=t;
+ if((d._lk=(d._lk||0)-dt)<=0||d._to===undefined||d._to<i||d._pp!==p){d._pp=p;d._lk=Math.min(.25,1.5/(d.v||1));let t=i;if(!cwRamp(d.l,...cwTile(d)))for(let k=i+1;k<Math.min(p.length,i+14);k++){if(p[k][2]!==d.l||cwRamp(p[k][2],p[k][0],p[k][1]))break;if(cwClear(d.l,d.x,d.z,...at(k)))t=k}d._to=t;
   // something was built in the way since
   for(let k=i;k<Math.min(p.length,t+3);k++)if(!cwOn(p[k][2],p[k][0],p[k][1])){d._p=null;d._gk=null;d.v=0;return false}}
  const t=d._to,[X,Z]=at(t),dx=X-d.x,dz=Z-d.z,D=Math.hypot(dx,dz),last=t>=p.length-1;d.l=p[Math.min(t,p.length-1)][2]===d.l?d.l:D<1.35?p[t][2]:d.l;
@@ -127,7 +131,11 @@ function cwDrive(d,dt){const p=d._p;if(!p)return false;let i=d._i||0;const at=k=
  d._cl=last&&D<1.7?(d._cl||0)+dt:0;
  if(D<(last?.25:.7)||d._cl>1.5&&d.l===p[t][2]){d._cl=0;if(last){d.v=0;d._i=t;return true}d._i=t+1;d._to=t+1;return false}
  const w=Math.atan2(dz,dx),a=Math.atan2(Math.sin(w-d.h),Math.cos(w-d.h)),tr=Math.max(-cwT(d).turn*dt,Math.min(cwT(d).turn*dt,a*7*dt));d.h+=tr;d._tr=tr/dt;
- const over=!d.l&&LG.get(Math.floor(d.z)*LW+Math.floor(d.x))?.6:1,want=(d.e>0?cwT(d).v:0)*Math.max(0,Math.cos(a))**3*over*Math.min(1,last?.12+D/2.2:.45+D/4);d.v=(d.v||0)+Math.max(-14*dt,Math.min(8*dt,want-(d.v||0)));
+ const over=!d.l&&LG.get(Math.floor(d.z)*LW+Math.floor(d.x))?.6:1,vm=cwT(d).v,up=vm*vm/2/CW_UP,dn=vm*vm/2/CW_DN;
+ // as fast as it may be here to stop at the end, and to be slow enough for the turn at the next corner
+ let lim;if(last)lim=.25+Math.sqrt(1.8*dn*Math.max(0,D-.2));else{const[u,v]=at(t+1),q=Math.atan2(v-Z,u-X)-w,c=Math.abs(Math.tan(Math.atan2(Math.sin(q),Math.cos(q))/2)),vc=c<.05?1e3:Math.max(1.2,cwT(d).turn*.9/c);lim=Math.sqrt(vc*vc+1.8*dn*Math.max(0,D-.7));
+  let r=D;for(let k=t+1;k<p.length&&r<8;k++)r+=Math.hypot(p[k][0]-p[k-1][0],p[k][1]-p[k-1][1])*S;if(r<8)lim=Math.min(lim,.25+Math.sqrt(1.8*dn*r))}
+ const want=Math.min(lim,(d.e>0?vm:0)*over)*Math.max(0,Math.cos(a))**3;d.v=(d.v||0)+Math.max(-dn*dt,Math.min(up*dt,want-(d.v||0)));
  let nx=d.x+Math.cos(d.h)*d.v*dt,nz=d.z+Math.sin(d.h)*d.v*dt;
  // two of them give way to the right
  for(const o of CW.L)if(o!==d&&o.l===d.l){const u=o.x-nx,v=o.z-nz,q=Math.hypot(u,v);if(q<1.5&&q>.01){const f=(1.5-q)*1.6*dt;const ax=nx-u/q*f+Math.sin(d.h)*-f,az=nz-v/q*f+Math.cos(d.h)*f;if(cwOn(d.l,Math.floor(ax/S),Math.floor(az/S))){nx=ax;nz=az}}}
@@ -258,24 +266,25 @@ function cwPut(A,hs,rs,rl,hit,far,g){if(!txOK('rover'))return;const f=far?'f':''
   p('rwheel',txSpin(txAdd(C,[RV.o,.31*q,-.16]),0,[0,0,0],-t*q-(s>0?rs:-rl)))}}
 // the Imp, by imp_game.py: the wheels' middle, the joints of the tail and the claw's wrist, in metres. rs, rl as above; u 0 the tail as built, 1 stretched to the ground in front; f how far the fingers are out (radians)
 const IM={x:.225,y:.01,z:.23,w:.225,sk:.33,J:[[0,-.15,.51],[0,-.085,.19],[0,.225,.135],[0,.27,-.075]],W:[0,.035,-.085],H:[0,.055,-.035]};
-function cwPutImp(A,rs,rl,u,f,hit,far,g){if(!txOK('imp'))return null;const p=(k,B)=>txPut(IMK[k],B,1,g,hit,2);for(const s of[1,-1])p(far?'iwheelf':'iwheel',txSpin(txSpin(txAdd(A,[s*IM.x,IM.y,IM.z]),2,[0,0,0],s<0?PI:0),0,[0,0,0],s>0?-rs:rl));
- let B=A;const t=[-1.29,.576,.2,.514];if(far)p('ifar',A);else p('ibody',A);for(let i=0;i<4;i++){B=txSpin(txAdd(B,IM.J[i]),0,[0,0,0],t[i]*u);if(!far&&i<3)p('iarm'+(i+1),B)}
- const C=txAdd(B,IM.W);if(!far){p('iclaw',C);for(let i=0;i<3;i++)p('ifing',txSpin(txAdd(txSpin(C,2,[0,0,0],PI/3+i*PI*2/3),IM.H),0,[0,0,0],f))}return C}
+function cwPutImp(A,rs,rl,u,f,hit,far,g,O=A,sw){if(!txOK('imp'))return null;const p=(k,B)=>txPut(IMK[k],B,1,g,hit,2);for(const s of[1,-1])p(far?'iwheelf':'iwheel',txSpin(txSpin(txAdd(A,[s*IM.x,IM.y,IM.z]),2,[0,0,0],s<0?PI:0),0,[0,0,0],s>0?-rs:rl));
+ let B=O;const t=[-1.29,.576,.2,.514];if(far)p('ifar',O);else p('ibody',O);for(let i=0;i<4;i++){B=txSpin(txAdd(B,IM.J[i]),0,[0,0,0],t[i]*u);if(!far&&i<3)p('iarm'+(i+1),B)}
+ let C=txAdd(B,IM.W);if(sw)C=txSpin(txSpin(C,0,[0,0,0],sw[0]),1,[0,0,0],sw[1]);if(!far){p('iclaw',C);for(let i=0;i<3;i++)p('ifing',txSpin(txAdd(txSpin(C,2,[0,0,0],PI/3+i*PI*2/3),IM.H),0,[0,0,0],f))}return C}
 // what it holds: on the Dwarf's bed in front or in the Imp's claw (at), the way belts show it
 function cwLoad(A,ld,at){const k=ld.k;{const B=txAdd(A,at);if(ITK[k]&&txOK(ITK[k].slice(0,-1))){const s=.075;for(let j=0;j<9;j++)B[j]*=s;txPut(ITK[k],B,1,k==='cell'?.1:1,0,0);const Q=TXR.q[ITK[k]],o=(Q.n-1)*20;Q.a[o+13]-=gY(B[9],B[11])}else if(k==='lm'){if(FOE.ok&&FOE.K.lm)foeAdd('lm',B[9],B[10]-gY(B[9],B[11]),B[11],0,1,0,0,0,0,-.17)}else item3(k,B[9],B[11],B[10]-gY(B[9],B[11]),.2)}}
 // the Imp stands on two wheels and the little one at its tail
-function cwDrawImp(d,D,k){const c=Math.cos(d.h),s=Math.sin(d.h),R0=[-s,c],h=(a,b)=>{const x=d.x+c*b+R0[0]*a,z=d.z+s*b+R0[1]*a;return gY(x,z)+cwH(d,x,z)},r=h(IM.x,0),l=h(-IM.x,0),m=(r+l)/2,e=k*1.5,to=(q,v)=>d[q]=(d[q]||0)+(v-(d[q]||0))*Math.min(1,e);
+function cwDrawImp(d,D,k){const c=Math.cos(d.h),s=Math.sin(d.h),R0=[-s,c],h=(a,b)=>{const x=d.x+c*b+R0[0]*a,z=d.z+s*b+R0[1]*a;return gY(x,z)+cwH(d,x,z)},r=h(IM.x,0),l=h(-IM.x,0),m=(r+l)/2,e=k*(1.5+(d.v||0)/6),to=(q,v)=>d[q]=(d[q]||0)+(v-(d[q]||0))*Math.min(1,e);
  d._y=d._y===undefined||Math.abs(d._y-m)>1.5?m:d._y+(m-d._y)*Math.min(1,e);to('_pi',Math.max(-.7,Math.min(.7,(m-h(0,-IM.sk))/IM.sk)));to('_ro',Math.max(-.7,Math.min(.7,(r-l)/2/IM.x)));
  const F=zhN([c,d._pi,s]),U=zhN([-c*d._pi-R0[0]*d._ro,1,-s*d._pi-R0[1]*d._ro]),X=zhN([F[1]*U[2]-F[2]*U[1],F[2]*U[0]-F[0]*U[2],F[0]*U[1]-F[1]*U[0]]),A=[...X,...F,...U,d.x,d._y,d.z];
  if(!paused){const w=(d.v||0)/IM.w/60,u=(d._tr||0)*IM.x/IM.w/60;d._rs=((d._rs||0)+w-u)%6.2832;d._rl=((d._rl||0)+w+u)%6.2832;const go=!d.ld&&d._ld>0,rc=go||time<(d._rch||0);to('_u',rc?1:0);to('_f',go?.35:d.ld?0:rc?.3:-.3)}
- const C=cwPutImp(A,d._rs||0,d._rl||0,d._u||0,d._f||0,d.hit>0?.55:0,D>30,d.e>0?1:.05);if(d.ld&&C)cwLoad(C,d.ld,[0,0,-.172]);if(!d.l&&!cwRamp(0,...cwTile(d)))mkShade('imp',d.x,d.z,d.h,1);
+ const C=cwPutImp(A,d._rs||0,d._rl||0,d._u||0,d._f||0,d.hit>0?.55:0,D>30,d.e>0?1:.05,cwRide(d,A,D),d._q&&D<30?d._q.sw:0);if(d.ld&&C)cwLoad(C,d.ld,[0,0,-.172]);if(!d.l&&!cwRamp(0,...cwTile(d)))mkShade('imp',d.x,d.z,d.h,1);
  if(D<50&&d.e>0)dlHold([d.x+c*1.6,d._y+.35,d.z+s*1.6],3.2,[1,.88,.62],.3);}
 const CW_DR={imp:cwDrawImp};       // kinds with their own way of drawing (d, distance, share of a step)
 const cwGoing=(d,D)=>{if(d.ord&&d.ord.m==='go'&&d._gt!==d.ord&&D<90)markRing(d.ord.x,d.ord.z,1.4,[.6,.9,.3])};
-function cwDraw(T){const k=paused?0:.2;for(const d of CW.L){const D=Math.hypot(d.x-P.x,d.z-P.z);if(D>190)continue;cwGoing(d,D);if(CW_DR[d.k]){CW_DR[d.k](d,D,k);continue}const c=Math.cos(d.h),s=Math.sin(d.h),R0=[-s,c],hw=[[1,1],[-1,1],[1,-1],[-1,-1]].map(([a,b])=>{const x=d.x+c*b*.47+R0[0]*a*.485,z=d.z+s*b*.47+R0[1]*a*.485;return gY(x,z)+cwH(d,x,z)});
+function cwDraw(T){for(const d of CW.L){const k=paused?0:Math.min(1,.2+(d.v||0)/40);const D=Math.hypot(d.x-P.x,d.z-P.z);if(D>190)continue;cwGoing(d,D);if(CW_DR[d.k]){CW_DR[d.k](d,D,k);continue}const c=Math.cos(d.h),s=Math.sin(d.h),R0=[-s,c],hw=[[1,1],[-1,1],[1,-1],[-1,-1]].map(([a,b])=>{const x=d.x+c*b*.47+R0[0]*a*.485,z=d.z+s*b*.47+R0[1]*a*.485;return gY(x,z)+cwH(d,x,z)});
   const mean=(hw[0]+hw[1]+hw[2]+hw[3])/4,pi=(hw[0]+hw[1]-hw[2]-hw[3])/2/.94,ro=(hw[0]+hw[2]-hw[1]-hw[3])/2/.97;d._y=d._y===undefined||Math.abs(d._y-mean)>1.5?mean:d._y+(mean-d._y)*k;d._pi=(d._pi||0)+(pi*.75-(d._pi||0))*k;d._ro=(d._ro||0)+(ro*.75-(d._ro||0))*k;
-  const F=zhN([c,d._pi,s]),U0=zhN([-c*d._pi-R0[0]*d._ro,1,-s*d._pi-R0[1]*d._ro]),R=[U0[1]*F[2]-U0[2]*F[1],U0[2]*F[0]-U0[0]*F[2],U0[0]*F[1]-U0[1]*F[0]].map(v=>-v),q=R[0]*R0[0]+R[2]*R0[1]<0?-1:1,X=zhN(R.map(v=>v*q)),A=[...X,...F,...U0,d.x,d._y,d.z];
-  const hs=[[1,1],[-1,1],[1,-1],[-1,-1]].map(([a,b],i)=>hw[i]-d._y-(F[1]*b*.47+X[1]*a*.485));d._hs=(d._hs||hs).map((v,i)=>v+(hs[i]-v)*Math.min(1,k*2.5));
+  const F=zhN([c,d._pi,s]),U0=zhN([-c*d._pi-R0[0]*d._ro,1,-s*d._pi-R0[1]*d._ro]),R=[U0[1]*F[2]-U0[2]*F[1],U0[2]*F[0]-U0[0]*F[2],U0[0]*F[1]-U0[1]*F[0]].map(v=>-v),q=R[0]*R0[0]+R[2]*R0[1]<0?-1:1,X=zhN(R.map(v=>v*q)),A0=[...X,...F,...U0,d.x,d._y,d.z],A=cwRide(d,A0,D);
+  // the wheels stay on the ground, whatever the body does
+  const hs=[[1,1],[-1,1],[1,-1],[-1,-1]].map(([a,b],i)=>hw[i]-A[10]-(A[4]*b*.47+A[1]*a*.485));d._hs=(d._hs||hs).map((v,i)=>v+(hs[i]-v)*Math.min(1,k*2.5));
   if(!paused){const w=(d.v||0)/RV.w/60,u=(d._tr||0)*.485/RV.w/60;d._rs=((d._rs||0)+w-u)%6.2832;d._rl=((d._rl||0)+w+u)%6.2832}
   cwPut(A,d._hs,d._rs||0,d._rl||0,d.hit>0?.55:0,D>38,d.e>0?1:.05);bkDraw(d,A,d.hit>0?.55:0,d.e>0?1:.05);if(d.ld)cwLoad(A,d.ld,[0,.39,.6]);if(!d.l&&!cwRamp(0,...cwTile(d)))mkShade('rover',d.x,d.z,d.h,1);
   if(D<50&&d.e>0)dlHold([d.x+c*2.3,d._y+.45,d.z+s*2.3],4.5,[1,.88,.62],.4);}
@@ -287,4 +296,4 @@ if(!CW_OFF){const _z=zhDraw;zhDraw=function(T){_z(T);cwDraw(T)};
  const _o=overlay;overlay=function(T){_o(T);if(!grid||!started||over||P.dead>0)return;const at=tool==='gun'?cwAim(aimR(18)):null;for(const d of CW.L){const D=Math.hypot(d.x-P.x,d.z-P.z);if(d.hp<d.mhp&&D<70){const q=projT(d.x,(d._y??gY(d.x,d.z))+1.1,d.z);if(q)bar2(q[0],q[1],34,d.hp/d.mhp)}if(d!==at&&!(d.e<=0&&D<60))continue;const q=projT(d.x,(d._y??gY(d.x,d.z))+1.35,d.z);if(q)rich([cwNm(d)+' · ',{i:'pow'},Math.round(d.e*100)+'% · '+(d._s||'waiting')],q[0],q[1],d.e<=0?'#ff8a7a':'#e8f2c8')}
   if(CW.pick)rich([CW_ASK[CW.pick.m]],OH.on?OH.mx:VW/2,(OH.on?OH.my:VH/2)+28*SCR.ui,'#ffe07a')};
  // motors: the nearest two
- const _r=render,ids=['rv0','rv1'];render=function(T,rdt){_r(T,rdt);if(!SND.ctx)return;const L=!started||over||paused?[]:CW.L.filter(d=>d.v>.3).map(d=>[Math.hypot(d.x-P.x,d.z-P.z),d]).filter(q=>q[0]<35).sort((a,b)=>a[0]-b[0]);ids.forEach((id,i)=>{const q=L[i];sndLoop(id,'m_speed',!!q,q?{at:[q[1].x,(q[1]._y||0)+.5,q[1].z],vol:1.2,rate:.8+q[1].v*.06,fade:.2}:{fade:.2})})}}
+ const _r=render,ids=['rv0','rv1'];render=function(T,rdt){_r(T,rdt);if(!SND.ctx)return;const L=!started||over||paused?[]:CW.L.filter(d=>d.v>.3).map(d=>[Math.hypot(d.x-P.x,d.z-P.z),d]).filter(q=>q[0]<35).sort((a,b)=>a[0]-b[0]);ids.forEach((id,i)=>{const q=L[i];sndLoop(id,'m_speed',!!q,q?{at:[q[1].x,(q[1]._y||0)+.5,q[1].z],vol:1.2,rate:.8+Math.min(.9,q[1].v*.05),fade:.2}:{fade:.2})})}}
