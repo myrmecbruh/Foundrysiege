@@ -1,4 +1,4 @@
-// ---------- cleaner menus (v3.12) ----------
+// ---------- cleaner menus (v3.18) ----------
 // The user's pick (Dec 28): the main screen keeps only what you need while you play; everything else opens on a tap.
 // - Top right: View (a list) and Menu. Threat, under the minimap, opens the Taunt button. Pause, speed, save and sound are in the menu; their keys still work.
 // - Toolbar: six buttons. Frames, floors and walls are in the build menu. While you place something, a card with its name, price, Rotate and Flip stands in for the toolbar.

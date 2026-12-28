@@ -1,4 +1,4 @@
-// ---------- build menu: pick a family, then a piece (v1.23; all of a family in one list with its text and price beside it v3.12) ----------
+// ---------- build menu: pick a family, then a piece (v1.23; all of a family in one list with its text and price beside it v3.18) ----------
 // Opens with the Build button, 3 or B. Families on the left, all pieces of the family in the middle under the headings of BM_SUB, what the chosen piece does on the right.
 // By touch a tap only shows a piece, Place (or a second tap) takes it. With a mouse pointing shows it and a click takes it. Number keys: family, heading, piece.
 // Pointing at a branch previews it; clicking it (or its number) locks it, so the pointer can cross the others. Click another branch to switch (v1.71).
