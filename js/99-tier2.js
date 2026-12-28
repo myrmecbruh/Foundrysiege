@@ -39,7 +39,7 @@ function t2Draw(d,D,k){if(!txOK('tier2'))return;const m=T2[d.k],c=Math.cos(d.h),
  const n=d.ld?Math.min(d.ld.n,m.arms.length):0,go=d._ld>0||time<(d._rch||0),C=[];
  m.arms.forEach((a,i)=>{const full=i<n,act=go&&(i===n||i===n-1),U='_u'+i,Fg='_f'+i;if(!paused){to(U,act?1:0,1.5);to(Fg,full?0:act?.35:-.3,1.5)}C[i]=t2Arm(A,a,d[U]||0,d[Fg]||0,p,far);if(full)cwLoad(C[i],d.ld,[0,0,-.172])});
  if(!d.l&&!cwRamp(0,...cwTile(d)))mkShade(d.k,d.x,d.z,d.h,1);
- if(D<50&&d.e>0)dlHold([d.x+c*(m.lamp[0]+1.6),d._y+m.lamp[1],d.z+s*(m.lamp[0]+1.6)],4,[1,.88,.62],.35);if(!paused&&d.v>3&&D<45&&!d.l&&Math.random()<.12)buDust([d.x-c*.6,.08,d.z-s*.6],1,.35,ZH_DUST,.16)}
+ if(D<50&&d.e>0)dlHold([d.x+c*(m.lamp[0]+1.6),d._y+m.lamp[1],d.z+s*(m.lamp[0]+1.6)],4,[1,.88,.62],.35);}
 for(const k in T2){CW_DR[k]=t2Draw;MK_SH[k]=[1.6,.8]}
 // one that is still being built, standing at A (right, forward, up, place): its parts by how far it is, 0..1
 function t2Part(k,A,u){if(!T2[k]||!txOK('tier2'))return;const m=T2[k],p=(q,B)=>txPut(T2K[q],B,1,.05,0,0);p.g=.05;p.hit=0;p(m.b+'body',A);if(u>.3)for(const[x,y,z,r,q,both]of m.wh)p(q,txSpin(txAdd(A,[x,y,z]),2,[0,0,0],both||x>0?0:PI));if(u>.3&&m.tr)for(const s of[1,-1])t2Tread(A,m.tr,s*m.tr.x,0,p);if(u>.6)m.arms.forEach((a,i)=>{if(u>.6+.3*i/m.arms.length)t2Arm(A,a,0,-.3,p)})}

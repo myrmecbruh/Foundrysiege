@@ -34,13 +34,17 @@ function txWait(p){TXR.pend++;Promise.resolve(p).catch(()=>{}).then(()=>{TXR.pen
 // The loading screen only waits for what stands there at the start (TXL.first). Every other set of pictures (txSet), and the data files given to txLateJs, come while you play:
 // in the order they were asked for, two at a time, and at once as soon as something wants to draw them (txOK). A saved game's own machines count as first.
 // With ?all in the address everything is waited for, as the tests do. n: how many are still to come, v: goes up with each that arrives, of: module -> set, where the names differ.
+const TX_SMALL=matchMedia('(pointer:coarse)').matches;
 const TXL={on:false,all:/[?&]all\b/.test(location.search),n:0,v:0,busy:0,q:[],j:{},of:{},up:Promise.resolve(),first:new Set(['frame','belt','curve','port_in','port_out','drill','power','furnace','gun','fab','scr']),sv:''};
 try{TXL.sv=localStorage.getItem('fs-save1')||''}catch(e){}
-function txLate(name,f){if(TXL.all)return txWait(f());TXL.n++;const j=TXL.j[name]={name,f,st:0};TXL.q.push(j);if(TXL.on)txNext()}
-function txRun(j){j.st=1;TXL.busy++;Promise.resolve().then(j.f).catch(e=>console.error('late files:',e)).then(()=>{j.st=2;TXL.busy--;TXL.n--;TXL.v++;txNext()})}
+// On phones a set of pictures (lazy) is not fetched until something wants to draw it: all of them together are over a gigabyte, and the browser then loads the page anew (v3.12)
+function txLate(name,f,lazy){if(TXL.all)return txWait(f());if(lazy&&TX_SMALL){TXL.j[name]={name,f,st:0,lazy};return}TXL.n++;const j=TXL.j[name]={name,f,st:0};TXL.q.push(j);if(TXL.on)txNext()}
+function txRun(j){MEM.room(j.lazy?8:0);j.st=1;TXL.busy++;Promise.resolve().then(j.f).catch(e=>console.error('late files:',e)).then(()=>{j.st=2;TXL.busy--;TXL.n--;TXL.v++;txNext()})}
 function txNext(){if(TXL.hold)return;while(TXL.busy<2){const j=TXL.q.shift();if(!j)return;if(!j.st)txRun(j)}}
-function txWant(k){if(!TXL.on)return;const j=TXL.j[TXL.of[k]||k];if(j&&!j.st)txRun(j)}
-function txSet(name,f,keys=[name]){if(TXL.first.has(name)||keys.some(k=>TXL.sv.includes('"'+k+'"')))txWait(f());else txLate(name,f)}
+function txWant(k){if(!TXL.on)return;const j=TXL.j[TXL.of[k]||k];if(j&&!j.st){if(j.lazy)TXL.n++;txRun(j)}}
+// a set that is thrown away to save memory (00-memory.js) is asked for again like one that never came; what the HQ and the first machines wear stays
+const TX_KEEP=new Set(TXL.first);
+function txSet(name,f,keys=[name]){MEM.add(name,()=>{const d=Object.getOwnPropertyDescriptor(TXR.tex,name);return d&&d.value},TX_KEEP.has(name)?null:()=>{delete TXR.tex[name];TXL.j[name]={name,f,st:0,lazy:1}});if(TXL.first.has(name)||keys.some(k=>TXL.sv.includes('"'+k+'"')))txWait(f());else txLate(name,f,1)}
 function txLateJs(src,f){txLate(src,()=>txRetry(()=>new Promise((ok,no)=>{const e=document.createElement('script');e.src=src;e.onload=ok;e.onerror=()=>{e.remove();no(new Error('missing '+src))};document.head.appendChild(e)}).then(()=>TXL.turn()).then(f),src))}
 // one big upload to the graphics card at a time, with a few frames between them
 TXL.turn=()=>TXL.up=TXL.up.then(()=>new Promise(r=>setTimeout(r,50)));
@@ -52,7 +56,6 @@ function txPic(url,cap,unit){const an=gl.getExtension('EXT_texture_filter_anisot
  return new Promise((ok,no)=>{const i=new Image();i.crossOrigin='anonymous';i.onload=()=>{let src=i;if(cap){src=document.createElement('canvas');src.width=src.height=cap;src.getContext('2d').drawImage(i,0,0,cap,cap)}ok(up(src,true))};i.onerror=()=>no(new Error('missing picture '+url));i.src=url})}
 // how far a model reaches from its corner, for camSees; belts bend round a curve in the shader, cables hang
 function txReach(key,u8,off,n){if(/^(cable|drone|rover|imp|tier2)/.test(key))return;const v=new DataView(u8.buffer);let r=0;for(let i=0;i<n;i++){const a=off+i*16;r=Math.max(r,v.getInt16(a,true)**2+v.getInt16(a+2,true)**2+v.getInt16(a+4,true)**2)}TXR.R[key]=Math.sqrt(r)/8192+(/^(belt|curve)/.test(key)?2:0)}
-const TX_SMALL=matchMedia('(pointer:coarse)').matches;
 function txInit(){
  const raw=atob(TXB64),u8=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)u8[i]=raw.charCodeAt(i);
  const vb=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,vb);gl.bufferData(gl.ARRAY_BUFFER,u8,gl.STATIC_DRAW);TXR.ib=gl.createBuffer();
@@ -93,7 +96,7 @@ void main(){if(vP>3.5&&vP<4.5&&vW.y>vDk.x)discard;if(vC>.5&&vC<1.5&&(vQ.y<0.||vQ
  const p=gl.createProgram();gl.attachShader(p,sh(gl.VERTEX_SHADER,VS));gl.attachShader(p,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(p));
  TXR.u={};for(const n of['uVP','uL','uLC','uCam','uFog','uSky','uGnd','uFD','uC','uNr','uM','uPn','uPp','uPc'])TXR.u[n]=gl.getUniformLocation(p,n);TXR.P=p;
  const ks=['frame','belt','curve','port_in','port_out',...Object.keys(TXM)].filter((k,i,a)=>a.indexOf(k)===i);for(const k of ks)txSet(k,async()=>{TXR.tex[k]=await txRetry(()=>Promise.all(['c','n','m'].map(s=>txPic('tx/'+k+'_'+s+'.jpg',TX_SMALL&&s!=='m'?512:0))),k)},[k,k.replace('port_','')])}
-const txOK=k=>!!TXR.tex[k]||(txWant(k),false);
+const txOK=k=>{const t=TXR.tex[k];if(t){t.u=MEM.t;return true}txWant(k);return false};
 // ghost tint for txPut: 0 = solid; else -(colour + alpha): colour 1 steel (ghost frame), 2 green (preview fits), 3 red (preview doesn't fit), 4.. module families
 let TXG=0;// built ghosts wear the colour of their module's family: 4.. in 98-hookups.js
 let txFam=k=>1;const txTintF=(k,a)=>-(txFam(k)+Math.min(.95,Math.max(.05,a)));
@@ -112,7 +115,7 @@ const _txFlush=flush;flush=function(L,tr,scr=false){_txFlush(L,tr,scr);if(L!==''
 function txDraw(w){if(!TXR.P)return;let any=false;if(w!==2)for(const k in TXR.q)if(TXR.q[k].n)any=true;if(w!==1)for(const k in TXR.qg)if(TXR.qg[k].n)any=true;if(!any)return;
  const th=haze(),k=Math.min(1,th/80),SKY=skyState(time),u=TXR.u,fog=lerp3(SKY.hor,[SKY.hor[0]*.7+.08,SKY.hor[1]*.75+.1,SKY.hor[2]*.4+.02],k),amb=.35+.65*SKY.day;gl.useProgram(TXR.P);dlSet(u);gl.uniformMatrix4fv(u.uVP,false,VP);gl.uniform3f(u.uL,SKY.L[0],Math.max(.05,SKY.L[1]),SKY.L[2]);gl.uniform3fv(u.uLC,SKY.LC.map(x=>x*(1-k*.3)));gl.uniform3fv(u.uCam,eye());gl.uniform3fv(u.uFog,fog);
  gl.uniform3f(u.uSky,Math.max(.12,SKY.zen[0]*1.4+.1*amb),Math.max(.14,SKY.zen[1]*1.3+.1*amb),Math.max(.2,SKY.zen[2]*1.2+.1*amb));gl.uniform3f(u.uGnd,.3*amb+.06,.27*amb+.06,.24*amb+.08);gl.uniform1f(u.uFD,VIS.fog?(.0055+Math.min(th,150)*.00012)*FOGK:0);gl.uniform1i(u.uC,7);gl.uniform1i(u.uNr,8);gl.uniform1i(u.uM,9);
- const pass=Q=>{for(const key in Q){const q=Q[key];if(!q.n)continue;const v=TXR.vao[key],t=TXR.tex[key.slice(0,-1)];if(v&&t){gl.uniform1f(u._lf,key.startsWith('cable')||key.startsWith('mate')||key.startsWith('drone')||key.startsWith('rover')||key.startsWith('imp')||key.startsWith('tier2')||key.startsWith('hammer')?0:LV);t.forEach((x,i)=>{gl.activeTexture(gl.TEXTURE7+i);gl.bindTexture(gl.TEXTURE_2D,x)});gl.bindVertexArray(v[0]);gl.bindBuffer(gl.ARRAY_BUFFER,TXR.ib);gl.bufferData(gl.ARRAY_BUFFER,q.a.subarray(0,q.n*20),gl.DYNAMIC_DRAW);gl.drawArraysInstanced(gl.TRIANGLES,0,v[1],q.n)}q.n=0}};
+ const pass=Q=>{for(const key in Q){const q=Q[key];if(!q.n)continue;const v=TXR.vao[key],t=TXR.tex[key.slice(0,-1)];if(t)t.u=MEM.t;else txWant(key.slice(0,-1));if(v&&t){gl.uniform1f(u._lf,key.startsWith('cable')||key.startsWith('mate')||key.startsWith('drone')||key.startsWith('rover')||key.startsWith('imp')||key.startsWith('tier2')||key.startsWith('hammer')?0:LV);t.forEach((x,i)=>{gl.activeTexture(gl.TEXTURE7+i);gl.bindTexture(gl.TEXTURE_2D,x)});gl.bindVertexArray(v[0]);gl.bindBuffer(gl.ARRAY_BUFFER,TXR.ib);gl.bufferData(gl.ARRAY_BUFFER,q.a.subarray(0,q.n*20),gl.DYNAMIC_DRAW);gl.drawArraysInstanced(gl.TRIANGLES,0,v[1],q.n)}q.n=0}};
  if(w!==2)pass(TXR.q);let g=false;if(w!==1)for(const k in TXR.qg)if(TXR.qg[k].n)g=true;
  if(g){const bl=gl.isEnabled(gl.BLEND);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);pass(TXR.qg);gl.depthMask(true);if(!bl)gl.disable(gl.BLEND)}
  gl.activeTexture(gl.TEXTURE0);gl.bindVertexArray(null);gl.useProgram(prog)}

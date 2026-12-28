@@ -58,5 +58,6 @@ try{if(gl&&TXR.P&&typeof PUM!=='undefined'){const u8=Uint8Array.from(atob(PUB64)
  const vb=gl.createBuffer(),c={};gl.bindBuffer(gl.ARRAY_BUFFER,vb);gl.bufferData(gl.ARRAY_BUFFER,u8,gl.STATIC_DRAW);
  PUM.forEach(([t,off,n])=>{const set=t?'pu'+PUT[t]:'popup',key=set+String.fromCharCode(97+(c[set]=(c[set]??-1)+1)),a=gl.createVertexArray();gl.bindVertexArray(a);gl.bindBuffer(gl.ARRAY_BUFFER,vb);for(const[l,z,y,nr,o]of[[0,3,gl.SHORT,false,0],[1,1,gl.UNSIGNED_BYTE,false,6],[2,3,gl.BYTE,true,8],[3,2,gl.UNSIGNED_SHORT,true,12]]){gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,z,y,nr,16,off+o)}
   gl.bindBuffer(gl.ARRAY_BUFFER,TXR.ib);for(let j=0;j<5;j++){gl.enableVertexAttribArray(4+j);gl.vertexAttribPointer(4+j,4,gl.FLOAT,false,80,j*16);gl.vertexAttribDivisor(4+j,1)}gl.bindVertexArray(null);TXR.vao[key]=[a,n];txReach(key,u8,off,n);PU.V.push(key);
+  if(t)TXL.of[set]=PUT[t];
   if(t&&!Object.getOwnPropertyDescriptor(TXR.tex,set))Object.defineProperty(TXR.tex,set,{get:()=>TXR.tex[PUT[t]],enumerable:false})});
  txSet('popup',()=>txRetry(()=>Promise.all(['c','n','m'].map(s=>txPic('tx/popup_'+s+'.jpg',TX_SMALL?s==='m'?512:1024:0))),'lifts').then(t=>{if(t)TXR.tex.popup=t}),['popup','gun','flame','radar','dish','arc','relay','bay','bed']);PU.ok=true}}catch(e){console.error('lifts off:',e)}

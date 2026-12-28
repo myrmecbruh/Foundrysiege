@@ -35,21 +35,32 @@ function sndInit(){if(SND.ctx||SND.off)return;const AC=window.AudioContext||wind
   B.all.gain.value=0;sndMix();sndLoad()}catch(e){SND.ctx=null;SND.off=true;console.warn('sound off:',e.message)}}
 // the press that starts the shift is also the one that switches sound on: that sound loads first and plays as soon as it is there
 const sndFirst=n=>SFX[n].late?9:n==='u_start'?0:n[0]==='z'||n[0]==='u'?1:n[0]==='p'||n[0]==='c'?2:3;
+// file -> sound. Phones keep them at half the rate, which takes half the memory (all of them: about 75 MB instead of 150)
+let sndHalf=null;
+function sndDec(d){if(sndHalf===null){sndHalf=false;if(SMALL)try{const O=window.OfflineAudioContext||window.webkitOfflineAudioContext;sndHalf=new O(1,1,24000)}catch(e){}}
+ const go=(c,b)=>new Promise((ok,no)=>{const p=c.decodeAudioData(b,ok,no);if(p&&p.catch)p.catch(no)});if(!sndHalf)return go(SND.ctx,d);const k=d.slice(0);return go(sndHalf,d).catch(()=>go(SND.ctx,k))}
 // sounds that are needed soon, ahead of the rest (the opening); true once all of them are here or have failed
 SND.now={};
 function sndNow(names){let ok=true;for(const n of names){if(!SFX[n]||!SND.ctx)continue;if(SND.buf[n]&&SND.buf[n][0]||SND.now[n]===2)continue;ok=false;if(SND.now[n])continue;SND.now[n]=1;const b=SND.buf[n]=SND.buf[n]||[];
- fetch('snd/'+n+'_1.mp3').then(r=>{if(!r.ok)throw Error(r.status);return r.arrayBuffer()}).then(d=>new Promise((a,e)=>{const p=SND.ctx.decodeAudioData(d,a,e);if(p&&p.catch)p.catch(e)})).then(x=>{b[0]=x;SND.now[n]=2}).catch(()=>{SND.miss=(SND.miss||0)+1;SND.now[n]=2})}return ok}
-async function sndLoad(){const q=[],t0=performance.now();for(const n in SFX)if(SFX[n].f)SND.buf[n]=SND.buf[SFX[n].f]=[];for(const n of Object.keys(SFX).sort((a,b)=>sndFirst(a)-sndFirst(b))){if(SFX[n].f)continue;SND.buf[n]=SND.buf[n]||[];for(let i=1;i<=SFX[n].n;i++)q.push([n,i])}
+ fetch('snd/'+n+'_1.mp3').then(r=>{if(!r.ok)throw Error(r.status);return r.arrayBuffer()}).then(d=>sndDec(d)).then(x=>{b[0]=x;SND.now[n]=2}).catch(()=>{SND.miss=(SND.miss||0)+1;SND.now[n]=2})}return ok}
+// the opening is over: its long sounds take about 60 MB
+function sndDrop(names){for(const n of names){SND.buf[n]=[];delete SND.now[n]}}
+async function sndLoad(){const q=[],t0=performance.now();for(const n in SFX)if(SFX[n].f)SND.buf[n]=SND.buf[SFX[n].f]=[];for(const n of Object.keys(SFX).sort((a,b)=>sndFirst(a)-sndFirst(b))){if(SFX[n].f)continue;SND.buf[n]=SND.buf[n]||[];if(SFX[n].late&&SMALL)continue; // the opening asks for its own (sndNow)
+  for(let i=1;i<=SFX[n].n;i++)q.push([n,i])}
  const one=async()=>{while(q.length){const[n,i]=q.shift();if(SND.now[n])continue;try{const r=await fetch('snd/'+n+'_'+i+'.mp3');if(!r.ok)throw Error(r.status);
-  const d=await r.arrayBuffer();SND.buf[n][i-1]=await new Promise((a,b)=>{const p=SND.ctx.decodeAudioData(d,a,b);if(p&&p.catch)p.catch(b)})}catch(e){SND.miss=(SND.miss||0)+1}if(SND.want===n&&performance.now()-t0<1500){SND.want='';snd(n)}}};
+  const d=await r.arrayBuffer();SND.buf[n][i-1]=await sndDec(d)}catch(e){SND.miss=(SND.miss||0)+1}if(SND.want===n&&performance.now()-t0<1500){SND.want='';snd(n)}}};
  await Promise.all([one(),one(),one(),one()]);SND.ready=true}
+// phones over their memory budget (00-memory.js): sounds not heard for a minute and a half go, and come back when they are next asked for
+function sndIdle(over){if(!SND.ready)return;const on=new Set(SND.voices.map(v=>SND.buf[v.n])),L=[];for(const n in SFX){const a=SND.buf[n];if(SFX[n].f||!a||!a.some(x=>x)||on.has(a)||n[0]==='u')continue;if(a.u===undefined)a.u=MEM.t;if(MEM.t-a.u>90)L.push([n,a,a.reduce((s,x)=>s+(x?x.length*x.numberOfChannels*4:0),0)])}
+ for(const[n,a,z]of L.sort((x,y)=>y[2]-x[2])){if(!over())return;a.length=0;a.gone=1;delete SND.now[n];MEM.snd-=z;MEM.log.snd++}}
+function sndAgain(n){const m=SFX[n].f||n,a=SND.buf[m];if(!a||!a.gone)return;a.gone=0;a.u=MEM.t;for(let i=1;i<=SFX[m].n;i++)fetch('snd/'+m+'_'+i+'.mp3').then(r=>{if(!r.ok)throw Error(r.status);return r.arrayBuffer()}).then(sndDec).then(x=>{a[i-1]=x}).catch(()=>{if(!a.some(x=>x))a.gone=1})}
 function sndPick(n){const a=SND.buf[n],ok=[];if(a)for(let i=0;i<a.length;i++)if(a[i])ok.push(i);if(!ok.length)return null;let i=ok[Math.random()*ok.length|0];if(ok.length>1)while(i===SND.last[n])i=ok[Math.random()*ok.length|0];SND.last[n]=i;return a[i]}
 function sndStop(v,t){if(v.dead)return;v.dead=true;const n=SND.ctx.currentTime;try{v.g.gain.cancelScheduledValues(n);v.g.gain.setTargetAtTime(0,n,(t||.02)/3);v.s.stop(n+(t||.02)*2)}catch(e){}}
 function sndDist(at){return at?Math.hypot(at[0]-P.x,at[1]-P.y-1.7,at[2]-P.z):0}
 // makes room for a sound: over the limit, the least important (then the oldest) voice stops; nothing lower means the new sound is dropped
 function sndRoom(n,d){const S_=SFX[n],L=SND.voices.filter(v=>!v.dead),same=L.filter(v=>v.n===n&&!v.loop);if(S_.max&&same.length>=S_.max)sndStop(same[0]);
  if(L.filter(v=>!v.dead).length<SND.max)return true;let w=null;for(const v of L)if(!v.dead&&!v.loop&&(!w||v.pri<w.pri))w=v;if(!w||w.pri>S_.pri)return false;sndStop(w);return true}
-function sndMake(n,o,loop){const c=SND.ctx,S_=SFX[n],b=sndPick(n);if(!b)return null;const s=c.createBufferSource(),g=c.createGain();s.buffer=b;s.playbackRate.value=(o.rate||1)*(1+(Math.random()*2-1)*(loop?0:S_.pit||0));
+function sndMake(n,o,loop){const c=SND.ctx,S_=SFX[n],b=sndPick(n);if(!b){sndAgain(n);return null}SND.buf[n].u=MEM.t;const s=c.createBufferSource(),g=c.createGain();s.buffer=b;s.playbackRate.value=(o.rate||1)*(1+(Math.random()*2-1)*(loop?0:S_.pit||0));
  let e=g,p=null;if(o.at){p=c.createPanner();p.panningModel='equalpower';p.distanceModel='inverse';p.refDistance=S_.ref||4;p.rolloffFactor=1.1;p.maxDistance=S_.far||90;if(p.positionX){p.positionX.value=o.at[0];p.positionY.value=o.at[1];p.positionZ.value=o.at[2]}else p.setPosition(o.at[0],o.at[1],o.at[2]);g.connect(p);e=p}
  if(o.test){const q=c.createGain();q.gain.value=sndGain(SND.vol[S_.bus]);e.connect(q);q.connect(SND.bus.all);e=q}else e.connect(SND.bus[S_.in?'mi':S_.bus]);let hd=s,osc=null,od=null;const ex=[];for(const[ty,hz,db,q]of o.eq||[]){const f=c.createBiquadFilter();f.type=ty;f.frequency.value=Math.max(30,Math.min(16000,hz));if(db)f.gain.value=db;if(q)f.Q.value=q;hd.connect(f);hd=f;ex.push(f)}
  if(o.am){const a=c.createGain();osc=c.createOscillator();od=c.createGain();osc.frequency.value=o.am.hz;a.gain.value=1-o.am.d*.5;od.gain.value=o.am.d*.5;osc.connect(od);od.connect(a.gain);hd.connect(a);hd=a;osc.start();ex.push(a,od)}hd.connect(g);const v={n,s,g,p,osc,od,pri:S_.pri,loop:!!loop,t:c.currentTime,ov:o.vol??1};
