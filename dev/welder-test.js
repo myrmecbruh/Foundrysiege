@@ -1,0 +1,41 @@
+// The Welder and the Mender (js/99-welder.js): building and repairing from a frame and from a drone, the old Repair kit's slots, colours, looks.
+// usage: node dev/welder-test.js [game dir] [screenshot prefix]
+const {chromium}=require('playwright'),fs=require('fs'),path=require('path'),http=require('http');const dir=path.resolve(process.argv[2]||'.'),shot=process.argv[3];
+const T={'.html':'text/html','.js':'text/javascript','.css':'text/css','.webp':'image/webp','.png':'image/png','.jpg':'image/jpeg'};
+const srv=http.createServer((q,r)=>{let u=decodeURIComponent(q.url.split('?')[0]);if(u==='/')u='/index.html';fs.readFile(path.join(dir,u),(e,d)=>{if(e){r.writeHead(404);r.end();return}r.writeHead(200,{'content-type':T[path.extname(u)]||'application/octet-stream'});r.end(d)})}).listen(0,async()=>{
+ const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});const pg=await b.newPage({viewport:{width:960,height:540}});const errs=[];pg.on('pageerror',e=>errs.push(e.message+' '+e.stack));pg.on('console',m=>{if(m.type()==='error'&&!/GL Driver/.test(m.text()))errs.push(m.text())});
+ let fail=0;const ck=(l,ok,x)=>{if(!ok)fail++;console.log((ok?'ok   ':'FAIL ')+l+(x!==undefined?' ['+JSON.stringify(x)+']':''))};
+ await pg.addInitScript(()=>{localStorage.setItem('fs-tut','skip');window.requestAnimationFrame=(r=>f=>window.__stop?0:r(f))(window.requestAnimationFrame.bind(window))});
+ await pg.goto(`http://localhost:${srv.address().port}/?all`,{waitUntil:'domcontentloaded',timeout:90000});await pg.waitForFunction(()=>typeof TXR!=='undefined'&&TXR.pend===0&&!document.getElementById('load'),null,{timeout:120000});
+ const r=await pg.evaluate(()=>{const o={};try{window.__stop=1;document.getElementById('go').click();tier=3;for(let j=-20;j<=20;j++)for(let i=-24;i<=24;i++)if(Math.hypot(i,j)>4){rock.set(Math.floor(hq.cy+j)*W+Math.floor(hq.cx+i),0)}
+  window.run=(s,f)=>{for(let i=0;i<s*20;i++){waveT=999;enemies=enemies.filter(e=>e.keep);step(1/20);if(f&&f())return i/20}return s};CW.L=[];for(const k in inv)inv[k]=0;for(const k in pack)delete pack[k];P.x=(hq.cx+2)*S;P.z=(hq.cy+30)*S;setTool('gun');
+  spawn('crawl',{cx:hq.cx+150,cy:hq.cy,nest:0});{const e=enemies[enemies.length-1];e.x=hq.cx+150;e.y=hq.cy;e.keep=1;updEnemy=()=>{}} // with an enemy about, nothing heals by itself
+  const X=Math.floor(hq.cx)+8,Y=Math.floor(hq.cy),fr=(t,x,y,L)=>{const f=place(t,x,y,0,true);f.mods=[];for(const[k,vx,g]of L)f.mods.push({k,vx,face:k==='power'?portFaces(f,vx[0])[0]:-1,ghost:g?1:0,paid:g?0:1,wp:g?0:1,p:0});f.ghost=0;f.paid=1;f.wp=1;f.hp=f.mhp;frameCalc(f);orderDirty=flowDirty=true;return f};
+  // ---- a Welder in a frame
+  const A=fr('fr1',X,Y,[['welder',MOD.welder.or[0].map(v=>v.slice())],['power',[[1,0,0]]]]),w=A.mods[0];o.fits=modFit(fr('fr1',X+9,Y-5,[]),'welder',MOD.welder.or[0],-1);
+  const near=fr('fr1',X+2,Y,[['battery',[[0,0,0],[0,0,1]],1]]),far=fr('fr1',X+7,Y,[['battery',[[0,0,0],[0,0,1]],1]]);run(1);o.noParts=[!!near.mods[0].ghost,w.on];
+  pack.wire=2;pack.fe=4;for(const f of[near,far])f.mods[0].got={...MOD.battery.cost};o.tBuild=run(20,()=>!near.mods[0].ghost);run(3);o.built=[!near.mods[0].ghost,!!far.mods[0].ghost,pack.wire,pack.fe];
+  // a ghost frame whose parts are there
+  const G=place('fr1',X,Y+2,0,true);G.got={...G.cost};o.tFrame=run(30,()=>!G.ghost);
+  // repairing: no plates, no repair; damage before building; 25 health a plate
+  near.hp=near.mhp-100;run(4);o.noFe=near.hp===near.mhp-100;A.st.fe=10;const g2=place('fr1',X-2,Y,0,true);g2.got={...g2.cost};run(.6);const h0=near.hp;run(2);o.rate=(near.hp-h0)/2;o.first=g2.wp||0;o.mw=A.fpw;run(40,()=>near.hp>=near.mhp-.01);o.heal=[near.hp>=near.mhp-.01,A.st.fe];o.tG2=run(30,()=>!g2.ghost);
+  near.mods[0].hp=0;near.mods[0].ko=1;frameCalc(near);run(60,()=>!near.mods[0].ko);o.ko=!near.mods[0].ko;o.uses=frameUses(A).has('fe');A.hp=A.mhp-20;run(8);o.self=A.hp>=A.mhp-.01;
+  // ---- the Mender: only what it sits on
+  const M=fr('fr1',X+4,Y+6,[['repair',[[0,0,0],[0,0,1]]],['power',[[1,0,0]]]]),N=fr('fr1',X+5,Y+6,[]);M.st.fe=5;M.hp=M.mhp-50;N.hp=N.mhp-50;run(12);o.mend=[M.hp>=M.mhp-.01,N.hp===N.mhp-50,M.st.fe,MOD.repair.n,JSON.stringify(MOD.repair.v)];
+  // ---- on a drone: it drives there, welds, fetches plates and repairs
+  A.off=1;N.hp=N.mhp;const Z=fr('fr1',X+3,Y-9,[['battery',[[0,0,0],[0,0,1]],1]]);Z.mods[0].got={...MOD.battery.cost};const d=cwNew((hq.cx+6)*S,(hq.cy+6)*S,'rover');d.mods=[{k:'welder',dk:0,vx:[[0,0,0]],face:-1,ghost:0,paid:1,wp:1,p:0,acc:0}];frameCalc(d);
+  const seen=new Set();o.dBuild=run(60,()=>{seen.add(d._s);return!Z.mods[0].ghost});Z.hp=Z.mhp-60;inv.fe=6;o.dFix=run(90,()=>{seen.add(d._s);return Z.hp>=Z.mhp-.01});o.dFe=inv.fe;o.says=[...seen];o.dist=Math.hypot(d.x-Z.cx*S,d.z-Z.cy*S);d.hp=d.mhp-40;run(40,()=>d.hp>=d.mhp-.01);o.dSelf=d.hp>=d.mhp-.01;
+  run(20);o.state=cwState(Object.assign(place('fr1',X+20,Y+20,0,true),{got:{...DEF.fr1.cost}}));
+  // ---- older saves: a kit of three slots
+  M.mods[0].vx=[[0,0,0],[0,0,1],[0,0,1]].map((v,i)=>[0,i?1:0,i>1?1:0]);const sv=JSON.parse(JSON.stringify(svMake()));loadGame(sv);const m2=blds.flatMap(b=>b.mods||[]).find(m=>m.k==='repair');o.old=m2&&m2.vx;o.keep=CW.L.some(d=>bkHas(d,'welder'));
+  o.fam=[bmFamOf('welder'),bmFamOf('repair')].map(i=>BM_FAM[i].n);o.tint=[txFam('welder'),txFam('repair')];o.col=[MOD.welder.c,MOD.repair.c];o.lab=LB_M.welder;o.tex=[txOK('welder'),txOK('repair')];
+  // ---- the parts that turn stay inside their slots
+  const u8=Uint8Array.from(atob(WLDB64),c=>c.charCodeAt(0)),V=new DataView(u8.buffer);let out=0;for(const[k,wd]of[['welder1',1],['mender1',0]]){const[off,n]=WLDM[k];for(let i=0;i<n;i++){const p=[0,2,4].map(j=>V.getInt16(off+i*16+j,true)/8192);const r=wd?Math.hypot(p[0]-.5,p[2]-1.47):Math.hypot(p[0]-.5,p[1]-.5);out=Math.max(out,r)}}o.reach=out}catch(e){o.err=e.stack}return o});
+ console.log(JSON.stringify(r));if(r.err){process.exit(1)}
+ ck('fits in the smallest frame',!r.fits,r.fits);ck('nothing to do without parts',r.noParts[0]&&!r.noParts[1],r.noParts);ck('builds a module within 7 m, not further, not from your pack',r.built[0]&&r.built[1]&&r.built[2]===2&&r.built[3]===4,[r.tBuild,r.built]);ck('builds a frame',r.tFrame<30,r.tFrame);
+ ck('no plates, no repair; 5 a second',r.noFe&&Math.abs(r.rate-5)<.6,r.rate);ck('damage before building',r.first===0&&r.tG2<30,[r.first,r.tG2]);ck('a plate for 25 health',r.heal[0]&&r.heal[1]===6,r.heal);ck('draws its power, uses plates, mends modules and its own frame',r.mw>=3&&r.uses&&r.ko&&r.self,[r.mw,r.uses,r.ko,r.self]);
+ ck('Mender: its own frame only',r.mend[0]&&r.mend[1]&&r.mend[2]===3&&r.mend[3]==='Mender'&&r.mend[4]==='[[0,0,0],[0,0,1]]',r.mend);ck('a drone drives there and welds',r.dBuild<60,[r.dBuild,r.says]);ck('it fetches plates and repairs',r.dFix<90&&r.dFe===3,[r.dFix,r.dFe]);ck('and mends itself',r.dSelf);ck('says who welds a ghost',/Welder/.test(r.state),r.state);
+ ck('old kits shrink to two slots, the drone keeps its Welder',r.old&&r.old.length===2&&r.keep,r.old);ck('family colours: Welder Logistics, Mender Defence',r.fam.join()==='Logistics,Defence'&&r.col.join()==='#538200,#930027',[r.fam,r.tint,r.col]);ck('opened by a package',r.lab==='hands');ck('pictures',r.tex.every(Boolean));ck('turning parts stay in the slots',r.reach<=.5,r.reach);
+ if(shot){for(const[n,dx,dz,look]of[['frame',2.6,2.2,'A'],['drone',1.7,1.5,'d'],['mender',2.4,2.4,'M']]){await pg.evaluate(([dx,dz,look])=>{const f=k=>blds.find(b=>b.mods&&b.mods.some(m=>m.k===k)),q=look==='A'?f('welder'):look==='M'?f('repair'):CW.L.find(d=>bkHas(d,'welder'));q.off=0;if(q.st)q.st.fe=9;for(const b of blds)if(FR[b.t]&&!b.ghost)b.hp=b.mhp*.5;inv.fe=50;enemies=[];run(look==='d'?14:1);
+   const x=q.t==='crew'?q.x:q.cx*S,z=q.t==='crew'?q.z:q.cy*S,h=q.t==='crew'?.7:1;P.x=x+dx;P.z=z+dz;P.y=0;P.yaw=Math.atan2(P.x-x,P.z-z);P.pitch=Math.atan2(h-eye()[1]+gY(x,z),Math.hypot(dx,dz));waveT=999;window.__stop=0;requestAnimationFrame(frame)},[dx,dz,look]);await pg.waitForTimeout(2500);await pg.evaluate(()=>window.__stop=1);await pg.screenshot({path:shot+n+'.png'})}}
+ if(errs.length){fail++;console.log(errs.slice(0,5).join('\n'))}console.log(fail?fail+' failed':'all ok');await b.close();srv.close();process.exit(fail?1:0)});

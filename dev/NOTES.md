@@ -1261,3 +1261,12 @@ Every picture was checked for normal and shine maps; the gaps worth filling are 
 - The choice is kept as fs-look in the browser (without one, the player's id decides), travels in the hello and in the roster, and goes round again when it is changed while playing ({t:'look'}).
 - Chooser: Esc, Your look; also on the card of a friend's link. Portraits: tx/wander.webp, 6 by 2, cut from the Blender stills.
 - Test: node dev/wander-test.js . [picture prefix] [looks, e.g. abc]; who looks like what among four players: dev/net-test.js.
+
+## The Welder and the Mender (v3.08)
+[gospel] (user, Dec 28): "Add a module that welds. Primarily used to allow drones to weld", also in frames; "a small cheap self-repair module (redo shape and model) called Mender, and a bigger ranged build-and-repair module called Welder"; their shapes (Module shape editor), looks (Welder C, Mender A) and "remember color coding". Reach, prices, power, speed, package and what a drone does first are [slop].
+- js/99-welder.js; its header has the rules. wldNeed(o): 1 damaged, 2 a ghost with all its parts. wldStep is one step of a Welder, in a frame or on a drone; WLD.force makes modNext take the module the Welder means, not the one the player aims at.
+- Repairs: 5 health a second, one plate per 25, as the Mender. Building: half as fast as a player with the Zapper. Damage comes first; without plates it only builds.
+- On a drone: job {t:'weld', o, q}, before hauling; work list WLD.L, made in cwScan. One drone per machine. On the rear of a Journeyman's two decks it looks backwards.
+- The Mender is still `repair` in the code. Kits of three slots in older saves and wrecks are cut to two in svApply (wldOld); blueprints go through bpUpgrade.
+- The old kit's meshes stay unused inside 31-textured-data.js and 59-wreck-data.js (their entries are gone), its pictures are deleted.
+- Looks: models/welder/README.md. Test: node dev/welder-test.js . [picture prefix].
