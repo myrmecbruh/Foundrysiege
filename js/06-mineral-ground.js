@@ -45,7 +45,7 @@ function gcInit(){const G=gl;GC.T=GC_L.map(L=>{const R=L.n*L.px,t=(GL_ON?[0,1,2]
 // (a few per picture: all at once is five million costly pixels, and while the game loads they would be drawn over and over)
 function gcTick(){const G=gl;if(TXR.pend)return;if(!GC.T)gcInit();const base=[JSON.stringify(GRD),mapSeed,RG.on,PL.on,VIS.bump,MG.rev].join();let on=false;
  GC_L.forEach((L,li)=>{const T=GC.T[li],a=Math.floor(P.x/L.c),b=Math.floor(P.z/L.c),h=L.n/2,todo=[];
-  for(let y=b-h+1;y<b+h;y++)for(let x=a-h+1;x<a+h;x++){const i=mod(y,L.n)*L.n+mod(x,L.n),cx=Math.floor((x+.5)*L.c/CM),cy=Math.floor((y+.5)*L.c/CM),g=gvSlots[mod(cy,CH_N)*CH_N+mod(cx,CH_N)],r=RG.slot[mod(cy,CH_N)*CH_N+mod(cx,CH_N)],k=base+x+'|'+y+'|'+(g?g[2]:0)+(r&&r[0]===cx&&r[1]===cy?'r':'');if(T.slot[i]!==k)todo.push([x,y,i,k,Math.max(Math.abs(x-a),Math.abs(y-b))])}
+  for(let y=b-h+1;y<b+h;y++)for(let x=a-h+1;x<a+h;x++){const i=mod(y,L.n)*L.n+mod(x,L.n),cx=Math.floor((x+.5)*L.c/CM),cy=Math.floor((y+.5)*L.c/CM),g=gvSlots[mod(cy,CH_N)*CH_N+mod(cx,CH_N)],r=RG.slot[mod(cy,CH_N)*CH_N+mod(cx,CH_N)],k=base+x+'|'+y+'|'+(g?g[2]:0)+(li<2?'w'+wrVer(x*L.c,y*L.c):'')+(r&&r[0]===cx&&r[1]===cy?'r':'');if(T.slot[i]!==k)todo.push([x,y,i,k,Math.max(Math.abs(x-a),Math.abs(y-b))])}
   if(!todo.length){T.full=true;return}if(todo.length>120)T.full=false;todo.sort((p,q)=>p[4]-q[4]);todo.length=Math.min(todo.length,todo.length<60?Math.min(L.m,li?2:6):T.full?L.m:li?6:16);
   if(!on){on=true;G.disable(G.DEPTH_TEST);G.enable(G.SCISSOR_TEST)}G.bindFramebuffer(G.FRAMEBUFFER,T.f);
   for(const[x,y,i,k]of todo){const X=(x+.5)*L.c,Z=(y+.5)*L.c,s=2/L.c,vx=mod(x,L.n)*L.px,vy=mod(y,L.n)*L.px,cx=Math.floor(X/CM),cy=Math.floor(Z/CM);T.slot[i]=k;G.viewport(vx,vy,L.px,L.px);G.scissor(vx,vy,L.px,L.px);
