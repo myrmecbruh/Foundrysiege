@@ -38,21 +38,30 @@ const TX_SMALL=matchMedia('(pointer:coarse)').matches;
 const TXL={on:false,all:/[?&]all\b/.test(location.search),n:0,v:0,busy:0,q:[],j:{},of:{},up:Promise.resolve(),first:new Set(['frame','belt','curve','port_in','port_out','drill','furnace','gun','fab','scr']),sv:''};
 try{TXL.sv=localStorage.getItem('fs-save1')||''}catch(e){}
 // On phones a set of pictures (lazy) is not fetched until something wants to draw it: all of them together are over a gigabyte, and the browser then loads the page anew (v3.12)
-function txLate(name,f,lazy){if(TXL.all)return txWait(f());if(lazy&&TX_SMALL){TXL.j[name]={name,f,st:0,lazy};return}TXL.n++;const j=TXL.j[name]={name,f,st:0};TXL.q.push(j);if(TXL.on)txNext()}
+function txLate(name,f,lazy){if(TXL.all)return txWait(f());if(lazy&&TX_SMALL){TXL.j[name]={name,f,st:0,lazy};return}TXL.n++;const j=TXL.j[name]={name,f,st:0,lazy,q:1};TXL.q.push(j);if(TXL.on)txNext()}
 function txRun(j){MEM.room(j.lazy?8:0);j.st=1;TXL.busy++;Promise.resolve().then(j.f).catch(e=>console.error('late files:',e)).then(()=>{j.st=2;TXL.busy--;TXL.n--;TXL.v++;txNext()})}
-function txNext(){if(TXL.hold)return;while(TXL.busy<2){const j=TXL.q.shift();if(!j)return;if(!j.st)txRun(j)}}
-function txWant(k){if(!TXL.on)return;const j=TXL.j[TXL.of[k]||k];if(j&&!j.st){if(j.lazy)TXL.n++;txRun(j)}}
+// sets nobody has asked for yet come one by one with a pause between them, so they don't take from the first minutes of play (v3.24)
+function txNext(){if(TXL.hold||TXL.nap)return;while(TXL.busy<2){const j=TXL.q.shift();if(!j)return;if(j.st)continue;txRun(j);if(j.lazy){TXL.nap=1;setTimeout(()=>{TXL.nap=0;txNext()},500);return}}}
+function txWant(k){if(!TXL.on)return;const j=TXL.j[TXL.of[k]||k];if(j&&!j.st){if(j.lazy&&!j.q)TXL.n++;txRun(j)}}
 // a set that is thrown away to save memory (00-memory.js) is asked for again like one that never came; what the HQ and the first machines wear stays
 const TX_KEEP=new Set(TXL.first);
 function txSet(name,f,keys=[name]){MEM.add(name,()=>{const d=Object.getOwnPropertyDescriptor(TXR.tex,name);return d&&d.value},TX_KEEP.has(name)?null:()=>{delete TXR.tex[name];TXL.j[name]={name,f,st:0,lazy:1}});if(TXL.first.has(name)||keys.some(k=>TXL.sv.includes('"'+k+'"')))txWait(f());else txLate(name,f,1)}
 function txLateJs(src,f){txLate(src,()=>txRetry(()=>new Promise((ok,no)=>{const e=document.createElement('script');e.src=src;e.onload=ok;e.onerror=()=>{e.remove();no(new Error('missing '+src))};document.head.appendChild(e)}).then(()=>TXL.turn()).then(f),src))}
 // one big upload to the graphics card at a time, with a few frames between them
 TXL.turn=()=>TXL.up=TXL.up.then(()=>new Promise(r=>setTimeout(r,50)));
+// the next picture drawn (or a tenth of a second, if none is)
+const txFrame=()=>new Promise(r=>{const t=setTimeout(r,100);requestAnimationFrame(()=>{clearTimeout(t);r()})});
+// Puts a decoded picture on the card a strip at a time, one strip of 2 MB a frame, as a 2048 picture in one go costs a whole frame (v3.24). Use this for every picture that comes while you play. Closes b
+function txUp(b,unit=gl.TEXTURE7){const T=gl.TEXTURE_2D,w=b.width,h=b.height,on=(t,f)=>{const u=gl.getParameter(gl.ACTIVE_TEXTURE);gl.activeTexture(unit);gl.bindTexture(T,t);f();gl.activeTexture(u)};
+ const p=TXL.up.then(async()=>{const t=gl.createTexture(),an=gl.getExtension('EXT_texture_filter_anisotropic'),n=Math.max(64,Math.floor(524288/w));await txFrame();
+  on(t,()=>{gl.texStorage2D(T,Math.floor(Math.log2(Math.max(w,h)))+1,gl.RGBA8,w,h);gl.texParameteri(T,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);if(an)gl.texParameteri(T,an.TEXTURE_MAX_ANISOTROPY_EXT,8)});
+  for(let y=0;y<h;y+=n){on(t,()=>{gl.pixelStorei(gl.UNPACK_SKIP_ROWS,y);gl.texSubImage2D(T,0,0,y,w,Math.min(n,h-y),gl.RGBA,gl.UNSIGNED_BYTE,b);gl.pixelStorei(gl.UNPACK_SKIP_ROWS,0)});await txFrame()}
+  b.close();on(t,()=>gl.generateMipmap(T));return t});TXL.up=p.catch(()=>{});return p}
 // the loading screen is gone (index.html)
 window.__ldDone=()=>{if(TXL.on)return;TXL.on=true;TXL.sv='';const o=['items','cable','stilts','bpack','wall'],p=j=>/^js\/99-(hammer|tide|mothership)/.test(j.name)?-2:j.name.startsWith('tx/')?-1:o.includes(j.name)?o.indexOf(j.name):9;TXL.q.sort((a,b)=>p(a)-p(b));txNext()};
 // one picture as a texture. size(s): shrink to this on phones. Late ones are decoded off the main thread, so they don't stop the game
 function txPic(url,cap,unit){const an=gl.getExtension('EXT_texture_filter_anisotropic'),up=(src,flip)=>{const t=gl.createTexture();gl.activeTexture(unit||gl.TEXTURE7);gl.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,flip);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,src);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);if(an)gl.texParameteri(gl.TEXTURE_2D,an.TEXTURE_MAX_ANISOTROPY_EXT,8);gl.activeTexture(gl.TEXTURE0);return t};
- if(TXL.on)return fetch(url).then(r=>{if(!r.ok)throw new Error('missing picture '+url);return r.blob()}).then(b=>createImageBitmap(b,Object.assign({premultiplyAlpha:'none',imageOrientation:'flipY'},cap?{resizeWidth:cap,resizeHeight:cap}:{}))).then(b=>TXL.turn().then(()=>{const t=up(b,false);b.close();return t}));
+ if(TXL.on)return fetch(url).then(r=>{if(!r.ok)throw new Error('missing picture '+url);return r.blob()}).then(b=>createImageBitmap(b,Object.assign({premultiplyAlpha:'none',imageOrientation:'flipY'},cap?{resizeWidth:cap,resizeHeight:cap}:{}))).then(b=>txUp(b,unit));
  return new Promise((ok,no)=>{const i=new Image();i.crossOrigin='anonymous';i.onload=()=>{let src=i;if(cap){src=document.createElement('canvas');src.width=src.height=cap;src.getContext('2d').drawImage(i,0,0,cap,cap)}ok(up(src,true))};i.onerror=()=>no(new Error('missing picture '+url));i.src=url})}
 // how far a model reaches from its corner, for camSees; belts bend round a curve in the shader, cables hang
 function txReach(key,u8,off,n){if(/^(cable|drone|rover|imp|tier2)/.test(key))return;const v=new DataView(u8.buffer);let r=0;for(let i=0;i<n;i++){const a=off+i*16;r=Math.max(r,v.getInt16(a,true)**2+v.getInt16(a+2,true)**2+v.getInt16(a+4,true)**2)}TXR.R[key]=Math.sqrt(r)/8192+(/^(belt|curve)/.test(key)?2:0)}

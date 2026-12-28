@@ -10,7 +10,7 @@ function aqSet(n){AQ.n=n;[AQ.res,AQ.far,AQ.aa,AQ.glow]=AQ_L[n];aqFar();AQ.low=AQ
 function aqFar(){LODK=(SMALL?.5:1)*AQ.far;[[FLOD,[13,27]],[CL_LOD,[45,95]],[CL_LODR,[28,60]]].forEach(([a,m])=>m.forEach((v,i)=>a[i]=v*LODK));floraAt=[1e9,1e9]}
 // Under 29 for 1.5 s: a step down, two when it is under 20 (not at 30: a phone saving power shows exactly 30). 45 or more for 10 s: a step up again; if that doesn't last 15 s, the next try waits a minute, then two, ...
 // If all the steps together win less than a tenth, the picture isn't what is slow: back to how it looked, and leave it for two minutes.
-function autoStep(fps){if(!OPT.auto){if(AQ.n)aqSet(0);return}if(TXL.all||!started||over||paused||document.hidden||TXL.n||typeof SHP!=='undefined'&&SHP.fly||GL_ON&&!glReady()){AQ.low=AQ.high=0;AQ.skip=2;return}
+function autoStep(fps){if(!OPT.auto){if(AQ.n)aqSet(0);return}if(TXL.all||!started||over||paused||document.hidden||GL_ON&&!glReady()){AQ.low=AQ.high=0;AQ.skip=2;return}
  if(!AQ.t++){let n=0;try{n=(+localStorage.getItem('fs-aq')||0)-1}catch(e){}if(n>0&&n<AQ_L.length&&!AQ.n)aqSet(n)} // starts one step better than where the last visit ended
  if(AQ.skip>0){AQ.skip--;return}const M=AQ_L.length-1;AQ.low=fps<29?AQ.low+1:0;AQ.high=fps>=45?AQ.high+1:0;
  if(AQ.low>=(fps<20?2:3)&&AQ.t>=AQ.rest){if(AQ.n<M){if(AQ.t-AQ.down>40){AQ.f0=fps;AQ.n0=AQ.n}if(AQ.t-AQ.up<30){AQ.hold=AQ.t+AQ.wait;AQ.wait=Math.min(1200,AQ.wait*2)}AQ.down=AQ.t;aqSet(Math.min(M,AQ.n+(fps<20?2:1)))}

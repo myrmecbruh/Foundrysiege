@@ -2,6 +2,10 @@
 
 Artifact slug fc47b8e4-19d6-4bed-af27-534911be4e1f. Bump the version in index.html (welcome card) on every publish. Standing approval to republish.
 
+## v3.24: smoother start
+- User (PC): "drops under 30 a lot in the start then seems to level out". Cause: 55 sets of pictures (about 190 pictures, most 2048) went to the card whole, up to 22 ms each, in the first 15 s; and autoStep waited for all of them.
+- txUp(bitmap, unit) (js/32-textured.js) uploads 2 MB a frame; use it for every picture that loads during play. Sets nobody asked for start half a second apart (TXL.nap); wanted ones still at once. autoStep no longer waits for TXL.n or flights.
+
 ## v3.23: automatic quality
 - User: "dynamically adjust quality to maintain 30+ fps (this is top to-do priority)". AQ, AQ_L, autoStep, aqSet in js/10-camera.js; replaces the phones-only autoRes. Steps and waiting times are guesses. Off with ?all (tests), in flights and while pictures load.
 - New costly things can take part: read AQ.far (reach of details), AQ.glow or AQ.n, or LODK, at drawing time. Distances worked out from LODK at load must be listed in aqFar.
