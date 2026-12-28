@@ -1,7 +1,7 @@
 // ---------- filling the design gaps: assembler arm, power networks + relays, battery, switch, Mender (`repair`: called Repair kit until v3.08), beacon ----------
 Object.assign(MOD,{
  arm:{n:'Assembler arm',v:[0,1].flatMap(x=>[0,1,2].flatMap(y=>[0,1].map(z=>[x,y,z]))).filter(v=>!(v[0]===1&&v[1]===2&&v[2]===1)),cost:{motor:2,ic:1},rule:'arm',pow:12,pol:3,c:'#6f8fb0',d:'Builds parts, ammo and circuits (click it to pick the recipe). Needs empty space directly above it for the arm to swing.'},
- relay:{n:'Power relay',v:[[0,0,0]],cost:{wire:3,rod:1},rule:'top',c:'#e6c84a',d:'Top layer. Carries power to other relays and frames up to 12 m away. Green lamp: linked. Red lamp: out of reach.'},
+ relay:{n:'Power relay',v:[[0,0,0]],cost:{wire:3,rod:1},rule:'top',c:'#e6c84a',d:'Top layer. Its cables carry power to other relays and to every frame up to 12 m away that needs some. Green lamp: linked. Red lamp: out of reach.'},
  battery:{n:'Small Battery',v:[[0,0,0]],cost:{wire:2,fe:4},tier:2,c:'#3fa86a',d:'Stores 400 MJ for its power network: about 30 s of ride-through.'},
  sw:{n:'Switch',v:[[0,0,0]],cost:{wire:2,fe:1},tier:2,c:'#8a7fd0',d:'Runs the frame only when its rule is true (click it to set it).'},
  repair:{n:'Mender',v:[[0,0,0]],cost:{gear:1,wire:2,fe:2},pow:1,tier:2,c:'#930027',d:'Heals the frame and its modules 5 HP/s, using 1 iron plate per 25 HP from storage.'},
@@ -21,7 +21,7 @@ const _modFit=modFit;modFit=function(b,k,vx,face){const[nx,ny,nz]=fdim(b);
  if(MOD[k].rule==='top'&&Math.max(...vx.map(v=>v[2]))!==nz-1)return 'Its top must be the frame\'s top layer';
  return _modFit(b,k,vx,face)};
 // presets: assembler (replaces the old fixed assembler) and power pole
-PRESET.asm={fr:'fr4',m:[['in',[[0,0,0]],'back'],['in',[[1,0,0]],'back'],['power',[[0,0,1]],'back'],['arm',[0,1].flatMap(u=>[1,2,3].flatMap(v=>[0,1].map(z=>[u,v,z]))).filter(c=>!(c[0]===1&&c[1]===3&&c[2]===1))],['out',[[1,3,1]],'front']]};
+PRESET.asm={fr:'fr4',m:[['in',[[0,0,0]],'back'],['in',[[1,0,0]],'back'],['arm',[0,1].flatMap(u=>[1,2,3].flatMap(v=>[0,1].map(z=>[u,v,z]))).filter(c=>!(c[0]===1&&c[1]===3&&c[2]===1))],['out',[[1,3,1]],'front']]};
 DEF.pole={n:'Power pole',cost:{},hp:150,d:''};BIG.pole=1;PRESET.pole={fr:'fr1',m:[['armor',[[0,0,0],[1,0,0]]],['relay',[[0,0,1]]]]};
 for(const t of['asm','pole']){const p=PRESET[t];FP[t]=FP[p.fr];BH[t]=BH[p.fr];const c=Object.assign({},DEF[p.fr].cost);for(const[k]of p.m)for(const i in MOD[k].cost)c[i]=(c[i]||0)+MOD[k].cost[i];DEF[t].cost=c;DEF[t].d=`Preset: ${DEF[p.fr].n} frame with `+p.m.map(m=>MOD[m[0]].n.toLowerCase()).join(', ')+'. Place it, then weld the frame and each module with the Zapper.'}
 delete DEF.asm.pow;delete DEF.asm.pol;
@@ -40,15 +40,30 @@ const _frameUpd=frameUpd;frameUpd=function(b,dt){const F=b.fx,saved=pf;const gat
   if(m.k==='repair'){const hurtM=b.mods.find(x=>!x.ghost&&x.hp!==undefined&&x.hp<modMax(x));let on=false;if((b.hp<b.mhp||hurtM)&&(b.st.fe||m.acc>0)){if(!(m.acc>0)&&stTake(b,'fe'))m.acc=25;const h=Math.min(5*dt*pw,m.acc);m.acc-=h;on=true;if(hurtM){hurtM.hp=Math.min(modMax(hurtM),hurtM.hp+h);if(hurtM.ko&&hurtM.hp>=modMax(hurtM)){hurtM.ko=0;frameCalc(b)}}else b.hp=Math.min(b.mhp,b.hp+h)}m.on=on;if(on){b.fpw+=1}}}};
 // the old frameUpd pushed pf into modules via the global; drills etc. read it through pf, which now carries the frame's network power
 // ---------- power networks ----------
-// nodes: the HQ (reach 14 m), every frame's power hookup and relays. Relays link anything within 12 m; hookups link to hookups within 3 m (touching frames); parts of one frame are linked.
+// [gospel] (user, Dec 28): no power hookups. Cables run from the Anvil (HQ) or the nearest relay to the closest upper corner of every frame that needs power, so sources, relays and frames form a branching tree with the frames as its leaves.
+// Nodes: the HQ (reaches 34 m) and every relay (12 m, 24 with a power cell). They are joined by the shortest set of cables that reaches them all, never in a ring. Frames conduct nothing: each hangs on one relay or the HQ.
+// A frame is in reach when any part of its footprint is. A frame with a relay in it needs no cable of its own. Generators, sockets and batteries are leaves too: what they give flows up the same cable. Relays on drones reach frames without a cable.
 let pnets=[],pnetT=0;const RELAY_R=12,HQ_R=34,relR=m=>m&&m.up?RELAY_R*2:RELAY_R/* a power cell doubles a relay's reach, both ways: 98-upgrades.js */; // the HQ powers everything within 34 m, so the guaranteed starting nodes (~30 m) work without poles
 let bkFrames=()=>[],bkSize=()=>1; // drones with modules, each as a stand-in frame: 99-backs-frame.js
-function buildNets(){const nodes=[{hq:1,p:[hq.cx*S,hq.cy*S]}];for(const b of[...blds,...bkFrames('net')]){if(!b.mods||b.ghost||b.dead)continue;const live=b.mods.filter(m=>!m.ghost&&!m.ko);for(const m of live)if(m.k==='power'||m.k==='relay'){const w=slotW(b,m.vx[0]);nodes.push({b,m,relay:m.k==='relay',r:relR(m),p:[w[0],w[2]],y:w[1]})}}
- const par=nodes.map((_,i)=>i),f=i=>par[i]===i?i:(par[i]=f(par[i])),u=(a,c)=>{par[f(a)]=f(c)};pnLinks=[];
- for(let i=0;i<nodes.length;i++)for(let j=i+1;j<nodes.length;j++){const A=nodes[i],B=nodes[j],d=Math.hypot(A.p[0]-B.p[0],A.p[1]-B.p[1]);let ok=false;
-  if(A.b&&A.b===B.b)ok=true;else if(A.hq||B.hq){const o=A.hq?B:A;ok=d<=HQ_R||(o.relay&&d<=o.r+4)}else if(A.relay||B.relay)ok=d<=Math.max(A.relay?A.r:0,B.relay?B.r:0);else ok=d<=3.2;
-  if(ok){u(i,j);if((A.relay||B.relay||A.hq||B.hq)&&A.b!==B.b&&!(A.b&&A.b.dr)&&!(B.b&&B.b.dr)/* no cable to a drone: it drives about */)pnLinks.push([A,B])}}
+// modules that take power from the network or give it: a frame with one of them gets a cable, knocked out or not
+const PW_GIVE={gencore:1,turb:1,sock:1},pwNeeds=m=>!m.ghost&&!!(MOD[m.k].pow>0||PW_GIVE[m.k]||m.k==='battery'||m.k==='bed');
+const pwLeaf=b=>!!b.mods&&!b.ghost&&!b.dead&&!b.dr&&!b.mods.some(m=>m.k==='relay'&&!m.ghost&&!m.ko)&&b.mods.some(pwNeeds);
+// metres from a point to a frame's footprint
+const pwRect=(b,x,z)=>Math.hypot(Math.max(b.x*S-x,0,x-(b.x+b.fw)*S),Math.max(b.y*S-z,0,z-(b.y+b.fh)*S));
+// the upper corner of a frame that is closest to a point: [x, z]
+const pwCorner=(b,x,z)=>{const e=.09,x0=b.x*S+e,x1=(b.x+b.fw)*S-e,z0=b.y*S+e,z1=(b.y+b.fh)*S-e;return[Math.abs(x-x0)<=Math.abs(x-x1)?x0:x1,Math.abs(z-z0)<=Math.abs(z-z1)?z0:z1]};
+function buildNets(){const nodes=[{hq:1,p:[hq.cx*S,hq.cy*S]}],leaves=[];for(const b of[...blds,...bkFrames('net')]){if(!b.mods||b.ghost||b.dead)continue;if(pwLeaf(b)){leaves.push(b);continue}for(const m of b.mods)if(m.k==='relay'&&!m.ghost&&!m.ko){const w=slotW(b,m.vx[0]);nodes.push({b,m,relay:true,r:relR(m),p:[w[0],w[2]],y:w[1]})}}
+ const par=nodes.map((_,i)=>i),f=i=>par[i]===i?i:(par[i]=f(par[i])),air=n=>!!(n.b&&n.b.dr)/* no cable to a drone: it drives about */,E=[];pnLinks=[];
+ for(let i=0;i<nodes.length;i++)for(let j=i+1;j<nodes.length;j++){const A=nodes[i],B=nodes[j],d=Math.hypot(A.p[0]-B.p[0],A.p[1]-B.p[1]);
+  if(A.b&&A.b===B.b)E.push([-1,i,j]);else if(d<=(A.hq?Math.max(HQ_R,B.r+4):Math.max(A.r,B.r)))E.push([d+(air(A)||air(B)?1e4:0),i,j])}
+ // shortest first, and only where it joins two parts that are still apart: a tree
+ for(const[d,i,j]of E.sort((a,b)=>a[0]-b[0]||a[1]-b[1]||a[2]-b[2]))if(f(i)!==f(j)){par[f(j)]=f(i);if(d>=0&&d<1e4)pnLinks.push([nodes[i],nodes[j]])}
+ // the leaves, those that give power first; the others prefer a relay that has some, then the nearest, a drone's relay last
+ const live=new Set([f(0)]),gives=b=>b.mods.some(m=>PW_GIVE[m.k]&&!m.ghost&&!m.ko),mark=(b,i)=>{if(gives(b)||b.fx&&b.fx.bat>0)live.add(f(i))};nodes.forEach((n,i)=>{if(n.b)mark(n.b,i)});
+ const on=new Map();for(const g of[true,false])for(const b of leaves){if(gives(b)!==g)continue;let k=-1,bs=1e9;nodes.forEach((n,i)=>{const d=pwRect(b,n.p[0],n.p[1]);if(d>(n.hq?HQ_R:n.r))return;const s=d+(air(n)?1e3:0)+(g||live.has(f(i))?0:1e6);if(s<bs){bs=s;k=i}});
+  on.set(b,k);if(k<0)continue;mark(b,k);const n=nodes[k];if(!air(n))pnLinks.push([n,{b,leaf:1,p:pwCorner(b,n.p[0],n.p[1]),y:BH[b.t]+(b.up||0)}])}
  const nets=new Map();nodes.forEach((n,i)=>{const r=f(i);if(!nets.has(r))nets.set(r,{frames:new Set(),hq:false,stored:0});const N=nets.get(r);if(n.hq)N.hq=true;else N.frames.add(n.b)});
+ for(const[b,k]of on){if(k>=0)nets.get(f(k)).frames.add(b);else nets.set(b,{frames:new Set([b]),hq:false,stored:0})}
  const old=pnets;pnets=[...nets.values()];// carry battery charge over by matching frames
  for(const N of pnets){let s=0;for(const b of N.frames)s+=b.batE||0;N.stored=s}}
 let pnLinks=[];
@@ -69,7 +84,7 @@ const _setTool3=setTool;setTool=function(t){_setTool3(t);poBtn.classList.toggle(
 for(const t in tbs){const e=tbs[t].querySelector('.k');if(DEF[t])e.innerHTML=costStr(DEF[t].cost)}poBtn.querySelector('.k').innerHTML=costStr(DEF.pole.cost);
 {const nm=tbs.asm&&tbs.asm.querySelector('div');if(nm)nm.textContent='Assembler'}
 const _framePanel=framePanel;framePanel=function(b){let h=_framePanel(b);if(b.ghost)return h;const L=t=>`<div class="lbl">${t}</div>`,F=b.fx;
- const N=b.net;h=(F.power?(N&&b.npf>0?`<div>${ic('pow')} network ${Math.round(N.sup)}/${Math.round(N.dem)} MW${N.cap?' · battery '+Math.round(N.stored)+'/'+N.cap+' MJ':''}${b.npf<1?' · <span style="color:#ffc24a">'+Math.round(b.npf*100)+'%</span>':''}</div>`:''):'')+h;
+ const N=b.net;h=(pwLeaf(b)||F.relay.length?(N&&b.npf>0?`<div>${ic('pow')} network ${Math.round(N.sup)}/${Math.round(N.dem)} MW${N.cap?' · battery '+Math.round(N.stored)+'/'+N.cap+' MJ':''}${b.npf<1?' · <span style="color:#ffc24a">'+Math.round(b.npf*100)+'%</span>':''}</div>`:''):'')+h;
  if(b.mods.some(m=>m.k==='arm'&&!m.ghost))h+=L('Assembler makes')+`<div class="seg" style="flex-wrap:wrap">`+REC.map((x,i)=>x.old&&i!==b.ar?'':`<button data-a="set" data-k="ar" data-v="${i}" class="${i===(b.ar||0)?'on':''}">${ic(x.out)} ${x.n}</button>`).join('')+`</div>`+(REC[b.ar||0].old?`<div>The ${REC[b.ar].old} makes ${IT[REC[b.ar].out].n.toLowerCase()} now. This assembler carries on until you change it.</div>`:'');
  if(F.sw)h+=L('Switch: run only when')+seg('sw',[['always','Always'],['notfull','Output not full'],['spare','Spare power'],['wave','During a wave']],b.sw);return h};
 const _setOpt=setOpt;setOpt=function(b,k,v){if(k==='ar'||k==='fu'){if(k==='ar'){if(REC[+v]?.old)return;b.ar=+v}else b.fu=v;for(const m of b.mods)m.p=0;frameCalc(b);return}_setOpt(b,k,v)};

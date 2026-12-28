@@ -12,7 +12,7 @@ const srv=http.createServer((q,r)=>{let u=decodeURIComponent(q.url.split('?')[0]
   spawn('crawl',{cx:hq.cx+150,cy:hq.cy,nest:0});{const e=enemies[enemies.length-1];e.x=hq.cx+150;e.y=hq.cy;e.keep=1;updEnemy=()=>{}} // with an enemy about, nothing heals by itself
   const X=Math.floor(hq.cx)+8,Y=Math.floor(hq.cy),fr=(t,x,y,L)=>{const f=place(t,x,y,0,true);f.mods=[];for(const[k,vx,g]of L)f.mods.push({k,vx,face:k==='power'?portFaces(f,vx[0])[0]:-1,ghost:g?1:0,paid:g?0:1,wp:g?0:1,p:0});f.ghost=0;f.paid=1;f.wp=1;f.hp=f.mhp;frameCalc(f);orderDirty=flowDirty=true;return f};
   // ---- a Welder in a frame
-  const A=fr('fr1',X,Y,[['welder',MOD.welder.or[0].map(v=>v.slice())],['power',[[1,0,0]]]]),w=A.mods[0];o.fits=modFit(fr('fr1',X+9,Y-5,[]),'welder',MOD.welder.or[0],-1);
+  const A=fr('fr1',X,Y,[['welder',MOD.welder.or[0].map(v=>v.slice())]]),w=A.mods[0];o.fits=modFit(fr('fr1',X+9,Y-5,[]),'welder',MOD.welder.or[0],-1);
   const near=fr('fr1',X+2,Y,[['battery',[[0,0,0]],1]]),far=fr('fr1',X+7,Y,[['battery',[[0,0,0]],1]]);run(1);o.noParts=[!!near.mods[0].ghost,w.on];
   pack.wire=2;pack.fe=4;for(const f of[near,far])f.mods[0].got={...MOD.battery.cost};o.tBuild=run(20,()=>!near.mods[0].ghost);run(3);o.built=[!near.mods[0].ghost,!!far.mods[0].ghost,pack.wire,pack.fe];
   // a ghost frame whose parts are there
@@ -21,7 +21,7 @@ const srv=http.createServer((q,r)=>{let u=decodeURIComponent(q.url.split('?')[0]
   near.hp=near.mhp-100;run(4);o.noFe=near.hp===near.mhp-100;A.st.fe=10;const g2=place('fr1',X-2,Y,0,true);g2.got={...g2.cost};run(.6);const h0=near.hp;run(2);o.rate=(near.hp-h0)/2;o.first=g2.wp||0;o.mw=A.fpw;run(40,()=>near.hp>=near.mhp-.01);o.heal=[near.hp>=near.mhp-.01,A.st.fe];o.tG2=run(30,()=>!g2.ghost);
   near.mods[0].hp=0;near.mods[0].ko=1;frameCalc(near);run(60,()=>!near.mods[0].ko);o.ko=!near.mods[0].ko;o.uses=frameUses(A).has('fe');A.hp=A.mhp-20;run(8);o.self=A.hp>=A.mhp-.01;
   // ---- the Mender: only what it sits on
-  const M=fr('fr1',X+4,Y+6,[['repair',[[0,0,0]]],['power',[[1,0,0]]]]),N=fr('fr1',X+5,Y+6,[]);M.st.fe=5;M.hp=M.mhp-50;N.hp=N.mhp-50;run(12);o.mend=[M.hp>=M.mhp-.01,N.hp===N.mhp-50,M.st.fe,MOD.repair.n,JSON.stringify(MOD.repair.v)];
+  const M=fr('fr1',X+4,Y+6,[['repair',[[0,0,0]]]]),N=fr('fr1',X+5,Y+6,[]);M.st.fe=5;M.hp=M.mhp-50;N.hp=N.mhp-50;run(12);o.mend=[M.hp>=M.mhp-.01,N.hp===N.mhp-50,M.st.fe,MOD.repair.n,JSON.stringify(MOD.repair.v)];
   // ---- on a drone: it drives there, welds, fetches plates and repairs
   A.off=1;N.hp=N.mhp;const Z=fr('fr1',X+3,Y-9,[['battery',[[0,0,0]],1]]);Z.mods[0].got={...MOD.battery.cost};const d=cwNew((hq.cx+6)*S,(hq.cy+6)*S,'pig');d.mods=[{k:'welder',dk:0,vx:[[0,0,0]],face:-1,ghost:0,paid:1,wp:1,p:0,acc:0}];frameCalc(d);
   const seen=new Set();o.dBuild=run(60,()=>{seen.add(d._s);return!Z.mods[0].ghost});Z.hp=Z.mhp-60;inv.fe=6;o.dFix=run(90,()=>{seen.add(d._s);return Z.hp>=Z.mhp-.01});o.dFe=inv.fe+(d.ld&&d.ld.k==='fe'?d.ld.n:0);o.says=[...seen];o.dist=Math.hypot(d.x-Z.cx*S,d.z-Z.cy*S);d.hp=d.mhp-40;run(40,()=>d.hp>=d.mhp-.01);o.dSelf=d.hp>=d.mhp-.01;

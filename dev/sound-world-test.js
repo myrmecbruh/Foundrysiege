@@ -24,7 +24,7 @@ const J={
   go_(x+2,y+5);await heard('ghost frame','c_ghost',()=>{window.b1=put_('fr2',x,y)});await heard('belt laid','c_belt',()=>put_('belt',x+2,y));await heard('wall','c_block',()=>put_('wall',x+3,y));
   await heard('blocked','c_no',()=>place('wall',x+3,y,0,false));
   await heard('frame welded','c_frame',()=>{b1.paid=1;for(let i=0;i<400&&b1.ghost;i++)weld(b1,.05)});
-  await heard('module set','c_gmod',()=>{const _c=modCandidate;modCandidate=()=>({b:b1,vx:[[0,0,0]],face:portFaces(b1,[0,0,0])[0]});modK='power';try{modPlace()}finally{modCandidate=_c}});
+  await heard('module set','c_gmod',()=>{const _c=modCandidate;modCandidate=()=>({b:b1,vx:SLAB.map(v=>v.slice()),face:-1});modK='store';try{modPlace()}finally{modCandidate=_c}});
   await heard('module welded','c_fit',()=>{for(let i=0;i<400&&b1.mods[0].ghost;i++){b1.mods[0].paid=1;modWeld(b1,.05)}});await heard('module repaired','c_fix',()=>{const m=b1.mods[0];modHp(m);m.hp=0;m.ko=1;for(let i=0;i<400&&m.ko;i++)modWeld(b1,.05)});
   await heard('blueprint','c_bp',()=>bpAddFrom(b1));await heard('module off','c_off',()=>modGrind(b1,b1.mods[0]));await heard('machine off','c_apart',()=>remove(b1));ok('taking a machine apart is one sound',SND.log.filter(n=>n==='c_off').length===0);
   await heard('wreck','c_wreck',()=>{const b=done(put_('fr1',x,y));destroy(b);salvage(x,y)});setTool('belt');await heard('rotate','c_turn',()=>rotate());
@@ -36,14 +36,14 @@ const J={
   await heard('hover','u_hover',()=>$('bP').dispatchEvent(new PointerEvent('pointerover',{bubbles:true,pointerType:'mouse'})));ok('no script errors',!AC.err,AC.err);return out},
  works:async()=>{tutEnd('skip');nests.length=0;const at=(b)=>{P.x=b.cx*S;P.z=(b.y-1)*S;P.y=0;P.hp=100};const keep=[];
   const mk_=(t)=>{let x,y;do[x,y]=free(...(FP[t]||[2,2]));while(canPlace(t,x,y,0));const b=done(put_(t,x,y));keep.push(b);at(b);return b};
-  const sm=mk_('smelter');await wait(400);sm.st.io=30;await loop('furnace','m_furnace',900);await loop('fan','m_fan',100);await loop('power hum','m_hum',100);await wait(1300);ok('large machine starts',SND.log.includes('m_start_l'),SND.log.join(' '));
+  const sm=mk_('smelter');await wait(400);sm.st.io=30;await loop('furnace','m_furnace',900);await loop('fan','m_fan',100);mk_('pole');await loop('power hum','m_hum',100);await wait(1300);ok('large machine starts',SND.log.includes('m_start_l'),SND.log.join(' '));
   await heard('switched off','m_off',()=>setOpt(sm,'off',1),400);await heard('switched on','m_on',()=>setOpt(sm,'off',''),400);
   const pr=mk_('press');pr.st.fe=6;pr.st.cu=6;await loop('drawer','m_drawer',900);await heard('press stroke','m_press',()=>0,2600);
   const as=mk_('asm');for(const i in REC[0].in)as.st[i]=REC[0].in[i]*2;await wait(500);await heard('assembler arm','m_arm',()=>0,2600);
   const gn=mk_('gen');await wait(300);await heard('generator lights','m_light',()=>{gn.st.coal=20},500);await loop('generator','m_gen',300);
   const nd=nodes.find(n=>{const q=n[1]*W+n[0];return ore.get(q)&&!grid.get(q)&&Math.hypot(n[0]-hq.cx,n[1]-hq.cy)<16&&!canPlace('miner',n[0],n[1],0)});if(nd){const mi=done(put_('miner',nd[0],nd[1]));at(mi);await loop('drill','m_drill',900);await heard('node runs dry','b_dry',()=>{ore.get(nd[1]*W+nd[0]).a=.5},4000)}else ok('a node near the HQ',false);
   const sc=mk_('scrub');await loop('scrubber','m_filter',900);const up=mk_('uplink');up.st.ic=30;await loop('uplink','m_uplink',900);await heard('uplink chirp','m_chirp',()=>0,900);
-  const f1=mk_('fr3');const add=(k,v)=>f1.mods.push({k,vx:v,face:portFaces(f1,v[0])[0],p:0});add('power',[[0,0,0]]);add('battery',[[1,0,0]]);add('beacon',[[0,0,1]]);add('sw',[[0,1,0]]);add('repair',[[0,2,0]]);frameCalc(f1);f1.st.fe=20;f1.hp=100;pnetT=0;at(f1);
+  const f1=mk_('fr3');const add=(k,v)=>f1.mods.push({k,vx:v,face:portFaces(f1,v[0])[0],p:0});add('battery',[[1,0,0]]);add('beacon',[[0,0,1]]);add('sw',[[0,1,0]]);add('repair',[[0,2,0]]);frameCalc(f1);f1.st.fe=20;f1.hp=100;pnetT=0;at(f1);
   await loop('battery','m_batt',1500);await loop('Mender','m_repair',100);await heard('beacon','m_beacon',()=>0,2600);f1.sw='wave';await wait(400);await heard('switch on','m_sw_on',()=>{enemies.push({t:'crawl',x:hq.cx+60>HW?2:HW-2,y:2,hp:1e6,mhp:1e6,ac:9,ox:0,oy:0,ph:0,hd:0,hit:0})},400);await heard('switch off','m_sw_off',()=>{enemies.length=0},400);
   const s3=mk_('smelter');const sp=mk_('press');sp.mods.push({k:'speed',vx:[[0,3,1],[1,3,1]],face:-1,p:0});frameCalc(sp);sp.st.fe=12;await loop('speed motor','m_speed',900);
   const[bx,by]=free(6,2);for(let i=0;i<10;i++){const b=put_('belt',bx+i/2,by);b.d=0;b.it=i%2?'io':'gear';b.p=0}P.x=(bx+2)*S;P.z=by*S+3;await loop('belts','b_belt',300);SND.log.length=0;for(let k=0;k<20;k++){for(const b of blds)if(b.t==='belt'&&!b.it&&Math.random()<.5){b.it=k%2?'io':'gear';b.p=0}await wait(150)}ok('ore and parts knock',SND.log.includes('b_ore')&&SND.log.includes('b_part'),[...new Set(SND.log)].join(' '));

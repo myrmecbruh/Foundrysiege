@@ -9,7 +9,7 @@ const srv=http.createServer((q,r)=>{let u=decodeURIComponent(q.url.split('?')[0]
  const r=await pg.evaluate(night=>{window.__hold=1;document.getElementById('go').click();window.__now=performance.now();const o={};tier=3;P.hp=1e9;enemies=[];spawnQ=[];waveT=1e9;tod0=(night?.75:.2)-time/GRS.daylen;
   let s=null;for(let r=14;r<46&&!s;r++)for(let k=0;k<r*6&&!s;k++){const a=k/(r*6)*6.283,X=Math.round(hq.cx+Math.cos(a)*r),Y=Math.round(hq.cy+Math.sin(a)*r);let ok=true;for(let j=-6;j<=6&&ok;j++)for(let i=-3;i<=8&&ok;i++){const c=(Y+j)*W+X+i;ok=!grid.get(c)&&!rock.get(c)&&!ore.get(c)&&!nodeB.has(c)&&Math.abs(gY((X+i)*S,(Y+j)*S)-gY(X*S,Y*S))<.6&&Math.hypot(X+i-hq.cx,Y+j-hq.cy)>9}if(ok)s=[X,Y]}
   o.spot=s;if(!s)return o;const place_=(t,x,y,mods)=>{const f=place(t,x,y,0,true);f.ghost=0;f.paid=1;f.hp=f.mhp;for(const[k,c,cd]of mods)f.mods.push({k,vx:c.map(v=>canon(f,...v)),face:cd?cdir(f,cd):-1,p:0});for(const m of f.mods){m.ghost=0;m.paid=1}frameCalc(f);return f};
-  const top=[[0,0,1],[1,0,1],[0,1,1],[1,1,1]],MODL=[['in',[[0,0,0]],'back'],['power',[[1,0,0]],'back'],['flame',top]];const f=window.__f=place_('fr1',s[0],s[1],MODL),m=window.__m=f.mods.find(q=>q.k==='flame');
+  const top=[[0,0,1],[1,0,1],[0,1,1],[1,1,1]],MODL=[['in',[[0,0,0]],'back'],['flame',top]];const f=window.__f=place_('fr1',s[0],s[1],MODL),m=window.__m=f.mods.find(q=>q.k==='flame');
   o.fit=modFit({...f,mods:[]},'flame',top.map(v=>canon(f,...v)),-1);const _ue=updEnemy;let walk=false;
   window.foe=(dx,dy,t='crawl')=>{spawn(t,{cx:f.cx+dx,cy:f.cy+dy});const e=enemies[enemies.length-1];e.x=f.cx+dx;e.y=f.cy+dy;e.hp=e.mhp=1e5;e.hd=Math.PI;return e};
   powerStep=(dt,sup)=>{for(const b of blds)b.npf=1;return{sup,dem:0}};moveTo=()=>{};bite=()=>{};

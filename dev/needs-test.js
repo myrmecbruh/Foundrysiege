@@ -7,7 +7,7 @@ const srv=http.createServer((q,r)=>{let u=q.url.split('?')[0];if(u==='/')u='/ind
  out.push('visible bar: '+await ev(()=>[...document.querySelectorAll('#bar .tb')].filter(b=>b.style.display!=='none').map(b=>b.querySelector('div').textContent).join(', ')));
  out.push('panel before ghosts: '+await ev(()=>getComputedStyle(needsEl).display));
  // a ghost frame far from the HQ with ghost modules
- await ev(()=>{P.x=-50*S;let f=null;for(let a=0;a<200&&!f;a++)f=place('fr1',hq.cx+14+(a%6),hq.cy+10+(a/6|0),0,true);f.ghost=0;f.paid=1;frameCalc(f);f.mods.push({k:'drill',vx:[[0,0,0],[1,0,0],[0,1,0],[1,1,0]],face:-1,ghost:1,paid:0,wp:0,p:0},{k:'power',vx:[[0,0,1]],face:-1,ghost:1,paid:0,wp:0,p:0});frameCalc(f);
+ await ev(()=>{P.x=-50*S;let f=null;for(let a=0;a<200&&!f;a++)f=place('fr1',hq.cx+14+(a%6),hq.cy+10+(a/6|0),0,true);f.ghost=0;f.paid=1;frameCalc(f);f.mods.push({k:'drill',vx:[[0,0,0],[1,0,0],[0,1,0],[1,1,0]],face:-1,ghost:1,paid:0,wp:0,p:0});frameCalc(f);
   let g=null;for(let a=0;a<200&&!g;a++)g=place('fr2',hq.cx+20+(a%6),hq.cy+10+(a/6|0),0,true);window._f=f;P.x=(f.cx+6)*S;P.z=(f.cy+6)*S;pack={};hud()});
  await pg.waitForTimeout(400);out.push('panel: '+await ev(()=>getComputedStyle(needsEl).display+' | '+needsEl.innerText.replace(/\s+/g,' ')));
  // craft missing (C key) from far away

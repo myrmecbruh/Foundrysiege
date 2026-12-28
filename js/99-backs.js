@@ -1,7 +1,7 @@
 // ---------- modules on the drones' backs ----------
 // [gospel] (user, Dec 25 to 27): drones carry modules on their backs, and those dictate what a drone does: armed ones fight, the others run from enemies. "Like Desynced, Modules should be the same cost and process and effect as when built in a frame. They are literally the same object."
 // So d.mods holds the same records as a frame's b.mods ({k, ghost, paid, got, wp, ...}, dk = which deck) and goes through the same code: Module tool > ghost > drones bring MOD[k].cost > modWeld with the Zapper > Disassemble gives the parts back. Numbers come from MOD, TUR.gun and 21-gaps.js, never from here.
-// Slot sizes [gospel] (user, Dec 28): a small one takes a module of 1 block, a medium one up to 4, a large one up to 8 (no drone has one yet). Every module may go on a drone if it fits, except power hookup, input and output [gospel] (Dec 28).
+// Slot sizes [gospel] (user, Dec 28): a small one takes a module of 1 block, a medium one up to 4, a large one up to 8 (no drone has one yet). Every module may go on a drone if it fits, except input and output [gospel] (Dec 28).
 // BK_AT: the decks per kind, [right, forward, up, half its width in metres, the most blocks it takes]; the Imp has none.
 // A frame's storage is what a drone has in its claws. One exception, Claude's: a gun keeps 20 rounds (d.mg), as many as the smallest frame holds.
 const BKS={small:1,medium:4,large:8},BK_AT={rover:[[0,-.2,.525,.17,BKS.small]],salam:[[0,-.24,.42,.175,BKS.small]],journ:[[0,.2,.485,.175,BKS.small],[0,-.2,.485,.175,BKS.small]],pig:[[0,-.09,.555,.27,BKS.medium]]};

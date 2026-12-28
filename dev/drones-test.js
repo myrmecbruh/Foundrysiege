@@ -10,7 +10,7 @@ const srv=http.createServer((q,r)=>{let u=decodeURIComponent(q.url.split('?')[0]
  const r=await pg.evaluate(()=>{window.__stop=1;document.getElementById('go').click();paused=true;const o={};
   // a bay on an empty tile (dx, dy) from the HQ, welded and powered
   window.mkBay=(dx,dy)=>{let x=Math.floor(hq.cx+dx),y=Math.floor(hq.cy+dy);let f=null;while(!f)f=place('fr1',x++,y,0,true);f.ghost=0;f.paid=1;f.hp=f.mhp;
-   f.mods.push({k:'power',vx:[[0,0,0]],face:2,ghost:0,paid:1,wp:1,p:0},{k:'bay',vx:SLAB.map(v=>[v[0],v[1],1]),face:-1,ghost:0,paid:1,wp:1,p:0});frameCalc(f);orderDirty=true;return f};
+   f.mods.push({k:'bay',vx:SLAB.map(v=>[v[0],v[1],1]),face:-1,ghost:0,paid:1,wp:1,p:0});frameCalc(f);orderDirty=true;return f};
   const run=(s,f)=>{let i=0;for(;i<s*30;i++){waveT=999;enemies=enemies.filter(e=>e.keep);step(1/30);if(f&&f())break}return i/30},bay=f=>f.mods.find(m=>m.k==='bay');
   P.x=(hq.cx-30)*S;P.z=hq.cy*S;LQ.L=[];enemies=[];for(let j=-14;j<=14;j++)for(let i=8;i<=24;i++)rock.set(Math.floor(hq.cy+j)*W+Math.floor(hq.cx+i),0);
   tier=1;const t0=mkBay(10,0);const e0=mk('fr1',t0.x,t0.y+3,0);frameInit(e0);e0.ghost=0;LB.all=false;o.tier=modFit(e0,'bay',SLAB.map(v=>[v[0],v[1],1]),-1);LB.all=true;tier=2;o.low=modFit(e0,'bay',SLAB,-1);o.fit=modFit(e0,'bay',SLAB.map(v=>[v[0],v[1],1]),-1);
@@ -28,7 +28,7 @@ const srv=http.createServer((q,r)=>{let u=decodeURIComponent(q.url.split('?')[0]
   // the player is quicker
   run(40,()=>m.dr.e>=1);lqDrop(hx,hy,4,time);run(1);P.x=LQ.L[0].x*S;P.z=LQ.L[0].y*S;pack={};run(2);o.quick=[pack.lm,m.dr.lm+m2.dr.lm];P.x=(hq.cx-30)*S;run(60,()=>m.dr.s==='dock'&&m2.dr.s==='dock');
   // no power: no charge, no start; then saved in the air, and the bay is lost with a load aboard
-  run(60,()=>m.dr.e>=1);m.dr.e=.5;f.mods[0].ko=1;frameCalc(f);pnetT=0;run(3);o.nopow=+m.dr.e.toFixed(3);f.mods[0].ko=0;frameCalc(f);pnetT=0;run(40,()=>m.dr.e>=1);
+  run(60,()=>m.dr.e>=1);m.dr.e=.5;const bn_=buildNets;buildNets=()=>{pnets=[];pnLinks=[]};pnetT=0;run(3);o.nopow=+m.dr.e.toFixed(3);buildNets=bn_;pnetT=0;run(40,()=>m.dr.e>=1);
   inv.lm=0;lqDrop(hx,hy,16,time);run(60,()=>m.dr.s==='give'&&m.dr.lm===8);const sv=JSON.stringify(svMake());o.panel=framePanel(f).includes('bringing it to the HQ');
   modGrind(f,m);run(.2);o.lost=[LQ.L.reduce((a,q)=>a+q.n,0)+m2.dr.lm+inv.lm,DR.L.length];
   svApply(JSON.parse(sv));run(.1);const a=DR.L.map(x=>x.m.dr.s+x.m.dr.lm).sort();run(120,()=>inv.lm>=16&&DR.L.every(x=>x.m.dr.s==='dock'));o.save=[DR.L.length,a,inv.lm,LQ.L.length];const c=svB(DR.L[0].b);o.sz=JSON.stringify(c).length;

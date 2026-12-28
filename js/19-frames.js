@@ -5,7 +5,6 @@ const FR={fr1:{L:1,H:1},fr2:{L:2,H:1},fr3:{L:3,H:1},fr4:{L:2,H:2},fr5:{L:1,H:2}}
 for(const k in FR){const f=FR[k];DEF[k]={n:'Frame 1×'+f.L+'×'+f.H,cost:{kit:f.L*f.H},hp:150*f.L*f.H,d:`Empty frame, ${2}×${2*f.L}×${2*f.H} slots. Fit modules into it from the Build menu, then weld them.`};FP[k]=[1,f.L];BH[k]=2*f.H;BIG[k]=1}
 const SLAB=[[0,0,0],[1,0,0],[0,1,0],[1,1,0]],CUBE=SLAB.concat(SLAB.map(v=>[v[0],v[1],1]));
 const MOD={
- power:{n:'Power hookup',v:[[0,0,0]],cost:{wire:2,fe:1},rule:'port',c:'#d9b23a',d:'Connects the frame to the power grid. Needed by every powered module.'},
  in:{n:'Input port',v:[[0,0,0]],cost:{fe:2},rule:'port',c:'#3f7fd0',d:'Accepts items from a belt on the side it faces, at its own height.'},
  out:{n:'Output port',v:[[0,0,0]],cost:{fe:2},rule:'port',c:'#e8a030',d:'Pushes products onto a belt on the side it faces. The belt starts at its own height.'},
  store:{n:'Storage bay',v:SLAB,cost:{fe:4},c:'#7a8494',d:'+200 item storage.'},
@@ -16,7 +15,7 @@ const MOD={
  drawer:{n:'Drawer',v:[[0,0,0],[1,0,0]],cost:{motor:1,fe:2},pow:4,c:'#b0703a',d:'Copper plates to wire, 60 wire/min.'},
  fan:{n:'Fan',v:[[0,0,0],[1,0,0],[0,0,1],[1,0,1]],cost:{motor:1,fe:2},rule:'fan',pow:2,c:'#9fb0c0',d:'Cools the furnace or generator it touches. Outer face, facing out sideways or up, never down.'},
  gun:{n:'Gun mount',v:SLAB,cost:{motor:1,gear:2,arm:2},rule:'top',pow:4,c:'#454a52',d:'Turret. Top layer with nothing above. Rises out of the frame when loaded and enemies come near. Fires ammo from storage: 45 damage a shot, 150 shots a minute, 30 m reach. Walls, machines and rock block its shots, so mount it high.'},
- gencore:{n:'Generator core',v:CUBE,cost:{motor:1,wire:4,arm:4},pol:5,c:'#6a5a4a',d:'Burns 15 coal/min for 40 MW and gets hot: a fan or a water jacket must touch it. Resin fuel lasts twice as long and makes half the pollution; an ember core burns 10 minutes for 120 MW without smoke. Needs a power hookup to export.'},
+ gencore:{n:'Generator core',v:CUBE,cost:{motor:1,wire:4,arm:4},pol:5,c:'#6a5a4a',d:'Burns 15 coal/min for 40 MW and gets hot: a fan or a water jacket must touch it. Resin fuel lasts twice as long and makes half the pollution; an ember core burns 10 minutes for 120 MW without smoke. A cable takes its power to the nearest relay or the HQ.'},
  speed:{n:'Speed motor',v:[[0,0,0],[0,1,0]],cost:{motor:1,wire:2},pow:5,tier:2,c:'#4f7fb0',d:'+50% speed for the work module it touches.'}};
 const MODS=Object.keys(MOD),WORK={drill:1,furnace:1,press:1,drawer:1,gencore:1,gun:1};
 // all distinct orientations of each shape (24 rotations, deduped)
@@ -47,11 +46,11 @@ function canon(b,u,v,z){const[nx,ny]=fdim(b);switch(b.d){case 0:return[v,u,z];ca
 const cdir=(b,c)=>c==='front'?b.d:c==='back'?(b.d+2)%4:c==='right'?(b.d+1)%4:(b.d+3)%4;
 // presets: frame shape + module layout in canonical coords
 const PRESET={
- miner:{fr:'fr1',m:[['drill',[[0,0,0],[1,0,0],[0,1,0],[1,1,0]]],['power',[[0,0,1]],'back'],['out',[[1,1,1]],'front']]},
- turret:{fr:'fr1',m:[['in',[[0,0,0]],'back'],['power',[[1,0,0]],'back'],['armor',[[0,1,0],[1,1,0]]],['gun',[[0,0,1],[1,0,1],[0,1,1],[1,1,1]]]]},
- smelter:{fr:'fr3',m:[['in',[[0,0,0]],'back'],['power',[[1,0,0]],'back'],['furnace',[[0,1,0],[1,1,0],[0,2,0],[1,2,0],[0,1,1],[1,1,1],[0,2,1],[1,2,1]]],['fan',[[1,3,0],[1,4,0],[1,3,1],[1,4,1]]],['out',[[0,5,0]],'front']]},
- gen:{fr:'fr3',m:[['in',[[0,0,0]],'back'],['power',[[1,0,0]],'back'],['gencore',[[0,1,0],[1,1,0],[0,2,0],[1,2,0],[0,1,1],[1,1,1],[0,2,1],[1,2,1]]],['fan',[[1,3,0],[1,4,0],[1,3,1],[1,4,1]]]]},
- press:{fr:'fr2',m:[['in',[[0,0,0]],'back'],['power',[[1,0,0]],'back'],['press',[[0,1,0],[0,2,0],[0,3,0],[1,2,0]]],['drawer',[[0,1,1],[0,2,1]]],['out',[[1,3,0]],'front']]}};
+ miner:{fr:'fr1',m:[['drill',[[0,0,0],[1,0,0],[0,1,0],[1,1,0]]],['out',[[1,1,1]],'front']]},
+ turret:{fr:'fr1',m:[['in',[[0,0,0]],'back'],['armor',[[0,1,0],[1,1,0]]],['gun',[[0,0,1],[1,0,1],[0,1,1],[1,1,1]]]]},
+ smelter:{fr:'fr3',m:[['in',[[0,0,0]],'back'],['furnace',[[0,1,0],[1,1,0],[0,2,0],[1,2,0],[0,1,1],[1,1,1],[0,2,1],[1,2,1]]],['fan',[[1,3,0],[1,4,0],[1,3,1],[1,4,1]]],['out',[[0,5,0]],'front']]},
+ gen:{fr:'fr3',m:[['in',[[0,0,0]],'back'],['gencore',[[0,1,0],[1,1,0],[0,2,0],[1,2,0],[0,1,1],[1,1,1],[0,2,1],[1,2,1]]],['fan',[[1,3,0],[1,4,0],[1,3,1],[1,4,1]]]]},
+ press:{fr:'fr2',m:[['in',[[0,0,0]],'back'],['press',[[0,1,0],[0,2,0],[0,3,0],[1,2,0]]],['drawer',[[0,1,1],[0,2,1]]],['out',[[1,3,0]],'front']]}};
 DEF.press={n:'Parts press',cost:{kit:2},hp:300,d:'Preset: 1×2×1 frame with press + drawer: plates to rods, gears or armour, and copper to wire.'};FP.press=[1,2];BIG.press=1;/* goes down as a ghost like every machine, so its parts are paid once, while welding */
 for(const t in PRESET){const p=PRESET[t];FP[t]=FP[p.fr];BH[t]=BH[p.fr];const c=Object.assign({},DEF[p.fr].cost);for(const[k]of p.m)for(const i in MOD[k].cost)c[i]=(c[i]||0)+MOD[k].cost[i];DEF[t].cost=c;DEF[t].d=`Preset: ${DEF[p.fr].n} frame with `+p.m.map(m=>MOD[m[0]].n.toLowerCase()).join(', ')+'. Place it, then weld the frame and each module with the Zapper.'}
 // make a frame building (from a frame tool or a preset)
@@ -59,7 +58,7 @@ function frameInit(b,preset){b.mods=[];b.st={};b.fin='any';b.fout='any';b.pr='ro
  if(preset){const P_=PRESET[preset];b.preset=preset;for(const[k,cv,cd]of P_.m){const vx=cv.map(c=>canon(b,c[0],c[1],c[2]));b.mods.push({k,vx,face:cd?cdir(b,cd):(k==='fan'?fanFace(b,vx):-1),ghost:1,paid:0,wp:0,p:0})}}
  frameCalc(b)}
 function frameCalc(b){const built=b.mods.filter(m=>!m.ghost&&!m.ko),touch=(a,c)=>a.vx.some(v=>c.vx.some(w=>Math.abs(v[0]-w[0])+Math.abs(v[1]-w[1])+Math.abs(v[2]-w[2])===1));
- const F={power:built.some(m=>m.k==='power'),ins:built.filter(m=>m.k==='in'),outs:built.filter(m=>m.k==='out'),cap:20+200*built.filter(m=>m.k==='store').length,work:[]};
+ const F={power:true,ins:built.filter(m=>m.k==='in'),outs:built.filter(m=>m.k==='out'),cap:20+200*built.filter(m=>m.k==='store').length,work:[]};
  for(const m of built)if(WORK[m.k]){let mult=1;if(built.some(s=>s.k==='speed'&&touch(s,m)))mult*=1.5;m.mult=mult;F.work.push(m)}
  F.prod=new Set();for(const m of F.work){if(m.k==='drill'){F.prod.add('io').add('co').add('coal');for(const v of m.vx){const o=ore.get((b.y+(v[1]>>1))*W+b.x+(v[0]>>1));if(o)F.prod.add(o.t)}}if(m.k==='furnace'){if(FURN[b.fu])F.prod.add(b.fu);else F.prod.add('fe').add('cu')}if(m.k==='press')F.prod.add('rod').add('gear').add('arm');if(m.k==='drawer')F.prod.add('wire')}
  const base=DEF[b.t].hp;b.mhp=base;if(!b.ghost)b.hp=Math.min(b.hp,b.mhp);b.fx=F}
@@ -117,7 +116,7 @@ function frameRay(){const o=eye(),f=fwd();let best=null;
   best={b,t:t0,hit,edge,anchor:hit?prev:last}}
  return best}
 // ---------- Frame tool and Module tool ----------
-let frShape='fr1',modK='power',modRot=0,modAim=null;const FRS=Object.keys(FR);
+let frShape='fr1',modK='drill',modRot=0,modAim=null;const FRS=Object.keys(FR);
 function modCandidate(){const r=frameRay();if(!r||!r.anchor||r.b.ghost)return r?{b:r.b,hit:r.hit,err:r.b.ghost?'Weld the frame first':'Aim at an empty slot'}:null;
  const ors=MOD[modK].or,o=ors[modRot%ors.length];let firstErr=null;
  for(const anchorV of o){const vx=o.map(v=>[v[0]-anchorV[0]+r.anchor[0],v[1]-anchorV[1]+r.anchor[1],v[2]-anchorV[2]+r.anchor[2]]);

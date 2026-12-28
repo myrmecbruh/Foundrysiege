@@ -10,7 +10,8 @@ function bpRegister(bp){const t=bpKey(bp.id),fr=bp.fr;PRESET[t]={fr,m:bp.m,bp:1,
 function bpUnregister(id){const t=bpKey(id);delete PRESET[t];delete DEF[t];delete FP[t];delete BH[t];delete BIG[t]}
 function bpSave(){try{localStorage.setItem('fs-bp',JSON.stringify(BPS))}catch(e){}}
 function bpLoad(){let a=[];try{a=JSON.parse(localStorage.getItem('fs-bp')||'[]')}catch(e){}
- BPS=(Array.isArray(a)?a:[]).filter(b=>b&&FR[b.fr]&&Array.isArray(b.m)&&b.m.every(m=>MOD[m[0]]&&Array.isArray(m[1])));for(const b of BPS)bpRegister(b);bpCur=BPS.length?BPS[0].id:null}
+ for(const b of Array.isArray(a)?a:[])if(b&&Array.isArray(b.m))b.m=b.m.filter(m=>m&&m[0]!=='power'); // power hookups, gone since v3.21
+ BPS=(Array.isArray(a)?a:[]).filter(b=>b&&FR[b.fr]&&Array.isArray(b.m)&&b.m.length&&b.m.every(m=>MOD[m[0]]&&Array.isArray(m[1])));for(const b of BPS)bpRegister(b);bpCur=BPS.length?BPS[0].id:null}
 // blueprints saved before a module changed shape (e.g. the assembler's old block-and-column arm) get that module refitted in its new shape,
 // as close to where it was as the frame allows, so every module can show its Blender model (v1.65). Returns true if anything changed.
 // runs once every script has loaded, because module shapes are finalised in later files
