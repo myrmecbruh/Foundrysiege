@@ -1,7 +1,7 @@
-"""The tier 3 ground drones in the game (user's picks, Dec 28: Porter A, Ram B, Mule C, Golem B, Pilot A, Tinker C, Overseer B; claws: shutters, "Just do D"). One set of pictures for all seven, fewer sides. Built from tier3t.py with the low poly helpers of tier2_game.py.
+"""The tier 3 ground drones in the game (user's picks, Dec 28: Porter A, Ram B, Mule C, Golem B, Pilot A, Tinker C, Overseer B; claws: shutters, "Just do D"). Two sets of pictures, fewer sides: looks=T holds Porter, Ram, Mule and what all share, looks=U the Golem, Pilot, Tinker and Overseer. Built from tier3t.py with the low poly helpers of tier2_game.py.
 Pieces: oneb (Porter), twob (Ram), mfront, mcart, mlink (the Mule's first cart, the others, a coupling), gbody, gthigh, gshin (joint at 0, along +y), gfoot, pbody, tbody, tring (the Tinker's toothed ring with its tools, middle at 0), tfork (its middle above the wheel's), obody;
 wheels wpor wmul wpil wtin wove (hub outward along +x); rlink (one tread link, outward +z); shut (a closed shutter, outward +z), blade (one of its six, hinge at 0), hose (.2 m of tentacle along +y). The claws are the Imp's.
-<body>far: all of it but the wheels, for far away; <wheel>f their wheels. Joints and mounts are printed as RES T3. Baked by drone_bake.py with designs=tier3_game.py looks=T. whole=por (ram mul gol pil tin ove) st=i gives one put together."""
+<body>far: all of it but the wheels, for far away; <wheel>f their wheels. Joints and mounts are printed as RES T3. Baked by drone_bake.py with designs=tier3_game.py looks=T, then U (mm=FRACTION). whole=por (ram mul gol pil tin ove) st=i gives one put together."""
 _g = open(os.path.join(ROOT, 'drone/scripts/tier2_game.py'), encoding='utf-8').read(); exec(compile(_g.split('jou = jou_a')[0], 'tier2_game_load', 'exec'), globals()); _l, _r = _L, _R
 _t = open(os.path.join(ROOT, 'drone/scripts/tier3t.py'), encoding='utf-8').read(); exec(compile(_t.split("\nFAMS = opt")[0], 'tier3t_head', 'exec'), globals()); _L, _R = _l, _r; _mix, _ring, _horn3 = mixs, ring, horn
 exec(compile('jou = jou_a'+_g.split('jou = jou_a')[1].split('\nsfront = ')[0], 'tier2_game_low', 'exec'), globals()); _wheel = wheel
@@ -174,11 +174,11 @@ def whole(n, st):
 def slim(t): bmesh.ops.transform(t.bm, matrix=Mx.Diagonal((.95, 1, 1, 1)), verts=t.bm.verts); return t
 
 
-LOOKS = ['T']; W_ = opt.get('whole')
+LOOKS = [opt.get('looks', 'T')]; W_ = opt.get('whole')
 if W_: ITEMS = [n+q for n in W_.split(',') for q in opt.get('st', 'i')]; [(CON.__setitem__(i, (lambda n, q: lambda: shade(part('m', whole(n, q))))(i[:3], i[3])), RIG.__setitem__(i, lambda a, b, t: None)) for i in ITEMS]
 else:
     FN_ = dict(BODY, mlink=mlink, gthigh=gthigh, gshin=gshin, gfoot=gfoot, tring=tring, tfork=tfork, rlink=lambda: slim(plink()), shut=shut, blade=blade, hose=hose, **{k: (lambda a: lambda: _wheel(*a, 26, 16))(a) for k, a in WH.items()}, **{k+'f': (lambda a: lambda: _wheel(*a, 12, 0))(a) for k, a in WH.items()})
-    FF = [k+'far' for k in BODY]; ITEMS = [*FN_, *FF]
+    FF = [k+'far' for k in BODY]; SET_T = 'oneb twob mfront mcart mlink rlink shut blade hose wpor wmul wporf wmulf onebfar twobfar mfrontfar mcartfar'.split(); ITEMS = [k for k in [*FN_, *FF] if (k in SET_T) == (LOOKS[0] == 'T')]; FN_ = {k: f for k, f in FN_.items() if k in ITEMS}; FF = [k for k in FF if k in ITEMS]
     for i_ in ITEMS: RIG[i_] = lambda a, b, t: None
     for i_ in FN_: CON[i_] = (lambda f: lambda: shade(part('m', f())))(FN_[i_])
     for i_ in FF: CON[i_] = (lambda q: lambda: thin(shade(part('m', far(q))), .2))(i_[:-3])
