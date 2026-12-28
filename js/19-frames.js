@@ -2,7 +2,7 @@
 // A frame is 1 tile (2 m) wide, L tiles long, H cubes tall; each 2 m cube = 2x2x2 slots of 1 m.
 // Module voxels are stored in world-aligned slot coords (ix along x, iy along y, iz up) relative to the frame's corner.
 const FR={fr1:{L:1,H:1},fr2:{L:2,H:1},fr3:{L:3,H:1},fr4:{L:2,H:2},fr5:{L:1,H:2}};
-for(const k in FR){const f=FR[k];DEF[k]={n:'Frame 1×'+f.L+'×'+f.H,cost:{kit:f.L*f.H},hp:150*f.L*f.H,d:`Empty frame, ${2}×${2*f.L}×${2*f.H} slots. Fit modules into it with the Module tool, then weld them.`};FP[k]=[1,f.L];BH[k]=2*f.H;BIG[k]=1}
+for(const k in FR){const f=FR[k];DEF[k]={n:'Frame 1×'+f.L+'×'+f.H,cost:{kit:f.L*f.H},hp:150*f.L*f.H,d:`Empty frame, ${2}×${2*f.L}×${2*f.H} slots. Fit modules into it from the Build menu, then weld them.`};FP[k]=[1,f.L];BH[k]=2*f.H;BIG[k]=1}
 const SLAB=[[0,0,0],[1,0,0],[0,1,0],[1,1,0]],CUBE=SLAB.concat(SLAB.map(v=>[v[0],v[1],1]));
 const MOD={
  power:{n:'Power hookup',v:[[0,0,0]],cost:{wire:2,fe:1},rule:'port',c:'#d9b23a',d:'Connects the frame to the power grid. Needed by every powered module.'},
@@ -148,11 +148,11 @@ function modPreview(){if(!started)return;const c=modCandidate();modAim=c;if(!c||
 // ---------- toolbar: Frame and Module tools ----------
 function mkTool(lbl,onclick){const b=document.createElement('button');b.className='tb';b.innerHTML=`<canvas width="56" height="56"></canvas><div>${lbl}</div><div class="k"></div>`;b.onclick=onclick;bar.insertBefore(b,tbs.miner);return b}
 const frBtn=mkTool('Frame',()=>{if(FR[tool])frShape=FRS[(FRS.indexOf(frShape)+1)%FRS.length];setTool(frShape)});
-const modBtn=mkTool('Module',()=>{setTool('module');bmToggle()});
+const modBtn=mkTool('Module',()=>bmToggle()); // the build menu; what you pick there is the tool
 const _setTool=setTool;setTool=function(t){if(t==='module'){tool='module';actUp();for(const k in tbs)tbs[k].classList.remove('on');sel=null;$('act').textContent='FIT';$('act').classList.remove('sm')}else _setTool(t);frBtn.classList.toggle('on',!!FR[t]);modBtn.classList.toggle('on',t==='module');
  frBtn.querySelector('.k').innerHTML=FR[t]||tool===frShape?DEF[frShape].n.replace('Frame ',''):'';modBtn.querySelector('.k').innerHTML=MOD[modK].n.split(' ')[0];
- if(FR[t])$('hint').innerHTML=`${DEF[t].n} — ${costStr(DEF[t].cost)} · ${isTouch()?'tap Frame again for the other shapes':KL('e')+' or '+KL('2')+' takes the next shape'}. ${DEF[t].d}`;
- if(t==='module'){const M=MOD[modK];$('hint').innerHTML=`${M.n} — ${costStr(M.cost)} · ${M.d} Aim into a frame${typeof BKM!=='undefined'&&BKM[modK]?' or at a drone':''} and click to place, then weld it with the Zapper. ${KL('r')} turns · ${isTouch()?'tap Module again':KL('3')+' or '+KL('b')} opens the build menu · ${KL('e')} next in its family.`}};
+ if(FR[t])$('hint').innerHTML=`${DEF[t].n} — ${costStr(DEF[t].cost)} · ${isTouch()?'<b>Change</b> has the other shapes':KL('e')+' or '+KL('2')+' takes the next shape'}. ${DEF[t].d}`;
+ if(t==='module'){const M=MOD[modK];$('hint').innerHTML=`${M.n} — ${costStr(M.cost)} · ${M.d} Aim into a frame${typeof BKM!=='undefined'&&BKM[modK]?' or at a drone':''} and click to place, then weld it with the Zapper. ${KL('r')} turns · ${isTouch()?'<b>Change</b>':KL('3')+' or '+KL('b')} opens the build menu · ${KL('e')} next in its family.`}};
 addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;const k=e.key.toLowerCase();if(k==='e'&&FR[tool]){frShape=FRS[(FRS.indexOf(frShape)+1)%FRS.length];setTool(frShape)}if(k==='e'&&tool==='module')bmNext()});
 const _rotate=rotate;rotate=function(){if(tool==='module'){modTurn('yaw');return}_rotate()};
 const _rotBld=rotBld;rotBld=function(b){if(b&&b.mods&&b.mods.length){toast('Disassemble the modules before rotating a frame',1);return}_rotBld(b)};
@@ -161,7 +161,7 @@ const _rotBld=rotBld;rotBld=function(b){if(b&&b.mods&&b.mods.length){toast('Disa
 const portItems=b=>[...new Set([...Object.keys(b.st),...frameUses(b),...b.fx.prod,b.fin,b.fout])].filter(k=>IT[k]&&!['io','co','coal','fe','cu','am','rod','gear','wire'].includes(k));
 function framePanel(b){const F=b.fx,L=t=>`<div class="lbl">${t}</div>`;let h='';
  if(b.ghost)return L('Ghost frame: weld it with the Zapper, then fit and weld modules.');
- h+=`<div>${F.power?ic('pow')+' powered':'<span style="color:#ff6b5a">No power hookup</span>'} · storage ${stN(b)}/${F.cap}</div>`;
+ h+=`<div>Storage ${stN(b)}/${F.cap}</div>`; // power and everything that stops it: the strip on top (vmWhy)
  h+=`<div>${Object.keys(b.st).length?Object.keys(b.st).map(k=>`<span class="cst">${ic(k)}${b.st[k]}</span>`).join(''):'empty'}</div>`;
  h+=L('Modules')+b.mods.map(m=>`<div>${m.ghost?'◌ ':m.ko?'✖ ':m.on?'● ':'○ '}${MOD[m.k].n}${m.lift?' with lift':''}${m.ghost?' (weld it)':m.ko?' <span style="color:#ff6b5a">knocked out — weld to repair</span>':m.hp!==undefined&&m.hp<modMax(m)?' '+Math.round(m.hp/modMax(m)*100)+'%':''}${m.mult&&Math.abs(m.mult-1)>.004&&!m.ghost?' ×'+ +m.mult.toFixed(2):''}</div>`).join('');
  if(b.mods.some(m=>m.k==='press'&&!m.ghost))h+=L('Press makes')+seg('pr',[['rod',ic('rod')+' Rods'],['gear',ic('gear')+' Gears'],['arm',ic('arm')+' Armour']],b.pr);

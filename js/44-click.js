@@ -19,7 +19,7 @@ function ghostOwed(b){const need={};if(b.ghost&&!b.paid&&b.cost)for(const i in b
 function clickExtra(b){if(b===hq||!isGhost(b))return'';const need=ghostOwed(b),ks=Object.keys(need),L=t=>`<div class="lbl">${t}</div>`;
  let h=L('Crafting for this ghost');
  h+=ks.length?`<div>${ks.map(k=>{const have=(pack[k]||0)+(nearHQ()?inv[k]||0:0);return`<span class="cst" style="color:${have>=need[k]?'#7fe08a':'#ffb26b'}">${ic(k)}${Math.min(have,need[k])}/${need[k]}</span>`}).join('')}</div><div class="row"><button data-a="craftg">Craft its parts</button></div>`:'<div>All parts are here: zap it to finish.</div>';
- return h+hqPanel()}
+ return h+'<div data-hq>'+hqPanel()+'</div>'}
 $('info').addEventListener('click',e=>{const bt=e.target.closest('button');if(!bt)return;const a=bt.dataset.a;
  if(a==='close'){sel=null;lastInfo='';renderInfo()}else if(a==='craftg'&&sel){const n=ghostOwed(sel);if(Object.keys(n).length)queueFor(n);lastInfo=''}});
 // the panel closes when you walk away from what it shows
