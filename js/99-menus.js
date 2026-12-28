@@ -76,3 +76,13 @@ $('info').addEventListener('click',e=>{const b=e.target.closest('[data-mt]');if(
  omEl.addEventListener('click',e=>{const b=e.target.closest('[data-sp]');if(!b)return;speed=+b.dataset.sp;$('bS').textContent=speed+'x';for(const x of b.parentNode.querySelectorAll('button')){const on=x===b;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on)}})}
 {const _n=newGame;newGame=function(){muPop('');return _n.apply(this,arguments)}}
 tgFace();vmUI();ohUI();
+
+// ---------- a flash on every button that took a click ----------
+// [gospel] (user, Dec 28): "add button flashes to tell player click was successful". Look and length are [slop].
+// It lies over the button instead of in it: panels redraw their buttons and menus close on the click. On <html>, outside the page that is turned on upright phones. The held buttons (fire, jump) stay out
+const BFL={n:0,syn:null,t:0};
+addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.target.closest('button,.tb,label.ck');if(!b||b.disabled||b.closest('#act,#jmp,#jump'))return;const r=b.getBoundingClientRect(),n=performance.now();
+ // the workbench answers on press with a made-up click; the real one that follows is the same press
+ if(!e.isTrusted){if(!r.width)return;BFL.syn=b.textContent;BFL.t=n}else{const s=BFL.syn===b.textContent&&n-BFL.t<1500;BFL.syn=null;if(s)return}
+ if(!r.width||typeof b.animate!=='function')return;const f=document.createElement('i');f.className='bfl';f.style.cssText=`left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;border-radius:${getComputedStyle(b).borderRadius}`;document.documentElement.append(f);BFL.n++;
+ const a=f.animate([{opacity:1},{opacity:.8,offset:.25},{opacity:0}],{duration:320,easing:'ease-out'});a.onfinish=a.oncancel=()=>f.remove()},true);

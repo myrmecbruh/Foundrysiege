@@ -61,7 +61,9 @@ addEventListener('pointerover',e=>{if(e.pointerType!=='mouse'||!e.target.closest
 let acTick=0;addEventListener('input',e=>{if(e.target.type!=='range'||e.target.closest('#mix'))return;const n=acNow();if(n-acTick>.05){acTick=n;ui('u_tick',{rate:.85+.4*((+e.target.value-(+e.target.min||0))/((+e.target.max||100)-(+e.target.min||0)||1))})}},true);
 $('bS').addEventListener('click',()=>ui('u_speed',{rate:.85+speed*.12}));
 // a new shift (15-loop.js starts it): everything watched begins afresh
-function acNew(){if(!started||AC.hq===hq)return;AC.hq=hq;AC.startT=AC.uiT=acNow();AC.px=P.x;AC.pz=P.z;AC.dead=false;AC.ground=true;AC.run=AC.air=0;AC.wasP=paused;AC.sel=null;AC.t=acNow();if(!snd('u_start'))SND.want='u_start'}
-function acMenus(){acNew();if(started&&paused!==AC.wasP){if(AC.wasP!==undefined)ui(paused?'u_pause':'u_resume');AC.wasP=paused}
+function acNew(){if(!started||AC.hq===hq)return;AC.hq=hq;AC.startT=AC.uiT=acNow();AC.px=P.x;AC.pz=P.z;AC.dead=false;AC.ground=true;AC.run=AC.air=0;AC.wasP=paused;AC.sel=null;AC.t=acNow();AC.st=1}
+// the start sounds when you take over: after the opening, if there is one
+function acStart(){if(!AC.st||typeof SHP!=='undefined'&&SHP.fly&&SHP.fly.intro)return;AC.st=0;AC.startT=AC.uiT=acNow();if(!snd('u_start'))SND.want='u_start'}
+function acMenus(){acNew();acStart();if(started&&paused!==AC.wasP){if(AC.wasP!==undefined)ui(paused?'u_pause':'u_resume');AC.wasP=paused}
  const s=typeof sel!=='undefined'&&sel&&!sel.dead?sel:null;if(s!==AC.sel){if(started&&!over){if(s)ui('u_pan_open');else ui('u_pan_shut')}AC.sel=s}}
 const _acRender=render;render=function(T,rdt){_acRender(T,rdt);if(!SND.ctx||!grid)return;try{acMenus();if(started&&!over){acPack();if(!paused)acBody();else AC.t=acNow()}else{sndLoop('low','p_low',false);acStill()}}catch(e){AC.err=e.message}};
