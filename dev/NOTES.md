@@ -2,7 +2,7 @@
 
 Artifact slug fc47b8e4-19d6-4bed-af27-534911be4e1f. Bump the version in index.html (welcome card) on every publish. Standing approval to republish.
 
-## v3.12: phone memory (user's iPhone reloaded a few seconds after the opening)
+## v3.13: phone memory (user's iPhone reloaded a few seconds after the opening)
 - Cause, measured on an emulated iPhone 13: all held back pictures loaded within 13 s of the opening's end: pictures 529 to 1143 MB, everything 1121 to 1842 MB. Now about 970 MB in play.
 - On phones every `txSet` is lazy: stored in TXL.j, fetched by txWant when txOK or txDraw first asks for it. So always ask `txOK(key)` before using TXR.tex[key]; a set that uses another set's pictures must say so in TXL.of (as js/99-popup.js does).
 - Close every ImageBitmap after its upload (`b.close()`). Large colour pictures are 768 or 1024 on phones, normals and spec 512.
@@ -1302,3 +1302,7 @@ Every picture was checked for normal and shine maps; the gaps worth filling are 
 - Which kinds work on a drone at all stays BKM. Don't add kinds without asking the user.
 - Drones saved with a module that no longer fits lose it on loading; its parts go to the HQ.
 - Tests: dev/backs-test.js, dev/welder-test.js (its drone is a Pig now).
+
+## Cleaner pictures for the Small Battery and Mender (v3.12)
+Picked by the user from old, current and touch-up side by side. models/welder/scripts/weld_bake.py now bakes without Blender's margin and adds its own (`edge`): with several objects in one picture, the margin of one part was painted over the islands of the part before it (red specks on the Mender's foot). Bake with res=1536 mar=.002.
+- [gospel] (user, Dec 28): "Clear stuff like this with me first next time". Refits and touch-ups of models are shown before release too.
