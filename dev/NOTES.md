@@ -1338,7 +1338,7 @@ Picked by the user from old, current and touch-up side by side. models/welder/sc
 - Looks only, worked out in every browser by itself: nothing goes over the net.
 - Test and pictures: node dev/tracks-test.js . [prefix] [check,soil,sap,shell,quartz,salt,lode,ember,path,dust,player]; PHONE=1 for the phones' ground.
 
-## Power cables as a tree, no hookups (v3.18)
+## Power cables as a tree, no hookups (v3.19)
 [gospel] (user, Dec 28): "Remove power hookups from the game. Cables should now run from the Hammer or nearest Relay to the closest upper corner of frames needing power ... a branching tree of power cables from sources of power to the consuming frames being the 'leaves'." "Hammer" is read as the Anvil, the HQ. Reach is unchanged: HQ 34 m, relay 12 m (24 with a power cell).
 - buildNets (js/21-gaps.js): the HQ and the relays are joined by the shortest cables without rings; every frame with a module that takes or gives power (pwNeeds, pwLeaf) hangs on the nearest one. Frames conduct nothing, so a frame no longer passes power to its neighbour or from relay to relay. A new module that needs power needs `pow` above 0, or a place in pwNeeds.
 - F.power is always true now; b.npf > 0 says whether a frame has power.

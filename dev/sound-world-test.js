@@ -36,7 +36,7 @@ const J={
   await heard('hover','u_hover',()=>$('bP').dispatchEvent(new PointerEvent('pointerover',{bubbles:true,pointerType:'mouse'})));ok('no script errors',!AC.err,AC.err);return out},
  works:async()=>{tutEnd('skip');nests.length=0;const at=(b)=>{P.x=b.cx*S;P.z=(b.y-1)*S;P.y=0;P.hp=100};const keep=[];
   const mk_=(t)=>{let x,y;do[x,y]=free(...(FP[t]||[2,2]));while(canPlace(t,x,y,0));const b=done(put_(t,x,y));keep.push(b);at(b);return b};
-  const sm=mk_('smelter');await wait(400);sm.st.io=30;await loop('furnace','m_furnace',900);await loop('fan','m_fan',100);await loop('power hum','m_hum',100);await wait(1300);ok('large machine starts',SND.log.includes('m_start_l'),SND.log.join(' '));
+  const sm=mk_('smelter');await wait(400);sm.st.io=30;await loop('furnace','m_furnace',900);await loop('fan','m_fan',100);await ev(()=>mk_('pole'));await loop('power hum','m_hum',100);await wait(1300);ok('large machine starts',SND.log.includes('m_start_l'),SND.log.join(' '));
   await heard('switched off','m_off',()=>setOpt(sm,'off',1),400);await heard('switched on','m_on',()=>setOpt(sm,'off',''),400);
   const pr=mk_('press');pr.st.fe=6;pr.st.cu=6;await loop('drawer','m_drawer',900);await heard('press stroke','m_press',()=>0,2600);
   const as=mk_('asm');for(const i in REC[0].in)as.st[i]=REC[0].in[i]*2;await wait(500);await heard('assembler arm','m_arm',()=>0,2600);

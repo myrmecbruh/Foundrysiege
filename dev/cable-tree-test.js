@@ -1,4 +1,4 @@
-// v3.18: power cables as a tree (HQ and generators > relays > frames), no hookups; games and blueprints from before
+// v3.19: power cables as a tree (HQ and generators > relays > frames), no hookups; games and blueprints from before
 // usage: node dev/cable-tree-test.js [game dir] [screenshot prefix]
 const {chromium}=require('playwright'),fs=require('fs'),path=require('path'),http=require('http');const dir=path.resolve(process.argv[2]||'.'),shot=process.argv[3];
 const T={'.html':'text/html','.js':'text/javascript','.css':'text/css','.webp':'image/webp','.jpg':'image/jpeg','.png':'image/png'};
@@ -11,7 +11,7 @@ const srv=http.createServer((q,r)=>{let u=q.url.split('?')[0];if(u==='/')u='/ind
   ck('no hookup left',!MOD.power&&!MODS.includes('power')&&!Object.values(PRESET).some(p=>p.m.some(m=>m[0]==='power')));
   ck('old blueprints lose theirs',BPS.length===1&&BPS[0].m.length===1&&BPS[0].m[0][0]==='press',BPS.map(q=>q.m.map(m=>m[0])));
   // the direction with the longest open strip from the HQ outwards
-  const H=[hq.cx,hq.cy],open=(x,y)=>!canPlace('fr1',x,y,0)&&!ore.get(y*W+x)&&!rock.get(y*W+x)&&!grid.get(y*W+x);let D=null,bn=-1;for(let k=0;k<4;k++)for(let o=-8;o<=8;o++){let n=0;for(let r=8;r<44;r++)for(let w=-1;w<=1;w++)if(open(...[Math.floor(H[0])+(DX[k]?DX[k]*r:o+w),Math.floor(H[1])+(DY[k]?DY[k]*r:o+w)]))n++;if(n>bn){bn=n;D=[k,o]}}
+  const H=[hq.cx,hq.cy],open=(x,y)=>!canPlace('fr1',x,y,0)&&!ore.get(y*W+x)&&!rock.get(y*W+x)&&!grid.get(y*W+x);let D=null,bn=-1;for(let k=0;k<4;k++)for(let o=-3;o<=3;o++){let n=0;for(let r=8;r<44;r++)for(let w=-1;w<=1;w++)if(open(...[Math.floor(H[0])+(DX[k]?DX[k]*r:o+w),Math.floor(H[1])+(DY[k]?DY[k]*r:o+w)]))n++;if(n>bn){bn=n;D=[k,o]}}
   const at=(r,w=0)=>[Math.floor(H[0])+(DX[D[0]]?DX[D[0]]*r:D[1]+w),Math.floor(H[1])+(DY[D[0]]?DY[D[0]]*r:D[1]+w)];
   const tick=()=>{for(let i=0;i<3;i++){pnetT=0;step(.02)}},put=(r,w,L,t='fr1')=>{const[x,y]=at(r,w),k=canPlace,p=plErr;let f;try{f=mk(t,x,y,0);frameInit(f,null)}finally{}f.ghost=0;f.paid=1;f.wp=1;f.hp=f.mhp;f.age0=0;for(const[m,v]of L)f.mods.push({k:m,vx:v,face:-1,ghost:0,paid:1,wp:1,p:0});frameCalc(f);blds.push(f);for(let j=0;j<f.fh;j++)for(let i=0;i<f.fw;i++)grid.set((f.y+j)*W+f.x+i,f);orderDirty=true;return f};
   const rl=[['relay',[[0,0,1]]]],dr=[['drawer',[[0,0,0],[1,0,0],[0,0,1]]]],pop=()=>{for(const o of blds.slice())if(o!==hq)destroy(o,true);tick()},up=f=>pnLinks.filter(([A,B])=>B.b===f||A.b===f),src=f=>{const q=up(f);return q.length===1?q[0].find(n=>n.b!==f):null};
@@ -32,7 +32,7 @@ const srv=http.createServer((q,r)=>{let u=q.url.split('?')[0];if(u==='/')u='/ind
   const g=put(32,0,[['gencore',MOD.gencore.v]],'fr1'),r2=put(35,0,rl),u=put(37,1,dr);g.fx.work[0].fuel=1e6;tick();ck('a generator feeds a relay, the relay a frame',g.npf>0&&r2.npf>0&&u.npf>0&&src(u)?.b===r2&&src(g)?.b===r2,[g.npf,r2.npf,u.npf]);const v=put(31,0,dr);tick();ck('without a relay in reach nothing is shared',up(v).every(l=>l.some(n=>n.b===r2)));pop();
   // no two sources of a ring, many relays: still a tree, and quick
   for(let i=0;i<60;i++)put(8+(i%20),(i/20|0)-1,rl);for(let i=0;i<150;i++)put(8+(i%30),2+(i/30|0),dr);const t0=performance.now();for(let i=0;i<20;i++)buildNets();const ms=(performance.now()-t0)/20;tick();ck('60 relays and 150 frames: a tree',pnLinks.length<=210&&pnLinks.length>150,[pnLinks.length,ms.toFixed(1)+' ms']);ck('worked out quickly',ms<25);pop();
-  // a game from before v3.18: hookups that passed power on
+  // a game from before v3.19: hookups that passed power on
   const hk=v=>({k:'power',vx:[v],face:0,ghost:0,paid:1,wp:1,p:0}),O=[put(15,0,dr),put(16,0,dr),put(17,0,dr),put(18,0,dr),put(19,0,dr),put(12,1,dr)];O.forEach(f=>f.mods.push(hk([1,1,1])));const far2=put(40,0,dr);far2.mods.push(hk([1,1,1]));
   const sv=JSON.parse(JSON.stringify(svMake()));const w0=inv.wire||0;
   svApply(sv);const at2=(r,w)=>{const[x,y]=at(r,w);return blds.find(b=>b.x===x&&b.y===y)},N=[at2(15,0),at2(16,0),at2(17,0),at2(18,0),at2(19,0),at2(12,1)];tick();

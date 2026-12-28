@@ -1,4 +1,4 @@
-// ---------- ghost colours, the look of a frame without power, and what older games had: power hookups (v3.18) ----------
+// ---------- ghost colours, the look of a frame without power, and what older games had: power hookups (v3.19) ----------
 // User, Dec 28: "Remove power hookups from the game." Cables come by themselves now (buildNets in 21-gaps.js). Until then every frame carried a module 'power'.
 // A built frame out of reach of the HQ and of every powered relay has an open plug with a blinking lamp on two corner posts; 69-power-range.js writes how far it is.
 // ---- ghosts wear the colour of their family (user, Dec 24: "color-code ghosts") ----
@@ -16,7 +16,7 @@ const PLGK={};try{if(gl&&TXR.P)setInit('plug',PLGM,PLGB64,PLGK,'open power plug'
 const ahBlink=b=>(time*1.4+(b.x*7+b.y*3)*.13)%1<.5; // each frame in its own beat
 const _ahCables=drawCables;drawCables=function(){_ahCables();if(!started||over)return;const L=ahScan();if(!L.length||!txOK('plug'))return;
  for(const{b,at}of L)if(!b.dead)for(const[x,y,u,w]of at)txPut(PLGK.plug,[DX[u],0,DY[u],DX[w],0,DY[w],0,1,0,x*S,1.52+(b.up||0),y*S],1,0,b.hit>0?.55:0,ahBlink(b)?3:0)};
-// ---- games and blueprints from before v3.18 ----
+// ---- games and blueprints from before v3.19 ----
 // svMods (78-save.js) puts the hookups it takes out of a saved frame into PW_OLD: [frame, its hookups]. Their parts go to the HQ.
 // Hookups also joined frames within 3 m of each other, and passed power on from one relay to the next. Where a machine would lose its power without that, the hookup it came through turns into a relay.
 function pwAdopt(){const old=PW_OLD.splice(0).filter(q=>blds.includes(q[0]));if(!old.length)return;let n=0,made=0;const gives=b=>b.mods.some(m=>(PW_GIVE[m.k]||m.k==='battery')&&!m.ghost&&!m.ko);

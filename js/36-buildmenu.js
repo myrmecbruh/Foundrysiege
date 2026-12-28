@@ -19,7 +19,7 @@ const BM_SUB={
  Defence:[['Turrets',['gun','flame','arc']],['Protection',['armor','harm','repair']]],
  Production:[['Raw materials',['drill','bed']],['Heat',['furnace','burn']],['Workshop',['press','drawer','arm']]]};
 function bmSubs(F){const D=BM_SUB[F.n];if(!D)return[['',F.k]];const o=D.map(([n,k])=>[n,k.filter(m=>F.k.includes(m))]).filter(g=>g[1].length),r=F.k.filter(k=>!D.some(g=>g[1].includes(k)));if(r.length)o.push(['More',r]);return o}
-const BM_ICON=FRS.concat('power',MODS.slice())/* the first cell held the power hookup, gone since v3.18 */,BM_COLS=8; // order of tx/icons.webp, made by dev/icons.mjs
+const BM_ICON=FRS.concat('power',MODS.slice())/* the first cell held the power hookup, gone since v3.19 */,BM_COLS=8; // order of tx/icons.webp, made by dev/icons.mjs
 const bmFamOf=k=>BM_FAM.findIndex(f=>f.k.includes(k));
 // step: what the number keys pick next: 0 a family, 1 a group, 2 a piece. sub: the group last looked at in each family
 let bm={open:false,lock:false,fam:1,sub:{},step:0,hov:null,relock:false};
