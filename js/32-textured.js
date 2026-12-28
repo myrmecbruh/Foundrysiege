@@ -3,7 +3,7 @@
 // the loading screen waits for every picture, and ghosts and placement previews are the same models, tinted and see-through.
 // Mesh space = slot space: x across, y along (front is the far y end), z up, 1 unit = one slot. Belts fill one 1 m lane.
 const TXR={R:{},on:true,done:false,pend:0,q:{},qg:{},P:null,vao:{},tex:{},ib:null,flat:null};
-const TXV={power:[[0,0,0]],relay:[[0,0,0]],battery:[[0,0,0],[0,0,1]],in:[[0,0,0]],out:[[0,0,0]],beacon:[[0,0,0]],sw:[[0,0,0]],repair:[[0,0,0],[0,0,1],[0,0,2]],speed:[[0,0,0],[0,1,0]],armor:[[0,0,0],[1,0,0]],
+const TXV={power:[[0,0,0]],relay:[[0,0,0]],battery:[[0,0,0],[0,0,1]],in:[[0,0,0]],out:[[0,0,0]],beacon:[[0,0,0]],sw:[[0,0,0]],repair:[[0,0,0],[0,0,1]],speed:[[0,0,0],[0,1,0]],armor:[[0,0,0],[1,0,0]],
  press:[[0,0,0],[0,1,0],[0,2,0],[1,1,0]],drawer:[[0,0,0],[1,0,0],[0,0,1]]};
 {const bx=(a,b,c,d,e,f)=>{const o=[];for(let z=e;z<f;z++)for(let y=c;y<d;y++)for(let x=a;x<b;x++)o.push([x,y,z]);return o};
  Object.assign(TXV,{gencore:bx(0,2,0,2,0,1).concat([[0,0,1],[0,1,1]]),store:bx(0,2,0,2,0,1),fan:bx(0,2,0,1,0,2),filter:bx(0,2,0,3,0,2),dish:bx(0,2,1,2,0,2).concat(bx(0,2,0,3,2,4)),gun:bx(0,2,0,2,0,1),arc:bx(0,2,0,3,0,1).concat([[1,0,1],[0,2,1]]),
