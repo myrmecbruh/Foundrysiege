@@ -30,6 +30,12 @@ Second round (user, Dec 26): the shape of the Droneworks was drawn by the user (
 
 `scripts/tier2_game.py` is the game version of the tier 2 drones (Salamander, Journeyman, Pig; looks from tier2.py and tier2b.py): bodies, wheels, a tread link, the two links every arm is made of, and simple versions for far away, all on one set of pictures. `run_all.py S` on the PC bakes, packs and finishes it with the three shadows. Results (out_S): js/99-tier2-data.js, tx/tier2_c/n/m.jpg (from drone_c/n/m.jpg), tx/fx_shade_salam/journ/pig.png. Their claws are the Imp's. tx/salam.webp and so on are walker_look.py's stills of `whole=s`, `j`, `p`. Drawn by js/99-tier2.js; pictures in the game: dev/tier2-shots.js.
 
-## Tier 3 on the ground (Dec 28, waiting for picks)
+## Tier 3 on the ground (Dec 28, picked)
 
 `scripts/tier3.py` holds three looks each of the Porter, Ram, Mule, Golem, Pilot, Tinker and Overseer, on the picker as `porter`, `ram`, `mule`, `golem`, `pilot`, `tinker`, `overseer` (pics-porter.json and so on). Not baked, not in the game. The modules on their backs are the game's own models: pass `set=` the path of battletech_chosen_set.blend (project files). `deck` draws a clamp deck for a small, medium or large slot (`SM`, `MD`, `LG` = half its width in dm: 1.75, 2.7, 3.7), `leg` a walking leg, `tread` a tread of any outline, `screw` a mud screw, `coil` a curled horn, `cog` an open gear, `tool` a thin service arm.
+
+Picked by the user (Dec 28): Porter A, Ram B, Mule C, Golem B, Pilot A, Tinker C, Overseer B.
+
+## Claws on retracting tentacles (Dec 28, waiting for a pick)
+
+User: "I think we need them to be on retracting tentacles that suck into the mounts when idle or holding. Show me 6 options on the mule". `scripts/tentacle.py` holds the six (A side ports, B top cups, C winches, D shutters, E cargo wells, F trumpets), each idle, holding and reaching; on the picker as `claw`.
