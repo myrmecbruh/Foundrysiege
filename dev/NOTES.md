@@ -9,6 +9,13 @@ Artifact slug fc47b8e4-19d6-4bed-af27-534911be4e1f. Bump the version in index.ht
 - RULES: a set can now vanish at any time between two frames. Ask txOK(key) / rgPics / dpReady every frame, never keep the textures themselves, and don't test TXR.tex.x directly unless x is in TX_KEEP. Pictures loaded in another way: MEM.add(id, get, free), free = null if they can only be made smaller. A sound can be missing: sndMake asks for it again.
 - MEM.base (260) stands for the program and the world; check with dev/phone-memory.js, which prints the budget too. Test: node dev/memory-test.js . | ?mem=600 forces a budget on any device; the Debug panel shows the count.
 
+## v3.19: opening, strike far away, camera that stands still, more dust
+- User, Dec 28: "waaaay more dustoff debris", "tentacle strike and hammer crash must happen way further away", "tentacle model picker" (picked `arm1` F), "pick a fixed angle for landing/tentacle swipe shot" (picked `cam1` A). `dust1` ticked. The "hammer ascension sidecar shot" (hamSide, HAM_CUT=null) is built but off: the user wants it changed first.
+- Landing part 36 s: blow at HAM_HIT 23.4, crash HAM_DOWN 7 s later, at the real wreck (hamAt). The strike is HAM_FAR 550 m out, HAM_SIDE beside the way to the wreck, so the fall crosses the picture.
+- hamCam: the camera from HAM_VIEW, moved up to .4 rad round the Anvil so no stone hides it. F.cam may hold a true height as third value. FARK (js/10-camera.js) = how far the picture reaches, 3000 in the opening, 450 else.
+- Arm shapes: models/hq/tide.py opt=A to F, live one is F: python3 tide.py js/99-tide-data.js opt=F.
+- Dust ages by performance.now (js/58-wrecks.js): stills made by stepping render() must step that clock too, or it never thins out.
+
 ## v3.13: phone memory (user's iPhone reloaded a few seconds after the opening)
 - Cause, measured on an emulated iPhone 13: all held back pictures loaded within 13 s of the opening's end: pictures 529 to 1143 MB, everything 1121 to 1842 MB. Now about 970 MB in play.
 - On phones every `txSet` is lazy: stored in TXL.j, fetched by txWant when txOK or txDraw first asks for it. So always ask `txOK(key)` before using TXR.tex[key]; a set that uses another set's pictures must say so in TXL.of (as js/99-popup.js does).
