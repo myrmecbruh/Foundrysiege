@@ -3,7 +3,7 @@ const {chromium}=require('playwright'),fs=require('fs'),path=require('path'),htt
 const T={'.html':'text/html','.js':'text/javascript','.css':'text/css','.webp':'image/webp'};
 const srv=http.createServer((q,r)=>{let u=q.url.split('?')[0];if(u==='/')u='/index.html';fs.readFile(path.join(dir,u),(e,d)=>{if(e){r.writeHead(404);r.end();return}r.writeHead(200,{'content-type':T[path.extname(u)]||'text/plain'});r.end(d)})}).listen(0,async()=>{
  const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});const pg=await b.newPage({viewport:{width:900,height:600}});const errs=[];pg.on('pageerror',e=>errs.push(e.stack.split('\n').slice(0,3).join('|')));pg.on('console',m=>{if(m.type()==='error')errs.push(m.text())});
- await pg.goto(`http://localhost:${srv.address().port}/?all&built`);await pg.waitForTimeout(500);await pg.evaluate(()=>localStorage.setItem('fs-tut','skip'));await pg.click('#go');await pg.waitForTimeout(500);
+ pg.setDefaultTimeout(120000);await pg.goto(`http://localhost:${srv.address().port}/?all&built`);await pg.waitForTimeout(500);await pg.evaluate(()=>localStorage.setItem('fs-tut','skip'));await pg.click('#go');await pg.waitForTimeout(500);
  const r=await pg.evaluate(()=>{paused=true;const out=[];tier=3;waveT=9999;for(const k of PARTS.concat(['am','fe','cu','ic']))inv[k]=9000;
   const sig=f=>JSON.stringify(f.mods.map(m=>[m.k,m.vx,m.face]).sort());
   const clear=()=>{for(const x of blds.slice())if(x!==hq)destroy(x,true)};
@@ -26,7 +26,7 @@ const srv=http.createServer((q,r)=>{let u=q.url.split('?')[0];if(u==='/')u='/ind
     if(rot===0)res.push('flip changes layout '+(mid!==s0)+', rotations '+steps)}
    out.push(pk+': '+res.join('; '))}
   // UI: button + key toggles, preview mirrored
-  clear();setTool('smelter');const fb=[...document.querySelectorAll('#bar .tb')].find(x=>x.textContent.startsWith('Flip'));fb.click();const a=flipOn;fb.click();out.push('button toggles '+a+'->'+flipOn+' hint '+(a?'':'')+document.getElementById('hint').textContent.slice(-30));
+  clear();setTool('smelter');const fb=[...document.querySelectorAll('#hold .tb')].find(x=>x.textContent.startsWith('Flip'));fb.click();const a=flipOn;fb.click();out.push('button toggles '+a+'->'+flipOn+' hint '+(a?'':'')+document.getElementById('hint').textContent.slice(-30));
   flipOn=true;const p1=sig(prevFrame('smelter',hq.cx+12,hq.cy,0));flipOn=false;const p2=sig(prevFrame('smelter',hq.cx+12,hq.cy,0));out.push('preview differs when flipped '+(p1!==p2));
   // panel buttons on a built frame
   const f=spot('press',0);build(f);sel=f;infoB=f;lastInfo='';renderInfo();const s0=sig(f);const bf=[...document.querySelectorAll('#info button')].find(x=>x.textContent.startsWith('Flip'));bf.click();const s1=sig(f);const br=[...document.querySelectorAll('#info button')].find(x=>x.textContent==='Rotate');br.click();out.push('panel flip '+(s1!==s0)+' rotate '+(sig(f)!==s1)+' d '+f.d);

@@ -24,7 +24,7 @@ const OM_BODY={
   +KEYS.map(([g,l])=>`<h4>${g}</h4><div class="okg">${l.map(([k,n])=>`<div><span>${n}</span><button data-key="${k}" class="${OM.wait===k?'on':OPT.keys[k]===0?'no':''}" aria-label="${n}: ${OPT.keys[k]===0?'no key':KL(k)}">${OM.wait===k?'Press a key':OPT.keys[k]===0?'No key':KL(k)}</button></div>`).join('')}</div>`).join('')+'<div class="okn">The mouse builds and fires, right-click goes back to the Zapper, the wheel changes tool.</div>'),
  game:()=>omC('fps','Frame rate counter',VIS.fps)+omC('comp','Compass',VIS.comp)+omC('tut','Tutorial',omTut())+omC('terr','Fabricators everywhere',OPT.terr,'They stand all over the regions, guard their land, and those nearest to what you built send the raids. Off: only at the ramps.')+'<small>The game saves by itself every minute between raids, when it is paused and when you leave.</small>'+(started&&!over?`<div class="orow"><button data-m="dbg">Debug panel${isTouch()||OPT.keys['`']===0?'':' ('+KL('`')+')'}</button></div>`:'')};
 function omDraw(){const live=started&&!over,y=OM.view==='opt'&&omEl.querySelector('.ob')?omEl.querySelector('.ob').scrollTop:0;
- omEl.innerHTML=OM.view==='menu'?`<div class="oc om1"><h2>Paused</h2><button data-m="go" class="pri">Resume</button><button data-m="opt">Options</button><button data-m="save">Save game</button><button data-m="quit">Save and quit to title</button></div>`
+ omEl.innerHTML=OM.view==='menu'?`<div class="oc om1"><h2>Paused</h2><button data-m="go" class="pri">Resume</button><button data-m="opt">Options</button><button data-m="save">Save game</button><button data-m="quit">Save and quit</button></div>`
  :`<div class="oc"><h2>Options<button data-m="back" class="ox" aria-label="Close options">×</button></h2><div class="ot" role="tablist">${OM_TABS.map(([k,l])=>`<button role="tab" data-t="${k}" aria-selected="${k===OM.tab}" class="${k===OM.tab?'on':''}">${l}</button>`).join('')}</div><div class="ob">${OM_BODY[OM.tab]()}</div><div class="of"><button data-m="reset">Reset ${OM_TABS.find(t=>t[0]===OM.tab)[1].toLowerCase()}</button><button data-m="back" class="pri">${live?'Back':'Done'}</button></div></div>`;
  const b=omEl.querySelector('.ob');if(b)b.scrollTop=y}
 // ---- open and close ----
@@ -42,7 +42,7 @@ function omKey(e){const esc=e.key==='Escape';
  if(OM.open){if(OM.wait!==null){e.preventDefault();if(esc){OM.wait=null;omDraw()}else omBind(e);return true}
   if(esc){e.preventDefault();if(!e.repeat&&performance.now()-OM.t>250)omBack();return true}return false}
  if(e.repeat||!started||over)return false;const t=e.target;if(t&&(t.isContentEditable||(t.tagName==='INPUT'&&t.type==='text'))){if(!t.isContentEditable){t.blur();return true}return false}
- if(bm.open||MP.open||BP.want)return false;
+ if(bm.open||MP.open||BP.want)return false;if(MNU.pop){muPop('');return true}
  if(MIX.open){mixToggle();return true}if(omShown('sndp')){sndToggle();return true}if(omShown('dbg')){dbgToggle();return true}
  if(sel&&!sel.dead){if(locked)document.exitPointerLock();else{sel=null;lastInfo='';renderInfo()}return true}
  omOpen();return true}

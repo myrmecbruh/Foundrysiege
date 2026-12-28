@@ -26,7 +26,7 @@ flipB.onclick=flip;drawFlip();
 addEventListener('keydown',e=>{if(!started||e.target&&e.target.tagName==='INPUT')return;if(e.key.toLowerCase()==='h'&&!e.repeat)flip()});
 const _flSetTool=setTool;setTool=function(t){_flSetTool(t);if(flipOn&&PRESET[t]){const h=$('hint');h.innerHTML=h.innerHTML+` · <b>mirrored</b> (${KL('h')})`}};
 // frame panel: Flip next to Rotate
-const _flFramePanel=framePanel;framePanel=function(b){let h=_flFramePanel(b);if(b.mods&&b.mods.length)h+=`<div class="row"><button data-a="flip">Flip (mirror)</button></div>`;return h};
+const _flFramePanel=framePanel;framePanel=function(b){let h=_flFramePanel(b);if(b.mods&&b.mods.length)h+=`<div class="row"><button data-a="flip">Flip</button></div>`;return h};
 $('info').addEventListener('click',e=>{const bt=e.target.closest('button');if(bt&&bt.dataset.a==='flip'&&infoB){flipBld(infoB);lastInfo='';renderInfo()}});
 // frames (and blueprints with a drill) snap over a nearby ore node, like the Miner preset does
 const _snapSpec=spec;spec=function(){const s=_snapSpec();if(!s)return s;const p=PRESET[tool],drillBp=p&&p.bp&&p.m.some(m=>m[0]==='drill');if(!(FR[tool]||drillBp)||aim.fl)return s;

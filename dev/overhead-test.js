@@ -16,7 +16,7 @@ const srv=http.createServer((q,r)=>{let u=decodeURIComponent(q.url.split('?')[0]
    // locked: a worn piece decides
    window.eqHas=k=>window.__eq===k;const real=ohOK;ok('worn piece counts',(window.__eq='overhead',eqHas('overhead')));
    key('q');run(1);ok('up',OH.on&&OH.k===1&&eye()[1]-gY(P.x,P.z)>15,eye().map(Math.round));ok('looks down',P.pitch<-.9);ok('you stay',Math.abs(P.x-hq.cx*S)<.01);
-   hud();ok('button lit',ohBt.classList.contains('on')&&ohBt.offsetHeight>0&&ohEl.offsetHeight>0);
+   hud();ok('button lit',ohBt.classList.contains('on')&&ohSt.offsetHeight>0);
    // cursor ray agrees with the picture
    camMat();const at=(x,z)=>{const q=proj(x,.02,z);[OH.mx,OH.my]=q;return q};const X=P.x+6,Z=P.z-3;at(X,Z);doAim();ok('aims where the cursor is',aim.hit&&Math.hypot(aim.p[0]-X,aim.p[2]-Z)<.4,aim.p);
    // walking keys move the view, not you, and not too far
@@ -50,6 +50,6 @@ const srv=http.createServer((q,r)=>{let u=decodeURIComponent(q.url.split('?')[0]
   if(errs.length){fail++;console.log(errs.slice(0,6).join('\n'))}await pg.close()}));
  // without the equipment there is no trace of it
  const pg=await b.newPage({viewport:{width:1280,height:720}});await pg.addInitScript(()=>{localStorage.setItem('fs-tut','skip')});await pg.goto(`http://localhost:${srv.address().port}/?built`,{waitUntil:'commit'});await pg.waitForFunction(()=>!document.getElementById('load'),null,{timeout:180000});
- const l=await pg.evaluate(()=>{window.requestAnimationFrame=()=>0;$('go').click();SHP.fly=null;hud();const had=ohOK();document.body.dispatchEvent(new KeyboardEvent('keydown',{key:'q',bubbles:true}));const o=[had,OH.on,ohEl.offsetHeight,KEY_ALL.has('q')];window.eqHas=k=>k==='overhead';hud();return[...o,ohOK(),ohEl.offsetHeight>0,KEY_ALL.has('q')]});
+ const l=await pg.evaluate(()=>{window.requestAnimationFrame=()=>0;$('go').click();SHP.fly=null;hud();const had=ohOK();document.body.dispatchEvent(new KeyboardEvent('keydown',{key:'q',bubbles:true}));const o=[had,OH.on,+(ohBt.style.display!=='none'),KEY_ALL.has('q')];window.eqHas=k=>k==='overhead';hud();return[...o,ohOK(),ohBt.style.display!=='none',KEY_ALL.has('q')]});
  const good=!l[0]&&!l[1]&&!l[2]&&!l[3]&&l[4]&&l[5]&&l[6];if(!good)fail++;console.log((good?'ok   ':'FAIL ')+'hidden until the equipment is worn '+JSON.stringify(l));
  console.log(fail?'FAILED '+fail:'PASS');await b.close();srv.close();process.exit(fail?1:0)});
