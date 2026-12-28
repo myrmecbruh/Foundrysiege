@@ -13,9 +13,9 @@ const srv=http.createServer((q,r)=>{let u=decodeURIComponent(q.url.split('?')[0]
   let s=null;for(let r=28;r<76&&!s;r++)/* out of reach of the HQ's own guns */for(let k=0;k<r*6&&!s;k++){const a=k/(r*6)*6.283,X=Math.round(hq.cx+Math.cos(a)*r),Y=Math.round(hq.cy+Math.sin(a)*r);if(free(X,Y,20,9))s=[X,Y]}
   o.spot=s;if(!s)return o;
   const put=(t,x,y,mods)=>{const f=place(t,x,y,0,true);f.ghost=0;f.paid=1;f.hp=f.mhp;for(const[k,c,cd]of mods)f.mods.push({k,vx:c.map(v=>canon(f,...v)),face:cd?cdir(f,cd):-1,p:0});for(const m of f.mods){m.ghost=0;m.paid=1}frameCalc(f);return f};
-  const top=[[0,0,1],[1,0,1],[0,1,1],[1,1,1]],pw=['power',[[1,0,0]],'back'],sh=(k,dx,dy,dz)=>MOD[k].v.map(v=>[v[0]+dx,v[1]+dy,v[2]+dz]),F=window.F={};
-  ['gun','flame','radar','bay','bed'].forEach((k,i)=>F[k]=put('fr1',s[0]+i*2,s[1]+1,[pw,[k,top]]));
-  F.relay=put('fr1',s[0]+10,s[1]+1,[pw,['relay',[[1,1,1]]]]);F.arc=put('fr2',s[0]+1,s[1]+4,[pw,['arc',sh('arc',0,1,0)]]);F.dish=put('fr4',s[0]+5,s[1]+4,[pw,['dish',sh('dish',0,0,0)]]);F.mid=put('fr2',s[0]+9,s[1]+4,[pw,['gun',top.map(v=>[v[0],v[1]+1,1])]]);
+  const top=[[0,0,1],[1,0,1],[0,1,1],[1,1,1]],sh=(k,dx,dy,dz)=>MOD[k].v.map(v=>[v[0]+dx,v[1]+dy,v[2]+dz]),F=window.F={};
+  ['gun','flame','radar','bay','bed'].forEach((k,i)=>F[k]=put('fr1',s[0]+i*2,s[1]+1,[[k,top]]));
+  F.relay=put('fr1',s[0]+10,s[1]+1,[['relay',[[1,1,1]]]]);F.arc=put('fr2',s[0]+1,s[1]+4,[['arc',sh('arc',0,1,0)]]);F.dish=put('fr4',s[0]+5,s[1]+4,[['dish',sh('dish',0,0,0)]]);F.mid=put('fr2',s[0]+9,s[1]+4,[['gun',top.map(v=>[v[0],v[1]+1,1])]]);
   window.M=k=>F[k].mods.find(m=>puIs(m));window.PWR=1;powerStep=(dt,sup)=>{for(const b of blds)b.npf=PWR;return{sup,dem:0}};moveTo=()=>{};bite=()=>{};win=()=>{};updEnemy=()=>{};
   const foe=(b,dx,dy)=>{spawn('crawl',{cx:b.cx+dx,cy:b.cy+dy});const e=enemies[enemies.length-1];e.x=b.cx+dx;e.y=b.cy+dy;e.hp=e.mhp=1e6;return e};
   window.tick=(n,dt=1/30)=>{for(let i=0;i<n;i++){__now+=dt*1000;step(dt)}};window.pic=()=>{render(time,.0333);return gl.canvas.toDataURL('image/jpeg',.92)};

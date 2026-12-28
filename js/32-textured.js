@@ -3,20 +3,20 @@
 // the loading screen waits for every picture, and ghosts and placement previews are the same models, tinted and see-through.
 // Mesh space = slot space: x across, y along (front is the far y end), z up, 1 unit = one slot. Belts fill one 1 m lane.
 const TXR={R:{},on:true,done:false,pend:0,q:{},qg:{},P:null,vao:{},tex:{},ib:null,flat:null};
-const TXV={power:[[0,0,0]],relay:[[0,0,0]],battery:[[0,0,0]],in:[[0,0,0]],out:[[0,0,0]],beacon:[[0,0,0]],sw:[[0,0,0]],repair:[[0,0,0]],speed:[[0,0,0],[0,1,0]],armor:[[0,0,0],[1,0,0]],
+const TXV={relay:[[0,0,0]],battery:[[0,0,0]],in:[[0,0,0]],out:[[0,0,0]],beacon:[[0,0,0]],sw:[[0,0,0]],repair:[[0,0,0]],speed:[[0,0,0],[0,1,0]],armor:[[0,0,0],[1,0,0]],
  press:[[0,0,0],[0,1,0],[0,2,0],[1,1,0]],drawer:[[0,0,0],[1,0,0],[0,0,1]]};
 {const bx=(a,b,c,d,e,f)=>{const o=[];for(let z=e;z<f;z++)for(let y=c;y<d;y++)for(let x=a;x<b;x++)o.push([x,y,z]);return o};
  Object.assign(TXV,{gencore:bx(0,2,0,2,0,1).concat([[0,0,1],[0,1,1]]),store:bx(0,2,0,2,0,1),fan:bx(0,2,0,1,0,2),filter:bx(0,2,0,3,0,2),dish:bx(0,2,1,2,0,2).concat(bx(0,2,0,3,2,4)),gun:bx(0,2,0,2,0,1),arc:bx(0,2,0,3,0,1).concat([[1,0,1],[0,2,1]]),
   drill:bx(0,2,0,2,0,1),furnace:bx(0,2,0,2,0,1).concat([[0,0,1],[1,0,1],[0,1,1],[1,0,2]]),arm:bx(0,2,0,1,0,1).concat(bx(0,2,2,3,0,1),bx(0,2,0,3,1,2))});
  // the assembler is now a gantry over a tunnel, so its slots follow the model; its preset sends products out above the bench
  const rz=v=>[-v[1],v[0],v[2]],nrm=vs=>MODNORM(vs);let v=TXV.arm;MOD.arm.v=TXV.arm;MOD.arm.or=[nrm(v),nrm(v.map(rz))];MOD.arm.d='Builds parts, ammo and circuits (click it to pick the recipe). A gantry bench: the gap under it stays free for other modules.';
- PRESET.asm.m=[['in',[[0,0,0]],'back'],['in',[[1,0,0]],'back'],['power',[[0,0,1]]],['arm',TXV.arm.map(c=>[c[0],c[1]+1,c[2]])],['out',[[1,3,2]],'front']]}
+ PRESET.asm.m=[['in',[[0,0,0]],'back'],['in',[[1,0,0]],'back'],['arm',TXV.arm.map(c=>[c[0],c[1]+1,c[2]])],['out',[[1,3,2]],'front']]}
 const txName=k=>k==='in'?'port_in':k==='out'?'port_out':k;
 // modules whose mouth is flush with the frame's side
 const TXPORT={in:1,out:1};
 // set by 93-pipes.js and 94-heat.js: [glow, lamp] of a water module, how its moving part turns, how red a hot machine is
 let txLook=()=>null,txTurn=(m,A)=>A,txHeat=()=>0;
-const TXFRONT={power:1,in:1,out:1,armor:1,sw:1,filter:1,fan:1,battery:1,repair:1,beacon:1};
+const TXFRONT={in:1,out:1,armor:1,sw:1,filter:1,fan:1,battery:1,repair:1,beacon:1};
 // how this module is turned: the turn that covers its slots, keeps it upright if it can, faces outwards and is not mirrored if there is a choice
 // turns plus their mirror images: a flipped frame mirrors handed shapes like the furnace, which no turn alone can match (v1.62)
 const TXROT=ROT24.concat(ROT24.map(R=>R.map(r=>[-r[0],r[1],r[2]])));
@@ -35,7 +35,7 @@ function txWait(p){TXR.pend++;Promise.resolve(p).catch(()=>{}).then(()=>{TXR.pen
 // in the order they were asked for, two at a time, and at once as soon as something wants to draw them (txOK). A saved game's own machines count as first.
 // With ?all in the address everything is waited for, as the tests do. n: how many are still to come, v: goes up with each that arrives, of: module -> set, where the names differ.
 const TX_SMALL=matchMedia('(pointer:coarse)').matches;
-const TXL={on:false,all:/[?&]all\b/.test(location.search),n:0,v:0,busy:0,q:[],j:{},of:{},up:Promise.resolve(),first:new Set(['frame','belt','curve','port_in','port_out','drill','power','furnace','gun','fab','scr']),sv:''};
+const TXL={on:false,all:/[?&]all\b/.test(location.search),n:0,v:0,busy:0,q:[],j:{},of:{},up:Promise.resolve(),first:new Set(['frame','belt','curve','port_in','port_out','drill','furnace','gun','fab','scr']),sv:''};
 try{TXL.sv=localStorage.getItem('fs-save1')||''}catch(e){}
 // On phones a set of pictures (lazy) is not fetched until something wants to draw it: all of them together are over a gigabyte, and the browser then loads the page anew (v3.12)
 function txLate(name,f,lazy){if(TXL.all)return txWait(f());if(lazy&&TX_SMALL){TXL.j[name]={name,f,st:0,lazy};return}TXL.n++;const j=TXL.j[name]={name,f,st:0};TXL.q.push(j);if(TXL.on)txNext()}
@@ -98,7 +98,7 @@ void main(){if(vP>3.5&&vP<4.5&&vW.y>vDk.x)discard;if(vC>.5&&vC<1.5&&(vQ.y<0.||vQ
  const ks=['frame','belt','curve','port_in','port_out',...Object.keys(TXM)].filter((k,i,a)=>a.indexOf(k)===i);for(const k of ks)txSet(k,async()=>{TXR.tex[k]=await txRetry(()=>Promise.all(['c','n','m'].map(s=>txPic('tx/'+k+'_'+s+'.jpg',TX_SMALL&&s!=='m'?512:0))),k)},[k,k.replace('port_','')])}
 const txOK=k=>{const t=TXR.tex[k];if(t){t.u=MEM.t;return true}txWant(k);return false};
 // ghost tint for txPut: 0 = solid; else -(colour + alpha): colour 1 steel (ghost frame), 2 green (preview fits), 3 red (preview doesn't fit), 4.. module families
-let TXG=0;// built ghosts wear the colour of their module's family: 4.. in 98-hookups.js
+let TXG=0;// built ghosts wear the colour of their module's family: 4.. in 98-unpowered.js
 let txFam=k=>1;const txTintF=(k,a)=>-(txFam(k)+Math.min(.95,Math.max(.05,a)));
 const txTint=(G,a)=>-((G[0]>.8?3:G[2]>.8&&G[1]<.95?1:2)+Math.min(.95,Math.max(.05,a)));
 // queue one copy. A = three column vectors (slot x, y, up) + origin, all in world space
@@ -123,7 +123,7 @@ function txDraw(w){if(!TXR.P)return;let any=false;if(w!==2)for(const k in TXR.q)
 // ghost frames and placement previews (GH set) draw tinted and see-through; ghost modules in a built frame draw cyan, fuller as they are welded
 frame3=function(b,T){if(!txOK('frame'))return;const G0=GH?txTint(GH,GH[3]+.2):b.ghost?txTint([.45,.85,1],.25+.35*(b.wp||0)):0;TXG=G0;
  const[nx,ny,nz]=fdim(b),x0=b.x*S,z0=b.y*S,hit=b.hit>0?.55:0;for(let h=0;h<nz;h+=2)for(let i=0;i<nx;i+=2)for(let j=0;j<ny;j+=2){const A=[1,0,0,0,0,1,0,1,0,x0+i,h+(b.up||0),z0+j];{const q=h===nz-2?puTile(b,i,j):null;txPut(q?q[0]:'frame0',q&&q[1]?[A[6],0,1,1,0,0,0,1,0,A[9],A[10],A[11]]:A,1,0,hit,0)}if(!h)txPut(b.hole&&b.hole.has((i>>1)+','+(j>>1))&&txOK('stilts')?STK.hatch:'frame1',A,1,0,hit,0)}if(b.hole)stiltsDraw(b,hit);
- for(const m of b.mods||[]){TXG=G0<=-2&&m.auto?txTintF(m.k,.75):G0<=-2?G0:G0?txTintF(m.k,-G0%1):m.ghost?txTintF(m.k,.3+.5*(m.wp||0)):0;txMod(b,m,T)}TXG=0};
+ for(const m of b.mods||[]){TXG=G0<=-2?G0:G0?txTintF(m.k,-G0%1):m.ghost?txTintF(m.k,.3+.5*(m.wp||0)):0;txMod(b,m,T)}TXG=0};
 // one module, drawn with its Blender model (nothing if its outline can't hold the model; blueprints are brought up to date when loaded)
 function txMod(b,m,T){const k=txName(m.k);if(!txOK(k)||!txR(b,m))return;const[nx,ny,nz]=fdim(b),x0=b.x*S,z0=b.y*S,hit=b.hit>0?.55:0;
  {const{R,cb,cw}=txR(b,m),port=!!TXPORT[m.k],out2=m.k==='out',n=[nx,ny,nz],sc=port?[1,1,1]:[1-.12/nx,1-.12/ny,1-.11/nz],A=new Array(12);
@@ -132,7 +132,7 @@ function txMod(b,m,T){const k=txName(m.k);if(!txOK(k)||!txR(b,m))return;const[nx
   const live=!TXG,on=live&&!!m.on&&!m.ko,pw=live&&b.npf>0&&!m.ko,h=Math.max(m.hit>0?.55:hit,live?txHeat(b,m):0);if(m.hit>0)m.hit-=.016;let br=m.ko?.35:isArm(m)&&m.hp!==undefined?.55+.45*m.hp/modMax(m):1,g=m.ko?0:pw?1:.12;
   if(m.k==='furnace'||m.k==='gencore')g=on?.85+.15*Math.sin(T*7):.1;else if(m.k==='battery')g=m.ko?0:b.fx&&b.fx.bat?Math.min(1,.1+(b.batE||0)/(400*b.fx.bat)):.1;else if(m.k==='beacon')g=m.ko?0:.75+.25*Math.sin(T*3);else if(m.k==='store'||m.k==='repair')g=m.ko?0:1;else if(m.k==='arc'&&on)g=.5+.5*Math.random();
   const lk=live&&!m.ko?txLook(b,m):null;if(lk)g=lk[0];
-  const ls=m.ko?3:lk?lk[1]:on?2:WORK[m.k]?(pw?1:0):(m.k==='sw'?(swOK(b)?2:3):live&&!pw&&(m.k==='relay'||m.k==='power')?(ahBlink(b)?3:0):(pw||m.k==='store'||isArm(m))?2:0);const KA=m.ko&&TXR.vao[k+'A'];if(KA)txPut(k+'A',k==='gun'?puSmall(A):A,.85,.35+.25*Math.sin(T*6+m.vx[0][0]*3)*Math.sin(T*3.7+m.vx[0][1]),h,10.55);else if(PU.t[k]&&puDraw(b,m,T,[br,g,h,ls],live)){puTail(b,m,A,on);return}else txPut(k+'0',A,br,g,h,ls);
+  const ls=m.ko?3:lk?lk[1]:on?2:WORK[m.k]?(pw?1:0):(m.k==='sw'?(swOK(b)?2:3):live&&!pw&&m.k==='relay'?(ahBlink(b)?3:0):(pw||m.k==='store'||isArm(m))?2:0);const KA=m.ko&&TXR.vao[k+'A'];if(KA)txPut(k+'A',k==='gun'?puSmall(A):A,.85,.35+.25*Math.sin(T*6+m.vx[0][0]*3)*Math.sin(T*3.7+m.vx[0][1]),h,10.55);else if(PU.t[k]&&puDraw(b,m,T,[br,g,h,ls],live)){puTail(b,m,A,on);return}else txPut(k+'0',A,br,g,h,ls);
   if(k==='store'&&live&&!m.ko)stoShow(b,m,A); // what is in it: 70-fab.js
   if(!KA&&TXM[k].m[1][1]){let B=txTurn(m,A,T);if(m.k==='fan')B=txSpin(A,1,[1,.67,1],m.ko?0:T*(pw?12:0));else if(m.k==='drill')B=drillPose(b,m,A,T,on,pw,[br,g,h,ls]);
    else if(m.k==='press')B=txAdd(A,[0,on?-.12-.12*Math.sin(T*6):-.2,0]);else if(m.k==='arm')B=txAdd(A,[on?.34*Math.sin(T*1.7):0,0,0]);

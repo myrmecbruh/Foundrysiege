@@ -13,8 +13,8 @@ if(errs.length)console.log(errs.join('\n'));
   window.O=[Math.floor(hq.cx+11),Math.floor(hq.cy-2)];for(let j=-9;j<=9;j++)for(let i=4;i<=26;i++)rock.set(Math.floor(hq.cy+j)*W+Math.floor(hq.cx+i),0);P.x=(hq.cx-6)*S;P.z=(hq.cy+8)*S;
   // every way it can stand in the 1x2x1 frame, for all four directions of the frame
   window.fits=f=>{const[nx,ny,nz]=fdim(f),L=[];for(const q of MOD.works.or)for(let x=0;x<nx;x++)for(let y=0;y<ny;y++)for(let z=0;z<nz;z++){const vx=q.map(v=>[v[0]+x,v[1]+y,v[2]+z]);if(!modFit(f,'works',vx,-1))L.push(vx)}return L};
-  window.mkW=(d,i,kind)=>{const f=place('fr2',O[0],O[1],d,true);if(!f)return null;f.ghost=0;f.paid=1;f.hp=f.mhp;const vx=fits(f)[i||0],has=new Set(vx.map(v=>v.join()));let free=null;const[nx,ny]=fdim(f);for(let x=0;x<nx;x++)for(let y=0;y<ny;y++)if(!has.has([x,y,0].join()))for(const c of portFaces(f,[x,y,0]))if(!free&&!modFit(f,'power',[[x,y,0]],c))free=[[x,y,0],c];
-   f.mods.push({k:'works',vx,face:-1,ghost:0,paid:1,wp:1,p:0},{k:'power',vx:[free[0]],face:free[1],ghost:0,paid:1,wp:1,p:0});if(kind)f.dw=kind;frameCalc(f);orderDirty=true;return f};
+  window.mkW=(d,i,kind)=>{const f=place('fr2',O[0],O[1],d,true);if(!f)return null;f.ghost=0;f.paid=1;f.hp=f.mhp;const vx=fits(f)[i||0],has=new Set(vx.map(v=>v.join()));let free=null;const[nx,ny]=fdim(f);for(let x=0;x<nx;x++)for(let y=0;y<ny;y++)if(!has.has([x,y,0].join()))for(const c of portFaces(f,[x,y,0]))if(!free&&!modFit(f,'in',[[x,y,0]],c))free=[[x,y,0],c];
+   f.mods.push({k:'works',vx,face:-1,ghost:0,paid:1,wp:1,p:0});if(kind)f.dw=kind;frameCalc(f);orderDirty=true;return f};
   console.log('# fits');o.fit=[0,1,2,3].map(d=>{const f=place('fr2',O[0],O[1],d,true);if(!f)return'no place';f.ghost=0;const L=fits(f),n=[fdim(f),L.length,L.map(v=>{const g=wkGate(v);return[g.dx,g.dy]})];destroy(f,true);return n});
   {const f=place('fr2',O[0],O[1],0,true);f.ghost=0;const v=fits(f)[0];o.ups=modFit(f,'works',v.map(c=>[c[0],c[1],c[2]+1]),-1);destroy(f,true)}
   console.log('# builds');

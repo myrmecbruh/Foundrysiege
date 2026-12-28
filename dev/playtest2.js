@@ -37,7 +37,7 @@ const srv=http.createServer((q,r)=>{let u=q.url.split('?')[0];if(u==='/')u='/ind
     // aim from above-side into the frame at its lowest open slot
     const[nx,ny,nz]=fdim(fr);let ok=false,last='';for(let z=0;z<nz&&!ok;z++)for(let y=0;y<ny&&!ok;y++)for(let x=0;x<nx&&!ok;x++){const w=slotW(fr,[x,y,z]);stand(w[0]+2.6,w[2]+2.2);look(w[0],w[1],w[2]);const c=modCandidate();if(c&&c.vx&&!c.err){const n=fr.mods.length;actDown();actUp();ok=fr.mods.length>n}else if(c&&c.err)last=c.err}
     return ok?'fitted '+JSON.stringify(fr.mods[fr.mods.length-1].vx):'NOT fitted ('+last+')'};
-   log('press: '+tryFit('press',0,0));log('drawer (R then M): '+tryFit('drawer',1,1));log('power: '+tryFit('power',0,0));log('in: '+tryFit('in',0,0));log('out: '+tryFit('out',1,0));
+   log('press: '+tryFit('press',0,0));log('drawer (R then M): '+tryFit('drawer',1,1));log('in: '+tryFit('in',0,0));log('out: '+tryFit('out',1,0));
    log('module weld '+weldAll(fr)+' zaps; mods '+fr.mods.map(m=>m.k+(m.ghost?'(g)':'')).join(','))}
   // 5 turret + wave
   setTool('turret');let tu=null;for(let k=0;k<40&&!tu;k++){const tx=hq.cx-4-k%4*3,ty=hq.cy+6+(k/4|0)*3;stand((tx+.5)*S+4,(ty+.5)*S+4);look((tx+.5)*S,0,(ty+.5)*S);const s2=spec();if(s2&&!canPlace('turret',s2.x,s2.y,s2.d)){actDown();actUp();tu=blds.find(b=>b.preset==='turret')}}

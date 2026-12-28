@@ -15,23 +15,23 @@ const srv=http.createServer((q,r)=>{let u=decodeURIComponent(q.url.split('?')[0]
   const M=(f,k)=>f.mods.find(m=>m.k===k),up=(u,v)=>[[u,v,0],[u,v,1]],run=(s,F,pw=1)=>{for(let i=0;i<s*20;i++){flStep(.05);for(const f of F){f.npf=pw;frameUpd(f,.05)}time+=.05}},cube=v=>{const q=[];for(let z=0;z<2;z++)for(let j=0;j<2;j++)for(let i=0;i<2;i++)q.push([i,j+v,z]);return q};
   o.fit=[modFit(frame('fr1',X+18,Y,0,[]),'fill',[[0,0,0],[0,0,1]],-1),MOD.fill.or.length];
   // filler: ten water a bottle, thirty a minute, waits without water or bottles
-  const f=frame('fr2',X,Y,0,[['cond',cube(0)],['power',[[0,2,0]],'left'],['fill',up(1,2)]]);flBuild();f.st={bot:6};const wat=v=>{for(const N of FLN.list)if(N.b.includes(f))N.vol=0;f.fv={water:v};FLN.list=FLN.list.filter(N=>!N.b.includes(f));flBuild()};M(f,'cond').ko=1;frameCalc(f);wat(0);run(1,[f]);o.dry=[M(f,'fill').on,vmIdle(f,M(f,'fill'))];
+  const f=frame('fr2',X,Y,0,[['cond',cube(0)],['fill',up(1,2)]]);flBuild();f.st={bot:6};const wat=v=>{for(const N of FLN.list)if(N.b.includes(f))N.vol=0;f.fv={water:v};FLN.list=FLN.list.filter(N=>!N.b.includes(f));flBuild()};M(f,'cond').ko=1;frameCalc(f);wat(0);run(1,[f]);o.dry=[M(f,'fill').on,vmIdle(f,M(f,'fill'))];
   wat(20);run(4.3,[f]);o.fill=[f.st.bot||0,f.st.botw||0,Math.round(flVol(f,'water')||(f._fl?f._fl.vol:0)),M(f,'fill').held];run(2,[f]);o.need=framePanel(f).length>0&&[frameTakes(f,'bot'),frameUses(f).has('bot'),f.fx.prod.has('botw')];o.nopw=(()=>{wat(20);const n=f.st.botw;run(4,[f],0);return f.st.botw-n})();
   // emptier: gives it back, works without power, stops when the pipes are full
   const e=frame('fr1',X+3,Y,0,[['drain',up(0,0)],['jacket',[[0,1,0],[1,1,0],[0,1,1],[1,1,1]]]]);flBuild();e._fl.vol=0;e.st={botw:3};run(9,[e],0);o.drain=[e.st.bot||0,Math.round(e._fl.vol),M(e,'drain').held,vmIdle(e,M(e,'drain'))];e._fl.vol=0;run(2.2,[e],0);o.drain2=[e.st.bot,Math.round(e._fl.vol)];
   // taken apart it gives back what it holds
   e.st={botw:1};e._fl.vol=0;run(.5,[e],0);const h=M(e,'drain').held;modGrind(e,M(e,'drain'));o.back=[h,e.st.botw];
   // a loop of belts: full ones one way, empties the other, nothing lost; the far furnace stays cool with no pipe to it
-  const lp=frame('fr3',X,Y+3,0,[['cond',cube(0)],['fill',up(0,2)],['in',[[0,5,0]],'front'],['out',[[1,5,0]],'front'],['power',[[0,3,0]],'left']]),FV=PRESET.smelter.m.find(m=>m[0]==='furnace')[1],mv=Math.min(...FV.map(v=>v[1])),mz=Math.min(...FV.map(v=>v[2])),fv=FV.map(v=>[v[0],v[1]-mv+2,v[2]-mz]);
-  const fu=frame('fr3',X+8,Y+3,0,[['in',[[1,0,0]],'back'],['out',[[0,0,0]],'back'],['drain',up(0,1)],['furnace',fv],['jacket',[[0,4,0],[1,4,0],[0,4,1],[1,4,1]]],['power',[[0,5,0]],'left']]);
+  const lp=frame('fr3',X,Y+3,0,[['cond',cube(0)],['fill',up(0,2)],['in',[[0,5,0]],'front'],['out',[[1,5,0]],'front']]),FV=PRESET.smelter.m.find(m=>m[0]==='furnace')[1],mv=Math.min(...FV.map(v=>v[1])),mz=Math.min(...FV.map(v=>v[2])),fv=FV.map(v=>[v[0],v[1]-mv+2,v[2]-mz]);
+  const fu=frame('fr3',X+8,Y+3,0,[['in',[[1,0,0]],'back'],['out',[[0,0,0]],'back'],['drain',up(0,1)],['furnace',fv],['jacket',[[0,4,0],[1,4,0],[0,4,1],[1,4,1]]]]);
   const a=portLane(lp,M(lp,'out')),z=portLane(fu,M(fu,'in')),c=portLane(fu,M(fu,'out')),d=portLane(lp,M(lp,'in'));o.lanes=[a,z,c,d];for(let x=a[0];x<=z[0];x++)place('belt',x/2,a[1]/2,0,true);for(let x=c[0];x>=d[0];x--)place('belt',x/2,c[1]/2,2,true);fu.fout='bot';lp.st={bot:8};fu.st={io:2};
   buildNets=()=>{};pnets=[];flBuild();const F=M(fu,'furnace');let fe=0;const all=()=>{let n=0;for(const q of blds){n+=(q.st&&((q.st.bot||0)+(q.st.botw||0))||0);if(q.t==='belt'&&(q.it==='bot'||q.it==='botw'))n++}for(const q of[lp,fu])for(const m of q.mods)if(m.held)n++;return n};
   const n0=blds.filter(q=>q!==lp&&q!==fu).reduce((s,q)=>s+(q.st&&((q.st.bot||0)+(q.st.botw||0))||0),0);
   const _ps=powerStep;powerStep=function(dt){for(const q of[lp,fu])q.npf=1;return{sup:1,dem:0,pf:1}};for(let i=0;i<200*20;i++){fu.st.io=2;fe+=fu.st.fe||0;fu.st.fe=0;step(.05);enemies.length=0}powerStep=_ps;o.loop=[all()-n0,F._c,+F.T.toFixed(2),fe,Math.round(fu._fl.vol)];
   // charger: one cell in six seconds
-  const g=frame('fr1',X+12,Y+8,0,[['charg',up(0,0)],['power',[[1,0,0]],'back']]);g.st={cell:3};run(12.2,[g]);o.charge=[g.st.celc||0,g.st.cell||0,g.fpw];
+  const g=frame('fr1',X+12,Y+8,0,[['charg',up(0,0)]]);g.st={cell:3};run(12.2,[g]);o.charge=[g.st.celc||0,g.st.cell||0,g.fpw];
   // sockets run an outpost, only what it needs, and give the empties back
-  const s1=frame('fr2',X+14,Y+8,0,[['sock',up(0,0)],['power',[[1,0,0]],'back'],['press',PRESET.press.m.find(m=>m[0]==='press')[1]]]);setOpt(s1,'pr','gear');const net=()=>{pnets=[{frames:new Set([s1]),hq:false,stored:0}]},go=(s,fd)=>{for(let i=0;i<s*20;i++){if(fd){s1.st.fe=8;if(s1.st.gear>5)s1.st.gear=5}powerStep(.05,0,0);frameUpd(s1,.05);time+=.05}};net();
+  const s1=frame('fr2',X+14,Y+8,0,[['sock',up(0,0)],['press',PRESET.press.m.find(m=>m[0]==='press')[1]]]);setOpt(s1,'pr','gear');const net=()=>{pnets=[{frames:new Set([s1]),hq:false,stored:0}]},go=(s,fd)=>{for(let i=0;i<s*20;i++){if(fd){s1.st.fe=8;if(s1.st.gear>5)s1.st.gear=5}powerStep(.05,0,0);frameUpd(s1,.05);time+=.05}};net();
   s1.st={fe:20};go(2);o.dead=[s1.npf,vmWhy(s1)[1]];s1.st={fe:4,celc:1};go(1);const mw=M(s1,'sock').mw;const e0=M(s1,'sock').e;go(10,1);const used=e0-M(s1,'sock').e;o.sock=[s1.npf,mw,Math.round(used),s1.st.gear>=4,/Cell: \d+ of 120/.test(framePanel(s1)),vmWhy(s1)[0]];
   s1.st.fe=0;go(1);const i0=M(s1,'sock').e;go(10);o.idle=[Math.round(i0-M(s1,'sock').e),s1.npf];go(15,1);o.empty=[s1.st.cell||0,M(s1,'sock').held||0,s1.npf];
   // generators first, batteries last
