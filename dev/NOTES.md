@@ -9,6 +9,9 @@ Artifact slug fc47b8e4-19d6-4bed-af27-534911be4e1f. Bump the version in index.ht
 - RULES: a set can now vanish at any time between two frames. Ask txOK(key) / rgPics / dpReady every frame, never keep the textures themselves, and don't test TXR.tex.x directly unless x is in TX_KEEP. Pictures loaded in another way: MEM.add(id, get, free), free = null if they can only be made smaller. A sound can be missing: sndMake asks for it again.
 - MEM.base (260) stands for the program and the world; check with dev/phone-memory.js, which prints the budget too. Test: node dev/memory-test.js . | ?mem=600 forces a budget on any device; the Debug panel shows the count.
 
+## v3.20: icon
+[gospel] pick (user, Dec 28): the furnace mouth with a tentacle spiralling out over the rim. Sizes in icon/, sources and how to redo them in models/icon. manifest.json says `display: browser` on purpose: a Home Screen app of its own keeps separate saves on iPhones.
+
 ## v3.19: opening, strike far away, camera that stands still, more dust
 - User, Dec 28: "waaaay more dustoff debris", "tentacle strike and hammer crash must happen way further away", "tentacle model picker" (picked `arm1` F), "pick a fixed angle for landing/tentacle swipe shot" (picked `cam1` A). `dust1` ticked. The "hammer ascension sidecar shot" (hamSide, HAM_CUT=null) is built but off: the user wants it changed first.
 - Landing part 36 s: blow at HAM_HIT 23.4, crash HAM_DOWN 7 s later, at the real wreck (hamAt). The strike is HAM_FAR 550 m out, HAM_SIDE beside the way to the wreck, so the fall crosses the picture.
