@@ -36,6 +36,8 @@ Second round (user, Dec 26): the shape of the Droneworks was drawn by the user (
 
 Picked by the user (Dec 28): Porter A, Ram B, Mule C, Golem B, Pilot A, Tinker C, Overseer B.
 
-## Claws on retracting tentacles (Dec 28, waiting for a pick)
+## Claws on retracting tentacles (Dec 28, picked: D)
 
 User: "I think we need them to be on retracting tentacles that suck into the mounts when idle or holding. Show me 6 options on the mule". `scripts/tentacle.py` holds the six (A side ports, B top cups, C winches, D shutters, E cargo wells, F trumpets), each idle, holding and reaching; on the picker as `claw`.
+
+Picked by the user (Dec 28, "Just do D"): D, shutters in a smooth hull with a braided hose behind each. `scripts/tier3t.py` puts them on the seven picked tier 3 drones (`MT` = the mounts of each), `scripts/tier3_game.py` is the game version of all seven (bodies, wheels, the Golem's legs, the Tinker's ring and turning forks, shutter, blade, hose, simple versions for far away; `whole=por st=ihr` puts one together). The Tinker's wheels stand on turning forks, since wheels fixed to the arms could not all roll forward. Waiting for the user's yes to the pictures; not baked, not in the game.
