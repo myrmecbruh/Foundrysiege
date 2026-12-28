@@ -2,8 +2,8 @@
 
 Artifact slug fc47b8e4-19d6-4bed-af27-534911be4e1f. Bump the version in index.html (welcome card) on every publish. Standing approval to republish.
 
-## Not live yet: the wheel mothership, sun behind it, slip into subspace (goes in with the user's pick of `mship3`)
-- User: "Change sun position in that shot to provide dramatic silhouette"; pick "Option B but something other than those claw arms" (models/mothership/round2.py, opt=G towers, H booms, I tanks). The slip into subspace is [slop].
+## v3.10: the wheel mothership, sun behind it, slip into subspace
+- User: "Change sun position in that shot to provide dramatic silhouette"; pick "Option B but something other than those claw arms" (models/mothership/round2.py, opt=G towers, H booms, I tanks), then H, the loading booms. The slip into subspace is [slop].
 - MSH_SUN is one direction for all space shots, low behind the ship as the cameras see it: a new camera must look roughly along it. uGl = glow round the sun, uAm = how much light the dark side gets.
 - The slip (shot n:5): the ship moves by `go` along x and all of it beyond uCut is gone. MSH.cut and MSH_CUE hold the times, sound i_slip.
 - BA/BB in the hull shader = the hangar bay's room in the ship's measure: lamplight, never sun. If the bay moves in the model, change them and the shots.

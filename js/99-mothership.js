@@ -117,7 +117,7 @@ function mshShot(t){const C=MSH.cut,sunS=MSH_SUN,still=[0,0,0,0];
  if(t<C[2]){const u=t-C[1],D=C[2]-C[1],x=9540+75*u+9*u*u,q={p:[x,-510-1.6*Math.max(0,u-3)**2,934+6*u],yaw:-.03*u,pitch:-.03*Math.max(0,u-2.5),roll:.10*plS(2,5,u),main:Math.min(1,.45+.13*u)},f=plS(3.6,5.6,u);
   return{n:1,e:[9905+16*u,-540+3*u,1000+4*u],look:vMix([q.p[0],q.p[1]+4,q.p[2]],[q.p[0]+20,q.p[1]-34,q.p[2]-10],f),fov:.52,roll:.05-.07*f,near:1.2,far:30000,h:420,roll0:.205,sun:sunS,ship:1,q,tl:1.35-.25*f,th:.5,shake:.12*Math.exp(-(((x-9920)/60)**2))}}
  // it slips into subspace, bow first, through a tear that stands across its way; the sun it hid blazes out [slop]
- if(t<C[3]){const u=t-C[2],D=C[3]-C[2],go=u<.9?0:27000*Math.pow(Math.min(1,(u-.9)/2.1),2.6);
+ if(t<C[3]){const u=t-C[2],D=C[3]-C[2],go=u<.9?0:31000*Math.pow(Math.min(1,(u-.9)/2.1),2.6);
   const e=[12600-60*u,-1700,14300],look=[-2300+500*u,700,300],F=zhN(vSub(look,e)),R=zhN(vX(F,[0,1,0])),h=[0,1,2].map(i=>e[i]+F[i]*(66+5*u)+R[i]*(-34+13*u)-(i===1?19-1.6*u:0));
   return{n:5,e,look,fov:.60,roll:-.04+.02*u,near:6,far:80000,h:420,roll0:.206,sun:sunS,ship:1,far_:1,slip:{x:10350,go,k:plS(.25,.9,u)*(1-plS(3.0,3.5,u)),pop:u-3.0},
    q:{p:h,yaw:-.62,pitch:.06,roll:.16-.05*u,main:.55},tl:1.2,th:.35,shake:.05+.5*Math.exp(-(((u-3.05)/.22)**2))}}
