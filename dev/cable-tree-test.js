@@ -1,4 +1,4 @@
-// v3.19: power cables as a tree (HQ and generators > relays > frames), no hookups; games and blueprints from before
+// v3.21: power cables as a tree (HQ and generators > relays > frames), no hookups; games and blueprints from before
 // usage: node dev/cable-tree-test.js [game dir] [screenshot prefix]
 const {chromium}=require('playwright'),fs=require('fs'),path=require('path'),http=require('http');const dir=path.resolve(process.argv[2]||'.'),shot=process.argv[3];
 const T={'.html':'text/html','.js':'text/javascript','.css':'text/css','.webp':'image/webp','.jpg':'image/jpeg','.png':'image/png'};
@@ -32,7 +32,7 @@ const srv=http.createServer((q,r)=>{let u=q.url.split('?')[0];if(u==='/')u='/ind
   const g=put(32,0,[['gencore',MOD.gencore.v]],'fr1'),r2=put(35,0,rl),u=put(37,1,dr);g.fx.work[0].fuel=1e6;tick();ck('a generator feeds a relay, the relay a frame',g.npf>0&&r2.npf>0&&u.npf>0&&src(u)?.b===r2&&src(g)?.b===r2,[g.npf,r2.npf,u.npf]);const v=put(31,0,dr);tick();ck('without a relay in reach nothing is shared',up(v).every(l=>l.some(n=>n.b===r2)));pop();
   // no two sources of a ring, many relays: still a tree, and quick
   for(let i=0;i<60;i++)put(8+(i%20),(i/20|0)-1,rl);for(let i=0;i<150;i++)put(8+(i%30),2+(i/30|0),dr);const t0=performance.now();for(let i=0;i<20;i++)buildNets();const ms=(performance.now()-t0)/20;tick();ck('60 relays and 150 frames: a tree',pnLinks.length<=210&&pnLinks.length>150,[pnLinks.length,ms.toFixed(1)+' ms']);ck('worked out quickly',ms<25);pop();
-  // a game from before v3.19: hookups that passed power on
+  // a game from before v3.21: hookups that passed power on
   const hk=v=>({k:'power',vx:[v],face:0,ghost:0,paid:1,wp:1,p:0}),O=[put(15,0,dr),put(16,0,dr),put(17,0,dr),put(18,0,dr),put(19,0,dr),put(12,1,dr)];O.forEach(f=>f.mods.push(hk([1,1,1])));const far2=put(40,0,dr);far2.mods.push(hk([1,1,1]));
   const sv=JSON.parse(JSON.stringify(svMake()));const w0=inv.wire||0;
   svApply(sv);const at2=(r,w)=>{const[x,y]=at(r,w);return blds.find(b=>b.x===x&&b.y===y)},N=[at2(15,0),at2(16,0),at2(17,0),at2(18,0),at2(19,0),at2(12,1)];tick();

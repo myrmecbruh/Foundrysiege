@@ -11,7 +11,7 @@ const _wkDestroy=destroy;destroy=function(b,silent){const live=!b.dead;_wkDestro
  const w=b.sto?null:BELTY[b.t]?wrecks.get(laneKey(b.x,b.y)):wrecks.get(b.y*W+b.x);if(w&&!w.src)w.src=b;
  const x=b.cx*S,z=b.cy*S,big=FR[b.t]?Math.min(3,1+b.fw*b.fh/6):.5,h=FR[b.t]?Math.min(4,fdim(b)[2]*.6):.4;wfxBoom(x,h+(b.sto?b.up:0),z,big)};
 // --- particles: k 0 smoke, 1 fire; s0 -> s1 = half height in metres at birth and at the end ---
-function wfxAdd(k,x,y,z,vx,vy,vz,t,s0,s1,c){if(WFX.a.length>1800)return;WFX.a.push({k,x,y,z,vx,vy,vz,t,t0:t,s0,s1,c,sd:Math.random()*40})}
+function wfxAdd(k,x,y,z,vx,vy,vz,t,s0,s1,c){if(WFX.a.length>(SMALL?1200:2400))return;WFX.a.push({k,x,y,z,vx,vy,vz,t,t0:t,s0,s1,c,sd:Math.random()*40})}
 const wrR=(a,b)=>a+Math.random()*(b-a);
 function wfxFire(x,y,z,I,r){const s=wrR(.7,1.3)*(.55+I*.75);wfxAdd(1,x+wrR(-r,r),y+s*.55,z+wrR(-r,r),wrR(-.12,.12),wrR(.35,.8),wrR(-.12,.12),wrR(.75,1.25),s,s*1.15,null)}
 function wfxSmoke(x,y,z,I,g=wrR(.11,.19)){wfxAdd(0,x+wrR(-.4,.4),y+.8,z+wrR(-.4,.4),wrR(-.2,.2)+.35,wrR(1.2,2.2),wrR(-.2,.2)+.15,wrR(4,7),wrR(.7,1.1),wrR(2.6,4.2)*(.7+I*.5),[g,g*.96,g*.92])}

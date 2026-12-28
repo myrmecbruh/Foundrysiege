@@ -20,7 +20,7 @@ const BM_SUB={
  Defence:[['Turrets',['gun','flame','arc']],['Protection',['armor','harm','repair']]],
  Production:[['Raw materials',['drill','bed']],['Heat',['furnace','burn']],['Workshop',['press','drawer','arm']]]};
 function bmSubs(F){const D=BM_SUB[F.n];if(!D)return[['',F.k]];const o=D.map(([n,k])=>[n,k.filter(m=>F.k.includes(m))]).filter(g=>g[1].length),r=F.k.filter(k=>!D.some(g=>g[1].includes(k)));if(r.length)o.push(['More',r]);return o}
-const BM_ICON=FRS.concat('power',MODS.slice())/* the first cell held the power hookup, gone since v3.19 */,BM_COLS=8; // order of tx/icons.webp, made by dev/icons.mjs
+const BM_ICON=FRS.concat('power',MODS.slice())/* the first cell held the power hookup, gone since v3.21 */,BM_COLS=8; // order of tx/icons.webp, made by dev/icons.mjs
 // the building pieces, from js/99-structures.js; 'wall' is the plain one
 const BM_ST={stfloor:0,stwall:1,stwall2:2,stwall3:3,stramp:4,stroof:5},bmPart=k=>MOD[k]||DEF[k],bmTool=k=>FR[k]||k==='wall'||k in BM_ST;
 BM_FAM.push({n:'Structures',c:'#b08a63',k:[...Object.keys(BM_ST),'wall']});
