@@ -44,6 +44,7 @@ function hqInit(){const raw=atob(HQB64),u8=new Uint8Array(raw.length);for(let i=
  const an=gl.getExtension('EXT_texture_filter_anisotropic'),small=matchMedia('(pointer:coarse)').matches;
  const load=(k,s)=>new Promise((ok,no)=>{const i=new Image();i.crossOrigin='anonymous';i.onload=()=>{const t=gl.createTexture();let src=i;if(small){const q=s==='m'?512:1024;src=document.createElement('canvas');src.width=src.height=q;src.getContext('2d').drawImage(i,0,0,q,q)}
   gl.activeTexture(gl.TEXTURE7);gl.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,src);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);if(an)gl.texParameteri(gl.TEXTURE_2D,an.TEXTURE_MAX_ANISOTROPY_EXT,8);gl.activeTexture(gl.TEXTURE0);ok(t)};i.onerror=()=>no(new Error('missing picture '+k+'_'+s));i.src='tx/'+k+'_'+s+'.jpg'});
+ for(const k of['hqhull','hqbay'])MEM.add(k,()=>TXR.tex[k],null);
  txWait((async()=>{for(const k of['hqhull','hqbay'])TXR.tex[k]=await txRetry(()=>Promise.all(['c','n','m'].map(s=>load(k,s))),k)})())}
 // one copy of a part; lamp = how strongly the baked lamp light shows
 const hqPut=(key,A,hit,lamp)=>{txPut(key,A,1,1,hit,0);const q=TXR.q[key];q.a[(q.n-1)*20+11]=lamp};

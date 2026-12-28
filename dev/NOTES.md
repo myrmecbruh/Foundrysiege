@@ -2,6 +2,13 @@
 
 Artifact slug fc47b8e4-19d6-4bed-af27-534911be4e1f. Bump the version in index.html (welcome card) on every publish. Standing approval to republish.
 
+## v3.15: a memory budget for phones
+- User: "Can you dynamically allocate max memory? So different browsers on different phones just stay under the limit?" No browser tells a page its limit, and Safari and Firefox don't even tell the phone's memory (navigator.deviceMemory: Chrome only). So js/00-memory.js counts (MEM.used) and keeps under MEM.cap. All numbers are guesses to be tuned: 850 MB where the phone says nothing, 600 / 800 / 1000 by deviceMemory, never under 560 (about what remains when everything is as small as it gets).
+- Over the cap, once a second (MEM.room): sets not drawn for 20 s are deleted, then sounds not heard for 90 s, then the biggest pictures are halved on the card from their own mipmaps (MEM.half, not under 256).
+- Learning: localStorage fs-mem is marked "in view" every second and unmarked on pagehide or when hidden. Marked less than two minutes ago at the start = the browser closed the page: cap = 85% of what was used. 600 good seconds give 5% back; after two sudden ends it stays under 90% of what failed.
+- RULES: a set can now vanish at any time between two frames. Ask txOK(key) / rgPics / dpReady every frame, never keep the textures themselves, and don't test TXR.tex.x directly unless x is in TX_KEEP. Pictures loaded in another way: MEM.add(id, get, free), free = null if they can only be made smaller. A sound can be missing: sndMake asks for it again.
+- MEM.base (260) stands for the program and the world; check with dev/phone-memory.js, which prints the budget too. Test: node dev/memory-test.js . | ?mem=600 forces a budget on any device; the Debug panel shows the count.
+
 ## v3.13: phone memory (user's iPhone reloaded a few seconds after the opening)
 - Cause, measured on an emulated iPhone 13: all held back pictures loaded within 13 s of the opening's end: pictures 529 to 1143 MB, everything 1121 to 1842 MB. Now about 970 MB in play.
 - On phones every `txSet` is lazy: stored in TXL.j, fetched by txWant when txOK or txDraw first asks for it. So always ask `txOK(key)` before using TXR.tex[key]; a set that uses another set's pictures must say so in TXL.of (as js/99-popup.js does).

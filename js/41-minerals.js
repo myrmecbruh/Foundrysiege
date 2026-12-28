@@ -21,9 +21,9 @@ function mineralMeshes(){minUnpack(MINB64,MINIDX);for(let i=0;i<ROCKV;i++)rockFa
  const later=[]; // colour is waited for; relief, shine and close-up follow a moment later (plain until then)
  for(const s of['stone','io','co','coal','cliff','stone_l','cliff_l'])MINTX.t[s]=['c','n','m','d'].map((k,i)=>{if(k==='d'&&s!=='stone'&&/^(stone|cliff)/.test(s))return MINTX.t.stone[3];const t=gl.createTexture();gl.activeTexture(gl.TEXTURE10);gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([...tiny[k],255]));gl.activeTexture(gl.TEXTURE0);
   const url=s.startsWith('cliff')&&k!=='d'?'tx/'+s+'_'+k+'.jpg':'tx/min_'+(s==='cliff'?'stone':s)+'_'+k+'.jpg',get=()=>txRetry(()=>txPic(url,small&&k!=='d'?k==='c'?1024:512:0,gl.TEXTURE10),url).then(p=>{if(p){MINTX.t[s][i]=p;if(s==='stone'&&k==='d')for(const o in MINTX.t)if(MINTX.t[o][3]===t)MINTX.t[o][3]=p;gl.deleteTexture(t);MINTX.ok++}});
-  if(k==='c')later.push(()=>txWait(get()));else later.push(()=>txLate(url,get));return t});later.forEach(f=>f());
+  if(k==='c')later.push(()=>txWait(get()));else later.push(()=>txLate(url,get));return t});later.forEach(f=>f());for(const s in MINTX.t)MEM.add('min_'+s,()=>MINTX.t[s],null);
  gl.useProgram(prog);gl.uniform1i(U.uXC,10);gl.uniform1i(U.uXN,11);gl.uniform1i(U.uXM,12);gl.uniform1i(U.uXD,13)}
-function minTex(s){MINTX.t[s].forEach((t,i)=>{gl.activeTexture(gl.TEXTURE10+i);gl.bindTexture(gl.TEXTURE_2D,t)});gl.activeTexture(gl.TEXTURE0)}
+function minTex(s){let L=MINTX.t[s];if(L)L.u=MEM.t;else{if(s.startsWith('dp_'))dpReady(s.slice(3));else if(s.startsWith('rg'))rgPics(s.slice(2));L=MINTX.t.stone}L.forEach((t,i)=>{gl.activeTexture(gl.TEXTURE10+i);gl.bindTexture(gl.TEXTURE_2D,t)});gl.activeTexture(gl.TEXTURE0)}
 // look per mineral: tx pictures, dt close-up picture: repeats per metre (also follows the relief size slider) and depth, rb/rs surface relief, ma/mf/ms growth amount, facing and patch size, pd/pc/pl dark, middle and light tone of the growth, cv how much it gathers in crevices, sp/sh highlight, mt mirror strength, ew/es worn edges: width and strength
 // the light versions of rocks and cliffs (models/lod) have a sheet of their own: stone_l, cliff_l
 function matOf(m){const q=matNear(m);if(q&&(q.tx==='stone'||q.tx==='cliff')&&/_[lf]$/.test(m))q.tx+='_l';return q}
