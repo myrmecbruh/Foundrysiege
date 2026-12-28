@@ -9,7 +9,7 @@ const WLD={R:7,up:6,heal:5,plate:25,rate:.5,drive:5.4,L:[],ax:[.5,0,1.47],tip:[.
  Object.assign(MOD,{welder:{n:'Welder',v:V,cost:{motor:3,gear:2,ic:2,wire:6},pow:3,c:'#538200',d:'Welds by itself, up to '+WLD.R+' m around it: repairs machines, drones and its own frame (5 health a second, 1 iron plate per 25), then builds ghosts whose parts have arrived. On a drone it drives to the work.'}});
  MOD.welder.or=[V.slice()];for(let i=0;i<3;i++)MOD.welder.or.push(MODNORM(MOD.welder.or[i].map(rz)));
  WORK.welder=1;TXV.welder=V;MODS.push('welder');MC.welder=hx(MOD.welder.c);BM_ICON.push('welder');BM_FAM.find(f=>f.n==='Logistics').k.push('welder');BM_SUB.Logistics.push(['Building',['welder']]);SCR_BAD.welder=1;WK_LOOP.welder='m_repair';
- BKM.welder={s:1.05};MOD.welder.d+=' Also fits on the back of a drone.'}
+ BKM.welder={s:1.05};bkNote('welder')} // 3 blocks: only a Pig's medium slot takes it
 // ---------- what there is to weld ----------
 // 1: damaged, 2: a ghost with all its parts, 0: nothing to do
 function wldNeed(o){if(!o||o.dead||o===hq)return 0;if(o.t==='crew'){if(!CW.L.includes(o)||o.hp<=0)return 0;return o.hp<o.mhp-.01?1:bkGhost(o)&&wldMod(o)?2:0}

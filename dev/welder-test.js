@@ -23,8 +23,8 @@ const srv=http.createServer((q,r)=>{let u=decodeURIComponent(q.url.split('?')[0]
   // ---- the Mender: only what it sits on
   const M=fr('fr1',X+4,Y+6,[['repair',[[0,0,0]]],['power',[[1,0,0]]]]),N=fr('fr1',X+5,Y+6,[]);M.st.fe=5;M.hp=M.mhp-50;N.hp=N.mhp-50;run(12);o.mend=[M.hp>=M.mhp-.01,N.hp===N.mhp-50,M.st.fe,MOD.repair.n,JSON.stringify(MOD.repair.v)];
   // ---- on a drone: it drives there, welds, fetches plates and repairs
-  A.off=1;N.hp=N.mhp;const Z=fr('fr1',X+3,Y-9,[['battery',[[0,0,0]],1]]);Z.mods[0].got={...MOD.battery.cost};const d=cwNew((hq.cx+6)*S,(hq.cy+6)*S,'rover');d.mods=[{k:'welder',dk:0,vx:[[0,0,0]],face:-1,ghost:0,paid:1,wp:1,p:0,acc:0}];frameCalc(d);
-  const seen=new Set();o.dBuild=run(60,()=>{seen.add(d._s);return!Z.mods[0].ghost});Z.hp=Z.mhp-60;inv.fe=6;o.dFix=run(90,()=>{seen.add(d._s);return Z.hp>=Z.mhp-.01});o.dFe=inv.fe;o.says=[...seen];o.dist=Math.hypot(d.x-Z.cx*S,d.z-Z.cy*S);d.hp=d.mhp-40;run(40,()=>d.hp>=d.mhp-.01);o.dSelf=d.hp>=d.mhp-.01;
+  A.off=1;N.hp=N.mhp;const Z=fr('fr1',X+3,Y-9,[['battery',[[0,0,0]],1]]);Z.mods[0].got={...MOD.battery.cost};const d=cwNew((hq.cx+6)*S,(hq.cy+6)*S,'pig');d.mods=[{k:'welder',dk:0,vx:[[0,0,0]],face:-1,ghost:0,paid:1,wp:1,p:0,acc:0}];frameCalc(d);
+  const seen=new Set();o.dBuild=run(60,()=>{seen.add(d._s);return!Z.mods[0].ghost});Z.hp=Z.mhp-60;inv.fe=6;o.dFix=run(90,()=>{seen.add(d._s);return Z.hp>=Z.mhp-.01});o.dFe=inv.fe+(d.ld&&d.ld.k==='fe'?d.ld.n:0);o.says=[...seen];o.dist=Math.hypot(d.x-Z.cx*S,d.z-Z.cy*S);d.hp=d.mhp-40;run(40,()=>d.hp>=d.mhp-.01);o.dSelf=d.hp>=d.mhp-.01;
   run(20);o.state=cwState(Object.assign(place('fr1',X+20,Y+20,0,true),{got:{...DEF.fr1.cost}}));
   // ---- older saves: a kit of three slots
   M.mods[0].vx=[[0,1,1],[0,0,0],[0,1,0]];near.mods[0].vx=[[0,0,0],[0,0,1]];const sv=JSON.parse(JSON.stringify(svMake()));loadGame(sv);const m2=blds.flatMap(b=>b.mods||[]).find(m=>m.k==='repair');o.old=[m2&&m2.vx,...blds.flatMap(b=>b.mods||[]).filter(m=>m.k==='battery').map(m=>m.vx)];o.names=[MOD.battery.n,MOD.fill.v.length,MOD.sock.v.length];o.keep=CW.L.some(d=>bkHas(d,'welder'));

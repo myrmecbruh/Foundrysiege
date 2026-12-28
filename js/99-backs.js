@@ -1,15 +1,17 @@
 // ---------- modules on the drones' backs ----------
 // [gospel] (user, Dec 25 to 27): drones carry modules on their backs, and those dictate what a drone does: armed ones fight, the others run from enemies. "Like Desynced, Modules should be the same cost and process and effect as when built in a frame. They are literally the same object."
 // So d.mods holds the same records as a frame's b.mods ({k, ghost, paid, got, wp, ...}, dk = which deck) and goes through the same code: Module tool > ghost > drones bring MOD[k].cost > modWeld with the Zapper > Disassemble gives the parts back. Numbers come from MOD, TUR.gun and 21-gaps.js, never from here.
-// Which module fits on which deck is Claude's. BK_AT: where the deck is [right, forward, up, half its width in metres], per kind; the Imp has none. A deck under .2 is a small slot.
+// Slot sizes [gospel] (user, Dec 28): a small one takes a module of 1 block, a medium one up to 4, a large one up to 8 (no drone has one yet). Which modules work on a drone at all (BKM) is Claude's; don't add kinds without asking the user.
+// BK_AT: the decks per kind, [right, forward, up, half its width in metres, the most blocks it takes]; the Imp has none.
 // A frame's storage is what a drone has in its claws. One exception, Claude's: a gun keeps 20 rounds (d.mg), as many as the smallest frame holds.
-const BK_AT={rover:[[0,-.2,.525,.17]],salam:[[0,-.24,.42,.175]],journ:[[0,.2,.485,.175],[0,-.2,.485,.175]],pig:[[0,-.09,.555,.27]]};
+const BKS={small:1,medium:4,large:8},BK_AT={rover:[[0,-.2,.525,.17,BKS.small]],salam:[[0,-.24,.42,.175,BKS.small]],journ:[[0,.2,.485,.175,BKS.small],[0,-.2,.485,.175,BKS.small]],pig:[[0,-.09,.555,.27,BKS.medium]]};
 // s: how much of the deck's width it takes
-const BKM={repair:{s:.95},battery:{s:.95},beacon:{s:.8},gun:{big:1,s:1}},BKN={bat:400,heal:5,plate:25,mag:20,near:17,seek:46}; // bat, heal, plate: as in 21-gaps.js
-for(const k in BKM)MOD[k].d+=k==='gun'?' Also fits on a Pig\'s back.':' Also fits on the back of a drone.';
+const BKM={repair:{s:.95},battery:{s:.95},beacon:{s:.8},gun:{s:1}},BKN={bat:400,heal:5,plate:25,mag:20,near:17,seek:46}; // bat, heal, plate: as in 21-gaps.js
+const bkFits=(D,k)=>MOD[k].v.length<=D[4],bkNote=k=>MOD[k].d+=MOD[k].v.length>BKS.small?' Also fits on a Pig\'s back.':' Also fits on the back of a drone.';
+for(const k in BKM)bkNote(k);
 const bkMod=(d,k)=>d.mods&&d.mods.find(m=>m.k===k&&!m.ghost),bkHas=(d,k)=>!!bkMod(d,k),bkGhost=d=>!!d.mods&&d.mods.some(m=>m.ghost);
 // why module k can't go on deck i of drone d; null = it can
-function bkWhy(d,i,k){const D=BK_AT[d.k],n=MOD[k].n;if(!D)return'An '+cwT(d).n+' has no room on its back';if(!BKM[k])return n+' only works in a frame';if(BKM[k].big&&D[i][3]<=.2)return'Too big for a '+cwT(d).n+': a Pig can carry it';return d.mods&&d.mods.some(m=>m.dk===i)?'That place is taken':null}
+function bkWhy(d,i,k){const D=BK_AT[d.k],n=MOD[k].n;if(!D)return'An '+cwT(d).n+' has no room on its back';if(!BKM[k])return n+' only works in a frame';if(!bkFits(D[i],k))return'Too big for a '+cwT(d).n+': a Pig can carry it';return d.mods&&d.mods.some(m=>m.dk===i)?'That place is taken':null}
 // ---------- what they change ----------
 // charge in MJ: its own and 400 for each battery; power: its own and that of every module at work
 const bkCap=d=>{const c=CWT[d.k];return c.T*c.mw+BKN.bat*(d.mods||[]).filter(m=>m.k==='battery'&&!m.ghost).length};
@@ -62,18 +64,23 @@ if(!CW_OFF){const _m=minimap;minimap=function(){_m();if(!grid)return;for(const d
 {const w=SV_W.crew,g=w[0],p=w[1];SV_W.crew=[()=>{const o=g();o.L.forEach((q,i)=>{const d=CW.L[i];if(d.mods&&d.mods.length)q.mods=JSON.parse(JSON.stringify(d.mods));if(d.mg)q.mg=d.mg;if(d.pri)q.pri=d.pri});return o},v=>{p(v);for(const d of CW.L){const n=BK_AT[d.k],L=Array.isArray(d.mods)?d.mods:[];
  if(n&&!L.length)n.forEach((_,i)=>{const h=d.bk&&d.bk[i],q=d.bw&&d.bw[i],k=h||q;if(BKM[k])L.push({k,dk:i,vx:[[0,0,i]],face:-1,ghost:h?0:1,paid:h?1:0,wp:h?1:0,p:0,acc:k==='repair'&&d.ac||0})});delete d.bk;delete d.bw;delete d.ac;
  d.mods=n?L.filter(m=>m&&BKM[m.k]&&n[m.dk]):[];d._cap=bkCap(d)}}]}
+// drones saved with a module that is too big for them since the slot sizes of Dec 28: its parts go to the HQ
+{const _a=svApply;svApply=function(){const r=_a.apply(this,arguments),off=new Set();for(const d of CW.L){const D=BK_AT[d.k];if(!D||!d.mods)continue;const bad=d.mods.filter(m=>!bkFits(D[m.dk],m.k));if(!bad.length)continue;
+  for(const m of bad){const c=m.paid||!m.ghost?MOD[m.k].cost:m.got||{};for(const k in c)inv[k]=(inv[k]||0)+c[k];off.add(MOD[m.k].n+' is too big for a '+cwT(d).n)}
+  d.mods=d.mods.filter(m=>!bad.includes(m));d._cap=bkCap(d)}
+ for(const t of off)toast(t+' now: its parts are at the HQ, a Pig can carry it',1);return r}}
 // ---------- the drone's panel ----------
 if(!CW_OFF){const _r=renderInfo;let last='',base='';renderInfo=function(){const d=infoB;if(!d||d.t!=='crew'||!BK_AT[d.k])return _r();const was=lastInfo;if(was===last)lastInfo=base;_r();base=lastInfo;const h=base+panel(d);if(h!==was)$('info').innerHTML=h;lastInfo=last=h};
  const L=t=>`<div class="lbl">${t}</div>`,panel=d=>{const D=BK_AT[d.k],M=d.mods||[],s=cwState(d);
   let h=L('On its back')+D.map((_,i)=>{const m=M.find(m=>m.dk===i),w=D.length>1?i?'Rear: ':'Front: ':'';return`<div>${w}${m?(m.ghost?'◌ ':m.on||m.k==='battery'||m.k==='beacon'?'● ':'○ ')+MOD[m.k].n+(m.ghost?' (weld it)':m.k==='gun'?' '+ic('am')+' '+(d.mg|0)+'/'+BKN.mag:''):'nothing'}</div>`}).join('');
   if(s)h+=`<div style="color:#cfe8a0">${s}</div>`+(Object.keys(cwOwed(d)).length?'<div class="row"><button data-a="craftg">Craft its parts</button></div>':'');
   if(bkHas(d,'gun'))h+=L('Target')+`<div class="seg">${[['near','Nearest'],['tough','Toughest'],['fly','Flyers']].map(([k,n])=>`<button data-a="bkpri" data-k="${k}"${k===(d.pri||'near')?' class="on"':''}>${n}</button>`).join('')}</div>`;
-  return h+(M.length<D.length?`<div class="lbl">Pick a module in the Build menu and aim at the drone to put it on. It costs and does the same as in a frame. Fits: ${Object.keys(BKM).filter(k=>!BKM[k].big||D[0][3]>.2).map(k=>MOD[k].n.toLowerCase()).join(', ')}.</div>`:'')};
+  return h+(M.length<D.length?`<div class="lbl">Pick a module in the Build menu and aim at the drone to put it on. It costs and does the same as in a frame. This back takes modules of ${D[0][4]>1?'up to '+D[0][4]+' blocks':'1 block'}: ${Object.keys(BKM).filter(k=>bkFits(D[0],k)).map(k=>MOD[k].n.toLowerCase()).join(', ')}.</div>`:'')};
  $('info').addEventListener('click',e=>{const b=e.target.closest('button'),d=infoB;if(!b||b.dataset.a!=='bkpri'||!d||d.t!=='crew')return;d.pri=b.dataset.k;lastInfo='';renderInfo()})}
 // ---------- looks: the frame modules' own models, small, on the deck ----------
 function bkDraw(d,A,hit,g){const c=tool==='module'&&modAim&&modAim.b===d&&BKM[modK]&&BK_AT[d.k]?modAim:null;if(!d.mods&&!c)return;for(const m of d.mods||[]){TXG=m.ghost?txTintF(m.k,.3+.5*(m.wp||0)):0;try{bkPut(d,A,m,hit,g)}finally{TXG=0}}
  if(c&&!(d.mods||[]).some(m=>m.dk===c.dk)){TXG=txTint(c.err?[1,.35,.3,.45]:[.35,1,.5,.45],.55);try{bkPut(d,A,{k:modK,dk:c.dk},0,g)}finally{TXG=0}}}
-function bkPut(d,A,m,hit,g){const k=m.k;let at=BK_AT[d.k][m.dk];const n=txName(k);if(!at||!txOK(n))return;const big=k==='gun'?2:1,s=at[3]*2*BKM[k].s/big,B=A.slice();for(let j=0;j<9;j++)B[j]*=s;if(k==='welder'&&at[1]<0&&BK_AT[d.k].length>1){for(let j=0;j<6;j++)B[j]*=-1;at=[-at[0],-at[1],at[2]]} /* on the rear of two decks it looks backwards, clear of the other one */ const o=txAdd(B,[(at[0]/s)-big/2,(at[1]/s)-big/2,at[2]/s]);o[10]-=gY(o[9],o[11]);const on=d.e>0&&!m.ghost;
+function bkPut(d,A,m,hit,g){const k=m.k;const at=BK_AT[d.k][m.dk];const n=txName(k);if(!at||!txOK(n))return;const big=k==='gun'?2:1,s=at[3]*2*BKM[k].s/big,B=A.slice();for(let j=0;j<9;j++)B[j]*=s;const o=txAdd(B,[(at[0]/s)-big/2,(at[1]/s)-big/2,at[2]/s]);o[10]-=gY(o[9],o[11]);const on=d.e>0&&!m.ghost;
  const l=k==='repair'||k==='welder'?on&&m.on?1:.12:k==='battery'?on?.1+.9*d.e:.05:k==='beacon'?on?.75+.25*Math.sin(time*3):.05:g;txPut(n+'0',o,1,l,hit,on?2:0);
  if(k!=='gun'){if(TXR.vao[n+'1'])txPut(n+'1',txTurn(m,o,time),1,l,hit,on?2:0);return}
  // the barrels turn on their ring, whatever way the drone looks

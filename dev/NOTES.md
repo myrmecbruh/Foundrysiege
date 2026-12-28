@@ -1288,3 +1288,10 @@ Every picture was checked for normal and shine maps; the gaps worth filling are 
 - Both are `[[0,0,0]]` (js/21-gaps.js, 27-shapes.js, TXV in 32-textured.js). The bottle and cell modules, which used the battery's shape, keep two slots by their own list in js/95-bottles.js.
 - Batteries and Menders of more slots in older saves and wrecks keep their lowest slot (wldOld, js/99-welder.js); blueprints go through bpUpgrade.
 - Looks: the same designs refitted, one set of pictures (tx/small_*, js/99-small-data.js), made by models/welder (small_game.py). The old battery's meshes stay unused in 31-textured-data.js and 59-wreck-data.js, its pictures are deleted.
+
+## Slot sizes on drones' backs (v3.11)
+[gospel] (user, Dec 28, on a card): small = a module of 1 block, medium = up to 4, large = up to 8, and the Welder (3 blocks) on the Pig only for now.
+- BKS and the fifth number of each deck in BK_AT (js/99-backs.js). bkFits compares it with MOD[k].v.length, so a module that changes shape changes slot by itself; bkNote writes the line in its description.
+- Which kinds work on a drone at all stays BKM. Don't add kinds without asking the user.
+- Drones saved with a module that no longer fits lose it on loading; its parts go to the HQ.
+- Tests: dev/backs-test.js, dev/welder-test.js (its drone is a Pig now).
