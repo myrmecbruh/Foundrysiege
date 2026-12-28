@@ -28,7 +28,7 @@ function hamAxes(q){const cy=Math.cos(q.yaw),sy=Math.sin(q.yaw),cp=Math.cos(q.pi
 const hamP=(q,M,a)=>q.p.map((v,i)=>v+M[0][i]*a[0]+M[1][i]*a[1]+M[2][i]*a[2]);
 // where box n (0 front, 1 rear) of side s pushes when it is swung by a (to the front +), in the model's own axes
 const hamUp=(s,a)=>[Math.sin(a),HAM_LEAN[0]*s*Math.cos(a),HAM_LEAN[1]*Math.cos(a)];
-function hamPut(q){if(!HAM.ok||!TXR.tex.hammer)return false;const M=q.M=hamAxes(q),[F,R,U]=M,g=q.dm?q.heat||0:Math.max(.35,q.main||0),h=q.dm?12+q.dm:0,T=q.dm&&!q.heat?HAM_HANG:q.dm&&HAM.wreck===q?HAM_HANG:HAM.st?HAM.st.tl:[0,0,0,0],[n,c]=HAM_LEAN;
+function hamPut(q){if(!HAM.ok||!txOK('hammer'))return false;const M=q.M=hamAxes(q),[F,R,U]=M,g=q.dm?q.heat||0:Math.max(.35,q.main||0),h=q.dm?12+q.dm:0,T=q.dm&&!q.heat?HAM_HANG:q.dm&&HAM.wreck===q?HAM_HANG:HAM.st?HAM.st.tl:[0,0,0,0],[n,c]=HAM_LEAN;
  for(const s of[1,-1]){txPut('hammera',[...F.map(v=>v*5),...R.map(v=>v*5*s),...U.map(v=>v*5),...q.p],1,g,0,h);
   for(const e of[0,1]){const t=T[e*2+(s<0)],C=Math.cos(t),N=Math.sin(t),o=HAM_POD[e], // turned about the bearing's axis (0, c, -n): the three columns, then the bearing stays where it is
    X=[C,-N*n,-N*c],Y=[N*n,c*c*(1-C)+C,-c*n*(1-C)],Z=[N*c,-c*n*(1-C),n*n*(1-C)+C],w=v=>F.map((f,i)=>f*v[0]+R[i]*s*v[1]+U[i]*v[2]),d=o.map((v,i)=>v-X[i]*o[0]-Y[i]*o[1]-Z[i]*o[2]);
