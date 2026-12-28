@@ -1299,3 +1299,12 @@ Every picture was checked for normal and shine maps; the gaps worth filling are 
 ## Cleaner pictures for the Small Battery and Mender (v3.12)
 Picked by the user from old, current and touch-up side by side. models/welder/scripts/weld_bake.py now bakes without Blender's margin and adds its own (`edge`): with several objects in one picture, the margin of one part was painted over the islands of the part before it (red specks on the Mender's foot). Bake with res=1536 mar=.002.
 - [gospel] (user, Dec 28): "Clear stuff like this with me first next time". Refits and touch-ups of models are shown before release too.
+
+## Tracks, dust and worn paths (v3.13)
+[gospel] (user, Dec 28): "Add tracks and dust up for each drone, player, enemy, all moving things - as appropriate per movement method and terrain"; "high traffic kills grass/ground cover dynamically so we will see high traffic areas". Which mark, how deep, how long and every number are [slop].
+- js/99-tracks.js; its header says what a new mover needs. Enemies' feet and trails stay in 72-enemy-fx.js, and EF_GR there decides what each ground does for everybody. New there: EF_WET (no print in liquid, it splashes in the liquid's colour, lava spits embers) and no prints on hot Ember ground.
+- Tracks: TK_K has a line per drone (where its wheels are, width, metres a strip covers). A strip grows with the wheel, so no gap behind it. Players and friends leave a brushed band of cloth, never feet or wheels (anatomy stays ambiguous). The Decoy leaves small prints of its three feet, the collector blows dust outward while low.
+- Pictures: the four strips are place 3 of tx/fx_prints.webp, which was empty, so no new texture. models/enemy_fx: prints3.py (Blender), make_prints3.ps1 (Photoshop), pack_prints.py.
+- Wear: WR.m, a byte per square metre and chunk, only where something went. Plants shrink and go one by one (wrKeeps in floraCull), the soil turns packed and pale through the fourth channel of the splat map (1 = untouched); the ground seen from above (gcTick) redraws the 12 m blocks that changed. Saved as world.wear. WR.BACK = seconds per step of growing back, 0 = never.
+- Looks only, worked out in every browser by itself: nothing goes over the net.
+- Test and pictures: node dev/tracks-test.js . [prefix] [check,soil,sap,shell,quartz,salt,lode,ember,path,dust,player]; PHONE=1 for the phones' ground.
