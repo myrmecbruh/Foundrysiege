@@ -7,4 +7,4 @@ Shapes from the user's Module shape editor, looks from the model picker (Dec 28)
 - Then redraw tx/icons.webp with dev/icons.mjs.
 
 ## Mender and Small Battery in one block (v3.09)
-`scripts/small_game.py`: E0 foot and mast, E1 cap with arms, Q0 battery. Same steps with other names: bake with designs=small_game.py, res=1024, mar=.0015 (to bake_small/), `python weld_pack.py small` (out_small/, 99-small-data.js), make_small.ps1 (tx/small_*). M0 and M1 in weld_game.py are the two-slot Mender of v3.08, no longer in the game.
+`scripts/small_game.py`: E0 foot and mast, E1 cap with arms, Q0 battery. Same steps with other names: bake with designs=small_game.py, res=1536, mar=.002 (to bake_small/), `python weld_pack.py small` (out_small/, 99-small-data.js), make_small.ps1 (tx/small_*). M0 and M1 in weld_game.py are the two-slot Mender of v3.08, no longer in the game.

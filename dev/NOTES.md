@@ -1295,3 +1295,7 @@ Every picture was checked for normal and shine maps; the gaps worth filling are 
 - Which kinds work on a drone at all stays BKM. Don't add kinds without asking the user.
 - Drones saved with a module that no longer fits lose it on loading; its parts go to the HQ.
 - Tests: dev/backs-test.js, dev/welder-test.js (its drone is a Pig now).
+
+## Cleaner pictures for the Small Battery and Mender (v3.12)
+Picked by the user from old, current and touch-up side by side. models/welder/scripts/weld_bake.py now bakes without Blender's margin and adds its own (`edge`): with several objects in one picture, the margin of one part was painted over the islands of the part before it (red specks on the Mender's foot). Bake with res=1536 mar=.002.
+- [gospel] (user, Dec 28): "Clear stuff like this with me first next time". Refits and touch-ups of models are shown before release too.
