@@ -101,7 +101,7 @@ function frameUpd(b,dt){const F=b.fx;b.work=false;b.fpw=0;b.fsup=0;b.fpol=0;if(b
   m.on=on;if(on){b.work=true;b.fpw+=M.pow||0;b.fpol+=(M.pol||0)*(m.co?0:m.rs?.5:1)}}
  // output ports push products (anything, if the frame makes nothing)
  for(const p of F.outs){p.cd=(p.cd||0)-dt;if(p.cd>0)continue;const l=portLane(b,p),h=portH(b,p),t=laneIn(l[0],l[1],h);if(!t||t===b)continue;
-  const use=F.prod.size?frameUses(b):null;for(const k of Object.keys(b.st)){if(use&&!F.prod.has(k)&&use.has(k))continue;if(b.fout!=='any'&&k!==b.fout)continue;IVH=FR[t.t]?-1:h;const ok=outPut(b,p,t,k,l);IVH=0;if(ok){stTake(b,k);p.cd=.25;break}}}}
+  const use=F.prod.size?frameUses(b):null;for(const k of Object.keys(b.st)){if(use&&!F.prod.has(k)&&use.has(k))continue;if(b.fout!=='any'&&k!==b.fout)continue;IVH=FR[t.t]?-1:h;const ok=outPut(b,p,t,k,l);IVH=0;if(ok){stTake(b,k);p.cd=.25;b._ot=time;break}}}}
 // ---------- aiming into a frame's slots ----------
 function frameRay(){const o=eye(),f=fwd();let best=null;
  for(const b of blds){if(!FR[b.t]||b.dead)continue;const[nx,ny,nz]=fdim(b),x0=b.x*S,z0=b.y*S,mn=[x0,0,z0],mx=[x0+nx,nz,z0+ny];
