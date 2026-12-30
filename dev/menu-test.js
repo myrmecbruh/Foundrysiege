@@ -30,7 +30,7 @@ const srv=http.createServer((q,r)=>{let u=decodeURIComponent(q.url.split('?')[0]
    tier=1;bmOpen();bmFam(BM_FAM.findIndex(f=>f.n==='Power'));bm.pick='battery';bmDraw();ok('a locked piece says why and has no Place',/tier/i.test(bmEl.querySelector('.bml').textContent)&&!bmEl.querySelector('[data-go]'));bmClose();tier=3;setTool('gun');
    // lists that open on a tap
    const see=e=>e.offsetHeight>0;$('bVw').click();ok('View opens its list',see(vmEl));vmEl.querySelector('[data-v=power]').click();ok('a view is taken and the list closes',VMD.m==='power'&&!see(vmEl));viewSet('');$('thr').click();ok('Threat opens Taunt',see($('bT')));$('bVw').click();ok('one list at a time',!see($('bT'))&&see(vmEl));
-   omKey(new KeyboardEvent('keydown',{key:'Escape'}));ok('Esc closes the list first',!see(vmEl)&&!OM.open);
+   omKey(new KeyboardEvent('keydown',{key:'Escape'}));ok('Esc closes the list and opens the menu',!see(vmEl)&&OM.open);omClose(0);
    hud();ok('health only when hurt',!see($('hYou')));P.hp=50;hud();ok('hurt: it shows',see($('hYou')));P.hp=100;speed=2;hud();ok('speed is told',/2x/.test($('hPz').textContent));speed=1;
    // panels
    const T=()=>[...$('info').querySelectorAll('.itb button')].map(b=>b.textContent).join(),tab=k=>{$('info').querySelector(`[data-mt=${k}]`).click();hud()},act=a=>[...$('info').querySelectorAll(`[data-a=${a}]`)].some(see);

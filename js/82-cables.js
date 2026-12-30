@@ -7,7 +7,7 @@
 const CBK={},CB={on:new Map(),off:[],sig:null,hq:null,t:0,acc:0,snap:0};
 const CB_R=1.15,CB_STEP=1/60,CB_G=9.8,CB_NEAR=75,CB_LIFE=26; // CB_R = thickness, beyond CB_NEAR metres they hang still, fallen ones are gone after CB_LIFE s
 let cbId=0;const cbIds=new WeakMap(),cbB=b=>{let i=cbIds.get(b);if(!i)cbIds.set(b,i=++cbId);return i};
-const cbKey=n=>n.hq?'hq':cbB(n.b)+':'+(n.leaf?'top':n.m.vx[0].join()),cbLive=n=>n.hq?!!hq&&!hq.dead:n.leaf?pwLeaf(n.b):!n.b.dead&&!n.m.ko&&!n.m.ghost&&n.b.mods.includes(n.m);
+const cbKey=n=>n.hq?'hq':cbB(n.b)+':'+(n.leaf?'top':n.m.vx[0].join()),cbLive=n=>n.hq?!!hq&&!hq.dead:n.leaf?pwLeaf(n.b)||!n.b.dead&&n.b.mods.some(m=>m.k==='relay'&&!m.ghost&&!m.ko)/* it got a relay of its own: the cable moves there, it doesn't tear */:!n.b.dead&&!n.m.ko&&!n.m.ghost&&n.b.mods.includes(n.m);
 const cbPow=n=>n.hq||!n.b.dead&&n.b.npf>0;
 // where a cable plugs in
 const cbEnd=n=>[n.p[0],(n.hq?6.8:n.leaf?n.y:n.y+.5+(n.relay?.9*puE(puP(n.b,n.m),0,1):0))+gY(n.p[0],n.p[1]),n.p[1]];
