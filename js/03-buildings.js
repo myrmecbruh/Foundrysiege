@@ -78,7 +78,7 @@ function accept(t,item,sx,sy){if(IVH>0&&t.t!=='belt'&&!FR[t.t]&&!(LGH[t.t]&&evIn
  case 'gen':if(item!=='coal'||t.coal>=20)return false;t.coal++;return true;
  case 'turret':if(item!=='am'||t.am>=100)return false;t.am++;return true;
  case 'uplink':if(item!=='ic')return false;t.n++;return true;
- case 'hq':if(!hqTake(item,sx,sy))return false;inv[item]=(inv[item]||0)+1;deliv[item]=(deliv[item]||0)+1;return true}return false}
+ case 'hq':if(!hqTake(item,sx,sy))return false;inv[item]=(inv[item]||0)+1;if(HQO.o[item]>0)HQO.o[item]--;else deliv[item]=(deliv[item]||0)+1;return true}return false}
 // iv: the item's own number, handed on so an ore chunk keeps its shape belt to belt (see item3)
 let IVC=null;function give(b,item,dir,iv){if(!BELTY[b.t])return false;const h=evOut(b),t=laneIn(b.lx+DX[dir],b.ly+DY[dir],h);IVC=iv??null;IVH=h;const ok=!!t&&t!==b&&accept(t,item,b.lx,b.ly);IVC=null;IVH=0;return ok}
 // the best target the barrels can see: walls, machines, rock and ore crystals block shots (sees() in 68-stilts.js). b.blk = something is in range but nothing is in view

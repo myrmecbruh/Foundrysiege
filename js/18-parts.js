@@ -53,7 +53,7 @@ function hqPanel(){const L=t=>`<div class="lbl">${t}</div>`,got=(c)=>Object.entr
  h+='<div data-tab="Stock">'+L('HQ stock: '+(isTouch()?'tap':'click')+' an item to take 10')+`<div class="mug">${K.map(k=>`<button data-a="take" data-k="${k}" title="${IT[k].n}"${inv[k]>0?'':' disabled'}>${ic(k)}<span>${IT[k].n}</span><b>${inv[k]||0}</b></button>`).join('')}</div>`;
  h+=`<div>HQ furnace: ${(inv.io||0)+(inv.co||0)?ic((inv.io||0)>=(inv.co||0)?'io':'co')+' smelting, 15/min':'idle (belt or zap ore in)'}</div>`;
  h+=L(`Your backpack ${packUsed()}/${PACK_STACKS}`+(nearHQ()?'':' · get within '+HQ_REACH+' m of the HQ to swap'))+`<div>${Object.keys(pack).length?Object.keys(pack).map(k=>`<span class="cst">${ic(k)}${pack[k]}</span>`).join(''):'empty'}</div>`;
- h+=L('Belts go into the six lit intakes: two on each open side, two at the tail.')+'</div>';
+ h+=L('Belts go to the six lit ports: two on each open side, two at the tail. Under Ports you can turn each one round, so that it sends an item out.')+'</div>';
  h+=`<div data-foot="Stock" class="row"><button data-a="tkg">Take for ghosts${isTouch()?'':` (${KL('g')})`}</button><button data-a="stash">Store all</button></div>`;
  return h}
 function hqAction(a,k){if(a==='craft'){wbQ.push(k);return}if(a==='wbclr'){wbQ=[];wbP=-1;return}
