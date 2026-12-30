@@ -56,7 +56,7 @@ function hqPanel(){const L=t=>`<div class="lbl">${t}</div>`,got=(c)=>Object.entr
  h+=L('Belts go into the six lit intakes: two on each open side, two at the tail.')+'</div>';
  h+=`<div data-foot="Stock" class="row"><button data-a="tkg">Take for ghosts${isTouch()?'':` (${KL('g')})`}</button><button data-a="stash">Store all</button></div>`;
  return h}
-function hqAction(a,k){if(a==='craft'){if(wbQ.length<30)wbQ.push(k);return}if(a==='wbclr'){wbQ=[];wbP=-1;return}
+function hqAction(a,k){if(a==='craft'){wbQ.push(k);return}if(a==='wbclr'){wbQ=[];wbP=-1;return}
  if(!nearHQ()){toast('Get within '+HQ_REACH+' m of the HQ',1);return}
  if(a==='take'){const n=Math.min(10,inv[k]||0),m=packAdd(k,n);inv[k]-=m;if(m<n)toast('Backpack full',1)}
  if(a==='stash'){for(const i in pack)inv[i]=(inv[i]||0)+pack[i];pack={}}

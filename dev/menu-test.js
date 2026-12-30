@@ -17,7 +17,7 @@ const srv=http.createServer((q,r)=>{let u=decodeURIComponent(q.url.split('?')[0]
    {getSelection().selectAllChildren($('hud'));document.dispatchEvent(new Event('selectionchange'));ok('no text can be selected',getSelection().isCollapsed)}
    // hotkeys still pick nested tools at once
    for(const[k,t]of[['1','belt'],['5','wall'],['6','split'],['7','junc'],['8','pipe'],['9','bmot']]){key(k);ok('key '+k,tool===t,tool)}
-   key('2');const a=tool;key('2');ok('2 takes the next shape',FR[a]&&FR[tool]&&a!==tool,tool);up();ok('a card stands in for the toolbar',muH.offsetHeight>0&&getComputedStyle(bar).visibility==='hidden');ok('it names the frame',muH.querySelector('b').textContent===DEF[tool].n,muH.textContent);
+   key('4');const a=tool;key('4');ok('4 takes the next shape',FR[a]&&FR[tool]&&a!==tool,tool);up();ok('a card stands in for the toolbar',muH.offsetHeight>0&&getComputedStyle(bar).visibility==='hidden');ok('it names the frame',muH.querySelector('b').textContent===DEF[tool].n,muH.textContent);
    {const r=rotOff;rotB.click();ok('Rotate on it',rotOff===(r+1)%4&&rotB.offsetHeight>0);muH.querySelector('.hc').click();ok('Change opens the menu',bm.open);bmClose();muH.querySelector('.hd').click();up();ok('Done puts the Zapper back',tool==='gun'&&!muH.offsetHeight)}
    key('0');const c=tool;key('0');ok('0 takes the next piece',STT[c]&&STT[tool]&&c!==tool,tool);
    // build menu

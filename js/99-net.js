@@ -127,7 +127,7 @@ const NT_DO={
    else if(m){const g=ntDec(d.f||{});pay(m,g,MOD[m.k].cost);for(const k in g)if(!ntBad(k)&&k!=='vx'&&k!=='k')m[k]=g[k];for(const k of d.x||[])if(!ntBad(k))delete m[k];num(m,d.n||{},modMax(m));if(d.got){m.got=m.got||{};num(m.got,d.got)}calc=true}}
   if(calc&&b.mods)frameCalc(b);if(g&&!b.ghost){b.hp=b.mhp;b.wp=1}if(off||g!==b.ghost||BELTY[b.t])flowDirty=orderDirty=true;NT.hot.add(b)},
  s(p,L){ntStSet(L);for(const[k]of L)NT.st.delete(k)}, // so that everybody hears of it
- 'q+'(p,L){for(const k of L)if(WB[k]&&wbQ.length<30){wbQ.push(k);if(EQ_L[k])NT.eq[k]=p.i}},qc(){wbQ=[];wbP=-1},
+ 'q+'(p,L){for(const k of L)if(WB[k]){wbQ.push(k);if(EQ_L[k])NT.eq[k]=p.i}},qc(){wbQ=[];wbP=-1},
  c(p,id,o){const d=CW.L.find(d=>d.id===id);if(!d)return;const q=ntDec(o);if(q&&q.m==='route'&&(!q.a||!q.b||!ntK(q.k)))return;if(q&&q.m==='fol')q.who=p.i;cwSet(d,q)},
  cb(p,id,L){const d=CW.L.find(d=>d.id===id);if(!d)return;for(const[a,i,v]of L){if(a==='mg'){d.mg=Math.max(0,ntN(d.mg)+ntN(v));continue}if(a==='pr'){if(PRESS[v])d.pr=v;continue}if(a==='pri'){if(['near','tough','fly'].includes(v))d.pri=v;continue}
    const m=(d.mods||[]).find(m=>m.dk===i),n=v||{};if(a==='-'){if(m){if(BKW[m.k])d.mg=0;d.mods.splice(d.mods.indexOf(m),1)}continue}

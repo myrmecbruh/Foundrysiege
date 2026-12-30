@@ -2,9 +2,9 @@
 // The row holds the tools' own buttons, so what a button does, its cost, lock and hotkey stay where they were made. Hotkeys pick a nested tool directly.
 // A new tool goes into a group by its key in TG.G. On a phone the row shows after a tap on the group until a tool is taken; elsewhere also as long as a tool of the group is in hand.
 // Since v3.12 only the belt tools have one: frames, floors and walls are picked in the build menu, and the card of js/99-menus.js turns them.
-HOTBAR[1]=()=>{if(FR[tool])frShape=FRS[(FRS.indexOf(frShape)+1)%FRS.length];setTool(frShape)};
+HOTBAR[3]=()=>{if(FR[tool])frShape=FRS[(FRS.indexOf(frShape)+1)%FRS.length];setTool(frShape)};
 const TG={open:null,on:null,row:document.createElement('div'),G:[
- {n:'Belts',hk:'1',k:['belt','split','junc','bmot','pipe']}]};
+ {n:'Belts',hk:'1',k:['belt','split','junc','pipe','bmot']}]};
 TG.row.id='tray';document.body.appendChild(TG.row);
 const tgOf=t=>TG.G.find(g=>g.k.includes(t))||null,tgCur=g=>g===tgOf(tool)?tool:g.last;
 for(const g of TG.G){g.last=g.k[0];
