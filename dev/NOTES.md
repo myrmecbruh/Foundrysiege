@@ -1392,3 +1392,12 @@ Picked by the user from old, current and touch-up side by side. models/welder/sc
 - A drone that nobody drives (cwRoll not called in a step) runs its speed down to 0 in js/99-ride.js. Before, what was left from rolling out stayed in d.v for ever, and the wheels and the motor sound with it.
 - u_start (acStart, js/51-sound-actions.js) waits until the opening is over.
 - Test: node dev/feedback-test.js .
+
+## Small playtest fixes (v3.26)
+[gospel] (user, Dec 30), from the playtest of v3.25.
+- Automatic build queue (wbAuto, js/30-workbench.js): "Automatic but slow". A new ghost queues what all ghosts still lack; no limit on the queue; the bench is no faster. Clear stays cleared until the next new ghost. C still queues by hand. Parts already queued are made even if a factory delivers them first.
+- Number keys: 1 belts, 2 build menu, 3 blueprints, 4 frame, 5 wall, 6 router, 7 junction, 8 pipe, 9 belt motor, 0 structures. The wheel goes along the bar, with the belt row in its place.
+- Minimap: 99-territory.js and 99-endings.js left the canvas in screen coordinates for whatever drew after them, the drones. A wrapper of minimap() that changes the transform has to restore it.
+- beltBack (js/03-buildings.js): items on a belt, router or junction are given back by remove(). Whoever swaps one piece for another sets it.it to null first.
+- Relay reach was 12 m already and is unchanged.
+- Test: node dev/playtest-fixes-test.js .

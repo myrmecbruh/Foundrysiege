@@ -64,7 +64,9 @@ function destroy(b,silent){if(b.t==='hq'){b.hp=0;return lose()}for(let j=b.y;j<b
  if(!silent){burst(b.cx,b.cy,1+(b.sto?b.up:0),10+b.fw*b.fh*2,'blast',6);if(b.sto)return;const w={of:b.t,x:b.x,y:b.y,d:b.d,fw:b.fw,fh:b.fh,t0:time};for(let j=b.y;j<b.y+b.fh;j++)for(let i=b.x;i<b.x+b.fw;i++)wrecks.set(j*W+i,w)}}
 function clearWreck(w){for(let j=w.y;j<w.y+w.fh;j++)for(let i=w.x;i<w.x+w.fw;i++)wrecks.delete(j*W+i)}
 function salvage(x,y){const w=wrecks.get(y*W+x);if(!w)return;const c=DEF[w.of].cost;for(const k in c)inv[k]+=Math.floor(c[k]*.4);clearWreck(w);burst(w.x+w.fw/2,w.y+w.fh/2,.3,8,'rubble',3)}
-function remove(b){if(!b||b.t==='hq')return;refundParts(b);destroy(b,true);burst(b.cx,b.cy,.5,8,'scrap',3)}
+// what rides on a belt, router or junction goes to whoever takes it apart; swaps empty the old piece first
+function beltBack(b){if(!BELTY[b.t])return;for(const q of[b,...(b.ln||[])])if(q&&q.it){partsBack(q.it,1,b);q.it=null}}
+function remove(b){if(!b||b.t==='hq')return;refundParts(b);beltBack(b);destroy(b,true);burst(b.cx,b.cy,.5,8,'scrap',3)}
 function damage(b,d){if(b.ghost)d*=2;b.hp-=d;b.hit=.15;if(b.hp<=0)destroy(b)}
 // sx,sy = the lane the item comes from
 function accept(t,item,sx,sy){if(IVH>0&&t.t!=='belt'&&!FR[t.t]&&!(LGH[t.t]&&evIn(t)===IVH))return false;if(t.ghost)return ghostAccept(t,item);if(FR[t.t])return frameAccept(t,item,sx,sy);if(INS[t.t]&&!inCells(t).some(c=>c[0]===sx&&c[1]===sy))return false;switch(t.t){

@@ -96,7 +96,7 @@ function trMarks(){const px=P.x/S,py=P.z/S,M=TR.p.length?trMine():[];
 // ---- maps ----
 const trSeen=()=>trOn()?Object.values(TR.st).filter(s=>s.seen&&s.p&&!s.dead):[];
 function trRound(g,x,y,r){g.beginPath();g.arc(x,y,r,0,7);g.fillStyle='#ff4fe026';g.fill();g.strokeStyle='#ff4fe0b0';g.lineWidth=1.5;g.stroke()}
-{const _m=minimap;minimap=function(){trIn(_m);if(!grid)return;mc.setTransform(1,0,0,1,0,0);for(const n of TR.p)trRound(mc,144+(n.cx-P.x/S)*2,96+(n.cy-P.z/S)*2,trR(TR.st[n.terr])*2)};
+{const _m=minimap;minimap=function(){trIn(_m);if(!grid)return;mc.save();mc.setTransform(1,0,0,1,0,0);for(const n of TR.p)trRound(mc,144+(n.cx-P.x/S)*2,96+(n.cy-P.z/S)*2,trR(TR.st[n.terr])*2);mc.restore()/* what draws after this uses world coordinates */};
  const _d=mapDraw;mapDraw=function(){_d();for(const s of trSeen()){const x=(s.p[0]+.5-MP.x)*MP.z+VW/2,y=(s.p[1]+.5-MP.y)*MP.z+VH/2,r=trR(s)*MP.z;if(x<-r||y<-r||x>VW+r||y>VH+r)continue;trRound(mapC,x,y,r);mpMark(1,x,y,Math.max(38*Math.max(.62,Math.min(1.3,.55+MP.z/12)),6*MP.z))}};
  const _k=mpKey;mpKey=function(){_k();if(!trSeen().length)return;const e=mapEl.querySelector('.mpk'),t='<span><b style="background:#ff4fe040;box-shadow:inset 0 0 0 1.5px #ff4fe0"></b>Its land</span>',m=e.querySelector('em');if(m)m.insertAdjacentHTML('beforebegin',t);else e.insertAdjacentHTML('beforeend',t)}}
 // ---- saving. A save from before gets them wherever nothing is built ----

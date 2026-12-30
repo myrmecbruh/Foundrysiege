@@ -15,7 +15,7 @@ $('bT').addEventListener('click',()=>muPop(''));gc.addEventListener('pointerdown
 // ---------- toolbar ----------
 const muH=document.createElement('div'),muSpare=document.createElement('div'),bagB=document.createElement('button');muH.id='hold';muSpare.hidden=true;document.body.append(muH,muSpare);
 bagB.className='tb';bagB.innerHTML='<canvas width="56" height="56"></canvas><div>Backpack</div>';bagB.onclick=()=>{bagB.blur();bpToggle()};
-{const keep=[tbs.gun,modBtn,TG.G[0].b,bpBtn,tbs.del,bagB];muSpare.append(...bar.children);bar.append(...keep);
+{const keep=[tbs.gun,TG.G[0].b,modBtn,bpBtn,tbs.del,bagB];muSpare.append(...bar.children);bar.append(...keep);
  for(const[b,k]of[[tbs.gun,'f'],[tbs.del,'x'],[bagB,'tab']]){const h=document.createElement('div');h.className='hk';h.innerHTML=KH(k);b.append(h)}
  const pic=()=>tbPic(bagB,bmImg,BM_ICON.indexOf('store'),BM_COLS);if(bmImg.complete)pic();bmImg.addEventListener('load',pic)}
 

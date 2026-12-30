@@ -19,7 +19,7 @@ const _lnPlace=place;place=function(t,x,y,d,quiet){
  const ev=t!=='pipe'&&EVP,e=ev?evErr(Math.round(x*2),Math.round(y*2),ev[0],ev[1]):laneErr(t,x,y);if(e){if(!quiet)toast(e,1);return null}const c=laneCost(t),gh=LGH[t]||cwGhost(t);if(!gh)payParts(c,true);if(t==='belt')beltHalf=!beltHalf;
  const b=mk(t,x,y,d);b.cost=Object.assign({},c);if(gh){b.ghost=1;b.wp=0;b.paid=0;b.wt=LGH[t]?LGH_WT:.35;b.hp=b.mhp*.15}if(ev){b.lv=ev[0];b.sl=ev[1]}if(!evLow(b))wrecks.delete(laneKey(x,y));laneOn(b);blds.push(b);flowDirty=true;orderDirty=true;P.kick=.6;return b};
 // swap a belt for a junction or router ghost; what lay on the belt stays on it
-function laneSwap(ex,t,first){if(ex.sl)return null;const{x,y,d,it,iv,p}=ex,ep=EVP;remove(ex);if(ex.lv)EVP=[ex.lv,0];let b;try{b=place(t,x,y,t==='junc'?0:d,!first)}finally{EVP=ep}if(!b)return null;b.und=d;b.hp=Math.min(b.mhp,DEF.belt.hp*2);if(it){if(t==='junc')b.ln[d%2]={it,d,p,iv};else{b.it=it;b.iv=iv;b.p=p;b.td=d}}return b}
+function laneSwap(ex,t,first){if(ex.sl)return null;const{x,y,d,it,iv,p}=ex,ep=EVP;ex.it=null;remove(ex);if(ex.lv)EVP=[ex.lv,0];let b;try{b=place(t,x,y,t==='junc'?0:d,!first)}finally{EVP=ep}if(!b)return null;b.und=d;b.hp=Math.min(b.mhp,DEF.belt.hp*2);if(it){if(t==='junc')b.ln[d%2]={it,d,p,iv};else{b.it=it;b.iv=iv;b.p=p;b.td=d}}return b}
 toJunc=(ex,first)=>laneSwap(ex,'junc',first);
 const lgOver=b=>b.ghost&&b.und!==undefined&&LGH[b.t];
 const _lnAcc=accept;accept=function(t,item,sx,sy){if(!lgOver(t))return _lnAcc(t,item,sx,sy);if(ghostAccept(t,item))return true;const d=t.und;

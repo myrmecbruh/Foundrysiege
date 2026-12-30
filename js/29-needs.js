@@ -1,9 +1,10 @@
 // ---------- pinned "needed for ghosts" list + slimmer toolbar (v1.19) ----------
 // Lists the parts every unfinished frame and module still needs, what is in your backpack and at the HQ.
-// "Craft missing" queues the shortfall on the HQ workbench from anywhere; the drones bring them (99-crew.js), and near the HQ you can pack some yourself.
+// A new ghost queues its missing parts by itself (wbAuto, 30-workbench.js); "Craft missing" does it again, after Clear for instance; the drones bring them (99-crew.js), and near the HQ you can pack some yourself.
 function ghostNeeds(){const need={};let n=0;for(const b of blds){if(b.dead)continue;
   if(b.ghost&&!b.paid){n++;for(const i in b.cost){const v=b.cost[i]-((b.got&&b.got[i])||0);if(v>0)need[i]=(need[i]||0)+v}}
-  if(b.mods)for(const m of b.mods)if(m.ghost&&!m.paid){n++;const c=modOwed(m);for(const i in c)need[i]=(need[i]||0)+c[i]}}return{need,n}}
+  if(b.mods)for(const m of b.mods)if(m.ghost&&!m.paid){n++;const c=modOwed(m);for(const i in c)need[i]=(need[i]||0)+c[i]}}
+ for(const d of CW.L)if(d.mods)for(const m of d.mods)if(m.ghost&&!m.paid){n++;const c=modOwed(m);for(const i in c)need[i]=(need[i]||0)+c[i]}return{need,n}}
 const needsEl=(()=>{const e=document.createElement('div');e.id='needs';document.body.appendChild(e);return e})();
 let needsHTML='',needsMin=false,wasNear=null;try{needsMin=localStorage.getItem('fs-needs')==='min'}catch(e){}
 function craftMissing(){const{need,n}=ghostNeeds();if(!n){toast('No ghosts waiting for parts',1);return}queueFor(need);needsHTML=''}
@@ -28,13 +29,13 @@ const _ndHud=hud;hud=function(){_ndHud();if(!started)return;const near=nearHQ();
 const HIDDEN_TOOLS=['miner','smelter','asm','gen','turret','tesla','scrub','uplink'];
 for(const t of HIDDEN_TOOLS)if(tbs[t])tbs[t].style.display='none';
 for(const b of[typeof prBtn!=='undefined'&&prBtn,typeof poBtn!=='undefined'&&poBtn])if(b)b.style.display='none';
-// hotkeys 1-7 follow the bar: conveyor, frame, module, blueprint, wall, router, junction
-const HOTBAR=[()=>setTool('belt'),()=>frBtn.click(),()=>modBtn.click(),()=>bpBtn.click(),()=>setTool('wall'),()=>setTool('split'),()=>setTool('junc')];
+// hotkeys 1-3 follow the bar from left to right (user, Dec 30): belts, build menu, blueprints; then what is not on it: frame, wall, and the rest of the belt row
+const HOTBAR=[()=>setTool('belt'),()=>modBtn.click(),()=>bpBtn.click(),()=>frBtn.click(),()=>setTool('wall'),()=>setTool('split'),()=>setTool('junc')];
 const HOTKEY_LBL=['1','2','3','4','5','6','7'];
-[tbs.belt,frBtn,modBtn,bpBtn,tbs.wall,tbs.split,tbs.junc].forEach((b,i)=>{if(!b)return;const k=document.createElement('div');k.className='hk';k.innerHTML=KH(HOTKEY_LBL[i]);b.appendChild(k)});
+[tbs.belt,modBtn,bpBtn,frBtn,tbs.wall,tbs.split,tbs.junc].forEach((b,i)=>{if(!b)return;const k=document.createElement('div');k.className='hk';k.innerHTML=KH(HOTKEY_LBL[i]);b.appendChild(k)});
 addEventListener('keydown',e=>{if(!started||e.target&&e.target.tagName==='INPUT')return;const k=e.key.toLowerCase();if(bmKey(k)){e.stopImmediatePropagation();e.preventDefault();return}
  if(typeof eqKey==='function'&&eqKey(k,e.repeat)){e.stopImmediatePropagation();e.preventDefault();return} // slots of the open backpack (99-equipment.js)
  if(/^[0-9=\-]$/.test(k)){e.stopImmediatePropagation();const i=k==='0'?9:+k-1;if(i>=0&&HOTBAR[i])HOTBAR[i]()}
  if(k==='c'&&!e.repeat)craftMissing();if(k==='g'&&!e.repeat&&!over)packThem()},true);
-// mouse wheel cycles the tools in the order of the bar
-{const order=()=>['gun','belt','split','junc','bmot','pipe',frShape,'module'].concat(BPS.length?[bpKey(bpCur||BPS[0].id)]:[]).concat([stTool,'wall','del']);gc.addEventListener('wheel',e=>{e.stopImmediatePropagation();e.preventDefault();const o=order(),i=o.indexOf(FR[tool]?frShape:STT[tool]?stTool:tool),n=o[(Math.max(0,i)+(e.deltaY>0?1:o.length-1))%o.length];setTool(n)},{capture:true,passive:false})}
+// mouse wheel: the bar from left to right, with the belt row in its place. What came out of the build menu counts as its button
+{const order=()=>['gun',...TG.G[0].k,'module'].concat(BPS.length?[bpKey(bpCur||BPS[0].id)]:[]).concat(['del']);gc.addEventListener('wheel',e=>{e.stopImmediatePropagation();e.preventDefault();const o=order(),at=o.indexOf(PRESET[tool]?bpKey(bpCur||BPS[0]&&BPS[0].id):tool),i=at<0?o.indexOf('module'):at,n=o[(i+(e.deltaY>0?1:o.length-1))%o.length];setTool(n)},{capture:true,passive:false})}

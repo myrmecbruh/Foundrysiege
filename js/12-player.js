@@ -31,7 +31,7 @@ function act(x,y,first,dir){if(over||!started)return;dir=dir??buildDir();if(tool
  const ex=cellB(x,y);if(tool==='belt'&&ex&&ex.t==='junc')return ex;
  if(tool==='belt'&&ex&&ex.t==='belt'){if(!first&&G&&!G.mine.has(ex)){G.pend={b:ex,d:dir};return null}ex.d=dir;ex.straight=false;orderDirty=true;return ex}
  if(tool==='junc'&&ex&&ex.t==='belt')return toJunc(ex,first);const wk=wrecks.get(y*W+x);if(wk&&wk.of===tool)dir=wk.d;
- if(tool==='split'&&ex&&ex.t==='belt'){if(!affordP(DEF.split.cost)){if(first)toast('Need '+costStr(DEF.split.cost),1);return null}const it=ex.it,iv=ex.iv,d=ex.d;remove(ex);const b=place('split',x,y,d,!first);if(b){b.it=it;b.iv=iv;b.p=0}return b}return place(tool,x,y,dir,!first)}
+ if(tool==='split'&&ex&&ex.t==='belt'){if(!affordP(DEF.split.cost)){if(first)toast('Need '+costStr(DEF.split.cost),1);return null}const it=ex.it,iv=ex.iv,d=ex.d;ex.it=null;remove(ex);const b=place('split',x,y,d,!first);if(b){b.it=it;b.iv=iv;b.p=0}return b}return place(tool,x,y,dir,!first)}
 function toJunc(ex,first){if(!affordP(DEF.junc.cost)){if(first)toast('Need '+costStr(DEF.junc.cost),1);return null}const x=ex.x,y=ex.y;remove(ex);return place('junc',x,y,0,!first)}
 function groundCell(){const o=eye(),f=fwd();if(f[1]>-.02&&!PL.on)return null;const t=rayGround(o,f,aimR(60));if(t===null)return null;return[Math.floor((o[0]+f[0]*t)/S),Math.floor((o[2]+f[2]*t)/S)]}
 const PAINT={belt:1,wall:1,del:1};
