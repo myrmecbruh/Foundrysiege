@@ -1412,3 +1412,10 @@ Picked by the user from old, current and touch-up side by side. models/welder/sc
 - A frame that gets a relay of its own moves its cable there; it no longer tears (cbLive).
 - Drones fetch liquid metal within CW.R of the HQ or in reach of the network; armed ones with rounds go near enemies too.
 - Not reproduced: a press changed in one copy of a blueprint changing the other; "Ore nearby" standing still.
+
+## Small signs (v3.28)
+- Relay in hand: power tiles by the square metre (ptCells). Frames keep whole tiles: one metre in reach is enough for them.
+- ghFull, ghA (js/32-textured.js): a ghost with all its parts pulses. bmSize (js/36-buildmenu.js): module sizes, the same limits as BKS.
+- Relay lamp: green, slow yellow in a brownout, red at 3 a second without a link (not faster, for people sensitive to flashes).
+- packWarn (js/99-crew.js), bpDrop (js/47-backpack.js), lowPlates (js/29-needs.js). Dropping and the plates hint are [slop] in how they work.
+- Test: node dev/signs-test.js .

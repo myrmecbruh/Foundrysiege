@@ -12,7 +12,10 @@ function bpInit(){const raw=atob(BPB64),u8=new Uint8Array(raw.length);for(let i=
   BP.key[k]='bpack'+String.fromCharCode(97+i);TXR.vao[BP.key[k]]=[a,n]});
  txSet('bpack',()=>txRetry(()=>Promise.all(['c','n','m'].map(s=>txPic('tx/pack_'+s+'.jpg',TX_SMALL?s==='m'?512:1024:0))),'backpack').then(t=>{if(t){TXR.tex.bpack=t;BP.ok=true}}))}
 // overlay with the item pictures, one cell per bay
-function bpEl(){if(BP.el)return BP.el;const d=document.createElement('div');d.id='bpk';d.innerHTML='<div class="bpt"></div>'+Array.from({length:BP.COLS*BP.ROWS},()=>'<div class="bpc"><span></span><b></b></div>').join('');document.body.appendChild(d);BP.el=d;BP.cells=[...d.querySelectorAll('.bpc')];return d}
+function bpEl(){if(BP.el)return BP.el;const d=document.createElement('div');d.id='bpk';d.innerHTML='<div class="bpt"></div>'+Array.from({length:BP.COLS*BP.ROWS},()=>'<div class="bpc"><span></span><b></b></div>').join('');document.body.appendChild(d);BP.el=d;BP.cells=[...d.querySelectorAll('.bpc')];
+ BP.cells.forEach((c,i)=>c.addEventListener('click',()=>{const s=bpStacks()[i];if(s)bpDrop(s[0],s[1])}));return d}
+// throws items out of the pack: a heap two metres ahead of you. A drone takes it to the HQ, or you walk over it to have it back
+function bpDrop(k,n){n=Math.min(n,pack[k]||0);if(!n||CW_OFF||P.dead>0||over)return;pack[k]-=n;if(!pack[k])delete pack[k];const f=fwd(),l=Math.hypot(f[0],f[2])||1;cwHeap(P.x+f[0]/l*2.4,P.z+f[2]/l*2.4,Math.max(0,Math.round(P.y/STH)),{[k]:n});snd('p_item',{rate:.7})}
 function bpToggle(on){BP.want=on===undefined?(BP.want?0:1):on?1:0;if(BP.want)bpEl()}
 // stacks in bay order: each item fills whole stacks first, then its remainder
 function bpStacks(){const s=[];for(const k of Object.keys(pack)){let n=pack[k];while(n>0){s.push([k,Math.min(STACK,n)]);n-=STACK}}return s.slice(0,BP.COLS*BP.ROWS)}
@@ -44,7 +47,7 @@ function bpPut(R){const parts=bpParts(BP.o),el=BP.el,u=SCR.ui;for(const k in par
    for(let i=0;i<BP.cells.length;i++){const c=i%BP.COLS,r=(i/BP.COLS)|0,y=2.7-BP.BW*(c+.5),z=2.1-BP.BH*(r+.5),q=projT(...zAp(R,[rx-.9,y,z])),d=BP.cells[i],it=st[i];
     if(!q){d.style.display='none';continue}d.style.display='flex';d.style.left=q[0]/u+'px';d.style.top=q[1]/u+'px';d.style.width=d.style.height=(cw*.92/u|0)+'px';
     const sig=it?it[0]+':'+it[1]:'';if(d._s!==sig){d._s=sig;d.firstChild.innerHTML=it?ic(it[0]):'';d.lastChild.textContent=it?it[1]:'';d.title=it?(IT[it[0]]?IT[it[0]].n:it[0])+' ×'+it[1]:'empty'}}
-   const tq=projT(...zAp(R,[rx-1.05,0,-2.5]));const t=el.firstChild;if(tq){t.style.display='block';t.style.left=tq[0]/u+'px';t.style.top=Math.min(SCR.H-8,tq[1]/u+28)+'px';t.textContent='Backpack '+packUsed()+'/'+PACK_STACKS+(STACK>1?' stacks':' items')+(nearHQ()?' · at the HQ: swap in the HQ panel':'')}else t.style.display='none'}}}
+   const tq=projT(...zAp(R,[rx-1.05,0,-2.5]));const t=el.firstChild;if(tq){t.style.display='block';t.style.left=tq[0]/u+'px';t.style.top=Math.min(SCR.H-8,tq[1]/u+28)+'px';t.textContent='Backpack '+packUsed()+'/'+PACK_STACKS+(STACK>1?' stacks':' items')+(nearHQ()?' · at the HQ: swap in the HQ panel':'')+(CW_OFF||!packUsed()?'':isTouch()?' · tap an item to drop it':locked?' · Alt frees the mouse to drop items':' · click an item to drop it')}else t.style.display='none'}}}
 // without the zapper model: the pack just sits in front of you
 function bpAlone(){const a=BP.AT,W_=VW/VH,f=.5+.5*Math.min(1,W_/1.3);let M=zM(zT(a[0]*.1,a[1]*.1,a[2]*.1),zM(zR(2,a[5]),zM(zR(1,a[4]),zR(0,a[3]))));for(let i=0;i<9;i++)M[i]*=BP.K;for(let i=0;i<12;i++)M[i]*=f;
  const e=eye(),fw=fwd(),cy=Math.cos(P.yaw),sy=Math.sin(P.yaw),cp=Math.cos(P.pitch),sp=Math.sin(P.pitch);return zM([...fw,-cy,0,sy,sy*sp,cp,cy*sp,...e],M)}
