@@ -1425,3 +1425,6 @@ Picked by the user from old, current and touch-up side by side. models/welder/sc
 
 ## Glow for the next raid (v3.31)
 - raidGlow in js/11-render.js, only for hotNests() and only while that fabricator is off the minimap. Test: node dev/raid-glow-test.js .
+
+## Order of ghosts (v3.32)
+- txDraw (js/32-textured.js) sorts ghost copies far to near over all models; the nearest TX_NEAR (80) first write their depth, so each shows one layer. Frames count as 2 m further. TXR.C: middle of each mesh. Test: node dev/ghost-order-test.js . [picture]
