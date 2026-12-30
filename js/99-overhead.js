@@ -49,7 +49,6 @@ function ohStep(dt){if(!OH.on)return;if(!ohFree()||!ohOK()&&OH.want){ohEnd();ret
  const _g=newGame;newGame=function(){ohEnd();return _g.apply(this,arguments)};const _v=svApply;svApply=function(){ohEnd();return _v.apply(this,arguments)};
  // a save made from up there keeps where you look on foot
  const _w=svMake;svMake=function(){if(!OH.on)return _w.apply(this,arguments);const p=P.pitch;P.pitch=OH.p0;try{return _w.apply(this,arguments)}finally{P.pitch=p}};
- const _k=omKey;omKey=function(e){if(e.key==='Escape'&&OH.want&&!OM.open&&!MP.open&&!bm.open&&!BP.want&&!(sel&&!sel.dead)){ohGo(0);return true}return _k(e)};
  for(const n of['mapToggle','bpToggle']){const _t=window[n];window[n]=function(on){if(OH.on&&on!==0)ohEnd();return _t.apply(this,arguments)}}}
 // ---------- mouse and fingers ----------
 {const cap=(t,f)=>gc.addEventListener(t,e=>{if(!OH.on||!started)return;f(e)},{capture:true,passive:false}),at=e=>{[OH.mx,OH.my]=evP(e)};

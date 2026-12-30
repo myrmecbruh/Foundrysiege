@@ -1401,3 +1401,14 @@ Picked by the user from old, current and touch-up side by side. models/welder/sc
 - beltBack (js/03-buildings.js): items on a belt, router or junction are given back by remove(). Whoever swaps one piece for another sets it.it to null first.
 - Relay reach was 12 m already and is unchanged.
 - Test: node dev/playtest-fixes-test.js .
+
+## Pig at the Assembler, keys, fairer machines (v3.27)
+[gospel] (user, Dec 30) unless marked.
+- The Pig's recipe is also in REC (js/99-tier2.js). Keep REC in order, saves hold the index. A recipe of more than 14 parts gives its frame room for two loads [slop].
+- Esc is always the menu (omShut closes what is open first), Alt frees the mouse and takes it back (altKey), P and Pause pause. Esc no longer ends a belt line or leaves the overhead view: right click and Q do.
+- frameTakes: only what the next 2 crafts need (frameCraft). Frames with a Storage module are left out [slop].
+- Furnace on Plates: both ores in turns (m.ck). Before, by the bigger pile, so a belt that kept iron topped up starved the copper.
+- Presses in one frame no longer start on the same plates (rs in frameUpd); a waiting bar shows how many of the parts are there (pgVal).
+- A frame that gets a relay of its own moves its cable there; it no longer tears (cbLive).
+- Drones fetch liquid metal within CW.R of the HQ or in reach of the network; armed ones with rounds go near enemies too.
+- Not reproduced: a press changed in one copy of a blueprint changing the other; "Ore nearby" standing still.

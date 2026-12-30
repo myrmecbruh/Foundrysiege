@@ -3,6 +3,7 @@
 // b.dw is the kind it builds. Parts come from the frame's storage, and what is finished drives out of the gate. A 1x2x1 frame holds it and, under its overhang, an input port.
 // Model: js/99-works-data.js (building works0, rotor works1), tx/works_*, made by models/drone (works_game.py).
 const DWK={kinds:['salam','journ','pig'],room:60,cen:[1,.58,1.39],up:[0,-.7001,.7141],out:[0,-.7141,-.7001],at:[1,2.95,.145]}; // room: extra storage; cen, up, out: how the rotor sits in the back; at: where the drone stands inside (slots)
+// the Pig is also in the Assembler's list (99-tier2.js)
 const wkRec=b=>CWT[b.dw]&&CWT[b.dw].rec||CWT.salam.rec;
 {const rows=(y0,y1,z)=>{const o=[];for(let y=y0;y<y1;y++)for(const x of[0,1])o.push([x,y,z]);return o},V=rows(1,4,0).concat(rows(0,4,1)),rz=v=>[-v[1],v[0],v[2]];
  Object.assign(MOD,{works:{n:'Droneworks',v:V,cost:{motor:4,gear:4,ic:6,arm:6},rule:'gate',pow:15,tier:2,c:'#538200',d:'Builds bigger drones: Salamander, Journeyman and Pig (click it to pick one). Bottom layer, its gate on an outer face: finished drones drive out there. The room under its overhanging back takes an input port.'}});

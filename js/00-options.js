@@ -19,7 +19,7 @@ function keyLabels(){for(const e of document.querySelectorAll('[data-ak]'))e.tex
 // a pressed key becomes the standard key of its action: null = no action has it any more, undefined = leave it as it is
 function keyTo(e){for(const k in OPT.keys)if(OPT.keys[k]&&OPT.keys[k].c===e.code)return k;const k=e.key.toLowerCase();return OPT.keys[k]===undefined?undefined:null}
 const OM={open:false,view:'',tab:'gfx',wait:null,t:-1e9,free:-1e9,was:false,down:{}}; // the menu's state, used by 88-options.js
-for(const ev of['keydown','keyup'])addEventListener(ev,e=>{if(!e.isTrusted||!e.key)return;const dn=ev==='keydown';
+for(const ev of['keydown','keyup'])addEventListener(ev,e=>{if(!e.isTrusted||!e.key)return;if(typeof altKey==='function'&&altKey(e))return;const dn=ev==='keydown';
  if(OM.open||(dn&&e.key==='Escape')){if(dn&&typeof omKey==='function'&&omKey(e)){e.stopImmediatePropagation();return}if(OM.open){if(dn)e.stopImmediatePropagation();return}}
  const t=e.target;if(t&&(t.isContentEditable||(t.tagName==='INPUT'&&!/^(range|checkbox|button)$/.test(t.type))))return;
  if(dn&&(e.ctrlKey||e.metaKey||e.altKey))return;

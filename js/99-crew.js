@@ -111,7 +111,8 @@ function cwThink(d){const hx_=hq.cx*S,hz=hq.cy*S,sc=g=>Math.hypot(g.x-hx_,g.z-hz
  let best=null,bk=null,bs=1e9;for(const g of CW.gh){if(!g.w)continue;const s=sc(g);if(s>=bs||!cwSafe(g.x,g.z))continue;let k=null,m=0;for(const i in g.w){const n=Math.min(cwAny(i),cwLacks(g,i,d));if(n>m){m=n;k=i}}if(!k||cwReach(g.o,g.q)!==1)continue;best=g;bk=k;bs=s}
  if(best){const f=cwFrom(d,bk,best.x,best.z,cwT(d).cap),p=f&&cwPlanFor(d,bk,best,f.n);if(p&&p.n){d._j={t:'haul',k:bk,st:p.st,n:p.n,get:1,src:f.o};return}}
  for(const h of CW.P)if(!CW.L.some(o=>o!==d&&o._j&&o._j.h===h)&&cwSafe(h.x,h.z)&&cwReach(h,cwPt(h))===1){d._j={t:'pile',h};return}
- let lb=null,ls=CW.R;for(const q of LQ.L){if(q.f||q.at>time||q.n<=0||q._by||q._cw&&q._cw!==d&&q._cw._j&&q._cw._j.h===q)continue;const x=q.x*S,z=q.y*S,s=Math.hypot(x-hx_,z-hz);if(s<ls&&cwSafe(x,z)&&cwReach(q,cwPt({x,z,l:0}))===1){ls=s;lb=q}}
+ // [gospel] (user, Dec 30): anything within 90 m of the Anvil or in reach of the power network, away from enemies unless the drone is armed
+ let lb=null,ls=1e9;const arm=typeof bkArm==='function'&&bkArm(d)&&d.mg>0;for(const q of LQ.L){if(q.f||q.at>time||q.n<=0||q._by||q._cw&&q._cw!==d&&q._cw._j&&q._cw._j.h===q)continue;const x=q.x*S,z=q.y*S,s=Math.hypot(x-hx_,z-hz);if(s<ls&&(s<CW.R||cwIn(x,z))&&(arm||cwSafe(x,z))&&cwReach(q,cwPt({x,z,l:0}))===1){ls=s;lb=q}}
  if(lb){lb._cw=d;d._j={t:'lm',h:lb};return}
  d._j=null}
 const cwPt=h=>({x0:h.x,z0:h.z,x1:h.x,z1:h.z,y:STH*(h.l||0)});
@@ -172,7 +173,7 @@ function cwJob(d,j,dt){const K=j.k&&IT[j.k].n.toLowerCase();
   cwMove(d,s,dt);return}
  if(j.t==='home'){if(!d.ld){cwEnd(d);return}d._s='bringing '+IT[d.ld.k].n.toLowerCase()+' to the HQ';if(!cwAtHQ(d,dt)){cwNoWay(d);return}inv[d.ld.k]=(inv[d.ld.k]||0)+d.ld.n;cwPop(d,d.ld.k);d.ld=null;cwEnd(d);return}
  if(j.t==='park'){d._s=d._in&&d.e<.95?'charging':'driving home';const p=cwPark(d);if(cwGo(d,(x,y,l)=>!l&&Math.hypot(x-p[0],y-p[1])<1.6,p[0]*S,p[1]*S,'park')===1&&!cwDrive(d,dt)){if((d._w)<=0&&d._in&&d.e>.3){d._w=.6;cwThink(d);if(d._j)cwStop(d);else d._j=j}return}if(!d._p){cwNoWay(d);if(!d._j)d._idle=1;return}cwEnd(d);d._w=.3;return}
- if(j.t==='pile'||j.t==='lm'){const h=j.h,lm=j.t==='lm',x=lm?h.x*S:h.x,z=lm?h.y*S:h.z;if(lm?!LQ.L.includes(h)||h.f||h.n<=0:!CW.P.includes(h)||!Object.keys(h.it).length){cwEnd(d);return}d._s=lm?'collecting liquid metal':'collecting parts';if(!cwSafe(x,z)){cwEnd(d);return}
+ if(j.t==='pile'||j.t==='lm'){const h=j.h,lm=j.t==='lm',x=lm?h.x*S:h.x,z=lm?h.y*S:h.z;if(lm?!LQ.L.includes(h)||h.f||h.n<=0:!CW.P.includes(h)||!Object.keys(h.it).length){cwEnd(d);return}d._s=lm?'collecting liquid metal':'collecting parts';if(!cwSafe(x,z)&&!(typeof bkArm==='function'&&bkArm(d)&&d.mg>0)){cwEnd(d);return}
   if(Math.hypot(d.x-x,d.z-z)>1.9||d.l!==(h.l||0)&&!lm&&Math.abs(d.l-h.l)>1){const q=cwPt({x,z,l:lm?0:h.l}),g=cwGo(d,cwBy(q,1.8),x,z,'h'+x+','+z);if(g===1&&!cwDrive(d,dt))return;if(!g){h._cw=lm?h._cw:null;cwEnd(d);return}}
   if((d._ld=(d._ld||0)+dt)<.4){d.v=0;return}d._ld=0;const k=lm?'lm':Object.keys(h.it)[0],n=Math.min(cwT(d).cap,lm?h.n:h.it[k]);if(lm){h.n-=n;if(h.n<=0)LQ.L.splice(LQ.L.indexOf(h),1)}else{h.it[k]-=n;if(!h.it[k])delete h.it[k];if(!Object.keys(h.it).length)CW.P.splice(CW.P.indexOf(h),1)}
   d.ld={k,n};cwPop(d,k,1);cwEnd(d)}}
