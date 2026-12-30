@@ -1440,3 +1440,6 @@ Picked by the user from old, current and touch-up side by side. models/welder/sc
 - Warnings [slop]: toast when welded, amber lines in the panel, words over the frame within 45 m, slow yellow blink on the module.
 - A product another module in the same frame uses: 2 crafts' worth stays in before the ports send it on [slop].
 - Blueprints carry the pick as the 4th entry of a module. Test: node dev/product-test.js .
+
+## v3.36: plan modules inside ghost frames
+- User note 20 [gospel]. modCandidate, the lift part and tutLay no longer refuse a ghost frame; the rest worked already, as pasted blueprints are ghost frames with ghost modules. The ghost's panel lists what is planned and lets you pick products. Test: node dev/plan-test.js .

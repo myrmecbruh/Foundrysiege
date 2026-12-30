@@ -132,7 +132,7 @@ function frameRay(){const o=eye(),f=fwd();let best=null;
  return best}
 // ---------- Frame tool and Module tool ----------
 let frShape='fr1',modK='drill',modRot=0,modAim=null;const FRS=Object.keys(FR);
-function modCandidate(){const r=frameRay();if(!r||!r.anchor||r.b.ghost)return r?{b:r.b,hit:r.hit,err:r.b.ghost?'Weld the frame first':'Aim at an empty slot'}:null;
+function modCandidate(){const r=frameRay();if(!r||!r.anchor)return r?{b:r.b,hit:r.hit,err:'Aim at an empty slot'}:null;/* a ghost frame takes them too: planned now, welded after the frame (v3.36) */
  const ors=MOD[modK].or,o=ors[modRot%ors.length];let firstErr=null;
  for(const anchorV of o){const vx=o.map(v=>[v[0]-anchorV[0]+r.anchor[0],v[1]-anchorV[1]+r.anchor[1],v[2]-anchorV[2]+r.anchor[2]]);
   let face=-1;if(MOD[modK].rule==='port'){const fs=portFaces(r.b,vx[0]);face=fs.length?fs[modFi%fs.length]:-1}if(modK==='fan'){face=fanFace(r.b,vx)}
@@ -174,7 +174,7 @@ const _rotBld=rotBld;rotBld=function(b){if(b&&b.mods&&b.mods.length){toast('Disa
 // extra choices for the port filters: circuits, motors and so on only when this machine holds, uses or makes them, so the list stays short
 const portItems=b=>[...new Set([...Object.keys(b.st),...frameUses(b),...b.fx.prod,b.fin,b.fout])].filter(k=>IT[k]&&!['io','co','coal','fe','cu','am','rod','gear','wire'].includes(k));
 function framePanel(b){const F=b.fx,L=t=>`<div class="lbl">${t}</div>`;let h='';
- if(b.ghost)return L('Ghost frame: weld it with the Zapper, then fit and weld modules.');
+ if(b.ghost)return L(b.mods.length?'Ghost frame: weld it with the Zapper, then its modules.':'Ghost frame: weld it with the Zapper. You can plan its modules before that: hold one and aim inside.')+(b.mods.length?L('Planned')+b.mods.map(m=>`<div>◌ ${MOD[m.k].n}${m.lift?' with lift':''}</div>`).join('')+mkRows(b):'');
  h+=`<div>Storage ${stN(b)}/${F.cap}</div>`; // power and everything that stops it: the strip on top (vmWhy)
  h+=`<div>${Object.keys(b.st).length?Object.keys(b.st).map(k=>`<span class="cst">${ic(k)}${b.st[k]}</span>`).join(''):'empty'}</div>`;
  h+=L('Modules')+b.mods.map(m=>`<div>${m.ghost?'◌ ':m.ko?'✖ ':m.on?'● ':'○ '}${MOD[m.k].n}${m.lift?' with lift':''}${m.ghost?' (weld it)':m.ko?' <span style="color:#ff6b5a">knocked out — weld to repair</span>':m.hp!==undefined&&m.hp<modMax(m)?' '+Math.round(m.hp/modMax(m)*100)+'%':''}${m.mult&&Math.abs(m.mult-1)>.004&&!m.ghost?' ×'+ +m.mult.toFixed(2):''}</div>`).join('');
