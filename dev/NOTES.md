@@ -1428,3 +1428,6 @@ Picked by the user from old, current and touch-up side by side. models/welder/sc
 
 ## Order of ghosts (v3.32)
 - txDraw (js/32-textured.js) sorts ghost copies far to near over all models; the nearest TX_NEAR (80) first write their depth, so each shows one layer. Frames count as 2 m further. TXR.C: middle of each mesh. Test: node dev/ghost-order-test.js . [picture]
+
+## Drones drive out of the Anvil (v3.33)
+- cwOutRoll (js/99-crew.js) moves them during the opening (hamIntro calls it with its own clock); d._away = still inside, not drawn. Skipping puts them outside. Test: node dev/roll-out-test.js . [picture prefix]
