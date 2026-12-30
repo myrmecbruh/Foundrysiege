@@ -28,7 +28,7 @@ delete DEF.asm.pow;delete DEF.asm.pol;
 const _frameInit=frameInit;frameInit=function(b,preset){_frameInit(b,preset);b.ar=0;b.sw='always'};
 // frameCalc additions: arm products, switch, battery count, relays
 const _frameCalc=frameCalc;frameCalc=function(b){_frameCalc(b);const F=b.fx,live=b.mods.filter(m=>!m.ghost&&!m.ko);
- for(const m of F.work)if(m.k==='arm')F.prod.add(REC[b.ar||0].out);F.sw=live.some(m=>m.k==='sw');F.bat=live.filter(m=>m.k==='battery').length;F.relay=live.filter(m=>m.k==='relay');F.beacon=live.some(m=>m.k==='beacon')};
+ for(const m of F.work)if(m.k==='arm'&&mRec(b,m))F.prod.add(mOut(b,m));F.sw=live.some(m=>m.k==='sw');F.bat=live.filter(m=>m.k==='battery').length;F.relay=live.filter(m=>m.k==='relay');F.beacon=live.some(m=>m.k==='beacon')};
 for(const b of blds||[])if(b.mods)frameCalc(b);
 // switch rules
 function swOK(b){switch(b.sw){case 'notfull':return stN(b)<b.fx.cap*.9;case 'spare':return (b.npf??0)>=1&&(b.netSpare||0)>0;case 'wave':return enemies.length>0;default:return true}}
@@ -36,7 +36,7 @@ function swOK(b){switch(b.sw){case 'notfull':return stN(b)<b.fx.cap*.9;case 'spa
 const _frameUpd=frameUpd;frameUpd=function(b,dt){const F=b.fx,saved=pf;const gate=!F.sw||swOK(b);pf=gate?(b.npf??0):0;
  try{_frameUpd(b,dt)}finally{pf=saved}
  if(b.off||!F.power||!gate)return;const pw=b.npf??0;if(pw<=0)return;
- for(const m of F.work){if(m.k==='arm'){const r=REC[b.ar||0];let on=false;const fit=stN(b)-Object.values(r.in).reduce((a,v)=>a+v,0)+r.k<=F.cap;if(Object.keys(r.in).every(i=>(b.st[i]||0)>=r.in[i])&&(fit||!(b.st[r.out]>0))){const q=flUse(b,r,dt*m.mult*pw/r.tm);m.p+=q;on=q>0;if(m.p>=1){m.p=0;for(const i in r.in)stTake(b,i,r.in[i]);const c=F.cap;if(!fit)F.cap=1e9;/* inputs filled the storage: the first piece still gets out, or the arm would stop for good */stAdd(b,r.out,r.k);F.cap=c}}m.on=on;if(on){b.work=true;b.fpw+=MOD.arm.pow;b.fpol+=MOD.arm.pol}}
+ for(const m of F.work){if(m.k==='arm'&&!mRec(b,m))m.on=false;else if(m.k==='arm'){const r=mRec(b,m);let on=false;const fit=stN(b)-Object.values(r.in).reduce((a,v)=>a+v,0)+r.k<=F.cap;if(Object.keys(r.in).every(i=>(b.st[i]||0)>=r.in[i])&&(fit||!(b.st[r.out]>0))){const q=flUse(b,r,dt*m.mult*pw/r.tm);m.p+=q;on=q>0;if(m.p>=1){m.p=0;for(const i in r.in)stTake(b,i,r.in[i]);const c=F.cap;if(!fit)F.cap=1e9;/* inputs filled the storage: the first piece still gets out, or the arm would stop for good */stAdd(b,r.out,r.k);F.cap=c}}m.on=on;if(on){b.work=true;b.fpw+=MOD.arm.pow;b.fpol+=MOD.arm.pol}}
   if(m.k==='repair'){const hurtM=b.mods.find(x=>!x.ghost&&x.hp!==undefined&&x.hp<modMax(x));let on=false;if((b.hp<b.mhp||hurtM)&&(b.st.fe||m.acc>0)){if(!(m.acc>0)&&stTake(b,'fe'))m.acc=25;const h=Math.min(5*dt*pw,m.acc);m.acc-=h;on=true;if(hurtM){hurtM.hp=Math.min(modMax(hurtM),hurtM.hp+h);if(hurtM.ko&&hurtM.hp>=modMax(hurtM)){hurtM.ko=0;frameCalc(b)}}else b.hp=Math.min(b.mhp,b.hp+h)}m.on=on;if(on){b.fpw+=1}}}};
 // the old frameUpd pushed pf into modules via the global; drills etc. read it through pf, which now carries the frame's network power
 // ---------- power networks ----------
@@ -85,9 +85,9 @@ for(const t in tbs){const e=tbs[t].querySelector('.k');if(DEF[t])e.innerHTML=cos
 {const nm=tbs.asm&&tbs.asm.querySelector('div');if(nm)nm.textContent='Assembler'}
 const _framePanel=framePanel;framePanel=function(b){let h=_framePanel(b);if(b.ghost)return h;const L=t=>`<div class="lbl">${t}</div>`,F=b.fx;
  const N=b.net;h=(pwLeaf(b)||F.relay.length?(N&&b.npf>0?`<div>${ic('pow')} network ${Math.round(N.sup)}/${Math.round(N.dem)} MW${N.cap?' · battery '+Math.round(N.stored)+'/'+N.cap+' MJ':''}${b.npf<1?' · <span style="color:#ffc24a">'+Math.round(b.npf*100)+'%</span>':''}</div>`:''):'')+h;
- if(b.mods.some(m=>m.k==='arm'&&!m.ghost))h+=L('Assembler makes')+`<div class="seg" style="flex-wrap:wrap">`+REC.map((x,i)=>x.old&&i!==b.ar?'':`<button data-a="set" data-k="ar" data-v="${i}" class="${i===(b.ar||0)?'on':''}">${ic(x.out)} ${x.n}</button>`).join('')+`</div>`+(REC[b.ar||0].old?`<div>The ${REC[b.ar].old} makes ${IT[REC[b.ar].out].n.toLowerCase()} now. This assembler carries on until you change it.</div>`:'');
  if(F.sw)h+=L('Switch: run only when')+seg('sw',[['always','Always'],['notfull','Output not full'],['spare','Spare power'],['wave','During a wave']],b.sw);if(F.beacon)h+=bcRow(b,'set');return h};
-const _setOpt=setOpt;setOpt=function(b,k,v){if(k==='ar'||k==='fu'){if(k==='ar'){if(REC[+v]?.old)return;b.ar=+v}else b.fu=v;/* a press: below */for(const m of b.mods)m.p=0;frameCalc(b);return}if(k==='pr'&&v!==b.pr)for(const m of b.mods||[])if(m.k==='press')m.p=0;_setOpt(b,k,v)};
+const _setOpt=setOpt;setOpt=function(b,k,v){if(/^mk\d+$/.test(k)){const m=(b.mods||[])[+k.slice(2)];if(!m||!MKK[m.k])return;const q=m.k==='arm'?+v:v;if(m.k==='arm'&&(!REC[q]||REC[q].old))return;if(q!==mMk(b,m))m.p=0;m.mk=q;frameCalc(b);return}
+ if(k==='ar'||k==='fu'||k==='pr'){/* all modules of that kind at once */const q=k==='ar'?+v:v;if(k==='ar'&&REC[q]?.old)return;b[k]=q;mkAll(b,k,q);if(b.mods)frameCalc(b);return}_setOpt(b,k,v)};
 // beacon colours [gospel] (user, Dec 30: "player can change beacon color"); which ones is [slop]. id, name, map colour, lamp code for the shader (4 and up: 32-textured.js), light
 const BC={blue:['Blue','#7ff0ff',4,[.35,.85,1]],white:['White','#ffffff',5,[1,.96,.88]],yellow:['Yellow','#ffd84a',6,[1,.8,.2]],orange:['Orange','#ff9340',7,[1,.45,.1]],red:['Red','#ff5648',8,[1,.16,.1]],green:['Green','#6dff7a',9,[.3,1,.35]]};
 const bcOf=o=>BC[o.bc]||BC.blue,bcRow=(o,a)=>`<div class="lbl">Beacon colour</div><div class="seg" style="flex-wrap:wrap">${Object.entries(BC).map(([k,c])=>`<button data-a="${a}" data-k="bc" data-v="${k}" title="${c[0]}" aria-label="${c[0]}"${bcOf(o)===c?' class="on"':''}><span style="display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:middle;background:${c[1]}"></span></button>`).join('')}</div>`;

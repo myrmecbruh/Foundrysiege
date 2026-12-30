@@ -69,13 +69,13 @@ const srv=http.createServer((q,r)=>{let u=decodeURIComponent(q.url.split('?')[0]
   // ---- 13-15 smelter: tower between the miners, front toward the HQ
   const mid=[(ironN[0]+cuN[0])/2,(ironN[1]+cuN[1])/2],dS=wantHQ({cx:mid[0],cy:mid[1]});
   const sp=spot('fr5',dS,mid,(x,y)=>Math.hypot(x-hq.cx,y-hq.cy)<14&&Math.hypot(x-hq.cx,y-hq.cy)>8);const sm=place('fr5',sp[0],sp[1],dS,true);G('smelter frame at '+sp+' d'+dS);build(sm,'smelter frame');expect('smfit','smelter welded');
-  clickChip('button[data-lay="smelter"]');G('laid out '+sm.mods.map(m=>m.k).join(','));build(sm,'smelter modules');run(2);G('smelter npf '+sm.npf);expect('sm2','smelter built');
+  clickChip('button[data-lay="smelter"]');G('laid out '+sm.mods.map(m=>m.k).join(','));build(sm,'smelter modules');run(1);expect('smweld','furnace has nothing to make yet');G('smelter stands still '+mUnset(sm,sm.mods.find(m=>m.k==='furnace')));setOpt(sm,'mk'+sm.mods.findIndex(m=>m.k==='furnace'),'plate');run(2);G('smelter npf '+sm.npf);expect('sm2','smelter built');
   // second smelter: blueprint copy two tiles to the side
   panel(sm,'Blueprint');const sbp=tool,side=(dS+1)%4;let sm2=null;for(const k of[2,-2,3,-3,4,-4]){sm2=place(sbp,sm.x+DX[side]*k,sm.y+DY[side]*k,sm.d,true);if(sm2)break}
   if(!sm2){fail++;log('FAIL second smelter not placed')}else{build(sm2,'second smelter');run(2);G('second smelter npf '+sm2.npf)}expect('asf','two smelters');
   // ---- assembler in front of the two smelters
   const so=outLane(sm),so2=sm2?outLane(sm2):so,ap=spot('fr4',dS,[((so[0]+so2[0])>>2)+DX[dS]*3,((so[1]+so2[1])>>2)+DY[dS]*3],()=>true);const as=place('fr4',ap[0],ap[1],dS,true);G('assembler frame at '+ap);build(as,'assembler frame');expect('asfit','assembler welded');
-  clickChip('button[data-lay="asm"]');G('laid out '+as.mods.map(m=>m.k).join(','));build(as,'assembler modules');run(2);G('assembler npf '+as.npf+' recipe '+REC[as.ar].n);expect('smfeed','assembler built');
+  clickChip('button[data-lay="asm"]');G('laid out '+as.mods.map(m=>m.k).join(','));build(as,'assembler modules');run(1);expect('asweld','assembler has nothing to make yet');setOpt(as,'mk'+as.mods.findIndex(m=>m.k==='arm'),'0');run(2);G('assembler npf '+as.npf+' recipe '+mOut(as,as.mods.find(m=>m.k==='arm')));expect('smfeed','assembler built');
   // ---- switch over: remove the belts to the HQ; output belts first (plates into the assembler, ammo to the HQ), then the ore belts
   for(const b of blds.filter(b=>b.t==='belt'))remove(b);run(.5);log('HQ stock after removing belts '+JSON.stringify({fe:inv.fe,cu:inv.cu}));
   const key=l=>l[1]*LW+l[0],out2=p=>[portLane(as,p)[0]+DX[p.face],portLane(as,p)[1]+DY[p.face]],I=as.fx.ins;

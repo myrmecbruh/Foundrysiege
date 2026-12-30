@@ -26,13 +26,14 @@ function vmPower(b){if(b===hq)return['src',''];if(!b.mods||b.ghost||b.dead)retur
 const vmN=k=>IT[k].n.toLowerCase(),vmAnd=(l,w)=>l.length<2?l.join(''):l.slice(0,-1).join(', ')+' '+w+' '+l[l.length-1];
 const vmTouch=(a,b)=>a!==b&&a.x<=b.x+b.fw&&b.x<=a.x+a.fw&&a.y<=b.y+b.fh&&b.y<=a.y+a.fh&&!((a.x===b.x+b.fw||b.x===a.x+a.fw)&&(a.y===b.y+b.fh||b.y===a.y+a.fh)); // side by side, not just corner to corner
 // what keeps module m from working although there is power; null = it works, or it has nothing to wait for
-function vmIdle(b,m){if(m.on)return null;const n=MOD[m.k].n,st=b.st,full=stN(b)>=b.fx.cap,miss=r=>Object.keys(r).filter(i=>(st[i]||0)<r[i]).map(vmN),out=': storage is full. Belt its products away from an output port',need=r=>{const l=miss(r);return l.length?n+': waiting for '+vmAnd(l,'and'):null};
+function vmIdle(b,m){if(m.on)return null;if(mUnset(b,m))return MOD[m.k].n+': pick what it makes';const n=MOD[m.k].n,st=b.st,full=stN(b)>=b.fx.cap,miss=r=>Object.keys(r).filter(i=>(st[i]||0)<r[i]).map(vmN),out=': storage is full. Belt its products away from an output port',need=r=>{const l=miss(r);return l.length?n+': waiting for '+vmAnd(l,'and'):null};
  switch(m.k){case 'drill':return!drillOre(b,m)?n+': the ore under it has run out':full?n+out:null;
-  case 'furnace':if(FURN[b.fu])return need(FURN[b.fu].in)||n+out;return st.io||st.co?n+': its plates can\'t leave. Belt them away from an output port':n+': waiting for iron or copper ore';
-  case 'press':return need(PRESS[b.pr].in)||n+out;case 'drawer':return need({cu:1})||n+out;case 'arm':return need(REC[b.ar||0].in)||n+out;
+  case 'furnace':if(mRec(b,m))return need(mRec(b,m).in)||n+out;return st.io||st.co?n+': its plates can\'t leave. Belt them away from an output port':n+': waiting for iron or copper ore';
+  case 'press':case 'arm':return need(mRec(b,m).in)||n+out;case 'drawer':return need({cu:1})||n+out;
   case 'gencore':return m.fuel>0?null:n+': waiting for coal, resin fuel or an ember core';case 'gun':return st.am?null:n+': no ammo'}return null}
 // [colour, headline, what to do about it]
 function vmWhy(b){if(!b||!b.mods||b.dead)return null;if(b.ghost)return['idle','Not built yet','Hold the Zapper on it to weld the frame, then its modules.'];
+ const un=b.mods.filter(m=>!m.ghost&&!m.ko&&mUnset(b,m));if(un.length)return['warn','Pick what it makes',vmAnd([...new Set(un.map(m=>MOD[m.k].n))],'and')+(un.length>1?' have':' has')+' nothing to make yet and stand'+(un.length>1?'':'s')+' still.'];
  const rl=vmLive(b).some(m=>m.k==='relay');
  if(!rl&&!pwLeaf(b))return b.mods.length?['idle',b.mods.some(m=>m.ghost)?'Its modules are not welded yet':'Needs no power',b.mods.some(m=>m.ghost)?'Hold the Zapper on them until they are solid.':'']:['idle','Empty frame','Fit modules into it with the Build menu ('+KL('b')+').'];
  if(!(b.npf>0)){const give=vmLive(b).filter(m=>PW_GIVE[m.k]).map(m=>vmIdle(b,m)).filter(Boolean);if(give.length)return['bad','Makes no power',give.join('. ')+'.'];

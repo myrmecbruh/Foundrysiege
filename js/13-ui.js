@@ -30,7 +30,7 @@ function renderInfo(){const b=infoB;$('info').style.display=b?'block':'none';if(
  case 'split':h+=`<div>${b.it?ic(b.it):'empty'}</div>`+L('Mode')+seg('mode',[['even','Round-robin'],['over','Straight first'],['sort','Sort']],b.mode)+(b.mode==='sort'?L('Matching item goes straight through, the rest to the sides')+seg('filt',['fe','cu','ic','am','io','co','coal',...MATS.filter(k=>k===b.filt||k===b.it||deliv[k]||inv[k])].map(k=>[k,ic(k)]),b.filt).replace('class="seg"','class="seg" style="flex-wrap:wrap"'):'');break}
  if(b!==hq&&DEF[b.t].pow)h+=`<div class="lbl">${ic('pow')} ${DEF[b.t].pow} MW${pf<1&&!b.off?' · running at '+Math.round(pf*100)+'%':''}</div>`;
  if(b!==hq)h+=`<div class="row"><button data-a="rot">Rotate</button><button data-a="del">Disassemble</button></div>`;
- if(!isTouch()&&b!==hq)h+=`<div class="lbl">${KL('e')} cycles the option · ${KL('t')} on/off · Esc frees the mouse to click</div>`;
+ if(!isTouch()&&b!==hq)h+=`<div class="lbl">${KL('e')} cycles the option · ${KL('t')} on/off · Alt frees the mouse to click</div>`;
  if(typeof clickExtra==='function')h+=clickExtra(b);
  h=muHead(b)+h;if(h!==lastInfo){muInfo(b,h);lastInfo=h}} // 99-menus.js puts it under a header, tabs and a row of buttons
 function setOpt(b,k,v){if(k==='r'){b.r=+v;b.prog=0}else if(k==='off')b.off=!!+v;else if(k==='straight')b.straight=!!+v;else b[k]=v}

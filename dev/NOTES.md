@@ -1434,3 +1434,9 @@ Picked by the user from old, current and touch-up side by side. models/welder/sc
 
 ## The Anvil's ports work both ways (v3.34)
 - js/99-hq-ports.js: HQO.p (setting per port), HQO.q (on its way out), HQO.o (went out by belt; coming back it doesn't count for the tier again). Co-op: NT_W.hqo, message hp2. Panel tab Ports. Test: node dev/hq-ports-test.js . [picture]
+
+## v3.35: every module picks its own product
+- User: "each module picks its own product", "they should not have a default setting and warn they need assignment" [gospel]. m.mk (js/19-frames.js, top): item for furnace and press, REC number for the assembler, null = nothing picked (stands still), missing = built before v3.35, follows b.fu, b.pr, b.ar. Always read through mRec(b,m), mOut(b,m), mPlates(b,m), mUnset(b,m); never b.fu, b.pr or b.ar. New modules: spread mkNew(k). The Droneworks uses mk null the same way, but its kind stays in b.dw.
+- Warnings [slop]: toast when welded, amber lines in the panel, words over the frame within 45 m, slow yellow blink on the module.
+- A product another module in the same frame uses: 2 crafts' worth stays in before the ports send it on [slop].
+- Blueprints carry the pick as the 4th entry of a module. Test: node dev/product-test.js .
