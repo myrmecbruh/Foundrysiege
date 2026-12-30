@@ -41,7 +41,7 @@ $('hPz').onclick=()=>{$('hPz').blur();omOpen()};
 // ---------- panels ----------
 const muNames=new WeakMap();
 // what a machine is, from what stands in it: "Smelter", "Ammo assembler"
-function muName(b){if(b===hq)return'HQ';if(!FR[b.t]||b.ghost)return DEF[b.t].n;const k=b.mods.map(m=>m.k+(m.ghost?1:'')).join()+[b.fu,b.pr,b.ar,b.fin,b.fout,b.dw].join();let n=muNames.get(b);
+function muName(b){if(b===hq)return'HQ';if(!FR[b.t]||b.ghost)return DEF[b.t].n;const k=b.mods.map(m=>m.k+(m.ghost?1:'')+(m.mk??'')).join()+[b.fu,b.pr,b.ar,b.fin,b.fout,b.dw].join();let n=muNames.get(b);
  if(!n||n.k!==k){const d=b.mods.length&&bpFromFrame(b);muNames.set(b,n={k,n:d?bpSuggest(d).replace(/ \d+$/,''):b.mods.length?DEF[b.t].n:'Empty frame'})}return n.n}
 function muHead(b){const fr=FR[b.t],n=muName(b),w=fr&&!b.ghost?b.off?['idle','Switched off',(isTouch()?'Tap':'Click')+' Off to switch it on again.']:vmWhy(b):null,tell=w&&(w[0]==='bad'||w[0]==='warn'||w[2]);
  return`<div class="ih"><div class="it"><b>${n}</b>${n!==DEF[b.t]?.n&&fr?`<small>${DEF[b.t].n}</small>`:''}${b===hq?`<small>Roof guns ${ic('am')} ${inv.am}</small>`:''}</div>${OFFABLE[b.t]&&!b.ghost?`<button data-a="set" data-k="off" data-v="${b.off?0:1}" class="io${b.off?' no':''}" title="Switch it ${b.off?'on':'off'}" aria-pressed="${!b.off}">${b.off?'Off':'On'}</button>`:''}<button data-a="close" class="ix" title="Close" aria-label="Close">✕</button></div>`

@@ -26,13 +26,13 @@ function bpUpgrade(bp){const key=v=>JSON.stringify(MODNORM(v)),stale=([k,cv])=>!
 // world-aligned slot → canonical (u across, v toward the front, z up), by inverting canon()
 function bpCanon(b){const[nx,ny,nz]=fdim(b),L=Math.max(nx,ny),map=new Map();for(let u=0;u<2;u++)for(let v=0;v<L;v++)for(let z=0;z<nz;z++){const w=canon(b,u,v,z);if(w[0]>=0&&w[1]>=0&&w[0]<nx&&w[1]<ny)map.set(w.join(),[u,v,z])}return map}
 function bpFromFrame(b){const map=bpCanon(b),dirs=['front','back','right','left'],m=[];
- for(const md of b.mods){const cv=md.vx.map(v=>map.get(v.join()));if(cv.some(x=>!x))return null;const cd=md.face>=0&&md.face<4&&MOD[md.k].rule==='port'?dirs.find(d=>cdir(b,d)===md.face):null;m.push([md.k,cv,cd||null])}
+ for(const md of b.mods){const cv=md.vx.map(v=>map.get(v.join()));if(cv.some(x=>!x))return null;const cd=md.face>=0&&md.face<4&&MOD[md.k].rule==='port'?dirs.find(d=>cdir(b,d)===md.face):null;m.push([md.k,cv,cd||null,...(MKK[md.k]?[mMk(b,md)]:md.mk===null?[null]:[])])}
  const set={};for(const k of BP_SET)if(b[k]!==undefined)set[k]=b[k];return{fr:b.t,m,set}}
 // a name from what the frame does, e.g. "Ammo assembler", "Smelter", "Armoured gun turret"; numbered if it is taken (skip = the blueprint being renamed)
-function bpSuggest(d,skip){const n={},s=d.set||{};for(const[k]of d.m)n[k]=(n[k]||0)+1;const it=k=>IT[k]?IT[k].n.replace(/ (ingot|plate)$/i,''):k,R=[],pl={io:'Iron',co:'Copper',fe:'Iron',cu:'Copper'};
+function bpSuggest(d,skip){const n={},s={...d.set};for(const[k,,,mk]of d.m)if(MKK[k]&&mk!==undefined)s[MKK[k]]=mk;for(const[k]of d.m)n[k]=(n[k]||0)+1;const it=k=>IT[k]?IT[k].n.replace(/ (ingot|plate)$/i,''):k,R=[],pl={io:'Iron',co:'Copper',fe:'Iron',cu:'Copper'};
  const tw=(k,t)=>n[k]>1?(n[k]===2?'Twin ':n[k]+'× ')+t.toLowerCase():t;
- if(n.drill)R.push('Miner');if(n.furnace&&FURN[s.fu])R.push(tw('furnace',IT[s.fu].n+' furnace'));else if(n.furnace)R.push(tw('furnace',pl[s.fin]||pl[s.fout]?(pl[s.fin]||pl[s.fout])+' smelter':'Smelter'));if(n.arm)R.push(tw('arm',REC[s.ar||0].n+' assembler'));
- if(n.press&&n.drawer)R.push('Parts press');else if(n.press)R.push(it(s.pr||'rod')+' press');else if(n.drawer)R.push('Wire drawer');
+ if(n.drill)R.push('Miner');if(n.furnace&&FURN[s.fu])R.push(tw('furnace',IT[s.fu].n+' furnace'));else if(n.furnace)R.push(tw('furnace',pl[s.fin]||pl[s.fout]?(pl[s.fin]||pl[s.fout])+' smelter':'Smelter'));if(n.arm)R.push(tw('arm',s.ar===null?'Assembler':REC[s.ar||0].n+' assembler'));
+ if(n.press&&n.drawer)R.push('Parts press');else if(n.press)R.push(s.pr===null?'Press':it(s.pr||'rod')+' press');else if(n.drawer)R.push('Wire drawer');
  if(n.gun)R.push(tw('gun','Gun turret'));if(n.arc)R.push(tw('arc','Arc turret'));if(n.flame)R.push(tw('flame','Flame turret'));if(n.gencore)R.push(tw('gencore','Generator'));if(n.filter)R.push(tw('filter','Air scrubber'));if(n.dish)R.push('Uplink');if(n.bed)R.push(tw('bed','Grow bed'));
  if(!R.length)for(const[k,t]of[['relay','Power pole'],['battery','Battery bank'],['welder','Welding post'],['repair','Repair post'],['store','Storage'],['beacon','Beacon'],['armor','Armour block']])if(n[k]){R.push(t);break}
  let t=R.length?R[0]+(R[1]?' + '+R[1].toLowerCase():''):DEF[d.fr].n;const low=x=>x[0].toLowerCase()+x.slice(1);

@@ -3,8 +3,8 @@
 // what module m of frame b is making, or null if it makes nothing
 function pgItem(b,m){if(m.ghost||m.ko)return null;switch(m.k){
  case 'drill':{const o=drillOre(b,m);return o?o.t:null}
- case 'furnace':if(FURN[b.fu])return b.fu;return(m.ck||(b.st.co&&!b.st.io?'co':'io'))==='co'?'cu':'fe'
- case 'press':return b.pr;case 'drawer':return 'wire';case 'arm':return REC[b.ar||0].out}return null}
+ case 'furnace':if(!mPlates(b,m))return mOut(b,m);return(m.ck||(b.st.co&&!b.st.io?'co':'io'))==='co'?'cu':'fe'
+ case 'press':case 'arm':return mOut(b,m);case 'drawer':return 'wire';}return null}
 function drillOre(b,m){for(const v of m.vx){const o=ore.get((b.y+(v[1]>>1))*W+b.x+(v[0]>>1));if(o)return o}return null}
 const pgList=b=>b.mods&&!b.ghost&&b.fx?b.mods.map((m,i)=>({m,i,k:pgItem(b,m)})).filter(q=>q.k):[];
 // the panels redraw only when their text changes, so a bar is an empty shell there and its fill is set every frame
