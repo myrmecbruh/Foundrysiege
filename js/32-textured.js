@@ -130,9 +130,11 @@ function txDraw(w){if(!TXR.P)return;let any=false;if(w!==2)for(const k in TXR.q)
  gl.activeTexture(gl.TEXTURE0);gl.bindVertexArray(null);gl.useProgram(prog)}
 // frames and their modules
 // ghost frames and placement previews (GH set) draw tinted and see-through; ghost modules in a built frame draw cyan, fuller as they are welded
-frame3=function(b,T){if(!txOK('frame'))return;const G0=GH?txTint(GH,GH[3]+.2):b.ghost?txTint([.45,.85,1],.25+.35*(b.wp||0)):0;TXG=G0;
+// a ghost with all its parts there glows up and down: weld it [gospel] (user, Dec 30: "Ghosts should somehow indicate that they are fully supplied and ready to be welded"; how is Claude's)
+const ghFull=(o,c)=>!!o.ghost&&(!!o.paid||!!o.got&&Object.keys(c||{}).every(k=>(o.got[k]||0)>=c[k])),ghA=(a,on)=>on?Math.min(.95,a+.3+.3*Math.sin(time*5)):a;
+frame3=function(b,T){if(!txOK('frame'))return;const G0=GH?txTint(GH,GH[3]+.2):b.ghost?txTint([.45,.85,1],ghA(.25+.35*(b.wp||0),ghFull(b,b.cost))):0;TXG=G0;
  const[nx,ny,nz]=fdim(b),x0=b.x*S,z0=b.y*S,hit=b.hit>0?.55:0;for(let h=0;h<nz;h+=2)for(let i=0;i<nx;i+=2)for(let j=0;j<ny;j+=2){const A=[1,0,0,0,0,1,0,1,0,x0+i,h+(b.up||0),z0+j];{const q=h===nz-2?puTile(b,i,j):null;txPut(q?q[0]:'frame0',q&&q[1]?[A[6],0,1,1,0,0,0,1,0,A[9],A[10],A[11]]:A,1,0,hit,0)}if(!h)txPut(b.hole&&b.hole.has((i>>1)+','+(j>>1))&&txOK('stilts')?STK.hatch:'frame1',A,1,0,hit,0)}if(b.hole)stiltsDraw(b,hit);
- for(const m of b.mods||[]){TXG=G0<=-2?G0:G0?txTintF(m.k,-G0%1):m.ghost?txTintF(m.k,.3+.5*(m.wp||0)):0;txMod(b,m,T)}TXG=0};
+ for(const m of b.mods||[]){TXG=G0<=-2?G0:G0?txTintF(m.k,-G0%1):m.ghost?txTintF(m.k,ghA(.3+.5*(m.wp||0),ghFull(m,MOD[m.k].cost))):0;txMod(b,m,T)}TXG=0};
 // one module, drawn with its Blender model (nothing if its outline can't hold the model; blueprints are brought up to date when loaded)
 function txMod(b,m,T){const k=txName(m.k);if(!txOK(k)||!txR(b,m))return;const[nx,ny,nz]=fdim(b),x0=b.x*S,z0=b.y*S,hit=b.hit>0?.55:0;
  {const{R,cb,cw}=txR(b,m),port=!!TXPORT[m.k],out2=m.k==='out',n=[nx,ny,nz],sc=port?[1,1,1]:[1-.12/nx,1-.12/ny,1-.11/nz],A=new Array(12);
@@ -141,7 +143,7 @@ function txMod(b,m,T){const k=txName(m.k);if(!txOK(k)||!txR(b,m))return;const[nx
   const live=!TXG,on=live&&!!m.on&&!m.ko,pw=live&&b.npf>0&&!m.ko,h=Math.max(m.hit>0?.55:hit,live?txHeat(b,m):0);if(m.hit>0)m.hit-=.016;let br=m.ko?.35:isArm(m)&&m.hp!==undefined?.55+.45*m.hp/modMax(m):1,g=m.ko?0:pw?1:.12;
   if(m.k==='furnace'||m.k==='gencore')g=on?.85+.15*Math.sin(T*7):.1;else if(m.k==='battery')g=m.ko?0:b.fx&&b.fx.bat?Math.min(1,.1+(b.batE||0)/(400*b.fx.bat)):.1;else if(m.k==='beacon')g=m.ko?0:.75+.25*Math.sin(T*3);else if(m.k==='store'||m.k==='repair')g=m.ko?0:1;else if(m.k==='arc'&&on)g=.5+.5*Math.random();
   const lk=live&&!m.ko?txLook(b,m):null;if(lk)g=lk[0];
-  const ls=m.ko?3:lk?lk[1]:on?2:WORK[m.k]?(pw?1:0):(m.k==='sw'?(swOK(b)?2:3):live&&!pw&&m.k==='relay'?(ahBlink(b)?3:0):(pw||m.k==='store'||isArm(m))?2:0);const KA=m.ko&&TXR.vao[k+'A'];if(KA)txPut(k+'A',k==='gun'?puSmall(A):A,.85,.35+.25*Math.sin(T*6+m.vx[0][0]*3)*Math.sin(T*3.7+m.vx[0][1]),h,10.55);else if(PU.t[k]&&puDraw(b,m,T,[br,g,h,ls],live)){puTail(b,m,A,on);return}else txPut(k+'0',A,br,g,h,ls);
+  const ls=m.ko?3:lk?lk[1]:on?2:WORK[m.k]?(pw?1:0):(m.k==='sw'?(swOK(b)?2:3):live&&m.k==='relay'?(!pw?(time*3+b.x*.37)%1<.5?3:0:b.npf>=.999?2:(time*.6+b.x*.37)%1<.5?1:0)/* green, slow yellow in a brownout, quick red without a link [gospel] (user, Dec 28) */:(pw||m.k==='store'||isArm(m))?2:0);const KA=m.ko&&TXR.vao[k+'A'];if(KA)txPut(k+'A',k==='gun'?puSmall(A):A,.85,.35+.25*Math.sin(T*6+m.vx[0][0]*3)*Math.sin(T*3.7+m.vx[0][1]),h,10.55);else if(PU.t[k]&&puDraw(b,m,T,[br,g,h,ls],live)){puTail(b,m,A,on);return}else txPut(k+'0',A,br,g,h,ls);
   if(k==='store'&&live&&!m.ko)stoShow(b,m,A); // what is in it: 70-fab.js
   if(!KA&&TXM[k].m[1][1]){let B=txTurn(m,A,T);if(m.k==='fan')B=txSpin(A,1,[1,.67,1],m.ko?0:T*(pw?12:0));else if(m.k==='drill')B=drillPose(b,m,A,T,on,pw,[br,g,h,ls]);
    else if(m.k==='press')B=txAdd(A,[0,on?-.12-.12*Math.sin(T*6):-.2,0]);else if(m.k==='arm')B=txAdd(A,[on?.34*Math.sin(T*1.7):0,0,0]);
