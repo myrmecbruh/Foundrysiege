@@ -1422,3 +1422,6 @@ Picked by the user from old, current and touch-up side by side. models/welder/sc
 
 ## Beacon colours (v3.30)
 - BC, bcOf, bcRow in js/21-gaps.js; `bc` on the frame or the drone, saved with it and in blueprints. Lamp codes 4 to 9 of the textured shader (bcC) are these colours. Beacons now cast light (bcLight). Test: node dev/beacon-test.js .
+
+## Glow for the next raid (v3.31)
+- raidGlow in js/11-render.js, only for hotNests() and only while that fabricator is off the minimap. Test: node dev/raid-glow-test.js .

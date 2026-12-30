@@ -68,6 +68,10 @@ const mm=$('mm'),mc=mm.getContext('2d');
 // only the fabricator that launches next blinks (v1.73): the one sending drones right now, else whichever comes first, the next raid or the next wave
 function hotNests(){const live=n=>n&&nests.includes(n);let q=null;for(const s of spawnQ)if(live(s.n)&&(!q||s.at<q.at))q=s;
  const n=q?q.n:(plan||[]).find(live);return new Set(n?[n]:[])}
+// a vague red glow on the edge of the minimap, on the side the next raid comes from [gospel] (user, Dec 30); it swells in the last three minutes and while the raid lasts [slop]
+function raidGlow(n){const dx=n.cx-P.x/S,dy=n.cy-P.z/S,f=Math.max(Math.abs(dx)/72,Math.abs(dy)/48);if(f<1)return;/* on the map itself: its own mark blinks */
+ const x=144+dx/f*2,y=96+dy/f*2,near=enemies.length||spawnQ.length?1:Math.max(0,Math.min(1,(180-waveT)/180)),R=46+26*near,g=mc.createRadialGradient(x,y,0,x,y,R),a=(.42+.3*near)*(.86+.14*Math.sin(performance.now()/700));g.addColorStop(0,`rgba(255,50,38,${a})`);g.addColorStop(.45,`rgba(255,46,36,${a*.45})`);g.addColorStop(1,'rgba(255,46,36,0)');
+ mc.save();mc.setTransform(1,0,0,1,0,0);mc.fillStyle=g;mc.fillRect(0,0,288,192);mc.restore()}
 function minimap(){if(!grid)return;const k=2,ox=Math.round(144-P.x/S*k),oy=Math.round(96-P.z/S*k); // 2 pixels a tile, you in the middle; everything below draws in world coordinates
  mc.setTransform(1,0,0,1,0,0);mc.fillStyle='#3a362c';mc.fillRect(0,0,288,192);mc.setTransform(1,0,0,1,ox,oy);
  for(let y=Math.floor(-oy/k/CS);y*CS*k<192-oy;y++)for(let x=Math.floor(-ox/k/CS);x*CS*k<288-ox;x++){const c=chunks.get(chK(x,y));if(c&&c.cv)mc.drawImage(c.cv,x*CS*k,y*CS*k,CS*k,CS*k)}
@@ -78,6 +82,7 @@ function minimap(){if(!grid)return;const k=2,ox=Math.round(144-P.x/S*k),oy=Math.
  for(const n of nodes){const o=ore.get(n[1]*W+n[0]);if(!o)continue;mc.fillStyle=o.t==='coal'?'#000':IT[o.t].c;mc.beginPath();mc.arc((n[0]+.5)*k,(n[1]+.5)*k,3.5,0,7);mc.fill();mc.strokeStyle='#fffa';mc.lineWidth=1;mc.stroke()}
  mc.fillStyle='#c25cff';for(const n of nests){mc.beginPath();mc.arc(n.cx*k,n.cy*k,5,0,7);mc.fill()}
  const hot=hotNests(),on=Math.floor(performance.now()/350)%2;for(const n of hot){mc.strokeStyle=on?'#ff3b2f':'#ffd23a';mc.lineWidth=3;mc.beginPath();mc.arc(n.cx*k,n.cy*k,on?11:8,0,7);mc.stroke();if(on){mc.fillStyle='#ff3b2f';mc.beginPath();mc.arc(n.cx*k,n.cy*k,5,0,7);mc.fill()}}
+ for(const n of hot)raidGlow(n);
  mc.fillStyle='#d9cdf2';for(const q of LQ.L)mc.fillRect(q.x*k-1.5,q.y*k-1.5,3,3);
  mc.fillStyle='#ff4a3a';for(const e of enemies)mc.fillRect(e.x*k-2,e.y*k-2,4,4);
  const px=P.x/S*k,pz=P.z/S*k,f=fwd(),a=Math.atan2(f[2],f[0]);mc.save();mc.translate(px,pz);mc.rotate(a);mc.fillStyle='#fff';mc.beginPath();mc.moveTo(9,0);mc.lineTo(-6,-6);mc.lineTo(-6,6);mc.fill();mc.restore()}
