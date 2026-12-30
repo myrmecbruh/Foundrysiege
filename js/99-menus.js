@@ -49,7 +49,7 @@ function muHead(b){const fr=FR[b.t],n=muName(b),w=fr&&!b.ghost?b.off?['idle','Sw
 // the tab a heading belongs to; null = the first one
 const muTab=(t,h)=>h?/^(HQ stock|Backpack)/.test(t)?'Stock':/^(The Hammer|Your dropship)/.test(t)?'Hammer':/^(Your equipment|Research|Learned)/.test(t)?'Gear':null
  :/^(Input ports|Output ports|Pipe port)/.test(t)?'Ports':/^(Modules|Fit a part)/.test(t)?'Parts':null;
-function muInfo(b,h){const el=$('info'),t=document.createElement('template');t.innerHTML=h;const isHQ=b===hq,gh=isGhost(b),T=isHQ?['Craft','Stock','Hammer','Gear']:FR[b.t]&&!b.ghost?['Make','Ports','Parts']:[gh?'Build':'Settings'];if(gh)T.push('Craft');if(gh&&!T.includes('Make'))T.push('Stock');
+function muInfo(b,h){const el=$('info'),t=document.createElement('template');t.innerHTML=h;const isHQ=b===hq,gh=isGhost(b),T=isHQ?['Craft','Stock','Ports','Hammer','Gear']:FR[b.t]&&!b.ghost?['Make','Ports','Parts']:[gh?'Build':'Settings'];if(gh)T.push('Craft');if(gh&&!T.includes('Make'))T.push('Stock');
  const tab=Object.fromEntries(T.map(k=>[k,''])),foot={},B=[],top=[];let lead='',main='';const put=(k,e)=>{if(k in tab)tab[k]+=e.outerHTML};
  const sort=(L,hqs)=>{let cur=hqs?'Craft':T[0];for(const e of[...L]){if(e.dataset.tab){put(e.dataset.tab,e);continue}if(e.dataset.foot){const k=e.dataset.foot;if(k in tab)foot[k]=(foot[k]||'')+e.outerHTML;continue}
   if('hq'in e.dataset){sort(e.children,1);continue}

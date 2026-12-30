@@ -1431,3 +1431,6 @@ Picked by the user from old, current and touch-up side by side. models/welder/sc
 
 ## Drones drive out of the Anvil (v3.33)
 - cwOutRoll (js/99-crew.js) moves them during the opening (hamIntro calls it with its own clock); d._away = still inside, not drawn. Skipping puts them outside. Test: node dev/roll-out-test.js . [picture prefix]
+
+## The Anvil's ports work both ways (v3.34)
+- js/99-hq-ports.js: HQO.p (setting per port), HQO.q (on its way out), HQO.o (went out by belt; coming back it doesn't count for the tier again). Co-op: NT_W.hqo, message hp2. Panel tab Ports. Test: node dev/hq-ports-test.js . [picture]
