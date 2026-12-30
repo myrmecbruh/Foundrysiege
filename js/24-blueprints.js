@@ -1,6 +1,6 @@
 // ---------- blueprints: save any frame's layout as your own preset, place copies ----------
 // Stored in localStorage 'fs-bp' (new key): [{id,name,fr,m:[[k,[[u,v,z]..],cd|null]],set:{...}}]. Each becomes PRESET/DEF 'bp<id>'.
-const BP_MAX=16,BP_SET=['fin','fout','pr','ar','fu','sw','pri'];
+const BP_MAX=16,BP_SET=['fin','fout','pr','ar','fu','sw','pri','bc'];
 let BPS=[],bpCur=null;
 const bpKey=id=>'bp'+id;
 function bpRegister(bp){const t=bpKey(bp.id),fr=bp.fr;PRESET[t]={fr,m:bp.m,bp:1,set:bp.set};

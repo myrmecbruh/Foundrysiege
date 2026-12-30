@@ -1419,3 +1419,6 @@ Picked by the user from old, current and touch-up side by side. models/welder/sc
 - Relay lamp: green, slow yellow in a brownout, red at 3 a second without a link (not faster, for people sensitive to flashes).
 - packWarn (js/99-crew.js), bpDrop (js/47-backpack.js), lowPlates (js/29-needs.js). Dropping and the plates hint are [slop] in how they work.
 - Test: node dev/signs-test.js .
+
+## Beacon colours (v3.30)
+- BC, bcOf, bcRow in js/21-gaps.js; `bc` on the frame or the drone, saved with it and in blueprints. Lamp codes 4 to 9 of the textured shader (bcC) are these colours. Beacons now cast light (bcLight). Test: node dev/beacon-test.js .
