@@ -29,6 +29,8 @@ function modTurn(how){const ors=MOD[modK].or,cur=ors[modRot%ors.length],key=v=>J
  if(how==='yaw'&&MOD[modK].rule==='port'){modFi++;setTool('module');return}
  const f=how==='yaw'?MODROT.rz:MODROT.rx;let s=cur;for(let i=0;i<4;i++){s=s.map(f);const j=ors.findIndex(o=>key(o)===key(s));if(j>=0&&(j!==modRot%ors.length||i===3)){if(j===modRot%ors.length&&how==='tip'){toast(MOD[modK].n+' stays upright',1);return}modRot=j;setTool('module');return}}
  if(how==='tip')toast(MOD[modK].n+' stays upright',1)}
+// can the module in hand be laid another way up? What stands upright, ports and cubes can't
+const modTips=()=>{const ors=MOD[modK].or;if(!ors||MOD[modK].rule==='port')return false;const key=v=>JSON.stringify(MODNORM(v)),c=ors[modRot%ors.length],k=key(c);let s=c;for(let i=0;i<3;i++){s=s.map(MODROT.rx);if(key(s)!==k&&ors.some(o=>key(o)===key(s)))return true}return false};
 const _shFlip=flip;flip=function(){if(tool==='module'){modTurn('tip');return}_shFlip()};
 // presets rebuilt around the new shapes
 {const box=(x0,x1,y0,y1,z0,z1)=>{const o=[];for(let z=z0;z<=z1;z++)for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)o.push([x,y,z]);return o},sh=(k,dx,dy,dz)=>MOD[k].v.map(v=>[v[0]+dx,v[1]+dy,v[2]+dz]);

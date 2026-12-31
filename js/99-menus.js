@@ -25,12 +25,12 @@ muH.innerHTML='<i></i><div class="hn"><b></b><div></div></div>';
  const chg=mk('hc','Change',()=>bmOpen()),done=mk('hd','Done',()=>setTool('gun')),pic=()=>{tbCell(chg,'frame');tbCell(done,'gun')};muH.append(rotB,flipB,chg,done);if(tbImg.complete)pic();tbImg.addEventListener('load',pic)}
 const muPlaces=t=>t==='module'||bmTool(t)||!!PRESET[t];
 // called by uiPlace() before it measures anything
-function muHold(){const bp=!!PRESET[tool],on=started&&!over&&muPlaces(tool)&&!bm.open&&!(BP.v>0),k=tool==='module'?modK:tool,B=document.body.classList;
+function muHold(){const bp=!!PRESET[tool],tip=tool==='module'&&modTips(),on=started&&!over&&muPlaces(tool)&&!bm.open&&!(BP.v>0),k=tool==='module'?modK:tool,B=document.body.classList;
  if(on!==MNU.on){MNU.on=on;B.toggle('hd',on);if(!on)(TG.G[0].row).append(rotB)}
  if(!on)return;if(rotB.parentNode!==muH)flipB.before(rotB);
- const h=[k,bp?tbs[k]||1:bmIc(k),bp?DEF[k].n:FR[k]?DEF[k].n:bmN(k),bp?costStr(DEF[k].cost):bmCostH(k)].join('|');if(h===MNU.hold)return;MNU.hold=h;
+ const h=[k,bp?tbs[k]||1:bmIc(k),bp?DEF[k].n:FR[k]?DEF[k].n:bmN(k),bp?costStr(DEF[k].cost):bmCostH(k),tip].join('|');if(h===MNU.hold)return;MNU.hold=h;
  muH.querySelector('i').outerHTML=bp?`<i class="bmi" style="background-image:url(tx/tools.webp);background-position:${100/7}% 100%"></i>`:bmIc(k);muH.querySelector('b').textContent=bp?DEF[k].n:FR[k]?DEF[k].n:bmN(k);muH.querySelector('.hn div').innerHTML=bp?costStr(DEF[k].cost):bmCostH(k);
- flipB.style.display=bp?'':'none';muH.querySelector('.hc').style.display=bp?'none':''}
+ flipB.style.display=bp||tip?'':'none';flipB.children[1].textContent=tip?'Tip':'Flip';muH.querySelector('.hc').style.display=bp?'none':''}
 
 // ---------- the long hint goes after a few seconds; what asks you for something stays ----------
 {const _h=hud;hud=function(){_h();const e=$('hint'),t=performance.now(),s=tool+e.textContent;if(s!==MNU.hint){MNU.hint=s;MNU.hintT=t}document.body.classList.toggle('hq',t-MNU.hintT>7000&&!(CW_OFF?0:CW.pick)&&!(tool==='belt'&&BLR.s));

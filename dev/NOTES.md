@@ -1451,3 +1451,6 @@ Picked by the user from old, current and touch-up side by side. models/welder/sc
 - User, Dec 30: "make absolutely sure the player knows when a node is running out"; mockup approved, "Collapse it until tapped" [gospel]. js/99-alerts.js: alOre, alRaid, alPower, alIdle each push {k, lv, red, ic, x, y, h, s}, once a second (alTick). A closed alert comes back only with a higher lv, or after its cause was gone. It never opens by itself.
 - Limits in ALR are [slop]: ore at 30 and 5 minutes, two minutes of standing still, 20 s without ammo. Machines stopped by a full storage are left out on purpose.
 - A new kind of alert: one more function in alTick. Placed by uiPlace. Test: node dev/alerts-test.js . ; ui-audit steps 5b and 5c.
+
+## v3.39: tipping a module
+- User asked how to tip a module [gospel]; hint and button only show for what can be tipped: modTips (js/27-shapes.js). The hold card's Flip button is called Tip then. Test for v3.39 to v3.43: node dev/batch-test.js .
