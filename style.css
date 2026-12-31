@@ -278,3 +278,7 @@ html.ph #bar .tb{width:78px}html.ph #hold .tb{width:66px}html.ph #hold .bmi{widt
 #alr .am{display:block;width:100%;background:#14181feb;border-radius:9px;margin-top:5px;padding:7px}body.touch #alr button{min-height:30px;min-width:30px}
 @keyframes alnew{50%{outline-color:#ffc24a}}#alr.new .ah{outline:2px solid #ffc24a00;outline-offset:-2px;animation:alnew 1s 4}
 .bmo #alr,body.rp #alr{visibility:hidden}
+/* the Threat bar: full = an ordinary raid. Threat a fabricator saves up swells past its end (85-saving.js); --u = how near it is to being spent, 0..1 */
+#thr{--u:0}#thr em{flex:1;text-align:right;margin-right:7px;font-style:normal;font-size:13px;color:#ff7af0}#tho{position:absolute;right:-1px;bottom:-1px;width:calc(100% + 2px + 40%*var(--u));height:calc(3px + 5px*var(--u));border-radius:3px;background:#ff8a7a;pointer-events:none}
+#thr.pent #tho{background:linear-gradient(90deg,#ffd9fb,#ff2fe0 calc(30%*var(--u) + 6%),#ff8a7a 95%);box-shadow:0 0 calc(4px + 14px*var(--u)) #ff2fe0;animation:thq calc(.9s - .7s*var(--u)) infinite alternate ease-in-out}#thr.pent{border-color:#a02a90}
+@keyframes thq{from{transform:scaleY(1)}to{transform:scaleY(1.45) translateX(-2px)}}@media(prefers-reduced-motion:reduce){#thr.pent #tho{animation:none}}

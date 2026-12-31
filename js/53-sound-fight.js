@@ -46,7 +46,7 @@ function fgFoes(){const o={};for(const e of enemies){if(e.dead)continue;const p=
 // heard from the side they come from, always at the same strength
 const fgFrom=n=>{if(!n)return undefined;const x=n.cx*S-P.x,z=n.cy*S-P.z,l=Math.hypot(x,z)||1;return[P.x+x/l*24,P.y+5,P.z+z/l*24]};
 const fgLater=(n,o,t)=>{const h=hq;setTimeout(()=>{if(hq===h&&started&&!over&&!paused)snd(n,o)},t)};
-{const _w=startWave;startWave=function(){const src=(plan&&plan[0])||nests[0],n=nests.length;_w.apply(this,arguments);snd('w_go',{at:fgFrom(src)});FG.on=true;FG.wT=time;if(nests.length>n)fgLater('w_new',{at:fgFrom(nests[nests.length-1])},2600)};}
+{const _w=startWave;startWave=function(){const src=(plan&&plan[0])||nests[0],n=nests.length,q=spawnQ.length;_w.apply(this,arguments);if(spawnQ.length===q)return; /* nothing came: 85-saving.js */snd('w_go',{at:fgFrom(src)});FG.on=true;FG.wT=time;if(nests.length>n)fgLater('w_new',{at:fgFrom(nests[nests.length-1])},2600)};}
 function fgMoments(){if(FG.hq!==hq){FG.hq=hq;FG.on=false;FG.warn=!!warned;FG.tier=tier;FG.tut=TUT.i}
  if(warned&&!FG.warn&&waveT<60)snd('w_min',{at:fgFrom(plan&&plan[0])});FG.warn=warned;
  if(FG.on&&time-FG.wT>6&&!spawnQ.length&&!enemies.length){FG.on=false;snd('w_clear')}

@@ -87,7 +87,8 @@ function mesh(R,cell){let lo=[1e9,1e9,1e9],hi=[-1e9,-1e9,-1e9];for(const q of R)
  for(let k=1;k<nz-1;k++)for(let j=1;j<ny-1;j++)for(let i=1;i<nx-1;i++){const m=id(i,j,k),s=F[m]<0;if(s!==F[m+1]<0)quad(vi[m],vi[m-nx],vi[m-nx-nx*ny],vi[m-nx*ny],s);if(s!==F[m+nx]<0)quad(vi[m],vi[m-nx*ny],vi[m-1-nx*ny],vi[m-1],s);if(s!==F[m+nx*ny]<0)quad(vi[m],vi[m-1],vi[m-1-nx],vi[m-nx],s)}
  return{P,T,vol:vol*cell**3}}
 // the whole body: levels of detail, bones per frame, what its shape can do
-function grow(g,q=1){const pl=plan(g),R0=limbs(g,null),R=prep(R0),nb=R.length,span=Math.max(pl.L+(g.tail>.2?pl.z*g.tail:0),pl.walk?pl.leg*2.2:0,pl.fly?pl.z*(1.4+2*g.wing):0,pl.X.length?Math.max(...[0,1,2].map(i=>Math.max(...R.map(q=>Math.max(q.a[i],q.b[i])))-Math.min(...R.map(q=>Math.min(q.a[i],q.b[i])))))*.8:0);let cell=cl(span/72,.02*pl.z,.07)/q;
+function grow(g,q=1){const pl=plan(g),R0=limbs(g,null),R=prep(R0),nb=R.length,span=Math.max(pl.L+(g.tail>.2?pl.z*g.tail:0),pl.walk?pl.leg*2.2:0,pl.fly?pl.z*(1.4+2*g.wing):0,pl.X.length?Math.max(...[0,1,2].map(i=>Math.max(...R.map(q=>Math.max(q.a[i],q.b[i])))-Math.min(...R.map(q=>Math.min(q.a[i],q.b[i])))))*.8:0);let cell=cl(span/72,.02*pl.z,Math.max(.07,.026*pl.z))/q; // giants: the grid grows with them, or it would never finish
+
  let Q=R;const near=(x,y,z,D)=>{let f=9;for(let i=0;i<nb;i++){const d=D[i]=dist(Q[i],x,y,z);if(d<R[i].k*1.5+cell*2)f=f>8?d:smin(f,d,R[i].k)}return f},D=new Float32Array(nb),lods=[],parts=[];
  // nothing may get thinner than the grid can hold, so each coarser level has thicker tips
  const thick=c=>R.map(o=>{const r={...o},m=c*.85;r.ra=Math.max(r.ra,m*(r.f>2?1.6:1));r.rb=Math.max(r.rb,m);r.f=Math.min(r.f,Math.max(1,Math.max(r.ra,r.rb)/(c*.75)));r.R=Math.max(r.ra,r.rb)+r.bu+r.k*1.5;return r}),KS=[1,1.7,3,5],mk=()=>{RL=KS.map(k=>thick(cell*k));return KS.map((k,i)=>mesh(RL[i],cell*k))};let RL,off=0,vol=0,mx=0,low=1e9;
