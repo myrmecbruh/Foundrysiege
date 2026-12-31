@@ -1466,3 +1466,9 @@ Picked by the user from old, current and touch-up side by side. models/welder/sc
 
 ## v3.43: items slide through routers
 - User [gospel]: items should move in and out, not disappear and reappear. Drawing only: spPos, spOut, spGive (js/03-buildings.js); _rt on the belt that got the item.
+
+## v3.44: heat on ore, flickering frames, right-click
+- All [gospel] (user's playtest notes 4b, 19, 9). Mined ore keeps blue spots that cool in 5 s ([slop]: size, time, colour): MF.ht, mfHeat, mfHeatDraw in js/75-flashes.js, drawn with the dust picture.
+- Frames: the outer face of the eight splice plates lay in one plane with the brace under it. The braces are now 6 mm lower, in the frame and its three roof tiles (data files only, not in the Blender model). After a new bake of either run `node dev/flush-faces.js fix`.
+- The browser's menu only opens in text fields (js/14-input.js). Custom cursor: needs art.
+- Test: dev/batch-test.js sections 6 and 7 (7 is a picture of a frame).
