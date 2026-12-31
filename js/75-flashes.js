@@ -10,14 +10,16 @@ const MF_TIP=[[.3,.215,.385],[1.7,1.615,1.785]];
 function mfShot(b,D){const to=b.fl;b.fl=null;if(!zhReady())return;const at=v=>[0,1,2].map(i=>D[9+i]+D[i]*v[0]+D[3+i]*v[1]+D[6+i]*v[2]),sd=b.fs=b.fs?0:1,T=MF_TIP[sd],c=MF.col.gun,ax=zhN([D[3],D[4],D[5]]),up=gY(b.cx*S,b.cy*S),m=at([T[0],1.98,.58]).map((v,i)=>i===1?v+up:v),far=Math.hypot(m[0]-P.x,m[2]-P.z);
  dlFlash(m.map((v,i)=>v+ax[i]*.45),11,c,2.3,.13);if(far>120)return;
  for(const x of T.slice(1)){const q=at([x,1.98,.58]).map((v,i)=>i===1?v+up:v),l=1.25+zhR()*.6;mfJet('mz_jet',q.map((v,i)=>v+ax[i]*l*.42),ax,l,.3+zhR()*.1,mfW(c,.25),1,.085);
-  // the round: a glowing streak that reaches the target within a tenth of a second
-  const d=to.map((v,i)=>v-q[i]),n=Math.hypot(...d),u=d.map(v=>v/n),L=Math.min(2.6,n*.5);mfJet('mz_shot',q.map((v,i)=>v+u[i]*L*.5),u,L,.085,mfW(c,.35),1,Math.max(.03,(n-L)/260),u.map(v=>v*260))}
+  // the round: a glowing streak that flies with the shot itself (99-shots.js)
+  const g=to.s;if(!g||g.end)continue;const d=to.map((v,i)=>v-q[i]),n=Math.hypot(...d)||1,u=d.map(v=>v/n);(g.sp=g.sp||[]).push([mfJet('mz_shot',q,u,Math.min(2.6,n*.5),.085,mfW(c,.35),1,3),q.map((v,i)=>v-g.o[i])]);gsDraw(g)}
  zhSp('mz_star','b',m.map((v,i)=>v+ax[i]*.12),[0,0,0],.62+zhR()*.15,mfW(c,.35),1,.075,true,.5);
  for(let i=0;i<2;i++)zhSp('dust','b',m.map((v,j)=>v+ax[j]*(.2+i*.35)),ax.map((v,j)=>v*(1.6+i*1.4)+(j===1?.35:zhV(.3))),.2+i*.07,zhDim([.5,.49,.48]),.34,.7+zhR()*.5,false,2.4,2.6);
  // an empty casing drops from the pod's outer side
- if(far<45&&MESH.hfx_casing){const o=sd?1:-1,sx=zhN([D[0],D[1],D[2]]),q=at([T[0]+o*.2,1.3,.66]).map((v,i)=>i===1?v+up:v);zhBit('hfx_casing',q,[0,1,2].map(i=>sx[i]*o*(1.5+zhR())+(i===1?1.6+zhR():zhV(.5))),.125,[.8,.56,.22],2.6)}
- // metal sparks where it lands
- const bk=zhN(m.map((v,i)=>v-to[i]));if(far<90){zhSparks(to.map((v,i)=>v+bk[i]*.35),7,bk,4);zhSp('mz_star','b',to.map((v,i)=>v+bk[i]*.4),[0,0,0],.5,mfW(c,.3),.9,.1,true,1)}dlFlash(to.map((v,i)=>v+bk[i]*.6),5,c,1.3,.12)}
+ if(far<45&&MESH.hfx_casing){const o=sd?1:-1,sx=zhN([D[0],D[1],D[2]]),q=at([T[0]+o*.2,1.3,.66]).map((v,i)=>i===1?v+up:v);zhBit('hfx_casing',q,[0,1,2].map(i=>sx[i]*o*(1.5+zhR())+(i===1?1.6+zhR():zhV(.5))),.125,[.8,.56,.22],2.6)}}
+// where a shot lands: metal sparks on an enemy, a little dust on the ground. bk = back along its path
+function mfLand(to,bk,foe){if(!zhReady())return;const c=MF.col.gun,far=Math.hypot(to[0]-P.x,to[2]-P.z);if(far>120)return;const was=SPT;SPT=1;try{
+ if(!foe){if(far<60)for(let i=0;i<2;i++)zhSp('dust','b',to,[zhV(.6),.9+zhR(),zhV(.6)],.16,zhDim([.5,.47,.42]),.4,.6+zhR()*.4,false,2.2,2.4);return}
+ if(far<90){zhSparks(to.map((v,i)=>v+bk[i]*.35),7,bk,4);zhSp('mz_star','b',to.map((v,i)=>v+bk[i]*.4),[0,0,0],.5,mfW(c,.3),.9,.1,true,1)}dlFlash(to.map((v,i)=>v+bk[i]*.6),5,c,1.3,.12)}finally{SPT=was}}
 {const _g=gunTilt;gunTilt=function(B,b,L){const live=!TXG&&!GH,a=live&&b.tf!==undefined?time-b.tf:9,k=a<.34&&a>=0?(1-a/.34)**2:0; // the barrels kick back and slide home
  const to=Math.max(-1.1,Math.min(1.4,b.pit||0)),vp=(b.vp||0)+(to-(b.vp||0))*.2,D=txSpin(B,0,[0,1.2,.57],vp);
  if(k>0){const _p=txPut;txPut=function(key,A,...r){_p(key,key==='gun2'?txAdd(A,[0,-.2*k,0]):A,...r)};try{_g(B,b,L)}finally{txPut=_p}}else _g(B,b,L);

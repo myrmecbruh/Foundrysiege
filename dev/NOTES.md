@@ -1472,3 +1472,9 @@ Picked by the user from old, current and touch-up side by side. models/welder/sc
 - Frames: the outer face of the eight splice plates lay in one plane with the brace under it. The braces are now 6 mm lower, in the frame and its three roof tiles (data files only, not in the Blender model). After a new bake of either run `node dev/flush-faces.js fix`.
 - The browser's menu only opens in text fields (js/14-input.js). Custom cursor: needs art.
 - Test: dev/batch-test.js sections 6 and 7 (7 is a picture of a frame).
+
+## v3.45: turrets turn and their shots fly
+- User approved the plan (Dec 31) [gospel]: turning speed, shots with flight time that aim ahead, arc towers undodgeable, raids about as hard as before. Numbers [slop]: TUR.gun and TUR.hq turn (rad/s) and v (m/s); damage 45 to 50 and 14 to 16 makes up for the misses.
+- js/99-shots.js: gsLead (where to aim), gsFire, gsStep (in step(): speeds of enemies e._vx/_vy, flight, hits). gun() (js/03-buildings.js) only turns and fires; a shot hurts the first enemy it meets, with src gun or pierce. The streak and the sparks follow the shot (mfShot, mfLand in js/75-flashes.js).
+- New guns: call gun() or gsFire(), never hurt() from afar, or nothing can dodge them.
+- Test: node dev/shots-test.js . [rounds] [picture.jpg]; it also fights raids with the old aimbot next to the new guns. TUNE='TUR.gun.v=60' tries other numbers.
