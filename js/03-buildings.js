@@ -80,6 +80,12 @@ function accept(t,item,sx,sy){if(IVH>0&&t.t!=='belt'&&!FR[t.t]&&!(LGH[t.t]&&evIn
  case 'uplink':if(item!=='ic')return false;t.n++;return true;
  case 'hq':if(!hqTake(item,sx,sy))return false;inv[item]=(inv[item]||0)+1;if(HQO.o[item]>0)HQO.o[item]--;else deliv[item]=(deliv[item]||0)+1;return true}return false}
 // iv: the item's own number, handed on so an ore chunk keeps its shape belt to belt (see item3)
+// a router hands on: the belt that gets the item remembers where it came from, so it is drawn sliding out of the middle instead of appearing at the edge
+function spGive(b,item,dir,iv){if(!give(b,item,dir,iv))return false;const t=laneIn(b.lx+DX[dir],b.ly+DY[dir],evOut(b));if(t&&t.t==='belt'&&t.it===item)t._rt=[b.cx,b.cy,(b.lv||0)+spH(b),t.iv];return true}
+const spH=b=>b.ghost?.25:txOK('router')?.62:.5;
+// where an item is drawn: into a router it slides from the edge it came over to the middle, out of one from the middle onto the belt [x, y, height]
+function spPos(b){const td=b.td??b.d,u=(1-Math.min(1,b.p))*.25,q=Math.min(1,b.p*1.6);return[b.cx-DX[td]*u,b.cy-DY[td]*u,(b.lv||0)+.25+(spH(b)-.25)*q]}
+function spOut(b,q,h){const r=b._rt;if(!r)return[q[0],q[1],h];if(r[3]!==b.iv||b.p>=.6){b._rt=null;return[q[0],q[1],h]}const u=b.p/.6;return[r[0]+(q[0]-r[0])*u,r[1]+(q[1]-r[1])*u,r[2]+(h-r[2])*u]}
 let IVC=null;function give(b,item,dir,iv){if(!BELTY[b.t])return false;const h=evOut(b),t=laneIn(b.lx+DX[dir],b.ly+DY[dir],h);IVC=iv??null;IVH=h;const ok=!!t&&t!==b&&accept(t,item,b.lx,b.ly);IVC=null;IVH=0;return ok}
 // the best target the barrels can see: walls, machines, rock and ore crystals block shots (sees() in 68-stilts.js). b.blk = something is in range but nothing is in view
 function findTarget(b,R,pri,mh){const c=[];for(const e of enemies){const d=(e.x-b.cx)**2+(e.y-b.cy)**2;if(d<=R*R)c.push([pri==='tough'?e.hp:pri==='fly'?(EN[e.t].fly?1e6:0)-d:-d,e])}
@@ -98,8 +104,8 @@ function upd(b,dt){if(b.ghost){b.work=false;b.fpw=b.fsup=b.fpol=0;if(b.hit>0)b.h
  switch(b.t){
  case 'belt':if(b.it){const was=b.p;b.p+=dt*BS*(b._fast||1);if(b.p>=1){const o=b._fast&&was<1?b.p-1:0;b.p=1;if(give(b,b.it,b.d,b.iv)){b.it=null;b.p=0;if(o){const n=laneIn(b.lx+DX[b.d],b.ly+DY[b.d],evOut(b));if(n&&n.t==='belt'&&n._fast&&!n.p)n.p=o}}}}break; // _fast: 98-upgrades.js; the odd bit of a step is carried on, or a fast line loses pace
  case 'junc':for(let a=0;a<2;a++){const l=b.ln[a];if(!l)continue;l.p+=dt*BS*1.5;if(l.p>=1){l.p=1;if(give(b,l.it,l.d,l.iv))b.ln[a]=null}}break;
- case 'split':if(b.it){const td=b.td??b.d;b.p+=dt*BS*1.5;if(b.p>=1){b.p=1;if(b.mode==='even'){for(let k=0;k<3;k++){const dir=(td+[0,1,3][(b.k+k)%3])%4;if(give(b,b.it,dir,b.iv)){b.it=null;b.p=0;b.k=(b.k+k+1)%3;break}}}
-  else{const o=b.mode==='over'?[0,3,1]:b.it===b.filt?[0]:(b.k%2?[1,3]:[3,1]);for(const k of o)if(give(b,b.it,(td+k)%4,b.iv)){b.it=null;b.p=0;b.k++;break}}}}break;
+ case 'split':if(b.it){const td=b.td??b.d;b.p+=dt*BS*1.5;if(b.p>=1){b.p=1;if(b.mode==='even'){for(let k=0;k<3;k++){const dir=(td+[0,1,3][(b.k+k)%3])%4;if(spGive(b,b.it,dir,b.iv)){b.it=null;b.p=0;b.k=(b.k+k+1)%3;break}}}
+  else{const o=b.mode==='over'?[0,3,1]:b.it===b.filt?[0]:(b.k%2?[1,3]:[3,1]);for(const k of o)if(spGive(b,b.it,(td+k)%4,b.iv)){b.it=null;b.p=0;b.k++;break}}}}break;
  case 'miner':{const o=ore.get(b.ni);b.work=false;if(o&&o.a>0&&b.out<10){b.work=true;b.anim+=dt*pf*4;b.cd-=dt*pf;if(b.cd<=0){b.cd=1;b.out++;b.ot=o.t;o.a--;if(o.a<=0){ore.set(b.ni,null);groundDirty=true;toast(ic(o.t)+' node ran dry — expand!',1)}}}
   if(b.out>0&&give(b,b.ot,b.d))b.out--;break}
  case 'smelter':{b.work=false;if(b.n>0){const p=b.in==='io'?'fe':'cu';if(b.out<20&&(b.out===0||b.ot===p)){b.work=true;b.prog+=dt*pf/2;if(b.prog>=1){b.prog=0;b.n--;b.out++;b.ot=p}}}if(b.out>0&&give(b,b.ot,b.d))b.out--;break}
