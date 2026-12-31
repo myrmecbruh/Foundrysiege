@@ -1463,3 +1463,6 @@ Picked by the user from old, current and touch-up side by side. models/welder/sc
 
 ## v3.42: the arm always runs off screen
 - User's screenshot note [gospel]. js/43-zapper.js: rings go to the end of the curve, and its end moves out with the screen's width.
+
+## v3.43: items slide through routers
+- User [gospel]: items should move in and out, not disappear and reappear. Drawing only: spPos, spOut, spGive (js/03-buildings.js); _rt on the belt that got the item.
