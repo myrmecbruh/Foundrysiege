@@ -1491,3 +1491,7 @@ Picked by the user from old, current and touch-up side by side. models/welder/sc
 - Size gene: no upper limit for walkers; flyers stay at 1, because their height is fixed. Beyond 3.4 times a first crawler each step costs more (evParts). The body grid grows with the size (88-grow.js).
 - Giants still walk and bite like big normal enemies: stomping, breaking apart and carcasses are not built.
 - In the test world (?built) SU.p is 0, so raids are regular. Test: node dev/saving-test.js . [picture prefix].
+
+## v3.48: game over
+- [gospel]: the run ends when the Anvil falls, final Threat is the score, the save is deleted (Dec 28); no leaderboard or list of best runs, too early (Dec 31). lose() in js/05-sim.js, svDrop() in js/78-save.js (only the save of this same world, never a guest's own). [slop]: the card, a warning at 40% (js/29-needs.js).
+- Test: node dev/gameover-test.js . [picture].

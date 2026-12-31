@@ -61,6 +61,8 @@ function svApply(s){wbAll=true;s=svUpgrade(s);const w=s.world;mapSeed=w.mapSeed;
 function svRead(){try{const s=JSON.parse(localStorage.getItem(SV_KEY)||'null');return s&&s.v>=1&&s.v<=SV_V&&s.world&&s.players?s:null}catch(e){return null}}
 function saveGame(say){if(!started||over||SV.busy)return false;try{localStorage.setItem(SV_KEY,JSON.stringify(svMake()));SV.last=performance.now();SV.full=false;if(say)toast('Game saved');return true}
  catch(e){console.error('save failed:',e);if(say||!SV.full){SV.full=true;toast('Could not save: '+(e&&/quota/i.test(e.name+e.message)?'this browser\'s storage is full':'something went wrong'),1)}return false}finally{svRef=null}}
+// the run is over (lose() in 05-sim.js): its save goes. A save of another world stays
+function svDrop(){const s=svRead();if(s&&s.world.mapSeed===mapSeed)try{localStorage.removeItem(SV_KEY)}catch(e){}}
 // puts the saved game into a fresh world; false = it could not be read (it is kept, under another key)
 function loadGame(s){if(!s)return false;const raw=JSON.stringify(s);try{SV.busy=true;svApply(s);return true}catch(e){console.error('load failed:',e);try{localStorage.setItem(SV_KEY+'-bad',raw)}catch(_){}newGame();return false}finally{SV.busy=false;SV.last=performance.now()}}
 // timers that compare against the game clock start over with every game

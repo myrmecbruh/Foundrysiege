@@ -14,6 +14,8 @@ function packThem(){if(!nearHQ()){toast('Get within '+HQ_REACH+' m of the HQ to 
 // out of plates: what stands still for want of them, and the way out. Plates always come back: ore from the Zapper is smelted by the HQ [slop]
 let lowT=-1e9;function lowPlates(){for(const[p,o]of[['fe','io'],['cu','co']]){if((inv[p]||0)+(pack[p]||0)>0||(inv[o]||0)>0)continue;const w=wbQ.length&&wbP<0?wbMissing():null;if(!(w&&w[p]>0)&&!(ghostNeeds().need[p]>0))continue;return[p,o]}return null}
 const lowTxt=q=>`Out of ${IT[q[0]].n.toLowerCase()}s. Zap ${ic(q[1])} ${IT[q[1]].n.toLowerCase()}: the HQ smelts it into plates, 15 a minute. Or take a belt apart: its plate comes back.`;
+// the HQ is falling: said once each time it drops below 40%
+{const _s=step;let low=false;step=function(dt){_s(dt);if(over||!hq)return;const q=hq.hp<hq.mhp*.4;if(q&&!low)toast('The Anvil is badly damaged. If it falls, the game is over',1);if(q||hq.hp>hq.mhp*.6)low=q}}
 {const _s=step;let t=0;step=function(dt){_s(dt);if(over||!started||(t-=dt)>0)return;t=2;const q=lowPlates();if(q&&time-lowT>150){lowT=time;toast(lowTxt(q),1)}else if(lowT>time)lowT=-1e9}}
 function needsUpdate(){const{need,n}=ghostNeeds(),keys=Object.keys(need),bp=document.getElementById('bpl'),hide=!started||over||!n||(bp&&bp.style.display==='block');
  needsEl.style.display=hide?'none':'block';if(hide){needsHTML='';return}
