@@ -21,5 +21,11 @@ const srv=http.createServer((q,r)=>{let u=q.url.split('?')[0];if(u==='/')u='/ind
   if(!PIC||PIC===5){BP.want=false;BP.v=BP.o=0;let X=hq.cx+8,Y=0,r=null,p=null,n=null;for(let y=hq.cy-9;y<hq.cy+9&&!n;y+=1){const at=(t,i)=>{const b=place(t,X+i*.5,y,0,true);return b};Y=y;p=at('belt',0);r=p&&at('split',.5*2);n=r&&at('belt',1*2)}
    const c={t:'split',cx:5,cy:5,d:0,td:0,p:0,lv:0,b:0},a=spPos(c);c.p=1;const m=spPos(c);ok('into the router from its edge to the middle',a[0]===4.75&&m[0]===5&&m[2]>a[2],[a,m]);
    const t={_rt:[5,5,.62,.3],iv:.3,p:0},u=spOut(t,[5.25,5],.25);t.p=.3;const v=spOut(t,[5.4,5],.25);t.p=.6;const w=spOut(t,[5.55,5],.25);ok('out of the middle onto the belt',u[0]===5&&v[0]>5&&v[0]<5.4&&w[0]===5.55&&!t._rt,[u,v,w])}
+  // right-click, and the heat mining leaves on ore
+  if(!PIC||PIC===6||PIC===7){const rc=el=>!el.dispatchEvent(new MouseEvent('contextmenu',{bubbles:true,cancelable:true})),I=document.createElement('input');document.body.append(I);ok('no browser menu on the game or its panels, only in a text field',rc(gc)&&rc(document.body)&&rc($('hint'))&&!rc(I));I.remove()}
+  if(!PIC||PIC===6){OPT.res=PIC?.8:.4;const nd=nodes.filter(n=>ore.get(n[1]*W+n[0])).sort((a,b)=>Math.hypot(a[0]-hq.cx,a[1]-hq.cy)-Math.hypot(b[0]-hq.cx,b[1]-hq.cy))[0];setTool('gun');P.x=nd[0]*S+1;P.z=nd[1]*S+5;P.y=0;P.yaw=0;P.pitch=-.35;enemies=[];waveT=1e9;paused=false;MF.ht=[];
+   for(let k=0;k<14&&!(MF.ht[0]&&MF.ht[0].h>.09);k++){P.x=nd[0]*S+1;P.z=nd[1]*S+5;P.yaw=.05*Math.sin(k/9);P.pitch=-.35;doAim();if(k>3){fire();ZP.ft=performance.now()/1000}await draw(1)}const h=MF.ht.map(q=>+q.h.toFixed(2)),m=Math.max(0,...h);ZP.ft=-9;await draw(2);const h2=Math.max(0,...MF.ht.map(q=>q.h));ok('ore under the beam gets hot, then cools',m>.06&&h2<m&&h2>0,[ZP.kind,h,h2])
+   if(PIC){for(const q of MF.ht)q.h=1;const q=MF.ht[0];if(q)for(let i=1;i<5;i++)MF.ht.push({p:[q.p[0]-i*.2,q.p[1],q.p[2]],h:1-i*.2,rot:i});OPT.res=1;await draw(1);paused=true}}
+  if(PIC===7){const f=done(spot('fr4'));P.x=f.cx*S+3.4;P.z=f.cy*S+3.4;P.y=0;P.yaw=Math.atan2(3.4,3.4);P.pitch=-.05;OPT.res=1;await draw(4)}
 //NEXT
   return o});for(const k in o)console.log(k,o[k]===1?'':JSON.stringify(o[k]));if(process.argv[3])await pg.screenshot({path:process.argv[3]});await b.close();srv.close();process.exit(Object.keys(o).some(k=>k[0]==='F')?1:0)});

@@ -83,6 +83,6 @@ function zapDraw(T){if(!ZP.ok||!TXR.on||!TXR.P)return false;const now=performanc
   let j=0;ZP.end=0;for(let i=0;i<200;i++){const w=(.12+i*.42)*k;if(w>L[N]){ZP.end=1;break}/* to the very end of the curve, off screen: 40 rings were too few with the backpack held out */while(j<N-1&&L[j+1]<w)j++;const u=(w-L[j])/Math.max(1e-6,L[j+1]-L[j]),p=[0,1,2].map(c=>Q[j][c]+(Q[j+1][c]-Q[j][c])*u);if(p[0]<.1||(-p[1]-.09)/p[0]>th)continue;zPut(i&&i%4?'cable_0':'cable_1',zM(E,zLook(p,sub(Q[j+1],Q[Math.max(0,j-1)]),tz,k)))}}
  // ---- beams, flashes and their light: 75-flashes.js
  const hit=[e[0]+f[0]*ZP.d,e[1]+f[1]*ZP.d,e[2]+f[2]*ZP.d],mz=zAp(R,[ready?ZP.MZ[pose]:1.2,0,0]);
- if(!paused)mfZap(firing,ready,mz,hit,f,tips,now);
+ if(!paused)mfZap(firing,ready,mz,hit,f,tips,now);else if(zhReady())mfHeatDraw(now);
  txDraw();return true}
 try{if(gl&&TXR.P)zapInit()}catch(e){console.error('zapper model off:',e)}

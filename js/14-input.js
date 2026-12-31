@@ -24,7 +24,8 @@ for(const t of['blur','pagehide','orientationchange'])addEventListener(t,touchDr
 document.addEventListener('mousemove',e=>{if(locked){look(e.movementX,e.movementY,.0024)}});
 document.addEventListener('pointerlockchange',()=>{locked=document.pointerLockElement===gc;if(locked)lockFails=0;else actUp()});
 document.addEventListener('pointerlockerror',lockRefused);
-gc.addEventListener('contextmenu',e=>e.preventDefault());
+// the browser's own right-click menu never opens over the game, only in a text field, for paste (v3.44)
+addEventListener('contextmenu',e=>{const t=e.target;if(!(t&&t.closest&&t.closest('input,textarea')))e.preventDefault()},true);
 // phones: a long or double tap started a text selection, and the browser put its own menu ("Search", "Find in Page") over the game
 {const inp=e=>!!(e&&e.closest&&e.closest('input,textarea')),el=n=>n&&n.nodeType===3?n.parentElement:n;
  gc.addEventListener('touchstart',e=>{const a=document.activeElement;if(inp(a))a.blur();if(e.cancelable)e.preventDefault()},{passive:false});
