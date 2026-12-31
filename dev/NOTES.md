@@ -1454,3 +1454,6 @@ Picked by the user from old, current and touch-up side by side. models/welder/sc
 
 ## v3.39: tipping a module
 - User asked how to tip a module [gospel]; hint and button only show for what can be tipped: modTips (js/27-shapes.js). The hold card's Flip button is called Tip then. Test for v3.39 to v3.43: node dev/batch-test.js .
+
+## v3.40: future power range
+- User note 22 [gospel]. pwFuture (js/69-power-range.js) lists the relays in hand that would link; blue markers and blue tiles (state 3 in 91-power-tiles.js) show what they would add.
