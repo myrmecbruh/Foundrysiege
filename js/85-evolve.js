@@ -3,7 +3,7 @@
 //   and saves by giving up the ones that did not. Several designs in every raid, so there is something to compare. Results count for less and less as they age, without steps.
 //   Bodies are grown from the genes between raids (88-grow.js). The gene list, prices and all numbers are Claude's proposal, all in EV, evStats and evParts.
 // A design is an entry of EN like any other kind ({hp,spd,...}) under its own name (d1, d2...), so e.t, spawnQ and the rest of the game need no special case. It is saved with the world.
-//   g    19 genes 0..1 in the order of GROW.GENES. arch, front and splay are looks only: they cost nothing and drift. pack, wary and hunt are behaviour
+//   g    20 genes 0..1 in the order of GROW.GENES. arch, front and splay are looks only: they cost nothing and drift. pack, wary, hunt and dodge are behaviour
 //        after them any number of parts, 8 numbers each (GROW.PKEY): segments, heads, legs and limbs that can grow anywhere, also on each other
 //   app  what it goes for: '' = nearest way to the HQ (flyers: generators, then guns), 'power', 'guns', 'belts', 'ghosts'
 // A fabricator keeps its family in n.ev: {id, gen, obs, mem, next, bank, said}
@@ -11,7 +11,7 @@
 //   mem  damage taken from guns, arc towers and the Zapper, fading too
 const EV={half:900,kinds:6,lab:.25,cap:.4,capMin:1.3,mut:.3,step:.14,appMut:.1,trust:2,kin:.3,add:.1,dup:.1,del:.14,see:.3};
 const EV_APP=['','power','guns','belts','ghosts'],EV_GN=GROW.GENES,evR=Math.random,evC=(v,m=1)=>Math.max(0,Math.min(m,v)),evN=()=>{let u=0;for(let i=0;i<6;i++)u+=evR();return(u-3)/.707},EV_N=EV_GN.length,EV_P=GROW.PKEY.length;
-const evX=g=>{const o=[];for(let i=EV_N;i+EV_P<=g.length;i+=EV_P)o.push(g.slice(i,i+EV_P));return o},evFix=g=>g.length<EV_N?g.concat(Array(EV_N-g.length).fill(0)):g; // designs from before v2.22 have 16 genes
+const evX=g=>{const o=[];for(let i=EV_N;i+EV_P<=g.length;i+=EV_P)o.push(g.slice(i,i+EV_P));return o},evFix=g=>g.length<EV_N-1?g.concat(Array(EV_N-g.length).fill(0)):(g.length-EV_N)%EV_P?[...g.slice(0,EV_N-1),0,...g.slice(EV_N-1)]:g; // designs from before v2.22 have 16 genes, from before v3.46 19 and then their parts
 const evO=g=>{const o=Object.fromEntries(EV_GN.map((k,i)=>[k,g[i]||0]));o.x=evX(g).map(q=>Object.fromEntries(GROW.PKEY.map((k,i)=>[k,q[i]])));return o};
 // what the first fabricators start from: roughly the old Stalker, Wraith and Colossus
 //          size long bulk front arch neck tail legs legL legW splay wing jaw arm spike plate
@@ -21,12 +21,12 @@ const EV_OLD=[[.33,.45,.35,.5,.35,.3,.3,.75,.5,.25,.5,0,.5,0,0,0],[.36,.55,.15,.
 const evT=(v,min)=>v>min?v:0;
 // what the free parts add up to: s segments, h heads, l legs (pairs), b limbs, r how far the longest limb reaches
 const evSum=p=>{const m={s:0,h:0,l:p.xl,lc:0,b:0,r:0};for(const q of p.X){if(q.k===0)m.s+=q.n*q.size*(.5+.5*q.len);else if(q.k===1)m.h+=q.n*q.size;else if(q.k===2)m.lc+=q.n/2*(.5+q.len);else{m.b+=q.n*q.size*(.75+.4*q.len);m.r=Math.max(m.r,q.len*(.4+.6*q.size))}}return m};
-function evParts(o){const p=GROW.plan(o),k=p.z/.78,a=k**1.35,x=evSum(p),mind=a**.7;return{'extra segments':.19*x.s*a,'extra heads':.34*x.h*a,'extra legs':.055*x.lc*a,'extra limbs':.3*x.b*a,'moving in packs':.16*evT(o.pack,EV.see)*mind,'avoiding turrets':.2*evT(o.wary,EV.see)*mind,'hunting you':.14*evT(o.hunt,EV.see)*mind,body:.5*a*(.5+.55*o.bulk+.3*o.long+.2*o.legW),legs:p.fly?0:.055*p.legs*(.5+o.legL)*a,wings:p.fly?(1.3+.6*o.wing)*k:.4*o.wing*a,jaws:.4*evT(o.jaw,.25)*a,'blade arms':.6*evT(o.arm,.3)*a,'armour plates':.55*evT(o.plate,.2)*a,'lightning spikes':.45*evT(o.spike,.3)*a,tails:.25*evT(o.tail,.2)*a,necks:.12*o.neck*a}}
+function evParts(o){const p=GROW.plan(o),k=p.z/.78,a=k**1.35,x=evSum(p),mind=a**.7;return{'extra segments':.19*x.s*a,'extra heads':.34*x.h*a,'extra legs':.055*x.lc*a,'extra limbs':.3*x.b*a,'moving in packs':.16*evT(o.pack,EV.see)*mind,'avoiding turrets':.2*evT(o.wary,EV.see)*mind,'hunting you':.14*evT(o.hunt,EV.see)*mind,dodging:.4*evT(o.dodge,EV.see)*mind,body:.5*a*(.5+.55*o.bulk+.3*o.long+.2*o.legW),legs:p.fly?0:.055*p.legs*(.5+o.legL)*a,wings:p.fly?(1.3+.6*o.wing)*k:.4*o.wing*a,jaws:.4*evT(o.jaw,.25)*a,'blade arms':.6*evT(o.arm,.3)*a,'armour plates':.55*evT(o.plate,.2)*a,'lightning spikes':.45*evT(o.spike,.3)*a,tails:.25*evT(o.tail,.2)*a,necks:.12*o.neck*a}}
 function evStats(g,app){const o=evO(g),p=GROW.plan(o),k=p.z/.78,parts=evParts(o),jaw=evT(o.jaw,.25),arm=evT(o.arm,.3),plate=evT(o.plate,.2),fly=p.fly,x=evSum(p),L=p.legs+x.l,walk=L?(.66+.08*Math.min(3,L)+.03*Math.min(4,Math.max(0,L-3)))*(.7+.4*o.legL):.62;
  return{hp:30*k*k*(.55+.7*o.bulk+.3*o.long+.25*o.legW+.45*x.s+.03*x.l),spd:(fly?2.3+.8*o.wing:2.65*walk)*k**-.45*(1-.25*plate)*(1.06-.16*o.bulk)/(1+.05*x.s+.03*x.h),dmg:8*k**1.6*(.45+1.1*jaw+1.3*arm+.8*x.h+.6*x.b),rate:.6*k**.55*(1-.3*evT(o.tail,.2)),
   r:.3*k**.67+.22*Math.max(arm,x.r)*p.z,k:fly?1.2+.4*p.z:.5+.75*p.z,hr:.45+(.62+.05*Math.min(4,x.s+x.h))*p.z,h:fly?EH.fly:Math.max(.35,p.H+p.R*.4),fly:fly?1:0,tall:Math.max(1,Math.min(6,Math.round((p.H+p.R+(.5*o.neck+.7*arm)*p.z)*1.35))),
   gun:1-.6*plate,arc:1-.65*evT(o.spike,.3),like:fly?'fly':p.z>1.45?'brute':'crawl',parts,cost:Math.max(.3,Object.values(parts).reduce((a,b)=>a+b,0)),g,app,z:p.z,
-  pack:evT(o.pack,EV.see),wary:evT(o.wary,EV.see),see:12*evT(o.hunt,EV.see)}}
+  pack:evT(o.pack,EV.see),wary:evT(o.wary,EV.see),see:12*evT(o.hunt,EV.see),dodge:evT(o.dodge,EV.see)}}
 // ---- the designs in the game ----
 const EVD={n:0,ask:new Set,wk:null};
 function evAdd(id,g,app){const s=EN[id]=evStats(g,app);EH[id]=s.h;const L=s.like,big=L==='brute',b=DL_FOE[L];FOE_KIND[id]=FOE_KIND[L];DL_FOE[id]=[s.fly?-.3:s.h*.9,b[1]*(.7+.3*s.z),b[2]];return id}

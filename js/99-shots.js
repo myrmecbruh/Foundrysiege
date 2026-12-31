@@ -18,7 +18,24 @@ function gsStep(dt){
  for(const g of GS.L){const d=Math.min(g.v*dt,g.far-g.s);let hit=null,at=1e9;
   for(const[e,c,r]of F){if(e.dead)continue;const q=c.map((v,i)=>v-g.p[i]),a=Math.max(0,Math.min(d,q[0]*g.u[0]+q[1]*g.u[1]+q[2]*g.u[2]));if(a<at&&Math.hypot(...q.map((v,i)=>v-g.u[i]*a))<r){at=a;hit=e}}
   if(!hit&&g.n&&g.n.hp>0&&g.s+d>=g.far-GS.over-1.5){hit=g.n;at=Math.max(0,g.far-GS.over-1.5-g.s)}
-  const m=hit?at:d;g.s+=m;for(let i=0;i<3;i++)g.p[i]+=g.u[i]*m;
+  const m=hit?at:d;g.s+=m;g.age=(g.age||0)+dt;for(let i=0;i<3;i++)g.p[i]+=g.u[i]*m;
   if(hit){gsEnd(g,true);hurt(hit,g.dmg,g.src)}else if(g.p[1]<gY(g.p[0],g.p[2])+.05)gsEnd(g,false);else if(g.s>=g.far-.01){g.end=1;gsDraw(g)}else gsDraw(g)}
- GS.L=GS.L.filter(g=>!g.end)}
+ GS.L=GS.L.filter(g=>!g.end);dgWatch(F)}
 {const _s=step;step=function(dt){_s(dt);if(!over&&grid)gsStep(dt)};const _n=newGame;newGame=function(){GS.L=[];return _n.apply(this,arguments)};const _a=svApply;svApply=function(){GS.L=[];return _a.apply(this,arguments)}}
+// ---------- dodging (v3.46) [gospel, Dec 31: "should try dodging anything they can get away with"; found by chance and paid for with Threat like every trait] ----------
+// The gene is called dodge (88-grow.js), its price and strength (EN[t].dodge) are in 85-evolve.js. All numbers here are Claude's [slop].
+// It sees a shot coming that would hit, needs a moment to react, then darts sideways and has to catch its breath. So from close by, or by several guns at once, it is still hit.
+// A bolt from the Zapper or a flame can't be seen coming: the first one hits, and makes it dart. Lightning from an arc tower never does. Not while it is biting something.
+// Kept on the enemy: dg = seconds of darting left, dgx, dgy = which way, dgn = game time it is ready again.
+const DG={t:.28,see:.14,rest:2.1,quick:1.4,v:4,far:.55}; // see: reaction time of the slowest, rest - quick x gene: seconds between two darts, v: tiles a second for one the size of a first crawler, far: how many seconds ahead it looks
+const dgSpd=e=>{const s=EN[e.t];return DG.v*(.7+.6*s.dodge)*(s.z?(s.z/.78)**-.45:1)};
+const dgCan=e=>EN[e.t].dodge>0&&!(e.dg>0)&&!(time<e.dgn)&&!(time-e._bt<.5)&&!e.dead;
+function dgWay(e,x,y){const s=EN[e.t],l=dgSpd(e)*DG.t;for(const k of[.5,1]){const X=e.x+x*l*k,Y=e.y+y*l*k;if(!s.fly&&solid(Math.floor(X),Math.floor(Y)))return false}return s.fly||!plCross(e.x,e.y,e.x+x*l,e.y+y*l)}
+// (x,y): the side to try first; the other one if there is no room
+function dgGo(e,x,y){const l=Math.hypot(x,y)||1;x/=l;y/=l;if(!dgWay(e,x,y)){x=-x;y=-y;if(!dgWay(e,x,y))return false}e.dg=DG.t;e.dgx=x;e.dgy=y;e.dgn=time+DG.t+DG.rest-DG.quick*EN[e.t].dodge;return true}
+function dgWatch(F){if(!GS.L.length)return;for(const[e,c,r]of F){if(!dgCan(e))continue;const see=DG.see*(1.4-EN[e.t].dodge);
+  for(const g of GS.L){if(g.age<see)continue;const q=c.map((v,i)=>v-g.p[i]),a=q[0]*g.u[0]+q[1]*g.u[1]+q[2]*g.u[2],T=a/g.v;if(a<0||T>DG.far||a>g.far-g.s+r)continue;const vx=(e._vx||0)*S,vz=(e._vy||0)*S,m=[q[0]+vx*T-g.u[0]*a,q[1]-g.u[1]*a,q[2]+vz*T-g.u[2]*a];if(Math.hypot(...m)>r)continue;
+   const n=[-g.u[2],g.u[0]],k=m[0]*n[0]+m[2]*n[1],w=vx*n[0]+vz*n[1],sd=Math.abs(w)>.8?-Math.sign(w):Math.abs(k)>.15?Math.sign(k):rnd()<.5?1:-1;/* against the way it was going, which the gun counted on */if(dgGo(e,n[0]*sd,n[1]*sd))break}}}
+{const _u=updEnemy;updEnemy=function(e,dt){if(!(e.dg>0)||e.dead)return _u.apply(this,arguments);const s=Math.min(dt,e.dg)*dgSpd(e),x=e.x+e.dgx*s,y=e.y+e.dgy*s;e.dg-=dt;if(e.hit>0)e.hit-=dt;e.ph+=dt*16;if(EN[e.t].fly||!solid(Math.floor(x),Math.floor(y))){e.x=x;e.y=y}else e.dg=0};
+ const _b=bite;bite=function(e){e._bt=time;return _b.apply(this,arguments)};
+ const _h=hurt;hurt=function(t,d,src){const r=_h.apply(this,arguments);if(t&&!t.nest&&!t.dead&&EN[t.t]&&(src==='zap'||src==='fire')&&dgCan(t)){const a=rnd()*2*PI;dgGo(t,Math.cos(a),Math.sin(a))}return r}}

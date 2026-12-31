@@ -1,6 +1,6 @@
 // ---------- the last fixed buildings become frames: Tesla coil, Scrubber, Uplink ----------
 Object.assign(MOD,{
- arc:{n:'Arc emitter',v:SLAB,cost:{motor:1,wire:10,ic:5},rule:'top',pow:20,tier:2,c:'#9a7fe0',d:'Top layer. Rises out of the frame when enemies come near. Chain lightning: 60 damage to up to 5 drones, 20 m reach, every 1.2 s.'},
+ arc:{n:'Arc emitter',v:SLAB,cost:{motor:1,wire:10,ic:5},rule:'top',pow:20,tier:2,c:'#9a7fe0',d:'Top layer. Rises out of the frame when enemies come near. Chain lightning: 60 damage to up to 5 drones, 20 m reach, every 1.2 s. Hits at once, so nothing can dodge it.'},
  filter:{n:'Air filter',v:CUBE,cost:{motor:2,fe:6,ic:3},pow:10,tier:2,c:'#4f9a7a',d:'Cleans smoke out of the air and lowers Threat while it runs (half the cleaning without a fan touching it).'},
  dish:{n:'Uplink dish',v:[0,1].flatMap(x=>[0,1,2,3].flatMap(y=>[0,1].map(z=>[x,y,z]))),cost:{kit:6,motor:10,ic:100,arm:30},rule:'dish',pow:50,tier:3,c:'#d8dde4',d:'Its top must be the frame\'s top layer. Sends circuits from storage, 120/min: 500 sent wins.'}});
 WORK.arc=1;WORK.filter=1;WORK.dish=1;

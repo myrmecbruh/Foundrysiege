@@ -1478,3 +1478,9 @@ Picked by the user from old, current and touch-up side by side. models/welder/sc
 - js/99-shots.js: gsLead (where to aim), gsFire, gsStep (in step(): speeds of enemies e._vx/_vy, flight, hits). gun() (js/03-buildings.js) only turns and fires; a shot hurts the first enemy it meets, with src gun or pierce. The streak and the sparks follow the shot (mfShot, mfLand in js/75-flashes.js).
 - New guns: call gun() or gsFire(), never hurt() from afar, or nothing can dodge them.
 - Test: node dev/shots-test.js . [rounds] [picture.jpg]; it also fights raids with the old aimbot next to the new guns. TUNE='TUR.gun.v=60' tries other numbers.
+
+## v3.46: dodging
+- [gospel] (Dec 31): dodgers dodge anything they can get away with; found by chance, paid with Threat. Gene 20, dodge (js/88-grow.js), price 'dodging' in evParts, code dgWatch, dgGo at the end of js/99-shots.js. Reaction time, dart and rest are [slop], in DG.
+- Lightning can't be dodged. The Zapper and flames are only dodged after the first hit. Nobody dodges while biting.
+- A NEW GENE goes at the end of GENES and evFix must learn the old length: free parts come right after the genes, so the length alone tells which version a design is from. Works until (new - old) is a multiple of 8.
+- Test: node dev/shots-test.js .
