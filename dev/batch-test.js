@@ -12,5 +12,14 @@ const srv=http.createServer((q,r)=>{let u=q.url.split('?')[0];if(u==='/')u='/ind
   const d=hold('drill'),f=hold('furnace'),i=hold('in');ok('a drill can be tipped: button and hint',d[0]&&d[1]==='Tip'&&d[2],d);ok('a furnace stays upright: neither',!f[0]&&!f[2],f);ok('a port: neither',!i[0]&&!i[2],i);hold('drill');const PIC=+(window.PIC||0);const r0=modRot;flipB.onclick();ok('the button tips it',modRot!==r0,[r0,modRot]);
   // a blueprint with a relay: its future range, in blue
   if(PIC===2||!PIC){P.x=hq.cx*S+22;P.z=hq.cy*S;P.yaw=-Math.PI/2;P.pitch=-.22;setTool('pole');OPT.res=.6;await draw(3);const s=spec();ok('future range of a pole in reach',pwFut.length===1&&PT.nf>10&&PT.ok,[pwFut.length,PT.nf,s&&s.x]);if(!PIC){P.x=hq.cx*S+90;await draw(2);ok('none where it would not link',!pwFut.length,pwFut.length);P.x=hq.cx*S+22}}
+  // liquid metal on a ramp
+  if(PIC===3){let b=null;for(let x=-90;x<90&&!b;x+=1)for(let z=-90;z<90&&!b;z+=1){const X=hq.cx*S+x*2,Z=hq.cy*S+z*2,g=(gY(X+1.5,Z)-gY(X-1.5,Z))/3,h=(gY(X,Z+1.5)-gY(X,Z-1.5))/3,G=Math.hypot(g,h);if(G>.3&&G<.8&&plK(Math.floor(X/S),Math.floor(Z/S))!==1)b=[X,Z,g/G,h/G,G]}
+   ok('a slope',!!b,b);setTool('gun');const[x,z,g,h]=b;LQ.L=[{x:x/S,y:z/S,n:30,at:-9,h:0,f:0}];P.x=x-h*5;P.z=z+g*5;P.y=0;const e=eye(),dx=x-e[0],dz=z-e[2];P.yaw=Math.atan2(-dx,-dz);P.pitch=Math.atan2(gY(x,z)-e[1],Math.hypot(dx,dz));efSp('stain','fl',[x,.016,z],[0,0,0],1.6,[1,1,1],.8,1e3,false);await draw(2);for(const q of ZH.sp)q.t=q.t0;await draw(2)}
+  // the arm: all the way off screen, also with the backpack held out
+  if(!PIC||PIC===4){setTool('gun');P.pitch=0;await draw(2);const a=ZP.end;paused=false;bpToggle();for(let k=0;k<60&&!(ZP.pose==='carry'&&ZP.t>=1&&BP.o>=1);k++)await draw(1);ok('the arm reaches the end of its curve, off screen',a===1&&ZP.end===1&&ZP.pose==='carry',[a,ZP.end,ZP.pose,BP.want,BP.v]);await draw(2)}
+  // a router: in from the edge, out from the middle
+  if(!PIC||PIC===5){BP.want=false;BP.v=BP.o=0;let X=hq.cx+8,Y=0,r=null,p=null,n=null;for(let y=hq.cy-9;y<hq.cy+9&&!n;y+=1){const at=(t,i)=>{const b=place(t,X+i*.5,y,0,true);return b};Y=y;p=at('belt',0);r=p&&at('split',.5*2);n=r&&at('belt',1*2)}
+   const c={t:'split',cx:5,cy:5,d:0,td:0,p:0,lv:0,b:0},a=spPos(c);c.p=1;const m=spPos(c);ok('into the router from its edge to the middle',a[0]===4.75&&m[0]===5&&m[2]>a[2],[a,m]);
+   const t={_rt:[5,5,.62,.3],iv:.3,p:0},u=spOut(t,[5.25,5],.25);t.p=.3;const v=spOut(t,[5.4,5],.25);t.p=.6;const w=spOut(t,[5.55,5],.25);ok('out of the middle onto the belt',u[0]===5&&v[0]>5&&v[0]<5.4&&w[0]===5.55&&!t._rt,[u,v,w])}
 //NEXT
   return o});for(const k in o)console.log(k,o[k]===1?'':JSON.stringify(o[k]));if(process.argv[3])await pg.screenshot({path:process.argv[3]});await b.close();srv.close();process.exit(Object.keys(o).some(k=>k[0]==='F')?1:0)});

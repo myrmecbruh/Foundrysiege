@@ -1457,3 +1457,6 @@ Picked by the user from old, current and touch-up side by side. models/welder/sc
 
 ## v3.40: future power range
 - User note 22 [gospel]. pwFuture (js/69-power-range.js) lists the relays in hand that would link; blue markers and blue tiles (state 3 in 91-power-tiles.js) show what they would add.
+
+## v3.41: liquid metal follows slopes
+- User's screenshot note [gospel]. Loose pieces of the foe shader (iC.y < 0) lying on the ground take the height under each corner; flat sprites (mode fl) tilt with the land.

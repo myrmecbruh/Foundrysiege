@@ -38,7 +38,9 @@ void main(){vec3 p,n;vE=0.;if(iC.y<0.){p=aP.xyz*uS*-iC.y;p.y*=iB.x;n=normalize(v
  float c=cos(iB.z),s=sin(iB.z);p.yz=vec2(c*p.y-s*p.z,s*p.y+c*p.z);n.yz=vec2(c*n.y-s*n.z,s*n.y+c*n.z);
  c=cos(iB.y);s=sin(iB.y);p.xy=vec2(c*p.x-s*p.y,s*p.x+c*p.y);n.xy=vec2(c*n.x-s*n.y,s*n.x+c*n.y);
  c=cos(iA.w);s=sin(iA.w);p.xz=vec2(c*p.x-s*p.z,s*p.x+c*p.z);n.xz=vec2(c*n.x-s*n.z,s*n.x+c*n.z);
- vW=p+iA.xyz;vW.y+=gH(iA.xz);vN=n;vM=uNv>0.?0.:aP.w*32767.;vS=aP.w*4.096;vI=vec2(iB.w,iC.x);gl_Position=uVP*vec4(vW,1.);}`;
+ vW=p+iA.xyz;
+ // a loose piece lying on the ground (a puddle, a heap) follows the slope under each of its corners
+ if(iC.y<0.&&iA.y<.05){float g0=gH(iA.xz),g1=.8*length(p.xz);vW.y+=g0+clamp(gH(vW.xz)-g0,-g1,g1);n=normalize(n-vec3(gH(vW.xz+vec2(.5,0.))-gH(vW.xz-vec2(.5,0.)),0.,gH(vW.xz+vec2(0.,.5))-gH(vW.xz-vec2(0.,.5)))*max(n.y,0.));}else vW.y+=gH(iA.xz);vN=n;vM=uNv>0.?0.:aP.w*32767.;vS=aP.w*4.096;vI=vec2(iB.w,iC.x);gl_Position=uVP*vec4(vW,1.);}`;
  const FS=`#version 300 es
 precision highp float;in vec3 vN,vW;in float vM,vE,vS;uniform float uNv;flat in vec2 vI;out vec4 o;
 uniform vec3 uCam,uL,uLC,uHor,uZen,uFog,uGl;uniform float uFD,uDay,uLandOK;uniform sampler2D uLand;
