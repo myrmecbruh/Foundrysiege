@@ -1484,3 +1484,10 @@ Picked by the user from old, current and touch-up side by side. models/welder/sc
 - Lightning can't be dodged. The Zapper and flames are only dodged after the first hit. Nobody dodges while biting.
 - A NEW GENE goes at the end of GENES and evFix must learn the old length: free parts come right after the genes, so the length alone tells which version a design is from. Works until (new - old) is a multiple of 8.
 - Test: node dev/shots-test.js .
+
+## v3.47: saving up for giants
+- [gospel] (Dec 31): giants come from Threat saved over several skipped raids; no limit to size; "It's quiet. Too quiet." and the Threat bar overloading; only real Threat is spent. All in js/85-saving.js (its header explains it). [slop]: one fabricator saves at a time, 3 to 4 raids, 1 chance in 5 after a raid from the fourth on, more or less by how well its giants did; destroying it destroys the pot.
+- startWave() buys through suRaid(). TH.raid (and so your best) counts what really came. An empty raid has no siren.
+- Size gene: no upper limit for walkers; flyers stay at 1, because their height is fixed. Beyond 3.4 times a first crawler each step costs more (evParts). The body grid grows with the size (88-grow.js).
+- Giants still walk and bite like big normal enemies: stomping, breaking apart and carcasses are not built.
+- In the test world (?built) SU.p is 0, so raids are regular. Test: node dev/saving-test.js . [picture prefix].

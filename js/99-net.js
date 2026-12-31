@@ -54,7 +54,7 @@ function ntStDiff(){const o=[],L=new Map();for(const p of STR.L){const k=ntSk(p)
 function ntStSet(L){for(const[k,v]of L){let p=STR.L.find(p=>ntSk(p)===k);if(!v){if(p)stOff(p);NT.st.delete(k);continue}const[hp,w,g]=v,q=k.split(','),t=q[0];if(!STT[t])continue;const[x,y,l,d]=q.slice(1).map(Number);if(p){if(p.ghost&&!g){p.ghost=0;delete p.got;delete p.cost;delete p.wp;stDirty()}else if(g)p.got=g;p.hp=hp}else stOn({t,x,y,l,d,hp,v:w,...(g?{ghost:1,wp:0,got:g,cost:{...DEF[t].cost}}:{})});NT.st.set(k,ntJ(v))}}
 // ---------- the world's own numbers and lists, sent whole when they change: [read, write on a guest] ----------
 const ntTk=(k,x,z)=>k+Math.round(x*4)+','+Math.round(z*4),ntTook=k=>performance.now()-(NT.took.get(k)||-1e9)<2500;
-const NT_W={deliv:[()=>deliv,v=>deliv=v],tier:[()=>tier,v=>tier=v],pollution:[()=>Math.round(pollution),v=>pollution=v],raid:[()=>TH.raid,v=>TH.raid=v],kills:[()=>kills,v=>kills=v],hqF:[()=>Math.round(hqF),v=>hqF=v],
+const NT_W={deliv:[()=>deliv,v=>deliv=v],tier:[()=>tier,v=>tier=v],pollution:[()=>Math.round(pollution),v=>pollution=v],raid:[()=>TH.raid,v=>TH.raid=v],pent:[()=>suPent().map(Math.round),v=>SU.g=v],kills:[()=>kills,v=>kills=v],hqF:[()=>Math.round(hqF),v=>hqF=v],
  wbQ:[()=>wbQ,v=>{wbQ=v.filter(k=>WB[k])}],
  hour:[()=>Math.floor(grsHour()*2)/2,v=>{if(Math.abs(grsHour()-v-.25)>.6)grsSetHour(v)}],
  liquid:[()=>LQ.L.map(({x,y,n,at,h})=>({x,y,n,at,h})),v=>{const fl=LQ.L.filter(q=>q.f>0);LQ.L=fl.concat(v.filter(q=>!fl.some(o=>o.x===q.x&&o.y===q.y)&&!ntTook(ntTk('l',q.x,q.y))).map(q=>({...q,f:0})))}],

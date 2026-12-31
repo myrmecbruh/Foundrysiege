@@ -44,7 +44,7 @@ function trList(){const K=new Set(),far=new Set();if(trOn()){for(const p of allP
 // ---- waking up for a raid ----
 function trRise(k){let n=nests.find(n=>n.terr===k);if(n)return n;n=TR.p.find(n=>n.terr===k)||trMake(k);const s=TR.st[k];if(s.ev){n.ev=s.ev;n.ev.id=1+Math.max(0,...nests.map(q=>q.ev?q.ev.id:0),...enemies.map(e=>e.fam||0));n.ev.next=n.ev.said=null;n.ev.out=0;delete s.ev}else n.ev=undefined;nests.push(n);if(!TR.p.includes(n))TR.p.push(n);return n}
 // back to sleep once its raid is over; what its family learnt stays
-function trRest(){for(const n of nests.slice()){if(!n.terr||plan&&plan.includes(n)||spawnQ.some(q=>q.n===n)||n.ev&&(n.ev.out||enemies.some(e=>!e.dead&&e.fam===n.ev.id)))continue;nests=nests.filter(q=>q!==n);const v=n.ev;n.ev=undefined;if(v&&v.obs&&v.obs.length){v.next=v.said=null;for(const o of v.obs)o.t=null;TR.st[n.terr].ev=v}}}
+function trRest(){for(const n of nests.slice()){if(!n.terr||plan&&plan.includes(n)||spawnQ.some(q=>q.n===n)||n.ev&&(n.ev.out||enemies.some(e=>!e.dead&&e.fam===n.ev.id)))continue;nests=nests.filter(q=>q!==n);const v=n.ev;n.ev=undefined;if(v&&v.obs&&(v.obs.length||v.goal)){v.next=v.said=null;for(const o of v.obs)o.t=null;TR.st[n.terr].ev=v}}}
 // k of the k + 2 nearest to what you have built, by chance
 function trPick(k){const M=trMine();M.push(hq);const L=nests.filter(n=>!n.terr).map(n=>[n.cx,n.cy,()=>n]);if(trOn())for(const key in TR.st){const s=TR.st[key];if(s.p&&!s.dead)L.push([s.p[0]+.5,s.p[1]+.5,()=>trRise(key)])}
  const near=L.map(l=>[M.reduce((d,b)=>Math.min(d,Math.hypot(b.cx-l[0],b.cy-l[1])),1e9),l[2]]).sort((a,b)=>a[0]-b[0]).slice(0,k+2),out=[];while(out.length<k&&near.length)out.push(near.splice(Math.random()*near.length|0,1)[0][1]());return out}
