@@ -1,7 +1,9 @@
 const VER=((document.getElementById('ov')||document.body).textContent.match(/v\d+\.\d+/)||[''])[0]; // version shown next to the FPS counter, read from the start card
 // ---------- loop ----------
 let last=performance.now(),uiT=0;
-let fpsN=0,fpsT=0;function frame(now){fpsN++;fpsT+=now-last;if(fpsT>=500){const f=Math.round(fpsN*1000/fpsT),e=$('fps');e.textContent=f+' fps · '+VER+(AQ.n?' · auto −'+AQ.n:'');e.style.color=f<30?'#ff6b5a':f<50?'#ffc24a':'#9be08a';fpsN=0;fpsT=0;autoStep(f)}const dt=Math.min(.05,(now-last)/1000);last=now;
+// seconds a slow picture took beyond the longest step of the game (.05 s): the opening adds them, or it falls behind its sounds, and the Hammer's ends before it is down (v3.37)
+let dtLag=0;
+let fpsN=0,fpsT=0;function frame(now){fpsN++;fpsT+=now-last;if(fpsT>=500){const f=Math.round(fpsN*1000/fpsT),e=$('fps');e.textContent=f+' fps · '+VER+(AQ.n?' · auto −'+AQ.n:'');e.style.color=f<30?'#ff6b5a':f<50?'#ffc24a':'#9be08a';fpsN=0;fpsT=0;autoStep(f)}dtLag=Math.max(0,Math.min(.5,(now-last)/1000)-.05);const dt=Math.min(.05,(now-last)/1000);last=now;
  if(netFrame(dt)){}else if(started&&!over&&!paused){movePlayer(dt);for(let s=0;s<speed;s++)step(dt)}
  if(grid)doAim();
  if(acting&&started&&!over&&P.dead<=0){if(tool==='gun'){fireCd-=dt;if(fireCd<=0){fireCd=.17;fire()}}else if(G&&(DEF[tool]||tool==='del'))doPaint(false)}

@@ -1443,3 +1443,6 @@ Picked by the user from old, current and touch-up side by side. models/welder/sc
 
 ## v3.36: plan modules inside ghost frames
 - User note 20 [gospel]. modCandidate, the lift part and tutLay no longer refuse a ghost frame; the rest worked already, as pasted blueprints are ghost frames with ghost modules. The ghost's panel lists what is planned and lets you pick products. Test: node dev/plan-test.js .
+
+## v3.37: the opening keeps time with its sounds
+- User: the Hammer goes silent near landing, a bug [gospel]. Cause: a step of the game is .05 s at most, so under 20 fps the picture fell behind while the sounds ran on, and i_come (6.8 s) ended before touchdown. dtLag (js/15-loop.js) holds what was left out, up to .5 s a picture; flights with intro add it. A freeze longer than .5 s still delays the picture. Test: node dev/opening-clock-test.js .
