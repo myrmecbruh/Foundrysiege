@@ -1,0 +1,24 @@
+// The alert tray: ore, stopped machines, power, attacks. usage: node dev/alerts-test.js [game dir] [picture]
+const {chromium}=require('playwright');
+const fs=require('fs'),path=require('path'),http=require('http');const dir=path.resolve(process.argv[2]||'.');
+const T={'.html':'text/html','.js':'text/javascript','.css':'text/css','.webp':'image/webp'};
+const srv=http.createServer((q,r)=>{let u=q.url.split('?')[0];if(u==='/')u='/index.html';fs.readFile(path.join(dir,u),(e,d)=>{if(e){r.writeHead(404);r.end();return}r.writeHead(200,{'content-type':T[path.extname(u)]||'text/plain'});r.end(d)})}).listen(0,async()=>{
+ const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']}),pg=await b.newPage({viewport:{width:1100,height:680}});pg.on('console',m=>process.argv[4]&&console.log('LOG',m.text().slice(0,300)));pg.on('pageerror',e=>console.log('ERR',e.message));
+ await pg.goto(`http://localhost:${srv.address().port}/?all`,{waitUntil:'domcontentloaded',timeout:90000});await pg.waitForFunction(()=>!document.getElementById('load'),null,{timeout:150000});await pg.evaluate(()=>localStorage.setItem('fs-tut','skip'));await pg.evaluate(()=>document.getElementById('go').click());await pg.waitForTimeout(500);
+ const o=await pg.evaluate(async()=>{paused=true;const o={};const spot=t=>{for(let r=6;r<16;r++)for(let a=0;a<90;a++){const x=Math.round(hq.cx+Math.cos(a/14)*r),y=Math.round(hq.cy+Math.sin(a/14)*r);if(!canPlace(t,x,y,0)){const f=place(t,x,y,0,true);if(f)return f}}};
+  const done=f=>{f.ghost=0;f.paid=1;f.wp=1;for(const m of f.mods){m.ghost=0;m.paid=1;m.wp=1}frameCalc(f);return f};
+  const ok=(n,c,x)=>{console.log(Math.round(performance.now()),c?'ok':'BAD',n,c?'':JSON.stringify(x,(k,v)=>k==='b'?0:v));o[(c?'ok   ':'FAIL ')+n]=c?1:x};CW.L=[];enemies=[];nests=[];waveT=1e9;const tick=(s=1.1)=>{time+=s;hud()},A=k=>ALR.L.find(q=>q.k.startsWith(k));P.x=(hq.cx)*S;P.z=(hq.cy+12)*S;
+  const nd=nodes[0],i=nd[1]*W+nd[0],mi=done(place('miner',nd[0],nd[1],0,true)),q=ore.get(i),M=mi.fx.work.find(m=>m.k==='drill').mult||1,R=30*M*BOON.drill;mi.npf=1;
+  q.a=R*60;tick();ok('an hour left: quiet',!ALR.L.length&&alEl.style.display==='none',ALR.L);q.a=R*29;tick();ok('29 minutes: a warning',A('ore')&&!A('ore').red&&A('ore').h.includes('29 min'),ALR.L);
+  ok('one closed line with the alert on it',ALR.min&&!alEl.querySelector('.ac')&&/29 min left/.test(alEl.textContent),alEl.textContent);const tap=s=>alEl.querySelector(s)?.click();tap('.ah');ok('a tap opens it',!!alEl.querySelector('.ac'),1);
+  tap('.ax');ok('closed',!ALR.L.length,1);tick();ok('and stays closed',!ALR.L.length,1);q.a=R*4;tick();ok('back at 5 minutes, in red',A('ore')&&A('ore').red&&A('ore').h.includes('4 min'),ALR.L);
+  tap('[data-al=map]');ok('shows it on the map',MP.open&&MP.x===nd[0]+.5&&!!ALR.at,[MP.x,nd]);if(MP.open)mapDraw();mapToggle(0);ok('ring gone with the map',!ALR.at,1);ore.set(i,null);tick();ok('dug out',A('ore')&&A('ore').h.includes('dug out')&&A('ore').h.includes(IT[q.t].n),ALR.L);
+  remove(mi);ore.set(i,q);q.a=3000;tick();ok('gone with its drill',!A('ore'),ALR.L);
+  const f=spot('fr4');done(f);f.mods.push({k:'press',vx:[[0,0,0]],face:-1,ghost:0,paid:1,wp:1,p:0,mk:'rod'},{k:'gun',vx:[[0,0,3]],face:-1,ghost:0,paid:1,wp:1,p:0});frameCalc(f);f.npf=1;f.st={am:5};f.work=true;tick();f.work=false;for(const m of f.mods)m.on=false;tick(60);ok('a minute still: quiet',!A('idle'),ALR.L);tick(65);ok('two minutes: stands still',A('idle')&&/iron plate/i.test(A('idle').s),ALR.L);
+  f.st={fe:9,am:5};f.work=true;tick();ok('gone when it works',!A('idle'),ALR.L);f.st={fe:9};tick();tick(25);ok('gun without ammo',A('idle')&&A('idle').red&&/ammo/.test(A('idle').h),ALR.L);f.st={am:5,fe:9};tick();
+  f.npf=0;tick();tick(5);ok('power cut',A('cut')&&A('cut').red,ALR.L);f.npf=.6;f.net={dem:20,sup:12};tick();ok('cut over',!A('cut'),1);tick(12);ok('too little power',A('low')&&/60%/.test(A('low').s),ALR.L);f.npf=1;tick();ok('enough again',!A('low'),1);
+  enemies=[{x:0,y:0,hp:1,mhp:1,t:'grunt'}];damage(f,1);const g=spot('fr1');done(g);const at=[g.x,g.y];destroy(g);enemies=[];tick();ok('attack',A('hit')&&A('hit').red,ALR.L);ok('what was lost',A('lost'),ALR.L);tick(20);ok('attack over, the loss stays',!A('hit')&&A('lost'),ALR.L);tap('.ax')
+  tick();ok('all clear',!ALR.L.length||ALR.L.length===1,ALR.L);
+  // the picture
+  const mk2=done(place('miner',nd[0],nd[1],0,true));mk2.npf=1;q.a=R*3.5;f.st={am:5};f.work=true;tick();f.work=false;tick(130);f.work=false;if(window.PICMIN)ALR.min=true;else ALR.min=false;hud();P.yaw=0;for(let k=0;k<4;k++){render(time,.02);await new Promise(r=>setTimeout(r,150))}
+  return o});for(const k in o)console.log(k,o[k]===1?'':JSON.stringify(o[k]));if(process.argv[3])await pg.screenshot({path:process.argv[3]});await b.close();srv.close();process.exit(Object.keys(o).some(k=>k[0]==='F')?1:0)});

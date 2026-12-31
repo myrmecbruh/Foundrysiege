@@ -22,10 +22,12 @@ function uiPlace(){const B=document.body.classList,ph=SCR.ph,H=SCR.H,W=SCR.W,hud
  lySet(vmEl,'top',c);lySet($('thp'),'top',thr.offsetTop);const y0=ph?Math.max(c,left):c;lySet(ohSt,'top',y0);let ly=y0+(lyOn(ohSt)?ohSt.offsetHeight+4:0); // clear of the goal and the tutorial
  if(ph){if(lyOn(fps)){lySet(fps,'top',ly);ly+=fps.offsetHeight+4}ly=Math.max(ly,left)}else if(lyOn(fps)){lySet(fps,'top',y);y+=fps.offsetHeight+6}
  if(ph)lySet(vmWh,'top',Math.max(H/2+9,Math.min(H/2+14,H-bh-5-(lyOn(hint)?hint.offsetHeight:0)-vmWh.offsetHeight-3))); // the label under the crosshair stays clear of the hint
+ if(ph&&lyOn(alEl)){lySet(alEl,'top',ly);lySet(alEl,'maxHeight',Math.max(60,H-ly-bh-hintH-8));ly+=alEl.offsetHeight+4}
  lySet(vmLg,'top',ly);if(ph)lySet(hint,'right',lyOn(vmLg)?W-vmLg.offsetLeft+8:'');
+ if(!ph&&lyOn(alEl)){lySet(alEl,'top',y);lySet(alEl,'maxHeight',Math.max(120,(H-y-bh)*(lyOn(needsEl)||lyOn(bpl)?.55:1)-8));y+=alEl.offsetHeight+6}
  const lt=ph?left:y,act=!ph&&lyOn($('act'))?$('act').offsetHeight+24:0;for(const e of[needsEl,bpl]){lySet(e,'top',lt);lySet(e,'maxHeight',H-lt-bh-act-(ph?hintH:0)-8)}
  // messages: the free strip between the left panels and the right ones, centred on the screen while that fits
- const L=[info,...(ph?[needsEl,bpl]:[])].filter(lyOn),x0=Math.max(8,...L.map(e=>e.offsetLeft+e.offsetWidth+8)),R=[mm,ohSt,vmLg,...(ph?[fps]:[])].filter(lyOn),x1=Math.min(W-8,...R.map(e=>e.offsetLeft-8)),t=$('toasts'),half=Math.min(W/2-x0,x1-W/2);
+ const L=[info,...(ph?[needsEl,bpl]:[])].filter(lyOn),x0=Math.max(8,...L.map(e=>e.offsetLeft+e.offsetWidth+8)),R=[mm,ohSt,vmLg,...(ph?[fps,alEl]:[])].filter(lyOn),x1=Math.min(W-8,...R.map(e=>e.offsetLeft-8)),t=$('toasts'),half=Math.min(W/2-x0,x1-W/2);
  const a=half>150?W/2-half:x0,b=half>150?W/2+half:x1;lySet(t,'left',a);lySet(t,'width',Math.max(120,b-a));
  // under the compass (its marks end at about .27 of the height), but clear of the crosshair
  const t0=ph?left+2:Math.max(left,c)+8;lySet(t,'top',VIS.comp&&CP.ok?Math.max(t0,Math.min(H*.27+CP.dy/SCR.ui,H*.5-(ph?64:100))):t0)}

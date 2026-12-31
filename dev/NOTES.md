@@ -1446,3 +1446,8 @@ Picked by the user from old, current and touch-up side by side. models/welder/sc
 
 ## v3.37: the opening keeps time with its sounds
 - User: the Hammer goes silent near landing, a bug [gospel]. Cause: a step of the game is .05 s at most, so under 20 fps the picture fell behind while the sounds ran on, and i_come (6.8 s) ended before touchdown. dtLag (js/15-loop.js) holds what was left out, up to .5 s a picture; flights with intro add it. A freeze longer than .5 s still delays the picture. Test: node dev/opening-clock-test.js .
+
+## v3.38: alert tray
+- User, Dec 30: "make absolutely sure the player knows when a node is running out"; mockup approved, "Collapse it until tapped" [gospel]. js/99-alerts.js: alOre, alRaid, alPower, alIdle each push {k, lv, red, ic, x, y, h, s}, once a second (alTick). A closed alert comes back only with a higher lv, or after its cause was gone. It never opens by itself.
+- Limits in ALR are [slop]: ore at 30 and 5 minutes, two minutes of standing still, 20 s without ammo. Machines stopped by a full storage are left out on purpose.
+- A new kind of alert: one more function in alTick. Placed by uiPlace. Test: node dev/alerts-test.js . ; ui-audit steps 5b and 5c.
