@@ -282,3 +282,5 @@ html.ph #bar .tb{width:78px}html.ph #hold .tb{width:66px}html.ph #hold .bmi{widt
 #thr{--u:0}#thr em{flex:1;text-align:right;margin-right:7px;font-style:normal;font-size:13px;color:#ff7af0}#tho{position:absolute;right:-1px;bottom:-1px;width:calc(100% + 2px + 40%*var(--u));height:calc(3px + 5px*var(--u));border-radius:3px;background:#ff8a7a;pointer-events:none}
 #thr.pent #tho{background:linear-gradient(90deg,#ffd9fb,#ff2fe0 calc(30%*var(--u) + 6%),#ff8a7a 95%);box-shadow:0 0 calc(4px + 14px*var(--u)) #ff2fe0;animation:thq calc(.9s - .7s*var(--u)) infinite alternate ease-in-out}#thr.pent{border-color:#a02a90}
 @keyframes thq{from{transform:scaleY(1)}to{transform:scaleY(1.45) translateX(-2px)}}@media(prefers-reduced-motion:reduce){#thr.pent #tho{animation:none}}
+
+.gov{display:flex;gap:28px;margin:14px 0 18px}.gov b{display:block;font-size:34px;line-height:1.1;color:#ff8a7a;font-variant-numeric:tabular-nums}.gov div+div b{color:#fff}.gov span{font-size:13px;color:#9aa2ae}

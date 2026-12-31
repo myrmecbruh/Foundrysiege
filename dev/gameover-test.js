@@ -1,0 +1,15 @@
+// game over (v3.48): the Anvil falls, the card, the save goes and stays gone, a new world starts. usage: node dev/gameover-test.js [game dir] [picture]
+const {chromium}=require('playwright'),fs=require('fs'),path=require('path'),http=require('http');const dir=path.resolve(process.argv[2]||'.'),pic=process.argv[3];
+const T={'.html':'text/html','.js':'text/javascript','.css':'text/css','.webp':'image/webp','.png':'image/png','.jpg':'image/jpeg'};
+const srv=http.createServer((q,r)=>{let u=decodeURIComponent(q.url.split('?')[0]);if(u==='/')u='/index.html';fs.readFile(path.join(dir,u),(e,d)=>{if(e){r.writeHead(404);r.end();return}r.writeHead(200,{'content-type':T[path.extname(u)]||'application/octet-stream'});r.end(d)})}).listen(0,async()=>{
+ const b=await chromium.launch(),pg=await b.newPage({viewport:{width:1000,height:560}}),errs=[];pg.on('pageerror',e=>errs.push(e.stack));let fail=0;const ck=(l,ok,x)=>{if(!ok)fail++;console.log((ok?'ok   ':'FAIL ')+l+(x!==undefined?' ['+JSON.stringify(x)+']':''))};
+ await pg.addInitScript(()=>{localStorage.setItem('fs-tut','skip');window.requestAnimationFrame=(r=>f=>window.__stop?0:r(f))(window.requestAnimationFrame.bind(window))});
+ const open=async()=>{await pg.goto(`http://localhost:${srv.address().port}/?all&built`,{waitUntil:'domcontentloaded',timeout:120000});await pg.waitForFunction(()=>typeof TXR!=='undefined'&&TXR.pend===0&&!document.getElementById('load'),null,{timeout:180000})};await open();
+ const r=await pg.evaluate(()=>{const o={},said=[],_t=toast;window.__stop=1;document.getElementById('go').click();toast=(m,r)=>{said.push(m);_t(m,r)};time=5000;const key='fs-save1',has=()=>!!localStorage.getItem(key);
+  // another world's save is not touched; you going down is not the end
+  saveGame();const s=JSON.parse(localStorage.getItem(key));s.world.mapSeed++;localStorage.setItem(key,JSON.stringify(s));svDrop();o.other=has();hurtPlayer(1e6);o.you=over;P.dead=0;P.hp=100;
+  saveGame();o.saved=has();enemies=[];spawnQ=[];waveT=1e9;hq.hp=hq.mhp*.39;step(1/30);step(1/30);o.warn=said.filter(s=>/badly damaged/.test(s)).length;o.thr=threat().toLocaleString('en');damage(hq,1e9);o.over=over;o.gone=!has();saveGame();dispatchEvent(new Event('pagehide'));o.still=!has();const c=document.querySelector('#ov .card');o.card=c.innerText;o.btn=[...c.querySelectorAll('button')].map(b=>b.textContent);return o});
+ if(pic)await pg.screenshot({path:pic});
+ const n=await pg.evaluate(()=>{const was=mapSeed;document.getElementById('go').click();return[over,time<5,mapSeed!==was,document.getElementById('ov').style.display]});
+ ck('only the Anvil ends it',!r.you&&r.over);ck('a warning at 40%, once',r.warn===1,r.warn);ck('the save goes and is not written again',r.saved&&r.gone&&r.still);ck("another world's save stays",r.other);ck('final Threat and time, nothing else to brag with',r.card.includes(r.thr)&&/1 h 23 min/.test(r.card)&&!/best/i.test(r.card)&&r.btn[0]==='New world',[r.card,r.btn]);ck('a new world starts',!n[0]&&n[1]&&n[3]==='none',n);
+ ck('no errors',!errs.length,errs.slice(0,3));await b.close();srv.close();console.log(fail?'FAIL':'PASS');process.exit(fail?1:0)});
