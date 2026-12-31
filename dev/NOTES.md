@@ -1460,3 +1460,6 @@ Picked by the user from old, current and touch-up side by side. models/welder/sc
 
 ## v3.41: liquid metal follows slopes
 - User's screenshot note [gospel]. Loose pieces of the foe shader (iC.y < 0) lying on the ground take the height under each corner; flat sprites (mode fl) tilt with the land.
+
+## v3.42: the arm always runs off screen
+- User's screenshot note [gospel]. js/43-zapper.js: rings go to the end of the curve, and its end moves out with the screen's width.
