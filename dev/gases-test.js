@@ -37,7 +37,8 @@ const srv=http.createServer((q,r)=>{let u=decodeURIComponent(q.url.split('?')[0]
   const e=frame('fr1',X+15,Y,0,[['drain',up(0,0)],['drain',up(0,1)]]);flBuild();e.st={tanko:1,tankn:1};run(5,[e],0);flBuild();o.unmix=[e.fv&&1,vol(e,'oxy'),vol(e,'nit'),e.st.tank||0];
   // guns: nitrogen fires faster, piercing rounds first, stronger and not learnt from
   const gn=frame('fr1',X+17,Y,0,[['in',[[0,0,0]],'back'],['gun',cube(1).filter(v=>v[2]<2)]]);flBuild();const foe=()=>{const e={t:Object.keys(EN)[0],x:gn.cx+3,y:gn.cy,hp:1e6,mhp:1e6,a:0,sp:0};return e};const _s=sees;let log=[];
-  const shoot=(st,nit)=>{const t=foe();enemies=[t];const h0=hurt;log=[];hurt=function(q,d,src){log.push([d,src])};gn.st={...st};gn.tgt=t;gn.tc=1e9;gn.cd=0;try{run(6,[gn],1,()=>{if(gn._fk.nit)gn._fk.nit.vol=nit?30:0})}finally{hurt=h0}enemies=[];return[log.length,...(log[0]||[])]};
+  const shoot=(st,nit)=>{const t=foe();enemies=[t];const h0=hurt;log=[];hurt=function(q,d,src){log.push([d,src])};gn.st={...st};GS.L=[];gn.ang=0;gn.tgt=t;gn.tc=1e9;gn.cd=0;try{run(6,[gn],1,()=>{if(gn._fk.nit)gn._fk.nit.vol=nit?30:0;gsStep(.05)})}finally{hurt=h0}enemies=[];return[log.length,...(log[0]||[])]};
+  shoot({am:200},0); // up out of the frame
   o.gun=[shoot({am:200},0),shoot({am:200},1),shoot({am:200,amp:200},0)];o.amLeft=[gn.st.am,gn.st.amp];gn.st={am:5};o.gunTakes=[frameTakes(gn,'amp'),frameUses(gn).has('amp')];enemies=[];
   // armour that heals itself, 4 HP a second, not once knocked out
   const ar=frame('fr1',X+19,Y,0,[['harm',flat(0)]]);const H=M(ar,'harm');modHp(H);const m0=H.hp;H.hp=100;run(5,[ar],0);const m1=H.hp;H.ko=1;run(5,[ar],0);o.arm=[m0,Math.round(m1),Math.round(H.hp)===Math.round(m1),isArm(H)];

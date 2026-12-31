@@ -97,8 +97,11 @@ const tgtH=t=>t.nest?t.th||1.5:EH[t.t],tgtX=t=>t.nest?t.cx:t.x,tgtY=t=>t.nest?t.
 // mh = height of the barrels' hinge. The barrels tilt up and down to the target (b.pit), and shots leave from their tips
 // how far a gun mount shoots, in tiles; a processor adds 10 m (98-upgrades.js)
 function gunR(b){return TUR.gun.R+(b&&b.mods&&b.mods.some(m=>m.k==='gun'&&m.up&&!m.ghost&&!m.ko)?5:0)}
+// since v3.45 the barrels take time to swing round and shots take time to fly: gun() turns towards where the target will be and lets a shot go (99-shots.js), which hurts whatever it meets. b.ang is where the barrels point now
 function gun(b,R,ammo,dt,dmg,mh){b.tc-=dt;b.cd-=dt;if(b.tc<=0||(b.tgt&&(b.tgt.dead||b.tgt.hp<=0))){b.tc=.2;b.tgt=findTarget(b,R,b.pri,mh)}const t=b.tgt;if(!t||t.hp<=0){b.pit=0;return 0}
- const tx=tgtX(t),ty=tgtY(t);b.ang=Math.atan2(ty-b.cy,tx-b.cx);const hi=tgtH(t)+gY(tx*S,ty*S);b.pit=Math.atan2(hi-mh-gY(b.cx*S,b.cy*S),Math.max(.1,Math.hypot(tx-b.cx,ty-b.cy)*S-.22));if(b.cd<=0&&ammo>0){b.cd=TUR.gun.cd;hurt(t,dmg,'gun');b.tf=time;b.fl=[tx*S,hi,ty*S];/* 74-flashes.js draws the shot from the barrels */return 1}return 0}
+ const T=b.t||b.mods||b.pri?TUR.gun:TUR.hq,[tx,ty,hi]=gsLead(b,t,mh,T.v),to=Math.atan2(ty-b.cy,tx-b.cx),q=gsDA(to,b.ang||0),s=T.turn*dt;b.ang=Math.abs(q)<=s?to:(b.ang||0)+Math.sign(q)*s;
+ const y0=mh+gY(b.cx*S,b.cy*S);b.pit=Math.atan2(hi-y0,Math.max(.1,Math.hypot(tx-b.cx,ty-b.cy)*S-.22));
+ if(b.cd<=0&&ammo>0&&Math.abs(gsDA(to,b.ang))<.06&&(t.nest||Math.hypot(tx-t.x,ty-t.y)<.5||sees(b,mh,{t:t.t,x:tx,y:ty}))){b.cd=T.cd;b.tf=time;b.fl=[tx*S,hi,ty*S];b.fl.s=gsFire([b.cx*S,y0,b.cy*S],b.fl,T.v,dmg,t,b._amp);/* 75-flashes.js draws it leaving the barrels */return 1}return 0}
 const OFFABLE={miner:1,smelter:1,asm:1,gen:1,turret:1,tesla:1,scrub:1};
 function upd(b,dt){if(b.ghost){b.work=false;b.fpw=b.fsup=b.fpol=0;if(b.hit>0)b.hit-=dt;return}if(FR[b.t]){frameUpd(b,dt);return}if(b.off&&OFFABLE[b.t]){b.work=false;if(b.out>0&&b.ot&&give(b,b.ot,b.d))b.out--;if(b.hit>0)b.hit-=dt;return}
  switch(b.t){

@@ -30,7 +30,7 @@ function turbGen(b,m){return b.mods.find(g=>g.k==='gencore'&&!g.ghost&&!g.ko&&ht
 // ---------- guns: nitrogen, piercing rounds. Healing armour takes hits as armour does ----------
 {const _g=gun;gun=function(b,R,ammo,dt,dmg,mh){if(!b.mods)return _g.apply(this,arguments);
   if(b.tgt&&!b.tgt.dead&&ammo>0&&flTake(b,GAS.cold/60*dt,'nit')>0){b.cd-=dt*(GAS.rate-1);b._cold=time}
-  const h=hurt;if(b._amp)hurt=function(t,d,src){return h.call(this,t,d*(1+GAS.pierce),src==='gun'?'pierce':src)};try{return _g.apply(this,arguments)}finally{if(b._amp)hurt=h}};}
+  return _g.apply(this,arguments)}} // piercing rounds: gsFire() in 99-shots.js
 {const _m=modMax;modMax=m=>m.k==='harm'?300:_m(m)}
 // ---------- looks: meshes 96-gases-data.js, pictures tx/gas_*, tx/scr3_* (models/gases) ----------
 const GLK={}; // the turbine's glass panes: 96-glass-data.js, tx/glass_* (models/gases/scripts/turb_glass.py)
