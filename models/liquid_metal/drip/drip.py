@@ -3,7 +3,7 @@ Options for dropped liquid metal that drips upwards (Dec 30 note). Each one is a
 Writes <option>.json + <option>.bin: one mesh a frame, the enemies' 20-byte corners (see lm.py)."""
 import bpy, sys, json, math, numpy as np
 K, out = sys.argv[1], sys.argv[2]; step = int(sys.argv[3]) if len(sys.argv) > 3 else 1
-FPS = 24; SEC = dict(a=4, b=3, c=4, d=4)[K]; F = int(FPS*SEC); TRIS = dict(a=1300, b=1700, c=1700, d=1700)[K]
+FPS = 24; SEC = dict(a=4, b=3, c=4, d=4)[K]; F = int(FPS*SEC); TRIS = dict(a=1300, b=1700, c=1100, d=1700)[K]
 scn = bpy.context.scene; A = np.array; pi = math.pi
 for o in list(bpy.data.objects): bpy.data.objects.remove(o)
 ss = lambda x: (lambda t: t*t*(3-2*t))(min(1, max(0, x)))
