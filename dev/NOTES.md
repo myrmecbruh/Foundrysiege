@@ -1530,3 +1530,6 @@ Picked by the user from old, current and touch-up side by side. models/welder/sc
 - Backs: Porter, Ram (also a small one), Overseer medium, Pilot small, Golem large (up to 8 blocks), Mule none. bkWho(k) names who can carry a module. New on a Golem, each doing what it does in a frame: furnace (ore to plates on a Route; not steel or resin), generator core (4 coal aboard, charges its drone where no power reaches it), arc emitter (armed, no rounds; draws its 20 MW only with enemies near). Condenser and air separator do nothing there, no pipe reaches a drone. All [slop].
 - Their rows are in balance/game_stats.csv.
 - Tests: dev/tier3-test.js; works-test builds all nine. Known: backs-work-test's "press" line already failed in v3.52.
+
+## v3.54: the tier goal says that only belts count
+- [gospel] (user, Jan 1): "Belts only for tier goal, but that must be said". Said in the goal line, in the HQ's Craft tab and in the tutorial's Next goal step. Test: dev/pack-test.js.
