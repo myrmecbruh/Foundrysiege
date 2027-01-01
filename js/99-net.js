@@ -262,7 +262,7 @@ function ntSim(dt){time+=dt;waveT=Math.max(0,waveT-dt);lfScan();DRV.t-=dt;if(DRV
 function ntGuest(dt){if(!NT.up)return;if(!NT.z&&!over){movePlayer(dt);lqStep(dt);if(!CW_OFF)cwPick();eqStep(dt);grOwn(dt);ruLook(dt);lbStep(dt)}
  if(NT.hurt){const d=NT.hurt;NT.hurt=0;hurtPlayer(d)}ntCatch();NT.sim++;try{const q=NT.q;NT.q=[];for(const m of q)ntTake(m);if(!over&&!NT.z){const k=[inv,deliv,wbQ,wbP];inv={...inv};deliv={...deliv};try{for(let i=0;i<speed;i++)ntSim(dt)}finally{[inv,deliv,wbQ,wbP]=k}}}finally{NT.sim--}
  if(NT.eqGot){const k=NT.eqGot;NT.eqGot=null;inv[k]=EQ_L[k].use?2:1;NT.eqOk=1;try{eqTake()}finally{NT.eqOk=0}inv[k]=0}
- if(!NT.z&&!over){if(!RG.wg&&!RG.wl.length)trWarm(1.5);if((TR.t-=dt)<=0){TR.t=.5;trList();trMarks()}}
+ if(!NT.z&&!over){if(!RG.wg&&RG.wl&&!RG.wl.length)trWarm(1.5);if((TR.t-=dt)<=0){TR.t=.5;trList();trMarks()}}
  paused=NT.z;NT.sv=STR.v;ntStDiff();ntSeen();ntBase()}
 netFrame=dt=>{if(!ntG()||!NT.had)return false;ntGuest(dt);return true};
 function ntSendMe(end){if(!NT.link)return;NT.link.send({t:'p',v:[P.x,P.y,P.z,P.yaw,P.pitch,P.dead>0?1:0,Math.round(P.hp)].map(v=>Math.round(v*100)/100),s:sel&&sel._k==='b'?sel._n:aim&&aim.b?aim.b._n:undefined,g:P.ground?1:0});P0={...P};NT.pk={...pack};

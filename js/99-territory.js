@@ -82,7 +82,7 @@ function trMarch(e,dt){if(e.cw)return false;if(P.dead<=0&&Math.hypot(P.x/S-e.x,P
  if(e.go){if(Math.hypot(e.x-e.hx,e.y-e.hy)<8)e.go=0;else{trGo(e,e.hx,e.hy,dt);return}}
  if((e.aw=(e.aw||0)+dt)>25){hoBack(e);return} // nothing left to drive off: back into the metal it came from
  const a=Math.atan2(e.y-e.hy,e.x-e.hx)+.4,r=4+(e.ph*7%4);trGo(e,e.hx+Math.cos(a)*r,e.hy+Math.sin(a)*r,dt*.5)}}
-{const _s=step;step=function(dt){if(!over&&grid&&(!plan||!plan.length))trPlan();_s(dt);if(over||!grid)return;if(!RG.wg&&!RG.wl.length)trWarm(1.5);if((TR.t-=dt)<=0){TR.t=.5;if(!OPT.terr&&nests.some(n=>n.terr)){nests=nests.filter(n=>!n.terr);spawnQ=spawnQ.filter(q=>nests.includes(q.n));plan=null}trRest();trList();if(!OPT.terr)for(const e of enemies)if(e.gd===2)hoBack(e);trMarks()}
+{const _s=step;step=function(dt){if(!over&&grid&&(!plan||!plan.length))trPlan();_s(dt);if(over||!grid)return;if(!RG.wg&&RG.wl&&!RG.wl.length)trWarm(1.5);if((TR.t-=dt)<=0){TR.t=.5;if(!OPT.terr&&nests.some(n=>n.terr)){nests=nests.filter(n=>!n.terr);spawnQ=spawnQ.filter(q=>nests.includes(q.n));plan=null}trRest();trList();if(!OPT.terr)for(const e of enemies)if(e.gd===2)hoBack(e);trMarks()}
   for(const n of TR.p){if(n.hit>0)n.hit-=dt;if(time-n.ht<TR.rest)TR.st[n.terr].hold+=dt;if(n.you||n.b){if((n.g-=dt)<=0){n.g=TR.gap;trGuards(n)}}else n.g=Math.max(4,n.g-dt)}}}
 // what each of them has on its land
 function trMarks(){const px=P.x/S,py=P.z/S,M=TR.p.length?trMine():[];

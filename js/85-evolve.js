@@ -66,7 +66,7 @@ function evFam(n){if(!n.ev||!n.ev.obs){n.ev={id:1+nests.reduce((m,q)=>Math.max(m
 // ---- what one achieves: damage that matters to the factory, and how much bite it brought how close ----
 // What counts how much is the user's ranking [gospel, Jan 1]: the Anvil, drones, other buildings, the player, closeness; here as multiples of a building. Within buildings: power counts half more, belts half, walls and ghosts little [slop]
 const EVW={hq:4,drone:2,you:.4,near:.8},evPow=b=>b.t==='gen'||b.t==='pole'||!!b.mods&&b.mods.some(m=>(m.k==='gencore'||m.k==='relay')&&!m.ghost);
-const evWorth=b=>b===hq?EVW.hq:b.ghost?.2:b.t==='wall'?.2:BELTY[b.t]?.5:evPow(b)?1.5:1;
+const evWorth=b=>b===hq?EVW.hq:b.ghost?.2:b.t==='wall'?.2:BELTY[b.t]&&!b.mods?.5:evPow(b)?1.5:1;
 // a drone hurt by e: what it loses, and as much as 50 damage more if that is its end
 const evDrone=(e,d,a,hp)=>{if(e.fam&&hp>0)e.did=(e.did||0)+EVW.drone*(Math.min(a,hp)+(d.hp<=0?50:0))};
 const evGot=e=>{const s=EN[e.t];return Math.min(6*s.cost,(e.did||0)/100)+evC(1-(e.near??e.d0)/e.d0)*.5*EVW.near*s.dmg/s.rate/13.3};
@@ -102,7 +102,7 @@ function evMove(e,go,dt){if(!e.fam)return go(e,dt);if(e.shy===undefined)e.shy=Ma
 // ---- where it goes ----
 {const _t=prefTarget;prefTarget=function(e){const s=EN[e.t],a=s.app;if(!a||a==='drones')return s.g&&!s.fly?null:_t(e);let best=null,bd=s.fly?60:14;
   for(const b of blds){if(b.dead||b.brk||!!b.ghost!==(a==='ghosts'))continue;const d=Math.hypot(b.cx-e.x,b.cy-e.y);if(d>=bd)continue;const has=(...k)=>b.mods&&b.mods.some(m=>k.includes(m.k)&&!m.ghost&&!m.ko);
-   if(!(a==='ghosts'||(a==='power'?b.t==='gen'||has('gencore'):a==='guns'?b.t==='turret'||b.t==='tesla'||has('gun','arc','flame'):BELTY[b.t])))continue;if(!s.fly&&plCross(e.x,e.y,b.cx,b.cy))continue;bd=d;best=b}
+   if(!(a==='ghosts'||(a==='power'?b.t==='gen'||has('gencore'):a==='guns'?b.t==='turret'||b.t==='tesla'||has('gun','arc','flame'):BELTY[b.t]&&!b.mods)))continue;if(!s.fly&&plCross(e.x,e.y,b.cx,b.cy))continue;bd=d;best=b}
   return best||(s.fly?_t(e):null)}}
 // ---- choosing the next designs ----
 // how unlike two designs are, by what shows

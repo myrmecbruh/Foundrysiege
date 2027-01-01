@@ -21,18 +21,18 @@ for v in g.verts:
 me = bpy.data.meshes.new('ground'); g.to_mesh(me); me.materials.append(dirt); [setattr(p, 'use_smooth', True) for p in me.polygons]; SC.objects.link(bpy.data.objects.new('ground', me)); WL.hide_render = False
 for k, c in COLS.items(): c.hide_render = True
 PO = PARTS[n]['p'].data; q_ = [v.co for v in PO.vertices]; print('RES', n, 'tris', sum(len(p.vertices)-2 for p in PO.polygons), 'x y reach', max(max(abs(c.x), abs(c.y)) for c in q_), 'top', max(c.z for c in q_))
-ends = []
+ends = []; UP = 4.0 if n == 'poleT' else 2.0
 for x, y, m in SPOT:
     o = bpy.data.objects.new('pole', PO); SC.objects.link(o); o.location = (x, y, 0); o.scale = (.1,)*3
-    if m: put(m, x-.47, y-.47, 2.0); ends.append(V((x, y, 2.97)))
+    if m: put(m, x-.47, y-.47, UP); ends.append(V((x, y, UP+.97)))
 if VW == 'row':
-    for a, b_ in zip([V((-6, -1.2, 2.97))]+ends, ends):
+    for a, b_ in zip([V((-6, -1.2, UP+.97))]+ends, ends):
         cu = bpy.data.curves.new('c', 'CURVE'); cu.dimensions = '3D'; cu.bevel_depth = .028; cu.bevel_resolution = 3; s_ = cu.splines.new('POLY'); s_.points.add(24)
         for i, p in enumerate(s_.points): t = i/24; c = a.lerp(b_, t); p.co = (c.x, c.y, c.z-.9*4*t*(1-t)*.5, 1)
         cu.materials.append(M['gun']); SC.objects.link(bpy.data.objects.new('c', cu))
     for z in (0,): put('BTX_frameD', 9, -2.6, z); put('BTX_furnaceA', 9.06, -2.54, .05, 0, .95)
 else: put('BTX_frameD', 5.6, 2.6, 0); put('BTX_furnaceA', 5.66, 2.66, .05, 0, .95)
 scn.world = W_st; scn.render.engine = 'CYCLES'; scn.cycles.device = 'CPU'; scn.cycles.samples = int(opt.get('spp', 24)); scn.cycles.use_denoising = True; scn.cycles.max_bounces = 3; scn.render.use_compositing = False; scn.render.resolution_x = int(opt.get('px', 1100)); scn.render.resolution_y = scn.render.resolution_x*3//4
-at, to, le = {'pair': ((-.9, -6.3, 2.6), (1.95, .6, 1.4), 38), 'row': ((-3.2, -6.0, 2.6), (6.5, .9, 1.5), 32)}[VW]
+at, to, le = ({'pair': ((-1.6, -8.6, 2.9), (1.95, .6, 2.4), 34), 'row': ((-4.4, -8.2, 2.9), (6.0, .9, 2.4), 28)} if UP > 3 else {'pair': ((-.9, -6.3, 2.6), (1.95, .6, 1.4), 38), 'row': ((-3.2, -6.0, 2.6), (6.5, .9, 1.5), 32)})[VW]
 cam.location = at; cam.rotation_euler = (V(to)-V(at)).to_track_quat('-Z', 'Y').to_euler(); cd.lens = le; cd.sensor_fit = 'AUTO'
 rend(f"{O_}/{n}_{VW}.png")

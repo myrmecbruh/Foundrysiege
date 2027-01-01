@@ -55,7 +55,7 @@ function vmLook(){const up=started&&!over&&P.dead<=0&&!MP.open&&!bm.open&&!OM.op
 const VM_TAU=12,VM_STOP=1.5;
 function vmPass(b){const d=b._vl===undefined?1e9:Math.max(0,time-b._vl);b._vr=(b._vr||0)*Math.exp(-d/VM_TAU)+60/VM_TAU;b._vl=time}
 const vmRate=b=>b._vr?b._vr*Math.exp(-Math.max(0,time-b._vl)/VM_TAU):0;
-{const _u=upd;upd=function(b,dt){if(!BELTY[b.t]||b.ghost)return _u(b,dt);
+{const _u=upd;upd=function(b,dt){if(!BELTY[b.t]||b.mods||b.ghost)return _u(b,dt);
   if(b.t==='junc'){const o=b.ln.map(l=>l&&[l,l.p]);_u(b,dt);let still=false;o.forEach((q,i)=>{if(!q)return;if(b.ln[i]!==q[0])vmPass(b);else if(q[0].p===q[1])still=true});b._vw=still?b._vw||time:0;return}
   const i=b.it,v=b.iv,p=b.p;_u(b,dt);if(!i){b._vw=0;return}if(b.it!==i||b.iv!==v){b._vw=0;vmPass(b)}else b._vw=b.p===p?b._vw||time:0}}
 const vmBelt=b=>b._vw&&time-b._vw>VM_STOP?'bad':b.it||b.ln&&(b.ln[0]||b.ln[1])||vmRate(b)>4?'good':'idle';
@@ -75,7 +75,7 @@ let VMT=0,VMP=false;
 {const _t=txPut;txPut=function(key,A,br,gl_,hit,ls,cl,off){_t(key,A,br,gl_,VMT&&!TXG?VMT:hit,ls,cl,off)};
  const _p=put;put=function(m,x,y,z,ry,rz,rx,sx,sy,sz,c,a,tr){_p(m,x,y,z,ry,rz,rx,sx,sy,sz,c,VMD.on&&!GH&&!tr&&(VMP||m.startsWith('hfx_')||m==='rangem'||VMD.m==='ore'&&m.startsWith('m_'))?(a||0)+2:a,tr)};
  const as=(c,f)=>{const o=VMT;VMT=c;try{f()}finally{VMT=o}};
- const _b=bld3;bld3=function(b,T){let c=0;if(VMD.on&&!GH&&!b.ghost){const v=VMD.m==='power'?(vmPower(b)||[])[0]:VMD.m==='belts'?BELTY[b.t]&&b.t!=='pipe'&&vmBelt(b):vmDrill(b);if(v)c=VM_C[v]}c?as(c,()=>_b(b,T)):_b(b,T)};
+ const _b=bld3;bld3=function(b,T){let c=0;if(VMD.on&&!GH&&!b.ghost){const v=VMD.m==='power'?(vmPower(b)||[])[0]:VMD.m==='belts'?BELTY[b.t]&&b.t!=='pipe'&&!b.mods&&vmBelt(b):vmDrill(b);if(v)c=VM_C[v]}c?as(c,()=>_b(b,T)):_b(b,T)};
  const _i=item3;item3=function(){if(!VMD.on||VMD.m!=='belts')return _i.apply(this,arguments);VMP=true;try{as(VM_C.own,()=>_i.apply(this,arguments))}finally{VMP=false}};
  const _c=cbDraw;cbDraw=function(c){if(!VMD.on||VMD.m!=='power')return _c(c);const n=c.A.b||c.B.b,on=!c.t&&cbPow(c.A)&&cbPow(c.B);as(on?n&&n.npf<.995?VM_C.warn:VM_C.src:VM_C.bad,()=>_c(c))};
  // arrows along the belts and rings round the deposits: the Blender markers of 83-markers.js
@@ -104,7 +104,7 @@ function vmLegend(){let h='';if(vmOn()){const c={good:0,warn:0,bad:0,idle:0,src:
   if(VMD.m==='power'){for(const b of blds){const v=b!==hq&&vmPower(b);if(v)c[v[0]]++}
    h='<h4>Power</h4>'+vmRow('src','Makes power',c.src)+vmRow('good','Powered',c.good)+(c.warn?vmRow('warn','Not enough power',c.warn):'')+vmRow('bad','No power',c.bad)+(c.idle?vmRow('idle','Switched off',c.idle):'');
    const N=pnets.filter(n=>n.sup>0||n.stored>0);N.sort((a,b)=>b.hq-a.hq);h+=N.slice(0,4).map((n,i)=>`<p>${n.hq?'HQ network':'Network '+(i+1)}: uses ${Math.round(n.dem)} of ${Math.round(n.sup)} MW${n.cap?', battery '+Math.round(n.stored)+'/'+n.cap+' MJ':''}</p>`).join('')}
-  if(VMD.m==='belts'){for(const b of blds)if(BELTY[b.t]&&b.t!=='pipe'&&!b.ghost)c[vmBelt(b)]++;h='<h4>Belts</h4>'+vmRow('good','Moving',c.good+' m')+vmRow('bad','Stopped',c.bad+' m')+vmRow('idle','Empty',c.idle+' m')+'<p>Stopped means no room ahead. A full belt carries 120/min.</p>'}
+  if(VMD.m==='belts'){for(const b of blds)if(BELTY[b.t]&&b.t!=='pipe'&&!b.mods&&!b.ghost)c[vmBelt(b)]++;h='<h4>Belts</h4>'+vmRow('good','Moving',c.good+' m')+vmRow('bad','Stopped',c.bad+' m')+vmRow('idle','Empty',c.idle+' m')+'<p>Stopped means no room ahead. A full belt carries 120/min.</p>'}
   if(VMD.m==='ore'){const T={};for(const g of VMD.ore){const t=T[g.t]||(T[g.t]=[0,0]);t[0]+=g.a;t[1]+=g.r}
    h='<h4>Ore nearby</h4>'+(Object.keys(T).map(k=>`<div>${ic(k)}${IT[k].n}<b>${T[k][0].toLocaleString('en')}</b></div>`+(T[k][1]?`<p>digging ${Math.round(T[k][1])}/min</p>`:'')).join('')||'<p>None within 170 m.</p>')+vmRow('good','Drill digging','')+vmRow('bad','Drill standing still','')}}
  if(h!==VMD.html){VMD.html=h;vmLg.innerHTML=h;vmLg.style.display=h?'block':'none'}}
