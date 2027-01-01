@@ -1,0 +1,5 @@
+# Real tricone bits for the Drill head (Jan 1, drafts, waiting for the user's pick)
+Three looks: A milled teeth, B carbide buttons, C long chisels. Only the bit changes, the drill's housing (modules/glb/drillB) stays; it replaces the mesh `drill2`.
+- `scripts/tricone.py` models them, `scripts/tricone_look.py` checks and renders. From models/options/scripts, with the pip package bpy: `python zt.py -- designs=../../tricone/scripts/tricone.py extra=../../tricone/scripts/tricone_look.py views= m= out=/folder do=check,mod,frame,close,roll k=ABC`.
+- `check` rolls the cones and counts faces that touch: cone/cone must be 0. cone/body is never 0, the journal stands in the cone. Reach at most 5.6 dm, the hole in the stilts' hatch is 6.5.
+- For the game: the body turns as `drill2` does now, each cone also turns about its own axis by -1.5 times the bit's angle (`cone_mx`, `ROLL`); the wrong sign looks like skidding. 5,100 to 7,600 triangles now, cut that down before the bake. `drill2` is also drawn on drones' backs, in ghosts and in wrecks.
