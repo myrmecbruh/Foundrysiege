@@ -89,9 +89,35 @@ def c_mean(dirs): return ang(sum((V(d).normalized() for d in dirs), V()))
 def c_plug(d, dirs): a = c_mean(dirs); f = lambda q: (ang(q)-a+180) % 360-180; r = f(d); n = 0 if len(dirs) < 2 else min(NOZ, key=lambda q: abs(q-r)) if len(dirs) > 2 else math.copysign(52, r); u = RZ(a+n) @ V((1, 0, 0)); return RZ(a) @ HD+u*2.7, u
 
 
-LOOK = dict(A=dict(post=(a_post, Mx())), B=dict(block=(b_block, Mx()), **{f'lid{i}': (b_lid, RZ(a) @ T_(RZ(-a) @ m @ V((0, 0, .95))+V((.1, 0, 2.35)))) for i, (m, a) in enumerate(B_AT)}), C=dict(base=(c_base, Mx()), arm=(c_arm, Mx())))
-PLUG = dict(A=a_plug, B=b_plug, C=c_plug)
-def TURN(k, dirs):
+# ---------- P: the one in the game. Look A, but the post sinks into the roof behind two hinged lids while no cable hangs on it (user, Jan 1) ----------
+DROP = 12.6       # how far it sinks, decimetres
+def sock(b, m, r, d): t = B(); ring(t, (0, 0, 0), 'z', r*.7, r*1.25, -.2, d, 'yel', 14); t.lathe([(-.2, r*.72, 'lamp'), (d*.35, r*.72, 'lamp')], seg=12, ax='z'); t.lathe([(0, r*.45, 'ink'), (d*.6, r*.45, 'ink')], seg=10, ax='z'); return put(b, t, m)
+def p_base():
+    b = B(); q = [(x*s, y*u, z) for s in (-1, 1) for u in (-1, 1) for x, y, z in ((4.3, 2.4, -.1), (2.4, 4.3, -.1), (4.3, 2.4, .7), (2.4, 4.3, .7), (3.4, 2.0, 1.5), (2.0, 3.4, 1.5))]; b.hull(q, 'dark', .16); b.bolts([(s*3.3, u*3.3, .95) for s in (-1, 1) for u in (-1, 1)], r=.36, h=.3)
+    b.lathe([(1.4, 2.8, 'ink'), (1.55, 2.8, 'ink')], seg=28, ax='z'); ring(b, (0, 0, 0), 'z', 2.72, 3.15, 1.35, 2.0, 'steel', 28)
+    for s in (-1, 1):
+        for y in (-1.15, 1.15): b.hull([(s*x, y+w, z) for w in (-.28, .28) for x, z in ((3.0, 1.2), (3.75, 1.0), (3.7, 2.35), (3.2, 2.55))], 'steel', .1)
+    return claw(b, 0, 1.0, 5.0)
+def p_post():
+    b = B(); b.lathe([(1.0, 2.45, 'dark'), (1.7, 2.5, 'steel_e'), (1.95, 2.5, 'steel'), (2.5, 1.9, 'steel_e'), (2.8, 1.7, 'dark')], seg=24, ax='z'); pr = [(2.7, 1.25, 'pale')]
+    for i in range(4): z = 3.0+i*1.55; w = 2.5-.17*i; pr += [(z, 1.25, 'pale'), (z+.14, w*.95, 'pale_e'), (z+.38, w, 'pale'), (z+1.0, 1.35, 'pale'), (z+1.3, 1.25, 'pale')]
+    b.lathe(pr+[(9.3, 1.25, 'pale')], seg=24, ax='z')
+    b.lathe([(9.1, 1.7, 'steel_e'), (9.5, 2.05, 'yel'), (10.3, 2.05, 'steel_e'), (10.55, 1.8, 'dark'), (12.5, 1.8, 'steel_e'), (12.8, 2.05, 'steel'), (13.2, 2.05, 'steel_e'), (13.7, 1.3, 'steel'), (14.0, .7, 'lamp'), (14.35, .55, 'lamp')], seg=24, ax='z')
+    for k in range(8): sock(b, RZ(k*45+22.5) @ T_((1.7, 0, 11.55)) @ RY(90), .58, .6)
+    return b
+def p_lid():       # half a round lid, its hinge along y at 0, reaches to -x 3.25; the other one is turned round
+    b = B(); A_ = [math.pi/2+i*math.pi/12 for i in range(13)]; b.hull([(-3.22+2.95*abs(C_(a)), 2.95*S1(a), z) for a in A_ for z in (-.2, .18)]+[(-3.22+2.4*abs(C_(a)), 2.4*S1(a), .5) for a in A_], 'hull', .1)
+    b.hull([(x, y, z) for y in (-.75, .75) for x, z in ((-2.6, .35), (-.1, -.05), (-.1, .45), (-2.5, .78))], 'yel', .1); return b.rod((0, -1.6, 0), (0, 1.6, 0), .27, 'steel_e', 10)
+HX, HZ, LID = 3.35, 2.2, 122
+ease = lambda t: (lambda q: q*q*(3-2*q))(max(0, min(1, t)))
+def P_AT(t):       # t 0 = shut, 1 = up
+    a = ease(t/.4)*LID; return dict(post=T_((0, 0, -DROP*(1-ease((t-.25)/.75)))), lid0=T_((HX, 0, HZ)) @ RY(a), lid1=RZ(180) @ T_((HX, 0, HZ)) @ RY(a))
+
+
+LOOK = dict(P=dict(base=(p_base, Mx()), post=(p_post, Mx()), lid0=(p_lid, Mx()), lid1=(p_lid, Mx())), A=dict(post=(a_post, Mx())), B=dict(block=(b_block, Mx()), **{f'lid{i}': (b_lid, RZ(a) @ T_(RZ(-a) @ m @ V((0, 0, .95))+V((.1, 0, 2.35)))) for i, (m, a) in enumerate(B_AT)}), C=dict(base=(c_base, Mx()), arm=(c_arm, Mx())))
+PLUG = dict(P=a_plug, A=a_plug, B=b_plug, C=c_plug)
+def TURN(k, dirs, t=None):
+    if k == 'P': return P_AT((1 if dirs else 0) if t is None else t)
     if k == 'C': return dict(arm=RZ(c_mean(dirs)) if dirs else RZ(45))
     if k == 'B': return {f'lid{i}': RY(-118) if any((b_plug(d)[1]-(m.to_3x3() @ V((0, 0, 1)))).length < .1 for d in dirs) else Mx() for i, (m, a) in enumerate(B_AT)}
     return {}

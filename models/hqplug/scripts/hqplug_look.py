@@ -19,14 +19,15 @@ def hang(C, p, u, q, name):       # cable from p, leaving along u, to q
 
 
 SETS = {}
+if 'P' in names: CORNERS = {(1, -1): [(17, -8, 3.6), (9, -17, 3.4)] if opt.get('t', '1') == '1' else [], (1, 1): [], (-1, -1): [(-9, -16, 3.4)], (-1, 1): []}
 for k in names:
     COLS[k].hide_render = True; C = SETS[k] = coll('set'+k)
     for (sx, sy), tg in CORNERS.items():
-        K = T_((sx*ROOF[0], sy*ROOF[1], ROOF[2])) @ Mx.Diagonal((sx*.1, sy*.1, .1, 1)); I = K.inverted(); D = [(I @ V(t)) for t in tg]; D = [V((d.x, d.y, 0)).normalized() for d in D]; R = TURN(k, D)
+        K = T_((sx*ROOF[0], sy*ROOF[1], ROOF[2])) @ Mx.Diagonal((sx*.1, sy*.1, .1, 1)); I = K.inverted(); D = [(I @ V(t)) for t in tg]; D = [V((d.x, d.y, 0)).normalized() for d in D]; R = TURN(k, D, float(opt['t']) if 't' in opt and (sx, sy) == (1, -1) else None) if k == 'P' else TURN(k, D)
         for n, (gf, at) in LOOK[k].items(): o = bpy.data.objects.new(n, PARTS[k][n].data); o.matrix_world = K @ at @ R.get(n, Mx()) if k != 'C' else K @ R.get(n, Mx()) @ at; C.objects.link(o)
         for d, t in zip(D, tg): p, u = PLUG[k](d, D); hang(C, K @ p, K.to_3x3() @ u, V(t), 'cab')
 VIEW = dict(close=((10.1, -5.9, 7.7), (5.0, -2.9, 6.35), 36), eye=((14, -12.5, 1.8), (.9, 0, 3.9), 50), top=((11, -10, 13), (0, 0, 4), 50))
 for k in names:
     for n, c in SETS.items(): c.hide_render = n != k
     for v in opt.get('views', 'close,eye').split(','):
-        e, q, a = VIEW[v]; cd.type = 'PERSP'; cd.sensor_fit = 'HORIZONTAL'; cd.angle = a*D2R; cam.location = e; cam.rotation_euler = (V(q)-V(e)).to_track_quat('-Z', 'Y').to_euler(); rend(f'{O_}/{k}_{v}.png'); print('RES', k, v, flush=True)
+        e, q, a = VIEW[v]; cd.type = 'PERSP'; cd.sensor_fit = 'HORIZONTAL'; cd.angle = a*D2R; cam.location = e; cam.rotation_euler = (V(q)-V(e)).to_track_quat('-Z', 'Y').to_euler(); rend(f'{O_}/{k}_{v}{opt.get('t', '')}.png'); print('RES', k, v, flush=True)
