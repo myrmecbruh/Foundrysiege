@@ -1,0 +1,3 @@
+"""Bakes the ceiling button's pieces with equipment/scripts/bit_bake.py. From models/bottles/scripts: blender -b --factory-startup --python zt.py -- designs=../../dnt/scripts/dnt.py extra=../../dnt/scripts/dnt_bake.py looks=D res=1024 out=bake [dev=CPU | count=1]. Then dnt_pack.py, make_dnt.ps1, dnt_pack.py js."""
+ITEMS = ['body', 'btn', 'cage']; _P = PARTS['D']; PARTS = {a: {'m': _P[b]} for a, b in zip(ITEMS, ('m', 'btn', 'cage'))}
+exec(compile(open(os.path.join(ROOT, 'equipment/scripts/bit_bake.py'), encoding='utf-8').read().replace("os.path.join(ROOT, 'equipment', ", "os.path.join(ROOT, 'dnt', "), 'bit_bake.py', 'exec'), globals())

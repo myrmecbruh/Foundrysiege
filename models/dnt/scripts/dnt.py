@@ -80,6 +80,28 @@ def b_bar(s):       # pivot at 0, lies along -s x / +y over the button
     b = B(); L = 8.3; put(b, stripe(B(), L, .95, .62, 11), RZ(s*-44.5) @ T_((-s*L/2+s*.4, 0, 0)) @ RX(-90)); b.lathe([(-.5, .72, 'steel_e'), (.42, .72, 'steel_e'), (.55, .6, 'dark'), (.6, .3, 'steel_e')], seg=18, ax='z'); return b
 
 
+# ---------- D: the pick [gospel] (user, Jan 1): "Put the button on the ceiling. Console B, cage A, no pedestal" ----------
+# Here z points DOWN into the room: 0 = underside of the middle roof beam (half width BEAM), front = where you come in
+BEAM = 1.3; DT = T_((0, 0, 4.5)) @ RX(16)
+def d_body():
+    b = B(); b.hull([(x*s, y*q, z) for s in (-1, 1) for q in (-1, 1) for x, y in ((2.6, 1.9), (2.0, 2.5)) for z in (0, .6)], 'dark', .14)
+    for s in (-1, 1):
+        for q in (-1, 1): b.hull([(s*x, q*1.2+y, z) for x in (BEAM+.03, BEAM+.5) for y in (-.5, .5) for z in (-2.2, .3)], 'steel', .12); b.rod((s*(BEAM+.4), q*1.2, -1.4), (s*(BEAM+.72), q*1.2, -1.4), .24, 'steel_e', 6)
+    b.bolts([(s*2.0, q*1.5, .6) for s in (-1, 1) for q in (-1, 1)], r=.24, h=.2)
+    b.lathe([(.5, 2.0, 'steel_e'), (.8, 2.0, 'steel'), (1.0, 1.5, 'gun'), (2.6, 1.5, 'steel_e')], seg=24, ax='z')
+    for s in (-1, 1): sweep(b, bend([(s*2.1, .4, .3), (s*2.9, .4, 1.3), (s*2.9, .4, 2.6), (s*2.3, .4, 3.0)], .7), .27, 'ink', 10)
+    put(b, B().lathe([(-2.5, 1.6, 'dark'), (-2.2, 2.5, 'dark_e'), (-1.5, 3.75, 'dark_e'), (-1.2, 3.95, 'dark'), (-.15, 3.95, 'steel_e'), (0, 3.75, 'dark')], seg=32, ax='z'), DT)
+    for k in range(16): put(b, B().hull([(x+(.28 if z > -.7 else -.28), y, z) for x in (-.33, .33) for y in (-4.02, -3.8) for z in (-1.15, -.25)], 'yel' if k % 2 else 'ink', .03), DT @ RZ(k*22.5))
+    for s in (-1, 1): put(b, B().hull([(s*1.75+x, y, z) for x in (-.3, .3) for y in (3.1, 4.25) for z in (-.9, .75)], 'steel', .12), DT)
+    return collar(b, 2.35, DT, .5)
+
+
+def d_cage():      # A's cage, grown to fit B's button; hinge at 0
+    b = a_cage()
+    for v in b.bm.verts: v.co.x *= 1.3; v.co.y *= 1.3; v.co.z *= 1.06
+    return b
+
+
 # ---------- C: armoured bud, six petals fold down and the button rises ----------
 def c_body():
     b = B(); b.lathe([(0, 3.4, 'dark_e'), (.5, 3.4, 'dark'), (1.0, 2.6, 'dark_e'), (1.3, 1.9, 'steel'), (1.9, 1.6, 'steel_e'), (2.1, 1.6, 'pale'), (5.6, 1.5, 'pale_e'), (5.9, 1.9, 'steel_e'), (6.6, 2.7, 'dark'), (7.3, 2.95, 'steel_e'), (7.6, 2.95, 'dark'), (7.7, 2.4, 'ink'), (7.3, 2.1, 'ink')], seg=12, ax='z', a0=math.pi/12)
@@ -112,10 +134,11 @@ def c_petal():       # hinge at 0 on the front (-y), curves up and in to the mid
 
 
 LOOK = dict(
+ D=dict(m=(d_body, Mx()), btn=(lambda: mush(2.35, 1.5), DT @ T_((0, 0, .15))), cage=(d_cage, DT @ T_((0, 3.6, .3)))),
  A=dict(m=(a_body, Mx()), btn=(lambda: mush(1.75, 1.25), AT @ T_((0, 0, .25))), cage=(a_cage, AT @ T_((0, 2.75, .25)))),
  B=dict(m=(b_body, Mx()), btn=(lambda: mush(2.35, 1.5), BT @ T_((0, 0, .15))), barl=(lambda: b_bar(-1), BT @ T_((-3.05, -2.75, 1.95))), barr=(lambda: b_bar(1), BT @ T_((3.05, -2.75, 2.62)))),
  C=dict(m=(c_body, Mx()), lift=(c_lift, T_((0, 0, 7.5))), btn=(lambda: mush(1.6, 1.15), T_((0, 0, 8.3))), **{f'p{k}': (c_petal, RZ(k*60) @ T_((0, -2.85, 7.65))) for k in range(6)}))
-OPENS = dict(A=lambda t: dict(cage=RX(-112*t)), B=lambda t: dict(barl=RZ(64*t), barr=RZ(-64*t)), C=lambda t: dict(lift=T_((0, 0, 1.7*t)), btn=T_((0, 0, 1.7*t)), **{f'p{k}': RX(80*t) for k in range(6)}))
+OPENS = dict(D=lambda t: dict(cage=RX(-105*t)), A=lambda t: dict(cage=RX(-112*t)), B=lambda t: dict(barl=RZ(64*t), barr=RZ(-64*t)), C=lambda t: dict(lift=T_((0, 0, 1.7*t)), btn=T_((0, 0, 1.7*t)), **{f'p{k}': RX(80*t) for k in range(6)}))
 
 
 def mk(k):
