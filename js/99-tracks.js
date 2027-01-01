@@ -12,7 +12,13 @@ const TK_K={rover:{at:[[.485,-.47],[-.485,-.47]],w:.133,L:1.058,k:.85,life:75,q:
  imp:{at:[[.225,.01],[-.225,.01]],w:.07,L:.97,k:.6,life:50,q:.08,wr:3},
  salam:{at:[[0,.66,.083,.82],[.295,-.3],[-.295,-.3]],w:.158,L:.96,k:.8,life:75,q:.24,wr:5},
  journ:{at:[[.275,-.32],[-.275,-.32]],w:.092,L:.667,k:.9,life:80,q:.26,wr:7},
- pig:{at:[[.355,-.35],[-.355,-.35]],w:.149,L:1.196,k:1,life:130,q:.5,wr:10,row:1}};
+ pig:{at:[[.355,-.35],[-.355,-.35]],w:.149,L:1.196,k:1,life:130,q:.5,wr:10,row:1},
+ porter:{at:[[.335,-.41],[-.335,-.41]],w:.12,L:.96,k:.9,life:85,q:.3,wr:6},
+ ram:{at:[[.355,-.6],[-.355,-.6]],w:.149,L:1.196,k:1.1,life:140,q:.6,wr:12,row:1},
+ mule:{at:[[.275,-.645],[-.275,-.645]],w:.06,L:.48,k:.7,life:60,q:.16,wr:4},
+ golem:{at:[],foot:1,wr:3}, // six feet: t3Feet (99-tier3.js) makes the prints and the dust where each comes down
+ pilot:{at:[[.38,-.54],[-.38,-.54]],w:.167,L:1.33,k:.55,life:65,q:.22,wr:4},
+ overseer:{at:[[.485,-.6],[-.485,-.6]],w:.083,L:.66,k:.9,life:85,q:.35,wr:6}};
 const TK={N:SMALL?4096:8192,F:12,a:null,n:0,lo:1e9,hi:-1,P:null,u:{},far:75,hq:null,last:0,bad:0};
 function tkInit(){TK.a=new Float32Array(TK.N*TK.F);const VS=`#version 300 es
 precision highp float;layout(location=0)in vec2 aQ;layout(location=1)in vec4 iA;layout(location=2)in vec4 iB;layout(location=3)in vec4 iC;uniform mat4 uVP;${LIFT_GLSL}uniform float uT;uniform vec3 uCam;out vec2 vU;out float vF;flat out vec3 vR;
@@ -49,7 +55,7 @@ function tkPuff(g,x,z,c,s,v,q,w,D){const f=Math.min(1.5,v/6),hi=Math.max(...g.d)
   efSp(Math.random()<.6?'dust':'kick','b',[X,z_*.32,Z],[-c*v*.12+efR(-.3,.3),efR(.2,.55)*(.6+q),-s*v*.12+efR(-.3,.3)],z_*efR(.6,1),br<1?g.d.map(v=>v*br):g.d,(.42+.2*q)*br*Math.min(1,.4+f*.6),efR(.9,1.8)*(1+q*.6),false,2.1,1.2,Math.random()<.5?0:undefined)}
  if(g.c&&D<40&&Math.random()<q*.55*f)efClods(X,Z,1,.04+.1*q,.7+1.3*q+.12*v,g);if(g.x&&D<45&&Math.random()<.3+q)efStepFx({...g,n:0,c:null},X,Z,.04+.25*q,true)}
 // ---- each kind of mover, once a frame ----
-function tkRoll(d,dt){const m=TK_K[d.k],D=Math.hypot(d.x-P.x,d.z-P.z);if(!m||d.l||cwRamp(0,...cwTile(d))){d._tk=d._to_=null;return}wrGo(d,d.x,d.z,m.wr,m.at[1]?Math.abs(m.at[1][0]):0);if(D>TK.far){d._tk=null;return}
+function tkRoll(d,dt){const m=TK_K[d.k],D=Math.hypot(d.x-P.x,d.z-P.z);if(!m||d.l||cwRamp(0,...cwTile(d))){d._tk=d._to_=null;return}wrGo(d,d.x,d.z,m.wr,m.at[1]?Math.abs(m.at[1][0]):0);if(D>TK.far||m.foot){d._tk=null;return}
  const c=Math.cos(d.h),s=Math.sin(d.h);d._tk=m.at.map((o,i)=>tkLay(d._tk&&d._tk[i],m,o,d.x+c*o[1]-s*o[0],d.z+s*o[1]+c*o[0],d.h));
  const o=d._to_;if(!o){d._to_=[d.x,d.z,0,0];return}const st=Math.hypot(d.x-o[0],d.z-o[1]),v=dt>0?Math.min(20,st/dt):0,a=dt>0?(v-o[3])/dt:0;o[0]=d.x;o[1]=d.z;o[3]+=(v-o[3])*Math.min(1,dt*6);o[2]+=st+(a>6&&v>.4?dt*5:0)+(Math.abs(d._tr||0)>1?dt*1.2:0); // pulling away and turning on the spot scrape more loose
  if(o[2]<.42)return;o[2]=0;const x=d.x-c*.4,z=d.z-s*.4;if(!tkFree(x,z))return;const g=efGround(x,z);tkPuff(g,x,z,c,s,Math.max(v,2.5),m.q,Math.abs(m.at[1][0]),D);if(m.q>.4)tkPuff(g,x,z,c,s,Math.max(v,2.5),m.q,Math.abs(m.at[1][0]),D)}
