@@ -12,7 +12,7 @@ const DEF={
  asm:{n:'Assembler',cost:{fe:40,cu:60},hp:400,pow:15,pol:3,d:'5×5, two input slots. Ammo 120/min or circuits 10/min (click it to set it).'},
  gen:{n:'Coal Generator',cost:{fe:30,cu:50},hp:300,pol:5,d:'3×4, one input slot. Burns 15 coal/min for 75 MW.'},
  turret:{n:'Gun Turret',cost:{fe:40,cu:20},hp:350,d:'2×2, 30 m range, 150 ammo/min while firing.'},
- wall:{n:'Wall',cost:{fe:3,cu:3},hp:700,d:'Enemies path around or chew through.'},
+ wall:{n:'Wall',cost:{fe:3,cu:3},hp:700,d:'Enemies go round it, chew through it or climb over it.'},
  junc:{n:'Junction',cost:{fe:4,cu:2},hp:60,d:'Belts cross straight through both ways. Drag a belt across another and its ghost goes in by itself, or aim at a belt to swap it in. Weld it with the Zapper.'},
  split:{n:'Router',cost:{fe:4,cu:4},hp:60,d:'Takes items from any side and hands them out to the other three in turn. Goes down as a ghost: aim at a belt to swap it in, then weld it with the Zapper.'},
  tesla:{n:'Tesla Coil',cost:{fe:40,cu:100,ic:20},hp:400,pow:20,tier:2,d:'2×2. Chain lightning, 20 m. Power only.'},

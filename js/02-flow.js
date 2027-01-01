@@ -8,7 +8,8 @@ const enB=i=>{const b=grid.get(i)||stLow(i);return b&&b.brk?tileLanes(tX(i),tY(i
 function solid(x,y){const i=y*W+x,b=enB(i);return!!rock.get(i)||plK(x,y)===1||!!(b&&b.t!=='hq')}
 function tcost(i){const b=enB(i);if(!b||b.t==='hq')return 1;return b.t==='wall'||b.t==='stwall'?16:b.t==='belt'||b.t==='junc'||b.t==='pipe'?2.5:5}
 // add = extra cost per tile (enemies that avoid turrets, 85-evolve.js)
-function buildFlow(add){dist=new Float64Array(FW*FHH).fill(1e9);const cost=new Uint8Array(FW*FHH);for(let y=0,i=0;y<FHH;y++)for(let x=0;x<FW;x++,i++){const w=(y-FM)*W+x-FM;cost[i]=rock.get(w)||plK(x-FM,y-FM)===1?0:2*tcost(w)}const free=(x,y)=>cost[y*FW+x]===2; // cost: twice tcost, 0 = stone
+// cl = for climbers (99-climb.js): cliffs are open but slow, walls cost what climbing them takes
+function buildFlow(add,cl){dist=new Float64Array(FW*FHH).fill(1e9);const cost=new Uint8Array(FW*FHH);for(let y=0,i=0;y<FHH;y++)for(let x=0;x<FW;x++,i++){const w=(y-FM)*W+x-FM;const k=plK(x-FM,y-FM)===1,c=k?0:tcost(w);cost[i]=rock.get(w)?0:k?cl?16:0:cl&&c===16?8:2*c}const free=(x,y)=>cost[y*FW+x]===2; // cost: twice tcost, 0 = stone
 const hi=[],hd=[];
  const sw=(a,b)=>{let t=hi[a];hi[a]=hi[b];hi[b]=t;t=hd[a];hd[a]=hd[b];hd[b]=t};
  const push=(i,d)=>{hi.push(i);hd.push(d);let k=hi.length-1;while(k>0){const p=(k-1)>>1;if(hd[p]<=hd[k])break;sw(p,k);k=p}};

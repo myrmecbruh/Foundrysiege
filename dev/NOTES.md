@@ -1501,7 +1501,16 @@ Picked by the user from old, current and touch-up side by side. models/welder/sc
 - RULE: the numbers in balance/ are the user's. Never overwrite them. A new trait needs its row in the CSV and in the copy in 84-enemy-sheet.js, an entry in evHas and one in EV_PR (85-evolve.js).
 - The numbers equal v3.48 (4,000 random designs compared, speed and reach within 0.04 %). If a test about balance fails, look first whether the user changed a number. Test: node dev/sheet-test.js .
 
-## v3.50: the user's stats sheet
+## v3.50: climbing, and the combat visor
+- Visor [gospel] (user's playtest note 11): "highlights enemies nearby, stats when pointed at". [slop]: it is part of the Rangefinder, which did the first half already, so no new art. grStats, grCard in js/99-gear.js; not in the overhead view.
+- Climbing [gospel] (Dec 31): over walls and cliffs, by chance, paid with Threat; the higher, the longer they are slow. Spiked wall tops: later, need art. js/99-climb.js, its header explains it. Gene 21, climb; row "Climbing" in the traits sheet, "Climbing speed" and "Climbing speed gained" in the rules sheet.
+- evFix now works for any number of genes missing (less than 8), no longer only one. New genes still go at the END.
+- How high an enemy's middle is: eH(e), never EH[e.t], or climbers are aimed at where they aren't.
+- Cliffs: climbers go up the outside of the rock models (clFace reads their shape); walking on the height map would hide them inside the rock. Table mountains out in the regions are not climbed.
+- Guards don't climb. Machines are not climbed, only walls.
+- Test: node dev/climb-test.js . [picture prefix].
+
+## v3.51: the user's stats sheet
 - User (Dec 31): "create another spreadsheet that is editable and the game draws from, that lists all gameplay stats for buildings, drones, players etc". balance/game_stats.csv, a number or a cost a row (Group, Thing, Stat, Value, Unit, Built-in). js/99-stats-sheet.js lists what can be edited (GT.L) and puts the values in place before the game starts; bad cells keep the built-in number and are named on the welcome card (#gsbad). A changed number is added to the description of its module or building.
 - RULE: the Value column is the user's. Never change it. After adding a module, recipe, drone, piece of equipment or a stat line: node dev/stats-sheet.js . (adds rows, keeps values).
 - RULE: numbers that were typed in several places now live in BAL (js/00-core.js): player, Anvil, drill, furnace, drawer, generator, battery, Mender. Use BAL.x; a module's power is MOD[k].pow, its health modMax. RELAY_R, HQ_R and BS can change before the game starts, so don't copy them into constants at load.

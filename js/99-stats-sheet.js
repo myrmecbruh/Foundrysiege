@@ -1,4 +1,4 @@
-// ---------- the stats sheet (v3.50) [gospel, Dec 31: "create another spreadsheet that is editable and the game draws from, that lists all gameplay stats for buildings, drones, players etc"] ----------
+// ---------- the stats sheet (v3.51) [gospel, Dec 31: "create another spreadsheet that is editable and the game draws from, that lists all gameplay stats for buildings, drones, players etc"] ----------
 // balance/game_stats.csv: one number (or cost) a row. The values belong to the user: never change them. `node dev/stats-sheet.js .` adds the rows of new things and keeps every value that is there.
 // The list below says what can be edited and where it lives; the built-in number is simply what the game's own code says. A new module, recipe, drone or piece of equipment gets its basic rows by itself; other numbers need a line here.
 // The game waits for the sheet before it starts (txWait). A row that is missing or makes no sense keeps the built-in number; nonsense is named on the welcome card.
