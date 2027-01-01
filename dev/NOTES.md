@@ -2,6 +2,14 @@
 
 Artifact slug fc47b8e4-19d6-4bed-af27-534911be4e1f. Bump the version in index.html (welcome card) on every publish. Standing approval to republish.
 
+## v3.68: tricone bits on the drills
+- [gospel] (user, Dec 28): "replace with those real tricone drill heads"; (Jan 1): "Drill head C with round studs like B".
+- js/68-tricone.js (drillDepth and drillPose moved here from 68-stilts.js), 68-tricone-data.js, tx/tricone_*; art and how to bake it: models/tricone/README.md. The housing is still drill0; drill1 and drill2 in 31-textured-data.js (the old shaft core and screw) are no longer drawn.
+- The bit turns clockwise seen from above, like a real one; each cone turns back 1.5 times as fast (TRC.ROLL), so its foot stands nearly still on the rock. Game space is mirrored against Blender: the same sums hold, but clockwise is +T there.
+- tcParts(C, a, put) gives the body and three cones, for anything that draws a drill: ghosts, knocked-out drills, wrecks, drones' backs, the icon. From 24 m the cones lose their studs.
+- Shaft: each section is stretched to reach from the one above to the next, so there are no gaps at any depth.
+- Test: node dev/tricone-test.js . [picture prefix]
+
 ## v3.66: DO NOT TOUCH button (js/99-dnt.js)
 - User, Dec 30: "Add a DO NOT TOUCH button inside the Anvil, that ads 50 temporary threat for the next wave each time you press it", "real art". Jan 1: "Put the button on the ceiling. Console B, cage A, no pedestal", then "Button is good, add warning triangle on cage".
 - DNT.n waits beside Threat and is spent whole in suRaid(): bought with evBuy, counted in SU.out, so it is in the raid's announced and survived Threat. Never add it to threat(), the raid's T, a pot or the hoard.
