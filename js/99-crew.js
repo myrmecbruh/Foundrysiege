@@ -27,7 +27,7 @@ CWT.imp.rec={in:{fe:3,cu:3},k:1,tm:3};if(!CW_OFF)WB.imp=CWT.imp.rec;
 DEF.crew={n:'Dwarf',cost:{},hp:CWT.rover.hp,d:''};BH.crew=1;
 // ---------- where they can drive ----------
 // cost of a tile of open ground: 0 = no way through, 2 = over a belt or a pipe
-function cwG(x,y){const i=y*W+x;if(rock.get(i)||plK(x,y)===1)return 0;const b=grid.get(i);if(b&&!BELTY[b.t])return 0;const X=(x+.5)*S,Z=(y+.5)*S;if(nodeBy(x,y)&&terrH(X,Z)>.35)return 0;if(RG.on&&rgLiq(X,Z)>.45)return 0;return b||wrecks.has(i)?2:1}
+function cwG(x,y){const i=y*W+x;if(rock.get(i)||plK(x,y)===1)return 0;const b=grid.get(i);if(b&&(!BELTY[b.t]||tileLanes(x,y).some(q=>q.mods)))return 0;const X=(x+.5)*S,Z=(y+.5)*S;if(nodeBy(x,y)&&terrH(X,Z)>.35)return 0;if(RG.on&&rgLiq(X,Z)>.45)return 0;return b||wrecks.has(i)?2:1}
 const cwRamp=(l,x,y)=>STR.R.size?stB(STR.R.get(stK(l,x,y))):null;
 function cwFlat(l,x,y){if(cwRamp(l,x,y))return 0;if(!l)return cwG(x,y);if(!stFlB(l,x,y)||STR.U.get(stK(l,x,y)))return 0;for(let q=0;q<4;q++)if(evLst(x*2+(q&1),y*2+(q>>1)).some(b=>Math.abs(evLow(b)-STH*l)<1.5))return 2;return 1}
 const cwOn=(l,x,y)=>cwRamp(l,x,y)?1:cwFlat(l,x,y);

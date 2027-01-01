@@ -12,6 +12,12 @@ models/equipment/bake_heads/
 models/equipment/bake_band/
 models/equipment/out_heads/
 models/equipment/out_band/
+models/tricone/bake/
+models/tricone/out/
+models/pole/bake/
+models/pole/ps/
+models/pole/out/
+models/pole/wip/
 models/dnt/bake/
 models/dnt/out/
 models/dnt/look/

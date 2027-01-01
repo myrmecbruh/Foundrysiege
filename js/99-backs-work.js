@@ -27,9 +27,9 @@ function bkMake(d,dt){const m=bkMaker(d);if(!m)return;m.on=false;if(!d.ld||d.e<=
  if((b.st[d.ld.k]||0)<r[1]&&!m.held){const n=b.st[r[0]]||0;if(n){d.ld={k:r[0],n};m.p=0;cwPop(d,r[0],1)}else{delete d.ld.q;delete d.ld.to}}}
 // parts a ghost waits for that are nowhere to be had, but could be made on the way
 function bkPlan(d){const m=bkMaker(d);if(!m||d.ld||d.e<.3||m.k==='charg'||m.k==='furnace')return false;
- for(const g of CW.gh){if(!g.w||!cwSafe(g.x,g.z))continue;for(const k in g.w){if(m.k==='press'?!PRESS[k]:k!=='wire')continue;if(cwAny(k)>0||cwLacks(g,k,d)<=0)continue;
+ for(const g of CW.gh){if(!g.w||!cwSafe(g.x,g.z))continue;for(const k in g.w){if(m.k==='press'?!PRESS[k]:k!=='wire')continue;if(cwAny(k)>0||cwLacks(g,k,d)<=0)continue;const left=CW.gh.reduce((s,c)=>c.w?s+cwLacks(c,k,d):s,0)-wbSure(k);if(left<=0)continue;
    const raw=m.k==='press'?'fe':'cu',was=d.pr;d.pr=k;const r=bkRec(d,m,raw),n=r?bkBatch(d,r):0;d.pr=was;if(!n||cwReach(g.o,g.q)!==1)continue;const f=cwFrom(d,raw,g.x,g.z,n);if(!f||f.n<r[1])continue;
-   const out=Math.floor(f.n/r[1])*r[2],p=cwPlanFor(d,k,g,out);if(p.n){d._j={t:'haul',k,st:p.st,n:p.n,src:f.o,raw,rn:Math.min(Math.ceil(p.n/r[2])*r[1],Math.floor(f.n/r[1])*r[1])};return true}}}return false}
+   const out=Math.min(left,Math.floor(f.n/r[1])*r[2]),p=cwPlanFor(d,k,g,out);if(p.n){d._j={t:'haul',k,st:p.st,n:p.n,src:f.o,raw,rn:Math.min(Math.ceil(p.n/r[2])*r[1],Math.floor(f.n/r[1])*r[1])};return true}}}return false}
 cwRaw=function(d,j,dt){const b=j.src||hq,has=()=>b===hq?inv[j.raw]||0:cwFree(b,j.raw,1);d._s='fetching '+IT[j.raw].n.toLowerCase()+' to make '+IT[j.k].n.toLowerCase();if(has()<j.rn){cwEnd(d);return}
  if(!cwAtSrc(d,b,dt)){cwNoWay(d);return}d.v=0;if((d._ld=(d._ld||0)+dt)<.35)return;d._ld=0;cwTake(b,j.raw,j.rn);d.ld={k:j.raw,n:j.rn};cwPop(d,j.raw,1);cwStop(d)};
 // ---------- drill: parks at the ore and digs into the claws ----------
