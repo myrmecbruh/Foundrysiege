@@ -1,0 +1,29 @@
+"""python3 mend.py <out.js>: threads of liquid metal that stretch over from x = 0, snap into beads and run on into x = 1 (js/99-moods.js, healing).
+The same idea as ../drip option c, "Threads that snap", lying down: the game turns and scales it between two places. s = short and fat (from the ground into a body), l = long and thin (from a healer to another). Needs pip install bpy."""
+import bpy, sys, json, base64, math, numpy as np
+F = 20; A = lambda a, t='<f4': np.array(a, dtype=t); ss = lambda x: (lambda x: x*x*(3-2*x))(min(1, max(0, x)))
+bpy.ops.wm.read_factory_settings(use_empty=True); scn = bpy.context.scene
+def frame(t, R, beads, arch):
+    u = t; tip = ss(u/.5); tail = ss((u-.34)/.5)*.86; br = ss((u-.40)/.12); n = beads*6; o = []
+    for k in range(n+1):
+        f = k/n; x = tail+(tip-tail)*f if u < .5 else tail+(1-tail)*f; lump = .5+.5*math.cos(2*math.pi*(f*beads+.5)); r = R*(.62+.3*ss(u/.3)*0)*(1-br*(1-1.9*lump**1.6)); r *= min(1, .25+5*min(1, (1-x)/.10+.05)) if x > .9 else 1
+        if f > .92: r += R*.5*(1-br)*ss(u/.15)           # a drop at the tip
+        if x < .1: r += R*.9*(1-x/.1)**2*(1-ss((u-.3)/.2))*ss(u/.06) # where it leaves
+        r *= ss(u/.05)*(1-ss((u-.9)/.1)); y = arch*4*x*(1-x)+.012*math.sin(x*9+t*6.28)
+        if r > R*.28: o.append(((x, .010*math.sin(x*13+t*6.28+1), y), r))
+    return o or [((.02, 0, 0), R*.5)]
+def mesh(pts, res, tris):
+    mb = bpy.data.metaballs.new('h'); mb.resolution = mb.render_resolution = res; mb.threshold = .12
+    for p, r in pts: e = mb.elements.new(); e.co = p; e.radius = r*1.5
+    o = bpy.data.objects.new('h', mb); scn.collection.objects.link(o); bpy.context.view_layer.update()
+    me = bpy.data.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get())); bpy.data.objects.remove(o); bpy.data.metaballs.remove(mb); o = bpy.data.objects.new('m', me); scn.collection.objects.link(o); bpy.context.view_layer.objects.active = o
+    n = sum(len(p.vertices)-2 for p in me.polygons); d = o.modifiers.new('d', 'DECIMATE'); d.ratio = min(1, tris/max(1, n)); d.use_collapse_triangulate = True; bpy.ops.object.modifier_apply(modifier='d')
+    me = o.data; me.calc_loop_triangles(); P = A([v.co[:] for v in me.vertices]); T = A([t.vertices[:] for t in me.loop_triangles], '<u2')
+    C = A([p for p, r in pts]); R2 = A([(r*1.5)**2 for p, r in pts]); D = P[:, None]-C[None]; q = np.clip(1-(D**2).sum(2)/R2, 0, None); N = (D*(q**2/R2)[:, :, None]).sum(1); l = np.linalg.norm(N, axis=1, keepdims=True); N0 = A([v.normal[:] for v in me.vertices]); N = np.where(l > 1e-6, N/np.maximum(l, 1e-6), N0)
+    bpy.data.objects.remove(o); return P, N, T
+H = {}; raw = b''; g = lambda q: np.stack([q[:, 0], q[:, 2], -q[:, 1]], 1)
+for k, a, res, tris in (('s', (.048, 5, .16), .016, 640), ('l', (.030, 8, .13), .011, 760)):
+    M = [mesh(frame((i+.5)/F, *a), res, tris) for i in range(F)]; mx = max(float(np.abs(P).max()) for P, N, T in M)*1.02
+    raw += b''.join(np.round(g(P)*32767/mx).astype('<i2').tobytes() for P, N, T in M)+b''.join(np.round(g(N)*127).astype('i1').tobytes() for P, N, T in M); raw += b'\0'*(len(raw) % 2)+b''.join(T.tobytes() for P, N, T in M)
+    H[k] = dict(scale=round(mx, 5), f=[[len(P), int(T.size)] for P, N, T in M]); print(k, [len(T) for P, N, T in M])
+open(sys.argv[1], 'w').write('// threads of liquid metal that snap into beads on their way into a body: made by models/liquid_metal/mend/mend.py, unpacked in 99-moods.js\nconst MO_HEAD='+json.dumps(H, separators=(',', ':'))+',MO_B64="'+base64.b64encode(raw).decode()+'";\n'); print(len(raw)//1024, 'KB')

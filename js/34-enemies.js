@@ -19,9 +19,9 @@ function foeSeams(bin,h){const l=h.lods[1],dv=new DataView(bin.buffer,bin.byteOf
 function foeInit(){const bin=Uint8Array.from(atob(FOE_BIN),c=>c.charCodeAt(0));
  const VS=`#version 300 es
 precision highp float;precision highp int;precision highp sampler2D;
-layout(location=0)in vec4 aP;layout(location=1)in vec4 aN;layout(location=2)in uvec4 aJ;layout(location=3)in vec4 aW;layout(location=4)in vec4 iA;layout(location=5)in vec4 iB;layout(location=6)in vec2 iC;layout(location=7)in vec2 iD;layout(location=8)in vec4 iE; // iE: what it is doing, 99-moods.js: x healing (below 0: a shot runs off its armour), y retreating, zw how far its body trails behind a dodge
+layout(location=0)in vec4 aP;layout(location=1)in vec4 aN;layout(location=2)in uvec4 aJ;layout(location=3)in vec4 aW;layout(location=4)in vec4 iA;layout(location=5)in vec4 iB;layout(location=6)in vec2 iC;layout(location=7)in vec2 iD;layout(location=8)in vec4 iE; // iE: what it is doing, 99-moods.js: x healing (below 0: a shot runs off its armour), y free, zw how far its body trails behind a dodge
 
-uniform mat4 uVP;uniform sampler2D uB;uniform float uS,uF,uD,uDB,uSw;uniform vec2 uGe;uniform float uNv;out vec3 vN,vW,vP;out float vM,vE,vS;flat out vec2 vI,vD;
+uniform mat4 uVP;uniform sampler2D uB;uniform float uS,uF,uD,uDB,uSw;uniform vec2 uGe;uniform float uNv;out vec3 vN,vW,vP;out float vM,vE,vS,vPl;flat out vec2 vI,vD;
 ${LIFT_GLSL}
 mat3x4 bone(int i,int f){return mat3x4(texelFetch(uB,ivec2(i*3,f),0),texelFetch(uB,ivec2(i*3+1,f),0),texelFetch(uB,ivec2(i*3+2,f),0));}
 mat3x4 pose(int f){return bone(int(aJ.x),f)*aW.x+bone(int(aJ.y),f)*aW.y+bone(int(aJ.z),f)*aW.z+bone(int(aJ.w),f)*aW.w;}
@@ -41,11 +41,11 @@ void main(){vec3 p,n;vE=0.;if(iC.y<0.){p=aP.xyz*uS*-iC.y;p.y*=iB.x;n=normalize(v
  c=cos(iA.w);s=sin(iA.w);p.xz=vec2(c*p.x-s*p.z,s*p.x+c*p.z);n.xz=vec2(c*n.x-s*n.z,s*n.x+c*n.z);
  // a dodge: the liquid is left behind in strands and catches up
  if(iE.z!=0.||iE.w!=0.){float q=.5+.5*sin(p.y*11.+sin(p.x*4.+p.z*5.)*1.6);p.xz-=iE.zw*(.12+.88*q*q*q);}
- vW=p+iA.xyz;vP=p;vD=iE.xy;
+ vW=p+iA.xyz;vP=p;vPl=aN.w;vD=iE.xy;
  // a loose piece lying on the ground (a puddle, a heap) follows the slope under each of its corners
  if(iC.y<0.&&iA.y<.05){float g0=gH(iA.xz),g1=.8*length(p.xz);vW.y+=g0+clamp(gH(vW.xz)-g0,-g1,g1);n=normalize(n-vec3(gH(vW.xz+vec2(.5,0.))-gH(vW.xz-vec2(.5,0.)),0.,gH(vW.xz+vec2(0.,.5))-gH(vW.xz-vec2(0.,.5)))*max(n.y,0.));}else vW.y+=gH(iA.xz);vN=n;vM=uNv>0.?0.:aP.w*32767.;vS=aP.w*4.096;vI=vec2(iB.w,iC.x);gl_Position=uVP*vec4(vW,1.);}`;
  const FS=`#version 300 es
-precision highp float;in vec3 vN,vW,vP;in float vM,vE,vS;uniform float uNv,uT;flat in vec2 vI,vD;out vec4 o;
+precision highp float;in vec3 vN,vW,vP;in float vM,vE,vS,vPl;uniform float uNv,uT;flat in vec2 vI,vD;out vec4 o;
 uniform vec3 uCam,uL,uLC,uHor,uZen,uFog,uGl;uniform float uFD,uDay,uLandOK;uniform sampler2D uLand;
 ${DL_GLSL}// what the mirror sees: sky, painted horizon, sun or moon, dark ground
 vec3 env(vec3 r){float el=r.y,h=max(el,0.);vec3 c=mix(uHor,uZen,pow(h,.45));
@@ -63,7 +63,7 @@ void main(){vec3 V=normalize(uCam-vW),N=normalize(vN);if(dot(N,V)<0.)N=normalize
  if(uNv>0.){float a=abs(vS),w=fwidth(vS);c=mix(c,mix(uGl,vec3(1.,.80,.98),.55*smoothstep(uNv*.5,0.,a))*vI.y,(1.-smoothstep(uNv,uNv+max(w,uNv*.3),a))*min(1.,uNv/max(w,1e-5)));c+=uGl*.16*vI.y*exp(-a/uNv*.45);} // grown bodies (88-grow.js): the nerve is a distance, so it stays a clean line
 if(vD.x<0.)c+=uGl*.9*-vD.x*pow(.5+.5*sin(acos(clamp(dot(N,V),0.,1.))*11.+vD.x*16.),5.);
  if(vD.x>0.){float q=length(vP),b=pow(.5+.5*sin(q*5.+uT*7.),3.)*vD.x,a=uNv>0.?exp(-abs(vS)/uNv*.3):step(.5,vM);c+=mix(uGl,vec3(1.,.85,.98),b)*(b*(2.2*a+.28)+.5*pow(1.-nv,2.)*vD.x);} // healing: light runs in along the nerves
- if(vD.y>0.){float a=uNv>0.?smoothstep(uNv*2.2,uNv,abs(vS)):step(.5,vM);c=mix(c,vec3(dot(c,vec3(.33)))*vec3(.30,.27,.33)+vec3(.012,.010,.016),.8*vD.y*(1.-a));c*=1.-.35*vD.y*a;} // retreating: the shine is gone, the nerve only smoulders
+ if(vPl>.01&&uNv>0.){float k=smoothstep(.35,.65,vPl);vec3 m=vec3(.30,.29,.32)*(uHor*.38+uZen*(.35+.65*max(N.y,0.))+uLC*max(dot(N,uL),0.)*.5)+uLC*pow(max(dot(R,uL),0.),9.)*.07+uHor*.12*pow(1.-nv,3.);c=mix(c,m,k);c*=1.-.55*(1.-abs(2.*vPl-1.));} // armour plates are inert: dull, no mirror, no nerve, a dark seam round them
 c=mix(c,vec3(1.),vD.x<0.?vI.x*.2:vI.x);
  float f=1.-exp(-pow(uFD*length(uCam-vW),2.));o=vec4(mix(c,uFog,clamp(f*(vM>.5?.7:1.),0.,1.)),1.);}`;
  const sh=(t,src)=>{const x=gl.createShader(t);gl.shaderSource(x,src);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(x));return x};
