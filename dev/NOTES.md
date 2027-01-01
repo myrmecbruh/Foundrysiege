@@ -1523,3 +1523,10 @@ Picked by the user from old, current and touch-up side by side. models/welder/sc
 - Cliffs: a second piece under each upper step that hangs over (clChunk).
 - "Defenders at crash sites are invisible" was NOT reproduced: guards at the Hammer drew at every Threat and after loading. foeAdd now draws a drop for any enemy whose body is missing.
 - Tier goals count only what belts bring to the HQ, on purpose since the parts rework; the goal line now says so.
+
+## v3.53: six tier 3 drones
+- Porter, Ram, Mule, Golem, Pilot, Overseer, built in the Droneworks from tier 3 on (DWK.tier, wkLock). [gospel] (user, Dec 28): the looks, the Golem as a crab, the speeds, claws on tentacles behind shutters. Health, claws, recipes and the rest accepted "for playtesting". [slop]: tier lock, turning, all movement. The Tinker is missing: it waits for its legs (`tnl` on the picker).
+- js/99-tier3.js: kinds, T3 (wheels, mounts, lamp of each), t3Claw (one claw; d._cu per mount: -1 shut, 0 holding at its mount, 1 out), t3Feet (the Golem's six feet: planted in the world, two groups of three, they make their own prints and dust, TK_K.golem.foot), t3Tread, the Mule's three carts (d._bd is the bend). Data and pictures come after the start (txLateJs); always ask txOK.
+- Backs: Porter, Ram (also a small one), Overseer medium, Pilot small, Golem large (up to 8 blocks), Mule none. bkWho(k) names who can carry a module. New on a Golem, each doing what it does in a frame: furnace (ore to plates on a Route; not steel or resin), generator core (4 coal aboard, charges its drone where no power reaches it), arc emitter (armed, no rounds; draws its 20 MW only with enemies near). Condenser and air separator do nothing there, no pipe reaches a drone. All [slop].
+- Their rows are in balance/game_stats.csv.
+- Tests: dev/tier3-test.js; works-test builds all nine. Known: backs-work-test's "press" line already failed in v3.52.
