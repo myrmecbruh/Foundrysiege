@@ -90,7 +90,7 @@ mapEl.addEventListener('wheel',e=>{e.preventDefault();mpZoom(Math.exp(-Math.max(
 mapEl.addEventListener('contextmenu',e=>e.preventDefault());
 mapEl.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const m=b.dataset.m;b.blur();if(m==='x')mapToggle(0);else if(m==='me'){MP.x=P.x/S;MP.y=P.z/S}else mpZoom(m==='in'?1.5:1/1.5,VW/2,VH/2)});
 addEventListener('keydown',e=>{if(e.repeat||e.target&&e.target.tagName==='INPUT')return;const k=e.key.toLowerCase();if(k==='m')mapToggle();else if(k==='escape'&&MP.open)mapToggle(0)});
-{const m=$('mm');m.style.pointerEvents='auto';m.style.cursor='pointer';m.title='Map';m.addEventListener('click',()=>mapToggle(1))}
+{const m=$('mm');m.style.pointerEvents='auto';m.title='Map';m.addEventListener('click',()=>mapToggle(1))}
 // ---- pictures ----
 {const get=(n,f)=>txWait(txRetry(()=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>no(new Error('missing picture '+n));i.src='tx/'+n}),n).then(i=>{if(i)f(i)}));
  get('map_marks.png',i=>MP.marks=i);

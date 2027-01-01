@@ -1540,3 +1540,6 @@ Picked by the user from old, current and touch-up side by side. models/welder/sc
 - js/99-hoard.js, its header explains it. hoGet(n) = what one has, hoPay(n, x) = it spends x. Anything a fabricator sends must be paid that way; use hoBuy and hoOut for guards.
 - One that was saving for a giant spends the pot on the wave too.
 - Tests: node dev/hoard-test.js .
+
+## v3.56: the mouse cursor
+- [gospel] (user, Jan 1): the armour arrow "as a hologram", always blue. style.css `--cu` (at rest) and `--cd` (dragging: backpack, big map, sliders); use these two for any new cursor. Hotspot 2 1. Overhead mode still hides it. Sources: models/cursor.
