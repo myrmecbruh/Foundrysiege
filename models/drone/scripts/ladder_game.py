@@ -29,7 +29,7 @@ def out_(H, h): cy = sum(p[0] for p in H)/len(H); cz = sum(p[1] for p in H)/len(
 
 JN = 35; IN = 24; PIN = 1.15; SHIFT = dict(im=.15, pg=1.75)
 def body(k):
-    CUR[0] = k; LM[k] = []; b = dict(dw=lambda: dwl_b(0), pg=lambda: ingot(B(), 1.75, 0), im=lambda: imt_a(0), jy=lambda: jot_h(0), sa=lambda: sll_a(0))[k](); dz = SHIFT.get(k, 0)
+    CUR[0] = k; LM[k] = []; b = dict(dw=lambda: dwl_b(0), pg=lambda: ingot(B(), 1.75, 0), im=lambda: imt_a(0), jy=lambda: jot_g(0), sa=lambda: sll_a(0))[k](); dz = SHIFT.get(k, 0)
     for m in LM[k]: m[0] = m[0]+V((0, 0, dz))
     if k == 'im': TR['im'] = [[round(c/10, 4) for c in p] for p in loop([(.1, 3.35, .72), (1.95, .98, .74), (-1.95, .98, .74)], IN)[0]]
     return b
