@@ -24,7 +24,7 @@ function plErrAt(x,y){const e=laneErr('mpole',x/2,y/2);if(e)return e;if(evLst(x,
 {const _p=penAt;penAt=function(nx,nz){let d=_p.apply(this,arguments);if(P.y<BH.mpole-.05)for(let z=Math.floor(nz-.4);z<=Math.floor(nz+.4);z++)for(let x=Math.floor(nx-.4);x<=Math.floor(nx+.4);x++)if(plIs(LG.get(z*LW+x)))d=Math.max(d,boxPen(nx,nz,x+.12,x+.88,z+.12,z+.88,.4));return d}}
 // ---------- a row ----------
 const plMod=k=>({k,vx:[PL_SLOT.slice()],face:-1,ghost:1,paid:0,wp:0,p:0,...mkNew(k)});
-function plMake(x,y,k){const b=mk('mpole',x/2,y/2,0);frameInit(b,null);if(k)b.mods.push(plMod(k));frameCalc(b);return b}
+function plPole(x,y,k){const b=mk('mpole',x/2,y/2,0);frameInit(b,null);if(k)b.mods.push(plMod(k));frameCalc(b);return b}
 // the relay someone aims at, to go on from: a pole's or a frame's
 function plFrom(){const b=aim.hit&&aim.b;if(!b||!b.mods)return null;const m=b.mods.find(m=>m.k==='relay'&&!m.ko);if(!m)return null;const w=slotW(b,m.vx[0]);return{on:b,x:Math.floor(w[0]),y:Math.floor(w[2]),p:[w[0],w[2]]}}
 function plAim(first){if(!aim.hit&&first)return null;if(first&&(aim.fl||aim.st))return null;const c=first?curCell():groundCell();return c?[Math.round(c[0]*2),Math.round(c[1]*2)]:null}
@@ -70,7 +70,7 @@ function plDrawB(b,T){if(!txOK('pole'))return;const ghost=GH?txTint(GH,GH[3]+.2)
 {const _f=frame3;frame3=function(b,T){return plIs(b)?plDrawB(b,T):_f.apply(this,arguments)};
  // up here a relay has no frame to rise out of
  const _u=puP;puP=function(b,m){return plIs(b)?0:_u.apply(this,arguments)};const _d=puDraw;puDraw=function(b){return plIs(b)?false:_d.apply(this,arguments)};
- const _a=portPreviewAll;portPreviewAll=function(T){_a.apply(this,arguments);if(tool!=='mpole')return;for(const[x,y,w]of plNow()){GH=w?[1,.3,.25,.38]:[.4,1,.5,.38];try{bld3(plMake(x,y,PLR.k),T)}finally{GH=null}}};
+ const _a=portPreviewAll;portPreviewAll=function(T){_a.apply(this,arguments);if(tool!=='mpole')return;for(const[x,y,w]of plNow()){GH=w?[1,.3,.25,.38]:[.4,1,.5,.38];try{bld3(plPole(x,y,PLR.k),T)}finally{GH=null}}};
  const _o=overlay;overlay=function(T){_o.apply(this,arguments);if(!started||over||P.dead>0||tool!=='mpole')return;const L=PLR.L,ok=L.filter(q=>!q[2]).length,x=OH.on?OH.mx:VW/2,y=(OH.on?OH.my:VH/2)-40*SCR.ui,bad=L.find(q=>q[2]);
   if(bad||PLR.e)rich([bad?bad[2]:PLR.e],x,y,'#ff8a7a');else if(ok>1||PLR.s&&PLR.s.on&&ok){const c=plCost();rich([ok+(ok>1?' poles':' pole'),...Object.entries(c).flatMap(([k,v])=>[' · '+v*ok,{i:k}])],x,y,'#e8f6ff')}};
  // shot down: it lies beside its foot, its module next to it
