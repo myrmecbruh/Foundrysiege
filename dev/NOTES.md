@@ -2,6 +2,11 @@
 
 Artifact slug fc47b8e4-19d6-4bed-af27-534911be4e1f. Bump the version in index.html (welcome card) on every publish. Standing approval to republish.
 
+## v3.63: liquid metal drips upwards
+- User, Dec 30: "Dropped liquid metal give me some options of it dripping upwards against gravity"; picked C, "Threads that snap", of four on Jan 1. The other three stay in models/liquid_metal/drip (drip.py a, b, d).
+- js/87-drip-data.js (loads late, about 0.9 MB as gzip) is a 4 s loop of 96 whole meshes, about 1,100 triangles each; lqFrame (js/87-liquid.js) picks the frame. Heaps share 8 moments, so at most 8 draw calls. Beyond LQD.D (45 m, half on phones, less with automatic quality) the still heap of v1.96 is drawn.
+- A new loop: python3 drip.py c <folder>, then pack.py <folder> c js/87-drip-data.js. film.js films it. Test: node dev/liquid-test.js .
+
 ## v3.24: smoother start
 - User (PC): "drops under 30 a lot in the start then seems to level out". Cause: 55 sets of pictures (about 190 pictures, most 2048) went to the card whole, up to 22 ms each, in the first 15 s; and autoStep waited for all of them.
 - txUp(bitmap, unit) (js/32-textured.js) uploads 2 MB a frame; use it for every picture that loads during play. Sets nobody asked for start half a second apart (TXL.nap); wanted ones still at once. autoStep no longer waits for TXL.n or flights.
@@ -1601,3 +1606,17 @@ Picked by the user from old, current and touch-up side by side. models/welder/sc
 - HAM_CORN and HAM_HINGE must match gear.py (CORN) and what game.py prints as "RES hinges". Every part is drawn by txPut; new letters go in HAM_GEAR, which the space part needs too (js/99-mothership.js keys).
 - Down, the shoes hang .45 m lower than the Anvil's floor and the rods give way on the ground (hamLeg, sink).
 - round3.py finish(): the exact cutter sometimes leaves the cutting block in place. It is now also caught when the block hangs below the hull.
+
+## Power connectors on the Anvil's corners (v3.64)
+- [gospel] (user, Dec 28): "power connectors on each corner of Anvil"; picked look A, the insulator post (Jan 1): "but only extends up when connected, otherwise retracts inside"; no lids, its own cap plugs the hole (card, Jan 1). [slop]: speed (1.1 s), the door sound.
+- js/83-hqplug.js draws base and post on the four corners (one mesh set, mirrored) and moves HPL.t (0 sunk, 1 up). A loaded game starts with the right ones up. Looks only, nothing saved or synced: every player works it out from the cables.
+- js/82-cables.js: a cable of the HQ starts at the corner on the side it goes to (hqCorner), at one of eight sockets (hqPlug), and rides up with the post. HQ_PLUG holds the places. Reach is still measured from the middle of the HQ.
+- The post sinks into the solid end blocks of the hull, not into the bay. In the opening they are down (mshAnvil).
+- Model and bake: models/hqplug. anvil_live.py there rebuilds the Anvil in Blender as the game draws it.
+- Test: node dev/cable-tree-test.js . [picture prefix] (pictures 5 to 7).
+
+## v3.65: the combat visor drops over your eyes
+- [gospel] (user, Jan 1): "combat visor drops on automatically when engaging enemies in combat, with visuals (glass dropping down over eyes, red lights on zapper)"; look A, drop plate, picked on a card. [slop]: it comes with the Rangefinder; what counts as a fight; the sounds (old ones, faster).
+- js/99-visor.js, its header explains it. Nine pictures tx/visor1-9.webp, drawn on their own canvas #vis between the world and the HUD, only when something changes. models/visor: visor.py (kit), looks.py (A, B and C), frames.sh. The lip rests on the toolbar (vsLip).
+- ZP.red turns the Zapper's lights red (43-zapper.js). Test: node dev/visor-test.js . [picture prefix]
+- Not live: js/99-moods.js, looks for what enemies do (healing, dodging, retreating, pack, armour), shown to the user, who wants something changed. The shader in 34-enemies.js can already draw them (iE, FOE.e); nothing sets it. Pictures: dev/moods-shots.js, after adding the script to index.html.
