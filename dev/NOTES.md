@@ -1556,3 +1556,11 @@ Picked by the user from old, current and touch-up side by side. models/welder/sc
 - js/99-tier3.js: T3[k].legs is the leg plan (T3_L Golem, T3_LT Tinker: links, feet, step, print); t3Feet and t3Leg take it. The Tinker has a third link (e) and steps with crosswise pairs. Its ring turns while the module under it works. Data js/99-tier3c-data.js, pictures tx/tier3v_*, letter V of run_all.py (1024 px).
 - "Works 3 times faster": CWT.tinker.x, used by cwX in frameUpd (stand-in frames, b.dr), bkHeal and bkGun. On its one-block deck only the Mender gains from it today (15 health a second).
 - Shadows of the Golem and Tinker (tx/fx_shade_*): the dark dots of their feet were painted out after the bake, because the feet move and the picture does not. Do it again after a new bake.
+
+## v3.XX: drone wrecks
+- User (Dec 31): "What happens when drones die? I think i want them to be fixable wrecks like frames"; card (Jan 1): "Tow it home first: another drone drags the wreck to the Anvil, where it is repaired for half its parts. Slower, but you never go out yourself." Everything else is [slop] and listed at the top of js/99-drone-wrecks.js.
+- CW.W is the list of wrecks. A dead drone goes there from cwStep through cwWreck (99-crew.js). Job 'tow' (wkTow) in cwJob; d._tow = the wreck on its hose, cwT then gives half the speed. wkPull lets the wreck follow the crumbs of its tower's way. wkMend repairs beside the HQ.
+- Drawing: a wreck is drawn by its kind's own CW_DR as a drone without charge; while that runs, txPut is swapped for one that puts soot on everything (lampS 10 and up, the shader's damage). cwRide tilts it. A NEW KIND needs nothing, except by (and cart) in its table, for the length of the hose.
+- The claw that pulls: cwTowAt picks the mount that looks most at the wreck; t3Claws and lgTail send that one there.
+- Saved as SV_W.cww; co-op NT_W.cww (wkNet): while towed only the place where it began is sent, the guest drags it along itself.
+- Test: node dev/drone-wrecks-test.js . [picture prefix] [kinds]
