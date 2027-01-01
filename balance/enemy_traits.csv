@@ -19,6 +19,7 @@ Avoiding turrets,0.2,,,,,,,,,Walks around their range
 Hunting you,0.14,,,,,,,,24,
 Dodging,0.4,,,,,,,,,Sidesteps shots; lightning always hits
 Climbing,0.35,,,,,,,,,Goes over walls and cliffs; the higher the slower
+Retreating,0.3,,,,,,,,,Turns back when badly hurt; home again it returns its Threat and reports
 Extra segment,0.19,13.5,-5,,,,,,,Can grow several
 Extra head,0.34,,-3,6.4,,,,,,Can grow several
 Extra limb,0.3,,,4.8,0.343,,,,,Can grow several

@@ -29,3 +29,8 @@ Savings for a raid,25,%,Part of its savings a fabricator adds to a raid
 Savings for guards,30,%,Part of its savings spent each time it sends guards
 Neighbours send,33,%,Part of their savings neighbours spend when a fabricator is attacked
 Weight of what killed them,200,%,How much outlasting your weapons counts next to the damage they do
+Worth of the Anvil,100,points,What damage to it counts when a fabricator judges a design
+Worth of a drone,50,points,
+Worth of a building,25,points,Power counts half more; belts half; walls little
+Worth of you,10,points,
+Worth of getting close,20,points,

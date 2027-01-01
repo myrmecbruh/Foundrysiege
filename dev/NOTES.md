@@ -1568,3 +1568,8 @@ Picked by the user from old, current and touch-up side by side. models/welder/sc
 - On paper: 2 families at 12 Threat, 5 at 100, 12 at 400, 19 at 1000; after 14 raids 1.4 to 1.6 times the fire per Threat. Against guns they mostly get bigger, sometimes plated. A body takes 0.12 s and 0.4 MB.
 - Levels: evAmt, evLv, evMean in js/85-evolve.js; in the raid messages and the Rangefinder. Packs are left out of the messages on purpose.
 - To try numbers: node dev/evolve-lab.js . gun 24 6 30 "EV.kill=1".
+
+## v3.60: what the Tide values
+- [gospel] (card, Jan 1): the user's ranking, Anvil 100, drones 50, buildings 25, you 10, closeness 20; five rows in balance/enemy_rules.csv, in the code EVW as multiples of a building. Assists (15) wait for the radar ping. An end counts as 25 damage more for a building, 50 for a drone [slop].
+- Enemies still only hurt drones they touch; none goes looking for them yet.
+- Retreating [gospel] (card, Jan 1): gene 22, flee; js/99-flee.js, its header explains it. Row "Retreating" in the traits sheet. It walks back along its own marks, so walls built since may shut the way: then it fights on. Test: node dev/flee-test.js .
