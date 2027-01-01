@@ -26,7 +26,7 @@ function svNewB(d){if(!DEF[d.t])return null;const b=mk(d.t,d.x,d.y,d.d),o=svDec(
 const svBits=a=>{let s='';for(let i=0;i<a.length;i+=8){let c=0;for(let j=0;j<8;j++)if(a[i+j])c|=1<<j;s+=String.fromCharCode(c)}return btoa(s)},svUnbits=(s,a)=>{const r=atob(s);for(let i=0;i<a.length;i++)a[i]=r.charCodeAt(i>>3)>>(i&7)&1;return a};
 // ---- the whole game ----
 const SV_W={mapSeed:[()=>mapSeed,v=>mapSeed=v],seed:[()=>seed,v=>seed=v],time:[()=>time,v=>time=v],hour:[()=>grsHour(),v=>grsSetHour(v)],inv:[()=>inv,v=>inv=v],deliv:[()=>deliv,v=>deliv=v],tier:[()=>tier,v=>tier=v],pollution:[()=>pollution,v=>pollution=v],
- waveN:[()=>waveN,v=>waveN=v],waveT:[()=>waveT,v=>waveT=v],warned:[()=>warned,v=>warned=v],kills:[()=>kills,v=>kills=v],hqBurn:[()=>hqBurn,v=>hqBurn=v],hqF:[()=>hqF,v=>hqF=v],wbQ:[()=>wbQ,v=>wbQ=v.filter(k=>WB[k])],wbP:[()=>wbP,v=>wbP=v],beltHalf:[()=>beltHalf,v=>beltHalf=v],
+ waveN:[()=>waveN,v=>waveN=v],waveT:[()=>waveT,v=>waveT=v],warned:[()=>warned,v=>warned=v],kills:[()=>kills,v=>kills=v],hqBurn:[()=>hqBurn,v=>hqBurn=v],hqF:[()=>hqF,v=>hqF=v],wbQ:[()=>wbQ,v=>wbQ=v.filter(k=>WB[k])],wbP:[()=>wbP,v=>wbP=v],wbO:[()=>wbO,v=>{if(v&&v.a&&v.b&&v.t)wbO=v}],beltHalf:[()=>beltHalf,v=>beltHalf=v],
  spawnQ:[()=>spawnQ,v=>spawnQ=v],plan:[()=>plan,v=>plan=v&&v.filter(Boolean)],raidThreat:[()=>TH.raid,v=>TH.raid=v||0],ev:[()=>1,()=>{}]}; // the first two of these point at fabricators
 // what one player has: place, health, backpack, tutorial progress
 const svPlayer=()=>{const t=svEnc(TUT);delete t.seed;delete t.html;delete t.shown;return{id:'p1',P:svEnc(P),pack:svEnc(pack),tut:t}};

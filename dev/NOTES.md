@@ -2,6 +2,14 @@
 
 Artifact slug fc47b8e4-19d6-4bed-af27-534911be4e1f. Bump the version in index.html (welcome card) on every publish. Standing approval to republish.
 
+## v3.69: one order for each part
+[gospel] (user, Jan 1): "for all part requests, place one order". The HQ's bench and a drone's press both made the part a ghost lacked.
+- wbO (js/30-workbench.js) keeps which crafts in wbQ ghosts ordered (automatic queue, C, "Craft its parts"). wbTrim() compares them four times a second with wbNeed(): what ghosts lack, less what drones make or carry, heaps, and storage parts a drone can reach. Too many: dropped. Missing again (the drone was lost): back, never more than was ordered.
+- Crafts picked by hand, blueprint and tutorial orders are never dropped. The craft under way is finished.
+- A drone's press or drawer skips what the bench makes in any case (wbSure) and makes no more than all ghosts lack.
+- New code that orders parts for ghosts: wbOrder(c, what), not wbQ.push. Co-op: 'q+' carries a flag for it. Saved as wbO.
+- Test: dev/one-order-test.js.
+
 ## v3.68: tricone bits on the drills
 - [gospel] (user, Dec 28): "replace with those real tricone drill heads"; (Jan 1): "Drill head C with round studs like B".
 - js/68-tricone.js (drillDepth and drillPose moved here from 68-stilts.js), 68-tricone-data.js, tx/tricone_*; art and how to bake it: models/tricone/README.md. The housing is still drill0; drill1 and drill2 in 31-textured-data.js (the old shaft core and screw) are no longer drawn.
@@ -1425,7 +1433,7 @@ Picked by the user from old, current and touch-up side by side. models/welder/sc
 
 ## Small playtest fixes (v3.26)
 [gospel] (user, Dec 30), from the playtest of v3.25.
-- Automatic build queue (wbAuto, js/30-workbench.js): "Automatic but slow". A new ghost queues what all ghosts still lack; no limit on the queue; the bench is no faster. Clear stays cleared until the next new ghost. C still queues by hand. Parts already queued are made even if a factory delivers them first.
+- Automatic build queue (wbAuto, js/30-workbench.js): "Automatic but slow". A new ghost queues what all ghosts still lack; no limit on the queue; the bench is no faster. Clear stays cleared until the next new ghost. C still queues by hand. Since v3.69 a part that arrives another way is dropped from the queue.
 - Number keys: 1 belts, 2 build menu, 3 blueprints, 4 frame, 5 wall, 6 router, 7 junction, 8 pipe, 9 belt motor, 0 structures. The wheel goes along the bar, with the belt row in its place.
 - Minimap: 99-territory.js and 99-endings.js left the canvas in screen coordinates for whatever drew after them, the drones. A wrapper of minimap() that changes the transform has to restore it.
 - beltBack (js/03-buildings.js): items on a belt, router or junction are given back by remove(). Whoever swaps one piece for another sets it.it to null first.

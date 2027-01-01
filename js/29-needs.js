@@ -7,7 +7,7 @@ function ghostNeeds(){const need={};let n=0;for(const b of blds){if(b.dead)conti
  for(const d of CW.L)if(d.mods)for(const m of d.mods)if(m.ghost&&!m.paid){n++;const c=modOwed(m);for(const i in c)need[i]=(need[i]||0)+c[i]}return{need,n}}
 const needsEl=(()=>{const e=document.createElement('div');e.id='needs';document.body.appendChild(e);return e})();
 let needsHTML='',needsMin=false,wasNear=null;try{needsMin=localStorage.getItem('fs-needs')==='min'}catch(e){}
-function craftMissing(){const{need,n}=ghostNeeds();if(!n){toast('No ghosts waiting for parts',1);return}queueFor(need);needsHTML=''}
+function craftMissing(){const{need,n}=ghostNeeds();if(!n){toast('No ghosts waiting for parts',1);return}wbOrder(wbNeed(),'');needsHTML=''}
 // G: take what the ghosts still need from HQ stock into the backpack 
 function packThem(){if(!nearHQ()){toast('Get within '+HQ_REACH+' m of the HQ to pack parts',1);return}
  if(ghostNeeds().n)hqAction('tkg');else toast('No ghosts waiting for parts',1);needsHTML=''}
