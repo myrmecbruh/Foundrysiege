@@ -22,7 +22,7 @@ def sel_():
 sel_(); bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.uv.smart_project(angle_limit=float(opt.get('ang', 60))*D2R, island_margin=.001, correct_aspect=False, scale_to_bounds=False); bpy.ops.uv.select_all(action='SELECT'); bpy.ops.uv.average_islands_scale(); bpy.ops.object.mode_set(mode='OBJECT')
 for k, o in zip(KEEP, obs):       # small=.4: the pieces for far away get less of the picture
     if k.endswith(('far', 'f')) and 'small' in opt: u_ = o.data.uv_layers[0].uv; a_ = np.empty(len(u_)*2, np.float32); u_.foreach_get('vector', a_); u_.foreach_set('vector', a_*float(opt['small']))
-sel_(); bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.uv.select_all(action='SELECT'); bpy.ops.uv.pack_islands(rotate=True, margin=float(opt.get('mar', .002))); bpy.ops.object.mode_set(mode='OBJECT')
+sel_(); bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.uv.select_all(action='SELECT'); bpy.ops.uv.pack_islands(rotate=True, margin_method=opt.get('mm', 'SCALED'), margin=float(opt.get('mar', .002))); bpy.ops.object.mode_set(mode='OBJECT')
 ar = ua = 0; out = {}
 for k, o in zip(KEEP, obs):
     me = o.data; cn = me.corner_normals; uv = me.uv_layers[0].data; X = np.empty((len(me.loops), 9), np.float32); li = [i for i, q in enumerate(ML) if q == LAMP][0]; lp = np.zeros(len(me.loops)); [lp.__setitem__(slice(p.loop_start, p.loop_start+p.loop_total), float(p.material_index == li)) for p in me.polygons]
