@@ -16,15 +16,15 @@ function wkState(w){if(w.hm){if(w.pd)return'being repaired, '+Math.floor(w.p*100
 // ---------- towing ----------
 const wkArm=d=>typeof bkArm==='function'&&bkArm(d)&&d.mg>0,wkFree=(o,w)=>!o.ord&&!o.rk&&!o.ld&&o.e>=.35&&!o._fl&&(!o._j||o._j.t==='park')&&(wkArm(o)||cwSafe(w.x,w.z));
 function wkPick(d){let b=null,bs=1e9;for(const w of CW.W){if(w.hm||CW.L.some(o=>o!==d&&o._j&&o._j.w===w)||!(wkArm(d)||cwSafe(w.x,w.z)))continue;const s=Math.hypot(w.x-d.x,w.z-d.z);if(s>=bs||CW.L.some(o=>o!==d&&wkFree(o,w)&&Math.hypot(w.x-o.x,w.z-o.z)<s-1)||cwReach(w,cwPt(w))!==1)continue;bs=s;b=w}return b}
-const wkOff=d=>{const w=d._tow;d._tow=null;if(w){w.by=0;w._tr=null}};
+const wkLoose=d=>{const w=d._tow;d._tow=null;if(w){w.by=0;w._tr=null;w._sl=undefined}};
 // the wreck follows d at the end of its hose
 function wkPull(w,d){let T=w._tr;const e=T&&T[T.length-1];if(!e||Math.hypot(d.x-e[0],d.z-e[1])>3)T=w._tr=[[w.x,w.z,w.l],[d.x,d.z,d.l]];else if(Math.hypot(d.x-e[0],d.z-e[1])>.08)T.push([d.x,d.z,d.l]);
- let left=wkLen(d)+wkLen(w)+.5,a=[d.x,d.z,d.l];for(let i=T.length-1;i>=0;i--){const b=T[i],l=Math.hypot(a[0]-b[0],a[1]-b[1]);if(l>=left){const t=left/l,x=a[0]+(b[0]-a[0])*t,z=a[1]+(b[1]-a[1])*t,m=Math.hypot(x-w.x,z-w.z),q=Math.atan2(d.z-z,d.x-x)-w.h;w.x=x;w.z=z;w.l=b[2];w.h+=Math.atan2(Math.sin(q),Math.cos(q))*Math.min(1,m*1.3);T.splice(0,i);return}left-=l;a=b}}
+ const L0=wkLen(d)+wkLen(w)+.5;w._sl=Math.max(L0,Math.min(w._sl??9,Math.hypot(d.x-w.x,d.z-w.z)+.01)-.02)/* reeled in */;let left=w._sl,a=[d.x,d.z,d.l];for(let i=T.length-1;i>=0;i--){const b=T[i],l=Math.hypot(a[0]-b[0],a[1]-b[1]);if(l>=left){const t=left/l,x=a[0]+(b[0]-a[0])*t,z=a[1]+(b[1]-a[1])*t,m=Math.hypot(x-w.x,z-w.z),q=Math.atan2(d.z-z,d.x-x)-w.h;w.x=x;w.z=z;w.l=b[2];w.h+=Math.atan2(Math.sin(q),Math.cos(q))*Math.min(1,m*1.3);T.splice(0,i);return}left-=l;a=b}}
 function wkTow(d,j,dt){const w=j.w,n=cwNm(w);if(!CW.W.includes(w)||w.hm||!(wkArm(d)||cwSafe(d.x,d.z)&&cwSafe(w.x,w.z))){cwEnd(d);return}
  if(!d._tow){d._s='driving to the wreck of '+n;if(Math.hypot(d.x-w.x,d.z-w.z)>2.4||Math.abs(STH*(d.l-w.l))>CW.lift){const g=cwGo(d,cwBy(cwPt(w),2),w.x,w.z,w);if(g===1){if(cwDrive(d,dt)){d._p=null;d._gk=null;d._ld=0}}else if(!g){w._cw={t:time,w:'No way there for a drone'};cwEnd(d)}return}
   d.v=0;d._rch=time+.2;if((d._ld=(d._ld||0)+dt)<.5)return;d._ld=0;cwStop(d);d._tow=w;w.by=d.id;w.ax=w.x;w.az=w.z;w.ah=w.h;w._tr=null;if(Math.hypot(d.x-P.x,d.z-P.z)<40)snd('p_item',{at:[w.x,STH*w.l+.5,w.z],rate:.7});return}
  d._s='towing '+n+' to the HQ';const by=cwBy(cwHQ(),2.6),g=cwGo(d,(x,y,l)=>by(x,y,l)&&!l&&cwG(x,y)===1&&!CW.W.some(o=>o.hm&&Math.hypot(o.x-(x+.5)*S,o.z-(y+.5)*S)<2),hq.cx*S,hq.cy*S,'tow');
- if(g===1&&!cwDrive(d,dt))return;if(!g){w._cw={t:time,w:'No way from there to the HQ for a drone'};cwEnd(d);d._w=2;return}w.hm=1;w.l=0;wkOff(d);cwEnd(d)}
+ if(g===1&&!cwDrive(d,dt))return;if(!g){w._cw={t:time,w:'No way from there to the HQ for a drone'};cwEnd(d);d._w=2;return}w.hm=1;w.l=0;wkLoose(d);cwEnd(d)}
 // ---------- repair ----------
 function wkMend(w,dt){if(!w.pd){if(CW.L.length>=CW.max||Object.keys(wkLack(w)).length)return;const n=wkNeed(w);for(const k in n)inv[k]-=n[k];w.pd=1;w.p=0}
  w.p+=dt/Math.max(1,(CWT[w.k].rec||{}).tm||5);if(w.p<1)return;CW.W.splice(CW.W.indexOf(w),1);const d=cwDress({id:w.id,k:w.k,x:w.x,z:w.z,l:0,h:w.h,e:WKD.e,hp:1,ld:null,ord:null,mods:w.mods,mg:w.mg||0});for(const k of['pri','pr','bc'])if(w[k])d[k]=w[k];d.hp=d.mhp;d._cap=bkCap(d);d._idle=1;CW.L.push(d);toast(cwNm(d)+' is repaired');snd('c_frame',{at:[d.x,.6,d.z]})}
