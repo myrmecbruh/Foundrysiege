@@ -38,7 +38,7 @@ Giant extra price,0.4,power,How much faster
 Cheapest enemy,0.3,Threat,No enemy costs less than this
 Results fade by half,15,minutes,How long fabricators remember what worked
 Experiments,25,%,Share of a raid's Threat spent on trying new things
-Designs in a raid,6,designs,Shared by all fabricators that raid
+Designs in a raid,6,designs,How many kinds 100 Threat can feed; the number grows with the root of Threat
 Dearest design,40,%,Most of its share a fabricator may spend on one enemy
 Change chance,30,%,Chance that a trait changes in a new design
 Change size,14,%,How big such a change usually is
@@ -57,7 +57,8 @@ Savings at the start,6,Threat,What every fabricator out in the regions begins wi
 Savings gained,3,% of Threat,What each one puts by every 5 minutes
 Savings for a raid,25,%,Part of its savings a fabricator adds to a raid
 Savings for guards,30,%,Part of its savings spent each time it sends guards
-Neighbours send,33,%,Part of their savings neighbours spend when a fabricator is attacked`,
+Neighbours send,33,%,Part of their savings neighbours spend when a fabricator is attacked
+Weight of what killed them,200,%,How much outlasting your weapons counts next to the damage they do`,
  // column: [key, least, most]
  C:{'threat cost':['c',0,100],health:['hp',-1000,10000],'speed %':['v',-90,500],'bite damage':['b',-100,10000],'reach m':['r',0,20],'attack wait %':['w',-90,500],'gun damage blocked %':['gun',-300,95],'lightning blocked %':['arc',-300,95],'notices you further m':['see',0,500]},
  // setting: least, most, and where it goes
@@ -65,7 +66,7 @@ Neighbours send,33,%,Part of their savings neighbours spend when a fabricator is
   'results fade by half':[.5,1000,v=>EV.half=v*60],experiments:[0,90,v=>EV.lab=v/100],'designs in a raid':[2,20,v=>EV.kinds=v],'dearest design':[5,100,v=>EV.cap=v/100],'change chance':[0,100,v=>EV.mut=v/100],'change size':[0,100,v=>EV.step=v/100],
   'saving chance':[0,100,v=>{if(SU.p)SU.p0=1;if(SU.p0)SU.p=v/100}],'saving starts after':[0,1000,v=>SU.from=v],'giant price at least':[1,50,v=>SU.n[0]=v],'giant price at most':[1,50,v=>SU.n[1]=Math.max(SU.n[0],v)],
   'dodge length':[.05,2,v=>DG.t=v],'dodge speed':[0,60,v=>DG.v=v/2],'dodge reaction':[0,2,v=>DG.see=v],'dodge rest':[0,60,v=>DG.rest=v],'dodge rest saved':[0,60,v=>DG.quick=v],'climbing speed':[.1,40,v=>CLB.v=v],'climbing speed gained':[0,40,v=>CLB.g=v],
-  'savings at the start':[0,10000,v=>HO.h0=v],'savings gained':[0,100,v=>HO.r=v/100],'savings for a raid':[0,100,v=>HO.raid=v/100],'savings for guards':[0,100,v=>HO.guard=v/100],'neighbours send':[0,100,v=>HO.help=v/100]}};
+  'savings at the start':[0,10000,v=>HO.h0=v],'savings gained':[0,100,v=>HO.r=v/100],'savings for a raid':[0,100,v=>HO.raid=v/100],'savings for guards':[0,100,v=>HO.guard=v/100],'neighbours send':[0,100,v=>HO.help=v/100],'weight of what killed them':[0,1000,v=>EV.kill=v/100]}};
 const esKey=s=>String(s||'').trim().toLowerCase().replace(/\s+/g,' ');
 // Excel may save with ; or tabs, decimal commas, quotes and a mark at the front
 function esRows(s){s=s.replace(/^\uFEFF/,'').replace(/^sep=.*\r?\n/i,'');const h=s.split(/\r?\n/)[0],D=[';','\t',','].map(c=>[h.split(c).length,c]).sort((a,b)=>b[0]-a[0])[0][1],R=[];let r=[],c='',q=0;

@@ -1560,3 +1560,11 @@ Picked by the user from old, current and touch-up side by side. models/welder/sc
 - js/99-tier3.js: T3[k].legs is the leg plan (T3_L Golem, T3_LT Tinker: links, feet, step, print); t3Feet and t3Leg take it. The Tinker has a third link (e) and steps with crosswise pairs. Its ring turns while the module under it works. Data js/99-tier3c-data.js, pictures tx/tier3v_*, letter V of run_all.py (1024 px).
 - "Works 3 times faster": CWT.tinker.x, used by cwX in frameUpd (stand-in frames, b.dr), bkHeal and bkGun. On its one-block deck only the Mender gains from it today (15 health a second).
 - Shadows of the Golem and Tinker (tx/fx_shade_*): the dark dots of their feet were painted out after the bake, because the feet move and the picture does not. Do it again after a new bake.
+
+## v3.59: families that split, two memories, levels
+- [gospel] (user, Jan 1): no limit on families per fabricator, they split by themselves upon varied successes when the population allows; no fixed numbers, emergent systems; dual-channel evolution; everything evolves, no roles; traits smooth, shown as levels 1 to 6. The rest is [slop].
+- What killed us: every enemy counts the fire spent on it by weapon (evFire, shots that missed it too: gsMiss), a design keeps Threat lost and fire taken per weapon (o.K). evGuess favours designs whose like took more fire per Threat from the weapons that kill their like. The fixed bonus for plates against guns and spikes against arcs is GONE: don't bring it back, no trait is named as an answer anywhere. v.mem is no longer used.
+- Families: evPick gives each bit of Threat to the design that promises most, less the more its like already got. evRoom = how many fills there are: EV.kinds at 100 Threat, with the root of Threat. Mating is among the like (evMate), and small families get children too (c.p). q.w = part of the Threat, q.f = family; e.grp = the family of an enemy, packs keep to it.
+- On paper: 2 families at 12 Threat, 5 at 100, 12 at 400, 19 at 1000; after 14 raids 1.4 to 1.6 times the fire per Threat. Against guns they mostly get bigger, sometimes plated. A body takes 0.12 s and 0.4 MB.
+- Levels: evAmt, evLv, evMean in js/85-evolve.js; in the raid messages and the Rangefinder. Packs are left out of the messages on purpose.
+- To try numbers: node dev/evolve-lab.js . gun 24 6 30 "EV.kill=1".
