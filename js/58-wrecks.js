@@ -54,7 +54,8 @@ function wrBuild(w){if(w.src.t==='wall')return wallWreck(w);const b=w.src,P=[],E
  // modules: knocked loose, tumbled and dropped toward the ground; survivors (salvageable) less so
  (b.mods||[]).forEach((m,n)=>{if(m.ghost)return;const k=txName(m.k);if(!txOK(k))return;const A=wrModA(b,m);if(!A)return;const s=sd+n*131+17,c=m.vx.reduce((a,v)=>{const q=slotW(b,v);return a.map((t,i)=>t+q[i]/m.vx.length)},[0,0,0]),lo=Math.min(...m.vx.map(v=>v[2]));
   const DV=TXR.vao[k+V]?k+V:null,M=DV?wrTurn(s,.04,.2):m.ko?wrTurn(s,.2,.65):wrTurn(s,.08,.3),drop=lo*(m.ko?.75:.6)+.08+U,d=[(c[0]-cx)*(.15+.1*lo)+(hash(s+9)-.5)*.6,-drop,(c[2]-cz)*(.15+.1*lo)+(hash(s+13)-.5)*.6];
-  if(DV)P.push([DV,wrPose(A,M,c,d),2]);else{P.push([k+'0',wrPose(A,M,c,d),m.ko?1:.7]);if(TXM[k].m[1][1])P.push([k+'1',wrPose(A,M,c,d),m.ko?1:.7])}
+  if(k==='drill'&&txOK('tricone'))tcParts(txAdd(A,[1,1,TRC.IN]),0,(q,B)=>P.push([q,wrPose(B,M,c,d),2]));
+  if(DV)P.push([DV,wrPose(A,M,c,d),2]);else{P.push([k+'0',wrPose(A,M,c,d),m.ko?1:.7]);if(k!=='drill'&&TXM[k].m[1][1])P.push([k+'1',wrPose(A,M,c,d),m.ko?1:.7])}
   if(m.ko||hash(s+21)<.5)E.push([c[0]+d[0],Math.max(.3,c[1]+d[1]+.4),c[2]+d[2],.45])});
  if(!E.length)E.push([cx,.5,cz,.6]);E.sort((a,c)=>hash(a[0]*13+a[2])-hash(c[0]*13+c[2]));E.length=Math.min(E.length,2+Math.min(4,nx*ny/8|0));return{P,E}}
 // fire strength of a wreck over its life: blazing for ~40 s, dying to a smoulder by ~2 min, never quite out

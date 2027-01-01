@@ -13,6 +13,7 @@ LOOK = dict(
     A=dict(h=.9, rows=[[(.15, 1), (1.45, 8), (3.55, 15)], [(.85, 5), (2.2, 11), (3.55, 15)], [(1.7, 8), (2.6, 12), (3.55, 15)]], cone='steel', land='steel_e', L=4.05),
     B=dict(h=.5, rows=[[(.1, 1), (1.05, 6), (1.95, 10), (2.85, 13), (3.7, 16)], [(.55, 4), (1.5, 8), (2.4, 12), (3.7, 16)], [(.8, 5), (1.7, 9), (2.65, 13), (3.7, 16)]], cone='gun', land='dark', L=4.15),
     C=dict(h=.8, rows=[[(.1, 1), (1.3, 7), (2.45, 11), (3.6, 15)], [(.7, 5), (1.9, 10), (3.6, 15)], [(1.7, 9), (2.65, 12), (3.6, 15)]], cone='copper', land='copper_e', L=4.1))
+LOOK['D'] = dict(LOOK['B'], cone='copper', land='copper_e')      # the user's pick, Jan 1: C with the round studs of B
 
 
 def core(s): return .26+2.1*(1-(1-min(max(s, 0)/4.1, 1))**1.55)      # the cone's body without lands: a bulging cone, so that the rows can mesh
@@ -21,8 +22,8 @@ def core(s): return .26+2.1*(1-(1-min(max(s, 0)/4.1, 1))**1.55)      # the cone'
 def hi(k, s): return LOOK[k]['h']*(.8 if s > 3.4 else min(1, .5+.3*s))      # teeth are shorter at the nose, where the three cones meet, and on the gauge
 
 
-def cone(k, i):
-    o = LOOK[k]; b = B(); rows = o['rows'][i]; s0 = rows[0][0]; P = [(-.1, .12, o['land'])] if rows[0][1] == 1 else [(s0-.42, core(s0)*.45, o['land'])]; L = o['L']; w = .3 if k == 'B' else .34
+def cone(k, i, studs=True):
+    o = LOOK[k]; b = B(); rows = o['rows'][i]; s0 = rows[0][0]; P = [(-.1, .12, o['land'])] if rows[0][1] == 1 else [(s0-.42, core(s0)*.45, o['land'])]; L = o['L']; w = .3 if k in 'BD' else .34
     for s, n in rows:      # every row stands on its own land, with a groove on both sides for the neighbours' rows
         if n == 1: P += [(.0, .36, o['land']), (.25, .5, o['cone'])]; continue
         g = .24
@@ -30,8 +31,8 @@ def cone(k, i):
         P += [(s-w, core(s-w), o['land']), (s+w, core(s+w), o['cone'])]
         if s < 3.5: P += [(s+w+.1, core(s+w+.1)-g, o['cone'])]
     P = [p for j, p in enumerate(P) if j == 0 or p[0] > P[j-1][0]+.001]; P += [(L-.1, core(L)-.12, 'steel_e'), (L, core(L)-.3, 'dark'), (L+.02, 1.2, 'dark')]
-    b.lathe(P, o['cone'], 18, ax='z', a0=0)
-    for s, n in rows:
+    b.lathe(P if studs else [P[0]]+[(s, core(s)+.12, m) for s, m in ((.25, 'copper_e'), (1.05, 'copper'), (1.5, 'copper_e'), (2.0, 'copper'), (2.4, 'copper_e'), (2.95, 'copper'), (3.4, 'copper_e'))]+P[-3:], o['cone'], (18 if studs else 10) if k != 'D' else 14 if studs else 9, ax='z', a0=0)
+    for s, n in rows if studs else ():
         sl = math.atan2(core(s+.2)-core(s-.2), .4) if n > 1 else 0
         for q in range(n):
             t = B()      # built standing on z = 0: x round the cone, y along its axis, then leaned to the slope of the cone
@@ -52,9 +53,9 @@ def frust(t, lo, hi, m, top=None, cap=True):      # two loops joined, without a 
 def tooth(t, k, h, w):
     r4 = lambda x, y, z: [(-x, -y, z), (x, -y, z), (x, y, z), (-x, y, z)]
     if k == 'A': frust(t, r4(w/2, .38, 0), r4(w/2*.80, .36, h*.35), 'steel', cap=False); frust(t, r4(w/2*.80, .36, h*.35), r4(.075, .27, h), 'steel_e')
-    elif k == 'B':
-        r = min(.25, w*.5); R = lambda f, z: [(r*f*C_(72*j), r*f*S1(72*j), z) for j in range(5)]
-        frust(t, R(1, 0), R(1, h*.5), 'carb', cap=False); frust(t, R(1, h*.5), R(.55, h*.93), 'carb')
+    elif k in 'BD':
+        r = min(.27, w*.5); n, pr = (14, ((1, 0), (1, .4), (.93, .62), (.74, .82), (.42, .96))) if opt.get('hi') else (6, ((1, .1), (.98, .5), (.58, .94))); R = [[(r*f*C_(360/n*j), r*f*S1(360/n*j), z*h) for j in range(n)] for f, z in pr]      # hi=1: truly round, for pictures and for the normal map
+        for j, (p, q) in enumerate(zip(R, R[1:])): frust(t, p, q, 'carb', cap=j == len(R)-2)
     else:
         r = min(.29, w*.5); R = [(r*C_(60*j+30), r*S1(60*j+30), 0) for j in range(6)]; frust(t, R, [(x, y, h*.42) for x, y, _ in R], 'carb', cap=False)
         frust(t, [(x, y, h*.42) for x, y, _ in R], [(x*.24, y*.85, h) for x, y, _ in R], 'carb')
@@ -82,7 +83,7 @@ def sec(z, w, ro, ri, cham=.35, n=4):      # cross-section of a leg: outer side 
 
 
 def body(k):
-    o = LOOK[k]; b = B(); z0 = Z0[k]; L = o['L']; bc = V((NOSE+L*C_(J), z0+L*S1(J)))      # r, z of the middle of the cone's back
+    o = LOOK[k]; b = B(); z0 = Z0[k]; L = o['L']; k = 'C' if k == 'D' else k; bc = V((NOSE+L*C_(J), z0+L*S1(J)))      # r, z of the middle of the cone's back
     back = lambda z: bc.x+.10-(z-bc.y)*math.tan(J*D2R)      # the plane just behind the cone
     G = max(NOSE+s*C_(J)+(core(s)+o['h']*.78)*S1(J) for s in (3.55, 3.6, 3.7))+(.06 if k == 'B' else -.12); top = bc.y+core(L)*C_(J)+.05; T = top+.25
     o['G'], o['T'] = G, T
@@ -113,5 +114,21 @@ def body(k):
 
 
 FN = {f'{k}_b': (lambda k: lambda: body(k))(k) for k in LOOK}; FN.update({f'{k}_c{i}': (lambda k, i: lambda: cone(k, i))(k, i) for k in LOOK for i in range(3)})
-def all_(): pass
-CON['tri'] = all_; INFO['tri'] = {}; RIG['tri'] = lambda a, b, t: None
+FN['D_far'] = lambda: cone('D', 0, False)      # one cone without studs, for a drill far away
+
+
+def round_(me):      # the buttons are round: no crisp edges within them
+    E = {}
+    for p in me.polygons:
+        for e in p.edge_keys: E.setdefault(e, []).append(p.material_index == MI['carb'])
+    at = me.attributes.get('sharp_edge')
+    for e in me.edges:
+        q = E[tuple(sorted(e.vertices))]
+        if at and len(q) > 1 and all(q): at.data[e.index].value = False
+    return me
+
+
+if 'bake' in opt:      # the pick, one object a part, for tricone_bake.py
+    LAMP = 'hot'; GLOW = ('hot',); ITEMS = ['D_b', 'D_c0', 'D_c1', 'D_c2', 'D_far']
+    for i_ in ITEMS: CON[i_] = (lambda f: lambda: part('m', f()))(FN[i_]); RIG[i_] = lambda a, b, t: None
+else: CON['tri'] = lambda: None; INFO['tri'] = {}; RIG['tri'] = lambda a, b, t: None

@@ -2,15 +2,7 @@
 import time; from mathutils.bvhtree import BVHTree
 for c in list(TG.values())+[WL, FX, VM, ST]+list(COLS.values()): c.hide_render = True
 O_ = opt['out']; os.makedirs(O_, exist_ok=True); DO = opt.get('do', 'check,close').split(','); KS = opt.get('k', 'ABC'); GL = os.path.join(ROOT, 'modules/glb/'); MS = {}; SH = {}
-def mesh(n, b): me = bpy.data.meshes.new(n); [me.materials.append(M[q]) for q in ML]; b.bm.to_mesh(me); b.bm.free(); [setattr(f, 'use_smooth', True) for f in me.polygons]; me.set_sharp_from_angle(angle=38*D2R); return round_(me) if n[0] == 'B' else me
-def round_(me):      # the buttons are round: no crisp edges within them
-    E = {}
-    for p in me.polygons:
-        for e in p.edge_keys: E.setdefault(e, []).append(p.material_index == MI['carb'])
-    at = me.attributes['sharp_edge'].data
-    for e in me.edges:
-        if all(E[tuple(sorted(e.vertices))]) and len(E[tuple(sorted(e.vertices))]) > 1: at[e.index].value = False
-    return me
+def mesh(n, b): me = bpy.data.meshes.new(n); [me.materials.append(M[q]) for q in ML]; b.bm.to_mesh(me); b.bm.free(); [setattr(f, 'use_smooth', True) for f in me.polygons]; me.set_sharp_from_angle(angle=38*D2R); return round_(me) if n[0] in 'BD' else me
 for n, f in FN.items():
     if n[0] in KS: MS[n] = mesh(n, f())
 tri = lambda me: sum(len(p.vertices)-2 for p in me.polygons)

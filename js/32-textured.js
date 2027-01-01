@@ -153,10 +153,10 @@ function txMod(b,m,T){const k=txName(m.k);if(!txOK(k)||!txR(b,m))return;const[nx
   const lk=live&&!m.ko?txLook(b,m):null;if(lk)g=lk[0];
   const ls=m.ko?3:live&&mUnset(b,m)?(time*1.3)%1<.5?1:0/* nothing picked to make: slow yellow blink */:lk?lk[1]:on?2:WORK[m.k]?(pw?1:0):(m.k==='sw'?(swOK(b)?2:3):live&&m.k==='relay'?(!pw?(time*3+b.x*.37)%1<.5?3:0:b.npf>=.999?2:(time*.6+b.x*.37)%1<.5?1:0)/* green, slow yellow in a brownout, quick red without a link [gospel] (user, Dec 28) */:(pw||m.k==='store'||isArm(m))?m.k==='beacon'?bcOf(b)[2]:2:0);if(m.k==='beacon'&&live&&!m.ko&&pw)bcLight(A,b,g,1);const KA=m.ko&&TXR.vao[k+'A'];if(KA)txPut(k+'A',k==='gun'?puSmall(A):A,.85,.35+.25*Math.sin(T*6+m.vx[0][0]*3)*Math.sin(T*3.7+m.vx[0][1]),h,10.55);else if(PU.t[k]&&puDraw(b,m,T,[br,g,h,ls],live)){puTail(b,m,A,on);return}else txPut(k+'0',A,br,g,h,ls);
   if(k==='store'&&live&&!m.ko)stoShow(b,m,A); // what is in it: 70-fab.js
-  if(!KA&&TXM[k].m[1][1]){let B=txTurn(m,A,T);if(m.k==='fan')B=txSpin(A,1,[1,.67,1],m.ko?0:T*(pw?12:0));else if(m.k==='drill')B=drillPose(b,m,A,T,on,pw,[br,g,h,ls]);
+  if(!KA&&TXM[k].m[1][1]){let B=txTurn(m,A,T);if(m.k==='fan')B=txSpin(A,1,[1,.67,1],m.ko?0:T*(pw?12:0));else if(m.k==='drill')B=drillPose(b,m,A,T,on,pw,[br,g,h,ls]);/* draws its bit itself, 68-tricone.js */
    else if(m.k==='press')B=txAdd(A,[0,on?-.12-.12*Math.sin(T*6):-.2,0]);else if(m.k==='arm')B=txAdd(A,[on?.34*Math.sin(T*1.7):0,0,0]);
    else if(m.k==='gun'){const p=fr([cw[0],cw[1],cw[2]]),c=Math.cos(b.ang||0),s=Math.sin(b.ang||0),e=.94;B=[-s*e,0,c*e,c*e,0,s*e,0,e,0,0,0,0];const y=fr([cw[0],cw[1],cw[2]-.5])[1];B[9]=p[0]-B[0]-B[3];B[10]=y;B[11]=p[2]-B[2]-B[5];gunTilt(B,b,[br,g,h,ls])}
-   txPut(k+'1',B,br,g,h,ls)}
+   if(B)txPut(k+'1',B,br,g,h,ls)}else if(KA&&m.k==='drill')drillPose(b,m,A,T,false,false,[.85,.35,h,10.55]);
   if(live&&m.ko&&Math.random()<.04)burst(A[9]/S,A[11]/S,A[10]+.5,2,'spark',3);
   if(on&&m.k==='drill'&&(!b.up||m.ext>.9*m.dep)&&Math.random()<.06)burst((x0+cw[0])/S,(z0+cw[1])/S,b.up?b.up-m.ext:.2,2,'drill',3);if(on&&m.k==='furnace'&&Math.random()<.05)burst((x0+cw[0])/S,(z0+cw[1])/S,cw[2]+1.4+(b.up||0),1,'ember',2);
   if(on&&m.k==='gencore'&&!b.ghost)wfxChimney(m,[(x0+cw[0]),cw[2]+.9+(b.up||0),(z0+cw[1])]); // coal smoke: 58-wrecks.js
