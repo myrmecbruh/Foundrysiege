@@ -37,13 +37,13 @@ const _frameUpd=frameUpd;frameUpd=function(b,dt){const F=b.fx,saved=pf;const gat
  try{_frameUpd(b,dt)}finally{pf=saved}
  if(b.off||!F.power||!gate)return;const pw=b.npf??0;if(pw<=0)return;
  for(const m of F.work){if(m.k==='arm'&&!mRec(b,m))m.on=false;else if(m.k==='arm'){const r=mRec(b,m);let on=false;const fit=stN(b)-Object.values(r.in).reduce((a,v)=>a+v,0)+r.k<=F.cap;if(Object.keys(r.in).every(i=>(b.st[i]||0)>=r.in[i])&&(fit||!(b.st[r.out]>0))){const q=flUse(b,r,dt*m.mult*pw/r.tm);m.p+=q;on=q>0;if(m.p>=1){m.p=0;for(const i in r.in)stTake(b,i,r.in[i]);const c=F.cap;if(!fit)F.cap=1e9;/* inputs filled the storage: the first piece still gets out, or the arm would stop for good */stAdd(b,r.out,r.k);F.cap=c}}m.on=on;if(on){b.work=true;b.fpw+=MOD.arm.pow;b.fpol+=MOD.arm.pol}}
-  if(m.k==='repair'){const hurtM=b.mods.find(x=>!x.ghost&&x.hp!==undefined&&x.hp<modMax(x));let on=false;if((b.hp<b.mhp||hurtM)&&(b.st.fe||m.acc>0)){if(!(m.acc>0)&&stTake(b,'fe'))m.acc=25;const h=Math.min(5*dt*pw,m.acc);m.acc-=h;on=true;if(hurtM){hurtM.hp=Math.min(modMax(hurtM),hurtM.hp+h);if(hurtM.ko&&hurtM.hp>=modMax(hurtM)){hurtM.ko=0;frameCalc(b)}}else b.hp=Math.min(b.mhp,b.hp+h)}m.on=on;if(on){b.fpw+=1}}}};
+  if(m.k==='repair'){const hurtM=b.mods.find(x=>!x.ghost&&x.hp!==undefined&&x.hp<modMax(x));let on=false;if((b.hp<b.mhp||hurtM)&&(b.st.fe||m.acc>0)){if(!(m.acc>0)&&stTake(b,'fe'))m.acc=BAL.plate;const h=Math.min(BAL.mend*dt*pw,m.acc);m.acc-=h;on=true;if(hurtM){hurtM.hp=Math.min(modMax(hurtM),hurtM.hp+h);if(hurtM.ko&&hurtM.hp>=modMax(hurtM)){hurtM.ko=0;frameCalc(b)}}else b.hp=Math.min(b.mhp,b.hp+h)}m.on=on;if(on){b.fpw+=MOD.repair.pow}}}};
 // the old frameUpd pushed pf into modules via the global; drills etc. read it through pf, which now carries the frame's network power
 // ---------- power networks ----------
 // [gospel] (user, Dec 28): no power hookups. Cables run from the Anvil (HQ) or the nearest relay to the closest upper corner of every frame that needs power, so sources, relays and frames form a branching tree with the frames as its leaves.
 // Nodes: the HQ (reaches 34 m) and every relay (12 m, 24 with a power cell). They are joined by the shortest set of cables that reaches them all, never in a ring. Frames conduct nothing: each hangs on one relay or the HQ.
 // A frame is in reach when any part of its footprint is. A frame with a relay in it needs no cable of its own. Generators, sockets and batteries are leaves too: what they give flows up the same cable. Relays on drones reach frames without a cable.
-let pnets=[],pnetT=0;const RELAY_R=12,HQ_R=34,relR=m=>m&&m.up?RELAY_R*2:RELAY_R/* a power cell doubles a relay's reach, both ways: 98-upgrades.js */; // the HQ powers everything within 34 m, so the guaranteed starting nodes (~30 m) work without poles
+let pnets=[],pnetT=0;let RELAY_R=12,HQ_R=34;const relR=m=>m&&m.up?RELAY_R*2:RELAY_R/* a power cell doubles a relay's reach, both ways: 98-upgrades.js */; // the HQ powers everything within 34 m, so the guaranteed starting nodes (~30 m) work without poles
 let bkFrames=()=>[],bkSize=()=>1; // drones with modules, each as a stand-in frame: 99-backs-frame.js
 // modules that take power from the network or give it: a frame with one of them gets a cable, knocked out or not
 const PW_GIVE={gencore:1,turb:1,sock:1},pwNeeds=m=>!m.ghost&&!!(MOD[m.k].pow>0||PW_GIVE[m.k]||m.k==='battery'||m.k==='bed');
@@ -69,7 +69,7 @@ function buildNets(){const nodes=[{hq:1,p:[hq.cx*S,hq.cy*S]}],leaves=[];for(cons
 let pnLinks=[];
 function powerStep(dt,legacySup,legacyDem){pnetT-=dt;if(pnetT<=0){pnetT=.5;buildNets()}
  for(const b of[...blds,...bkFrames('net')])if(b.mods)b.npf=0;let hqNet=null;
- for(const N of pnets){let sup=N.hq?legacySup:0,dem=N.hq?legacyDem:0,cap=0;for(const b of N.frames){if(b.dead||!b.fx)continue;sup+=b.fsup||0;dem+=b.fpw||0;cap+=400*(b.fx.bat||0)}
+ for(const N of pnets){let sup=N.hq?legacySup:0,dem=N.hq?legacyDem:0,cap=0;for(const b of N.frames){if(b.dead||!b.fx)continue;sup+=b.fsup||0;dem+=b.fpw||0;cap+=BAL.bat*(b.fx.bat||0)}
   let stored=0;for(const b of N.frames)stored+=b.batE||0;let npf=sup>0||stored>0?1:0; // a network with nothing to draw on is dead, even when idle
   if(dem>sup){const need=(dem-sup)*dt;if(stored>=need){stored-=need}else{npf=dem>0?Math.min(1,(sup+stored/dt)/dem):1;stored=0}}else stored=Math.min(cap,stored+(sup-dem)*dt);
   // spread the charge back over the network's batteries

@@ -1,0 +1,477 @@
+Group,Thing,Stat,Value,Unit,Built-in
+Player,You,Health,100,,100
+Player,You,Healing,8,health/s,8
+Player,You,Heals after,4,s without a hit,4
+Player,You,Back after going down,6,s,6
+Player,You,Walking speed,7,m/s,7
+Player,You,Running speed,12,m/s,12
+Player,You,Jump,7.5,m/s upwards,7.5
+Player,Zapper,Damage,8,a hit,8
+Player,Zapper,Time between hits,0.17,s,0.17
+Player,Zapper,Hits for one ore,3,,3
+Anvil,Anvil,Health,3000,,3000
+Anvil,Anvil,Smelting,15,ore/min,15
+Anvil,Anvil,Power,30,MW,30
+Anvil,Anvil,Extra power from coal,75,MW,75
+Anvil,Anvil,One coal lasts,4,s,4
+Anvil,Anvil,Power range,34,m,34
+Anvil,Tier 2 goal,Cost,300 Rod + 200 Gear + 100 Motor,items,300 Rod + 200 Gear + 100 Motor
+Anvil,Tier 3 goal,Cost,400 Motor + 600 Circuit,items,400 Motor + 600 Circuit
+Anvil,Anvil guns,Damage,16,a shot,16
+Anvil,Anvil guns,Reach,28,m,28
+Anvil,Anvil guns,Time between shots,0.5,s,0.5
+Anvil,Anvil guns,Turning speed,0.7958,turns/s,0.7958
+Anvil,Anvil guns,Shot speed,75,m/s,75
+Module,Input port,Cost,2 Iron plate,items,2 Iron plate
+Module,Input port,Health,40,,40
+Module,Input port,Tier,1,1 to 3,1
+Module,Output port,Cost,2 Iron plate,items,2 Iron plate
+Module,Output port,Health,40,,40
+Module,Output port,Tier,1,1 to 3,1
+Module,Storage bay,Cost,4 Iron plate,items,4 Iron plate
+Module,Storage bay,Health,160,,160
+Module,Storage bay,Tier,1,1 to 3,1
+Module,Storage bay,Extra storage,200,items,200
+Module,Armour,Cost,2 Armour plate,items,2 Armour plate
+Module,Armour,Health,200,,200
+Module,Armour,Tier,1,1 to 3,1
+Module,Drill head,Cost,1 Motor + 2 Gear + 2 Iron plate,items,1 Motor + 2 Gear + 2 Iron plate
+Module,Drill head,Health,160,,160
+Module,Drill head,Power use,8,MW,8
+Module,Drill head,Smoke and Threat,1,,1
+Module,Drill head,Tier,1,1 to 3,1
+Module,Drill head,Speed,30,ore/min,30
+Module,Drill head,Speed with a fitted heavy motor,2,times,2
+Module,Furnace,Cost,6 Iron plate + 2 Armour plate,items,6 Iron plate + 2 Armour plate
+Module,Furnace,Health,320,,320
+Module,Furnace,Power use,10,MW,10
+Module,Furnace,Smoke and Threat,2,,2
+Module,Furnace,Tier,1,1 to 3,1
+Module,Furnace,Plates,15,ore/min,15
+Module,Press,Cost,1 Motor + 4 Iron plate,items,1 Motor + 4 Iron plate
+Module,Press,Health,160,,160
+Module,Press,Power use,6,MW,6
+Module,Press,Smoke and Threat,1,,1
+Module,Press,Tier,1,1 to 3,1
+Module,Press,Speed with a fitted heavy motor,2,times,2
+Module,Drawer,Cost,1 Motor + 2 Iron plate,items,1 Motor + 2 Iron plate
+Module,Drawer,Health,120,,120
+Module,Drawer,Power use,4,MW,4
+Module,Drawer,Tier,1,1 to 3,1
+Module,Drawer,Copper used,30,plates/min,30
+Module,Drawer,Wire from one plate,2,,2
+Module,Drawer,Speed with a fitted heavy motor,2,times,2
+Module,Fan,Cost,1 Motor + 2 Iron plate,items,1 Motor + 2 Iron plate
+Module,Fan,Health,160,,160
+Module,Fan,Power use,2,MW,2
+Module,Fan,Tier,1,1 to 3,1
+Module,Gun mount,Cost,1 Motor + 2 Gear + 2 Armour plate,items,1 Motor + 2 Gear + 2 Armour plate
+Module,Gun mount,Health,160,,160
+Module,Gun mount,Power use,4,MW,4
+Module,Gun mount,Tier,1,1 to 3,1
+Module,Gun mount,Damage,50,a shot,50
+Module,Gun mount,Reach,30,m,30
+Module,Gun mount,Time between shots,0.4,s,0.4
+Module,Gun mount,Turning speed,0.9549,turns/s,0.9549
+Module,Gun mount,Shot speed,75,m/s,75
+Module,Gun mount,Speed with nitrogen,1.5,times,1.5
+Module,Generator core,Cost,1 Motor + 4 Wire + 4 Armour plate,items,1 Motor + 4 Wire + 4 Armour plate
+Module,Generator core,Health,240,,240
+Module,Generator core,Smoke and Threat,5,,5
+Module,Generator core,Tier,1,1 to 3,1
+Module,Generator core,Power,40,MW,40
+Module,Generator core,One coal lasts,4,s,4
+Module,Generator core,Power from an ember core,120,MW,120
+Module,Speed motor,Cost,1 Motor + 2 Wire,items,1 Motor + 2 Wire
+Module,Speed motor,Health,80,,80
+Module,Speed motor,Power use,5,MW,5
+Module,Speed motor,Tier,2,1 to 3,2
+Module,Speed motor,Speed of the module it touches,1.5,times,1.5
+Module,Assembler arm,Cost,2 Motor + 1 Circuit,items,2 Motor + 1 Circuit
+Module,Assembler arm,Health,400,,400
+Module,Assembler arm,Power use,12,MW,12
+Module,Assembler arm,Smoke and Threat,3,,3
+Module,Assembler arm,Tier,1,1 to 3,1
+Module,Assembler arm,Speed with a fitted processor,2,times,2
+Module,Power relay,Cost,3 Wire + 1 Rod,items,3 Wire + 1 Rod
+Module,Power relay,Health,40,,40
+Module,Power relay,Tier,1,1 to 3,1
+Module,Power relay,Reach,12,m,12
+Module,Small Battery,Cost,2 Wire + 4 Iron plate,items,2 Wire + 4 Iron plate
+Module,Small Battery,Health,40,,40
+Module,Small Battery,Tier,2,1 to 3,2
+Module,Small Battery,Stores,400,MJ,400
+Module,Switch,Cost,2 Wire + 1 Iron plate,items,2 Wire + 1 Iron plate
+Module,Switch,Health,40,,40
+Module,Switch,Tier,2,1 to 3,2
+Module,Mender,Cost,1 Gear + 2 Wire + 2 Iron plate,items,1 Gear + 2 Wire + 2 Iron plate
+Module,Mender,Health,40,,40
+Module,Mender,Power use,1,MW,1
+Module,Mender,Tier,2,1 to 3,2
+Module,Mender,Healing,5,health/s,5
+Module,Mender,One iron plate heals,25,health,25
+Module,Beacon,Cost,1 Wire + 1 Iron plate,items,1 Wire + 1 Iron plate
+Module,Beacon,Health,40,,40
+Module,Beacon,Power use,0.5,MW,0.5
+Module,Beacon,Tier,1,1 to 3,1
+Module,Arc emitter,Cost,1 Motor + 10 Wire + 5 Circuit,items,1 Motor + 10 Wire + 5 Circuit
+Module,Arc emitter,Health,320,,320
+Module,Arc emitter,Power use,20,MW,20
+Module,Arc emitter,Tier,2,1 to 3,2
+Module,Arc emitter,Enemies hit at once,5,,5
+Module,Arc emitter,Damage,60,a shot,60
+Module,Arc emitter,Reach,20,m,20
+Module,Arc emitter,Time between shots,1.2,s,1.2
+Module,Air filter,Cost,2 Motor + 6 Iron plate + 3 Circuit,items,2 Motor + 6 Iron plate + 3 Circuit
+Module,Air filter,Health,480,,480
+Module,Air filter,Power use,10,MW,10
+Module,Air filter,Tier,2,1 to 3,2
+Module,Air filter,Cleaning,8,,8
+Module,Uplink dish,Cost,6 Frame kit + 10 Motor + 100 Circuit + 30 Armour plate,items,6 Frame kit + 10 Motor + 100 Circuit + 30 Armour plate
+Module,Uplink dish,Health,640,,640
+Module,Uplink dish,Power use,50,MW,50
+Module,Uplink dish,Tier,3,1 to 3,3
+Module,Pipe port,Cost,2 Iron plate + 1 Copper plate,items,2 Iron plate + 1 Copper plate
+Module,Pipe port,Health,40,,40
+Module,Pipe port,Tier,1,1 to 3,1
+Module,Condenser,Cost,1 Motor + 8 Iron plate + 8 Copper plate,items,1 Motor + 8 Iron plate + 8 Copper plate
+Module,Condenser,Health,320,,320
+Module,Condenser,Power use,20,MW,20
+Module,Condenser,Tier,1,1 to 3,1
+Module,Condenser,Water,30,a minute,30
+Module,Pump,Cost,2 Motor + 2 Gear + 6 Iron plate,items,2 Motor + 2 Gear + 6 Iron plate
+Module,Pump,Health,160,,160
+Module,Pump,Power use,10,MW,10
+Module,Pump,Tier,1,1 to 3,1
+Module,Pump,Liquid,240,a minute,240
+Module,Water jacket,Cost,6 Copper plate + 4 Iron plate,items,6 Copper plate + 4 Iron plate
+Module,Water jacket,Health,160,,160
+Module,Water jacket,Tier,1,1 to 3,1
+Module,Water jacket,Water use,10,a minute,10
+Module,Water jacket,Speed with water,1.5,times,1.5
+Module,Water jacket,Speed with ferrofluid,2,times,2
+Module,Filler,Cost,2 Gear + 4 Copper plate + 4 Iron plate,items,2 Gear + 4 Copper plate + 4 Iron plate
+Module,Filler,Health,80,,80
+Module,Filler,Power use,4,MW,4
+Module,Filler,Tier,1,1 to 3,1
+Module,Filler,Bottles,30,a minute,30
+Module,Filler,In one bottle,10,,10
+Module,Emptier,Cost,2 Gear + 4 Copper plate + 4 Iron plate,items,2 Gear + 4 Copper plate + 4 Iron plate
+Module,Emptier,Health,80,,80
+Module,Emptier,Tier,1,1 to 3,1
+Module,Cell charger,Cost,8 Wire + 1 Motor + 4 Iron plate,items,8 Wire + 1 Motor + 4 Iron plate
+Module,Cell charger,Health,80,,80
+Module,Cell charger,Tier,1,1 to 3,1
+Module,Cell charger,Energy in a cell,120,MJ,120
+Module,Cell charger,"Power, also of a socket",20,MW,20
+Module,Cell socket,Cost,6 Wire + 4 Copper plate + 4 Iron plate,items,6 Wire + 4 Copper plate + 4 Iron plate
+Module,Cell socket,Health,80,,80
+Module,Cell socket,Tier,1,1 to 3,1
+Module,Burner,Cost,6 Iron plate + 6 Copper plate + 1 Armour plate,items,6 Iron plate + 6 Copper plate + 1 Armour plate
+Module,Burner,Health,80,,80
+Module,Burner,Smoke and Threat,1,,1
+Module,Burner,Tier,1,1 to 3,1
+Module,Burner,Heat,120,a minute,120
+Module,Burner,Heat in one coal,12,,12
+Module,Steam turbine,Cost,2 Motor + 4 Steel + 2 Gear,items,2 Motor + 4 Steel + 2 Gear
+Module,Steam turbine,Health,80,,80
+Module,Steam turbine,Power,20,MW,20
+Module,Steam turbine,Water use,20,a minute,20
+Module,Air separator,Cost,2 Motor + 4 Steel + 8 Copper plate,items,2 Motor + 4 Steel + 8 Copper plate
+Module,Air separator,Health,320,,320
+Module,Air separator,Power use,30,MW,30
+Module,Air separator,Oxygen,30,a minute,30
+Module,Air separator,Nitrogen,120,a minute,120
+Module,Healing armour,Cost,2 Shell plate + 4 Liquid metal,items,2 Shell plate + 4 Liquid metal
+Module,Healing armour,Health,300,,300
+Module,Healing armour,Closes its holes,4,health/s,4
+Module,Grow bed,Cost,8 Iron plate + 4 Copper plate + 2 Gear,items,8 Iron plate + 4 Copper plate + 2 Gear
+Module,Grow bed,Health,160,,160
+Module,Grow bed,Tier,1,1 to 3,1
+Module,Grow bed,Power of the lamps,4,MW,4
+Module,Grow bed,Harvests to a new seed,4,,4
+Module,Drone bay,Cost,4 Motor + 4 Gear + 4 Circuit + 8 Copper plate,items,4 Motor + 4 Gear + 4 Circuit + 8 Copper plate
+Module,Drone bay,Health,160,,160
+Module,Drone bay,Power use,6,MW,6
+Module,Drone bay,Reach of its drone,80,m,80
+Module,Drone bay,Load of its drone,8,liquid metal,8
+Module,Drone bay,Speed of its drone,10,m/s,10
+Module,Drone bay,Flying time of its drone,150,s,150
+Module,Drone bay,Charging time of its drone,30,s,30
+Module,Flamethrower,Cost,2 Motor + 4 Steel + 4 Copper plate,items,2 Motor + 4 Steel + 4 Copper plate
+Module,Flamethrower,Health,160,,160
+Module,Flamethrower,Power use,2,MW,2
+Module,Flamethrower,Damage,70,a second,70
+Module,Flamethrower,Reach,12,m,12
+Module,Flamethrower,Turning speed,0.5093,turns/s,0.5093
+Module,Flamethrower,Burning on,14,damage/s,14
+Module,Flamethrower,Burns on for,4,s,4
+Module,Flamethrower,One resin fuel lasts,2,s,2
+Module,Conveyor lift,Cost,1 Motor + 2 Gear + 2 Iron plate,items,1 Motor + 2 Gear + 2 Iron plate
+Module,Conveyor lift,Health,40,,40
+Module,Conveyor lift,Tier,2,1 to 3,2
+Module,Radar,Cost,2 Motor + 4 Gear + 6 Circuit + 8 Copper plate,items,2 Motor + 4 Gear + 6 Circuit + 8 Copper plate
+Module,Radar,Health,160,,160
+Module,Radar,Power use,12,MW,12
+Module,Radar,Reach,300,m,300
+Module,Radar,Time to full reach,120,s,120
+Module,Droneworks,Cost,4 Motor + 4 Gear + 6 Circuit + 6 Armour plate,items,4 Motor + 4 Gear + 6 Circuit + 6 Armour plate
+Module,Droneworks,Health,560,,560
+Module,Droneworks,Power use,15,MW,15
+Module,Droneworks,Extra storage,60,items,60
+Module,Welder,Cost,3 Motor + 2 Gear + 2 Circuit + 6 Wire,items,3 Motor + 2 Gear + 2 Circuit + 6 Wire
+Module,Welder,Health,120,,120
+Module,Welder,Power use,3,MW,3
+Module,Welder,Reach,7,m,7
+Module,Welder,Healing,5,health/s,5
+Module,Welder,One iron plate heals,25,health,25
+Module,Welder,Building speed,0.5,times yours,0.5
+Module,Lab,Cost,2 Motor + 4 Circuit + 10 Wire + 4 Armour plate,items,2 Motor + 4 Circuit + 10 Wire + 4 Armour plate
+Module,Lab,Health,480,,480
+Module,Lab,Power use,12,MW,12
+Module,Lab,Tier,1,1 to 3,1
+Building,Frame 1x1x1,Cost,1 Frame kit,items,1 Frame kit
+Building,Frame 1x1x1,Health,150,,150
+Building,Frame 1x2x1,Cost,2 Frame kit,items,2 Frame kit
+Building,Frame 1x2x1,Health,300,,300
+Building,Frame 1x3x1,Cost,3 Frame kit,items,3 Frame kit
+Building,Frame 1x3x1,Health,450,,450
+Building,Frame 1x2x2,Cost,4 Frame kit,items,4 Frame kit
+Building,Frame 1x2x2,Health,600,,600
+Building,Frame 1x1x2,Cost,2 Frame kit,items,2 Frame kit
+Building,Frame 1x1x2,Health,300,,300
+Building,Conveyor,Cost,1 Iron plate,items,1 Iron plate
+Building,Conveyor,Health,20,,20
+Building,Conveyor,Speed,120,items/min,120
+Building,Router,Cost,2 Iron plate + 1 Gear,items,2 Iron plate + 1 Gear
+Building,Router,Health,60,,60
+Building,Junction,Cost,2 Iron plate + 1 Gear,items,2 Iron plate + 1 Gear
+Building,Junction,Health,60,,60
+Building,Pipe,Cost,1 Copper plate,items,1 Copper plate
+Building,Pipe,Health,40,,40
+Building,Pipe,Holds,10,,10
+Building,Belt motor,Cost,1 Heavy motor,items,1 Heavy motor
+Building,Belt motor,Health,60,,60
+Building,Wall,Cost,1 Armour plate,items,1 Armour plate
+Building,Wall,Health,700,,700
+Building,Floor,Cost,4 Iron plate,items,4 Iron plate
+Building,Floor,Health,600,,600
+Building,Armoured wall,Cost,3 Iron plate,items,3 Iron plate
+Building,Armoured wall,Health,900,,900
+Building,Ramp,Cost,6 Iron plate,items,6 Iron plate
+Building,Ramp,Health,600,,600
+Building,Roof,Cost,3 Iron plate,items,3 Iron plate
+Building,Roof,Health,600,,600
+Building,Every frame,Storage,20,items,20
+Drone,Dwarf,Cost,1 Circuit + 5 Iron plate,items,1 Circuit + 5 Iron plate
+Drone,Dwarf,Building time,7,s,7
+Drone,Dwarf,Health,150,,150
+Drone,Dwarf,Speed,10,m/s,10
+Drone,Dwarf,Items it carries,1,claws,1
+Drone,Dwarf,Power use,1,MW,1
+Drone,Dwarf,Power while charging,4,MW,4
+Drone,Dwarf,Runs without power for,180,s,180
+Drone,Imp,Cost,3 Iron plate + 3 Copper plate,items,3 Iron plate + 3 Copper plate
+Drone,Imp,Building time,3,s,3
+Drone,Imp,Health,5,,5
+Drone,Imp,Speed,15,m/s,15
+Drone,Imp,Items it carries,1,claws,1
+Drone,Imp,Power use,1,MW,1
+Drone,Imp,Power while charging,4,MW,4
+Drone,Imp,Runs without power for,180,s,180
+Drone,Salamander,Cost,5 Circuit + 1 Armour plate,items,5 Circuit + 1 Armour plate
+Drone,Salamander,Building time,6,s,6
+Drone,Salamander,Health,200,,200
+Drone,Salamander,Speed,20,m/s,20
+Drone,Salamander,Items it carries,2,claws,2
+Drone,Salamander,Power use,1.5,MW,1.5
+Drone,Salamander,Power while charging,6,MW,6
+Drone,Salamander,Runs without power for,180,s,180
+Drone,Journeyman,Cost,5 Circuit + 10 Armour plate + 10 Wire,items,5 Circuit + 10 Armour plate + 10 Wire
+Drone,Journeyman,Building time,12,s,12
+Drone,Journeyman,Health,250,,250
+Drone,Journeyman,Speed,15,m/s,15
+Drone,Journeyman,Items it carries,4,claws,4
+Drone,Journeyman,Power use,1.5,MW,1.5
+Drone,Journeyman,Power while charging,6,MW,6
+Drone,Journeyman,Runs without power for,180,s,180
+Drone,Pig,Cost,10 Circuit + 10 Armour plate + 10 Wire,items,10 Circuit + 10 Armour plate + 10 Wire
+Drone,Pig,Building time,12,s,12
+Drone,Pig,Health,350,,350
+Drone,Pig,Speed,10,m/s,10
+Drone,Pig,Items it carries,2,claws,2
+Drone,Pig,Power use,2,MW,2
+Drone,Pig,Power while charging,8,MW,8
+Drone,Pig,Runs without power for,180,s,180
+Drone,All drones,Most you can have,24,,24
+Drone,All drones,Charging time,8,s,8
+Drone,Gun on a drone,Rounds it holds,20,,20
+Drone,Mender on a drone,Healing,5,health/s,5
+Drone,Small Battery on a drone,Stores,400,MJ,400
+"Recipe, Anvil workbench",Rod,Cost,1 Iron plate,items,1 Iron plate
+"Recipe, Anvil workbench",Rod,Makes,2,,2
+"Recipe, Anvil workbench",Rod,Time,1,s,1
+"Recipe, Anvil workbench",Gear,Cost,2 Iron plate,items,2 Iron plate
+"Recipe, Anvil workbench",Gear,Makes,1,,1
+"Recipe, Anvil workbench",Gear,Time,2,s,2
+"Recipe, Anvil workbench",Wire,Cost,1 Copper plate,items,1 Copper plate
+"Recipe, Anvil workbench",Wire,Makes,2,,2
+"Recipe, Anvil workbench",Wire,Time,1,s,1
+"Recipe, Anvil workbench",Frame kit,Cost,4 Rod + 2 Iron plate,items,4 Rod + 2 Iron plate
+"Recipe, Anvil workbench",Frame kit,Makes,1,,1
+"Recipe, Anvil workbench",Frame kit,Time,4,s,4
+"Recipe, Anvil workbench",Motor,Cost,2 Gear + 3 Wire + 1 Iron plate,items,2 Gear + 3 Wire + 1 Iron plate
+"Recipe, Anvil workbench",Motor,Makes,1,,1
+"Recipe, Anvil workbench",Motor,Time,6,s,6
+"Recipe, Anvil workbench",Circuit,Cost,3 Wire + 1 Iron plate,items,3 Wire + 1 Iron plate
+"Recipe, Anvil workbench",Circuit,Makes,1,,1
+"Recipe, Anvil workbench",Circuit,Time,5,s,5
+"Recipe, Anvil workbench",Armour plate,Cost,3 Iron plate,items,3 Iron plate
+"Recipe, Anvil workbench",Armour plate,Makes,1,,1
+"Recipe, Anvil workbench",Armour plate,Time,3,s,3
+"Recipe, Anvil workbench",Empty bottle,Cost,1 Iron plate + 1 Copper plate,items,1 Iron plate + 1 Copper plate
+"Recipe, Anvil workbench",Empty bottle,Makes,1,,1
+"Recipe, Anvil workbench",Empty bottle,Time,3,s,3
+"Recipe, Anvil workbench",Empty gas tank,Cost,1 Steel + 1 Copper plate,items,1 Steel + 1 Copper plate
+"Recipe, Anvil workbench",Empty gas tank,Makes,1,,1
+"Recipe, Anvil workbench",Empty gas tank,Time,5,s,5
+"Recipe, Anvil workbench",Ammo,Cost,1 Iron plate + 1 Copper plate,items,1 Iron plate + 1 Copper plate
+"Recipe, Anvil workbench",Ammo,Makes,8,,8
+"Recipe, Anvil workbench",Ammo,Time,4,s,4
+"Recipe, Assembler",Ammo,Cost,1 Iron plate + 1 Copper plate,items,1 Iron plate + 1 Copper plate
+"Recipe, Assembler",Ammo,Makes,8,,8
+"Recipe, Assembler",Ammo,Time,4,s,4
+"Recipe, Assembler",Circuit,Cost,1 Iron plate + 3 Wire,items,1 Iron plate + 3 Wire
+"Recipe, Assembler",Circuit,Makes,1,,1
+"Recipe, Assembler",Circuit,Time,6,s,6
+"Recipe, Assembler",Frame kit,Cost,4 Rod + 2 Iron plate,items,4 Rod + 2 Iron plate
+"Recipe, Assembler",Frame kit,Makes,1,,1
+"Recipe, Assembler",Frame kit,Time,3,s,3
+"Recipe, Assembler",Motor,Cost,2 Gear + 3 Wire + 1 Iron plate,items,2 Gear + 3 Wire + 1 Iron plate
+"Recipe, Assembler",Motor,Makes,1,,1
+"Recipe, Assembler",Motor,Time,3,s,3
+"Recipe, Assembler",Shell plate,Cost,2 Shell + 1 Steel,items,2 Shell + 1 Steel
+"Recipe, Assembler",Shell plate,Makes,1,,1
+"Recipe, Assembler",Shell plate,Time,6,s,6
+"Recipe, Assembler",Power cell,Cost,2 Salt + 1 Copper plate + 1 Resin fuel,items,2 Salt + 1 Copper plate + 1 Resin fuel
+"Recipe, Assembler",Power cell,Makes,1,,1
+"Recipe, Assembler",Power cell,Time,6,s,6
+"Recipe, Assembler",Processor,Cost,2 Circuit + 2 Quartz,items,2 Circuit + 2 Quartz
+"Recipe, Assembler",Processor,Makes,1,,1
+"Recipe, Assembler",Processor,Time,12,s,12
+"Recipe, Assembler",Heavy motor,Cost,1 Motor + 2 Lodestone + 1 Steel,items,1 Motor + 2 Lodestone + 1 Steel
+"Recipe, Assembler",Heavy motor,Makes,1,,1
+"Recipe, Assembler",Heavy motor,Time,12,s,12
+"Recipe, Assembler",Ember core,Cost,1 Ember crystal + 1 Power cell + 1 Shell plate,items,1 Ember crystal + 1 Power cell + 1 Shell plate
+"Recipe, Assembler",Ember core,Makes,1,,1
+"Recipe, Assembler",Ember core,Time,30,s,30
+"Recipe, Assembler",Ember core,Heat needed,20,,20
+"Recipe, Assembler",Ember core,Liquid metal needed,5,,5
+"Recipe, Assembler",Bottle,Cost,1 Iron plate + 1 Copper plate,items,1 Iron plate + 1 Copper plate
+"Recipe, Assembler",Bottle,Makes,1,,1
+"Recipe, Assembler",Bottle,Time,2,s,2
+"Recipe, Assembler",Gas tank,Cost,1 Steel + 1 Copper plate,items,1 Steel + 1 Copper plate
+"Recipe, Assembler",Gas tank,Makes,1,,1
+"Recipe, Assembler",Gas tank,Time,4,s,4
+"Recipe, Assembler",Piercing rounds,Cost,8 Ammo,items,8 Ammo
+"Recipe, Assembler",Piercing rounds,Makes,8,,8
+"Recipe, Assembler",Piercing rounds,Time,4,s,4
+"Recipe, Assembler",Piercing rounds,Liquid metal needed,1,,1
+"Recipe, Press",Rod,Cost,1 Iron plate,items,1 Iron plate
+"Recipe, Press",Rod,Makes,2,,2
+"Recipe, Press",Rod,Speed,30,batches/min,30
+"Recipe, Press",Gear,Cost,2 Iron plate,items,2 Iron plate
+"Recipe, Press",Gear,Makes,1,,1
+"Recipe, Press",Gear,Speed,30,batches/min,30
+"Recipe, Press",Armour plate,Cost,3 Iron plate,items,3 Iron plate
+"Recipe, Press",Armour plate,Makes,1,,1
+"Recipe, Press",Armour plate,Speed,20,batches/min,20
+"Recipe, Furnace",Steel,Cost,2 Iron plate + 1 Coal,items,2 Iron plate + 1 Coal
+"Recipe, Furnace",Steel,Makes,1,,1
+"Recipe, Furnace",Steel,Speed,15,batches/min,15
+"Recipe, Furnace",Steel,Heat needed,2,,2
+"Recipe, Furnace",Resin fuel,Cost,2 Sap,items,2 Sap
+"Recipe, Furnace",Resin fuel,Makes,1,,1
+"Recipe, Furnace",Resin fuel,Speed,15,batches/min,15
+Crop,Lantern pods,Harvest,6,items,6
+Crop,Lantern pods,Time to grow,60,s,60
+Crop,Lantern pods,Water for one harvest,10,,10
+Crop,Coil moss,Harvest,6,items,6
+Crop,Coil moss,Time to grow,60,s,60
+Crop,Coil moss,Water for one harvest,10,,10
+Crop,Glass needles,Harvest,4,items,4
+Crop,Glass needles,Time to grow,60,s,60
+Crop,Glass needles,Water for one harvest,10,,10
+Equipment,Spotter,Cost,4 Circuit + 3 Motor + 4 Armour plate + 10 Wire,items,4 Circuit + 3 Motor + 4 Armour plate + 10 Wire
+Equipment,Spotter,Building time,20,s,20
+Equipment,Drill head,Cost,2 Motor + 6 Gear + 6 Armour plate,items,2 Motor + 6 Gear + 6 Armour plate
+Equipment,Drill head,Building time,15,s,15
+Equipment,Stride drive,Cost,6 Motor + 10 Gear + 4 Steel,items,6 Motor + 10 Gear + 4 Steel
+Equipment,Stride drive,Building time,20,s,20
+Equipment,Stride drive,Speed,1.35,times,1.35
+Equipment,Stride drive,Jump,10,m/s upwards,10
+Equipment,Prospector,Cost,8 Circuit + 4 Quartz + 10 Wire,items,8 Circuit + 4 Quartz + 10 Wire
+Equipment,Prospector,Building time,20,s,20
+Equipment,Shield plates,Cost,10 Liquid metal + 8 Steel + 1 Power cell,items,10 Liquid metal + 8 Steel + 1 Power cell
+Equipment,Shield plates,Building time,30,s,30
+Equipment,Shield plates,Takes,60,damage,60
+Equipment,Shield plates,Recharges after,6,s,6
+Equipment,Shield plates,Recharging,12,a second,12
+Equipment,Lift pack,Cost,8 Steel + 4 Motor + 1 Empty gas tank + 4 Resin fuel,items,8 Steel + 4 Motor + 1 Empty gas tank + 4 Resin fuel
+Equipment,Lift pack,Building time,30,s,30
+Equipment,Lift pack,One resin lifts for,2.6,s,2.6
+Equipment,Grapple winch,Cost,4 Motor + 8 Steel + 20 Wire,items,4 Motor + 8 Steel + 20 Wire
+Equipment,Grapple winch,Building time,25,s,25
+Equipment,Grapple winch,Reach,45,m,45
+Equipment,Grapple winch,Reeling speed,16,m/s,16
+Equipment,Glider frame,Cost,6 Steel + 6 Armour plate + 10 Wire,items,6 Steel + 6 Armour plate + 10 Wire
+Equipment,Glider frame,Building time,20,s,20
+Equipment,Glider frame,Sinking,2.2,m/s,2.2
+Equipment,Glider frame,Speed,2.1,times,2.1
+Equipment,Drone rack,Cost,6 Motor + 6 Circuit + 8 Steel,items,6 Motor + 6 Circuit + 8 Steel
+Equipment,Drone rack,Building time,30,s,30
+Equipment,Wide welder,Cost,4 Circuit + 20 Wire + 6 Steel,items,4 Circuit + 20 Wire + 6 Steel
+Equipment,Wide welder,Building time,20,s,20
+Equipment,Wide welder,Reach,7,m,7
+Equipment,Arc splitter,Cost,30 Wire + 6 Circuit + 2 Quartz,items,30 Wire + 6 Circuit + 2 Quartz
+Equipment,Arc splitter,Building time,25,s,25
+Equipment,Arc splitter,Reach of a jump,10,m,10
+Equipment,Arc splitter,Damage of a jump,6,,6
+Equipment,Harpoon,Cost,3 Motor + 6 Steel + 10 Wire,items,3 Motor + 6 Steel + 10 Wire
+Equipment,Harpoon,Building time,20,s,20
+Equipment,Rangefinder,Cost,6 Circuit + 2 Quartz + 4 Armour plate,items,6 Circuit + 2 Quartz + 4 Armour plate
+Equipment,Rangefinder,Building time,20,s,20
+Equipment,Rangefinder,Reach,120,m,120
+Equipment,Fault finder,Cost,6 Circuit + 16 Wire + 4 Armour plate,items,6 Circuit + 16 Wire + 4 Armour plate
+Equipment,Fault finder,Building time,20,s,20
+Equipment,Fault finder,Reach,90,m,90
+Equipment,Power tap,Cost,1 Power cell + 20 Wire + 4 Circuit,items,1 Power cell + 20 Wire + 4 Circuit
+Equipment,Power tap,Building time,25,s,25
+Equipment,Power tap,Reach to drones,15,m,15
+Equipment,Power tap,Runs a machine for,180,s,180
+Equipment,Heat jacket,Cost,10 Steel + 6 Liquid metal + 10 Wire,items,10 Steel + 6 Liquid metal + 10 Wire
+Equipment,Heat jacket,Building time,30,s,30
+Equipment,Decoy beacon,Cost,2 Motor + 4 Circuit + 10 Wire,items,2 Motor + 4 Circuit + 10 Wire
+Equipment,Decoy beacon,Building time,25,s,25
+Equipment,Decoy beacon,Heard within,45,m,45
+Equipment,Decoy beacon,Health,200,,200
+Equipment,Decoy beacon,Lasts,30,s,30
+Equipment,Decoy beacon,Time to the next,60,s,60
+Equipment,Repair charge,Cost,2 Steel + 4 Wire + 4 Iron plate,items,2 Steel + 4 Wire + 4 Iron plate
+Equipment,Repair charge,Building time,10,s,10
+Equipment,Repair charge,Reach,14,m,14
+Equipment,Mine,Cost,2 Steel + 10 Ammo + 4 Coal,items,2 Steel + 10 Ammo + 4 Coal
+Equipment,Mine,Building time,10,s,10
+Equipment,Mine,Blast,6,m,6
+Equipment,Mine,Damage,70,,70
+Equipment,Drone flare,Cost,4 Coal + 4 Copper plate + 2 Wire,items,4 Coal + 4 Copper plate + 2 Wire
+Equipment,Drone flare,Building time,8,s,8
+Equipment,Drone flare,Lasts,60,s,60
+Lab,Package of tier 1,Cost,20 Motor + 20 Circuit,items,20 Motor + 20 Circuit
+Lab,Package of tier 1,Time,120,s,120
+Lab,Package of tier 2,Cost,40 Motor + 60 Circuit + 40 Steel,items,40 Motor + 60 Circuit + 40 Steel
+Lab,Package of tier 2,Time,240,s,240
+Lab,Package of tier 3,Cost,40 Processor + 40 Steel + 20 Power cell,items,40 Processor + 40 Steel + 20 Power cell
+Lab,Package of tier 3,Time,360,s,360
+Enemy buildings,Fabricator,Health,1200,,1200
+Enemy buildings,Enemy core,Health,30000,,30000

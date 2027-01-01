@@ -210,7 +210,7 @@ const cwFull=()=>toast('You have '+CW.max+' drones, that is as many as the HQ ca
 function cwOut(b,k){if(CW.L.length>=CW.max){if(time>(CW.told.full||0)){CW.told.full=time+90;cwFull()}return}
  for(let r=1;r<9;r++)for(let j=-r;j<b.fh+r;j++)for(let i=-r;i<b.fw+r;i++){if(i>-r&&j>-r&&i<b.fw+r-1&&j<b.fh+r-1)continue;const x=Math.floor(b.x)+i,y=Math.floor(b.y)+j;if(cwG(x,y)!==1||!cwPath(x,y,0,(p,q)=>Math.hypot(p-hq.cx,q-hq.cy)<6,hq.cx,hq.cy))continue;stTake(b,k);const d=cwNew((x+.5)*S,(y+.5)*S,k);toast(cwNm(d)+' is ready');snd('c_frame',{at:[d.x,.6,d.z]});return}}
 // what the panel code wants to know about something you can click
-function cwDress(d){Object.defineProperties(d,{t:{value:'crew'},mhp:{value:cwT(d).hp},cx:{get(){return this.x/S}},cy:{get(){return this.z/S}},fw:{value:.7},fh:{value:.7}});return d}
+function cwDress(d){Object.defineProperties(d,{t:{value:'crew'},mhp:{get(){return cwT(this).hp}},cx:{get(){return this.x/S}},cy:{get(){return this.z/S}},fw:{value:.7},fh:{value:.7}});return d}
 function cwStart(){CW.roll=null;CW.L=[];CW.P=[];CW.gh=[];CW.nid=1;CW.pick=null;CW.ft=0;CW.t=0;CW.met=0;CW.told={};if(CW_OFF)return;CW.pw=[{hq:1,p:[hq.cx*S,hq.cy*S]}];cwFirst()}
 // a game starts with two of each
 function cwFirst(L=['rover','rover','imp','imp']){for(const k of L){const d=cwNew(0,0,k),p=cwPark(d);d.x=(p[0]+.5)*S;d.z=(p[1]+.5)*S;d.h=Math.atan2(d.z-hq.cy*S,d.x-hq.cx*S);d._idle=1}}

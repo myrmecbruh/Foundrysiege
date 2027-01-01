@@ -22,7 +22,7 @@ function acBody(){const d=Math.hypot(P.x-AC.px,P.z-AC.pz),dead=P.dead>0;AC.px=P.
    if(s0==='p_go_soil'){AC.leaf-=d;if(AC.leaf<=0){AC.leaf=1.5+Math.random()*5;if(acPlant())snd('w_plant',{vol:fast?1.2:1})}}}
   // a sharp turn swings the load
   const tu=Math.abs(P.yaw-(AC.yaw??P.yaw));AC.yaw=P.yaw;if(tu>.12&&tu<3&&acNow()-AC.turn>1.6+Math.random()*3){AC.turn=acNow();snd('p_creak',{vol:.7})}}
- if(dead)acStill();AC.t=acNow();sndLoop('low','p_low',!dead&&P.hp>0&&P.hp<40&&!over,{vol:P.hp<20?1.3:1,fade:.1})}
+ if(dead)acStill();AC.t=acNow();sndLoop('low','p_low',!dead&&P.hp>0&&P.hp<BAL.hp*.4&&!over,{vol:P.hp<BAL.hp*.2?1.3:1,fade:.1})}
 function acStill(){AC.go=0;for(const n of AC_GO)sndLoop('go'+n,n,false);sndLoop('gowh','p_go_whirr',false)}
 function acPlant(){const c=typeof floraCl!=='undefined'&&floraCl;if(!c)return false;for(const q of c)if(Math.abs(q.x-P.x)<q.rad+.4&&Math.abs(q.z-P.z)<q.rad+.4)return true;return false}
 // ---------- backpack ----------

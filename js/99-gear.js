@@ -45,7 +45,7 @@ function grLet(v){GR.h=null;P.vy=v;P.ground=false;return false}
   const w=eqHas('wide')&&aim.hit&&aim.t<16&&aim.b&&frameNeedsWork(aim.b)?aim.b:null,o=eye(),f=fwd();GR.f=1;GR.hit=null;try{_f.apply(this,arguments)}finally{GR.f=0}const e=GR.hit;GR.hit=null;
   if(w&&!e)grWide(w);if(e&&eqHas('arcs'))grArc(e);if(eqHas('harp'))e?grDrag(e):grLoot(o,f)}}
 function grWide(b){const q=cwBox(b),L=[];for(const o of blds){if(o===b||o.dead||!frameNeedsWork(o))continue;const c=cwBox(o),d=Math.hypot(Math.max(c.x0-q.x1,q.x0-c.x1,0),Math.max(c.z0-q.z1,q.z0-c.z1,0));if(d<=GR.WR&&Math.abs(c.y-q.y)<6)L.push([d,o])}
- const m=weldMsgT;weldMsgT=1e12;try{for(const[,o]of L.sort((a,b)=>a[0]-b[0]).slice(0,8)){grMark(o);(o.ghost?weld:modWeld)(o,.17*BOON.weld)}}finally{weldMsgT=m}return L.length}
+ const m=weldMsgT;weldMsgT=1e12;try{for(const[,o]of L.sort((a,b)=>a[0]-b[0]).slice(0,8)){grMark(o);(o.ghost?weld:modWeld)(o,BAL.zapCd*BOON.weld)}}finally{weldMsgT=m}return L.length}
 const grAt=e=>e.nest?[e.cx*S,1.4,e.cy*S]:[e.x*S,EH[e.t],e.y*S];
 function grArc(e){const a=grAt(e),L=enemies.filter(o=>o!==e&&!o.dead).map(o=>{const p=grAt(o);return[Math.hypot(p[0]-a[0],p[2]-a[2]),o,p]}).filter(o=>o[0]<GR.AR).sort((x,y)=>x[0]-y[0]).slice(0,2);for(const[,o,p]of L){try{mfArc([a,p])}catch(_){}hurt(o,GR.AD,'zap')}return L.length}
 // small enemies only: those that cost less than two points of Threat
