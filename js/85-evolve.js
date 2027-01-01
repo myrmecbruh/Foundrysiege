@@ -43,7 +43,7 @@ function evStats(g,app){const o=evO(g),p=GROW.plan(o),k=p.z/.78,fly=p.fly,x=evSu
 const EVD={n:0,ask:new Set,wk:null};
 function evAdd(id,g,app){const s=EN[id]=evStats(g,app);EH[id]=s.h;const L=s.like,big=L==='brute',b=DL_FOE[L];FOE_KIND[id]=FOE_KIND[L];DL_FOE[id]=[s.fly?-.3:s.h*.9,b[1]*(.7+.3*s.z),b[2]];return id}
 const evNew=(g,app)=>{while(EN['d'+(++EVD.n)]||nests.some(n=>n.ev&&n.ev.obs&&n.ev.obs.some(o=>o.t==='d'+EVD.n)));return evAdd('d'+EVD.n,g.map(v=>Math.round(v*100)/100),app)};
-const evUsed=alive=>{const u=new Set;for(const e of enemies)u.add(e.t);for(const q of spawnQ)u.add(q.t);for(const n of nests)if(n.ev&&n.ev.next)for(const q of n.ev.next)u.add(q.t);for(const[,v]of suAll())if(v.goal.t)u.add(v.goal.t);if(!alive&&typeof EF!=='undefined')for(const c of EF.dead)u.add(c.k);return u};
+let evUsed=alive=>{const u=new Set;for(const e of enemies)u.add(e.t);for(const q of spawnQ)u.add(q.t);for(const n of nests)if(n.ev&&n.ev.next)for(const q of n.ev.next)u.add(q.t);for(const[,v]of suAll())if(v.goal.t)u.add(v.goal.t);if(!alive&&typeof EF!=='undefined')for(const c of EF.dead)u.add(c.k);return u};
 const evDesigns=()=>[...evUsed(1)].filter(t=>EN[t]&&EN[t].g).map(t=>[t,EN[t].g,EN[t].app]);
 function evDrop(t){foeFree(t);for(const o of[EN,EH,FOE_KIND,DL_FOE,EF_SET,EF_FEET,EF_STAIN,MK_SH,FXD_HEAD.anim])delete o[t];EVD.ask.delete(t)}
 function evTidy(){const u=evUsed();for(const t in EN)if(EN[t].g&&!u.has(t))evDrop(t)}

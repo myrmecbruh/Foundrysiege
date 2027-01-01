@@ -17,7 +17,7 @@ function suStart(n,sh){const v=n.ev,k=suGoal(v,sh*(SU.n[0]+(SU.n[1]-SU.n[0])*evR
 function suRaid(src,T){const L=[],sh=T/src.length;SU.held=SU.out=0;for(const n of src){const v=evFam(n);
   if(v.goal){const q=v.goal;if(!EN[q.t])q.t=evNew(q.g,q.a);v.pot=(v.pot||0)+sh;if(v.pot<q.c-1e-9){SU.held+=sh;continue}
    L.push([q.t,n]);const left=v.pot-q.c;SU.out+=v.pot-sh;toast('The '+evSide(n)+' fabricator spends '+Math.round(q.c).toLocaleString('en')+' Threat it saved on one giant',1);v.goal=null;v.pot=0;v.out=1;SU.at=null;if(left>.3)L.push(...evBuy([n],left));continue}
-  L.push(...evBuy([n],sh));if(waveN>=SU.from&&!suAll().length)suStart(n,sh)}
+  const x=hoRaid(n);SU.out+=x;L.push(...evBuy([n],sh+x));if(waveN>=SU.from&&!suAll().length)suStart(n,sh)}
  return L}
 // the one that saves takes part in every raid
 function suPlan(){if(!plan||!plan.length||plan===SU.plan)return;SU.plan=plan;const s=suAll()[0];if(!s||s[0]&&plan.includes(s[0]))return;const n=s[0]||(trOn()?trRise(s[2]):null);if(n&&!plan.includes(n))plan[plan.length-1]=n}

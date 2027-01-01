@@ -1533,3 +1533,10 @@ Picked by the user from old, current and touch-up side by side. models/welder/sc
 
 ## v3.54: the tier goal says that only belts count
 - [gospel] (user, Jan 1): "Belts only for tier goal, but that must be said". Said in the goal line, in the HQ's Craft tab and in the tutorial's Next goal step. Test: dev/pack-test.js.
+
+## v3.55: what fabricators have not spent
+- [gospel] (Dec 31, Jan 1): the Tide is stronger further out, out of the Threat rules; attacking a fabricator calls a wave, paid with all it has, and its neighbours spend some of theirs. All numbers [slop], five new rows in balance/enemy_rules.csv.
+- thCalc no longer counts a machine more the further out it stands (RAID.far is gone). A rich fabricator adds part of its savings to its raid instead, and SU.out carries that into the raid's Threat.
+- js/99-hoard.js, its header explains it. hoGet(n) = what one has, hoPay(n, x) = it spends x. Anything a fabricator sends must be paid that way; use hoBuy and hoOut for guards.
+- One that was saving for a giant spends the pot on the wave too.
+- Tests: node dev/hoard-test.js .
