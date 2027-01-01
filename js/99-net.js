@@ -59,6 +59,7 @@ const NT_W={deliv:[()=>deliv,v=>deliv=v],tier:[()=>tier,v=>tier=v],pollution:[()
  hour:[()=>Math.floor(grsHour()*2)/2,v=>{if(Math.abs(grsHour()-v-.25)>.6)grsSetHour(v)}],
  liquid:[()=>LQ.L.map(({x,y,n,at,h})=>({x,y,n,at,h})),v=>{const fl=LQ.L.filter(q=>q.f>0);LQ.L=fl.concat(v.filter(q=>!fl.some(o=>o.x===q.x&&o.y===q.y)&&!ntTook(ntTk('l',q.x,q.y))).map(q=>({...q,f:0})))}],
  heaps:[()=>CW.P.map(({x,z,l,it})=>({x,z,l,it})),v=>{CW.P=v.filter(h=>h.it&&!ntTook(ntTk('h',h.x,h.z)))}],
+ cww:[()=>wkNet?wkNet.get():[],v=>{if(wkNet)wkNet.set(v)}],
  mines:[()=>GR.m.map(({x,z,t})=>({x:Math.round(x*100)/100,z:Math.round(z*100)/100,t:t>0?1:0})),v=>grMines(v)],
  decoys:[()=>GR.D.map(d=>({o:d.o,x:Math.round(d.x*20)/20,z:Math.round(d.z*20)/20,y:d.y,h:Math.round(d.h*20)/20,hp:Math.ceil(d.hp),t:Math.ceil(d.t)})),v=>grDecoys(v)],
  taps:[()=>GR.T.map(q=>({i:q.i,n:q.b._n,w:q.w})),v=>{GR.T=v.map(q=>({i:q.i,b:NT.b.get(q.n),w:q.w})).filter(q=>q.b)}],

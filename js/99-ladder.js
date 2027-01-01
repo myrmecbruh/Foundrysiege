@@ -36,8 +36,8 @@ function lgWalk(d,m,A,O,G,dt,D,p){const g=d._g2;g.F.forEach((q,i)=>{const s=i?-1
   else{const be=g.be,a=g.go?(q.k<be?q.k/be-.5:.5+(q.k-be)/(1-be))*PI:0;if(g.go)q.r=a;else q.r=(q.r||0)+(Math.round((q.r||0)/6.2832)*6.2832-(q.r||0))*Math.min(1,dt*6);lgShoe(O,S,s,f,q.r,p)}})}
 // ---------- the Imp's tail ----------
 // [gospel] look: a scorpion. Empty it is gone behind its shutter; what it holds it carries over its head; to take and put down it reaches over itself to the ground in front
-function lgTail(d,O,m,st,p){const U=d._cu,F=d._cf,full=st.n>0,act=st.go,to=(L,i,v,k)=>{const o=L[i]??v;L[i]=o+Math.max(-k,Math.min(k,v-o));return L[i]};if(st.far){if(full)cwLoad(t3F(O,[0,.2,.62],[1,0,0],[0,1,0],[0,0,1]),d.ld,[0,0,0]);return}
- const u=to(U,0,act||full?1:-1,st.dt*5),v=to(U,1,act?1:0,st.dt*4),f=to(F,0,full&&!act?0:act?.35:-.3,st.dt*3),M=m.mt[0],C=t3Claw(O,[M[0],M[1],M[2],[0,.31+.33*v,.74-.38*v]],u,f,p);if(full&&C)cwLoad(C,d.ld,[0,0,-.172])}
+function lgTail(d,O,m,st,p){const U=d._cu,F=d._cf,tw=d._tow&&!st.far?cwTowAt(d,O,m.mt,0):null,full=st.n>0,act=st.go||tw,to=(L,i,v,k)=>{const o=L[i]??v;L[i]=o+Math.max(-k,Math.min(k,v-o));return L[i]};if(st.far){if(full)cwLoad(t3F(O,[0,.2,.62],[1,0,0],[0,1,0],[0,0,1]),d.ld,[0,0,0]);return}
+ const u=to(U,0,act||full?1:-1,st.dt*5),v=to(U,1,act?1:0,st.dt*4),f=to(F,0,full&&!act?0:act?.35:-.3,st.dt*3),M=m.mt[0],C=t3Claw(O,[M[0],M[1],M[2],tw?tw[1]:[0,.31+.33*v,.74-.38*v]],u,f,p);if(full&&C)cwLoad(C,d.ld,[0,0,-.172])}
 // ---------- a whole drone ----------
 const lgP=(g,hit)=>{const p=(q,B)=>txPut(LGK[q],B,1,g,hit,2);p.g=g;p.hit=hit;return p};
 function lgDraw(d,D,k){if(!txOK('ladder'))return;const m=LGT[d.k],far=D>LGF.d,now=performance.now()/1000,dt=paused?0:Math.min(.1,now-(d._3t||now));d._3t=now;d._cu=d._cu||[];d._cf=d._cf||[];
