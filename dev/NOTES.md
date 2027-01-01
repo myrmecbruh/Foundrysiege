@@ -2,11 +2,18 @@
 
 Artifact slug fc47b8e4-19d6-4bed-af27-534911be4e1f. Bump the version in index.html (welcome card) on every publish. Standing approval to republish.
 
+<<<<<<< HEAD
 ## DO NOT TOUCH button (js/99-dnt.js)
 - User, Dec 30: "Add a DO NOT TOUCH button inside the Anvil, that ads 50 temporary threat for the next wave each time you press it", "real art". Jan 1: "Put the button on the ceiling. Console B, cage A, no pedestal".
 - DNT.n waits beside Threat and is spent whole in suRaid(): bought with evBuy, counted in SU.out, so it is in the raid's announced and survived Threat. Never add it to threat(), the raid's T, a pot or the hoard.
 - The words are page text, shown only while you aim at it from within DNT.far; no letters on the model. [slop]: the guard opening by itself, sounds, the +50 beside the Threat number.
 - Model: models/dnt (README there). DNT_P in js/99-dnt-data.js says where the pieces sit. Test: node dev/dnt-test.js . [picture prefix]
+=======
+## v3.63: liquid metal drips upwards
+- User, Dec 30: "Dropped liquid metal give me some options of it dripping upwards against gravity"; picked C, "Threads that snap", of four on Jan 1. The other three stay in models/liquid_metal/drip (drip.py a, b, d).
+- js/87-drip-data.js (loads late, about 0.9 MB as gzip) is a 4 s loop of 96 whole meshes, about 1,100 triangles each; lqFrame (js/87-liquid.js) picks the frame. Heaps share 8 moments, so at most 8 draw calls. Beyond LQD.D (45 m, half on phones, less with automatic quality) the still heap of v1.96 is drawn.
+- A new loop: python3 drip.py c <folder>, then pack.py <folder> c js/87-drip-data.js. film.js films it. Test: node dev/liquid-test.js .
+>>>>>>> origin/main
 
 ## v3.24: smoother start
 - User (PC): "drops under 30 a lot in the start then seems to level out". Cause: 55 sets of pictures (about 190 pictures, most 2048) went to the card whole, up to 22 ms each, in the first 15 s; and autoStep waited for all of them.
