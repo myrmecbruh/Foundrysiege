@@ -22,7 +22,11 @@ Artifact slug fc47b8e4-19d6-4bed-af27-534911be4e1f. Bump the version in index.ht
 - User, Dec 28: "maintain consistent positions and animation for mothership, Hammer, planets and sun, etc. Only camera can teleport around for the shots", "clouds should be just blurs ... passing FAST 17,500 mph", "Fender Shot / Wheel Shot", "Tentacle should move slow ... One clean swipe from some monstrosity the size of a city", "Hammer should crash over horizon - we have to search to find it in-game".
 - js/99-mothership.js: `mshWorld(t)` is the one timeline (Hammer, engines, height, turn of the planet, heat; the sun is fixed), `mshShot(t)` only adds a camera. Never move a thing inside a shot. One leap in time, at MSH.cut[3]: orbit to the edge of the air.
 - Clouds: `mshSmear` smears the cloud picture along its length, `mshBank` lets it pass at MSH_SPD 7,800 m/s, S_.air = how thick. They live .115 s.
-- Landing part (js/99-hammer.js): blow at HAM_HIT 26, the sweep of the arm takes HAM_ARMT 21 s without a stop, the Hammer falls to HAM_AWAY (behind the horizon, not the real wreck; the smoke and the compass text still lead there). hamSide = the fender camera, HAM_CUT.
+- Second round, user, Dec 28: "let hammer get away from mothership before mothership transcends", "mothership doesn't move, the jump just moves across", "tentacle tip should barely brush hammer", "tentacle should retract after swing", "distant huge dust plumes like Shai Hulud / with atom bomb shockwave".
+- The mothership never moves: from MSH_JUMP on the cut `slip.x` runs from its bow to its stern (2.6 s), the Hammer is about 3 km out by then.
+- Landing part (js/99-hammer.js): blow at HAM_HIT 26, the sweep and the way back into the hole take HAM_ARMT 27 s. tide.py `pose(f)`: the arm slides along its own curve (d = how deep it sits), HAM_ARMP = tip of its longest lash at the blow. The Hammer falls to HAM_AWAY (behind the horizon, not the real wreck; the smoke and the compass text still lead there). hamSide = the fender camera, HAM_CUT.
+- `hamBlast(x,z,k,up,shell)`: column of dust, wall of dust over the ground, shell of vapour (tx/fx_shock.png, models/plume/shock.py).
+- i_arm is r_intro.py's mix made longer by models/mothership/sound/arm_back.py (no recordings needed).
 ## v3.20: icon
 [gospel] pick (user, Dec 28): the furnace mouth with a tentacle spiralling out over the rim. Sizes in icon/, sources and how to redo them in models/icon. manifest.json says `display: browser` on purpose: a Home Screen app of its own keeps separate saves on iPhones.
 

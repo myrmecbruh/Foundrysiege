@@ -15,7 +15,7 @@ const srv=http.createServer((q,r)=>{let u=decodeURIComponent(q.url.split('?')[0]
  for(let i=0;i<200&&await pg.evaluate(()=>{render(time,.01);return SHP.fly.wait()});i++)await new Promise(r=>setTimeout(r,250));
  const tr=await pg.evaluate(()=>{const o={sp:SHP.fly.sp,space:0,cuts:[],L:[]};window.__tr=o;const _m=mshSnd;mshSnd=function(n){const v=_m.apply(this,arguments);o.cuts.push([n,+SHP.fly.t.toFixed(1),!!v]);return v};while(SHP.fly.t<o.sp-.05){render(time,.1);if(!HAM.pose)o.space++}for(let i=0;i<6;i++)render(time,.1);o.high=SHP.off[1];return o});
  const seq=n=>pg.evaluate(n=>{for(let i=0;i<n;i++){render(time,.1);const p=HAM.pose;if(p)__tr.L.push([+(SHP.fly.t-SHP.fly.sp).toFixed(2),p.p[1]-gY(hq.cx*S,hq.cy*S),p.yaw,p.main,Math.hypot(p.p[0]-hq.cx*S,p.p[2]-hq.cy*S)])}return[SHP.fly&&SHP.fly.t-SHP.fly.sp,SHP.off[1],HAM.pose?HAM.pose.p:null,!!HAM.foe]},n);
- const b1=await seq(54);await pic('down');const b2=await seq(106);await pic('swat');const b3=await seq(28);await pic('fall');const b4=await run(220);
+ const b1=await seq(54);await pic('down');const b2=await seq(106);await pic('swat');const b3=await seq(28);await pic('fall');const b4=await run(290);
  const tk=await pg.evaluate(()=>{const L=__tr.L.filter(l=>l[0]>6&&l[0]<16.5),y0=L[0][2],y1=L[L.length-1][2],w=v=>Math.abs(v-y0)/Math.max(.01,Math.abs(y1-y0)),f=L.find(l=>w(l[2])>.02),m=L.find(l=>l[3]>.6);return{sound:__tr.cuts,all:Math.abs(y1-y0),turnAt:f&&f.slice(0,2),full:m&&[m[0],w(m[2])],aside:f&&f[4]}});
  const c=await pg.evaluate(()=>{const o={over:!SHP.fly,cls:document.body.className,at:[P.x,P.z],said:__said.length,way:__said.some(m=>/Hammer/.test(m)&&m.includes(hamWind())),open:HQD.open.join(),off:SHP.off.join()};
   // skipped by a key
