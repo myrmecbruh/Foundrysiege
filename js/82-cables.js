@@ -12,12 +12,14 @@ const cbPow=n=>n.hq||!n.b.dead&&n.b.npf>0;
 // where a cable plugs in
 // the Anvil has a connector on each corner of its roof (models/hqplug): HQ_PLUG = [metres from its middle along x and z, height of the sockets, how far out they sit]. A cable takes the corner on the side it goes to, and the socket that looks that way, one of eight
 const HQ_PLUG=[5.1,2.68,7.175,.23];
-function hqPlug(x,z){const sx=x<hq.cx*S?-1:1,sz=z<hq.cy*S?-1:1,px=hq.cx*S+sx*HQ_PLUG[0],pz=hq.cy*S+sz*HQ_PLUG[1],a=(Math.floor(Math.atan2(z-pz,x-px)/(PI/4))+.5)*PI/4;return[px+Math.cos(a)*HQ_PLUG[3],HQ_PLUG[2]+gY(hq.cx*S,hq.cy*S),pz+Math.sin(a)*HQ_PLUG[3]]}
+const hqCorner=(x,z)=>(x<hq.cx*S?2:0)+(z<hq.cy*S?1:0);
+// up = as if the post were up already; it sinks into the roof while no cable hangs on it (83-hqplug.js), and a new cable rides up with it
+function hqPlug(x,z,up){const i=hqCorner(x,z),px=hq.cx*S+(i>1?-1:1)*HQ_PLUG[0],pz=hq.cy*S+(i&1?-1:1)*HQ_PLUG[1],a=(Math.floor(Math.atan2(z-pz,x-px)/(PI/4))+.5)*PI/4;return[px+Math.cos(a)*HQ_PLUG[3],Math.max(6.3,HQ_PLUG[2]-(up?0:hplSink(i)))+gY(hq.cx*S,hq.cy*S),pz+Math.sin(a)*HQ_PLUG[3]]}
 // o = what the other end hangs on
-const cbEnd=(n,o)=>n.hq?hqPlug(o.p[0],o.p[1]):[n.p[0],(n.leaf?n.y:n.y+.5+(n.relay?.9*puE(puP(n.b,n.m),0,1):0))+gY(n.p[0],n.p[1]),n.p[1]];
-function cbMake(A,B){const a=cbEnd(A,B),b=cbEnd(B,A),d=Math.hypot(b[0]-a[0],b[1]-a[1],b[2]-a[2]),n=Math.max(5,Math.min(46,Math.round(d/.7))),sag=Math.max(.034*d,Math.min(.06*d,Math.min(a[1]-gY(a[0],a[2]),b[1]-gY(b[0],b[2]))-2.3)),p=[],o=[];
+const cbEnd=(n,o,up)=>n.hq?hqPlug(o.p[0],o.p[1],up):[n.p[0],(n.leaf?n.y:n.y+.5+(n.relay?.9*puE(puP(n.b,n.m),0,1):0))+gY(n.p[0],n.p[1]),n.p[1]];
+function cbMake(A,B){const a=cbEnd(A,B),b=cbEnd(B,A),d0=cbEnd(A,B,1),d1=cbEnd(B,A,1),D=Math.hypot(d1[0]-d0[0],d1[1]-d0[1],d1[2]-d0[2]),d=Math.hypot(b[0]-a[0],b[1]-a[1],b[2]-a[2]),n=Math.max(5,Math.min(46,Math.round(d/.7))),sag=Math.max(.034*d,Math.min(.06*d,Math.min(a[1]-gY(a[0],a[2]),b[1]-gY(b[0],b[2]))-2.3)),p=[],o=[];
  for(let i=0;i<=n;i++){const t=i/n,q=[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t-4*sag*t*(1-t),a[2]+(b[2]-a[2])*t];p.push(q);o.push(q.slice())}
- const c={A,B,n,p,o,l:d*(1+8/3*(sag/d)**2)/n,fa:0,fb:0,ja:0,jb:0,t:0,arc:0,far:false};for(let i=0;i<40;i++)cbStep(c,null);for(let i=0;i<=n;i++)o[i]=p[i].slice();return c}
+ const c={A,B,n,p,o,l:D*(1+8/3*(sag/d)**2)/n,fa:0,fb:0,ja:0,jb:0,t:0,arc:0,far:false};for(let i=0;i<40;i++)cbStep(c,null);for(let i=0;i<=n;i++)o[i]=p[i].slice();return c}
 // the gust at a place, 0..1: the plants' own formula
 const cbGust=(x,z)=>(Math.sin(time*1.3*Math.max(GRS.gust,.2)/3+x*.45+z*.3)*.5+.5)*.7+.3*Math.sin(time*3.7+x*.2); // a hose is stiffer than a stalk: the quick part comes in longer waves
 // things that push: [x, y0, y1, z, radius, vx, vz]
