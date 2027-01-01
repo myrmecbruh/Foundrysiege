@@ -62,10 +62,9 @@ function trFall(t,s){const k=trR(s)/TR.r0,G={kit:3,motor:3,gear:8,fe:40,cu:40},s
 // each one destroyed raises Threat for good [gospel, Dec 25], by TR.thr times the size of its land [slop]
 {const _t=thCalc;thCalc=function(){_t();TH.v+=TR.xt;for(const k in TR.st)TH.v+=TR.st[k].thr||0;return TH.v}}
 // ---- guards ----
-function trGuards(n){const B=Math.max(3,Math.min(40,threat()*.12)),room=TR.most-enemies.filter(e=>e.tr===n.terr&&!e.dead).length;if(room<=0||enemies.length>=RAID.alive)return;const R=trR(TR.st[n.terr]);
- const u=n.ev||TR.st[n.terr].ev,g={...n,ev:{id:n.ev&&n.ev.id||(n.fid=n.fid||1e6+Math.floor(Math.random()*1e6)),gen:0,obs:u?u.obs.slice():[],mem:{gun:0,arc:0,zap:0},next:null,bank:0,said:null}},was=nests;nests=was.concat(g); // a stand-in: what the fabricator itself has ready for a raid stays
- try{const L=evBuy([g],B),v=g.ev;
-  for(const[t]of L.slice(0,room)){spawn(t,g);const e=enemies[enemies.length-1],a=Math.random()*2*PI,r=2.2+Math.random();e.x=n.cx+Math.cos(a)*r;e.y=n.cy+Math.sin(a)*r;Object.assign(e,{gd:2,tr:n.terr,fam:v.id,hx:n.cx,hy:n.cy,hr:R})}}catch(e){console.warn('guards:',e.message)}finally{nests=was}evGrow()}
+// paid from what the fabricator has put by (99-hoard.js)
+function trGuards(n){const h=hoGet(n),room=TR.most-enemies.filter(e=>e.tr===n.terr&&!e.dead).length;if(h<1||room<=0||enemies.length>=RAID.alive)return;
+ try{const{g,L}=hoBuy(n,Math.min(h,Math.max(3,h*HO.guard)),room);for(const t of L)hoOut(t,g,n,n,trR(TR.st[n.terr]))}catch(e){console.warn('guards:',e.message)}evGrow()}
 // straight there, round stone and landmarks; stuck for 5 seconds, it flows over what is in the way
 function trGo(e,x,y,dt){if(!EN[e.t].fly&&!((e.bl=e.bl||0)>5)){const a=Math.atan2(y-e.y,x-e.x),free=q=>!(plK(Math.floor(e.x+Math.cos(q)*.9),Math.floor(e.y+Math.sin(q)*.9))===1)&&!rock.get(Math.floor(e.y+Math.sin(q)*.9)*W+Math.floor(e.x+Math.cos(q)*.9));
   if(!free(a)){e.sd=e.sd||(e.ph%2<1?1:-1);e.bl+=dt;for(const k of[.6,1.2,1.8,2.4,-.6,-1.2,-1.8]){const q=a+k*e.sd;if(free(q))return moveTo(e,e.x+Math.cos(q)*2,e.y+Math.sin(q)*2,dt)}}else e.bl=Math.max(0,e.bl-dt*.3)}
@@ -80,15 +79,16 @@ function trMarch(e,dt){if(e.cw)return false;if(P.dead<=0&&Math.hypot(P.x/S-e.x,P
  if((e.rt=(e.rt||0)-dt)<=0||e.tg&&e.tg.dead){e.rt=1+Math.random();e.tg=null;let bd=1e9;for(const b of blds){if(b.dead||b.ghost||b===hq||!on(b.cx,b.cy))continue;const d=Math.hypot(b.cx-e.x,b.cy-e.y);if(d<bd){bd=d;e.tg=b}}}
  if(pd<(e.tg?6:1e8)){e.aw=0;if(pd<.45+s.r){e.ac-=dt;e.hd=Math.atan2(py-e.y,px-e.x);if(e.ac<=0){e.ac=s.rate;hurtPlayer(s.dmg*.6,e)}}else trGo(e,px,py,dt);return}
  if(e.tg){e.aw=0;const q=rectD(e,e.tg);if(q[2]<.45+s.r)bite(e,e.tg,dt);else trGo(e,q[0],q[1],dt);return}
- if((e.aw=(e.aw||0)+dt)>25){e.dead=true;return} // nothing left to drive off: back into the metal it came from
+ if(e.go){if(Math.hypot(e.x-e.hx,e.y-e.hy)<8)e.go=0;else{trGo(e,e.hx,e.hy,dt);return}}
+ if((e.aw=(e.aw||0)+dt)>25){hoBack(e);return} // nothing left to drive off: back into the metal it came from
  const a=Math.atan2(e.y-e.hy,e.x-e.hx)+.4,r=4+(e.ph*7%4);trGo(e,e.hx+Math.cos(a)*r,e.hy+Math.sin(a)*r,dt*.5)}}
-{const _s=step;step=function(dt){if(!over&&grid&&(!plan||!plan.length))trPlan();_s(dt);if(over||!grid)return;if(!RG.wg&&!RG.wl.length)trWarm(1.5);if((TR.t-=dt)<=0){TR.t=.5;if(!OPT.terr&&nests.some(n=>n.terr)){nests=nests.filter(n=>!n.terr);spawnQ=spawnQ.filter(q=>nests.includes(q.n));plan=null}trRest();trList();if(!OPT.terr)for(const e of enemies)if(e.gd===2)e.dead=true;trMarks()}
+{const _s=step;step=function(dt){if(!over&&grid&&(!plan||!plan.length))trPlan();_s(dt);if(over||!grid)return;if(!RG.wg&&!RG.wl.length)trWarm(1.5);if((TR.t-=dt)<=0){TR.t=.5;if(!OPT.terr&&nests.some(n=>n.terr)){nests=nests.filter(n=>!n.terr);spawnQ=spawnQ.filter(q=>nests.includes(q.n));plan=null}trRest();trList();if(!OPT.terr)for(const e of enemies)if(e.gd===2)hoBack(e);trMarks()}
   for(const n of TR.p){if(n.hit>0)n.hit-=dt;if(time-n.ht<TR.rest)TR.st[n.terr].hold+=dt;if(n.you||n.b){if((n.g-=dt)<=0){n.g=TR.gap;trGuards(n)}}else n.g=Math.max(4,n.g-dt)}}}
 // what each of them has on its land
 function trMarks(){const px=P.x/S,py=P.z/S,M=TR.p.length?trMine():[];
    for(const n of TR.p){const s=TR.st[n.terr],R=trR(s),me=Math.hypot(px-n.cx,py-n.cy),d=pNear((x,y)=>Math.hypot(x-n.cx,y-n.cy));n.mhp=TR.hp*R/TR.r0;n.hp=n.mhp*s.hp;if(!s.seen&&(d<R+12||mpSeen(n.cx,n.cy)))s.seen=1;
     n.you=d<R;n.b=M.length?blds.find(b=>b!==hq&&!b.dead&&!b.ghost&&Math.hypot(b.cx-n.cx,b.cy-n.cy)<R):null;
-    if(P.dead<=0&&me<R&&!n.told){n.told=1;toast('You are on a fabricator\'s land: guards are coming. Destroy it to free the land and gain parts',1)}if(me>R+20)n.told=0;
+    if(P.dead<=0&&me<R&&!n.told){n.told=1;toast('You are on a fabricator\'s land: guards are coming, paid from the '+Math.round(hoGet(n)).toLocaleString('en')+' Threat it has not spent. Destroy it to free the land and gain parts',1)}if(me>R+20)n.told=0;
     if(n.b&&!n.toldB){n.toldB=1;s.seen=1;toast('Your machines stand on a fabricator\'s land, '+endWay(n.cx,n.cy)+'. Its guards attack them until it is destroyed',1)}if(!n.b)n.toldB=0}}
 // ---- looks: the fabricator's own model, and along the edge of its land the marker of 83-markers.js in the enemies' magenta ----
 {const _d=drawFoes;drawFoes=function(){for(const n of TR.p){const x=n.cx*S,z=n.cy*S;if(!nests.includes(n)&&Math.hypot(x-P.x,z-P.z)<230){fab3(n,time,0);dlHold([x,3.2,z],20,DL_MAG,3.8*foeGlow(n.hp/n.mhp,time,n.x))}}return _d.apply(this,arguments)};
@@ -100,7 +100,7 @@ function trRound(g,x,y,r){g.beginPath();g.arc(x,y,r,0,7);g.fillStyle='#ff4fe026'
  const _d=mapDraw;mapDraw=function(){_d();for(const s of trSeen()){const x=(s.p[0]+.5-MP.x)*MP.z+VW/2,y=(s.p[1]+.5-MP.y)*MP.z+VH/2,r=trR(s)*MP.z;if(x<-r||y<-r||x>VW+r||y>VH+r)continue;trRound(mapC,x,y,r);mpMark(1,x,y,Math.max(38*Math.max(.62,Math.min(1.3,.55+MP.z/12)),6*MP.z))}};
  const _k=mpKey;mpKey=function(){_k();if(!trSeen().length)return;const e=mapEl.querySelector('.mpk'),t='<span><b style="background:#ff4fe040;box-shadow:inset 0 0 0 1.5px #ff4fe0"></b>Its land</span>',m=e.querySelector('em');if(m)m.insertAdjacentHTML('beforebegin',t);else e.insertAdjacentHTML('beforeend',t)}}
 // ---- saving. A save from before gets them wherever nothing is built ----
-SV_W.terr=[()=>{const st={};for(const k in TR.st){const s=TR.st[k];if(s.dead||s.seen||s.hold||s.hp<1||s.ev||nests.some(n=>n.terr===k))st[k]=s}return{B:TR.B,t0:TR.t0,xt:TR.xt,st}},v=>{trNew(v&&v.t0||0);if(!v||!v.st)return;TR.xt=v.xt||0;if(v.B===TR.B){TR.st=v.st;return}
+SV_W.terr=[()=>{const st={};for(const k in TR.st){const s=TR.st[k];if(s.dead||s.seen||s.hold||s.d||s.hp<1||s.ev||nests.some(n=>n.terr===k))st[k]=s}return{B:TR.B,t0:TR.t0,xt:TR.xt,st}},v=>{trNew(v&&v.t0||0);if(!v||!v.st)return;TR.xt=v.xt||0;if(v.B===TR.B){TR.st=v.st;return}
  // saved when they stood further apart (v2.62 to v2.69): freed land stays free, the rest is placed anew
  for(const k in v.st){const s=v.st[k];TR.xt+=s.thr||0;if(s.dead&&s.p)trBlocks(s.p[0],s.p[1],TR.r1,(x,y)=>{const n=trAt(x,y);if(n.p&&Math.hypot(n.p[0]-s.p[0],n.p[1]-s.p[1])<TR.r1)n.dead=1})}TR.anew=1}];
 {const _n=newGame;newGame=function(){trNew(0);return _n.apply(this,arguments)};const _a=svApply;svApply=function(s){const old=!s.world.terr;trNew(s.world.time||0);const r=_a.apply(this,arguments);if(old||TR.anew)trAdopt();TR.anew=0;return r};
