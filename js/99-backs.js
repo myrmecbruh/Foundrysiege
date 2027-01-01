@@ -4,8 +4,8 @@
 // Slot sizes [gospel] (user, Dec 28): a small one takes a module of 1 block, a medium one up to 4, a large one up to 8 (only the Golem has one). Every module may go on a drone if it fits, except input and output [gospel] (Dec 28).
 // BK_AT: the decks per kind, [right, forward, up, half its width in metres, the most blocks it takes]; the Imp and the Mule have none.
 // A frame's storage is what a drone has in its claws. One exception, Claude's: a gun keeps 20 rounds (d.mg), as many as the smallest frame holds.
-const BKS={small:1,medium:4,large:8},BK_AT={rover:[[0,-.095,.915,.19,BKS.small]],salam:[[0,-.24,.42,.175,BKS.small]],journ:[[-.185,0,.567,.16,BKS.small],[.185,0,.567,.16,BKS.small]],pig:[[0,-.095,.73,.27,BKS.medium]],
- porter:[[0,-.29,.475,.27,BKS.medium]],ram:[[0,.01,.645,.27,BKS.medium],[0,-.455,.63,.175,BKS.small]],golem:[[0,0,.83,.37,BKS.large]],pilot:[[0,-.11,.705,.175,BKS.small]],overseer:[[0,-.075,.885,.27,BKS.medium]]};
+const BKS={small:1,medium:4,large:8},BK_AT={rover:[[0,-.095,.915,.19,BKS.small]],salam:[[0,-.24,.42,.175,BKS.small]],journ:[[-.185,0,.442,.16,BKS.small],[.185,0,.442,.16,BKS.small]],pig:[[0,-.095,.73,.27,BKS.medium]],
+ porter:[[0,-.29,.475,.27,BKS.medium]],ram:[[0,.01,.645,.27,BKS.medium],[0,-.455,.63,.175,BKS.small]],golem:[[0,0,.83,.37,BKS.large]],pilot:[[0,-.11,.705,.175,BKS.small]],overseer:[[0,-.075,.885,.27,BKS.medium]],tinker:[[0,0,.41,.175,BKS.small]]};
 // s: how much of the deck's width it takes
 const BKM={repair:{s:.95},battery:{s:.95},beacon:{s:.8},gun:{s:1},relay:{s:.95},radar:{s:1},flame:{s:1},armor:{s:1},harm:{s:1}},BKW={gun:'am',flame:'resin'}/* what a weapon shoots; d.mg: how much of it is aboard */,BKN={bat:400,heal:5,plate:25,mag:20,near:17,seek:46}; // bat, heal, plate: as in 21-gaps.js
 const bkFits=(D,k)=>MOD[k].v.length<=D[4],bkNote=k=>{const n=MOD[k].v.length;MOD[k].d+=n>BKS.medium?' Also fits on a Golem\'s back.':n>BKS.small?' Also fits on the back of a Pig and of bigger drones.':' Also fits on the back of a drone.'};
@@ -51,8 +51,8 @@ function bkGun(d,dt){const m=bkMod(d,'gun'),g=d._g=d._g||{tc:0,cd:0,ang:d.h,pit:
 function bkFoe(d){let t=null,bs=1e9;for(const e of enemies){if(e.dead||e.gd)continue;const x=e.x*S,z=e.y*S,s=Math.hypot(x-d.x,z-d.z);if(s<bs&&(s<BKN.seek||Math.hypot(x-hq.cx*S,z-hq.cy*S)<HQ_R+12)){bs=s;t=e}}return t&&[t,bs]}
 function bkFight(d,dt){const K=bkArm(d).k,gun_=K==='gun',T=TUR[K],near=gun_?BKN.near:T.R*S*.65,far=gun_?gunR()*S:T.R*S,f=bkFoe(d);if(!f)return false;const[t,s]=f;d._j=null;d._s='fighting';if(s<near){cwStop(d);return true}
  d._ft=(d._ft||0)-dt;if(!d._p||d._ft<=0){d._ft=1.2;d._gk=null;d._nt=0;const tx=t.x,ty=t.y;if(!cwGo(d,(x,y)=>Math.hypot(x+.5-tx,y+.5-ty)*S<near-2,tx*S,ty*S,'foe')){d._p=null;d.v=0;d._ft=2;return s<far}}if(d._p)cwDrive(d,dt);return true}
-{const _o=cwOne;cwOne=function(d,dt){if(!d.mods||!d.mods.length)return _o(d,dt);const e0=d.e;try{one(d,dt)}finally{const c=CWT[d.k];if(d.e>e0)d.e=e0+(d.e-e0)*c.T*c.mw/bkCap(d);/* more charge takes longer to fill */bkHeal(d,dt)}};
- function one(d,dt){const armed=!!bkArm(d),K=bkAmmo(d);if(armed){d.mg=bkArm(d).k==='arc'?BKN.mag/* lightning needs no rounds, only charge */:d.mg||0;if(bkHas(d,'gun'))bkGun(d,dt)}
+{const _o=cwOne;cwOne=function(d,dt){if(!d.mods||!d.mods.length)return _o(d,dt);const e0=d.e;try{one(d,dt)}finally{const c=CWT[d.k];if(d.e>e0)d.e=e0+(d.e-e0)*c.T*c.mw/bkCap(d);/* more charge takes longer to fill */bkHeal(d,dt*cwX(d))}};
+ function one(d,dt){const armed=!!bkArm(d),K=bkAmmo(d);if(armed){d.mg=bkArm(d).k==='arc'?BKN.mag/* lightning needs no rounds, only charge */:d.mg||0;if(bkHas(d,'gun'))bkGun(d,dt*cwX(d))}
   if(bkWait(d)){power(d,dt);d.v=0;d._j=null;d._idle=undefined;cwStop(d);d._s=Object.keys(cwOwed(d)).length?'waiting for the parts of its module':bkGhost(d)?'waiting for you to weld its module':'being repaired';return}
   if(!armed||d.ord||d.mg<=0&&!(inv[K]>0)||d.e<=0){d._rl8=0;return _o(d,dt)}
   // out of rounds or, in a quiet moment, short of them: to the HQ

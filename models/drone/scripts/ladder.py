@@ -117,18 +117,18 @@ def pgl_c(load):       # a boar: huge shoulders over thick forelegs, low hindqua
 
 
 # ==================== Tinker: 10 m/s, two claws, one small module that works 3 times faster ====================
-def works_ring(b, Z, posts=(90, 210, 330), z0=3.3, R=3.15):       # the picked toothed ring with its four tools, turning on three rollers
+def works_ring(b, Z, posts=(90, 210, 330), z0=3.3, R=3.15, tools=1):       # the picked toothed ring with its four tools, turning on three rollers
     t = B(); ring(t, [(-.28, R-.35, 'steel'), (-.28, R, 'steel_e'), (-.18, R+.12, 'steel_e'), (.18, R+.12, 'steel_e'), (.28, R, 'steel_e'), (.28, R-.35, 'steel')], 72)
     for k in range(40): put(t, B().hull([(s*w, y, z) for s in (-1, 1) for y, w in ((R+.08, .17), (R+.34, .1)) for z in (-.2, .2)], 'steel_e', .03), 1, (0, 0, 0), k*9)
     at(b, t, 0, (0, 0, Z))
     for a in posts: t = B(); horn(t, [(2.45, 0, z0), (3.5, 0, z0+1.1), (3.75, 0, Z-.8), (3.7, 0, Z-.2)], (.7, .4), (.5, .35), 'steel', (0, 1, 0)); t.lathe([(Z-.5, .3, 'gun'), (Z-.45, .42, 'copper_e'), (Z+.35, .42, 'copper_e'), (Z+.4, .2, 'gun')], ax='z', c=(3.82, 0, 0), seg=22); at(b, t, a)
-    for a, kd in ((12, 'torch'), (102, 'drive'), (192, 'grip'), (282, 'torch')): d = V((C_(a*D2R), S1(a*D2R), 0)); t = B(); t.box(-.35, .35, R-.55, R+.1, .2, .65, 'green', .06); at(b, t, a-90, (0, 0, Z)); tool(b, [d*(R-.2)+V((0, 0, Z+.6)), d*(R-.25)+V((0, 0, Z+2.2)), d*1.75+V((0, 0, Z+2.0)), d*1.3+V((0, 0, Z+1.2))], kd, .44)
+    for a, kd in ((12, 'torch'), (102, 'drive'), (192, 'grip'), (282, 'torch')) if tools else (): d = V((C_(a*D2R), S1(a*D2R), 0)); t = B(); t.box(-.35, .35, R-.55, R+.1, .2, .65, 'green', .06); at(b, t, a-90, (0, 0, Z)); tool(b, [d*(R-.2)+V((0, 0, Z+.6)), d*(R-.25)+V((0, 0, Z+2.2)), d*1.75+V((0, 0, Z+2.0)), d*1.3+V((0, 0, Z+1.2))], kd, .44)
     return b
 
 
-def drum_(b, dz, load):       # its round body with the clamp deck, two claws and a lamp
+def drum_(b, dz, load, P=(1.72, 2.02), D=(.62, .76)):       # its round body with the clamp deck, two claws and a lamp
     t = B(); t.lathe([(1.5, .8, 'gun'), (1.6, 1.8, 'gun'), (2.2, 2.6, 'steel_e'), (2.4, 2.75, 'steel'), (3.3, 2.75, 'steel_e'), (3.4, 2.55, 'green'), (3.6, 2.3, 'steel_e'), (3.65, 1, 'gun')], ax='z', seg=56); one(t, 2.68, 2.85, .46); deck(t, 0, 4.0, SM, 'cell' if load else None); lampb(t, (0, -2.75, 2.85), (0, -1, 0))
-    for s in (-1, 1): port(t, (s*1.72, 2.02, 2.72), (s*.62, .76, .12), .74, s > 0, load)
+    for s in (-1, 1): port(t, (s*P[0], P[1], 2.72), (s*D[0], D[1], .12), .74, s > 0, load)
     return put(b, t, 1, (0, 0, dz))
 
 
@@ -140,8 +140,9 @@ def tnl_a(load):       # the same Tinker, its three wheels swapped for three sli
 
 
 def tnl_b(load):       # a harvestman: the body hangs low between four long thin legs, their knees high above the work
-    b = B(); dz = .1; drum_(b, dz, load); works_ring(b, 6.7+dz, (90, 210, 330), 3.3+dz)
-    for a in (40, 140, 215, 325):
+    b = B(); dz = .1; drum_(b, dz, load, (1.27, 2.33), (.48, .87)); works_ring(b, 6.7+dz, (90, 210, 330), 3.3+dz, tools=0)       # user, Jan 1: "Option B but lose the decorative arms on the ring"
+    # legs, claws and the ring's posts stand clear of each other
+    for a in (30, 150, 232, 308):
         t = B(); limb(t, [(2.6, 0, 3.0+dz), (4.6, 0, 8.6), (6.9, 0, 4.1), (7.3, 0, .45)], (.72, .56, .42)); sole(t, 7.3, 0, .56, .55); at(b, t, a)
     return b
 

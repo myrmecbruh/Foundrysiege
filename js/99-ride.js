@@ -6,14 +6,15 @@
 const RIDE={rover:{f:2,z:.3,pu:.05,pd:.12,r:.07,b:.35,c:.6,w:.33,l:.3}/* on two legs, it leans into its run: 99-ladder.js */,
  imp:{f:2.7,z:.17,pu:.09,pd:.14,r:.1,b:1.1,c:.2,w:.25,l:.2},
  salam:{f:1.9,z:.2,pu:.13,pd:.11,r:.14,b:1.1,c:.28,w:.3,l:.5},
- journ:{f:1.6,z:.2,pu:.08,pd:.1,r:.07,b:.7,c:.4,w:.33,l:.32}/* high on rocker arms */,
+ journ:{f:1.6,z:.2,pu:.08,pd:.1,r:.07,b:.7,c:.35,w:.33,l:.32},
  pig:{f:1.15,z:.3,pu:.06,pd:.075,r:.035,b:.35,c:.45,w:.37,l:.4},
  porter:{f:2,z:.22,pu:.1,pd:.11,r:.1,b:1,c:.35,w:.34,l:.42},
  ram:{f:1.05,z:.32,pu:.045,pd:.06,r:.03,b:.5,c:.4,w:.36,l:.55},
  mule:{f:2.3,z:.2,pu:.06,pd:.08,r:.1,b:.9,c:.35,w:.28,l:.3}, // each of its carts
  golem:{f:1.5,z:.34,pu:.07,pd:.09,r:.06,b:.35,c:.6,w:.6,l:.6}, // its legs take up the ground
  pilot:{f:1.6,z:.16,pu:.11,pd:.11,r:.11,b:1.2,c:.4,w:.38,l:.54}, // soft balloon wheels
- overseer:{f:1.7,z:.24,pu:.09,pd:.11,r:.09,b:.7,c:.55,w:.48,l:.6}};
+ overseer:{f:1.7,z:.24,pu:.09,pd:.11,r:.09,b:.7,c:.55,w:.48,l:.6},
+ tinker:{f:2.2,z:.18,pu:.1,pd:.12,r:.1,b:.45,c:.35,w:.45,l:.45}};
 const RD_FAR=36,rdTanh=Math.tanh,rdSwell=(x,z)=>Math.sin(x*2.3+1.7*Math.sin(z*.9))*Math.sin(z*2.1+1.3*Math.sin(x*1.1)),rdHash=(i,j)=>{const s=Math.sin(i*127.1+j*311.7)*43758.5453;return s-Math.floor(s)};
 cwRide=function(d,A,D){const R=RIDE[d.k];if(!R)return A;if(D>RD_FAR){d._q=null;return A}const now=performance.now()/1000;let q=d._q;
  if(!q||now-q.t>.4||Math.hypot(d.x-q.x,d.z-q.z)>4)q=d._q={t:now,x:d.x,z:d.z,h:d.h,v:0,a:0,g:0,n:0,mg:d.mg||0,y:0,vy:0,p:0,vp:0,r:0,vr:0,sw:[0,0],ws:[0,0],Y:A[10],P:A[4],O:A[1],dY:0,dP:0,dO:0};
