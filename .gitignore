@@ -12,6 +12,9 @@ models/equipment/bake_heads/
 models/equipment/bake_band/
 models/equipment/out_heads/
 models/equipment/out_band/
+models/dnt/bake/
+models/dnt/out/
+models/dnt/look/
 models/hqplug/bake/
 models/hqplug/out/
 models/hqplug/log.txt
