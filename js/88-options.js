@@ -44,7 +44,7 @@ function omKey(e){const esc=e.key==='Escape';
  if(e.repeat||!started||over)return false;const t=e.target;if(t&&(t.isContentEditable||(t.tagName==='INPUT'&&t.type==='text'))){if(!t.isContentEditable){t.blur();return true}return false}
  e.preventDefault();omShut();omOpen();return true}
 // shuts every panel over the game; none of them takes the mouse back
-function omShut(){if(bm.open){bm.relock=false;bmClose()}if(MP.open){MP.relock=false;mapToggle(0)}if(BP.want)bpToggle(0);if(MNU.pop)muPop('');if(LBU.on)lbShow(0);if(omShown('dbg'))dbgToggle();if(sel){sel=null;lastInfo='';renderInfo()}}
+function omShut(){if(bm.open){bm.relock=false;bmClose()}if(MP.open){MP.relock=false;mapToggle(0)}if(BP.want){BP.relock=false;bpToggle(0)}if(MNU.pop)muPop('');if(LBU.on)lbShow(0);if(omShown('dbg'))dbgToggle();if(sel){sel=null;lastInfo='';renderInfo()}}
 // Alt. Its default is held back on the way down and up, or Firefox on Windows opens its own menu bar
 function altKey(e){if(e.key!=='Alt'||!started||isTouch())return false;e.preventDefault();if(e.type!=='keydown'||e.repeat||over||OM.open)return true;
  if(locked)document.exitPointerLock();else if(!lockFail&&!bm.open&&!MP.open)try{const r=gc.requestPointerLock();if(r&&r.catch)r.catch(()=>{})}catch(_){}return true}

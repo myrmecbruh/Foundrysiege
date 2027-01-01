@@ -23,6 +23,7 @@ Moving in packs,0.16,,,,,,,,,Front ones wait for the rest
 Avoiding turrets,0.2,,,,,,,,,Walks around their range
 Hunting you,0.14,,,,,,,,24,
 Dodging,0.4,,,,,,,,,Sidesteps shots; lightning always hits
+Climbing,0.35,,,,,,,,,Goes over walls and cliffs; the higher the slower
 Extra segment,0.19,13.5,-5,,,,,,,Can grow several
 Extra head,0.34,,-3,6.4,,,,,,Can grow several
 Extra limb,0.3,,,4.8,0.343,,,,,Can grow several
@@ -49,14 +50,16 @@ Dodge length,0.28,seconds,
 Dodge speed,8,m/s,For a small crawler
 Dodge reaction,0.14,seconds,Lower sees shots sooner
 Dodge rest,2.1,seconds,Pause between two dodges at no strength
-Dodge rest saved,1.4,seconds,Taken off that pause at full strength`,
+Dodge rest saved,1.4,seconds,Taken off that pause at full strength
+Climbing speed,0.8,m/s,Up a wall or cliff at no strength
+Climbing speed gained,1.6,m/s,Added at full strength`,
  // column: [key, least, most]
  C:{'threat cost':['c',0,100],health:['hp',-1000,10000],'speed %':['v',-90,500],'bite damage':['b',-100,10000],'reach m':['r',0,20],'attack wait %':['w',-90,500],'gun damage blocked %':['gun',-300,95],'lightning blocked %':['arc',-300,95],'notices you further m':['see',0,500]},
  // setting: least, most, and where it goes
  S:{'walking speed':[.5,40],'flying speed':[.5,40],'size price growth':[0,4],'behaviour price growth':[0,3],'giant size':[1,1000],'giant extra price':[0,5],'cheapest enemy':[.05,20],
   'results fade by half':[.5,1000,v=>EV.half=v*60],experiments:[0,90,v=>EV.lab=v/100],'designs in a raid':[2,20,v=>EV.kinds=v],'dearest design':[5,100,v=>EV.cap=v/100],'change chance':[0,100,v=>EV.mut=v/100],'change size':[0,100,v=>EV.step=v/100],
   'saving chance':[0,100,v=>{if(SU.p)SU.p0=1;if(SU.p0)SU.p=v/100}],'saving starts after':[0,1000,v=>SU.from=v],'giant price at least':[1,50,v=>SU.n[0]=v],'giant price at most':[1,50,v=>SU.n[1]=Math.max(SU.n[0],v)],
-  'dodge length':[.05,2,v=>DG.t=v],'dodge speed':[0,60,v=>DG.v=v/2],'dodge reaction':[0,2,v=>DG.see=v],'dodge rest':[0,60,v=>DG.rest=v],'dodge rest saved':[0,60,v=>DG.quick=v]}};
+  'dodge length':[.05,2,v=>DG.t=v],'dodge speed':[0,60,v=>DG.v=v/2],'dodge reaction':[0,2,v=>DG.see=v],'dodge rest':[0,60,v=>DG.rest=v],'dodge rest saved':[0,60,v=>DG.quick=v],'climbing speed':[.1,40,v=>CLB.v=v],'climbing speed gained':[0,40,v=>CLB.g=v]}};
 const esKey=s=>String(s||'').trim().toLowerCase().replace(/\s+/g,' ');
 // Excel may save with ; or tabs, decimal commas, quotes and a mark at the front
 function esRows(s){s=s.replace(/^\uFEFF/,'').replace(/^sep=.*\r?\n/i,'');const h=s.split(/\r?\n/)[0],D=[';','\t',','].map(c=>[h.split(c).length,c]).sort((a,b)=>b[0]-a[0])[0][1],R=[];let r=[],c='',q=0;
@@ -75,8 +78,9 @@ ES.T0=ES.T=esRead(ES.traits,ES.C,{},'trait');ES.R0=ES.R=esRead(ES.rules,{value:1
 const esR=k=>ES.R[k].v;
 // the sheets' numbers take over: rules go where they are used, and every design already in the game is worked out again
 function esUse(t,r){ES.bad=[];ES.T=t?esRead(t,ES.C,ES.T0,'trait'):ES.T0;ES.R=r?esRead(r,{value:1},ES.R0,'setting'):ES.R0;for(const k in ES.S)if(ES.S[k][2])ES.S[k][2](esR(k));for(const id in EN)if(EN[id].g)Object.assign(EN[id],evStats(EN[id].g,EN[id].app));
- let p=document.getElementById('esbad');if(!ES.bad.length){if(p)p.remove();return}console.warn('enemy sheet: '+ES.bad.join(' | '));const c=document.querySelector('#ov .card');if(!c)return;if(!p){p=document.createElement('p');p.id='esbad';p.style.cssText='color:#ff8a7a;font-size:12px;margin:6px 0';c.insertBefore(p,c.children[2]||null)}
- p.textContent='Enemy sheet: '+ES.bad.slice(0,3).join('. ')+(ES.bad.length>3?'. And '+(ES.bad.length-3)+' more':'')+'. The built-in numbers are used there.'}
-// no-cache: asks the server every time whether the file changed
-{const get=f=>fetch('balance/'+f+'.csv',{cache:'no-cache'}).then(r=>{if(!r.ok)throw Error(r.status);return r.text()}).catch(e=>{console.warn('enemy sheet '+f+' not read:',e.message);return null}),go=()=>Promise.all([get('enemy_traits'),get('enemy_rules')]).then(([t,r])=>{esUse(t,r);ES.on=1});
- if(document.readyState==='complete')go();else addEventListener('load',go)}
+ esTell('esbad','Enemy sheet',ES.bad)}
+// names what could not be used on the welcome card
+function esTell(id,name,bad){let p=document.getElementById(id);if(!bad.length){if(p)p.remove();return}console.warn(name+': '+bad.join(' | '));const c=document.querySelector('#ov .card');if(!c)return;if(!p){p=document.createElement('p');p.id=id;p.style.cssText='color:#ff8a7a;font-size:12px;margin:6px 0';c.insertBefore(p,c.children[2]||null)}
+ p.textContent=name+': '+bad.slice(0,3).join('. ')+(bad.length>3?'. And '+(bad.length-3)+' more':'')+'. The built-in numbers are used there.'}
+// index.html asks the server at every start whether the files changed. Every script must be there before the numbers are put in place
+{const go=()=>Promise.all([SHEET.enemy_traits,SHEET.enemy_rules]).then(([t,r])=>{esUse(t,r);ES.on=1});if(document.readyState==='complete')go();else addEventListener('load',go)}

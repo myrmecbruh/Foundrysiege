@@ -9,7 +9,7 @@ if q == 'S':       # three drones, three shadows
     P = [subprocess.Popen([E, '-b', '--factory-startup', '--python', R+'scripts/zt.py', '--', 'designs=tier2_game.py', 'whole='+k, 'extra=drone_shade.py', 'views=', 'm='], stdout=L, stderr=L, creationflags=F) for k in 'sjp']; [p.wait() for p in P]
     for k in ('salam', 'journ', 'pig'): subprocess.run(['powershell', '-ExecutionPolicy', 'Bypass', '-File', R+'scripts/make_shadow.ps1', '-Look', q, '-Kind', k], stdout=L, stderr=L, creationflags=F)
 if q in 'TU':       # a shadow for each of its drones
-    K = dict(T=dict(por='porter', ram='ram', mul='mule'), U=dict(gol='golem', pil='pilot', tin='tinker', ove='overseer'))[q]
+    K = dict(T=dict(por='porter', ram='ram', mul='mule'), U=dict(gol='golem', pil='pilot', ove='overseer'))[q]
     P = [subprocess.Popen([E, '-b', '--factory-startup', '--python', R+'scripts/zt.py', '--', 'designs=tier3_game.py', 'looks='+q, 'whole='+k, 'st=i', 'extra=drone_shade.py', 'views=', 'm='], stdout=L, stderr=L, creationflags=F) for k in K]; [p.wait() for p in P]
     for k in K.values(): subprocess.run(['powershell', '-ExecutionPolicy', 'Bypass', '-File', R+'scripts/make_shadow.ps1', '-Look', q, '-Kind', k], stdout=L, stderr=L, creationflags=F)
 L.write('ALLDONE'); L.close()

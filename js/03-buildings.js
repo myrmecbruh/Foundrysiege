@@ -93,7 +93,7 @@ function findTarget(b,R,pri,mh){const c=[];for(const e of enemies){const d=(e.x-
  b.blk=false;for(const[,t]of c.concat(n)){if(sees(b,mh,t))return t;b.blk=true}return null}
 function hurt(t,d){t.hp-=d;t.hit=.1;if(t.hp>0)return;if(t.nest){const k=nests.indexOf(t);if(k>=0){nests.splice(k,1);inv.kit+=2;inv.motor+=2;inv.gear+=6;inv.fe+=40;inv.cu+=40;toast('Fabricator destroyed! +2'+ic('kit')+' +2'+ic('motor')+' +6'+ic('gear')+' +40'+ic('fe')+' +40'+ic('cu'));groundDirty=true}}
  else if(!t.dead){t.dead=true;kills++}}
-const tgtH=t=>t.nest?t.th||1.5:EH[t.t],tgtX=t=>t.nest?t.cx:t.x,tgtY=t=>t.nest?t.cy:t.y;
+const tgtH=t=>t.nest?t.th||1.5:eH(t),tgtX=t=>t.nest?t.cx:t.x,tgtY=t=>t.nest?t.cy:t.y;
 // mh = height of the barrels' hinge. The barrels tilt up and down to the target (b.pit), and shots leave from their tips
 // how far a gun mount shoots, in tiles; a processor adds 10 m (98-upgrades.js)
 function gunR(b){return TUR.gun.R+(b&&b.mods&&b.mods.some(m=>m.k==='gun'&&m.up&&!m.ghost&&!m.ko)?5:0)}
@@ -118,8 +118,8 @@ function upd(b,dt){if(b.ghost){b.work=false;b.fpw=b.fsup=b.fpol=0;if(b.hit>0)b.h
  case 'turret':b.am-=gun(b,TUR.gun.R,b.am,dt,TUR.gun.dmg,2.1);break;
  case 'hq':hqGuns(b,dt);break;
  case 'tesla':{b.work=true;b.cd-=dt*pf;if(b.cd<=0&&pf>.2){let first=null,bd=64;for(const e of enemies){const d=(e.x-b.cx)**2+(e.y-b.cy)**2;if(d<bd){bd=d;first=e}}
-  if(first){b.cd=1.2;const pts=[[b.cx*S,5.6,b.cy*S]],hit=[first];let cur=first;pts.push([cur.x*S,EH[cur.t],cur.y*S]);
-   while(hit.length<5){let nx=null,nd=16;for(const e of enemies){if(hit.includes(e))continue;const d=(e.x-cur.x)**2+(e.y-cur.y)**2;if(d<nd){nd=d;nx=e}}if(!nx)break;hit.push(nx);pts.push([nx.x*S,EH[nx.t],nx.y*S]);cur=nx}
+  if(first){b.cd=1.2;const pts=[[b.cx*S,5.6,b.cy*S]],hit=[first];let cur=first;pts.push([cur.x*S,eH(cur),cur.y*S]);
+   while(hit.length<5){let nx=null,nd=16;for(const e of enemies){if(hit.includes(e))continue;const d=(e.x-cur.x)**2+(e.y-cur.y)**2;if(d<nd){nd=d;nx=e}}if(!nx)break;hit.push(nx);pts.push([nx.x*S,eH(nx),nx.y*S]);cur=nx}
    hit.forEach(e=>hurt(e,30,'arc'));}else b.cd=0}break}
  case 'scrub':b.work=pf>.3;b.anim+=dt*pf*6;break;
  case 'uplink':b.work=true;b.anim+=dt;if(b.n>=WIN)win();break}

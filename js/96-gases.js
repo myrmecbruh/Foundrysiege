@@ -31,7 +31,7 @@ function turbGen(b,m){return b.mods.find(g=>g.k==='gencore'&&!g.ghost&&!g.ko&&ht
 {const _g=gun;gun=function(b,R,ammo,dt,dmg,mh){if(!b.mods)return _g.apply(this,arguments);
   if(b.tgt&&!b.tgt.dead&&ammo>0&&flTake(b,GAS.cold/60*dt,'nit')>0){b.cd-=dt*(GAS.rate-1);b._cold=time}
   return _g.apply(this,arguments)}} // piercing rounds: gsFire() in 99-shots.js
-{const _m=modMax;modMax=m=>m.k==='harm'?300:_m(m)}
+{const _m=modMax;modMax=m=>m.k==='harm'?MOD.harm.mhp??300:_m(m)}
 // ---------- looks: meshes 96-gases-data.js, pictures tx/gas_*, tx/scr3_* (models/gases) ----------
 const GLK={}; // the turbine's glass panes: 96-glass-data.js, tx/glass_* (models/gases/scripts/turb_glass.py)
 try{if(gl&&TXR.P){const K={},I=['tank','tanko','tankn','botl','amp'],H={};setInit('gas',GSM,GSB64,K,'gases');setInit('scr3',SCRM,SCRB64,SCK3,'screen pictures 3');for(const k of I){ITK[k]=K[k];H[k]=GSM[k]}fabHeights(H,GSB64);setInit('glass',GLM,GLB64,GLK,'glass');

@@ -18,7 +18,7 @@ const EQ_L={
  eqwelds:{n:'Wide welder',s:'zap',g:'wide',c:'#ffe14d',tm:20,in:{ic:4,wire:20,steel:6},d:()=>`The Zapper also welds what stands within ${GR.WR} m of the machine you aim at`},
  eqarcs:{n:'Arc splitter',s:'zap',g:'arcs',c:'#e0564a',tm:25,in:{wire:30,ic:6,quartz:2},d:()=>'Each hit of the Zapper jumps to two more enemies'},
  eqharp:{n:'Harpoon',s:'zap',g:'harp',c:'#8fc24a',tm:20,in:{motor:3,steel:6,wire:10},d:()=>'The Zapper drags small enemies towards you, and brings loose items to you when you hit them'},
- eqrange:{n:'Rangefinder',s:'sight',g:'range',c:'#e0564a',tm:20,in:{ic:6,quartz:2,arm:4},d:()=>`Shows every enemy within ${GR.RR} m through walls, with its health`},
+ eqrange:{n:'Rangefinder',s:'sight',g:'range',c:'#e0564a',tm:20,in:{ic:6,quartz:2,arm:4},d:()=>`Marks every enemy within ${GR.RR} m, through walls too. Point at one to read its strengths and weak spots`},
  eqfault:{n:'Fault finder',s:'sight',g:'fault',c:'#ffe14d',tm:20,in:{ic:6,wire:16,arm:4},d:()=>`Marks machines within ${GR.FR} m that stand still, and says why`},
  eqtap:{n:'Power tap',s:'core',g:'tap',c:'#ffe14d',tm:25,in:{cell:1,wire:20,ic:4},d:()=>'Charges drones near you, and runs the machine you stand at when it has no power'},
  eqheat:{n:'Heat jacket',s:'core',g:'heat',c:'#6ab0ff',tm:30,in:{steel:10,lm:6,wire:10},d:()=>'Lava does not burn you, and no liquid slows you down'},
@@ -53,9 +53,9 @@ function eqTake(){for(const k of EQ_K)if(inv[k]>0){const n=inv[k],had=EQ.own[k];
 {const _h=hurtPlayer;hurtPlayer=function(d,...a){if(P.dead>0||!(EQ.sh>0)||!eqHas('shield'))return _h.call(this,d,...a);const t=Math.min(EQ.sh,d);EQ.sh-=t;EQ.st=0;if(d-t>0)return _h.call(this,d-t,...a);P.hurtFx=Math.max(P.hurtFx,.35);if(EQ.sh<=0)toast('Shield plates are down',1)}}
 // stride drive and lift pack
 const eqJump=()=>keys[' ']||EQ.btn;
-{const _m=movePlayer;movePlayer=function(dt){const run=eqHas('run'),b=BOON.run;if(run){BOON.run=b*EQ.RUN;if(P.vy===7.5)P.vy=EQ.JUMP}
+{const _m=movePlayer;movePlayer=function(dt){const run=eqHas('run'),b=BOON.run;if(run){BOON.run=b*EQ.RUN;if(P.vy===BAL.jump)P.vy=EQ.JUMP}
   EQ.up=false;if(eqHas('lift')&&!(P.dead>0)&&!OH.on){const res=(pack.resin||0)>0;
-   if(P.ground){EQ.air=0;if(EQ.ft<=0&&res){pack.resin--;if(!pack.resin)delete pack.resin;EQ.ft=EQ.FT}if(EQ.btn&&EQ.ft>0){P.vy=7.5}}
+   if(P.ground){EQ.air=0;if(EQ.ft<=0&&res){pack.resin--;if(!pack.resin)delete pack.resin;EQ.ft=EQ.FT}if(EQ.btn&&EQ.ft>0){P.vy=BAL.jump}}
    else{EQ.air=(EQ.air||0)+dt;if(eqJump()&&EQ.air>.22&&EQ.ft>0){EQ.up=true;EQ.ft=Math.max(0,EQ.ft-dt);P.vy=Math.min(6,P.vy+(22+26)*dt)}}}
   try{return _m.apply(this,arguments)}finally{BOON.run=b}}}
 // prospector: nearest deposit in ring after ring of chunks, about a millisecond a step

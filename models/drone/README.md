@@ -32,7 +32,9 @@ Second round (user, Dec 26): the shape of the Droneworks was drawn by the user (
 
 ## Tier 3 on the ground (Dec 28, picked)
 
-`scripts/tier3.py` holds three looks each of the Porter, Ram, Mule, Golem, Pilot, Tinker and Overseer, on the picker as `porter`, `ram`, `mule`, `golem`, `pilot`, `tinker`, `overseer` (pics-porter.json and so on). Not baked, not in the game. The modules on their backs are the game's own models: pass `set=` the path of battletech_chosen_set.blend (project files). `deck` draws a clamp deck for a small, medium or large slot (`SM`, `MD`, `LG` = half its width in dm: 1.75, 2.7, 3.7), `leg` a walking leg, `tread` a tread of any outline, `screw` a mud screw, `coil` a curled horn, `cog` an open gear, `tool` a thin service arm.
+`scripts/tier3.py` holds three looks each of the Porter, Ram, Mule, Golem, Pilot, Tinker and Overseer, on the picker as `porter`, `ram`, `mule`, `golem`, `pilot`, `tinker`, `overseer` (pics-porter.json and so on). The game versions are in tier3_game.py (below). The modules on their backs are the game's own models: pass `set=` the path of battletech_chosen_set.blend (project files). `deck` draws a clamp deck for a small, medium or large slot (`SM`, `MD`, `LG` = half its width in dm: 1.75, 2.7, 3.7), `leg` a walking leg, `tread` a tread of any outline, `screw` a mud screw, `coil` a curled horn, `cog` an open gear, `tool` a thin service arm.
+
+In the game since v3.53, all but the Tinker: `run_all.py T` (Porter, Ram, Mule, shutters, hose) and `run_all.py U` (Golem, Pilot, Overseer) on the PC, a few minutes each, without the Blender add-on. Results: js/99-tier3-data.js and js/99-tier3b-data.js, tx/tier3t_* and tx/tier3u_* (from drone_c/n/m.jpg), tx/fx_shade_*.png. tx/porter.webp and so on are cropped from the cloud stills of `whole=por` st=i. Drawn by js/99-tier3.js.
 
 Picked by the user (Dec 28): Porter A, Ram B, Mule C, Golem B, Pilot A, Tinker C, Overseer B.
 

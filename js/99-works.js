@@ -1,12 +1,13 @@
-// ---------- the Droneworks: builds the tier 2 drones (js/99-tier2.js) ----------
+// ---------- the Droneworks: builds the tier 2 drones (js/99-tier2.js) and, from tier 3 on, those of js/99-tier3.js ----------
 // [gospel] (user, Dec 26 and 27): the name, its 14 slots (2 wide, 3 long on the bottom layer, 4 long on the one above), look B with the door in the flat end and the turbine in the slanting back, and that this is where the Salamander, Journeyman and Pig are built. Price, power and room are Claude's.
 // b.dw is the kind it builds. Parts come from the frame's storage, and what is finished drives out of the gate. A 1x2x1 frame holds it and, under its overhang, an input port.
 // Model: js/99-works-data.js (building works0, rotor works1), tx/works_*, made by models/drone (works_game.py).
-const DWK={kinds:['salam','journ','pig'],room:60,cen:[1,.58,1.39],up:[0,-.7001,.7141],out:[0,-.7141,-.7001],at:[1,2.95,.145]}; // room: extra storage; cen, up, out: how the rotor sits in the back; at: where the drone stands inside (slots)
+const DWK={kinds:['salam','journ','pig'],tier:{},room:60,cen:[1,.58,1.39],up:[0,-.7001,.7141],out:[0,-.7141,-.7001],at:[1,2.95,.145]}; // room: extra storage; cen, up, out: how the rotor sits in the back; at: where the drone stands inside (slots)
 // the Pig is also in the Assembler's list (99-tier2.js)
+const wkLock=k=>(DWK.tier[k]||2)>Math.max(2,tier); // a kind you can't pick yet
 const WK_NO={in:{},tm:1,no:1},wkOff=b=>b.mods.some(m=>m.k==='works'&&m.mk===null),wkRec=b=>wkOff(b)?WK_NO:CWT[b.dw]&&CWT[b.dw].rec||CWT.salam.rec;
 {const rows=(y0,y1,z)=>{const o=[];for(let y=y0;y<y1;y++)for(const x of[0,1])o.push([x,y,z]);return o},V=rows(1,4,0).concat(rows(0,4,1)),rz=v=>[-v[1],v[0],v[2]];
- Object.assign(MOD,{works:{n:'Droneworks',v:V,cost:{motor:4,gear:4,ic:6,arm:6},rule:'gate',pow:15,tier:2,c:'#538200',d:'Builds bigger drones: Salamander, Journeyman and Pig (click it to pick one). Bottom layer, its gate on an outer face: finished drones drive out there. The room under its overhanging back takes an input port.'}});
+ Object.assign(MOD,{works:{n:'Droneworks',v:V,cost:{motor:4,gear:4,ic:6,arm:6},rule:'gate',pow:15,tier:2,c:'#538200',d:'Builds bigger drones (click it to pick one): Salamander, Journeyman and Pig, and from tier 3 on Porter, Ram, Mule, Golem, Pilot and Overseer. Bottom layer, its gate on an outer face: finished drones drive out there. The room under its overhanging back takes an input port.'}});
  MOD.works.or=[V.slice()];for(let i=0;i<3;i++)MOD.works.or.push(MODNORM(MOD.works.or[i].map(rz)));
  WORK.works=1;TXV.works=V;MODS.push('works');MC.works=hx(MOD.works.c);BM_ICON.push('works');BM_FAM.find(f=>f.n==='Logistics').k.push('works');BM_SUB.Logistics.find(g=>g[0]==='Transport')[1].push('works');SCR_BAD.works=1;WK_LOOP.works='m_hum';BP_SET.push('dw')}
 // the way the gate looks: away from the overhang. [dx, dy, middle of the door's edge in slots]
@@ -18,11 +19,11 @@ function wkGate(vx){const mean=(L,i)=>L.reduce((a,v)=>a+v[i]+.5,0)/L.length,lo=M
  const _c=frameCalc;frameCalc=function(b){_c(b);for(const m of b.fx.work)if(m.k==='works'){b.fx.cap+=DWK.room;b.dw=DWK.kinds.includes(b.dw)?b.dw:'salam'}};
  const _u=frameUses;frameUses=function(b){const u=_u(b);if(has(b))for(const i in wkRec(b).in)u.add(i);return u};
  const _n=frameIns;frameIns=function(b){const s=_n(b);if(has(b))for(const i in wkRec(b).in)if(!s.includes(i))s.push(i);return s};
- const _s=setOpt;setOpt=function(b,k,v){if(k!=='dw')return _s(b,k,v);if(!DWK.kinds.includes(v)||v===b.dw&&!wkOff(b))return;b.dw=v;for(const m of b.mods)if(m.k==='works'){m.p=0;delete m.mk}frameCalc(b)};
+ const _s=setOpt;setOpt=function(b,k,v){if(k!=='dw')return _s(b,k,v);if(!DWK.kinds.includes(v)||wkLock(v)||v===b.dw&&!wkOff(b))return;b.dw=v;for(const m of b.mods)if(m.k==='works'){m.p=0;delete m.mk}frameCalc(b)};
  const _g=pgItem;pgItem=function(b,m){return m.k==='works'&&!m.ghost&&!m.ko?m.mk===null?null:b.dw:_g(b,m)};
  const _w=vmIdle;vmIdle=function(b,m){if(m.k!=='works'||m.on||m.mk===null)return _w(b,m);const n=MOD.works.n+': ',r=wkRec(b).in,l=Object.keys(r).filter(i=>(b.st[i]||0)<r[i]).map(i=>(r[i]-(b.st[i]||0))+' '+IT[i].n.toLowerCase());return n+(l.length?'waiting for '+vmAnd(l,'and'):m.wy||'about to start')};
  const _p=framePanel;framePanel=function(b){let h=_p(b);if(b.ghost||!has(b))return h;const r=wkRec(b),T=CWT[b.dw],m=b.fx.work.find(m=>m.k==='works');
-  return`<div class="lbl">Droneworks builds</div><div class="seg" style="flex-wrap:wrap">${DWK.kinds.map(k=>`<button data-a="set" data-k="dw" data-v="${k}" class="${k===b.dw&&!r.no?'on':''}">${ic(k)} ${CWT[k].n}</button>`).join('')}</div>${r.no?'<div style="color:#ffc24a">Nothing picked yet, so it stands still.</div>'+h:`<div>${Object.entries(r.in).map(([k,n])=>`${ic(k)} ${Math.min(n,b.st[k]||0)}/${n}`).join(' ')} · ${r.tm} s</div><div>${T.cap} claws · health ${T.hp} · ${T.v} m/s · sees ${T.eye} m · ${T.mw} MW</div>${m.wy&&!m.on?`<div style="color:#ffc24a">${m.wy}</div>`:''}`+h}`};
+  return`<div class="lbl">Droneworks builds</div><div class="seg" style="flex-wrap:wrap">${DWK.kinds.filter(k=>!wkLock(k)).map(k=>`<button data-a="set" data-k="dw" data-v="${k}" class="${k===b.dw&&!r.no?'on':''}">${ic(k)} ${CWT[k].n}</button>`).join('')}</div>${DWK.kinds.some(wkLock)?`<div class="lbl">From tier 3 on also: ${DWK.kinds.filter(wkLock).map(k=>CWT[k].n).join(', ')}.</div>`:''}${r.no?'<div style="color:#ffc24a">Nothing picked yet, so it stands still.</div>'+h:`<div>${Object.entries(r.in).map(([k,n])=>`${ic(k)} ${Math.min(n,b.st[k]||0)}/${n}`).join(' ')} · ${r.tm} s</div><div>${T.cap} claws · health ${T.hp} · ${T.v} m/s · sees ${T.eye} m · ${T.mw} MW</div>${m.wy&&!m.on?`<div style="color:#ffc24a">${m.wy}</div>`:''}`+h}`};
  const _b=bpSuggest;bpSuggest=function(d,skip){return d.m.some(m=>m[0]==='works')&&!BPS.some(q=>q!==skip&&q.name==='Droneworks')?'Droneworks':_b(d,skip)}}
 // ---------- building ----------
 // the tile in front of the gate, on the storey the frame stands on

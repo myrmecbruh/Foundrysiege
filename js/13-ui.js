@@ -41,8 +41,8 @@ function hud(){const st=(id,html,cls)=>{const e=$(id);e.innerHTML=html;e.classNa
  {const t=threat(),f=v=>Math.round(v).toLocaleString('en'),h=`<div><span>Best survived</span><i>${TH.best?f(TH.best):'none yet'}</i></div>`+(TH.home>=1||TH.out>=1?`<small>${[TH.home>=1?'Plateau +'+f(TH.home):'',TH.out>=1?'Outposts +'+f(TH.out):''].filter(Boolean).join(' · ')}</small>`:'');if(h!==hud.h){hud.h=h;$('thd').innerHTML=h}const n=f(t);if(n!==hud.n){hud.n=n;$('thv').textContent=n}suBar()}
  st('hWv',enemies.length?'Raid '+waveN+' · '+enemies.length+' enemies':'Raid '+(waveN+1)+' in '+Math.floor(waveT/60)+':'+String(Math.floor(waveT%60)).padStart(2,'0'),enemies.length?'bad':waveT<60?'warn':'');
  // health shows only while something is hurt
- st('hHq','HQ '+Math.ceil(hq.hp),hq.hp>=hq.mhp?'off':hq.hp<hq.mhp*.4?'bad':'');st('hYou','You '+Math.ceil(P.hp),P.hp>=100?'off':P.hp<40?'bad':'');
- const g=TIERS[tier];$('goal').innerHTML=g?`Tier ${tier+1}: deliver ${Object.keys(g).map(k=>ic(k)+Math.min(deliv[k]||0,g[k])+'/'+g[k]).join(' · ')}`:'Final: build an Uplink and belt '+WIN+' '+ic('ic')+' into it';
+ st('hHq','HQ '+Math.ceil(hq.hp),hq.hp>=hq.mhp?'off':hq.hp<hq.mhp*.4?'bad':'');st('hYou','You '+Math.ceil(P.hp),P.hp>=BAL.hp?'off':P.hp<BAL.hp*.4?'bad':'');
+ const g=TIERS[tier];$('goal').innerHTML=g?`Tier ${tier+1}: bring by belt ${Object.keys(g).map(k=>ic(k)+Math.min(deliv[k]||0,g[k])+'/'+g[k]).join(' · ')}`:'Final: build an Uplink and belt '+WIN+' '+ic('ic')+' into it';
  for(const k in tbs)if(DEF[k])tbs[k].classList.toggle('lock',(DEF[k].tier||1)>tier);
  infoB=sel&&!sel.dead?sel:null;renderInfo();minimap()}
 let PRE={};try{PRE=JSON.parse(localStorage.getItem('fs-presets')||'{}')}catch(e){}let curPre='';

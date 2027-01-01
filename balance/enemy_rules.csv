@@ -21,3 +21,5 @@ Dodge speed,8,m/s,For a small crawler
 Dodge reaction,0.14,seconds,Lower sees shots sooner
 Dodge rest,2.1,seconds,Pause between two dodges at no strength
 Dodge rest saved,1.4,seconds,Taken off that pause at full strength
+Climbing speed,0.8,m/s,Up a wall or cliff at no strength
+Climbing speed gained,1.6,m/s,Added at full strength

@@ -3,7 +3,7 @@
 //   and saves by giving up the ones that did not. Several designs in every raid, so there is something to compare. Results count for less and less as they age, without steps.
 //   Bodies are grown from the genes between raids (88-grow.js). The gene list, prices and all numbers are Claude's proposal, all in EV, evStats and evParts.
 // A design is an entry of EN like any other kind ({hp,spd,...}) under its own name (d1, d2...), so e.t, spawnQ and the rest of the game need no special case. It is saved with the world.
-//   g    20 genes 0..1 in the order of GROW.GENES. arch, front and splay are looks only: they cost nothing and drift. pack, wary, hunt and dodge are behaviour
+//   g    21 genes 0..1 in the order of GROW.GENES. arch, front and splay are looks only: they cost nothing and drift. pack, wary, hunt, dodge and climb are behaviour
 //        after them any number of parts, 8 numbers each (GROW.PKEY): segments, heads, legs and limbs that can grow anywhere, also on each other
 //   app  what it goes for: '' = nearest way to the HQ (flyers: generators, then guns), 'power', 'guns', 'belts', 'ghosts'
 // A fabricator keeps its family in n.ev: {id, gen, obs, mem, next, bank, said}
@@ -11,7 +11,7 @@
 //   mem  damage taken from guns, arc towers and the Zapper, fading too
 const EV={half:900,kinds:6,lab:.25,cap:.4,capMin:1.3,mut:.3,step:.14,appMut:.1,trust:2,kin:.3,add:.1,dup:.1,del:.14,see:.3};
 const EV_APP=['','power','guns','belts','ghosts'],EV_GN=GROW.GENES,evR=Math.random,evC=(v,m=1)=>Math.max(0,Math.min(m,v)),evN=()=>{let u=0;for(let i=0;i<6;i++)u+=evR();return(u-3)/.707},EV_N=EV_GN.length,EV_P=GROW.PKEY.length;
-const evX=g=>{const o=[];for(let i=EV_N;i+EV_P<=g.length;i+=EV_P)o.push(g.slice(i,i+EV_P));return o},evFix=g=>g.length<EV_N-1?g.concat(Array(EV_N-g.length).fill(0)):(g.length-EV_N)%EV_P?[...g.slice(0,EV_N-1),0,...g.slice(EV_N-1)]:g; // designs from before v2.22 have 16 genes, from before v3.46 19 and then their parts
+const evX=g=>{const o=[];for(let i=EV_N;i+EV_P<=g.length;i+=EV_P)o.push(g.slice(i,i+EV_P));return o},evFix=g=>{if(g.length===16)return g.concat(Array(EV_N-16).fill(0));const k=(EV_N-g.length%EV_P+EV_P*3)%EV_P;/* genes it lacks */return k?[...g.slice(0,EV_N-k),...Array(k).fill(0),...g.slice(EV_N-k)]:g}; // designs from before v2.22 have 16 genes, from before v3.46 19 and then their parts, from before v3.50 20
 const evO=g=>{const o=Object.fromEntries(EV_GN.map((k,i)=>[k,g[i]||0]));o.x=evX(g).map(q=>Object.fromEntries(GROW.PKEY.map((k,i)=>[k,q[i]])));return o};
 // what the first fabricators start from: roughly the old Stalker, Wraith and Colossus
 //          size long bulk front arch neck tail legs legL legW splay wing jaw arm spike plate
@@ -24,10 +24,10 @@ const evSum=p=>{const m={s:0,h:0,l:p.xl,lc:0,b:0,r:0};for(const q of p.X){if(q.k
 // prices and effects come from the user's sheet balance/enemy_traits.csv (84-enemy-sheet.js): every trait by its row name, with how strong it is here (0..1, or how many)
 //   [strength, for the price if it differs, for the reach if it differs]
 function evHas(o,p,x){const f=p.fly,see=k=>evT(o[k],EV.see);return{'plain body':[1],bulk:[o.bulk],length:[o.long],'thick legs':[o.legW],'pair of legs':[f?0:p.legs],'long legs':[f?0:o.legL,f?0:p.legs*o.legL],flight:[f?1:0],'big wings':[f?o.wing:0],'wing stubs':[f?0:o.wing],
- jaws:[evT(o.jaw,.25)],'blade arms':[evT(o.arm,.3)],'armour plates':[evT(o.plate,.2)],'lightning spikes':[evT(o.spike,.3)],tail:[evT(o.tail,.2)],neck:[o.neck],'moving in packs':[see('pack')],'avoiding turrets':[see('wary')],'hunting you':[see('hunt')],dodging:[see('dodge')],
+ jaws:[evT(o.jaw,.25)],'blade arms':[evT(o.arm,.3)],'armour plates':[evT(o.plate,.2)],'lightning spikes':[evT(o.spike,.3)],tail:[evT(o.tail,.2)],neck:[o.neck],'moving in packs':[see('pack')],'avoiding turrets':[see('wary')],'hunting you':[see('hunt')],dodging:[see('dodge')],climbing:[f?0:see('climb')],
  'extra segment':[x.s],'extra head':[x.h],'extra limb':[x.b,x.b,x.r],'extra legs':[x.l,x.lc]}}
 // what the fabricators talk about: a part and the rows it is made of. How its price grows with size: a like the body, m less (behaviour), k in step
-const EV_PR={'extra segments':['a','extra segment'],'extra heads':['a','extra head'],'extra legs':['a','extra legs'],'extra limbs':['a','extra limb'],'moving in packs':['m','moving in packs'],'avoiding turrets':['m','avoiding turrets'],'hunting you':['m','hunting you'],dodging:['m','dodging'],body:['a','plain body','bulk','length','thick legs'],legs:['a','pair of legs','long legs'],wings:['k','flight','big wings'],'wing stubs':['a','wing stubs'],jaws:['a','jaws'],'blade arms':['a','blade arms'],'armour plates':['a','armour plates'],'lightning spikes':['a','lightning spikes'],tails:['a','tail'],necks:['a','neck']};
+const EV_PR={'extra segments':['a','extra segment'],'extra heads':['a','extra head'],'extra legs':['a','extra legs'],'extra limbs':['a','extra limb'],'moving in packs':['m','moving in packs'],'avoiding turrets':['m','avoiding turrets'],'hunting you':['m','hunting you'],dodging:['m','dodging'],climbing:['m','climbing'],body:['a','plain body','bulk','length','thick legs'],legs:['a','pair of legs','long legs'],wings:['k','flight','big wings'],'wing stubs':['a','wing stubs'],jaws:['a','jaws'],'blade arms':['a','blade arms'],'armour plates':['a','armour plates'],'lightning spikes':['a','lightning spikes'],tails:['a','tail'],necks:['a','neck']};
 function evParts(o,p=GROW.plan(o),H=evHas(o,p,evSum(p))){const k=p.z/.78,big=esR('giant size'),a=k**esR('size price growth')*(k>big?(k/big)**esR('giant extra price'):1),/* no limit to size, but beyond what one raid could ever pay (v3.47) it gets dearer still */F={a,k,m:a**esR('behaviour price growth')},out={};
  for(const n in EV_PR){const[f,...L]=EV_PR[n];out[n]=F[f]*L.reduce((s,t)=>s+ES.T[t].c*(H[t][1]??H[t][0]),0)}out.wings+=out['wing stubs'];delete out['wing stubs'];return out}
 const EV_MANY=['extra segment','extra head','extra limb','extra legs'],EV_WALK=['pair of legs','long legs','big wings']; // parts there can be many of slow it down less and less; the speed of legs and wings is worked out by itself
@@ -38,7 +38,7 @@ function evStats(g,app){const o=evO(g),p=GROW.plan(o),k=p.z/.78,fly=p.fly,x=evSu
  return{hp:k*k*Math.max(3,sum('hp')),spd:(fly?esR('flying speed')/2*Math.max(.1,1+T['big wings'].v/100*o.wing):esR('walking speed')/2*walk)*k**-.45*sp/slow,dmg:k**1.6*Math.max(.5,sum('b')),rate:.6*k**.55*Math.max(.1,wait),
   r:.3*k**.67+reach/2*k,k:fly?1.2+.4*p.z:.5+.75*p.z,hr:.45+(.62+.05*Math.min(4,x.s+x.h))*p.z,h:fly?EH.fly:Math.max(.35,p.H+p.R*.4),fly:fly?1:0,tall:Math.max(1,Math.min(6,Math.round((p.H+p.R+(.5*o.neck+.7*arm)*p.z)*1.35))),
   gun:Math.max(.05,1-sum('gun')/100),arc:Math.max(.05,1-sum('arc')/100),like:fly?'fly':p.z>1.45?'brute':'crawl',parts,cost:Math.max(esR('cheapest enemy'),Object.values(parts).reduce((a,b)=>a+b,0)),g,app,z:p.z,
-  pack:H['moving in packs'][0],wary:H['avoiding turrets'][0],see:sum('see')/2,dodge:H.dodging[0]}}
+  pack:H['moving in packs'][0],wary:H['avoiding turrets'][0],see:sum('see')/2,dodge:H.dodging[0],climb:H.climbing[0]}}
 // ---- the designs in the game ----
 const EVD={n:0,ask:new Set,wk:null};
 function evAdd(id,g,app){const s=EN[id]=evStats(g,app);EH[id]=s.h;const L=s.like,big=L==='brute',b=DL_FOE[L];FOE_KIND[id]=FOE_KIND[L];DL_FOE[id]=[s.fly?-.3:s.h*.9,b[1]*(.7+.3*s.z),b[2]];return id}
@@ -76,18 +76,21 @@ function evScore(e,v){const s=EN[e.t];if(e.done||!s||!s.g||!v.obs)return;e.done=
 function evFade(v,dt){const f=2**(-dt/EV.half);for(const o of v.obs){o.W*=f;o.A*=f}for(const k in v.mem)v.mem[k]*=f;v.obs=v.obs.filter(o=>o.W>.02)}
 // ---- how it moves ----
 // packs: those ahead slow down and those behind hurry, until the middle of the pack is EV_RUSH tiles from the HQ. They never stop, so a raid always arrives
-const EV_RUSH=20,EV_SK={t:-9,L:[],flow:null,of:null,key:''};
+const EV_RUSH=20,EV_SK={t:-9,L:[],flow:null,of:null,key:'',c:{}};
 function evPacks(){const m=new Map;for(const e of enemies){const p=EN[e.t].pack;e.sp=1;if(!p||e.dead||!e.fam)continue;const q=m.get(e.fam)||[];q.push([e,p,Math.hypot(e.x-hq.cx,e.y-hq.cy)]);m.set(e.fam,q)}
  for(const q of m.values()){const c=q.reduce((a,r)=>a+r[2],0)/q.length;if(c>EV_RUSH)for(const[e,p,d]of q)e.sp=Math.max(1-.65*p,Math.min(1+.15*p,1+p*(d-c)*.06))}}
 // avoiding turrets: the way to the HQ once more, but every tile a standing turret covers is dear. Each one decides at birth, as likely as its gene is strong
 const evGuns=()=>{const o=[];for(const b of blds)if(b.mods&&!b.ghost&&!b.dead){const a=k=>b.mods.some(m=>m.k===k&&!m.ghost&&!m.ko),R=a('gun')?gunR(b):a('arc')?TUR.arc.R:a('flame')?TUR.flame.R:0;if(R)o.push([b.cx,b.cy,R])}return o};
-function evShy(){const S1=EV_SK;if(Math.abs(time-S1.t)>1){S1.t=time;S1.L=evGuns();const k=S1.L.join(';');if(k!==S1.key){S1.key=k;S1.flow=null}}if(!S1.L.length)return dist;
- if(!S1.flow||S1.of!==dist){const add=new Float32Array(FW*FHH);for(const[x,y,R]of S1.L)for(let j=Math.max(0,Math.floor(y-R)+FM);j<=Math.min(FHH-1,y+R+FM);j++)for(let i=Math.max(0,Math.floor(x-R)+FM);i<=Math.min(FW-1,x+R+FM);i++)if((i-FM+.5-x)**2+(j-FM+.5-y)**2<=R*R)add[j*FW+i]+=3;
-  const d=dist;S1.of=d;buildFlow(add);S1.flow=dist;dist=d}return S1.flow}
+function evDear(){const S1=EV_SK;if(Math.abs(time-S1.t)>1){S1.t=time;S1.L=evGuns();const k=S1.L.join(';');if(k!==S1.key){S1.key=k;S1.flow=S1.add=null;S1.c[1]=null}}if(!S1.L.length)return null;
+ if(!S1.add){const add=S1.add=new Float32Array(FW*FHH);for(const[x,y,R]of S1.L)for(let j=Math.max(0,Math.floor(y-R)+FM);j<=Math.min(FHH-1,y+R+FM);j++)for(let i=Math.max(0,Math.floor(x-R)+FM);i<=Math.min(FW-1,x+R+FM);i++)if((i-FM+.5-x)**2+(j-FM+.5-y)**2<=R*R)add[j*FW+i]+=3}return S1.add}
+const evFlow=(add,cl)=>{const d=dist;buildFlow(add,cl);const f=dist;dist=d;return f};
+function evShy(){const S1=EV_SK,add=evDear();if(!add)return dist;if(!S1.flow||S1.of!==dist){S1.of=dist;S1.flow=evFlow(add)}return S1.flow}
+// the same for climbers, over cliffs and walls (99-climb.js), with or without avoiding turrets
+function evClimb(shy){const S1=EV_SK,add=shy?evDear():null,k=add?1:0,c=S1.c[k];if(c&&c[0]===dist)return c[1];const f=evFlow(add,1);S1.c[k]=[dist,f];return f}
 // in the air and far out, where there is no such map: round the nearest turret in the way, unless it covers the goal itself
 {const _m=moveTo;moveTo=function(e,x,y,dt){if(e.shy&&(EN[e.t].fly||distAt(Math.floor(e.x),Math.floor(e.y))>=1e9)){evShy();const dx=x-e.x,dy=y-e.y,l=dx*dx+dy*dy;let b=null,bd=1e9;if(l>9)for(const g of EV_SK.L){if(Math.hypot(x-g[0],y-g[1])<g[2])continue;const t=evC(((g[0]-e.x)*dx+(g[1]-e.y)*dy)/l),px=e.x+dx*t-g[0],py=e.y+dy*t-g[1],d=Math.hypot(px,py),q=Math.hypot(e.x-g[0],e.y-g[1]);if(d<g[2]&&q<bd){bd=q;b=[g,d>.1?px/d:-dy/Math.sqrt(l),d>.1?py/d:dx/Math.sqrt(l)]}}
   if(b){x=b[0][0]+b[1]*(b[0][2]+2);y=b[0][1]+b[2]*(b[0][2]+2)}}return _m(e,x,y,dt)}}
-function evMove(e,go,dt){if(!e.fam)return go(e,dt);if(e.shy===undefined)e.shy=Math.random()<EN[e.t].wary?1:0;if(!e.shy||EN[e.t].fly)return go(e,dt);const d=dist,f=evShy();dist=f;try{go(e,dt)}finally{if(dist===f)dist=d}}
+function evMove(e,go,dt){if(!e.fam)return go(e,dt);if(e.shy===undefined)e.shy=Math.random()<EN[e.t].wary?1:0;if(e.cw)return clStep(e,dt);const cl=clCan(e);if(!cl&&!e.shy||EN[e.t].fly)return go(e,dt);const d=dist,f=cl?evClimb(e.shy):evShy();dist=f;try{go(e,dt)}finally{if(dist===f)dist=d}}
 // ---- where it goes ----
 {const _t=prefTarget;prefTarget=function(e){const s=EN[e.t],a=s.app;if(!a)return s.g&&!s.fly?null:_t(e);let best=null,bd=s.fly?60:14;
   for(const b of blds){if(b.dead||b.brk||!!b.ghost!==(a==='ghosts'))continue;const d=Math.hypot(b.cx-e.x,b.cy-e.y);if(d>=bd)continue;const has=(...k)=>b.mods&&b.mods.some(m=>k.includes(m.k)&&!m.ghost&&!m.ko);

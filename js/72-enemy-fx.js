@@ -84,7 +84,7 @@ function efWalk(e,T){const t=e.t,k=EF_SET[t],s=EN[t],x=e.vx,z=e.vz,d=Math.hypot(
 // ---- dying ----
 function efDie(t){const k=t.nest?'fabricator':FOE_KIND[t.t],x=(t.nest?t.cx:t.x)*S,z=(t.nest?t.cy:t.y)*S;if(Math.hypot(x-P.x,z-P.z)>190)return;
  const S0=EF_SET[k],A0=FXD_HEAD.anim[k];if(EF.dead.length>45)EF.dead.shift();if(S0&&A0)EF.dead.push({k,x,z,y:!t.nest&&EN[t.t].fly?EH.fly-.15:0,h:t.nest?-t.x*.7:t.vh??t.hd,ph:t.nest?EF.T/FOE_SET.fabricator.loop+t.y*.13:t.vp??0,roll:!t.nest&&EN[t.t].fly?(t.vb||0)*.6:0,t:0,i:0,sd:Math.random()*9,lm:0,sh:0});
- const s=S0?S0.sz:.6*(EN[t.t].z||1),y=k==='fabricator'?3.4:EH[t.t];efDrops(x,y,z,Math.round(5+7*s),.06+.05*s,2.5+1.5*s);
+ const s=S0?S0.sz:.6*(EN[t.t].z||1),y=k==='fabricator'?3.4:eH(t);efDrops(x,y,z,Math.round(5+7*s),.06+.05*s,2.5+1.5*s);
  efSp('flash','b',[x,y,z],[0,0,0],.8*s+.3,[1,.55,.95],1,.2,true,1.6);for(let i=0;i<8+8*s;i++)efSp('spark','st',[x,y,z],[efR(-1,1)*5,efR(-.2,1)*5,efR(-1,1)*5],efR(.06,.12)*(1+s*.3),Math.random()<.4?[1,.9,1]:[1,.35,.9],1,efR(.3,.7),true,0,1)}
 {const _h=hurt;hurt=function(t){const was=t.dead||(t.nest&&!nests.includes(t));if(!EF.ok||was)return _h.apply(this,arguments);_h.apply(this,arguments);if(t.dead||(t.nest&&!nests.includes(t)))efDie(t)}}
 // ---- the glowing nerves short out: arcs jump between them, to the ground and into the air while the body falls and melts ----

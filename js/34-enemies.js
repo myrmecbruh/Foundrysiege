@@ -68,7 +68,7 @@ c=mix(c,vec3(1.),vI.x);
   FOE.K[k]={h,t,L:h.lods.map(l=>foeVao(bin,l)),seams:foeSeams(bin,h)}}
  gl.activeTexture(gl.TEXTURE0);FOE.coarse=matchMedia('(pointer:coarse)').matches?.6:1;FOE.ok=true}
 // queue one enemy for this frame: x,y,z, yaw, loop phase 0..1, pitch, roll, white flash 0..1, glow
-function foeAdd(k,x,y,z,yaw,ph,pitch,roll,flash,glow,dd=0,lm=0,sh=0){const s=FOE_SET[k];if(!s||!FOE.K[k])return;const ch=y+(s.mid??(k==='fabricator'?3.4:.4)),cy=ch+gY(x,z),w=VP[3]*x+VP[7]*cy+VP[11]*z+VP[15];if(w<-s.r)return;
+function foeAdd(k,x,y,z,yaw,ph,pitch,roll,flash,glow,dd=0,lm=0,sh=0){if(EN[k]&&!FOE.K[k]){k='drop0';y=Math.max(y,.3);sh=-.55}/* an enemy without a body is a drop of metal, never nothing (v3.52) */const s=FOE_SET[k];if(!s||!FOE.K[k])return;const ch=y+(s.mid??(k==='fabricator'?3.4:.4)),cy=ch+gY(x,z),w=VP[3]*x+VP[7]*cy+VP[11]*z+VP[15];if(w<-s.r)return;
  if(w>s.r){const m=1.9*s.r;if(Math.abs(VP[0]*x+VP[4]*cy+VP[8]*z+VP[12])>w+m||Math.abs(VP[1]*x+VP[5]*cy+VP[9]*z+VP[13])>w+m)return}
  const d=Math.hypot(x-P.x,ch-P.y-1.7,z-P.z)/FOE.coarse/FOE.crowd;let L=0;while(L<3&&d>=s.lod[L])L++;(FOE.list[k+L]??=[]).push(x,y,z,yaw,ph,pitch,roll,flash,glow,dd,lm,sh)}
 const foeGlow=(f,T,s)=>f<.35?(Math.sin(T*31+s*9)*Math.sin(T*17+s*5)>-.1?1:.25):.88+.12*Math.sin(T*4+s); // lights stutter when badly hurt
@@ -80,7 +80,7 @@ const _enemy3=enemy3;enemy3=function(e,T){if(!FOE.ok)return;let k=FOE_KIND[e.t];
  e.vp+=s.walk?Math.min(go,1)/s.walk+dt*.22*e.vs:dt/s.loop;
  const b=Math.max(0,Math.min(1,(e.ac||0)/EN[e.t].rate))**2*e.vs,fx=Math.cos(e.vh),fz=Math.sin(e.vh);
  if(k==='drop0'){if(FOE.K.drop0){const z_=EN[e.t].z||1;foeAdd(k,x,(EN[e.t].fly?EH.fly:.3*z_)+.05*Math.sin(T*3+e.ph),z,e.vh,1.05+.12*Math.sin(T*5+e.ph),0,0,e.hit>0?.45:0,0,-.55*z_)}return}
- foeAdd(k,x+fx*s.reach*b,EN[e.t].fly?EH.fly-.15-b*.5:0,z+fz*s.reach*b,e.vh,e.vp,(!EN[e.t].fly&&[2,4].includes(plK(Math.floor(e.x),Math.floor(e.y)))?Math.atan((gY(x+fx*.8,z+fz*.8)-gY(x-fx*.8,z-fz*.8))/1.6):0)-s.dip*b,EN[e.t].fly?e.vb*.6:0,e.hit>0?.45:0,foeGlow(e.hp/e.mhp,T,e.ph),0);};
+ foeAdd(k,x+fx*s.reach*b,EN[e.t].fly?EH.fly-.15-b*.5:e.up||0,z+fz*s.reach*b,e.vh,e.vp,(!EN[e.t].fly&&[1,2,4].includes(plK(Math.floor(e.x),Math.floor(e.y)))?Math.atan((gY(x+fx*.8,z+fz*.8)-gY(x-fx*.8,z-fz*.8))/1.6):0)-s.dip*b,EN[e.t].fly?e.vb*.6:0,e.hit>0?.45:0,foeGlow(e.hp/e.mhp,T,e.ph),0);};
 const _fab3=fab3;fab3=function(n,T,rdt){if(!FOE.ok)return;const x=n.cx*S,z=n.cy*S;
  foeAdd('fabricator',x,0,z,-n.x*.7,T/FOE_SET.fabricator.loop+n.y*.13,0,0,n.hit>0?.35:0,hotNests().has(n)?.75+.35*Math.sin(T*9):foeGlow(n.hp/n.mhp,T,n.x));if(n.hit>0)n.hit-=rdt};
 // all queued enemies, one draw per kind and level; runs with the other solid things, just before the plants

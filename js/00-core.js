@@ -1,5 +1,8 @@
 // W, H: the stride of tile numbers, not the size of the map: the world has no edge (01-chunks.js). HW, HH: the starting area
-const W=1<<20,H=W,HW=144,HH=96,TS=12,S=2,BS=2,DX=[1,0,-1,0],DY=[0,1,0,-1],N8x=[1,0,-1,0,1,-1,-1,1],N8y=[0,1,0,-1,1,1,-1,-1],PI=Math.PI;
+const W=1<<20,H=W,HW=144,HH=96,TS=12,S=2,DX=[1,0,-1,0],DY=[0,1,0,-1],N8x=[1,0,-1,0,1,-1,-1,1],N8y=[0,1,0,-1,1,1,-1,-1],PI=Math.PI;
+let BS=2; // belt speed, metres a second
+// numbers the game uses in several places. All of them can be changed in the user's sheet balance/game_stats.csv (99-stats-sheet.js), so write BAL.x and never the number
+const BAL={hp:100,heal:8,healT:4,down:6,walk:7,run:12,jump:7.5,zap:8,zapCd:.17,mine:3,hqHp:3000,hqSm:15,hqMW:30,hqCoal:75,hqCoalT:4,room:20,store:200,drill:30,smelt:15,draw:30,drawK:2,gen:40,genT:4,core:120,speed:1.5,bat:400,mend:5,plate:25,clean:8,arcN:5,nest:1200};
 const $=id=>document.getElementById(id);
 const IT={io:{n:'Iron ore',c:'#8f9fb4'},co:{n:'Copper ore',c:'#c77a3e'},coal:{n:'Coal',c:'#1e1e1e'},fe:{n:'Iron plate',c:'#e2e8ef'},cu:{n:'Copper plate',c:'#f09a58'},am:{n:'Ammo',c:'#f4d03f'},ic:{n:'Circuit',c:'#3ee08f'}};
 const DEF={
@@ -9,7 +12,7 @@ const DEF={
  asm:{n:'Assembler',cost:{fe:40,cu:60},hp:400,pow:15,pol:3,d:'5×5, two input slots. Ammo 120/min or circuits 10/min (click it to set it).'},
  gen:{n:'Coal Generator',cost:{fe:30,cu:50},hp:300,pol:5,d:'3×4, one input slot. Burns 15 coal/min for 75 MW.'},
  turret:{n:'Gun Turret',cost:{fe:40,cu:20},hp:350,d:'2×2, 30 m range, 150 ammo/min while firing.'},
- wall:{n:'Wall',cost:{fe:3,cu:3},hp:700,d:'Enemies path around or chew through.'},
+ wall:{n:'Wall',cost:{fe:3,cu:3},hp:700,d:'Enemies go round it, chew through it or climb over it.'},
  junc:{n:'Junction',cost:{fe:4,cu:2},hp:60,d:'Belts cross straight through both ways. Drag a belt across another and its ghost goes in by itself, or aim at a belt to swap it in. Weld it with the Zapper.'},
  split:{n:'Router',cost:{fe:4,cu:4},hp:60,d:'Takes items from any side and hands them out to the other three in turn. Goes down as a ghost: aim at a belt to swap it in, then weld it with the Zapper.'},
  tesla:{n:'Tesla Coil',cost:{fe:40,cu:100,ic:20},hp:400,pow:20,tier:2,d:'2×2. Chain lightning, 20 m. Power only.'},

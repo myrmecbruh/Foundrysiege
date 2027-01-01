@@ -39,7 +39,7 @@ function weld(b,dt){if(!b.paid){const need={};for(const k in b.cost){const n=b.c
 // grinding (Disassemble): every part back, into the backpack first, overflow to HQ stock
 function refundParts(b){if(b.mods)for(const m of b.mods.slice())modGrind(b,m);if(b.st){for(const k in b.st){const n=Math.floor(b.st[k]);if(n>0)partsBack(k,n,b)}b.st={}}if(b.ghost&&!b.paid){if(b.got)for(const k in b.got)partsBack(k,b.got[k],b);return}const c=b.cost||DEF[b.t].cost;for(const k in c)partsBack(k,c[k],b)}
 function partsStep(dt){// HQ furnace: 15 ore/min, never faster (user, [gospel]); plates count as delivered
- if((inv.io||0)>0||(inv.co||0)>0){hqF+=dt;if(hqF>=4){hqF=0;const k=(inv.io||0)>=(inv.co||0)?'io':'co',p=k==='io'?'fe':'cu';inv[k]--;inv[p]++;deliv[p]=(deliv[p]||0)+1}}else hqF=0;
+ if((inv.io||0)>0||(inv.co||0)>0){hqF+=dt;if(hqF>=60/BAL.hqSm){hqF=0;const k=(inv.io||0)>=(inv.co||0)?'io':'co',p=k==='io'?'fe':'cu';inv[k]--;inv[p]++;deliv[p]=(deliv[p]||0)+1}}else hqF=0;
  // workbench queue
  if(wbQ.length){const k=wbQ[0],r=WB[k];if(wbP<0){if(Object.keys(r.in).every(i=>(inv[i]||0)>=r.in[i])){for(const i in r.in)inv[i]-=r.in[i];wbP=0}}
   if(wbP>=0){wbP+=dt/r.tm;if(wbP>=1){inv[k]=(inv[k]||0)+r.k;wbQ.shift();wbP=-1}}}}
@@ -49,9 +49,9 @@ function wbMissing(){if(!wbQ.length||wbP>=0)return null;const r=WB[wbQ[0]],m={};
 function hqPanel(){const L=t=>`<div class="lbl">${t}</div>`,got=(c)=>Object.entries(c).map(([i,n])=>`<span class="cst${(inv[i]||0)<n?' no':''}">${n}${ic(i)}</span>`).join('');
  let h='<div data-tab="Craft">'+L('Workbench, from HQ stock')+`<div class="mug">${Object.keys(WB).map(k=>`<button data-a="craft" data-k="${k}" title="${Object.entries(WB[k].in).map(([i,n])=>n+' '+IT[i].n).join(', ')} · ${WB[k].tm}s">${ic(k)}<span>${IT[k].n}</span><small>${got(WB[k].in)}</small></button>`).join('')}</div></div>`;
  const m=wbMissing();h+=`<div data-foot="Craft" class="muq"><span>${wbQ.length?'Queue: '+wbQ.slice(0,10).map(k=>ic(k)).join('')+(wbQ.length>10?' +'+(wbQ.length-10):'')+(wbP>=0?' '+pgBar('wb'):m&&Object.keys(m).length?' · waiting for '+costStr(m):''):'Queue empty'}</span>${wbQ.length?'<button data-a="wbclr">Clear</button>':''}</div>`;
- const K=['io','co','coal','am'].concat(PARTS.filter(k=>!MATS.includes(k)||inv[k]>0),inv.lm?['lm']:[]);
+ const K=RU_KEYS.filter(k=>inv[k]>0).concat(['io','co','coal','am'],PARTS.filter(k=>!MATS.includes(k)||inv[k]>0&&!RU_KEYS.includes(k)),inv.lm?['lm']:[]);
  h+='<div data-tab="Stock">'+L('HQ stock: '+(isTouch()?'tap':'click')+' an item to take 10')+`<div class="mug">${K.map(k=>`<button data-a="take" data-k="${k}" title="${IT[k].n}"${inv[k]>0?'':' disabled'}>${ic(k)}<span>${IT[k].n}</span><b>${inv[k]||0}</b></button>`).join('')}</div>`;
- h+=`<div>HQ furnace: ${(inv.io||0)+(inv.co||0)?ic((inv.io||0)>=(inv.co||0)?'io':'co')+' smelting, 15/min':'idle (belt or zap ore in)'}</div>`;
+ h+=`<div>HQ furnace: ${(inv.io||0)+(inv.co||0)?ic((inv.io||0)>=(inv.co||0)?'io':'co')+' smelting, '+BAL.hqSm+'/min':'idle (belt or zap ore in)'}</div>`;
  h+=L(`Your backpack ${packUsed()}/${PACK_STACKS}`+(nearHQ()?'':' · get within '+HQ_REACH+' m of the HQ to swap'))+`<div>${Object.keys(pack).length?Object.keys(pack).map(k=>`<span class="cst">${ic(k)}${pack[k]}</span>`).join(''):'empty'}</div>`;
  h+=L('Belts go to the six lit ports: two on each open side, two at the tail. Under Ports you can turn each one round, so that it sends an item out.')+'</div>';
  h+=`<div data-foot="Stock" class="row"><button data-a="tkg">Take for ghosts${isTouch()?'':` (${KL('g')})`}</button><button data-a="stash">Store all</button></div>`;

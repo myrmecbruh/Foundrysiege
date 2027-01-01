@@ -1500,3 +1500,33 @@ Picked by the user from old, current and touch-up side by side. models/welder/sc
 - User (Dec 31): "put this into a spreadsheet that I can modify on my own that the game draws from." balance/enemy_traits.csv (a row per trait, a column per effect, every column works for every trait) and balance/enemy_rules.csv. js/84-enemy-sheet.js reads them at every start, checks each cell and keeps the built-in number for a bad one; the welcome card names it (#esbad).
 - RULE: the numbers in balance/ are the user's. Never overwrite them. A new trait needs its row in the CSV and in the copy in 84-enemy-sheet.js, an entry in evHas and one in EV_PR (85-evolve.js).
 - The numbers equal v3.48 (4,000 random designs compared, speed and reach within 0.04 %). If a test about balance fails, look first whether the user changed a number. Test: node dev/sheet-test.js .
+
+## v3.50: climbing, and the combat visor
+- Visor [gospel] (user's playtest note 11): "highlights enemies nearby, stats when pointed at". [slop]: it is part of the Rangefinder, which did the first half already, so no new art. grStats, grCard in js/99-gear.js; not in the overhead view.
+- Climbing [gospel] (Dec 31): over walls and cliffs, by chance, paid with Threat; the higher, the longer they are slow. Spiked wall tops: later, need art. js/99-climb.js, its header explains it. Gene 21, climb; row "Climbing" in the traits sheet, "Climbing speed" and "Climbing speed gained" in the rules sheet.
+- evFix now works for any number of genes missing (less than 8), no longer only one. New genes still go at the END.
+- How high an enemy's middle is: eH(e), never EH[e.t], or climbers are aimed at where they aren't.
+- Cliffs: climbers go up the outside of the rock models (clFace reads their shape); walking on the height map would hide them inside the rock. Table mountains out in the regions are not climbed.
+- Guards don't climb. Machines are not climbed, only walls.
+- Test: node dev/climb-test.js . [picture prefix].
+
+## v3.51: the user's stats sheet
+- User (Dec 31): "create another spreadsheet that is editable and the game draws from, that lists all gameplay stats for buildings, drones, players etc". balance/game_stats.csv, a number or a cost a row (Group, Thing, Stat, Value, Unit, Built-in). js/99-stats-sheet.js lists what can be edited (GT.L) and puts the values in place before the game starts; bad cells keep the built-in number and are named on the welcome card (#gsbad). A changed number is added to the description of its module or building.
+- RULE: the Value column is the user's. Never change it. After adding a module, recipe, drone, piece of equipment or a stat line: node dev/stats-sheet.js . (adds rows, keeps values).
+- RULE: numbers that were typed in several places now live in BAL (js/00-core.js): player, Anvil, drill, furnace, drawer, generator, battery, Mender. Use BAL.x; a module's power is MOD[k].pow, its health modMax. RELAY_R, HQ_R and BS can change before the game starts, so don't copy them into constants at load.
+- Not in the sheet: Threat and raids, land generation, shapes of modules. Test: node dev/stats-sheet-test.js .
+
+## v3.52: backpack by hand, recipe prices, ships on the minimap
+- User's playtest batch of Dec 31 [gospel]; how each works is [slop]. Test: dev/pack-test.js.
+- Backpack (js/47-backpack.js): opening it frees the mouse. A click drops one stack, a drag takes all you carry of the kind: into a machine (bpInto, bpFits: only what it uses, more than the 2 crafts a belt brings), onto its open panel, the HQ, or the ground. Heaps you dropped stay down until you were 4 m away (BP.no, bpLeft).
+- Recipe buttons of assemblers and presses show their prices (pr in mkRows). Searched and unsearched ruins on the minimap (js/99-ruins.js). Artifacts and ship parts come first in the HQ's stock, with a message where they belong (ruStored).
+- Cliffs: a second piece under each upper step that hangs over (clChunk).
+- "Defenders at crash sites are invisible" was NOT reproduced: guards at the Hammer drew at every Threat and after loading. foeAdd now draws a drop for any enemy whose body is missing.
+- Tier goals count only what belts bring to the HQ, on purpose since the parts rework; the goal line now says so.
+
+## v3.53: six tier 3 drones
+- Porter, Ram, Mule, Golem, Pilot, Overseer, built in the Droneworks from tier 3 on (DWK.tier, wkLock). [gospel] (user, Dec 28): the looks, the Golem as a crab, the speeds, claws on tentacles behind shutters. Health, claws, recipes and the rest accepted "for playtesting". [slop]: tier lock, turning, all movement. The Tinker is missing: it waits for its legs (`tnl` on the picker).
+- js/99-tier3.js: kinds, T3 (wheels, mounts, lamp of each), t3Claw (one claw; d._cu per mount: -1 shut, 0 holding at its mount, 1 out), t3Feet (the Golem's six feet: planted in the world, two groups of three, they make their own prints and dust, TK_K.golem.foot), t3Tread, the Mule's three carts (d._bd is the bend). Data and pictures come after the start (txLateJs); always ask txOK.
+- Backs: Porter, Ram (also a small one), Overseer medium, Pilot small, Golem large (up to 8 blocks), Mule none. bkWho(k) names who can carry a module. New on a Golem, each doing what it does in a frame: furnace (ore to plates on a Route; not steel or resin), generator core (4 coal aboard, charges its drone where no power reaches it), arc emitter (armed, no rounds; draws its 20 MW only with enemies near). Condenser and air separator do nothing there, no pipe reaches a drone. All [slop].
+- Their rows are in balance/game_stats.csv.
+- Tests: dev/tier3-test.js; works-test builds all nine. Known: backs-work-test's "press" line already failed in v3.52.
