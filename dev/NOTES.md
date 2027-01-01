@@ -2,6 +2,14 @@
 
 Artifact slug fc47b8e4-19d6-4bed-af27-534911be4e1f. Bump the version in index.html (welcome card) on every publish. Standing approval to republish.
 
+## v3.66: tricone bits on the drills
+- [gospel] (user, Dec 28): "replace with those real tricone drill heads"; (Jan 1): "Drill head C with round studs like B".
+- js/68-tricone.js (drillDepth and drillPose moved here from 68-stilts.js), 68-tricone-data.js, tx/tricone_*; art and how to bake it: models/tricone/README.md. The housing is still drill0; drill1 and drill2 in 31-textured-data.js (the old shaft core and screw) are no longer drawn.
+- The bit turns clockwise seen from above, like a real one; each cone turns back 1.5 times as fast (TRC.ROLL), so its foot stands nearly still on the rock. Game space is mirrored against Blender: the same sums hold, but clockwise is +T there.
+- tcParts(C, a, put) gives the body and three cones, for anything that draws a drill: ghosts, knocked-out drills, wrecks, drones' backs, the icon. From 24 m the cones lose their studs.
+- Shaft: each section is stretched to reach from the one above to the next, so there are no gaps at any depth.
+- Test: node dev/tricone-test.js . [picture prefix]
+
 ## v3.63: liquid metal drips upwards
 - User, Dec 30: "Dropped liquid metal give me some options of it dripping upwards against gravity"; picked C, "Threads that snap", of four on Jan 1. The other three stay in models/liquid_metal/drip (drip.py a, b, d).
 - js/87-drip-data.js (loads late, about 0.9 MB as gzip) is a 4 s loop of 96 whole meshes, about 1,100 triangles each; lqFrame (js/87-liquid.js) picks the frame. Heaps share 8 moments, so at most 8 draw calls. Beyond LQD.D (45 m, half on phones, less with automatic quality) the still heap of v1.96 is drawn.
