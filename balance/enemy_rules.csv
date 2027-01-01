@@ -34,3 +34,8 @@ Worth of a drone,50,points,
 Worth of a building,25,points,Power counts half more; belts half; walls little
 Worth of you,10,points,
 Worth of getting close,20,points,
+Healing speed,5,% a second,Of its full health at full strength
+Healing wait,4,seconds,How long nothing may have hit it
+Healing others from,50,% strength,Stronger healers also mend enemies near them
+Healing others reach,8,m,
+Healing others speed,50,%,Of the speed at which it mends itself

@@ -151,9 +151,9 @@ function cwOne(d,dt){const inP=cwIn(d.x,d.z),was=d.e;d._in=inP;d.hit=Math.max(0,
  if(inP&&d.hp<cwT(d).hp&&!enemies.some(e=>!e.gd))d.hp=Math.min(cwT(d).hp,d.hp+dt*4);
  if(d.e<=0){if(was>0){cwStop(d);d._j=null;toast(cwNm(d)+' is out of charge. It wakes when power reaches it: build a relay near it',1)}d._s='out of charge';return}
  if(was>.22&&d.e<=.22&&d.ord)toast(cwNm(d)+' runs low on charge',1);
- // enemies: unarmed drones run home, unless you told them where to be
- const foe=!d.ord&&enemies.some(e=>!e.dead&&!e.gd&&Math.hypot(e.x*S-d.x,e.y*S-d.z)<CW.safe+6);if(foe&&!d._fl){d._fl=1;d._j=null;cwStop(d)}else if(!foe&&d._fl&&(d._fw=(d._fw||0)+dt)>3){d._fl=0;d._fw=0;cwStop(d)}if(foe)d._fw=0;
- if(d._fl){d._s='hiding at the HQ';cwAtHQ(d,dt);return}
+ // enemies: unarmed drones flee [gospel, Jan 1], home if the way is clear, else away from them (99-hunt.js). One under your orders only when they are close, and then it goes on with its order
+ const foe=huNear(d,d.ord?10:CW.safe+6);if(foe&&!d._fl){d._fl=1;d._j=null;cwStop(d)}else if(!foe&&d._fl&&(d._fw=(d._fw||0)+dt)>3){d._fl=0;d._fw=0;cwStop(d)}if(foe)d._fw=0;
+ if(d._fl){huFlee(d,dt);return}
  if(d.ord)return cwOrder(d,dt);
  if(d.e<.2&&!inP&&!(d._j&&(d._j.t==='home'||d._j.t==='park'))){d._j={t:'park'};cwStop(d)}
  if(!d._j&&d._w<=0){d._w=.45;cwThink(d);if(d._j)cwStop(d)}
@@ -228,7 +228,7 @@ function cwStep(dt){CW.t-=dt;cwAsk-=1;if(CW.t<=0){CW.t=.4;CW.pw=pwSources();cwSc
  for(const k in CWT)if(inv[k]>0){inv[k]--;const r=CWT[k].rec.in;if(CW.L.length>=CW.max){for(const i in r)inv[i]=(inv[i]||0)+r[i];cwFull()}else{const s=cwDoor(CW.nid),d=cwNew((s[0]+.5)*S,(s[1]+.5)*S,k);toast(cwNm(d)+' is ready');snd('c_frame',{at:[d.x,.6,d.z]})}}
  if(!CW.L.length){CW.ft+=dt;if(CW.ft>CW.free){CW.ft=0;const s=cwDoor(),d=cwNew((s[0]+.5)*S,(s[1]+.5)*S,'imp');toast('The HQ has put together a new Imp for you: '+cwNm(d))}}
  for(const d of CW.L.slice()){cwOne(d,dt);
-  for(const e of enemies)if(!e.dead&&!EN[e.t].fly&&!d.l&&Math.hypot(e.x*S-d.x,e.y*S-d.z)<1.5+EN[e.t].r){const a=EN[e.t].dmg/EN[e.t].rate*dt,h=d.hp;cwHurt(d,a);evDrone(e,d,a,h)}
+  for(const e of enemies)if(!e.dead&&(EN[e.t].fly?EN[e.t].app==='drones':!d.l)&&Math.hypot(e.x*S-d.x,e.y*S-d.z)<1.5+EN[e.t].r){const a=EN[e.t].dmg/EN[e.t].rate*dt,h=d.hp;cwHurt(d,a);evDrone(e,d,a,h)}
   if(d.hp<=0){cwDrop(d);CW.L.splice(CW.L.indexOf(d),1);d.dead=true;burst(d.x/S,d.z/S,STH*d.l+.6,16,'blast',5);cwWreck(d)||toast(cwNm(d)+' was destroyed'+(CW.L.length?'':'. The HQ builds a new one, it takes a moment'),1)}}
  cwPick()}
 // you pick up a heap you stand on, as far as it fits
