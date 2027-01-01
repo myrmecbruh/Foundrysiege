@@ -25,7 +25,7 @@ Artifact slug fc47b8e4-19d6-4bed-af27-534911be4e1f. Bump the version in index.ht
 - Second round, user, Dec 28: "let hammer get away from mothership before mothership transcends", "mothership doesn't move, the jump just moves across", "tentacle tip should barely brush hammer", "tentacle should retract after swing", "distant huge dust plumes like Shai Hulud / with atom bomb shockwave".
 - The mothership never moves: from MSH_JUMP on the cut `slip.x` runs from its bow to its stern (2.6 s), the Hammer is about 3 km out by then.
 - Landing part (js/99-hammer.js): blow at HAM_HIT 26, the sweep and the way back into the hole take HAM_ARMT 27 s. tide.py `pose(f)`: the arm slides along its own curve (d = how deep it sits), HAM_ARMP = tip of its longest lash at the blow. The Hammer falls to HAM_AWAY (behind the horizon, not the real wreck; the smoke and the compass text still lead there). hamSide = the fender camera, HAM_CUT.
-- `hamBlast(x,z,k,up,shell)`: column of dust, wall of dust over the ground, shell of vapour (tx/fx_shock.png, models/plume/shock.py).
+- `hamBlast(x,z,k,up)`: column of dust, wall of dust over the ground. No white shock shell (user, Jan 1).
 - i_arm is r_intro.py's mix made longer by models/mothership/sound/arm_back.py (no recordings needed).
 ## v3.20: icon
 [gospel] pick (user, Dec 28): the furnace mouth with a tentacle spiralling out over the rim. Sizes in icon/, sources and how to redo them in models/icon. manifest.json says `display: browser` on purpose: a Home Screen app of its own keeps separate saves on iPhones.
