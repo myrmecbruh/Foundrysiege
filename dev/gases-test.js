@@ -37,12 +37,13 @@ const srv=http.createServer((q,r)=>{let u=decodeURIComponent(q.url.split('?')[0]
   const e=frame('fr1',X+15,Y,0,[['drain',up(0,0)],['drain',up(0,1)]]);flBuild();e.st={tanko:1,tankn:1};run(5,[e],0);flBuild();o.unmix=[e.fv&&1,vol(e,'oxy'),vol(e,'nit'),e.st.tank||0];
   // guns: nitrogen fires faster, piercing rounds first, stronger and not learnt from
   const gn=frame('fr1',X+17,Y,0,[['in',[[0,0,0]],'back'],['gun',cube(1).filter(v=>v[2]<2)]]);flBuild();const foe=()=>{const e={t:Object.keys(EN)[0],x:gn.cx+3,y:gn.cy,hp:1e6,mhp:1e6,a:0,sp:0};return e};const _s=sees;let log=[];
-  const shoot=(st,nit)=>{const t=foe();enemies=[t];const h0=hurt;log=[];hurt=function(q,d,src){log.push([d,src])};gn.st={...st};gn.tgt=t;gn.tc=1e9;gn.cd=0;try{run(6,[gn],1,()=>{if(gn._fk.nit)gn._fk.nit.vol=nit?30:0})}finally{hurt=h0}enemies=[];return[log.length,...(log[0]||[])]};
+  const shoot=(st,nit)=>{const t=foe();enemies=[t];const h0=hurt;log=[];hurt=function(q,d,src){log.push([d,src])};gn.st={...st};GS.L=[];gn.ang=0;gn.tgt=t;gn.tc=1e9;gn.cd=0;try{run(6,[gn],1,()=>{if(gn._fk.nit)gn._fk.nit.vol=nit?30:0;gsStep(.05)})}finally{hurt=h0}enemies=[];return[log.length,...(log[0]||[])]};
+  shoot({am:200},0); // up out of the frame
   o.gun=[shoot({am:200},0),shoot({am:200},1),shoot({am:200,amp:200},0)];o.amLeft=[gn.st.am,gn.st.amp];gn.st={am:5};o.gunTakes=[frameTakes(gn,'amp'),frameUses(gn).has('amp')];enemies=[];
   // armour that heals itself, 4 HP a second, not once knocked out
   const ar=frame('fr1',X+19,Y,0,[['harm',flat(0)]]);const H=M(ar,'harm');modHp(H);const m0=H.hp;H.hp=100;run(5,[ar],0);const m1=H.hp;H.ko=1;run(5,[ar],0);o.arm=[m0,Math.round(m1),Math.round(H.hp)===Math.round(m1),isArm(H)];
   // the ember core and piercing rounds in an assembler
-  const as=frame('fr4',X+3,Y+6,0,PRESET.asm.m);flBuild();const ri=n=>REC.findIndex(r=>r.out===n);setOpt(as,'ar',String(ri('amp')));as.ar=ri('amp');flBuild();as.st={am:9};run(5,[as]);o.ampNo=[as.st.amp||0,vmIdle(as,M(as,'arm'))];vol(as,'lm',10);run(4.5,[as]);o.amp=[as.st.amp||0,vol(as,'lm')];as.ar=ri('core');flBuild();o.core=[...as._K[1]].sort().join();
+  const as=frame('fr4',X+3,Y+6,0,PRESET.asm.m);flBuild();const ri=n=>REC.findIndex(r=>r.out===n);setOpt(as,'ar',String(ri('amp')));mkAll(as,'ar',ri('amp'));flBuild();as.st={am:9};run(5,[as]);o.ampNo=[as.st.amp||0,vmIdle(as,M(as,'arm'))];vol(as,'lm',10);run(4.5,[as]);o.amp=[as.st.amp||0,vol(as,'lm')];mkAll(as,'ar',ri('core'));flBuild();o.core=[...as._K[1]].sort().join();
   // the HQ's liquid metal through a pipe that ends at its hull
   inv.lm=10;let hp=null;for(let i=-20;i<40&&!hp;i++){const lx=(hq.x*2)+i,ly=hq.y*2-1;if(grid.get(hq.y*W+Math.floor(lx/2))===hq&&!laneErr('pipe',Math.floor(lx/2),(ly-1)/2)){const q=[0,1,2].map(j=>place('pipe',lx/2,(ly-j)/2,3,true));if(q.every(Boolean)||flAt(lx,ly)&&flAt(lx,ly-2))hp=[lx,ly]}}
   flBuild();o.hqAt=hp&&flHq(flAt(...hp));if(hp){run(4,[]);const N=flAt(...hp)._fl;o.hq=[N.k,Math.round(N.vol),inv.lm]}

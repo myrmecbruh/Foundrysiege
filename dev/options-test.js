@@ -18,8 +18,10 @@ const srv=http.createServer((q,r)=>{let u=decodeURIComponent(q.url.split('?')[0]
  await pg.click('#bD');ok(await E(()=>OM.open),'the cog opens it');await pg.click('#om [data-m=go]');ok(await E(()=>!OM.open&&!paused),'Resume');
  await E(()=>document.exitPointerLock());await later();
  // panels first
- for(const[k,q]of[['b','bm.open'],['m','MP.open'],['Tab','!!BP.want']]){await K(k);const a=await E(q);await K('Escape');ok(a&&!await E(q)&&!await E(()=>OM.open),'Esc closes '+q+' first')}
- await E(()=>sel=hq);await K('Escape');ok(await E(()=>!sel&&!OM.open),'Esc closes a machine panel first');
+ for(const[k,q]of[['b','bm.open'],['m','MP.open'],['Tab','!!BP.want']]){await K(k);const a=await E(q);await K('Escape');ok(a&&!await E(q)&&await E(()=>OM.open),'Esc closes '+q+' and opens the menu');await E(()=>omClose(0))}
+ await E(()=>sel=hq);await K('Escape');ok(await E(()=>!sel&&OM.open),'Esc closes a machine panel and opens the menu');await E(()=>omClose(0));
+ for(const k of['p','Pause']){await K(k);const a=await E(()=>paused);await K(k);ok(a&&!await E(()=>paused),k+' pauses and goes on')}
+ await E(()=>gc.requestPointerLock());await later();if(await E(()=>locked)){await K('Alt');await later();ok(await E(()=>!locked&&!OM.open),'Alt frees the mouse without the menu');await K('Alt');await later();await later();ok(await E(()=>locked),'Alt takes it back');await E(()=>document.exitPointerLock());await later()}else console.log('no mouse lock here');
  // the browser takes Esc while the mouse is grabbed
  await E(()=>{gc.requestPointerLock()});await later();const lk=await E(()=>locked);if(lk){await E(()=>{OM.free=-1e9;Document.prototype.exitPointerLock.call(document)});await later();ok(await E(()=>OM.open),'losing the mouse to Esc opens the menu');await later();await K('Escape')}else console.log('skip pointer lock is not available here');
  // graphics

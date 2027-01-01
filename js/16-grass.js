@@ -179,7 +179,7 @@ ${DL_GLSL}${GC_GLSL}void main(){vec4 t=texture(uPat,vec3(vU.xy,vL2));float skin=
    o.ib=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,o.ib);gl.enableVertexAttribArray(3);gl.vertexAttribPointer(3,4,gl.FLOAT,false,0,0);gl.vertexAttribDivisor(3,1);return o})}
  for(const f of FLORA)delete FLD[f.k];gl.bindVertexArray(null)}
 // sort the plants near the player into draw buffers, one per kind and detail level (only when the player has moved a few metres)
-function floraCull(){const rd=GRS.dist+4,R=rd**2,a=FLOD[0]**2,b=FLOD[1]**2,px=P.x,pz=P.z,no=new Set(),L=[];floraAt=[px,pz];floraN=0;for(const n of nests)for(let j=-3;j<=3;j++)for(let i=-3;i<=3;i++)no.add((n.y+j)*W+n.x+i);
+function floraCull(){const rd=GRS.dist*AQ.far+4,R=rd**2,a=FLOD[0]**2,b=FLOD[1]**2,px=P.x,pz=P.z,no=new Set(),L=[];floraAt=[px,pz];floraN=0;for(const n of nests)for(let j=-3;j<=3;j++)for(let i=-3;i<=3;i++)no.add((n.y+j)*W+n.x+i);
  for(let v=Math.floor((pz-rd)/CM)-1;v*CM<pz+rd+CM;v++)for(let u=Math.floor((px-rd)/CM)-1;u*CM<px+rd+CM;u++){const c=chunks.get(chK(u,v));if(c&&c.fl&&u*CM-px<rd+9&&px-(u+1)*CM<rd+9&&v*CM-pz<rd+9&&pz-(v+1)*CM<rd+9)L.push(c.fl)} // plants reach a few metres over the edge of their chunk
  const free=new Map(),ok=(x,z)=>{const i=Math.floor(z/S)*W+Math.floor(x/S);let f=free.get(i);if(f===undefined)free.set(i,f=!grid.get(i)&&!wrecks.has(i)&&!no.has(i)&&!stFlo(0,Math.floor(x/S),Math.floor(z/S))&&plK(Math.floor(x/S),Math.floor(z/S))!==1);return f};
  floraAll=FLORA.map((f,k)=>{let n=0;for(const c of L)n+=c[k].length;const o=[0,1,2].map(()=>new Float32Array(n)),m=[0,0,0];
@@ -197,7 +197,7 @@ function drawGrass(SKY,fog,fd,T){if(!VIS.clut)return;if(!grassP)initGrass();
  floraTick();
  if(Math.hypot(P.x-floraAt[0],P.z-floraAt[1])>3)floraCull();
  floraSee();
- gl.useProgram(grassP);const u=grassU;dlSet(u);gcSet(u);gl.uniformMatrix4fv(u.uVP,false,VP);gl.uniform1f(u.uT,T);gl.uniform1f(u.uDist,GRS.dist);gl.uniform1f(u.uGust,GRS.gust);
+ gl.useProgram(grassP);const u=grassU;dlSet(u);gcSet(u);gl.uniformMatrix4fv(u.uVP,false,VP);gl.uniform1f(u.uT,T);gl.uniform1f(u.uDist,GRS.dist*AQ.far);gl.uniform1f(u.uGust,GRS.gust);
  {const a=GRS.wdir*PI/180;gl.uniform2f(u.uWDir,Math.cos(a),Math.sin(a))}const e=eye();gl.uniform3fv(u.uCam,e);gl.uniform3f(u.uWk,P.x,0,P.z);
  gl.uniform3fv(u.uFog,fog);gl.uniform3fv(u.uLC,SKY.LC);const L=SKY.L,ll=Math.hypot(L[0],Math.max(.05,L[1]),L[2]);gl.uniform3f(u.uL,L[0]/ll,Math.max(.05,L[1])/ll,L[2]/ll);
  const amb=.25+.5*SKY.day;gl.uniform3f(u.uAmb,amb*.8,amb*.85,amb);gl.uniform1f(u.uNight,1-SKY.day);gl.uniform1f(u.uFD,fd);gl.uniform1f(u.uBright,GRS.bright/100);

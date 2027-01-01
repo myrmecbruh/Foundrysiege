@@ -14,7 +14,7 @@ const srv=http.createServer((q,r)=>{let u=decodeURIComponent(q.url.split('?')[0]
   await pg.goto(`http://localhost:${srv.address().port}/?all`,{waitUntil:'commit'});if(out){await pg.waitForSelector('#lchg');await pg.waitForTimeout(700);await pg.screenshot({path:out+s.n+'-0load.jpg',quality:80,type:'jpeg'})}
   await pg.waitForFunction(()=>!document.getElementById('load'),null,{timeout:180000});
   const step=async(n,f)=>{try{await pg.evaluate(f)}catch(e){errs.push(n+': '+e.message)}
-   const r=await pg.evaluate(()=>{const Q=['#hud .chip','#ctl button','.tutg','#goal','#mm','#thr','#fps','#vmb','#vml','#needs','#bpl','#info','#act','#hint','#bar','#hold','#thp','#ohb','#tray','#bm','.toast','#vmw','#sndp','#mix','#dbg','#om .oc','#ov .card','#map .mpb','#map .mpk'],L=[],R=[];
+   const r=await pg.evaluate(()=>{const Q=['#hud .chip','#ctl button','.tutg','#goal','#mm','#thr','#fps','#vmb','#vml','#needs','#alr','#bpl','#info','#act','#hint','#bar','#hold','#thp','#ohb','#tray','#bm','.toast','#vmw','#sndp','#mix','#dbg','#om .oc','#ov .card','#map .mpb','#map .mpk'],L=[],R=[];
      const loc=e=>{const b=e.getBoundingClientRect(),u=SCR.ui;return SCR.rot?{left:b.top,right:b.bottom,top:SCR.pw-b.right,bottom:SCR.pw-b.left,width:b.height,height:b.width}:{left:b.left/u,right:b.right/u,top:b.top/u,bottom:b.bottom/u,width:b.width/u,height:b.height/u}};
      const vis=e=>{const c=getComputedStyle(e);return c.display!=='none'&&c.visibility!=='hidden'&&e.offsetWidth>0&&e.textContent.trim()+e.tagName!=='DIV'};
      const modal=[...document.querySelectorAll('#om,#ov,#map,#sndp,#mix')].find(e=>getComputedStyle(e).display!=='none');
@@ -33,6 +33,8 @@ const srv=http.createServer((q,r)=>{let u=decodeURIComponent(q.url.split('?')[0]
   await step('3hq',()=>{nt();sel=hq;wbQ=['kit','kit'];lastInfo='';draw()});
   await step('4play',()=>{localStorage.setItem('fs-tut','skip');TUT.seed=null;sel=null;wbQ=[];P.x=hq.cx*S;P.z=(hq.cy+12)*S;P.yaw=0;Object.assign(inv,{fe:12000,cu:12000,ic:1234});draw();toast('Destroyed: a longer message, as they come in the middle of a raid, so two lines of text');toast('Second message',1)});
   await step('5needs',()=>{nt();for(let i=5,n=0;i<34&&n<3;i++)for(const y of[8,-9]){const f=place(['smelter','asm','gen'][n%3],(hq.cx|0)+i-16,(hq.cy|0)+y,0,true);if(f)n++}draw()});
+  await step('5b-alerts',()=>{nt();const t=ALR.t=time+1e6;time=t;window._al=[1,2,3,4].map(i=>({k:'t'+i,lv:1,red:i<3,ic:'io',x:0,y:0,h:'Iron ore: '+i+' min left',s:'The deposit to the north-west of the Anvil is nearly dug out. 118 ore left.'}));ALR.L=window._al;alTick=()=>{};draw()});
+  await step('5c-alerts-open',()=>{ALR.min=false;draw()});await pg.evaluate(()=>{ALR.L=[];ALR.min=true});
   await step('6views',()=>{viewSet('power');draw()});
   await step('7panel',()=>{viewSet('');const f=blds.find(b=>b.preset==='asm')||blds.find(b=>b.mods);window._f=f;f.ghost=0;for(const m of f.mods){m.ghost=0;m.paid=1;m.wp=1}f.hp=f.mhp;frameCalc(f);P.x=f.cx*S;P.z=f.cy*S+7;sel=f;lastInfo='';draw()});
   await step('7b-panel-view',()=>{viewSet('ore');draw()});

@@ -1,8 +1,9 @@
 // ---------- enemies ----------
+const eH=e=>EH[e.t]+(e.up||0); // how high its middle is above the ground: up = metres it has climbed (99-climb.js)
 function spawn(t,n){const s=EN[t],m=1+Math.min(waveN,RAID.tough)*.1;enemies.push({t,x:n.cx+(rnd()-.5)*1.5,y:n.cy+(rnd()-.5)*1.5,hp:s.hp*m,mhp:s.hp*m,ac:0,ox:(rnd()-.5)*.5,oy:(rnd()-.5)*.5,ph:rnd()*6,tg:null,hd:0,hit:0})}
 function moveTo(e,tx,ty,dt){const dx=tx-e.x,dy=ty-e.y,d=Math.hypot(dx,dy)||1,s=Math.min(d,EN[e.t].spd*(e.sp||1)*dt);e.x+=dx/d*s;e.y+=dy/d*s;e.ph+=dt*10;if(d>.01)e.hd=Math.atan2(dy,dx)}
 function bite(e,b,dt){e.ac-=dt;if(e.ac<=0){e.ac=EN[e.t].rate;damage(b,EN[e.t].dmg)}}
-function hurtPlayer(d){if(P.dead>0)return;P.hp-=d;P.hurtT=0;P.hurtFx=1;if(P.hp<=0){P.dead=6;P.hp=0;toast('You went down. Respawning at HQ…',1)}}
+function hurtPlayer(d){if(P.dead>0)return;P.hp-=d;P.hurtT=0;P.hurtFx=1;if(P.hp<=0){P.dead=BAL.down;P.hp=0;toast('You went down. Respawning at HQ…',1)}}
 function rectD(e,b){const tx=Math.max(b.x,Math.min(b.x+b.fw,e.x)),ty=Math.max(b.y,Math.min(b.y+b.fh,e.y));return[tx,ty,Math.hypot(tx-e.x,ty-e.y)]}
 // how near you must be for it to come after you, in tiles; hunters see further (85-evolve.js)
 const foeSee=e=>(EN[e.t].fly?3:5)+(EN[e.t].see||0);
@@ -23,14 +24,14 @@ function updEnemy(e,dt){if(e.hit>0)e.hit-=dt;
 const RAID={first:6,home:6,half:.5,smoke:4,far:200,gap:240,tough:10,alive:150};
 const TH={v:RAID.first,home:0,out:0,t:-9,n:-1,hq:null,raid:0,best:0};try{TH.best=+localStorage.getItem('fs-best')||0}catch(e){}
 const thBelow=b=>PL.on?b.cx<-FM||b.cy<-FM||b.cx>=HW+FM||b.cy>=HH+FM||gY(b.cx*S,b.cy*S)<-PL.H/2:!inHome(b.cx,b.cy); // table mountains out in the regions are not the plateau
-function thOf(b){if(!b.mods||b.ghost||b.dead)return 0;const M=b.mods.filter(m=>!m.ghost);if(!M.length||M.some(isTur))return 0;let s=0;for(const m of M)s+=m.k==='filter'?m.on&&!b.off?-8:0:Math.max(0,MOD[m.k].pol||0);return 1+s/RAID.smoke}
+function thOf(b){if(!b.mods||b.ghost||b.dead)return 0;const M=b.mods.filter(m=>!m.ghost);if(!M.length||M.some(isTur))return 0;let s=0;for(const m of M)s+=m.k==='filter'?m.on&&!b.off?-BAL.clean:0:Math.max(0,MOD[m.k].pol||0);return 1+s/RAID.smoke}
 function thCalc(){let up=0,out=0;const e=(PL.on&&PL.ramps.length?Math.max(...PL.ramps.map(r=>{const p=plXY(r,PL.E+PL.L,0);return Math.hypot(p[0]-hq.cx,p[1]-hq.cy)})):HW/2)*S;for(const b of blds){const w=thOf(b);if(!w)continue;if(thBelow(b))out+=w*(w>0?1+Math.max(0,Math.hypot(b.cx-hq.cx,b.cy-hq.cy)*S-e)/RAID.far:1);else up+=w}
  TH.home=Math.max(0,Math.min(RAID.home,up*RAID.half));TH.out=Math.max(0,out+Math.min(0,up));TH.v=Math.floor(RAID.first+TH.home+TH.out+1e-6);TH.t=time;TH.n=blds.length;TH.hq=hq;return TH.v}
 const threat=()=>Math.abs(time-TH.t)>.5||TH.n!==blds.length||TH.hq!==hq?thCalc():TH.v;
 function startWave(){waveN++;if(!nests.length||(waveN%3===0&&!trOn()&&nests.length<(PL.ramps.length||4))){addNest();toast('A new fabricator has come online',1)}
- const T=thCalc(),src=plan&&plan.filter(n=>nests.includes(n)).length?plan.filter(n=>nests.includes(n)):nests.slice(),list=evBuy(src,T),dur=25*Math.max(1,list.length/40);plan=null;list.forEach(([t,n],k)=>spawnQ.push({t,at:time+k*dur/list.length,n})); // fabricators launch one after another, so the single blinker always shows where enemies come from
- TH.raid=Math.max(TH.raid,T);waveT=Math.max(RAID.gap,360-T)+dur-25;const K=new Set(list.map(q=>q[0])).size;toast('Raid '+waveN+', Threat '+T.toLocaleString('en')+': '+list.length+' enemies of '+K+' kind'+(K>1?'s':'')+' are coming'+(trOn()?' from '+endWay(src[0].cx,src[0].cy):PL.on?' up the ramp':'')+'!',1)}
+ const T=thCalc(),src=plan&&plan.filter(n=>nests.includes(n)).length?plan.filter(n=>nests.includes(n)):nests.slice(),list=suRaid(src,T),E=Math.round(T-SU.held+SU.out),dur=25*Math.max(1,list.length/40);plan=null;list.forEach(([t,n],k)=>spawnQ.push({t,at:time+k*dur/list.length,n})); // fabricators launch one after another, so the single blinker always shows where enemies come from
+ if(list.length)TH.raid=Math.max(TH.raid,E);waveT=Math.max(RAID.gap,360-T)+dur-25;if(!list.length){toast(SU.say,1);return}const K=new Set(list.map(q=>q[0])).size,one=list.length===1;toast('Raid '+waveN+', Threat '+E.toLocaleString('en')+': '+(one?'one enemy is coming':list.length+' enemies of '+K+' kind'+(K>1?'s':'')+' are coming')+(trOn()?' from '+endWay(src[0].cx,src[0].cy):PL.on?' up the ramp':'')+'!',1)}
 // Taunt (v1.95) [gospel, Dec 23]: the player calls the next raid at once; again for the one after it. The timer starts over, so nothing is skipped or sent twice
 function taunt(){if(started&&!over&&!paused)startWave()}
 // a raid is survived once its last drone is gone and the HQ still stands
-function thCheck(){if(!TH.raid||over||spawnQ.length||enemies.length)return;const T=TH.raid;TH.raid=0;if(T>TH.best){TH.best=T;try{localStorage.setItem('fs-best',T)}catch(e){}toast('Survived Threat '+T.toLocaleString('en')+'. That is your new best!')}}
+function thCheck(){if(!TH.raid||over||spawnQ.length||enemies.length)return;const T=TH.raid;TH.raid=0;if(SU.held>0)toast(SU.say,1);if(T>TH.best){TH.best=T;try{localStorage.setItem('fs-best',T)}catch(e){}toast('Survived Threat '+T.toLocaleString('en')+'. That is your new best!')}}

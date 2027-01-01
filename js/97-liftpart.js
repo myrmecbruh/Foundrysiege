@@ -7,7 +7,7 @@ const lpAt=(b,vx,k)=>b.mods.find(m=>(k?m.k===k:m.k==='in'||m.k==='out')&&m.vx[0]
 fOcc=function(b){const o=new Map();for(const m of b.mods)if(m.k!=='lift')for(const v of m.vx)o.set(v.join(),m);return o};
 {const _f=modFit;modFit=function(b,k,vx,face){if(k!=='lift')return _f(b,k,vx,face);if(MOD.lift.tier>tier)return'Locked — reach tier '+MOD.lift.tier;
   const p=lpAt(b,vx);if(!p||!(p.face>=0&&p.face<4))return'Aim at an input or output port above the ground';if(!lfUp(b,p))return'This port is on the ground, a belt reaches it without a lift';return p.lift===2||lpAt(b,vx,'lift')?'This port has a lift already':null};
- const _c=modCandidate;modCandidate=function(){if(modK!=='lift')return _c();const r=frameRay();if(!r)return null;if(r.b.ghost)return{b:r.b,hit:r.hit,err:'Weld the frame first'};
+ const _c=modCandidate;modCandidate=function(){if(modK!=='lift')return _c();const r=frameRay();if(!r)return null;
   const p=r.hit&&lpAt(r.b,r.hit.v?[r.hit.v]:r.hit.m.vx);if(!p)return{b:r.b,hit:r.hit,err:'Aim at an input or output port above the ground'};const vx=p.vx.map(v=>v.slice());return{b:r.b,vx,face:p.face,hit:r.hit,err:modFit(r.b,'lift',vx,p.face)||undefined}};
  // welded: the ghost goes, its port has the lift, and a ramp that led up to it comes down
  const _w=modWeld;modWeld=function(b,dt){const r=_w.apply(this,arguments),g=b.mods&&b.mods.filter(m=>m.k==='lift'&&!m.ghost);if(g&&g.length){b.mods=b.mods.filter(m=>!g.includes(m));for(const m of g){const p=lpAt(b,m.vx);if(!p)continue;p.lift=2;const l=portLane(b,p);up=laneAny(l,lfUp(b,p),p);orderDirty=true;if(!up||up.t!=='belt'||evFit(evPath(up),evPorts(),1)!==1)evConnect();

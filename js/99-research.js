@@ -93,7 +93,6 @@ function lbDraw(){if(!LBU.on)return;if(!sel||sel!==LBU.f||sel.dead||over){lbShow
  if(h!==LBU.h){LBU.h=h;const y=lbEl.querySelector('.lbg'),t=y?y.scrollTop:0;lbEl.innerHTML=h;lbEl.querySelector('.lbg').scrollTop=t}}
 lbEl.addEventListener('click',e=>{e.stopPropagation();const b=e.target.closest('button');if(!b)return;b.blur();if('x'in b.dataset)return lbShow(0);if(b.dataset.p)LBU.k=b.dataset.p;else if('go'in b.dataset)lbStart(LBU.k);else if('stop'in b.dataset&&LBU.f)lbStop(LBU.f);lastInfo='';lbDraw()});
 gc.addEventListener('pointerdown',()=>{if(LBU.on)lbShow(0)},true);
-{const _k=omKey;omKey=function(e){if(e.key==='Escape'&&LBU.on){lbShow(0);return true}return _k(e)}}
 {const _h=hud;hud=function(){_h();lbDraw()}}
 // ---------- saving ----------
 const lbClear=()=>{Object.assign(LB,{done:{},cur:null,in:{},out:{},used:0,keep:{},pod:0,t:0});if(LBU.on)lbShow(0)};

@@ -30,5 +30,7 @@ cwRide=function(d,A,D){const R=RIDE[d.k];if(!R)return A;if(D>RD_FAR){d._q=null;r
  const m=[0,0,R.c],B=txSpin(txSpin(A,0,m,q.p),1,m,q.r);for(let i=0;i<3;i++)B[9+i]+=A[6+i]*q.y;return B};
 // ---------- rolling out ----------
 // whatever stops a drone or sends it elsewhere, it needs its way to brake: what the rest of the code takes off its speed at once, it loses over CW_DN metres
-if(!CW_OFF){const _o=cwOne;cwOne=function(d,dt){const v0=d.v||0;_o(d,dt);if(d.rk===1||d.hp<=0||v0<.4)return;const vm=cwT(d).v,v=v0-vm*vm/2/CW_DN*dt*1.05;if(!((d.v||0)<v))return;
+// _go: it was driven in this step. Nobody drives a drone that waits, so its speed is what is left over from rolling out: it has to run down here, or the wheels turn for ever
+if(!CW_OFF){const _r=cwRoll;cwRoll=function(d,dt){d._go=1;return _r(d,dt)};
+const _o=cwOne;cwOne=function(d,dt){const v0=d.v||0;d._go=0;_o(d,dt);if(d.rk===1||d.hp<=0)return;if(!d._go)d.v=0;if(v0<.4)return;const vm=cwT(d).v,v=v0-vm*vm/2/CW_DN*dt*1.05;if(!((d.v||0)<v))return;
  const c=Math.cos(d.h),s=Math.sin(d.h),e=(v-(d.v||0))*dt,x=d.x+c*e,z=d.z+s*e,i=Math.floor((x+c*.5)/S),j=Math.floor((z+s*.5)/S);if(!cwOn(d.l,i,j)||cwRamp(d.l,i,j)&&!cwRamp(d.l,...cwTile(d))){d.v=0;return}d.x=x;d.z=z;d.v=v}}

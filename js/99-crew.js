@@ -111,7 +111,8 @@ function cwThink(d){const hx_=hq.cx*S,hz=hq.cy*S,sc=g=>Math.hypot(g.x-hx_,g.z-hz
  let best=null,bk=null,bs=1e9;for(const g of CW.gh){if(!g.w)continue;const s=sc(g);if(s>=bs||!cwSafe(g.x,g.z))continue;let k=null,m=0;for(const i in g.w){const n=Math.min(cwAny(i),cwLacks(g,i,d));if(n>m){m=n;k=i}}if(!k||cwReach(g.o,g.q)!==1)continue;best=g;bk=k;bs=s}
  if(best){const f=cwFrom(d,bk,best.x,best.z,cwT(d).cap),p=f&&cwPlanFor(d,bk,best,f.n);if(p&&p.n){d._j={t:'haul',k:bk,st:p.st,n:p.n,get:1,src:f.o};return}}
  for(const h of CW.P)if(!CW.L.some(o=>o!==d&&o._j&&o._j.h===h)&&cwSafe(h.x,h.z)&&cwReach(h,cwPt(h))===1){d._j={t:'pile',h};return}
- let lb=null,ls=CW.R;for(const q of LQ.L){if(q.f||q.at>time||q.n<=0||q._by||q._cw&&q._cw!==d&&q._cw._j&&q._cw._j.h===q)continue;const x=q.x*S,z=q.y*S,s=Math.hypot(x-hx_,z-hz);if(s<ls&&cwSafe(x,z)&&cwReach(q,cwPt({x,z,l:0}))===1){ls=s;lb=q}}
+ // [gospel] (user, Dec 30): anything within 90 m of the Anvil or in reach of the power network, away from enemies unless the drone is armed
+ let lb=null,ls=1e9;const arm=typeof bkArm==='function'&&bkArm(d)&&d.mg>0;for(const q of LQ.L){if(q.f||q.at>time||q.n<=0||q._by||q._cw&&q._cw!==d&&q._cw._j&&q._cw._j.h===q)continue;const x=q.x*S,z=q.y*S,s=Math.hypot(x-hx_,z-hz);if(s<ls&&(s<CW.R||cwIn(x,z))&&(arm||cwSafe(x,z))&&cwReach(q,cwPt({x,z,l:0}))===1){ls=s;lb=q}}
  if(lb){lb._cw=d;d._j={t:'lm',h:lb};return}
  d._j=null}
 const cwPt=h=>({x0:h.x,z0:h.z,x1:h.x,z1:h.z,y:STH*(h.l||0)});
@@ -172,7 +173,7 @@ function cwJob(d,j,dt){const K=j.k&&IT[j.k].n.toLowerCase();
   cwMove(d,s,dt);return}
  if(j.t==='home'){if(!d.ld){cwEnd(d);return}d._s='bringing '+IT[d.ld.k].n.toLowerCase()+' to the HQ';if(!cwAtHQ(d,dt)){cwNoWay(d);return}inv[d.ld.k]=(inv[d.ld.k]||0)+d.ld.n;cwPop(d,d.ld.k);d.ld=null;cwEnd(d);return}
  if(j.t==='park'){d._s=d._in&&d.e<.95?'charging':'driving home';const p=cwPark(d);if(cwGo(d,(x,y,l)=>!l&&Math.hypot(x-p[0],y-p[1])<1.6,p[0]*S,p[1]*S,'park')===1&&!cwDrive(d,dt)){if((d._w)<=0&&d._in&&d.e>.3){d._w=.6;cwThink(d);if(d._j)cwStop(d);else d._j=j}return}if(!d._p){cwNoWay(d);if(!d._j)d._idle=1;return}cwEnd(d);d._w=.3;return}
- if(j.t==='pile'||j.t==='lm'){const h=j.h,lm=j.t==='lm',x=lm?h.x*S:h.x,z=lm?h.y*S:h.z;if(lm?!LQ.L.includes(h)||h.f||h.n<=0:!CW.P.includes(h)||!Object.keys(h.it).length){cwEnd(d);return}d._s=lm?'collecting liquid metal':'collecting parts';if(!cwSafe(x,z)){cwEnd(d);return}
+ if(j.t==='pile'||j.t==='lm'){const h=j.h,lm=j.t==='lm',x=lm?h.x*S:h.x,z=lm?h.y*S:h.z;if(lm?!LQ.L.includes(h)||h.f||h.n<=0:!CW.P.includes(h)||!Object.keys(h.it).length){cwEnd(d);return}d._s=lm?'collecting liquid metal':'collecting parts';if(!cwSafe(x,z)&&!(typeof bkArm==='function'&&bkArm(d)&&d.mg>0)){cwEnd(d);return}
   if(Math.hypot(d.x-x,d.z-z)>1.9||d.l!==(h.l||0)&&!lm&&Math.abs(d.l-h.l)>1){const q=cwPt({x,z,l:lm?0:h.l}),g=cwGo(d,cwBy(q,1.8),x,z,'h'+x+','+z);if(g===1&&!cwDrive(d,dt))return;if(!g){h._cw=lm?h._cw:null;cwEnd(d);return}}
   if((d._ld=(d._ld||0)+dt)<.4){d.v=0;return}d._ld=0;const k=lm?'lm':Object.keys(h.it)[0],n=Math.min(cwT(d).cap,lm?h.n:h.it[k]);if(lm){h.n-=n;if(h.n<=0)LQ.L.splice(LQ.L.indexOf(h),1)}else{h.it[k]-=n;if(!h.it[k])delete h.it[k];if(!Object.keys(h.it).length)CW.P.splice(CW.P.indexOf(h),1)}
   d.ld={k,n};cwPop(d,k,1);cwEnd(d)}}
@@ -209,10 +210,18 @@ const cwFull=()=>toast('You have '+CW.max+' drones, that is as many as the HQ ca
 function cwOut(b,k){if(CW.L.length>=CW.max){if(time>(CW.told.full||0)){CW.told.full=time+90;cwFull()}return}
  for(let r=1;r<9;r++)for(let j=-r;j<b.fh+r;j++)for(let i=-r;i<b.fw+r;i++){if(i>-r&&j>-r&&i<b.fw+r-1&&j<b.fh+r-1)continue;const x=Math.floor(b.x)+i,y=Math.floor(b.y)+j;if(cwG(x,y)!==1||!cwPath(x,y,0,(p,q)=>Math.hypot(p-hq.cx,q-hq.cy)<6,hq.cx,hq.cy))continue;stTake(b,k);const d=cwNew((x+.5)*S,(y+.5)*S,k);toast(cwNm(d)+' is ready');snd('c_frame',{at:[d.x,.6,d.z]});return}}
 // what the panel code wants to know about something you can click
-function cwDress(d){Object.defineProperties(d,{t:{value:'crew'},mhp:{value:cwT(d).hp},cx:{get(){return this.x/S}},cy:{get(){return this.z/S}},fw:{value:.7},fh:{value:.7}});return d}
-function cwStart(){CW.L=[];CW.P=[];CW.gh=[];CW.nid=1;CW.pick=null;CW.ft=0;CW.t=0;CW.met=0;CW.told={};if(CW_OFF)return;CW.pw=[{hq:1,p:[hq.cx*S,hq.cy*S]}];cwFirst()}
+function cwDress(d){Object.defineProperties(d,{t:{value:'crew'},mhp:{get(){return cwT(this).hp}},cx:{get(){return this.x/S}},cy:{get(){return this.z/S}},fw:{value:.7},fh:{value:.7}});return d}
+function cwStart(){CW.roll=null;CW.L=[];CW.P=[];CW.gh=[];CW.nid=1;CW.pick=null;CW.ft=0;CW.t=0;CW.met=0;CW.told={};if(CW_OFF)return;CW.pw=[{hq:1,p:[hq.cx*S,hq.cy*S]}];cwFirst()}
 // a game starts with two of each
 function cwFirst(L=['rover','rover','imp','imp']){for(const k of L){const d=cwNew(0,0,k),p=cwPark(d);d.x=(p[0]+.5)*S;d.z=(p[1]+.5)*S;d.h=Math.atan2(d.z-hq.cy*S,d.x-hq.cx*S);d._idle=1}}
+// the opening: nobody stands about before the Anvil has landed. Once its doors are open they drive out of it one by one [gospel] (user, Dec 30), on the side you look from [slop].
+// t = seconds in the opening over the ground (js/99-hammer.js); Infinity = it is over or skipped: whoever isn't out yet is
+function cwOutRoll(t,cam){if(CW_OFF||!CW.L.length)return;if(!CW.roll){const s=cam&&cam[1]<hq.cy*S?-1:1,X=hq.cx*S,Z=hq.cy*S,far=hq.fh*S/2,used=[];
+  CW.roll=CW.L.map((d,i)=>{let to=null;for(let r=3;r<9&&!to;r++)for(const k of[i%2?1:-1,i%2?-1:1]){const x=X+k*(2+2.6*(i>>1)),z=Z+s*(far+r),q=[Math.floor(x/S),Math.floor(z/S)];if(cwG(...q)===1&&!used.some(u=>Math.hypot(u[0]-x,u[1]-z)<2)){to=[x,z];used.push(to);break}}
+   if(!to)to=[d.x,d.z];d._away=1;d.v=0;d.x=to[0];d.z=to[1];return{d,at:12.4+i*1.4,w:[[X,Z+s*.5],[X,Z+s*(far+1.2)],to]}})}
+ for(const{d,at,w}of CW.roll){let m=(t-at)*4.2;if(m<=0)continue;d._away=0;let i=0,l=0;while(i<w.length-1&&m>(l=Math.hypot(w[i+1][0]-w[i][0],w[i+1][1]-w[i][1]))){m-=l;i++}const a=w[Math.min(i,w.length-2)],b=w[Math.min(i+1,w.length-1)],k=i>=w.length-1?1:m/l;
+  d.x=a[0]+(b[0]-a[0])*k;d.z=a[1]+(b[1]-a[1])*k;const h=Math.atan2(b[1]-a[1],b[0]-a[0]),q=Math.atan2(Math.sin(h-d.h),Math.cos(h-d.h));d.h=t===Infinity||!(d._out)?h:d.h+q*.18;d._out=1;d.v=k<1?4.2:0;d._idle=k<1?0:1}
+ if(t===Infinity){for(const{d}of CW.roll){d._away=d._out=0;d.v=0}CW.roll=null}}
 let cwHurt=(d,a)=>{d.hp-=a;d.hit=.15}; // armour on its back: 99-backs-frame.js
 function cwStep(dt){CW.t-=dt;cwAsk-=1;if(CW.t<=0){CW.t=.4;CW.pw=pwSources();cwScan();cwTell();for(const b of blds)if(b.st)for(const k in CWT)if(b.st[k]>=1)cwOut(b,k);for(const d of CW.L){const q=mpCell(d.x/S,d.z/S);if(d._mc!==q&&d.e>0){d._mc=q;mpShow(d.x/S,d.z/S,cwT(d).eye/S)}}}
  for(const k in CWT)if(inv[k]>0){inv[k]--;const r=CWT[k].rec.in;if(CW.L.length>=CW.max){for(const i in r)inv[i]=(inv[i]||0)+r[i];cwFull()}else{const s=cwDoor(CW.nid),d=cwNew((s[0]+.5)*S,(s[1]+.5)*S,k);toast(cwNm(d)+' is ready');snd('c_frame',{at:[d.x,.6,d.z]})}}
@@ -222,7 +231,11 @@ function cwStep(dt){CW.t-=dt;cwAsk-=1;if(CW.t<=0){CW.t=.4;CW.pw=pwSources();cwSc
   if(d.hp<=0){cwDrop(d);CW.L.splice(CW.L.indexOf(d),1);d.dead=true;burst(d.x/S,d.z/S,STH*d.l+.6,16,'blast',5);toast(cwNm(d)+' was destroyed'+(CW.L.length?'':'. The HQ builds a new one, it takes a moment'),1)}}
  cwPick()}
 // you pick up a heap you stand on, as far as it fits
-function cwPick(){if(!(P.dead>0))for(const h of CW.P.slice()){if(Math.hypot(h.x-P.x,h.z-P.z)>1.3||Math.abs(P.y-STH*h.l)>2)continue;let g=0;for(const k in h.it){const m=packAdd(k,h.it[k]);g+=m;h.it[k]-=m;if(!h.it[k])delete h.it[k]}if(g)snd('p_item',{rate:.8});if(!Object.keys(h.it).length)CW.P.splice(CW.P.indexOf(h),1)}}
+function cwPick(){if(!(P.dead>0)){bpFar();for(const h of CW.P.slice()){if(Math.hypot(h.x-P.x,h.z-P.z)>1.3||bpLeft(h)||Math.abs(P.y-STH*h.l)>2)continue;let g=0;for(const k in h.it){const m=packAdd(k,h.it[k]);g+=m;h.it[k]-=m;if(!h.it[k])delete h.it[k]}if(g)snd('p_item',{rate:.8});if(!Object.keys(h.it).length)CW.P.splice(CW.P.indexOf(h),1)}}}
+// the pack is full and you look at something on the ground: say so there [gospel] (user, Dec 28)
+function packWarn(){if(!started||over||P.dead>0||OH.on||packUsed()<PACK_STACKS)return;let b=null,bs=70;for(const h of[...CW.P.map(h=>[h.x,h.z,STH*h.l]),...LQ.L.filter(q=>q.at<=time&&q.n>0).map(q=>[q.x*S,q.y*S,0])]){if(Math.hypot(h[0]-P.x,h[1]-P.z)>12)continue;const q=proj(h[0],h[2]+.3,h[1]);if(!q)continue;const d=Math.hypot(q[0]-VW/2,q[1]-VH/2);if(d<bs){bs=d;b=q}}
+ if(b)rich(['Backpack full: store or drop something'],b[0],b[1]-26,'#ff8a7a')}
+{const _o=overlay;overlay=function(T){_o(T);packWarn()}}
 // say once in a while why a ghost gets nothing
 function cwTell(){if(time<(CW.told.why||0))return;const g=CW.gh.find(g=>g.w&&g.o._cw&&typeof g.o._cw.w==='string'&&time-g.o._cw.t<9);if(g){CW.told.why=time+45;toast('Your drones can\'t supply '+(DEF[g.o.t].n||'a ghost').toLowerCase()+': '+g.o._cw.w,1)}}
 // a line for a ghost: what the drones are doing about it. '' = all its parts are there
@@ -280,7 +293,7 @@ function cwDrawImp(d,D,k){const c=Math.cos(d.h),s=Math.sin(d.h),R0=[-s,c],h=(a,b
  if(D<50&&d.e>0)dlHold([d.x+c*1.6,d._y+.35,d.z+s*1.6],3.2,[1,.88,.62],.3);}
 const CW_DR={imp:cwDrawImp};       // kinds with their own way of drawing (d, distance, share of a step)
 const cwGoing=(d,D)=>{if(d.ord&&d.ord.m==='go'&&d._gt!==d.ord&&D<90)markRing(d.ord.x,d.ord.z,1.4,[.6,.9,.3])};
-function cwDraw(T){for(const d of CW.L){const k=paused?0:Math.min(1,.2+(d.v||0)/40);const D=Math.hypot(d.x-P.x,d.z-P.z);if(D>190)continue;cwGoing(d,D);if(CW_DR[d.k]){CW_DR[d.k](d,D,k);continue}const c=Math.cos(d.h),s=Math.sin(d.h),R0=[-s,c],hw=[[1,1],[-1,1],[1,-1],[-1,-1]].map(([a,b])=>{const x=d.x+c*b*.47+R0[0]*a*.485,z=d.z+s*b*.47+R0[1]*a*.485;return gY(x,z)+cwH(d,x,z)});
+function cwDraw(T){for(const d of CW.L){if(d._away)continue;const k=paused?0:Math.min(1,.2+(d.v||0)/40);const D=Math.hypot(d.x-P.x,d.z-P.z);if(D>190)continue;cwGoing(d,D);if(CW_DR[d.k]){CW_DR[d.k](d,D,k);continue}const c=Math.cos(d.h),s=Math.sin(d.h),R0=[-s,c],hw=[[1,1],[-1,1],[1,-1],[-1,-1]].map(([a,b])=>{const x=d.x+c*b*.47+R0[0]*a*.485,z=d.z+s*b*.47+R0[1]*a*.485;return gY(x,z)+cwH(d,x,z)});
   const mean=(hw[0]+hw[1]+hw[2]+hw[3])/4,pi=(hw[0]+hw[1]-hw[2]-hw[3])/2/.94,ro=(hw[0]+hw[2]-hw[1]-hw[3])/2/.97;d._y=d._y===undefined||Math.abs(d._y-mean)>1.5?mean:d._y+(mean-d._y)*k;d._pi=(d._pi||0)+(pi*.75-(d._pi||0))*k;d._ro=(d._ro||0)+(ro*.75-(d._ro||0))*k;
   const F=zhN([c,d._pi,s]),U0=zhN([-c*d._pi-R0[0]*d._ro,1,-s*d._pi-R0[1]*d._ro]),R=[U0[1]*F[2]-U0[2]*F[1],U0[2]*F[0]-U0[0]*F[2],U0[0]*F[1]-U0[1]*F[0]].map(v=>-v),q=R[0]*R0[0]+R[2]*R0[1]<0?-1:1,X=zhN(R.map(v=>v*q)),A0=[...X,...F,...U0,d.x,d._y,d.z],A=cwRide(d,A0,D);
   // the wheels stay on the ground, whatever the body does

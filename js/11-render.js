@@ -19,7 +19,7 @@ const WHITE=[1,1,1],near=(x,z,r)=>(x-P.x)**2+(z-P.z)**2<(r||190)**2;
  for(const n of nodes){const o=ore.get(n[1]*W+n[0]);if(!o)continue;const i=nI(n),x=(n[0]+.5)*S,z=(n[1]+.5)*S;if(!near(x,z,170)||!dpReady(o.t))continue;const mk_='m_'+o.t,tint_=DP_K[o.t]?DP_K[o.t].c:WHITE,far_=DP_K[o.t]&&!near(x,z,MINLOD*LODK)?'_l':'',under=1;mgRubble(n,o,x,z,i);GB=.45;for(let j=0;j<3;j++){const sc=(j?1.7:3.4)*(.85+hash(i*37+j)*.3)*under,a=j/3*6.28+hash(i+j)*2,rr=(j?1.6+hash(i*41+j)*.6:0)*under;GBH=mgHeap(x+Math.cos(a)*rr,z+Math.sin(a)*rr,(MESH[mk_+((i+j)%3)].fr||.45)*sc,sc);put(mk_+((i+j)%3)+far_,x+Math.cos(a)*rr,0,z+Math.sin(a)*rr,hash(i*43+j)*6.283,(hash(i*47+j)-.5)*.2,(hash(i*53+j)-.5)*.2,sc,sc,sc,tint_,0)}GB=GBH=0}
  drawCables();for(const b of blds){if(b.t==='belt')b.cv=curveOf(b);if(b!==hq&&!near(b.cx*S,b.cy*S))continue;if(b.ghost){GH=[.45,.85,1,.15+.2*b.wp];bld3(b,T);GH=null;continue}bld3(b,T);}
  for(const b of blds)if(b.t==='junc'&&near(b.cx*S,b.cy*S,80))for(const l of b.ln)if(l)item3(l.it,(b.cx+DX[l.d]*(l.p-.5)/2)*S,(b.cy+DY[l.d]*(l.p-.5)/2)*S,(b.lv||0)+(txOK('junc')?.3:.56),l.iv,[DX[l.d],DY[l.d]]);
- for(const b of blds)if((b.t==='belt'||b.t==='split'||b.t==='bmot')&&b.it&&near(b.cx*S,b.cy*S,80)){const bl=b.t!=='split';if(bl&&portItem(b))continue;const q=bl?beltPtV(b,b.p):[b.cx,b.cy];item3(b.it,q[0]*S,q[1]*S,bl?evY(b):(b.lv||0)+(b.ghost?.25:txOK('router')?.62:.5),b.iv,itDir(b));ITS=0}
+ for(const b of blds)if((b.t==='belt'||b.t==='split'||b.t==='bmot')&&b.it&&near(b.cx*S,b.cy*S,80)){const bl=b.t!=='split';if(bl&&portItem(b))continue;const h=bl?evY(b):0,q=bl?spOut(b,beltPtV(b,b.p),h):spPos(b);item3(b.it,q[0]*S,q[1]*S,q[2],b.iv,bl?itDir(b):[DX[b.td??b.d],DY[b.td??b.d]]);ITS=0}
  for(const w of new Set(wrecks.values()))if(near((w.x+w.fw/2)*S,(w.y+w.fh/2)*S))wreck3(w,T,rdt);
  const hot3=hotNests(),blink=Math.floor(performance.now()/350)%2;for(const n of hot3)markNest(n,T,blink);
  for(const n of nests)fab3(n,T,rdt);
@@ -50,10 +50,11 @@ function overlay(T){oc.setTransform(pr,0,0,pr,0,0);oc.clearRect(0,0,VW,VH);if(!g
  for(const b of blds)if(b.hp<b.mhp&&!b.dead&&!(b.ghost&&CW_SELF[b.t])){const d=Math.hypot(b.cx*S-P.x,b.cy*S-P.z);if(d>70)continue;const q=proj(b.cx*S,BH[b.t]+(b.up||0)+1,b.cy*S);if(q)bar2(q[0],q[1],Math.min(90,26+b.fw*12),b.hp/b.mhp)}
  for(const b of blds)if(b.mods&&!b.ghost&&!b.dead&&b.mods.some(m=>m.ghost)){const d=Math.hypot(b.cx*S-P.x,b.cy*S-P.z);if(d>40)continue;const q=proj(b.cx*S,BH[b.t]+(b.up||0)+1.6,b.cy*S),n=b.mods.filter(m=>m.ghost).length,m=modNext(b);if(q){oc.font=fpx(12);oc.textAlign='center';oc.fillStyle='#e8f6ff';oc.fillText(n+' module'+(n>1?'s':'')+' to weld · '+MOD[m.k].n+' '+Math.round(m.wp*100)+'%',q[0],q[1]-8)}}
  for(const b of blds)if(b.ghost&&!b.dead&&(CW_OFF||!CW_SELF[b.t])){const d=Math.hypot(b.cx*S-P.x,b.cy*S-P.z);if(d>60)continue;const q=proj(b.cx*S,BH[b.t]+(b.up||0)+1.6,b.cy*S);if(q){oc.fillStyle='#000a';oc.fillRect(q[0]-40,q[1]-4,80,8);oc.fillStyle=b.paid?'#5fd0ff':'#ffc24a';oc.fillRect(q[0]-40,q[1]-4,80*b.wp,8);oc.font=fpx(12);oc.textAlign='center';oc.fillStyle='#e8f6ff';oc.fillText(b.paid?'Welding '+Math.round(b.wp*100)+'%':cwState(b)||'Ghost: weld with the Zapper',q[0],q[1]-8)}}
- for(const e of enemies)if(e.hp<e.mhp){const q=proj(e.x*S,EH[e.t]+EN[e.t].k,e.y*S);if(q&&Math.hypot(e.x*S-P.x,e.y*S-P.z)<70)bar2(q[0],q[1],30,e.hp/e.mhp)}
+ for(const b of blds)if(b.mods&&!b.ghost&&!b.dead&&b.mods.some(m=>!m.ghost&&!m.ko&&mUnset(b,m))&&Math.hypot(b.cx*S-P.x,b.cy*S-P.z)<45){const q=proj(b.cx*S,BH[b.t]+(b.up||0)+1,b.cy*S);if(q)rich(['Pick what the '+MOD[b.mods.find(m=>!m.ghost&&!m.ko&&mUnset(b,m)).k].n.toLowerCase()+' makes'],q[0],q[1],'#ffc24a')}
+ for(const e of enemies)if(e.hp<e.mhp){const q=proj(e.x*S,eH(e)+EN[e.t].k,e.y*S);if(q&&Math.hypot(e.x*S-P.x,e.y*S-P.z)<70)bar2(q[0],q[1],30,e.hp/e.mhp)}
  for(const n of nests){const q=proj(n.cx*S,4.5,n.cy*S);if(q&&Math.hypot(n.cx*S-P.x,n.cy*S-P.z)<100)bar2(q[0],q[1],60,n.hp/n.mhp)}
  if(started&&P.dead<=0){const cx=OH.on?OH.mx:VW/2,cy=OH.on?OH.my:VH/2,sp=DEF[tool]?spec():null,ev=sp&&tool==='belt'?evPrev(sp):null,bad=ev?ev.err:sp?canPlace(tool,sp.x,sp.y,sp.d):null;oc.strokeStyle=bad?'#ff7060':'#ffffffd0';oc.lineWidth=2;oc.beginPath();oc.moveTo(cx-9,cy);oc.lineTo(cx-3,cy);oc.moveTo(cx+3,cy);oc.lineTo(cx+9,cy);oc.moveTo(cx,cy-9);oc.lineTo(cx,cy-3);oc.moveTo(cx,cy+3);oc.lineTo(cx,cy+9);oc.stroke();
-  if(aim.hit&&aim.w&&!aim.b){const w=aim.w,c2=DEF[w.of].cost,hc={};for(const k in c2)hc[k]=Math.ceil(c2[k]/2);rich(['Wreck of '+DEF[w.of].n+' · rebuild ',...Object.entries(hc).flatMap(([k,v])=>[v+'',{i:k},' ']),'· Disassemble salvages'],cx,cy+28)}
+  if(aim.hit&&aim.w&&!aim.b){const w=aim.w,c2=DEF[w.of].cost,hc={};for(const k in c2)hc[k]=Math.ceil(c2[k]/2);rich(['Wreck of '+DEF[w.of].n+': place the same here to rebuild (',...Object.entries(hc).flatMap(([k,v],i)=>[(i?' ':'')+v,{i:k}]),')'],cx,cy+28);if(!BELTY[w.of])rich(['or Disassemble it for parts'],cx,cy+46)}
   if(flashT>0){oc.strokeStyle='#fff';oc.beginPath();oc.moveTo(cx-12,cy-12);oc.lineTo(cx-6,cy-6);oc.moveTo(cx+12,cy-12);oc.lineTo(cx+6,cy-6);oc.moveTo(cx-12,cy+12);oc.lineTo(cx-6,cy+6);oc.moveTo(cx+12,cy+12);oc.lineTo(cx+6,cy+6);oc.stroke()}}
  oc.font='bold '+fpx(14);oc.textAlign='center';for(const q of pops){const v=proj(q.x,q.y+(1-q.t)*1.2,q.z);if(v){oc.globalAlpha=q.t;oc.fillStyle='#ffe6a0';oc.fillText('+1',v[0]-9,v[1]);oc.drawImage(ICV[q.i],v[0]+2,v[1]-14,18,18);oc.globalAlpha=1}}oc.textAlign='left';
  if(enemies.length){oc.strokeStyle=`rgba(255,60,50,${.25+Math.sin(T*5)*.15})`;oc.lineWidth=4;oc.strokeRect(2,2,VW-4,VH-4)}
@@ -68,6 +69,10 @@ const mm=$('mm'),mc=mm.getContext('2d');
 // only the fabricator that launches next blinks (v1.73): the one sending drones right now, else whichever comes first, the next raid or the next wave
 function hotNests(){const live=n=>n&&nests.includes(n);let q=null;for(const s of spawnQ)if(live(s.n)&&(!q||s.at<q.at))q=s;
  const n=q?q.n:(plan||[]).find(live);return new Set(n?[n]:[])}
+// a vague red glow on the edge of the minimap, on the side the next raid comes from [gospel] (user, Dec 30); it swells in the last three minutes and while the raid lasts [slop]
+function raidGlow(n){const dx=n.cx-P.x/S,dy=n.cy-P.z/S,f=Math.max(Math.abs(dx)/72,Math.abs(dy)/48);if(f<1)return;/* on the map itself: its own mark blinks */
+ const x=144+dx/f*2,y=96+dy/f*2,near=enemies.length||spawnQ.length?1:Math.max(0,Math.min(1,(180-waveT)/180)),R=46+26*near,g=mc.createRadialGradient(x,y,0,x,y,R),a=(.42+.3*near)*(.86+.14*Math.sin(performance.now()/700));g.addColorStop(0,`rgba(255,50,38,${a})`);g.addColorStop(.45,`rgba(255,46,36,${a*.45})`);g.addColorStop(1,'rgba(255,46,36,0)');
+ mc.save();mc.setTransform(1,0,0,1,0,0);mc.fillStyle=g;mc.fillRect(0,0,288,192);mc.restore()}
 function minimap(){if(!grid)return;const k=2,ox=Math.round(144-P.x/S*k),oy=Math.round(96-P.z/S*k); // 2 pixels a tile, you in the middle; everything below draws in world coordinates
  mc.setTransform(1,0,0,1,0,0);mc.fillStyle='#3a362c';mc.fillRect(0,0,288,192);mc.setTransform(1,0,0,1,ox,oy);
  for(let y=Math.floor(-oy/k/CS);y*CS*k<192-oy;y++)for(let x=Math.floor(-ox/k/CS);x*CS*k<288-ox;x++){const c=chunks.get(chK(x,y));if(c&&c.cv)mc.drawImage(c.cv,x*CS*k,y*CS*k,CS*k,CS*k)}
@@ -78,6 +83,7 @@ function minimap(){if(!grid)return;const k=2,ox=Math.round(144-P.x/S*k),oy=Math.
  for(const n of nodes){const o=ore.get(n[1]*W+n[0]);if(!o)continue;mc.fillStyle=o.t==='coal'?'#000':IT[o.t].c;mc.beginPath();mc.arc((n[0]+.5)*k,(n[1]+.5)*k,3.5,0,7);mc.fill();mc.strokeStyle='#fffa';mc.lineWidth=1;mc.stroke()}
  mc.fillStyle='#c25cff';for(const n of nests){mc.beginPath();mc.arc(n.cx*k,n.cy*k,5,0,7);mc.fill()}
  const hot=hotNests(),on=Math.floor(performance.now()/350)%2;for(const n of hot){mc.strokeStyle=on?'#ff3b2f':'#ffd23a';mc.lineWidth=3;mc.beginPath();mc.arc(n.cx*k,n.cy*k,on?11:8,0,7);mc.stroke();if(on){mc.fillStyle='#ff3b2f';mc.beginPath();mc.arc(n.cx*k,n.cy*k,5,0,7);mc.fill()}}
+ for(const n of hot)raidGlow(n);
  mc.fillStyle='#d9cdf2';for(const q of LQ.L)mc.fillRect(q.x*k-1.5,q.y*k-1.5,3,3);
  mc.fillStyle='#ff4a3a';for(const e of enemies)mc.fillRect(e.x*k-2,e.y*k-2,4,4);
  const px=P.x/S*k,pz=P.z/S*k,f=fwd(),a=Math.atan2(f[2],f[0]);mc.save();mc.translate(px,pz);mc.rotate(a);mc.fillStyle='#fff';mc.beginPath();mc.moveTo(9,0);mc.lineTo(-6,-6);mc.lineTo(-6,6);mc.fill();mc.restore()}

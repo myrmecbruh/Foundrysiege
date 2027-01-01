@@ -24,7 +24,8 @@ for(const t of['blur','pagehide','orientationchange'])addEventListener(t,touchDr
 document.addEventListener('mousemove',e=>{if(locked){look(e.movementX,e.movementY,.0024)}});
 document.addEventListener('pointerlockchange',()=>{locked=document.pointerLockElement===gc;if(locked)lockFails=0;else actUp()});
 document.addEventListener('pointerlockerror',lockRefused);
-gc.addEventListener('contextmenu',e=>e.preventDefault());
+// the browser's own right-click menu never opens over the game, only in a text field, for paste (v3.44)
+addEventListener('contextmenu',e=>{const t=e.target;if(!(t&&t.closest&&t.closest('input,textarea')))e.preventDefault()},true);
 // phones: a long or double tap started a text selection, and the browser put its own menu ("Search", "Find in Page") over the game
 {const inp=e=>!!(e&&e.closest&&e.closest('input,textarea')),el=n=>n&&n.nodeType===3?n.parentElement:n;
  gc.addEventListener('touchstart',e=>{const a=document.activeElement;if(inp(a))a.blur();if(e.cancelable)e.preventDefault()},{passive:false});
@@ -35,7 +36,7 @@ const ab=$('act');let actT=false; // actT: a finger holds the button
 ab.addEventListener('pointerdown',e=>{e.preventDefault();ab.setPointerCapture(e.pointerId);actT=e.pointerType==='touch';actDown()});
 const abUp=()=>{actT=false;actUp()};ab.addEventListener('pointerup',abUp);ab.addEventListener('pointercancel',abUp);
 addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(k==='`'){dbgToggle();return}keys[k]=1;if(e.shiftKey&&OPT.keys.shift===undefined)keys.shift=1;if(!started)return;
- if(k===' '){e.preventDefault();if(P.ground)P.vy=7.5}else if(k==='r')rotate();else if(k==='x')setTool('del');else if(k==='f')setTool('gun');
+ if(k===' '){e.preventDefault();if(P.ground)P.vy=BAL.jump}else if(k==='r')rotate();else if(k==='x')setTool('del');else if(k==='f')setTool('gun');
  else if(k==='p'||k==='pause'){if(!e.repeat)$('bP').click()}else if(k==='e'){cycleOpt(infoB||aim.b);lastInfo=''}else if(k==='t'){const b=infoB||aim.b;if(b&&OFFABLE[b.t]){b.off=!b.off;lastInfo=''}}/*}}*/
  else if(/^[1-9]$/.test(k))setTool(TOOLS[+k+1]);else if(k==='0')setTool('tesla');else if(k==='-')setTool('scrub');else if(k==='=')setTool('uplink')});
 addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=0;if(!e.shiftKey&&OPT.keys.shift===undefined)keys.shift=0});

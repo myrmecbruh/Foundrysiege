@@ -16,7 +16,7 @@ const srv=http.createServer((q,r)=>{let u=decodeURIComponent(q.url.split('?')[0]
  // keys
  await pg.keyboard.press('m');ok(await E(()=>MP.open&&$('map').style.display==='block'&&!flipOn),'M opens the map, does not flip');
  await pg.keyboard.press('m');ok(await E(()=>!MP.open),'M closes it');await pg.keyboard.press('h');ok(await E(()=>flipOn),'H flips');await pg.keyboard.press('h');
- await pg.keyboard.press('m');await pg.keyboard.press('Escape');ok(await E(()=>!MP.open),'Esc closes it');await pg.click('#mm');ok(await E(()=>MP.open),'the minimap opens it');
+ await pg.keyboard.press('m');await pg.keyboard.press('Escape');ok(await E(()=>!MP.open&&OM.open),'Esc closes it for the menu');await E(()=>omClose(0));await pg.click('#mm');ok(await E(()=>MP.open),'the minimap opens it');
  // fog
  ok(await E(()=>mpSeen(Math.floor(P.x/S),Math.floor(P.z/S))&&mpSeen(Math.floor(hq.cx),Math.floor(hq.cy))&&!mpSeen(Math.floor(P.x/S)+60,Math.floor(P.z/S))),'uncovered round you, covered further out');await mapShot('start');
  // the picture itself is covered where the fog is

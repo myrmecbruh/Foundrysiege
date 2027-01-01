@@ -45,8 +45,8 @@ function grLet(v){GR.h=null;P.vy=v;P.ground=false;return false}
   const w=eqHas('wide')&&aim.hit&&aim.t<16&&aim.b&&frameNeedsWork(aim.b)?aim.b:null,o=eye(),f=fwd();GR.f=1;GR.hit=null;try{_f.apply(this,arguments)}finally{GR.f=0}const e=GR.hit;GR.hit=null;
   if(w&&!e)grWide(w);if(e&&eqHas('arcs'))grArc(e);if(eqHas('harp'))e?grDrag(e):grLoot(o,f)}}
 function grWide(b){const q=cwBox(b),L=[];for(const o of blds){if(o===b||o.dead||!frameNeedsWork(o))continue;const c=cwBox(o),d=Math.hypot(Math.max(c.x0-q.x1,q.x0-c.x1,0),Math.max(c.z0-q.z1,q.z0-c.z1,0));if(d<=GR.WR&&Math.abs(c.y-q.y)<6)L.push([d,o])}
- const m=weldMsgT;weldMsgT=1e12;try{for(const[,o]of L.sort((a,b)=>a[0]-b[0]).slice(0,8)){grMark(o);(o.ghost?weld:modWeld)(o,.17*BOON.weld)}}finally{weldMsgT=m}return L.length}
-const grAt=e=>e.nest?[e.cx*S,1.4,e.cy*S]:[e.x*S,EH[e.t],e.y*S];
+ const m=weldMsgT;weldMsgT=1e12;try{for(const[,o]of L.sort((a,b)=>a[0]-b[0]).slice(0,8)){grMark(o);(o.ghost?weld:modWeld)(o,BAL.zapCd*BOON.weld)}}finally{weldMsgT=m}return L.length}
+const grAt=e=>e.nest?[e.cx*S,1.4,e.cy*S]:[e.x*S,eH(e),e.y*S];
 function grArc(e){const a=grAt(e),L=enemies.filter(o=>o!==e&&!o.dead).map(o=>{const p=grAt(o);return[Math.hypot(p[0]-a[0],p[2]-a[2]),o,p]}).filter(o=>o[0]<GR.AR).sort((x,y)=>x[0]-y[0]).slice(0,2);for(const[,o,p]of L){try{mfArc([a,p])}catch(_){}hurt(o,GR.AD,'zap')}return L.length}
 // small enemies only: those that cost less than two points of Threat
 function grDrag(e){const s=!e.nest&&EN[e.t];if(!s||s.cost===undefined||s.cost>=2||e.dead)return false;const dx=P.x/S-e.x,dy=P.z/S-e.y,d=Math.hypot(dx,dy);if(d<1.8)return false;const k=Math.min(1.3,d-1.6)/d,x=e.x+dx*k,y=e.y+dy*k;if(!s.fly&&(plCross(e.x,e.y,x,y)||enB(Math.floor(y)*W+Math.floor(x))||rock.get(Math.floor(y)*W+Math.floor(x))))return false;e.x=x;e.y=y;grTell('dr',e._n,x,y);return true}
@@ -54,9 +54,17 @@ function grLoot(o,f){const far=aim.hit?Math.min(GR.KR,aim.t+1.5):GR.KR;let b=nul
  if(b.q){if(packRoom('lm')<1){toast('Backpack full',1);return false}b.q.f=1e-3}else{const h=b.h;if(grG())NT.took.set(ntTk('h',h.x,h.z),performance.now());grTell('hm',h.x,h.z,P.x,P.z,stMe());h.x=P.x;h.z=P.z;h.l=stMe()}return true}
 // ---------- sight ----------
 const GR_PT=(p,q)=>p&&q&&p[0]>0&&p[0]<VW&&p[1]>50&&p[1]<VH-70;
-function grSee(){const L=enemies.filter(e=>!e.dead).map(e=>[grD(e.x*S,e.y*S),e]).filter(q=>q[0]<GR.RR).sort((a,b)=>a[0]-b[0]).slice(0,24);let n=0;for(const[d,e]of L){const p=proj(e.x*S,EH[e.t]+EN[e.t].k,e.y*S);if(!GR_PT(p,1))continue;n++;const s=Math.max(8,Math.min(46,420/Math.max(4,d)))*SCR.ui,c=proj(e.x*S,EH[e.t]*.7,e.y*S)||p;
+function grSee(){const L=enemies.filter(e=>!e.dead).map(e=>[grD(e.x*S,e.y*S),e]).filter(q=>q[0]<GR.RR).sort((a,b)=>a[0]-b[0]).slice(0,24);let n=0,on=null,to=1e9;for(const[d,e]of L){const p=proj(e.x*S,eH(e)+EN[e.t].k,e.y*S);if(!GR_PT(p,1))continue;n++;const s=Math.max(8,Math.min(46,420/Math.max(4,d)))*SCR.ui,c=proj(e.x*S,eH(e)-.3*EH[e.t],e.y*S)||p;
   oc.strokeStyle='#ff7a6a';oc.lineWidth=2*SCR.ui;oc.beginPath();for(const[x,y]of[[-1,-1],[1,-1],[1,1],[-1,1]]){const X=c[0]+x*s,Y=c[1]+y*s;oc.moveTo(X-x*s*.4,Y);oc.lineTo(X,Y);oc.lineTo(X,Y-y*s*.4)}oc.stroke();
-  bar2(p[0],p[1],30,e.hp/e.mhp);if(n<=8)rich([Math.ceil(e.hp)+' health · '+Math.round(d)+' m'],p[0],p[1]-12*SCR.ui,'#ffd0c8')}return n}
+  if(!OH.on){const o=Math.hypot(c[0]-VW/2,c[1]-VH/2);if(o<Math.max(s,24*SCR.ui)&&o<to){to=o;on=[e,c[0]+s,c[1]-s,d]}}
+  bar2(p[0],p[1],30,e.hp/e.mhp);if(n<=8)rich([Math.ceil(e.hp)+' health · '+Math.round(d)+' m'],p[0],p[1]-12*SCR.ui,'#ffd0c8')}if(on)grCard(grStats(on[0],on[3]),on[1],on[2]);return n}
+// the combat visor (user, Dec 30, note 11 [gospel]: highlights enemies nearby, stats when pointed at), as part of the Rangefinder, which already did the first half [slop]
+// what it reads off an enemy: worth in Threat, health, speed, bite, the traits that cost the most, what its hide keeps out, what it goes for
+const GR_APP={power:'power machines',guns:'turrets',belts:'belts',ghosts:'ghosts'};
+function grStats(e,d){const s=EN[e.t],o=[(s.cost?'Worth '+(s.cost<10?s.cost.toFixed(1):Math.round(s.cost))+' Threat':'Enemy')+' · '+Math.round(d)+' m',Math.ceil(e.hp)+' of '+Math.ceil(e.mhp)+' health',(s.spd*S).toFixed(1)+' m/s'+(s.fly?', flies':'')+' · bites for '+Math.round(s.dmg)];
+ if(s.parts){const t=Object.entries(s.parts).filter(([k,v])=>k!=='body'&&k!=='legs'&&v>.03).sort((a,b)=>b[1]-a[1]).slice(0,4).map(q=>q[0]);for(let i=0;i<t.length;i+=2)o.push((i?'':'Has ')+t.slice(i,i+2).join(', ')+(i+2<t.length?',':''))}
+ if(s.gun<.95)o.push('Guns do '+Math.round(s.gun*100)+'% damage');if(s.arc<.95)o.push('Lightning does '+Math.round(s.arc*100)+'% damage');if(GR_APP[s.app])o.push('Goes for '+GR_APP[s.app]);return o}
+function grCard(L,x,y){const u=SCR.ui,h=17*u;oc.save();oc.font=fpx(12);oc.textAlign='left';const w=Math.max(...L.map(t=>oc.measureText(t).width))+16*u,H=L.length*h+10*u;x=Math.min(x+10*u,VW-w-8*u);y=Math.max(56*u,Math.min(y,VH-H-80*u));oc.fillStyle='#0b0d10d8';oc.fillRect(x,y,w,H);oc.fillStyle='#ff7a6a';oc.fillRect(x,y,2*u,H);L.forEach((t,i)=>{oc.fillStyle=i?'#e8ddd8':'#ffb0a4';oc.fillText(t,x+9*u,y+(i+1)*h)});oc.restore();GR.card=L}
 function grFaults(){const L=[];for(const b of blds){if(!b.mods||b.dead||b.ghost||b===hq)continue;const d=grD(b.cx*S,b.cy*S);if(d>GR.FR)continue;const w=vmWhy(b);if(!w||w[0]!=='bad'&&w[0]!=='warn')continue;L.push({d,x:b.cx*S,z:b.cy*S,y:BH[b.t]+(b.up||0)+.9,p:[w[1]==='Has power, but is waiting'?w[2].split('. ')[0].replace(/\.$/,''):w[1]],c:VM_H[w[0]]})}return L}
 {const _o=overlay;overlay=function(T){_o(T);if(!started||over||P.dead>0||MP.open)return;if(eqHas('range'))grSee();if(eqHas('fault')){const n=performance.now();if(n-GR.ft>500){GR.ft=n;GR.F=grFaults()}if(!vmOn())vmTags(GR.F.slice(),14)}}}
 // ---------- drone rack: d.rk = rides on it, d.rk 1 on board, 2 out working ----------
@@ -94,7 +102,7 @@ function grWay(x0,z0,x,z){const X=Math.floor(x/S),Y=Math.floor(z/S),i=Y*W+X,b=gr
 function grMarch(d,dt){d.ox=d.ox??d.x;d.oz=d.oz??d.z;if(d.y>.3)return;const v=(x,z)=>grWay(d.x,d.z,x,z),a=q=>[d.x-Math.sin(d.h)*q,d.z-Math.cos(d.h)*q],[ax,az]=a(1.1),far=(x,z)=>Math.hypot(x-d.ox,z-d.oz),out=far(ax,az)>GR.DW&&far(ax,az)>far(d.x,d.z);
  // d.s the way it turns, kept until it has walked freely for two seconds, so that a corner can't trap it; d.tn a little further round than just free
  if(out||!v(ax,az)&&grWay(d.x,d.z,d.x,d.z)){d.s=d.s||(Math.sin(d.x*7+d.z*3)>0?1:-1);d.fr=0;d.tn=.25}if(d.tn>0){d.tn-=dt;d.h+=d.s*dt*2.2;return}if((d.fr=(d.fr||0)+dt)>2)d.s=0;d.h+=Math.sin(d.t*1.3)*dt*.35;const[x,z]=a(GR.DV*dt);d.x=x;d.z=z}
-{const _u=updEnemy;updEnemy=function(e,dt){const s=EN[e.t];if(!GR.D.length||!s||e.core)return _u.apply(this,arguments);let d=null,D=GR.DR/S;for(const q of GR.D){const w=Math.hypot(q.x/S-e.x,q.z/S-e.y);if(w<=D){D=w;d=q}}if(!d)return _u.apply(this,arguments);const x=d.x/S,y=d.z/S;if(!s.fly&&plCross(e.x,e.y,x,y))return _u.apply(this,arguments);
+{const _u=updEnemy;updEnemy=function(e,dt){const s=EN[e.t];if(!GR.D.length||!s||e.core||e.cw)return _u.apply(this,arguments);let d=null,D=GR.DR/S;for(const q of GR.D){const w=Math.hypot(q.x/S-e.x,q.z/S-e.y);if(w<=D){D=w;d=q}}if(!d)return _u.apply(this,arguments);const x=d.x/S,y=d.z/S;if(!s.fly&&plCross(e.x,e.y,x,y))return _u.apply(this,arguments);
   if(e.hit>0)e.hit-=dt;if(D<1.1+s.r){e.ac-=dt;e.hd=Math.atan2(y-e.y,x-e.x);if(e.ac<=0){e.ac=s.rate;d.hp-=s.dmg}return}
   if(!s.fly){const i=Math.floor(e.y+(y-e.y)/D*.8)*W+Math.floor(e.x+(x-e.x)/D*.8),b=enB(i);if(rock.get(i))return _u.apply(this,arguments);if(b)return bite(e,b,dt)}moveTo(e,x,y,dt)}}
 const grBang=d=>{burst(d.x/S,d.z/S,.6,12,'blast',4);snd('d_clash',{at:[d.x,d.y+.6,d.z],rate:.7})};

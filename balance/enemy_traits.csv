@@ -1,0 +1,25 @@
+Trait,Threat cost,Health,Speed %,Bite damage,Reach m,Attack wait %,Gun damage blocked %,Lightning blocked %,Notices you further m,What it is
+Plain body,0.25,16.5,,3.6,,,,,,What every enemy has before anything else
+Bulk,0.275,21,-15.1,,,,,,,A fatter body
+Length,0.15,9,,,,,,,,A longer body
+Thick legs,0.1,7.5,,,,,,,,
+Pair of legs,0.0275,,8,,,,,,,For each pair; up to 4
+Long legs,0.055,,40,,,,,,,Cost is for each pair
+Flight,1.3,,,,,,,,,Flies over walls and cliffs
+Big wings,0.6,,34.8,,,,,,,On top of Flight
+Wing stubs,0.4,,,,,,,,,Wings too small to fly with
+Jaws,0.4,,,8.8,,,,,,
+Blade arms,0.6,,,10.4,0.343,,,,,
+Armour plates,0.55,,-25,,,,60,,,
+Lightning spikes,0.45,,,,,,,65,,
+Tail,0.25,,,,,-30,,,,
+Neck,0.12,,,,,,,,,Reaches higher modules
+Moving in packs,0.16,,,,,,,,,Front ones wait for the rest
+Avoiding turrets,0.2,,,,,,,,,Walks around their range
+Hunting you,0.14,,,,,,,,24,
+Dodging,0.4,,,,,,,,,Sidesteps shots; lightning always hits
+Climbing,0.35,,,,,,,,,Goes over walls and cliffs; the higher the slower
+Extra segment,0.19,13.5,-5,,,,,,,Can grow several
+Extra head,0.34,,-3,6.4,,,,,,Can grow several
+Extra limb,0.3,,,4.8,0.343,,,,,Can grow several
+Extra legs,0.055,0.9,,,,,,,,For each pair; speed counts as Pair of legs

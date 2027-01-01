@@ -38,7 +38,7 @@ function svMake(){svRefs();const w={};for(const k in SV_W)w[k]=svEnc(SV_W[k][0](
  w.wrecks=[...at].map(([q,c])=>{const o=svEnc(q);if(q.src)o.src=svB(q.src);return[o,c]});
  return{v:SV_V,at:Date.now(),meta:{wave:waveN,time:Math.round(time),blds:blds.length-1},world:w,players:[svPlayer()]}}
 const svUpgrade=s=>s; // old formats become the current one here
-function svApply(s){s=svUpgrade(s);const w=s.world;mapSeed=w.mapSeed;const old=!(w.terrain.gen>=2);if(old){plMake(true);w.terrain.flat=plFree([...w.blds,...w.wrecks.map(q=>q[0])].filter(Boolean).map(d=>[d.x,d.y,...(d.fw?[d.fw,d.fh]:fpOf(d.t,d.d))]))?0:1} // from before the plateau (v1.88)
+function svApply(s){wbAll=true;s=svUpgrade(s);const w=s.world;mapSeed=w.mapSeed;const old=!(w.terrain.gen>=2);if(old){plMake(true);w.terrain.flat=plFree([...w.blds,...w.wrecks.map(q=>q[0])].filter(Boolean).map(d=>[d.x,d.y,...(d.fw?[d.fw,d.fh]:fpOf(d.t,d.d))]))?0:1} // from before the plateau (v1.88)
  if(!(w.terrain.gen>=3)&&!w.terrain.flat){const far=(x,y)=>x<-FM||y<-FM||x>=HW+FM||y>=HH+FM;if(![...w.blds,...w.wrecks.map(q=>q[0])].some(d=>d&&(far(d.x,d.y)||far(d.x+(d.fw||1),d.y+(d.fh||1))))){w.terrain.gen=GEN_V;w.terrain.wild=(w.terrain.wild||[]).filter(q=>!far(q[0],q[1]))}} // from before the regions (v1.91): they appear, unless something is built out there
  if(w.terrain.gen===3){const k=new Set();for(const d of[...w.blds,...w.wrecks.map(q=>q[0])])if(d)for(const a of[0,d.fw||5])for(const b of[0,d.fh||5])k.add(chK(Math.floor((d.x+a)/CS),Math.floor((d.y+b)/CS)));w.terrain.keep=[...k];w.terrain.gen=4} // from before the regions' own deposits (v2.03): they appear in every chunk where nothing is built
  if(w.terrain.gen>=4&&w.terrain.gen<=14){w.terrain.spare=[...w.blds,...w.wrecks.map(q=>q[0])].filter(d=>d&&(d.x<-FM||d.y<-FM||d.x>=HW+FM||d.y>=HH+FM)).map(d=>{const q=d.fw?[d.fw,d.fh]:fpOf(d.t,d.d);return[Math.floor(d.x),Math.floor(d.y),Math.ceil(q[0]),Math.ceil(q[1])]});w.terrain.gen=15} // landmarks block their true shape (v2.04), Parasol Reef (v2.05) and Giants' Rest (v2.06) stand in thickets, Glass Surf (v2.11) has fronts and hollows: none may stand in what is already built, and no valley, lake or pond (v2.23) may cut into it
@@ -61,6 +61,8 @@ function svApply(s){s=svUpgrade(s);const w=s.world;mapSeed=w.mapSeed;const old=!
 function svRead(){try{const s=JSON.parse(localStorage.getItem(SV_KEY)||'null');return s&&s.v>=1&&s.v<=SV_V&&s.world&&s.players?s:null}catch(e){return null}}
 function saveGame(say){if(!started||over||SV.busy)return false;try{localStorage.setItem(SV_KEY,JSON.stringify(svMake()));SV.last=performance.now();SV.full=false;if(say)toast('Game saved');return true}
  catch(e){console.error('save failed:',e);if(say||!SV.full){SV.full=true;toast('Could not save: '+(e&&/quota/i.test(e.name+e.message)?'this browser\'s storage is full':'something went wrong'),1)}return false}finally{svRef=null}}
+// the run is over (lose() in 05-sim.js): its save goes. A save of another world stays
+function svDrop(){const s=svRead();if(s&&s.world.mapSeed===mapSeed)try{localStorage.removeItem(SV_KEY)}catch(e){}}
 // puts the saved game into a fresh world; false = it could not be read (it is kept, under another key)
 function loadGame(s){if(!s)return false;const raw=JSON.stringify(s);try{SV.busy=true;svApply(s);return true}catch(e){console.error('load failed:',e);try{localStorage.setItem(SV_KEY+'-bad',raw)}catch(_){}newGame();return false}finally{SV.busy=false;SV.last=performance.now()}}
 // timers that compare against the game clock start over with every game

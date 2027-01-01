@@ -1,5 +1,5 @@
 // ---------- stage 3: location-based module damage, knock-outs, repair, wrecks with modules, enemy target preferences ----------
-let modMax=m=>m.k==='armor'?200:40*MOD[m.k].v.length;
+let modMax=m=>MOD[m.k].mhp??(m.k==='armor'?200:40*MOD[m.k].v.length)/* mhp: from the user's sheet */;
 // every built module gets hit points
 const isArm=m=>m.k==='armor'||m.k==='harm'; // shields: what they stop doesn't reach the frame
 function modHp(m){if(m.hp===undefined)m.hp=modMax(m);return m}

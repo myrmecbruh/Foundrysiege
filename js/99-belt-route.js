@@ -81,7 +81,6 @@ function blrLay(r){const s=BLR.s;let last=s.b;if(s.b&&r.c.length&&r.c[0].i!==s.b
  const _c=tbs.belt.onclick;tbs.belt.onclick=function(){if(BLR.s)blrStop();return _c.apply(this,arguments)};
  const _r=rotate;rotate=function(){if(tool==='belt'&&BLR.s){BLR.alt^=1;BLR.k='';return}return _r.apply(this,arguments)};
  const _n=newGame;newGame=function(){BLR.s=BLR.r=null;return _n.apply(this,arguments)};const _v=svApply;svApply=function(){BLR.s=BLR.r=null;return _v.apply(this,arguments)};
- const _k=omKey;omKey=function(e){if(e.key==='Escape'&&BLR.s&&!OM.open&&!MP.open&&!bm.open&&!BP.want){blrStop();return true}return _k.apply(this,arguments)};
  // ---------- what you see ----------
  const _p=spec;spec=function(){return tool==='belt'&&BLR.s?null:_p.apply(this,arguments)};
  const _a=portPreviewAll;portPreviewAll=function(T){_a.apply(this,arguments);if(tool!=='belt'||!BLR.s)return;if(BLR.s.b&&BLR.s.b.dead){blrStop();return}const s=BLR.s,r=blrNow();

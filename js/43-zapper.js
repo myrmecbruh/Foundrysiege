@@ -29,7 +29,7 @@ function zapInit(){const raw=atob(ZPB64),u8=new Uint8Array(raw.length);for(let i
 // ---------- which pose ----------
 // what the Zapper would do to the thing under the crosshair; same order as fire()
 // (_fnw: unfinished or damaged; a built turret that is only short of ammo still gets the hand)
-function zapSee(){const o=eye(),f=fwd();let t=40,k=null;for(const e of enemies){const q=raySph(o,f,[e.x*S,EH[e.t],e.y*S],EN[e.t].hr);if(q>0&&q<t){t=q;k='shoot'}}for(const n of nests){const q=raySph(o,f,[n.cx*S,.6,n.cy*S],1.5);if(q>0&&q<t){t=q;k='shoot'}}
+function zapSee(){const o=eye(),f=fwd();let t=40,k=null;for(const e of enemies){const q=raySph(o,f,[e.x*S,eH(e),e.y*S],EN[e.t].hr);if(q>0&&q<t){t=q;k='shoot'}}for(const n of nests){const q=raySph(o,f,[n.cx*S,.6,n.cy*S],1.5);if(q>0&&q<t){t=q;k='shoot'}}
  if(aim.hit&&aim.t<t){k=null;if(typeof clickTarget==='function'&&clickTarget()&&!_fnw(aim.b))return'hand';if(aim.b&&frameNeedsWork(aim.b)&&aim.t<16)k='weld';else if(!aim.b&&aim.t<20&&nodes.some(n=>Math.abs(n[0]-aim.cell[0])<=1&&Math.abs(n[1]-aim.cell[1])<=1&&ore.get(n[1]*W+n[0])))k='mine'}return k}
 function zapWant(now){if(tool==='inspect')return'idle';if(tool!=='gun')return'build';if(ZP.pose==='hand'&&typeof CLK!=='undefined'&&CLK.b&&!CLK.foe&&CLK.t0!==ZP.tk){ZP.tk=CLK.t0;if(now-CLK.t0/1000<.2)ZP.tap=now}if(now-ZP.ft<.5)return ZP.kind;const k=zapSee();if(k!==ZP.see){ZP.see=k;ZP.seeT=now}return now-ZP.seeT>(k==='hand'&&aim.b&&/^(belt|wall)$/.test(aim.b.t)?.4:k?.12:.2)?k||'idle':ZP.pose==='build'?'idle':ZP.pose}
 // called by fire() instead of the old tracer
@@ -79,10 +79,10 @@ function zapDraw(T){if(!ZP.ok||!TXR.on||!TXR.P)return false;const now=performanc
  const D=PI/180,sub=(p,q)=>[p[0]-q[0],p[1]-q[1],p[2]-q[2]],tips=zapParts(J,ZP.spin,pose==='shoot'?1:.2,dr).map(A=>zAp(R,zAp(A,[3.58,0,.1])));
  if(t>.5||ZP.tabOf===null)ZP.tabOf=pose;ZP.tab=t>.5?zW(t,.75,1):ZP.tabOf===pose?1:1-zW(t,0,.25);const hub=zM(zT(-1.3,-.48,1.16),zR(0,22.5));for(const m of['mine','weld','shoot','build'])dr('flag_'+m,zM(hub,zT(0,0,-.22+(m===ZP.tabOf?.34*ZP.tab:0))));
  // ---- tentacle: rings strung along a curve from the swivel to a point off screen; only the ones in view are drawn
- {const p0=zAp(M,[-2.5,0,0]),p1=zAp(M,[-2.5-.36/k,0,0]),p2=[.62,-.8,.26+ZP.sway],p3=[.42,-1.02,-.62],N=90,Q=[],L=[0],tz=[M[6],M[7],M[8]];for(let i=0;i<=N;i++){const u=i/N,v=1-u;Q.push([0,1,2].map(c=>p0[c]*v*v*v+3*p1[c]*u*v*v+3*p2[c]*u*u*v+p3[c]*u*u*u));if(i)L.push(L[i-1]+Math.hypot(...sub(Q[i],Q[i-1])))}
-  const th=fovT()*W_;let j=0;for(let i=0;i<40;i++){const w=(.12+i*.42)*k;if(w>L[N])break;while(j<N-1&&L[j+1]<w)j++;const u=(w-L[j])/Math.max(1e-6,L[j+1]-L[j]),p=[0,1,2].map(c=>Q[j][c]+(Q[j+1][c]-Q[j][c])*u);if(p[0]<.1||(-p[1]-.09)/p[0]>th)continue;zPut(i&&i%4?'cable_0':'cable_1',zM(E,zLook(p,sub(Q[j+1],Q[Math.max(0,j-1)]),tz,k)))}}
+ {const p0=zAp(M,[-2.5,0,0]),p1=zAp(M,[-2.5-.36/k,0,0]),p2=[.62,-.8,.26+ZP.sway],th=fovT()*W_,p3=[.42,-Math.max(1.02,.42*th+.2),-.62],N=90,Q=[],L=[0],tz=[M[6],M[7],M[8]];for(let i=0;i<=N;i++){const u=i/N,v=1-u;Q.push([0,1,2].map(c=>p0[c]*v*v*v+3*p1[c]*u*v*v+3*p2[c]*u*u*v+p3[c]*u*u*u));if(i)L.push(L[i-1]+Math.hypot(...sub(Q[i],Q[i-1])))}
+  let j=0;ZP.end=0;for(let i=0;i<200;i++){const w=(.12+i*.42)*k;if(w>L[N]){ZP.end=1;break}/* to the very end of the curve, off screen: 40 rings were too few with the backpack held out */while(j<N-1&&L[j+1]<w)j++;const u=(w-L[j])/Math.max(1e-6,L[j+1]-L[j]),p=[0,1,2].map(c=>Q[j][c]+(Q[j+1][c]-Q[j][c])*u);if(p[0]<.1||(-p[1]-.09)/p[0]>th)continue;zPut(i&&i%4?'cable_0':'cable_1',zM(E,zLook(p,sub(Q[j+1],Q[Math.max(0,j-1)]),tz,k)))}}
  // ---- beams, flashes and their light: 75-flashes.js
  const hit=[e[0]+f[0]*ZP.d,e[1]+f[1]*ZP.d,e[2]+f[2]*ZP.d],mz=zAp(R,[ready?ZP.MZ[pose]:1.2,0,0]);
- if(!paused)mfZap(firing,ready,mz,hit,f,tips,now);
+ if(!paused)mfZap(firing,ready,mz,hit,f,tips,now);else if(zhReady())mfHeatDraw(now);
  txDraw();return true}
 try{if(gl&&TXR.P)zapInit()}catch(e){console.error('zapper model off:',e)}

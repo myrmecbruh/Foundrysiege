@@ -2,7 +2,7 @@
 // Draws the Blender-made pieces for frames, modules, belts, routers and junctions. There are no old block models any more (v1.65):
 // the loading screen waits for every picture, and ghosts and placement previews are the same models, tinted and see-through.
 // Mesh space = slot space: x across, y along (front is the far y end), z up, 1 unit = one slot. Belts fill one 1 m lane.
-const TXR={R:{},on:true,done:false,pend:0,q:{},qg:{},P:null,vao:{},tex:{},ib:null,flat:null};
+const TXR={R:{},C:{},on:true,done:false,pend:0,q:{},qg:{},P:null,vao:{},tex:{},ib:null,flat:null};
 const TXV={relay:[[0,0,0]],battery:[[0,0,0]],in:[[0,0,0]],out:[[0,0,0]],beacon:[[0,0,0]],sw:[[0,0,0]],repair:[[0,0,0]],speed:[[0,0,0],[0,1,0]],armor:[[0,0,0],[1,0,0]],
  press:[[0,0,0],[0,1,0],[0,2,0],[1,1,0]],drawer:[[0,0,0],[1,0,0],[0,0,1]]};
 {const bx=(a,b,c,d,e,f)=>{const o=[];for(let z=e;z<f;z++)for(let y=c;y<d;y++)for(let x=a;x<b;x++)o.push([x,y,z]);return o};
@@ -38,24 +38,33 @@ const TX_SMALL=matchMedia('(pointer:coarse)').matches;
 const TXL={on:false,all:/[?&]all\b/.test(location.search),n:0,v:0,busy:0,q:[],j:{},of:{},up:Promise.resolve(),first:new Set(['frame','belt','curve','port_in','port_out','drill','furnace','gun','fab','scr']),sv:''};
 try{TXL.sv=localStorage.getItem('fs-save1')||''}catch(e){}
 // On phones a set of pictures (lazy) is not fetched until something wants to draw it: all of them together are over a gigabyte, and the browser then loads the page anew (v3.12)
-function txLate(name,f,lazy){if(TXL.all)return txWait(f());if(lazy&&TX_SMALL){TXL.j[name]={name,f,st:0,lazy};return}TXL.n++;const j=TXL.j[name]={name,f,st:0};TXL.q.push(j);if(TXL.on)txNext()}
+function txLate(name,f,lazy){if(TXL.all)return txWait(f());if(lazy&&TX_SMALL){TXL.j[name]={name,f,st:0,lazy};return}TXL.n++;const j=TXL.j[name]={name,f,st:0,lazy,q:1};TXL.q.push(j);if(TXL.on)txNext()}
 function txRun(j){MEM.room(j.lazy?8:0);j.st=1;TXL.busy++;Promise.resolve().then(j.f).catch(e=>console.error('late files:',e)).then(()=>{j.st=2;TXL.busy--;TXL.n--;TXL.v++;txNext()})}
-function txNext(){if(TXL.hold)return;while(TXL.busy<2){const j=TXL.q.shift();if(!j)return;if(!j.st)txRun(j)}}
-function txWant(k){if(!TXL.on)return;const j=TXL.j[TXL.of[k]||k];if(j&&!j.st){if(j.lazy)TXL.n++;txRun(j)}}
+// sets nobody has asked for yet come one by one with a pause between them, so they don't take from the first minutes of play (v3.24)
+function txNext(){if(TXL.hold||TXL.nap)return;while(TXL.busy<2){const j=TXL.q.shift();if(!j)return;if(j.st)continue;txRun(j);if(j.lazy){TXL.nap=1;setTimeout(()=>{TXL.nap=0;txNext()},500);return}}}
+function txWant(k){if(!TXL.on)return;const j=TXL.j[TXL.of[k]||k];if(j&&!j.st){if(j.lazy&&!j.q)TXL.n++;txRun(j)}}
 // a set that is thrown away to save memory (00-memory.js) is asked for again like one that never came; what the HQ and the first machines wear stays
 const TX_KEEP=new Set(TXL.first);
 function txSet(name,f,keys=[name]){MEM.add(name,()=>{const d=Object.getOwnPropertyDescriptor(TXR.tex,name);return d&&d.value},TX_KEEP.has(name)?null:()=>{delete TXR.tex[name];TXL.j[name]={name,f,st:0,lazy:1}});if(TXL.first.has(name)||keys.some(k=>TXL.sv.includes('"'+k+'"')))txWait(f());else txLate(name,f,1)}
 function txLateJs(src,f){txLate(src,()=>txRetry(()=>new Promise((ok,no)=>{const e=document.createElement('script');e.src=src;e.onload=ok;e.onerror=()=>{e.remove();no(new Error('missing '+src))};document.head.appendChild(e)}).then(()=>TXL.turn()).then(f),src))}
 // one big upload to the graphics card at a time, with a few frames between them
 TXL.turn=()=>TXL.up=TXL.up.then(()=>new Promise(r=>setTimeout(r,50)));
+// the next picture drawn (or a tenth of a second, if none is)
+const txFrame=()=>new Promise(r=>{const t=setTimeout(r,100);requestAnimationFrame(()=>{clearTimeout(t);r()})});
+// Puts a decoded picture on the card a strip at a time, one strip of 2 MB a frame, as a 2048 picture in one go costs a whole frame (v3.24). Use this for every picture that comes while you play. Closes b
+function txUp(b,unit=gl.TEXTURE7){const T=gl.TEXTURE_2D,w=b.width,h=b.height,on=(t,f)=>{const u=gl.getParameter(gl.ACTIVE_TEXTURE);gl.activeTexture(unit);gl.bindTexture(T,t);f();gl.activeTexture(u)};
+ const p=TXL.up.then(async()=>{const t=gl.createTexture(),an=gl.getExtension('EXT_texture_filter_anisotropic'),n=Math.max(64,Math.floor(524288/w));await txFrame();
+  on(t,()=>{gl.texStorage2D(T,Math.floor(Math.log2(Math.max(w,h)))+1,gl.RGBA8,w,h);gl.texParameteri(T,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);if(an)gl.texParameteri(T,an.TEXTURE_MAX_ANISOTROPY_EXT,8)});
+  for(let y=0,m=n;y<h;){on(t,()=>{gl.pixelStorei(gl.UNPACK_SKIP_ROWS,y);gl.texSubImage2D(T,0,0,y,w,Math.min(m,h-y),gl.RGBA,gl.UNSIGNED_BYTE,b);gl.pixelStorei(gl.UNPACK_SKIP_ROWS,0)});y+=m;const t0=performance.now();await txFrame();m=performance.now()-t0>50?n*4:n} /* long frames: bigger strips, or it would take for ever */
+  b.close();on(t,()=>gl.generateMipmap(T));return t});TXL.up=p.catch(()=>{});return p}
 // the loading screen is gone (index.html)
 window.__ldDone=()=>{if(TXL.on)return;TXL.on=true;TXL.sv='';const o=['items','cable','stilts','bpack','wall'],p=j=>/^js\/99-(hammer|tide|mothership)/.test(j.name)?-2:j.name.startsWith('tx/')?-1:o.includes(j.name)?o.indexOf(j.name):9;TXL.q.sort((a,b)=>p(a)-p(b));txNext()};
 // one picture as a texture. size(s): shrink to this on phones. Late ones are decoded off the main thread, so they don't stop the game
 function txPic(url,cap,unit){const an=gl.getExtension('EXT_texture_filter_anisotropic'),up=(src,flip)=>{const t=gl.createTexture();gl.activeTexture(unit||gl.TEXTURE7);gl.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,flip);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,src);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);if(an)gl.texParameteri(gl.TEXTURE_2D,an.TEXTURE_MAX_ANISOTROPY_EXT,8);gl.activeTexture(gl.TEXTURE0);return t};
- if(TXL.on)return fetch(url).then(r=>{if(!r.ok)throw new Error('missing picture '+url);return r.blob()}).then(b=>createImageBitmap(b,Object.assign({premultiplyAlpha:'none',imageOrientation:'flipY'},cap?{resizeWidth:cap,resizeHeight:cap}:{}))).then(b=>TXL.turn().then(()=>{const t=up(b,false);b.close();return t}));
+ if(TXL.on)return fetch(url).then(r=>{if(!r.ok)throw new Error('missing picture '+url);return r.blob()}).then(b=>createImageBitmap(b,Object.assign({premultiplyAlpha:'none',imageOrientation:'flipY'},cap?{resizeWidth:cap,resizeHeight:cap}:{}))).then(b=>txUp(b,unit));
  return new Promise((ok,no)=>{const i=new Image();i.crossOrigin='anonymous';i.onload=()=>{let src=i;if(cap){src=document.createElement('canvas');src.width=src.height=cap;src.getContext('2d').drawImage(i,0,0,cap,cap)}ok(up(src,true))};i.onerror=()=>no(new Error('missing picture '+url));i.src=url})}
 // how far a model reaches from its corner, for camSees; belts bend round a curve in the shader, cables hang
-function txReach(key,u8,off,n){if(/^(cable|drone|rover|imp|tier2)/.test(key))return;const v=new DataView(u8.buffer);let r=0;for(let i=0;i<n;i++){const a=off+i*16;r=Math.max(r,v.getInt16(a,true)**2+v.getInt16(a+2,true)**2+v.getInt16(a+4,true)**2)}TXR.R[key]=Math.sqrt(r)/8192+(/^(belt|curve)/.test(key)?2:0)}
+function txReach(key,u8,off,n){if(/^(cable|drone|rover|imp|tier2)/.test(key))return;const v=new DataView(u8.buffer),lo=[9e9,9e9,9e9],hi=[-9e9,-9e9,-9e9];let r=0;for(let i=0;i<n;i++){const a=off+i*16;for(let j=0;j<3;j++){const q=v.getInt16(a+j*2,true)/8192;if(q<lo[j])lo[j]=q;if(q>hi[j])hi[j]=q}r=Math.max(r,v.getInt16(a,true)**2+v.getInt16(a+2,true)**2+v.getInt16(a+4,true)**2)}TXR.C[key]=lo.map((q,j)=>(q+hi[j])/2);TXR.R[key]=Math.sqrt(r)/8192+(/^(belt|curve)/.test(key)?2:0)}
 function txInit(){
  const raw=atob(TXB64),u8=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)u8[i]=raw.charCodeAt(i);
  const vb=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,vb);gl.bufferData(gl.ARRAY_BUFFER,u8,gl.STATIC_DRAW);TXR.ib=gl.createBuffer();
@@ -72,6 +81,7 @@ precision highp float;in vec3 vN,vW,vQ;in vec2 vU;flat in vec4 vA;flat in float 
 ${DL_GLSL}float h3(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
 float vn(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}
 float fb(vec3 p){return vn(p)*.5+vn(p*2.03)*.3+vn(p*4.1)*.2;}
+vec3 bcC(float w){return w<4.5?vec3(.4,.9,1.):w<5.5?vec3(1.,.97,.9):w<6.5?vec3(1.,.82,.22):w<7.5?vec3(1.,.5,.12):w<8.5?vec3(1.,.2,.13):vec3(.35,1.,.4);} // beacons: BC in 21-gaps.js
 void main(){if(vP>3.5&&vP<4.5&&vW.y>vDk.x)discard;if(vC>.5&&vC<1.5&&(vQ.y<0.||vQ.y>1.))discard;if(vC>1.5){vec2 d=vec2(1.)-vQ.xy;if(d.x<0.||d.y<0.)discard;}
  vec3 b=texture(uC,vU).rgb,nr=texture(uNr,vU).rgb,mm=texture(uM,vU).rgb;vec3 V=normalize(uCam-vW),dx=dFdx(vW),dy=dFdy(vW),fn=normalize(cross(dx,dy));if(dot(fn,V)<0.)fn=-fn;vec3 n=normalize(vN);if(dot(n,fn)<0.)n=-n;
  vec2 ux=dFdx(vU),uy=dFdy(vU);vec3 py=cross(dy,n),px=cross(n,dx),T=py*ux.x+px*uy.x,B=py*ux.y+px*uy.y;float im=inversesqrt(max(max(dot(T,T),dot(B,B)),1e-20));vec3 t;t.xy=(nr.xy*2.-1.)*1.25;t.z=sqrt(max(.05,1.-dot(t.xy,t.xy)));n=normalize(T*im*t.x+B*im*t.y+n*t.z);
@@ -81,14 +91,14 @@ void main(){if(vP>3.5&&vP<4.5&&vW.y>vDk.x)discard;if(vC>.5&&vC<1.5&&(vQ.y<0.||vQ
  float hz=exp(-abs(r.y)*mix(6.,2.5,ro));vec3 env=mix(uGnd*.7,uSky*1.25,smoothstep(-.35*ro-.05,.35*ro+.1,r.y))+uFog*hz*.2;float fr=pow(1.-max(dot(n,V),0.),5.);vec3 f0=mix(vec3(.05),min(b*1.35,vec3(1.)),me);
  c+=env*(f0+(1.-ro)*fr*.4)*(1.-ro*.55)*.48;float pw=2./(ro*ro*ro*ro+.0015);pw=min(pw,260.);c+=uLC*d*pow(max(dot(n,H),0.),pw)*(f0+.04)*min((pw+8.)*.03,1.5);
  if(vO>1.2)c*=.55;if(uPn>0){vec3 ps;vec3 pd=ptL(vW,n,V,min(pw,90.),ps);c+=b*pd*mix(1.,.6,me)+ps*(f0+.04)*min((min(pw,90.)+8.)*.035,1.4);}c+=b*(vO*min(mm.z*mm.z,.55))*vec3(1.,.82,.58); /* baked lamp light, only the HQ sets vO; above 1.2 = indoors, half the sky */
- float e=dm>0.?0.:smoothstep(.12,.5,mm.y);if(vL>.5){vec3 lc=vA.w<.5?vec3(.15,.16,.18):vA.w<1.5?vec3(1.,.7,.2):vA.w<2.5?vec3(.3,1.,.45):vec3(1.,.2,.15);c=mix(lc*(.35+.5*hemi),lc*1.2,step(.5,vA.w)*.9);}else c=mix(c,mix(b*.28,b*1.35+.08,clamp(vA.y,0.,1.)),e);
+ float e=dm>0.?0.:smoothstep(.12,.5,mm.y);if(vL>.5){vec3 lc=vA.w>3.5&&vA.w<9.5?bcC(vA.w):vA.w<.5?vec3(.15,.16,.18):vA.w<1.5?vec3(1.,.7,.2):vA.w<2.5?vec3(.3,1.,.45):vec3(1.,.2,.15);c=mix(lc*(.35+.5*hemi),lc*1.2,step(.5,vA.w)*.9);}else {vec3 gb=vA.w>3.5&&vA.w<9.5?bcC(vA.w)*max(b.r,max(b.g,b.b)):b;c=mix(c,mix(gb*.28,gb*1.35+.08,clamp(vA.y,0.,1.)),e);}
  if(vP>3.5&&vP<4.5)c+=vec3(1.,.62,.22)*1.6*smoothstep(.028,0.,vDk.x-vW.y); // 70-fab.js: hot edge of an item being built up
  if(vP>4.5){vec2 q=vQ.xz+.5;float on=step(.01,vA.x),l=dot(b,vec3(.33))/max(vA.x,.01),lit=step(q.y,vA.y),ed=smoothstep(.0,.05,min(min(q.x,1.-q.x),min(q.y,1.-q.y)));vec3 s=mix(vec3(l)*vec3(.28,.42,.46),texture(uC,vU).rgb*.95,lit)*vA.x;
   s+=vec3(1.,.72,.3)*smoothstep(.014,.0,abs(q.y-vA.y))*step(.01,vA.y)*step(vA.y,.99)*vA.x*.8;s*=(.86+.14*sin(q.y*330.))*(.35+.65*ed);c=mix(vec3(.012,.016,.02),s,on)*(1.-.35*smoothstep(.2,.6,nr.z))+env*(.03+fr*.3+.26*smoothstep(.13,.45,nr.z))+uLC*d*(min(pow(max(dot(n,H),0.),pw)*(pw+8.)*.0016,.5)+.22*smoothstep(.13,.45,nr.z)*pow(max(dot(n,H),0.),14.));} // 70-fab.js: a screen, lit from below up to vA.y; smears and dust on its glass catch the light (scr_n: models/surface_maps)
  if(vP<3.5&&vDk.x!=0.){float q=(abs(vDk.x)<1.5?vW.x:vW.z)-vDk.y;c*=1.-smoothstep(.06,.42,q*sign(vDk.x));} // a belt item inside a port, as in 07-gl.js
  if(vP>1.5&&vP<2.5&&vQ.x>.1&&vQ.x<.9&&vQ.z>.16&&vQ.z<.8&&vQ.y>.38)c*=1.-smoothstep(.06,.42,1.-vQ.y); // the tunnel of a port fades to black
  c=mix(c,vec3(1.,.31,.25)*(.4+.6*dot(c,vec3(.33))+.2),vA.z>.9?0.:max(vA.z,0.));if(dm>0.)c+=vec3(1.,.3,.05)*em*vA.y*2.2;float f=1.-exp(-pow(uFD*length(uCam-vW),2.)),al=1.;
- if(vA.z<-.5){float g=-vA.z,id=floor(g);al=fract(g);vec3 tc=id<1.5?vec3(.6,.76,.9):id<2.5?vec3(.4,1.,.5):id<3.5?vec3(1.,.3,.25):id<4.5?vec3(1.,.84,.2):id<5.5?vec3(.46,.86,.08):id<6.5?vec3(.16,.6,1.):id<7.5?vec3(.62,.26,1.):id<8.5?vec3(.92,.02,.22):id<9.5?vec3(1.,.5,.05):vec3(1.);c=mix(c,tc*(.5+.8*dot(c,vec3(.33))),.6)+tc*.12;} // ghost / preview tint
+ if(vA.z<-.5){float g=-vA.z,id=floor(g);al=1.-pow(1.-fract(g),2.3);/* a ghost shows one layer of itself since v3.32, so that one is denser */vec3 tc=id<1.5?vec3(.6,.76,.9):id<2.5?vec3(.4,1.,.5):id<3.5?vec3(1.,.3,.25):id<4.5?vec3(1.,.84,.2):id<5.5?vec3(.46,.86,.08):id<6.5?vec3(.16,.6,1.):id<7.5?vec3(.62,.26,1.):id<8.5?vec3(.92,.02,.22):id<9.5?vec3(1.,.5,.05):vec3(1.);c=mix(c,tc*(.5+.8*dot(c,vec3(.33))),.6)+tc*.12;} // ghost / preview tint
  if(vA.z<-19.5){float fz=pow(1.-max(dot(n,V),0.),3.),dt=pow(clamp(mm.z,0.,1.),.75);vec3 rf=env*(.5+1.6*fz)+uLC*d*pow(max(dot(n,H),0.),160.)*3.;float rl=dot(rf,vec3(.33));al=clamp(.15+dt*.75+fz*.5+rl*.45,0.,.92);c=mix(vec3(.30,.62,.58)*(hemi*.7+d*uLC*.12)+rf*1.3,b*(hemi*.85+d*uLC*.7),clamp(dt*1.1/max(al,.01),0.,1.)*.85)*mix(.5,1.,step(.5,vA.x));} // glass (txGlass): the dirt on it covers, the rest only mirrors
  if(vA.z>.9){al=0.;f=0.;if(vA.z>1.5){vec3 tc=vA.z<2.5?vec3(.22,1.,.4):vA.z<3.5?vec3(1.,.64,.12):vA.z<4.5?vec3(1.,.2,.14):vA.z<5.5?vec3(.36,.56,1.):vec3(1.,.86,.2);c=tc*(.16+1.1*dot(c,vec3(.33))+.35*pow(1.-max(dot(n,V),0.),3.));}} // view modes: 90-views.js
  o=vec4(mix(c,uFog,clamp(f,0.,1.)),al);}`;
@@ -112,18 +122,27 @@ function txSpin(A,ax,c,a){const i=(ax+1)%3,j=(ax+2)%3,s=Math.sin(a),k=Math.cos(a
 const _txFlush=flush;flush=function(L,tr,scr=false){_txFlush(L,tr,scr);if(L!==''||tr||scr||!TXR.P)return;txDraw(1)};
 // draws everything queued with txPut; also used for the zapper in your view (43-zapper.js)
 // w: 1 = only the solid ones; 2 = only the ghosts, which are see-through and must come after everything solid (11-render.js)
+const TX_NEAR=80;
 function txDraw(w){if(!TXR.P)return;let any=false;if(w!==2)for(const k in TXR.q)if(TXR.q[k].n)any=true;if(w!==1)for(const k in TXR.qg)if(TXR.qg[k].n)any=true;if(!any)return;
  const th=haze(),k=Math.min(1,th/80),SKY=skyState(time),u=TXR.u,fog=lerp3(SKY.hor,[SKY.hor[0]*.7+.08,SKY.hor[1]*.75+.1,SKY.hor[2]*.4+.02],k),amb=.35+.65*SKY.day;gl.useProgram(TXR.P);dlSet(u);gl.uniformMatrix4fv(u.uVP,false,VP);gl.uniform3f(u.uL,SKY.L[0],Math.max(.05,SKY.L[1]),SKY.L[2]);gl.uniform3fv(u.uLC,SKY.LC.map(x=>x*(1-k*.3)));gl.uniform3fv(u.uCam,eye());gl.uniform3fv(u.uFog,fog);
  gl.uniform3f(u.uSky,Math.max(.12,SKY.zen[0]*1.4+.1*amb),Math.max(.14,SKY.zen[1]*1.3+.1*amb),Math.max(.2,SKY.zen[2]*1.2+.1*amb));gl.uniform3f(u.uGnd,.3*amb+.06,.27*amb+.06,.24*amb+.08);gl.uniform1f(u.uFD,VIS.fog?(.0055+Math.min(th,150)*.00012)*FOGK:0);gl.uniform1i(u.uC,7);gl.uniform1i(u.uNr,8);gl.uniform1i(u.uM,9);
- const pass=Q=>{for(const key in Q){const q=Q[key];if(!q.n)continue;const v=TXR.vao[key],t=TXR.tex[key.slice(0,-1)];if(t)t.u=MEM.t;else txWant(key.slice(0,-1));if(v&&t){gl.uniform1f(u._lf,key.startsWith('cable')||key.startsWith('mate')||key.startsWith('drone')||key.startsWith('rover')||key.startsWith('imp')||key.startsWith('tier2')||key.startsWith('hammer')?0:LV);t.forEach((x,i)=>{gl.activeTexture(gl.TEXTURE7+i);gl.bindTexture(gl.TEXTURE_2D,x)});gl.bindVertexArray(v[0]);gl.bindBuffer(gl.ARRAY_BUFFER,TXR.ib);gl.bufferData(gl.ARRAY_BUFFER,q.a.subarray(0,q.n*20),gl.DYNAMIC_DRAW);gl.drawArraysInstanced(gl.TRIANGLES,0,v[1],q.n)}q.n=0}};
+ const one=(key,data,n,twice)=>{const v=TXR.vao[key],t=TXR.tex[key.slice(0,-1)];if(t)t.u=MEM.t;else txWant(key.slice(0,-1));if(v&&t){gl.uniform1f(u._lf,key.startsWith('cable')||key.startsWith('mate')||key.startsWith('drone')||key.startsWith('rover')||key.startsWith('imp')||key.startsWith('tier2')||key.startsWith('hammer')?0:LV);t.forEach((x,i)=>{gl.activeTexture(gl.TEXTURE7+i);gl.bindTexture(gl.TEXTURE_2D,x)});gl.bindVertexArray(v[0]);gl.bindBuffer(gl.ARRAY_BUFFER,TXR.ib);gl.bufferData(gl.ARRAY_BUFFER,data,gl.DYNAMIC_DRAW);if(twice){gl.colorMask(false,false,false,false);gl.depthMask(true);gl.drawArraysInstanced(gl.TRIANGLES,0,v[1],n);gl.colorMask(true,true,true,true);gl.depthMask(false);gl.depthFunc(gl.LEQUAL)}gl.drawArraysInstanced(gl.TRIANGLES,0,v[1],n);if(twice)gl.depthFunc(dfn)}};
+ const pass=Q=>{for(const key in Q){const q=Q[key];if(!q.n)continue;one(key,q.a.subarray(0,q.n*20),q.n);q.n=0}};
+ // ghosts: far to near, whatever model they are, and each of the nearest TX_NEAR shows only its own front (first its depth, then its colours), or its far side shines through the near one. A frame counts as behind what stands in it
+ const dfn=gl.getParameter(gl.DEPTH_FUNC),ghosts=Q=>{const L=[],e=eye();for(const key in Q){const q=Q[key];for(let i=0;i<q.n;i++){const o=i*20,a=q.a,c=TXR.C[key]||[.5,.5,.5],w=[0,1,2].map(j=>a[o+j]*c[0]+a[o+4+j]*c[1]+a[o+8+j]*c[2]+a[o+12+j]);L.push({key,o,q,d:Math.hypot(w[0]-e[0],w[1]+(LAYER==='vm'?0:gY(w[0],w[2]))-e[1],w[2]-e[2])+(key.startsWith('frame')?2:0)})}}
+  L.sort((a,b)=>b.d-a.d);TXR.ord=L.map(g=>g.key);for(let i=0;i<L.length;){const g=L[i],at=k=>L[k].q.a.subarray(L[k].o,L[k].o+20),far=i<L.length-TX_NEAR;let n=1;if(far)while(i+n<L.length-TX_NEAR&&L[i+n].key===g.key)n++;if(n===1)one(g.key,at(i),1,!far&&at(i)[18]>-19.5);else{const b=new Float32Array(n*20);for(let k=0;k<n;k++)b.set(at(i+k),k*20);one(g.key,b,n)}i+=n}for(const key in Q)Q[key].n=0};
  if(w!==2)pass(TXR.q);let g=false;if(w!==1)for(const k in TXR.qg)if(TXR.qg[k].n)g=true;
- if(g){const bl=gl.isEnabled(gl.BLEND);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);pass(TXR.qg);gl.depthMask(true);if(!bl)gl.disable(gl.BLEND)}
+ if(g){const bl=gl.isEnabled(gl.BLEND);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);ghosts(TXR.qg);gl.depthMask(true);if(!bl)gl.disable(gl.BLEND)}
  gl.activeTexture(gl.TEXTURE0);gl.bindVertexArray(null);gl.useProgram(prog)}
 // frames and their modules
 // ghost frames and placement previews (GH set) draw tinted and see-through; ghost modules in a built frame draw cyan, fuller as they are welded
-frame3=function(b,T){if(!txOK('frame'))return;const G0=GH?txTint(GH,GH[3]+.2):b.ghost?txTint([.45,.85,1],.25+.35*(b.wp||0)):0;TXG=G0;
+// a ghost with all its parts there glows up and down: weld it [gospel] (user, Dec 30: "Ghosts should somehow indicate that they are fully supplied and ready to be welded"; how is Claude's)
+const ghFull=(o,c)=>!!o.ghost&&(!!o.paid||!!o.got&&Object.keys(c||{}).every(k=>(o.got[k]||0)>=c[k])),ghA=(a,on)=>on?Math.min(.95,a+.3+.3*Math.sin(time*5)):a;
+frame3=function(b,T){if(!txOK('frame'))return;const G0=GH?txTint(GH,GH[3]+.2):b.ghost?txTint([.45,.85,1],ghA(.25+.35*(b.wp||0),ghFull(b,b.cost))):0;TXG=G0;
  const[nx,ny,nz]=fdim(b),x0=b.x*S,z0=b.y*S,hit=b.hit>0?.55:0;for(let h=0;h<nz;h+=2)for(let i=0;i<nx;i+=2)for(let j=0;j<ny;j+=2){const A=[1,0,0,0,0,1,0,1,0,x0+i,h+(b.up||0),z0+j];{const q=h===nz-2?puTile(b,i,j):null;txPut(q?q[0]:'frame0',q&&q[1]?[A[6],0,1,1,0,0,0,1,0,A[9],A[10],A[11]]:A,1,0,hit,0)}if(!h)txPut(b.hole&&b.hole.has((i>>1)+','+(j>>1))&&txOK('stilts')?STK.hatch:'frame1',A,1,0,hit,0)}if(b.hole)stiltsDraw(b,hit);
- for(const m of b.mods||[]){TXG=G0<=-2?G0:G0?txTintF(m.k,-G0%1):m.ghost?txTintF(m.k,.3+.5*(m.wp||0)):0;txMod(b,m,T)}TXG=0};
+ for(const m of b.mods||[]){TXG=G0<=-2?G0:G0?txTintF(m.k,-G0%1):m.ghost?txTintF(m.k,ghA(.3+.5*(m.wp||0),ghFull(m,MOD[m.k].cost))):0;txMod(b,m,T)}TXG=0};
+// a beacon lights what stands around it, more by night
+function bcLight(A,o,g,k){const x=A[9]+(A[0]+A[3]+A[6])/2,y=A[10]+(A[1]+A[4]+A[7])/2,z=A[11]+(A[2]+A[5]+A[8])/2;if((x-P.x)**2+(z-P.z)**2<6400)dlHold([x,y+.4,z],9,bcOf(o)[3],k*g*(1.5-1.1*(EF.day??1)))}
 // one module, drawn with its Blender model (nothing if its outline can't hold the model; blueprints are brought up to date when loaded)
 function txMod(b,m,T){const k=txName(m.k);if(!txOK(k)||!txR(b,m))return;const[nx,ny,nz]=fdim(b),x0=b.x*S,z0=b.y*S,hit=b.hit>0?.55:0;
  {const{R,cb,cw}=txR(b,m),port=!!TXPORT[m.k],out2=m.k==='out',n=[nx,ny,nz],sc=port?[1,1,1]:[1-.12/nx,1-.12/ny,1-.11/nz],A=new Array(12);
@@ -132,7 +151,7 @@ function txMod(b,m,T){const k=txName(m.k);if(!txOK(k)||!txR(b,m))return;const[nx
   const live=!TXG,on=live&&!!m.on&&!m.ko,pw=live&&b.npf>0&&!m.ko,h=Math.max(m.hit>0?.55:hit,live?txHeat(b,m):0);if(m.hit>0)m.hit-=.016;let br=m.ko?.35:isArm(m)&&m.hp!==undefined?.55+.45*m.hp/modMax(m):1,g=m.ko?0:pw?1:.12;
   if(m.k==='furnace'||m.k==='gencore')g=on?.85+.15*Math.sin(T*7):.1;else if(m.k==='battery')g=m.ko?0:b.fx&&b.fx.bat?Math.min(1,.1+(b.batE||0)/(400*b.fx.bat)):.1;else if(m.k==='beacon')g=m.ko?0:.75+.25*Math.sin(T*3);else if(m.k==='store'||m.k==='repair')g=m.ko?0:1;else if(m.k==='arc'&&on)g=.5+.5*Math.random();
   const lk=live&&!m.ko?txLook(b,m):null;if(lk)g=lk[0];
-  const ls=m.ko?3:lk?lk[1]:on?2:WORK[m.k]?(pw?1:0):(m.k==='sw'?(swOK(b)?2:3):live&&!pw&&m.k==='relay'?(ahBlink(b)?3:0):(pw||m.k==='store'||isArm(m))?2:0);const KA=m.ko&&TXR.vao[k+'A'];if(KA)txPut(k+'A',k==='gun'?puSmall(A):A,.85,.35+.25*Math.sin(T*6+m.vx[0][0]*3)*Math.sin(T*3.7+m.vx[0][1]),h,10.55);else if(PU.t[k]&&puDraw(b,m,T,[br,g,h,ls],live)){puTail(b,m,A,on);return}else txPut(k+'0',A,br,g,h,ls);
+  const ls=m.ko?3:live&&mUnset(b,m)?(time*1.3)%1<.5?1:0/* nothing picked to make: slow yellow blink */:lk?lk[1]:on?2:WORK[m.k]?(pw?1:0):(m.k==='sw'?(swOK(b)?2:3):live&&m.k==='relay'?(!pw?(time*3+b.x*.37)%1<.5?3:0:b.npf>=.999?2:(time*.6+b.x*.37)%1<.5?1:0)/* green, slow yellow in a brownout, quick red without a link [gospel] (user, Dec 28) */:(pw||m.k==='store'||isArm(m))?m.k==='beacon'?bcOf(b)[2]:2:0);if(m.k==='beacon'&&live&&!m.ko&&pw)bcLight(A,b,g,1);const KA=m.ko&&TXR.vao[k+'A'];if(KA)txPut(k+'A',k==='gun'?puSmall(A):A,.85,.35+.25*Math.sin(T*6+m.vx[0][0]*3)*Math.sin(T*3.7+m.vx[0][1]),h,10.55);else if(PU.t[k]&&puDraw(b,m,T,[br,g,h,ls],live)){puTail(b,m,A,on);return}else txPut(k+'0',A,br,g,h,ls);
   if(k==='store'&&live&&!m.ko)stoShow(b,m,A); // what is in it: 70-fab.js
   if(!KA&&TXM[k].m[1][1]){let B=txTurn(m,A,T);if(m.k==='fan')B=txSpin(A,1,[1,.67,1],m.ko?0:T*(pw?12:0));else if(m.k==='drill')B=drillPose(b,m,A,T,on,pw,[br,g,h,ls]);
    else if(m.k==='press')B=txAdd(A,[0,on?-.12-.12*Math.sin(T*6):-.2,0]);else if(m.k==='arm')B=txAdd(A,[on?.34*Math.sin(T*1.7):0,0,0]);

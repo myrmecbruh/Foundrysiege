@@ -64,7 +64,9 @@ function destroy(b,silent){if(b.t==='hq'){b.hp=0;return lose()}for(let j=b.y;j<b
  if(!silent){burst(b.cx,b.cy,1+(b.sto?b.up:0),10+b.fw*b.fh*2,'blast',6);if(b.sto)return;const w={of:b.t,x:b.x,y:b.y,d:b.d,fw:b.fw,fh:b.fh,t0:time};for(let j=b.y;j<b.y+b.fh;j++)for(let i=b.x;i<b.x+b.fw;i++)wrecks.set(j*W+i,w)}}
 function clearWreck(w){for(let j=w.y;j<w.y+w.fh;j++)for(let i=w.x;i<w.x+w.fw;i++)wrecks.delete(j*W+i)}
 function salvage(x,y){const w=wrecks.get(y*W+x);if(!w)return;const c=DEF[w.of].cost;for(const k in c)inv[k]+=Math.floor(c[k]*.4);clearWreck(w);burst(w.x+w.fw/2,w.y+w.fh/2,.3,8,'rubble',3)}
-function remove(b){if(!b||b.t==='hq')return;refundParts(b);destroy(b,true);burst(b.cx,b.cy,.5,8,'scrap',3)}
+// what rides on a belt, router or junction goes to whoever takes it apart; swaps empty the old piece first
+function beltBack(b){if(!BELTY[b.t])return;for(const q of[b,...(b.ln||[])])if(q&&q.it){partsBack(q.it,1,b);q.it=null}}
+function remove(b){if(!b||b.t==='hq')return;refundParts(b);beltBack(b);destroy(b,true);burst(b.cx,b.cy,.5,8,'scrap',3)}
 function damage(b,d){if(b.ghost)d*=2;b.hp-=d;b.hit=.15;if(b.hp<=0)destroy(b)}
 // sx,sy = the lane the item comes from
 function accept(t,item,sx,sy){if(IVH>0&&t.t!=='belt'&&!FR[t.t]&&!(LGH[t.t]&&evIn(t)===IVH))return false;if(t.ghost)return ghostAccept(t,item);if(FR[t.t])return frameAccept(t,item,sx,sy);if(INS[t.t]&&!inCells(t).some(c=>c[0]===sx&&c[1]===sy))return false;switch(t.t){
@@ -76,8 +78,14 @@ function accept(t,item,sx,sy){if(IVH>0&&t.t!=='belt'&&!FR[t.t]&&!(LGH[t.t]&&evIn
  case 'gen':if(item!=='coal'||t.coal>=20)return false;t.coal++;return true;
  case 'turret':if(item!=='am'||t.am>=100)return false;t.am++;return true;
  case 'uplink':if(item!=='ic')return false;t.n++;return true;
- case 'hq':if(!hqTake(item,sx,sy))return false;inv[item]=(inv[item]||0)+1;deliv[item]=(deliv[item]||0)+1;return true}return false}
+ case 'hq':if(!hqTake(item,sx,sy))return false;inv[item]=(inv[item]||0)+1;if(HQO.o[item]>0)HQO.o[item]--;else deliv[item]=(deliv[item]||0)+1;return true}return false}
 // iv: the item's own number, handed on so an ore chunk keeps its shape belt to belt (see item3)
+// a router hands on: the belt that gets the item remembers where it came from, so it is drawn sliding out of the middle instead of appearing at the edge
+function spGive(b,item,dir,iv){if(!give(b,item,dir,iv))return false;const t=laneIn(b.lx+DX[dir],b.ly+DY[dir],evOut(b));if(t&&t.t==='belt'&&t.it===item)t._rt=[b.cx,b.cy,(b.lv||0)+spH(b),t.iv];return true}
+const spH=b=>b.ghost?.25:txOK('router')?.62:.5;
+// where an item is drawn: into a router it slides from the edge it came over to the middle, out of one from the middle onto the belt [x, y, height]
+function spPos(b){const td=b.td??b.d,u=(1-Math.min(1,b.p))*.25,q=Math.min(1,b.p*1.6);return[b.cx-DX[td]*u,b.cy-DY[td]*u,(b.lv||0)+.25+(spH(b)-.25)*q]}
+function spOut(b,q,h){const r=b._rt;if(!r)return[q[0],q[1],h];if(r[3]!==b.iv||b.p>=.6){b._rt=null;return[q[0],q[1],h]}const u=b.p/.6;return[r[0]+(q[0]-r[0])*u,r[1]+(q[1]-r[1])*u,r[2]+(h-r[2])*u]}
 let IVC=null;function give(b,item,dir,iv){if(!BELTY[b.t])return false;const h=evOut(b),t=laneIn(b.lx+DX[dir],b.ly+DY[dir],h);IVC=iv??null;IVH=h;const ok=!!t&&t!==b&&accept(t,item,b.lx,b.ly);IVC=null;IVH=0;return ok}
 // the best target the barrels can see: walls, machines, rock and ore crystals block shots (sees() in 68-stilts.js). b.blk = something is in range but nothing is in view
 function findTarget(b,R,pri,mh){const c=[];for(const e of enemies){const d=(e.x-b.cx)**2+(e.y-b.cy)**2;if(d<=R*R)c.push([pri==='tough'?e.hp:pri==='fly'?(EN[e.t].fly?1e6:0)-d:-d,e])}
@@ -85,19 +93,22 @@ function findTarget(b,R,pri,mh){const c=[];for(const e of enemies){const d=(e.x-
  b.blk=false;for(const[,t]of c.concat(n)){if(sees(b,mh,t))return t;b.blk=true}return null}
 function hurt(t,d){t.hp-=d;t.hit=.1;if(t.hp>0)return;if(t.nest){const k=nests.indexOf(t);if(k>=0){nests.splice(k,1);inv.kit+=2;inv.motor+=2;inv.gear+=6;inv.fe+=40;inv.cu+=40;toast('Fabricator destroyed! +2'+ic('kit')+' +2'+ic('motor')+' +6'+ic('gear')+' +40'+ic('fe')+' +40'+ic('cu'));groundDirty=true}}
  else if(!t.dead){t.dead=true;kills++}}
-const tgtH=t=>t.nest?t.th||1.5:EH[t.t],tgtX=t=>t.nest?t.cx:t.x,tgtY=t=>t.nest?t.cy:t.y;
+const tgtH=t=>t.nest?t.th||1.5:eH(t),tgtX=t=>t.nest?t.cx:t.x,tgtY=t=>t.nest?t.cy:t.y;
 // mh = height of the barrels' hinge. The barrels tilt up and down to the target (b.pit), and shots leave from their tips
 // how far a gun mount shoots, in tiles; a processor adds 10 m (98-upgrades.js)
 function gunR(b){return TUR.gun.R+(b&&b.mods&&b.mods.some(m=>m.k==='gun'&&m.up&&!m.ghost&&!m.ko)?5:0)}
+// since v3.45 the barrels take time to swing round and shots take time to fly: gun() turns towards where the target will be and lets a shot go (99-shots.js), which hurts whatever it meets. b.ang is where the barrels point now
 function gun(b,R,ammo,dt,dmg,mh){b.tc-=dt;b.cd-=dt;if(b.tc<=0||(b.tgt&&(b.tgt.dead||b.tgt.hp<=0))){b.tc=.2;b.tgt=findTarget(b,R,b.pri,mh)}const t=b.tgt;if(!t||t.hp<=0){b.pit=0;return 0}
- const tx=tgtX(t),ty=tgtY(t);b.ang=Math.atan2(ty-b.cy,tx-b.cx);const hi=tgtH(t)+gY(tx*S,ty*S);b.pit=Math.atan2(hi-mh-gY(b.cx*S,b.cy*S),Math.max(.1,Math.hypot(tx-b.cx,ty-b.cy)*S-.22));if(b.cd<=0&&ammo>0){b.cd=TUR.gun.cd;hurt(t,dmg,'gun');b.tf=time;b.fl=[tx*S,hi,ty*S];/* 74-flashes.js draws the shot from the barrels */return 1}return 0}
+ const T=b.t||b.mods||b.pri?TUR.gun:TUR.hq,[tx,ty,hi]=gsLead(b,t,mh,T.v),to=Math.atan2(ty-b.cy,tx-b.cx),q=gsDA(to,b.ang||0),s=T.turn*dt;b.ang=Math.abs(q)<=s?to:(b.ang||0)+Math.sign(q)*s;
+ const y0=mh+gY(b.cx*S,b.cy*S);b.pit=Math.atan2(hi-y0,Math.max(.1,Math.hypot(tx-b.cx,ty-b.cy)*S-.22));
+ if(b.cd<=0&&ammo>0&&Math.abs(gsDA(to,b.ang))<.06&&(t.nest||Math.hypot(tx-t.x,ty-t.y)<.5||sees(b,mh,{t:t.t,x:tx,y:ty}))){b.cd=T.cd;b.tf=time;b.fl=[tx*S,hi,ty*S];b.fl.s=gsFire([b.cx*S,y0,b.cy*S],b.fl,T.v,dmg,t,b._amp);/* 75-flashes.js draws it leaving the barrels */return 1}return 0}
 const OFFABLE={miner:1,smelter:1,asm:1,gen:1,turret:1,tesla:1,scrub:1};
 function upd(b,dt){if(b.ghost){b.work=false;b.fpw=b.fsup=b.fpol=0;if(b.hit>0)b.hit-=dt;return}if(FR[b.t]){frameUpd(b,dt);return}if(b.off&&OFFABLE[b.t]){b.work=false;if(b.out>0&&b.ot&&give(b,b.ot,b.d))b.out--;if(b.hit>0)b.hit-=dt;return}
  switch(b.t){
  case 'belt':if(b.it){const was=b.p;b.p+=dt*BS*(b._fast||1);if(b.p>=1){const o=b._fast&&was<1?b.p-1:0;b.p=1;if(give(b,b.it,b.d,b.iv)){b.it=null;b.p=0;if(o){const n=laneIn(b.lx+DX[b.d],b.ly+DY[b.d],evOut(b));if(n&&n.t==='belt'&&n._fast&&!n.p)n.p=o}}}}break; // _fast: 98-upgrades.js; the odd bit of a step is carried on, or a fast line loses pace
  case 'junc':for(let a=0;a<2;a++){const l=b.ln[a];if(!l)continue;l.p+=dt*BS*1.5;if(l.p>=1){l.p=1;if(give(b,l.it,l.d,l.iv))b.ln[a]=null}}break;
- case 'split':if(b.it){const td=b.td??b.d;b.p+=dt*BS*1.5;if(b.p>=1){b.p=1;if(b.mode==='even'){for(let k=0;k<3;k++){const dir=(td+[0,1,3][(b.k+k)%3])%4;if(give(b,b.it,dir,b.iv)){b.it=null;b.p=0;b.k=(b.k+k+1)%3;break}}}
-  else{const o=b.mode==='over'?[0,3,1]:b.it===b.filt?[0]:(b.k%2?[1,3]:[3,1]);for(const k of o)if(give(b,b.it,(td+k)%4,b.iv)){b.it=null;b.p=0;b.k++;break}}}}break;
+ case 'split':if(b.it){const td=b.td??b.d;b.p+=dt*BS*1.5;if(b.p>=1){b.p=1;if(b.mode==='even'){for(let k=0;k<3;k++){const dir=(td+[0,1,3][(b.k+k)%3])%4;if(spGive(b,b.it,dir,b.iv)){b.it=null;b.p=0;b.k=(b.k+k+1)%3;break}}}
+  else{const o=b.mode==='over'?[0,3,1]:b.it===b.filt?[0]:(b.k%2?[1,3]:[3,1]);for(const k of o)if(spGive(b,b.it,(td+k)%4,b.iv)){b.it=null;b.p=0;b.k++;break}}}}break;
  case 'miner':{const o=ore.get(b.ni);b.work=false;if(o&&o.a>0&&b.out<10){b.work=true;b.anim+=dt*pf*4;b.cd-=dt*pf;if(b.cd<=0){b.cd=1;b.out++;b.ot=o.t;o.a--;if(o.a<=0){ore.set(b.ni,null);groundDirty=true;toast(ic(o.t)+' node ran dry — expand!',1)}}}
   if(b.out>0&&give(b,b.ot,b.d))b.out--;break}
  case 'smelter':{b.work=false;if(b.n>0){const p=b.in==='io'?'fe':'cu';if(b.out<20&&(b.out===0||b.ot===p)){b.work=true;b.prog+=dt*pf/2;if(b.prog>=1){b.prog=0;b.n--;b.out++;b.ot=p}}}if(b.out>0&&give(b,b.ot,b.d))b.out--;break}
@@ -107,8 +118,8 @@ function upd(b,dt){if(b.ghost){b.work=false;b.fpw=b.fsup=b.fpol=0;if(b.hit>0)b.h
  case 'turret':b.am-=gun(b,TUR.gun.R,b.am,dt,TUR.gun.dmg,2.1);break;
  case 'hq':hqGuns(b,dt);break;
  case 'tesla':{b.work=true;b.cd-=dt*pf;if(b.cd<=0&&pf>.2){let first=null,bd=64;for(const e of enemies){const d=(e.x-b.cx)**2+(e.y-b.cy)**2;if(d<bd){bd=d;first=e}}
-  if(first){b.cd=1.2;const pts=[[b.cx*S,5.6,b.cy*S]],hit=[first];let cur=first;pts.push([cur.x*S,EH[cur.t],cur.y*S]);
-   while(hit.length<5){let nx=null,nd=16;for(const e of enemies){if(hit.includes(e))continue;const d=(e.x-cur.x)**2+(e.y-cur.y)**2;if(d<nd){nd=d;nx=e}}if(!nx)break;hit.push(nx);pts.push([nx.x*S,EH[nx.t],nx.y*S]);cur=nx}
+  if(first){b.cd=1.2;const pts=[[b.cx*S,5.6,b.cy*S]],hit=[first];let cur=first;pts.push([cur.x*S,eH(cur),cur.y*S]);
+   while(hit.length<5){let nx=null,nd=16;for(const e of enemies){if(hit.includes(e))continue;const d=(e.x-cur.x)**2+(e.y-cur.y)**2;if(d<nd){nd=d;nx=e}}if(!nx)break;hit.push(nx);pts.push([nx.x*S,eH(nx),nx.y*S]);cur=nx}
    hit.forEach(e=>hurt(e,30,'arc'));}else b.cd=0}break}
  case 'scrub':b.work=pf>.3;b.anim+=dt*pf*6;break;
  case 'uplink':b.work=true;b.anim+=dt;if(b.n>=WIN)win();break}
