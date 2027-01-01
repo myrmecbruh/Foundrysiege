@@ -1515,3 +1515,11 @@ Picked by the user from old, current and touch-up side by side. models/welder/sc
 - RULE: the Value column is the user's. Never change it. After adding a module, recipe, drone, piece of equipment or a stat line: node dev/stats-sheet.js . (adds rows, keeps values).
 - RULE: numbers that were typed in several places now live in BAL (js/00-core.js): player, Anvil, drill, furnace, drawer, generator, battery, Mender. Use BAL.x; a module's power is MOD[k].pow, its health modMax. RELAY_R, HQ_R and BS can change before the game starts, so don't copy them into constants at load.
 - Not in the sheet: Threat and raids, land generation, shapes of modules. Test: node dev/stats-sheet-test.js .
+
+## v3.52: backpack by hand, recipe prices, ships on the minimap
+- User's playtest batch of Dec 31 [gospel]; how each works is [slop]. Test: dev/pack-test.js.
+- Backpack (js/47-backpack.js): opening it frees the mouse. A click drops one stack, a drag takes all you carry of the kind: into a machine (bpInto, bpFits: only what it uses, more than the 2 crafts a belt brings), onto its open panel, the HQ, or the ground. Heaps you dropped stay down until you were 4 m away (BP.no, bpLeft).
+- Recipe buttons of assemblers and presses show their prices (pr in mkRows). Searched and unsearched ruins on the minimap (js/99-ruins.js). Artifacts and ship parts come first in the HQ's stock, with a message where they belong (ruStored).
+- Cliffs: a second piece under each upper step that hangs over (clChunk).
+- "Defenders at crash sites are invisible" was NOT reproduced: guards at the Hammer drew at every Threat and after loading. foeAdd now draws a drop for any enemy whose body is missing.
+- Tier goals count only what belts bring to the HQ, on purpose since the parts rework; the goal line now says so.
