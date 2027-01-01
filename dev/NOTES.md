@@ -27,6 +27,8 @@ Artifact slug fc47b8e4-19d6-4bed-af27-534911be4e1f. Bump the version in index.ht
 - Landing part (js/99-hammer.js): blow at HAM_HIT 26, the sweep and the way back into the hole take HAM_ARMT 27 s. tide.py `pose(f)`: the arm slides along its own curve (d = how deep it sits), HAM_ARMP = tip of its longest lash at the blow. The Hammer falls to HAM_AWAY (behind the horizon, not the real wreck; the smoke and the compass text still lead there). hamSide = the fender camera, HAM_CUT.
 - `hamBlast(x,z,k,up)`: column of dust, wall of dust over the ground. No white shock shell (user, Jan 1).
 - i_arm is r_intro.py's mix made longer by models/mothership/sound/arm_back.py (no recordings needed).
+- Landing and strike, fixed angle: HAM_VIEW (js/99-hammer.js) = [turn from the line Anvil to strike, metres away, metres up, looks beside the Anvil, looks up]. On screen from left to right: crash, arm, Anvil, none behind another. hamCam turns it a little to keep stones out of the way.
+
 ## v3.20: icon
 [gospel] pick (user, Dec 28): the furnace mouth with a tentacle spiralling out over the rim. Sizes in icon/, sources and how to redo them in models/icon. manifest.json says `display: browser` on purpose: a Home Screen app of its own keeps separate saves on iPhones.
 
