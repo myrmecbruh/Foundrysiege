@@ -5,7 +5,7 @@
 // BELTY and mods together mean a pole: code about moving items says BELTY[b.t]&&!b.mods, code about what stands in a lane just BELTY[b.t].
 // Model: 99-pole-data.js and tx/pole_*, made by models/pole.
 FR.mpole={L:.5,H:2.5};FP.mpole=[.5,.5];BH.mpole=5;WALK.mpole=1;/* others can stand on its tile; what bumps into the pole itself: penAt below */BELTY.mpole=1;BIG.mpole=1;OFFABLE.mpole=1;
-DEF.mpole={n:'Module pole',cost:{rod:2,fe:1},hp:80,d:'Stands on one square metre and holds one single-block module, 4 m up. Hold and drag for a whole row, one every 12 m, as far as a relay reaches.'};
+DEF.mpole={n:'Module pole',cost:{rod:2,fe:1},hp:80,d:'Stands on one square metre and holds one single-block module, 4 m up. Hold and drag for a whole row, one every 24 m, as far as a relay reaches.'};
 BM_FAM[0].k=[...BM_FAM[0].k,'mpole'];BM_ICON.push('mpole');
 const PLK=['relay','beacon','battery','sw','repair',null],PL_SLOT=[0,0,4],PL_MAX=24; // what can go up with it, in the order of the key; most poles in one drag
 // k: the module in hand. s: where the drag began {x, y lane, on: a relay that is there already, p: metres}. L: the row shown [[lane x, lane y, what is wrong]], e: why it ends early

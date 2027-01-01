@@ -1651,3 +1651,7 @@ Picked by the user from old, current and touch-up side by side. models/welder/sc
 - A relay up there does not rise (99-popup.js): it has no frame to rise out of.
 - Model: models/pole (README). Test: node dev/pole-test.js . [picture prefix].
 - Mesh zero is 2 m above the ground (plMx, pole_pack.py): a corner holds 4 m at most either way. Look out for the names of js/01-plateau.js (plMake, plErr, plCross): they begin with pl too.
+
+## v3.71: relays reach twice as far
+- [gospel] (user, Jan 1): "Double relay range". 12 m became 24 m, in balance/game_stats.csv (the value the game reads) and RELAY_R (js/21-gaps.js). A power cell still doubles it: 48 m. It holds for relays in frames, on poles and on drones, and a dragged pole line puts one pole every 24 m. The HQ's 34 m is unchanged.
+- The tests take their distances from RELAY_R where they can. Older notes above still say 12 m.
