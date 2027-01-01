@@ -14,3 +14,6 @@ models/equipment/out_heads/
 models/equipment/out_band/
 models/tricone/bake/
 models/tricone/out/
+models/hqplug/bake/
+models/hqplug/out/
+models/hqplug/log.txt
