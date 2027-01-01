@@ -2,6 +2,12 @@
 
 Artifact slug fc47b8e4-19d6-4bed-af27-534911be4e1f. Bump the version in index.html (welcome card) on every publish. Standing approval to republish.
 
+## DO NOT TOUCH button (js/99-dnt.js)
+- User, Dec 30: "Add a DO NOT TOUCH button inside the Anvil, that ads 50 temporary threat for the next wave each time you press it", "real art". Jan 1: "Put the button on the ceiling. Console B, cage A, no pedestal".
+- DNT.n waits beside Threat and is spent whole in suRaid(): bought with evBuy, counted in SU.out, so it is in the raid's announced and survived Threat. Never add it to threat(), the raid's T, a pot or the hoard.
+- The words are page text, shown only while you aim at it from within DNT.far; no letters on the model. [slop]: the guard opening by itself, sounds, the +50 beside the Threat number.
+- Model: models/dnt (README there). DNT_P in js/99-dnt-data.js says where the pieces sit. Test: node dev/dnt-test.js . [picture prefix]
+
 ## v3.24: smoother start
 - User (PC): "drops under 30 a lot in the start then seems to level out". Cause: 55 sets of pictures (about 190 pictures, most 2048) went to the card whole, up to 22 ms each, in the first 15 s; and autoStep waited for all of them.
 - txUp(bitmap, unit) (js/32-textured.js) uploads 2 MB a frame; use it for every picture that loads during play. Sets nobody asked for start half a second apart (TXL.nap); wanted ones still at once. autoStep no longer waits for TXL.n or flights.
