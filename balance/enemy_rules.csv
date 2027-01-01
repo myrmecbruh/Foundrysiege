@@ -8,7 +8,7 @@ Giant extra price,0.4,power,How much faster
 Cheapest enemy,0.3,Threat,No enemy costs less than this
 Results fade by half,15,minutes,How long fabricators remember what worked
 Experiments,25,%,Share of a raid's Threat spent on trying new things
-Designs in a raid,6,designs,Shared by all fabricators that raid
+Designs in a raid,6,designs,How many kinds 100 Threat can feed; the number grows with the root of Threat
 Dearest design,40,%,Most of its share a fabricator may spend on one enemy
 Change chance,30,%,Chance that a trait changes in a new design
 Change size,14,%,How big such a change usually is
@@ -28,3 +28,4 @@ Savings gained,3,% of Threat,What each one puts by every 5 minutes
 Savings for a raid,25,%,Part of its savings a fabricator adds to a raid
 Savings for guards,30,%,Part of its savings spent each time it sends guards
 Neighbours send,33,%,Part of their savings neighbours spend when a fabricator is attacked
+Weight of what killed them,200,%,How much outlasting your weapons counts next to the damage they do

@@ -59,15 +59,25 @@ CH=[LEN*i/NB-2 for i in range(NB)]
 def bind(part,v):
     n=len(v);x=np.clip((v[:,1]+2)/LEN*NB,0,NB-1e-3);i=np.clip(np.floor(x-.5).astype(int),0,NB-2);w=ss(0,1,np.clip(x-.5-i,0,1));J=np.zeros((n,4),int);W=np.zeros((n,4));J[:,0]=i;J[:,1]=i+1;W[:,0]=1-w;W[:,1]=w
     th=np.arctan2(v[:,2],v[:,0]);r=np.hypot(v[:,0],v[:,2]);return J,W,np.maximum(r,.2)*np.sin(2*th+.11*v[:,1])/2
+SWEEP=27/21 # the bake holds the sweep (0 to 1) and the way back (to SWEEP); js/99-hammer.js plays all of it in HAM_ARMT seconds
 def pose(f):
-    """f 0..1: rises coiled (0-.38), draws back (.38-.52), whips across (.52-.62), follows through, sinks (.75-1). It swings about z: towards +x"""
-    up=float(ss(0,.34,f)-ss(.76,1,f));back=float(ss(.30,.52,f)-ss(.52,.60,f));hit=float(ss(.52,.61,f)*(1-.55*ss(.66,.9,f)));G=tr([0,-LEN*1.04*(1-up),0]);M=[]
+    """f 0..1. It breaks out of the ground leaning back and swings over towards +x in one slow sweep without a stop (user, Dec 28); what is higher up drags behind.
+    Then it pulls itself back into its hole along its own curve, tip last, instead of sinking (user, Dec 28: "tentacle should retract after swing")"""
+    g=f*SWEEP;d=LEN*1.05*(1-float(ss(-.05,.34,g)))+LEN*1.22*float(ss(.70,1.27,g));G=tr([0,-7-d,0]);M=[];was=0.
     for i in range(NB):
-        t=i/(NB-1);lag=float(ss(.52+.05*t,.61+.05*t,f)*(1-.55*ss(.66,.9,f)));curl=.30*(1-up)*t+.02*math.sin(f*19-i*.55)
-        an=back*(.050+.055*t)-lag*(.075+.035*t);G=G@at((0,CH[i],0),rot((0,0,1),an)@rot((1,0,0),curl+.012*math.sin(f*13+i*.4)));M.append(G)
+        t=i/(NB-1);a=(CH[i]-d)/LEN;u=max(0,g-.13*t**1.3);u=u if u<.66 else .66+.24*(1-math.exp(-(u-.66)/.24));e=.35*u+.65*u**1.7 # a: how far along the arm, from the hole
+        k=float(ss(-.05,.04,a))*(.55+.45*float(np.clip(a*2.2,0,1)));lean=(-.62+2.15*e)*k+.03*math.sin(g*9-i*.5)*t*float(ss(-.05,.1,a))
+        G=G@at((0,CH[i],0),rot((0,0,1),was-lean)@rot((1,0,0),.010*math.sin(g*7+i*.45)));was=lean;M.append(G)
     return[m[:3] for m in M]
 chunks=[];off=0;NK=4;exec(src.split('# ---- pack ----\nchunks=[];off=0\n')[1].split('NK=4 #')[0])
-F=150;h=pack([arm()],bind,[[14000,5000,1800,600]])
+F=190;h=pack([arm()],bind,[[14000,5000,1800,600]])
 if len(A)>1:bpy.ops.wm.save_as_mainfile(filepath=A[1],compress=True)
 h.update(nb=NB,F=F,D=1,b=add(bones([pose(f/(F-1)) for f in range(F)]+[pose(1)])))
 b=b''.join(chunks);open(A[0],'w').write('// ---------- the great arm of the Tide, made by models/hq/tide.py ----------\nHAM_ARM=['+json.dumps(h,separators=(',',':'))+',"'+base64.b64encode(b).decode()+'"];\n');print('RES',len(b)//1024,'KB')
+
+if OPT=='F': # where its lashes are at the blow, for HAM_ARMP in js/99-hammer.js: [along the blow, height, towards the viewer -], radius
+    f=.56/SWEEP;M=pose(f)
+    for i in range(1,11):
+        a=i*2.399;c=.35+.65*((i*7)%11)/10;L=LEN*(.54+.10*((i*5)%11)/10);y0=LEN*(.36+.10*((i*3)%5)/5)
+        for u in(.45,.6,.9,.98):
+            q=2.2+17*c*math.sin(u*PI*.62)**1.3;w=2.6*math.sin(u*7+i*1.7)*u;P=np.array([math.cos(a)*q-math.sin(a)*w,y0+L*u*(1-.10*c)-2,math.sin(a)*q+math.cos(a)*w]);k=int(np.clip((P[1]+2)/LEN*NB-.5,0,NB-1));m=np.array(M[k]);print('LASH',i,u,(m[:,:3]@P+m[:,3]).round(1),'r',round(3.1*(1-u)**.72+.34,1))

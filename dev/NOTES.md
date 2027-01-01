@@ -18,6 +18,17 @@ Artifact slug fc47b8e4-19d6-4bed-af27-534911be4e1f. Bump the version in index.ht
 - RULES: a set can now vanish at any time between two frames. Ask txOK(key) / rgPics / dpReady every frame, never keep the textures themselves, and don't test TXR.tex.x directly unless x is in TX_KEEP. Pictures loaded in another way: MEM.add(id, get, free), free = null if they can only be made smaller. A sound can be missing: sndMake asks for it again.
 - MEM.base (260) stands for the program and the world; check with dev/phone-memory.js, which prints the budget too. Test: node dev/memory-test.js . | ?mem=600 forces a budget on any device; the Debug panel shows the count.
 
+## v3.58: opening as one continuous scene, slow giant tentacle, crash over the horizon
+- User, Dec 28: "maintain consistent positions and animation for mothership, Hammer, planets and sun, etc. Only camera can teleport around for the shots", "clouds should be just blurs ... passing FAST 17,500 mph", "Fender Shot / Wheel Shot", "Tentacle should move slow ... One clean swipe from some monstrosity the size of a city", "Hammer should crash over horizon - we have to search to find it in-game".
+- js/99-mothership.js: `mshWorld(t)` is the one timeline (Hammer, engines, height, turn of the planet, heat; the sun is fixed), `mshShot(t)` only adds a camera. Never move a thing inside a shot. One leap in time, at MSH.cut[3]: orbit to the edge of the air.
+- Clouds: `mshSmear` smears the cloud picture along its length, `mshBank` lets it pass at MSH_SPD 7,800 m/s, S_.air = how thick. They live .115 s.
+- Second round, user, Dec 28: "let hammer get away from mothership before mothership transcends", "mothership doesn't move, the jump just moves across", "tentacle tip should barely brush hammer", "tentacle should retract after swing", "distant huge dust plumes like Shai Hulud / with atom bomb shockwave".
+- The mothership never moves: from MSH_JUMP on the cut `slip.x` runs from its bow to its stern (2.6 s), the Hammer is about 3 km out by then.
+- Landing part (js/99-hammer.js): blow at HAM_HIT 26, the sweep and the way back into the hole take HAM_ARMT 27 s. tide.py `pose(f)`: the arm slides along its own curve (d = how deep it sits), HAM_ARMP = tip of its longest lash at the blow. The Hammer falls to HAM_AWAY (behind the horizon, not the real wreck; the smoke and the compass text still lead there). hamSide = the fender camera, HAM_CUT.
+- `hamBlast(x,z,k,up)`: column of dust, wall of dust over the ground. No white shock shell (user, Jan 1).
+- i_arm is r_intro.py's mix made longer by models/mothership/sound/arm_back.py (no recordings needed).
+- Landing and strike, fixed angle: HAM_VIEW (js/99-hammer.js) = [turn from the line Anvil to strike, metres away, metres up, looks beside the Anvil, looks up]. On screen from left to right: crash, arm, Anvil, none behind another. hamCam turns it a little to keep stones out of the way.
+
 ## v3.20: icon
 [gospel] pick (user, Dec 28): the furnace mouth with a tentacle spiralling out over the rim. Sizes in icon/, sources and how to redo them in models/icon. manifest.json says `display: browser` on purpose: a Home Screen app of its own keeps separate saves on iPhones.
 
@@ -1524,7 +1535,7 @@ Picked by the user from old, current and touch-up side by side. models/welder/sc
 - "Defenders at crash sites are invisible" was NOT reproduced: guards at the Hammer drew at every Threat and after loading. foeAdd now draws a drop for any enemy whose body is missing.
 - Tier goals count only what belts bring to the HQ, on purpose since the parts rework; the goal line now says so.
 
-## v3.XX: the speed ladder: legs and treads
+## v3.60: the speed ladder: legs and treads
 - [gospel] (user, Dec 28 and Jan 1): 10 m/s drones walk, 15 m/s run on treads, 20 and up on wheels; the looks (Dwarf on two legs, Pig on two shoes swung by cranks, Imp on two three-cornered treads, Journeyman light like a Mars rover), and claws behind shutters for the older drones too. [slop]: all movement.
 - js/99-ladder.js draws rover, imp, pig, journ and salam (LGT: mounts, feet or treads of each). lgFeet: two feet planted in the world, prints and dust where they come down (TK_K foot:1); lgLeg the Dwarf's three links; lgShoe the Pig's discs, rods and shoe; lgTail: the Imp carries what it holds over its head, empty the tail is in. Claws are t3Claws (99-tier3.js); a mount's 4th entry is where it reaches: right, forward, up.
 - Gone: js/99-crew-data.js, tx/rover_*, cwPut, cwPutImp, t2Draw. 99-imp-data.js stays for the claw of all drones, 99-tier2-data.js for the Salamander's wheels.
@@ -1557,7 +1568,15 @@ Picked by the user from old, current and touch-up side by side. models/welder/sc
 - "Works 3 times faster": CWT.tinker.x, used by cwX in frameUpd (stand-in frames, b.dr), bkHeal and bkGun. On its one-block deck only the Mender gains from it today (15 health a second).
 - Shadows of the Golem and Tinker (tx/fx_shade_*): the dark dots of their feet were painted out after the bake, because the feet move and the picture does not. Do it again after a new bake.
 
-## v3.XX: drone wrecks
+## v3.59: families that split, two memories, levels
+- [gospel] (user, Jan 1): no limit on families per fabricator, they split by themselves upon varied successes when the population allows; no fixed numbers, emergent systems; dual-channel evolution; everything evolves, no roles; traits smooth, shown as levels 1 to 6. The rest is [slop].
+- What killed us: every enemy counts the fire spent on it by weapon (evFire, shots that missed it too: gsMiss), a design keeps Threat lost and fire taken per weapon (o.K). evGuess favours designs whose like took more fire per Threat from the weapons that kill their like. The fixed bonus for plates against guns and spikes against arcs is GONE: don't bring it back, no trait is named as an answer anywhere. v.mem is no longer used.
+- Families: evPick gives each bit of Threat to the design that promises most, less the more its like already got. evRoom = how many fills there are: EV.kinds at 100 Threat, with the root of Threat. Mating is among the like (evMate), and small families get children too (c.p). q.w = part of the Threat, q.f = family; e.grp = the family of an enemy, packs keep to it.
+- On paper: 2 families at 12 Threat, 5 at 100, 12 at 400, 19 at 1000; after 14 raids 1.4 to 1.6 times the fire per Threat. Against guns they mostly get bigger, sometimes plated. A body takes 0.12 s and 0.4 MB.
+- Levels: evAmt, evLv, evMean in js/85-evolve.js; in the raid messages and the Rangefinder. Packs are left out of the messages on purpose.
+- To try numbers: node dev/evolve-lab.js . gun 24 6 30 "EV.kill=1".
+
+## v3.60: drone wrecks
 - User (Dec 31): "What happens when drones die? I think i want them to be fixable wrecks like frames"; card (Jan 1): "Tow it home first: another drone drags the wreck to the Anvil, where it is repaired for half its parts. Slower, but you never go out yourself." Everything else is [slop] and listed at the top of js/99-drone-wrecks.js.
 - CW.W is the list of wrecks. A dead drone goes there from cwStep through cwWreck (99-crew.js). Job 'tow' (wkTow) in cwJob; d._tow = the wreck on its hose, cwT then gives half the speed. wkPull lets the wreck follow the crumbs of its tower's way. wkMend repairs beside the HQ.
 - Drawing: a wreck is drawn by its kind's own CW_DR as a drone without charge; while that runs, txPut is swapped for one that puts soot on everything (lampS 10 and up, the shader's damage). cwRide tilts it. A NEW KIND needs nothing, except by (and cart) in its table, for the length of the hose.

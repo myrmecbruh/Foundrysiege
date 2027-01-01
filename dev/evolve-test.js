@@ -17,14 +17,22 @@ const srv=http.createServer((q,r)=>{let u=decodeURIComponent(q.url.split('?')[0]
    for(const e of enemies)evScore(e,n.ev);const got=n.ev.obs.reduce((a,o)=>a+o.A,0);enemies=[];spawnQ=[];for(let i=0;i<240;i++)evFade(n.ev,1);n.ev.out=0;evPlan(n);return L};
   setT(30);waveN=3;
   const mean=(n,i)=>{const L=n.ev.next.filter(q=>!q.lab);return L.reduce((a,q)=>a+EN[q.t].g[i],0)/L.length},run=(src,k,N,f)=>{const m=[];for(let t=0;t<N;t++){fresh();for(let i=0;i<k;i++)raid(A,src,30,6);m.push(f(A))}return R2(med(m))};
-  const PL=15,SP=14,plate=n=>mean(n,PL),spike=n=>mean(n,SP);o.gun=[run('gun',2,15,plate),run('gun',12,15,plate),run('gun',12,15,spike)];o.arc=[run('arc',12,15,plate),run('arc',12,15,spike)];o.zap=[run('zap',12,15,plate),run('zap',12,15,spike)];
-  {const m=[[],[]];let c=[];for(let t=0;t<11;t++){fresh();for(let i=0;i<12;i++)raid(A,'gun',30,6);m[0].push(plate(A)-spike(A));for(let i=0;i<14;i++)raid(A,'arc',30,6);m[1].push(plate(A)-spike(A));c.push(A.ev.next.map(q=>[R2(EN[q.t].cost),EN[q.t].like,EN[q.t].app,q.lab,q.s&&R2(q.s)]))}o.turn=m.map(a=>R2(med(a)));o.sample=c[0]}
+  const PL=15,SP=14;
+  // whatever they find against a weapon, it takes more fire per Threat to bring them down after a while
+  const tough=(n,src)=>{const L=n.ev.next.filter(q=>!q.lab),w=L.reduce((a,q)=>a+q.w,0);return L.reduce((a,q)=>a+q.w*EN[q.t].hp/EN[q.t][src]/EN[q.t].cost,0)/w};
+  for(const src of['gun','arc']){const m=[];for(let t=0;t<7;t++){fresh();let a=0;for(let i=0;i<14;i++){raid(A,src,30,6);if(!i)a=tough(A,src)}m.push(tough(A,src)/a)}o[src]=R2(med(m))}
+  // the memory of what killed them: plated ones took more fire from guns. That counts only for a family that guns kill, and nothing says that plates are the answer
+  {const g=EV_OLD[0].slice(),h=g.slice();h[PL]=.9;const ob=(g,k,f)=>({t:null,g,a:'',W:10,A:4,K:{[k]:[10,f]}}),v=(k,x,y)=>({obs:[ob(g,k,x),ob(h,k,y)],mem:{}}),d=v=>R2(evGuess(h,'',v).s-evGuess(g,'',v).s);o.learn=[d(v('gun',300,600)),d(v('arc',300,300)),d(v('gun',600,300))]}
+  // two kinds that both do well are both fed once there is Threat enough, one that does badly is not
+  {const f=(a,b,T)=>{const c=[0,0];for(let i=0;i<15;i++){const z=EV_OLD[2].slice(),g=EV_OLD[0].slice(),v={obs:[{t:null,g,a:'',W:30,A:30*a},{t:null,g:z,a:'',W:30,A:30*b}],mem:{}},L=evPick(v,evRoom(T),T*.4,T).filter(q=>!q.lab);for(const q of L)c[evFar(q.g,q.a,g,'')<evFar(q.g,q.a,z,'')?0:1]+=q.w/15}return c.map(R2)};o.two=[f(1,.9,200),f(1,.1,200),f(1,.9,12)]}
+  {const v={gen:5,fams:1,said:{lv:1,'armour plates':.1},obs:[]},g=EV_OLD[0].slice();g[PL]=.7;const said=[],_t=toast;toast=x=>said.push(x);v.next=[{t:evNew(g,''),s:1,w:1,f:1}];evTell({cx:hq.cx,cy:hq.cy-50,ev:v});toast=_t;o.tell=said}
+  o.fams=[12,100,1000].map(T=>{fresh();setT(T);for(let i=0;i<4;i++)raid(A,'gun',T,6);return Math.max(...A.ev.next.map(q=>q.f||0))});setT(30);
   // does a point bring more after a while?
   {const g=[];for(let t=0;t<9;t++){fresh();let a=0,z=0;for(let i=0;i<14;i++){raid(A,'gun',30,6);const s=A.ev.obs;const f=s.reduce((q,x)=>q+x.A,0)/s.reduce((q,x)=>q+x.W,0);if(i<1)a=f;z=f}g.push(z/a)}o.better=R2(med(g))}
   // ---- kinds and cost of a raid
   o.buy=[6,12,40,300].map(T=>{fresh();setT(T);evPlan(A);const L=evBuy([A],T),c=L.reduce((a,[t])=>a+EN[t].cost,0);return[T,L.length,new Set(L.map(q=>q[0])).size,R2(c),R2(A.ev.bank)]});
   // ---- fading is smooth: many small steps equal one long one, and nothing jumps
-  {const v={obs:[{W:8,A:4}],mem:{gun:100,arc:0,zap:0}},w=JSON.parse(JSON.stringify(v));for(let i=0;i<9000;i++)evFade(v,.1);evFade(w,900);o.fade=[R2(v.obs[0].W),R2(w.obs[0].W),R2(v.mem.gun)]}
+  {const v={obs:[{W:8,A:4}],mem:{gun:0,arc:0,zap:0}},w=JSON.parse(JSON.stringify(v));v.obs[0].K={gun:[2,100]};w.obs[0].K={gun:[2,100]};for(let i=0;i<9000;i++)evFade(v,.1);evFade(w,900);o.fade=[R2(v.obs[0].W),R2(w.obs[0].W),R2(v.obs[0].K.gun[1])]}
   RAID.home=home;setT(first);fresh();
   // ---- armour in the real hurt()
   {const g=EV_OLD[0].slice();g[PL]=1;const p=evNew(g,'');g[PL]=0;g[SP]=1;const q=evNew(g,''),hit=(t,s)=>{spawn(t,A);const e=enemies.pop();e.hp=e.mhp=500;hurt(e,100,s);return R2(500-e.hp)};o.hit=[hit(p,'gun'),hit(p,'arc'),hit(p,'zap'),hit(q,'gun'),hit(q,'arc')]}
@@ -42,7 +50,7 @@ const srv=http.createServer((q,r)=>{let u=decodeURIComponent(q.url.split('?')[0]
  ck('the old three get grown bodies',v.old===0,v.old);ck('voices follow the body',v.vb.eq.length>v.vs.eq.length&&v.vb.vol>v.vs.vol&&v.vs.legs&&!v.vl.legs&&v.vl.spike>0,v);ck('every ground has a step sound',v.sounds&&v.files,v);
  ck('the old three cost about what they did',r.old[0][0]>.75&&r.old[0][0]<1.25&&r.old[1][0]>2&&r.old[1][0]<3.5&&r.old[2][0]>3&&r.old[2][0]<5.5,r.old.map(q=>q[0]));
  ck('looks are free, the rest costs',['front','arch','splay'].every(k=>r.price[k]===0)&&['size','bulk','wing','jaw','arm','spike','plate','tail','legs'].every(k=>r.price[k]>0),r.price);
- ck('guns breed armour plates',r.gun[1]>.45&&r.gun[1]>r.gun[2]+.15,r.gun);ck('arc towers breed lightning spikes',r.arc[1]>.45&&r.arc[1]>r.arc[0]+.15,r.arc);ck('the Zapper breeds neither',r.zap[0]<.45&&r.zap[1]<.45,r.zap);ck('switching weapons turns it round',r.turn[0]>.4&&r.turn[1]<r.turn[0]-.4,r.turn);ck('a point brings more after 14 raids',r.better>1.15,r.better);
- ck('several designs a raid, never over budget',r.buy.every(q=>q[2]>=3&&q[3]<=q[0]+1e-6&&q[3]>q[0]*.7),r.buy);ck('results fade smoothly, half in 15 minutes',r.fade[0]===4&&r.fade[1]===4&&r.fade[2]===50,r.fade);
+ ck('they get harder to bring down with guns and with arcs',r.gun>1.15&&r.arc>1.15,[r.gun,r.arc]);ck('learns from what killed them, and only from that',r.learn[0]>.2&&Math.abs(r.learn[1])<.15&&r.learn[2]<-.1,r.learn);ck('two good kinds are both fed, a bad one hardly',r.two[0][1]>.1&&r.two[1][1]<r.two[0][1]*.6,r.two);ck('tells the change as levels',/north fabricator: armour plates level \d → \d, jaws is new, level 4/.test(r.tell[0]),r.tell);ck('more families with more Threat',r.fams[0]<=4&&r.fams[1]>r.fams[0]&&r.fams[2]>r.fams[1]*1.5,r.fams);ck('a point brings more after 14 raids',r.better>1.15,r.better);
+ ck('several designs a raid, never over budget',r.buy.every(q=>q[2]>=2&&q[3]<=q[0]+1e-6&&q[3]>q[0]*.7),r.buy);ck('results fade smoothly, half in 15 minutes',r.fade[0]===4&&r.fade[1]===4&&r.fade[2]===50,r.fade);
  ck('plates stop guns, spikes stop arcs',r.hit.join()==='40,100,100,100,35',r.hit);ck('an appetite for belts picks the belt',r.app.every(Boolean),r.app);ck('bodies are ready before the raid',r.grown[0]===r.grown[1]&&r.grown[2],r.grown);ck('a real raid is judged',r.real[1]===0&&r.real[2]>1&&r.real[3]>0,[r.raid,r.real]);ck('saved and back',r.save[0]&&r.save[2]>0,r.save);ck('older saves still play',r.oldsave[1]>0,r.oldsave);
  ck('no errors',!errs.length,errs.slice(0,3));await b.close();srv.close();console.log(fail?'FAIL':'PASS');process.exit(fail?1:0)});
