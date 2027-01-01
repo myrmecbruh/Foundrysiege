@@ -3,16 +3,17 @@
 // "no visual needed, running away is enough" for retreating, "add thin faint connective static" for packs, rings "for energy armor", "ballistic armor is inert built-in plates" (those: 88-grow.js, and vPl in the shader). Dodging leaves the liquid behind in strands.
 // The shader of 34-enemies.js reads FOE.e (iE there): x healing 0..1 or below 0 the rings on energy armour, zw the trail of a dodge. FOE.g: brightness of the nerves.
 // Healing is read off its health going up, so a guest in co-op sees it too.
-const MO={far:60,trail:.9,sec:1.5,link:8,V:{},arcs:0,at:-1};
+const MO={look:'a',far:60,trail:.9,sec:1.5,link:8,V:{},arcs:0,at:-1};
 // ---- healing: threads stretch over, snap into beads and run into the body (99-mend-data.js). s from the ground, l from the healer ----
 function moInit(){const u=Uint8Array.from(atob(MO_B64),c=>c.charCodeAt(0));let a=0;for(const k in MO_HEAD){const h=MO_HEAD[k],nv=h.f.reduce((s,f)=>s+f[0],0);let b=a+nv*6,c=a+nv*9;c+=c%2;
  h.f.forEach(([n,m],j)=>{const o=new Uint8Array(n*20+m*2);for(let i=0;i<n;i++){const q=i*20;for(let r=0;r<6;r++)o[q+r]=u[a++];for(let r=0;r<3;r++)o[q+8+r]=u[b++];o[q+16]=255}o.set(u.subarray(c,c+=m*2),n*20);const v=foeVao(o,{v:0,nv:n,i:n*20,ni:m}),K='mend'+k+j;FOE.K[K]={h:{scale:h.scale,F:1},t:FOE.K.fabricator.t,L:[v,v,v,v]};FOE_SET[K]={lod:[1e9,1e9,1e9],r:9}});a=c;MO.V[k]=h.f.length}MO.ok=true}
 if(gl&&FOE.ok)txLateJs('js/99-mend-data.js',moInit);
 // a, b: metres, height above the ground at a. u = where in its loop
-function moThread(k,a,b,u){const x=b[0]-a[0],y=b[1]-a[1]+gY(b[0],b[2])-gY(a[0],a[2]),z=b[2]-a[2],h=Math.hypot(x,z),L=Math.hypot(h,y);if(L<.15)return;foeAdd('mend'+k+Math.floor((u%1+1)%1*MO.V[k]),a[0],Math.max(.06,a[1]),a[2],Math.atan2(z,x),1,Math.atan2(y,h),0,0,0,-L)}
+function moThread(k,a,b,u,ro=0){if(!MO.V[k])return;const x=b[0]-a[0],y=b[1]-a[1]+gY(b[0],b[2])-gY(a[0],a[2]),z=b[2]-a[2],h=Math.hypot(x,z),L=Math.hypot(h,y);if(L<.15)return;foeAdd('mend'+k+Math.floor((u%1+1)%1*MO.V[k]),a[0],Math.max(.06,a[1]),a[2],Math.atan2(z,x),1,Math.atan2(y,h),ro,0,0,-L)}
 function moHeal(e,T,D){if(!MO.ok||D>40)return;const z_=EN[e.t].z||1,fly=EN[e.t].fly,at=[e.vx,fly?EH.fly:(e.up||0)+.6*z_,e.vz],t=T/MO.sec+e.ph,q=e._mf&&!e._mf.dead?e._mf:null;
- if(q){const a=[q.vx??q.x*S,EN[q.t].fly?EH.fly:(q.up||0)+.65*(EN[q.t].z||1),q.vz??q.y*S];for(let i=0;i<2;i++)moThread('l',a,at,t*.8+i*.5);return}
+ if(q){const a=[q.vx??q.x*S,EN[q.t].fly?EH.fly:(q.up||0)+.65*(EN[q.t].z||1),q.vz??q.y*S];if(MO.look==='b')for(let i=0;i<6;i++)moThread('m',a,at,t*.9+i*.382,(i-2.5)*.55);else if(MO.look==='c')moThread('n',a,at,t*1.6);else for(let i=0;i<2;i++)moThread('l',a,at,t*.8+i*.5);return}
  if(fly)return moThread('s',[e.vx,.06,e.vz],at,t);
+ if(MO.look!=='a'){const b=MO.look==='b',N=b?16:7;for(let i=0;i<N;i++){const q=b?Math.floor(t+i*.618):0,a=i*2.4+e.ph+q*1.3,r=(b?.75+.55*((i*.618+q*.37)%1):.7+.5*((i*.618)%1))*z_;moThread(b?'t':'u',[e.vx+Math.cos(a)*r,.06+(e.up||0),e.vz+Math.sin(a)*r],at,b?t+i*.618:t*.9+i*.618)}return}
  for(let i=0;i<5;i++){const a=i*1.257+e.ph+Math.floor(t+i*.618)*2.4,r=(1.15+.3*Math.sin(i*5.1))*z_;moThread('s',[e.vx+Math.cos(a)*r,.06+(e.up||0),e.vz+Math.sin(a)*r],at,t+i*.618)}}
 // who mends it: a strong healer near enough, unless it heals by itself
 function moFrom(e){const s=EN[e.t];if(s.heal>0)return null;const R=esR('healing others reach')/S*1.2;let b=null,bd=R;for(const o of enemies){if(o===e||o.dead||!(EN[o.t].heal*100>=esR('healing others from')))continue;const d=Math.hypot(o.x-e.x,o.y-e.y);if(d<bd){bd=d;b=o}}return b}

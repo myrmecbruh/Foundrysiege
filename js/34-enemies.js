@@ -8,20 +8,20 @@ const FOE_KIND={crawl:'drop0',fly:'drop0',brute:'drop0',nest:'fabricator'};
 // per kind: metres walked per loop (0 = runs on time, seconds per loop), where levels 1-3 start (m), size for culling, strike reach (m) and dip (rad)
 const FOE_SET={fabricator:{loop:3,lod:[15,45,110],r:7.5,reach:0,dip:0}};
 // one mesh (20 bytes a corner) hooked to the shared instance buffer
-function foeVao(bin,l){const vao=gl.createVertexArray();gl.bindVertexArray(vao);const vb=gl.createBuffer(),ib=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,vb);gl.bufferData(gl.ARRAY_BUFFER,bin.subarray(l.v,l.v+l.nv*20),gl.STATIC_DRAW);
+function foeVao(bin,l){const vao=gl.createVertexArray();gl.bindVertexArray(vao);const vb=gl.createBuffer(),ib=gl.createBuffer(),fr_=[vb,ib];gl.bindBuffer(gl.ARRAY_BUFFER,vb);gl.bufferData(gl.ARRAY_BUFFER,bin.subarray(l.v,l.v+l.nv*20),gl.STATIC_DRAW);
    gl.vertexAttribPointer(0,4,gl.SHORT,true,20,0);gl.vertexAttribPointer(1,4,gl.BYTE,true,20,8);gl.vertexAttribIPointer(2,4,gl.UNSIGNED_BYTE,20,12);gl.vertexAttribPointer(3,4,gl.UNSIGNED_BYTE,true,20,16);
    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(bin.buffer,l.i,l.ni),gl.STATIC_DRAW);
    gl.bindBuffer(gl.ARRAY_BUFFER,FOE.ib);gl.vertexAttribPointer(4,4,gl.FLOAT,false,64,0);gl.vertexAttribPointer(5,4,gl.FLOAT,false,64,16);gl.vertexAttribPointer(6,2,gl.FLOAT,false,64,32);gl.vertexAttribPointer(7,2,gl.FLOAT,false,64,40);gl.vertexAttribPointer(8,4,gl.FLOAT,false,64,48);
-   for(let a=0;a<9;a++)gl.enableVertexAttribArray(a);for(let a=4;a<9;a++)gl.vertexAttribDivisor(a,1);gl.bindVertexArray(null);return{vao,n:l.ni,free:[vb,ib]}}
+   if(l.h){const hb=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,hb);gl.bufferData(gl.ARRAY_BUFFER,bin.subarray(l.h,l.h+l.nv*4),gl.STATIC_DRAW);gl.enableVertexAttribArray(9);gl.vertexAttribPointer(9,2,gl.SHORT,false,4,0);fr_.push(hb)}for(let a=0;a<9;a++)gl.enableVertexAttribArray(a);for(let a=4;a<9;a++)gl.vertexAttribDivisor(a,1);gl.bindVertexArray(null);return{vao,n:l.ni,free:fr_}}
 // corners that lie on the glowing nerves, kept for the arcs of 72-enemy-fx.js: position (m), normal, four bones, four weights
 function foeSeams(bin,h){const l=h.lods[1],dv=new DataView(bin.buffer,bin.byteOffset),o=[];for(let i=0;i<l.nv;i++){const a=l.v+i*20;if(dv.getInt16(a+6,true)<1)continue;const g=(n,k)=>dv.getInt16(a+n*2,true)/32767*k;
  o.push([g(0,h.scale),g(1,h.scale),g(2,h.scale),dv.getInt8(a+8)/127,dv.getInt8(a+9)/127,dv.getInt8(a+10)/127,bin[a+12],bin[a+13],bin[a+14],bin[a+15],bin[a+16]/255,bin[a+17]/255,bin[a+18]/255,bin[a+19]/255])}return o}
 function foeInit(){const bin=Uint8Array.from(atob(FOE_BIN),c=>c.charCodeAt(0));
  const VS=`#version 300 es
 precision highp float;precision highp int;precision highp sampler2D;
-layout(location=0)in vec4 aP;layout(location=1)in vec4 aN;layout(location=2)in uvec4 aJ;layout(location=3)in vec4 aW;layout(location=4)in vec4 iA;layout(location=5)in vec4 iB;layout(location=6)in vec2 iC;layout(location=7)in vec2 iD;layout(location=8)in vec4 iE; // iE: what it is doing, 99-moods.js: x healing (below 0: a shot runs off its armour), y free, zw how far its body trails behind a dodge
+layout(location=0)in vec4 aP;layout(location=1)in vec4 aN;layout(location=2)in uvec4 aJ;layout(location=3)in vec4 aW;layout(location=4)in vec4 iA;layout(location=5)in vec4 iB;layout(location=6)in vec2 iC;layout(location=7)in vec2 iD;layout(location=8)in vec4 iE;layout(location=9)in vec2 aH; // iE: what it is doing, 99-moods.js: x healing (below 0: a shot runs off its armour), y free, zw how far its body trails behind a dodge
 
-uniform mat4 uVP;uniform sampler2D uB;uniform float uS,uF,uD,uDB,uSw;uniform vec2 uGe;uniform float uNv;out vec3 vN,vW,vP;out float vM,vE,vS,vPl;flat out vec2 vI,vD;
+uniform mat4 uVP;uniform sampler2D uB;uniform float uS,uF,uD,uDB,uSw;uniform vec2 uGe;uniform float uNv;out vec3 vN,vW,vP;out vec2 vH;out float vM,vE,vS,vPl;flat out vec2 vI,vD;
 ${LIFT_GLSL}
 mat3x4 bone(int i,int f){return mat3x4(texelFetch(uB,ivec2(i*3,f),0),texelFetch(uB,ivec2(i*3+1,f),0),texelFetch(uB,ivec2(i*3+2,f),0));}
 mat3x4 pose(int f){return bone(int(aJ.x),f)*aW.x+bone(int(aJ.y),f)*aW.y+bone(int(aJ.z),f)*aW.z+bone(int(aJ.w),f)*aW.w;}
@@ -41,13 +41,18 @@ void main(){vec3 p,n;vE=0.;if(iC.y<0.){p=aP.xyz*uS*-iC.y;p.y*=iB.x;n=normalize(v
  c=cos(iA.w);s=sin(iA.w);p.xz=vec2(c*p.x-s*p.z,s*p.x+c*p.z);n.xz=vec2(c*n.x-s*n.z,s*n.x+c*n.z);
  // a dodge: the liquid is left behind in strands and catches up
  if(iE.z!=0.||iE.w!=0.){float q=.5+.5*sin(p.y*11.+sin(p.x*4.+p.z*5.)*1.6);p.xz-=iE.zw*(.12+.88*q*q*q);}
- vW=p+iA.xyz;vP=p;vPl=aN.w;vD=iE.xy;
+ vW=p+iA.xyz;vP=p;vPl=aN.w;vH=aH/512.;vD=iE.xy;
  // a loose piece lying on the ground (a puddle, a heap) follows the slope under each of its corners
  if(iC.y<0.&&iA.y<.05){float g0=gH(iA.xz),g1=.8*length(p.xz);vW.y+=g0+clamp(gH(vW.xz)-g0,-g1,g1);n=normalize(n-vec3(gH(vW.xz+vec2(.5,0.))-gH(vW.xz-vec2(.5,0.)),0.,gH(vW.xz+vec2(0.,.5))-gH(vW.xz-vec2(0.,.5)))*max(n.y,0.));}else vW.y+=gH(iA.xz);vN=n;vM=uNv>0.?0.:aP.w*32767.;vS=aP.w*4.096;vI=vec2(iB.w,iC.x);gl_Position=uVP*vec4(vW,1.);}`;
  const FS=`#version 300 es
-precision highp float;in vec3 vN,vW,vP;in float vM,vE,vS,vPl;uniform float uNv,uT;flat in vec2 vI,vD;out vec4 o;
+precision highp float;in vec3 vN,vW,vP;in vec2 vH;in float vM,vE,vS,vPl;uniform float uNv,uT;flat in vec2 vI,vD;out vec4 o;
 uniform vec3 uCam,uL,uLC,uHor,uZen,uFog,uGl;uniform float uFD,uDay,uLandOK;uniform sampler2D uLand;
-${DL_GLSL}// what the mirror sees: sky, painted horizon, sun or moon, dark ground
+${DL_GLSL}// ballistic armour: six-sided plates. a.xy the way to the nearest edge, a.z how far in from it (0..0.5), id the plate
+vec3 hexE(vec2 p,out vec2 id){const vec2 s=vec2(1.7320508,1.);vec4 c=floor(vec4(p,p-vec2(.8660254,.5))/s.xyxy)+.5;vec4 h=vec4(p-c.xy*s,p-(c.zw+.5)*s);vec2 q;if(dot(h.xy,h.xy)<dot(h.zw,h.zw)){q=h.xy;id=c.xy;}else{q=h.zw;id=c.zw+.5;}
+ vec2 a=abs(q),g=sign(q);float u=a.y,v=dot(a,vec2(.8660254,.5));return u>v?vec3(0.,g.y,.5-u):vec3(vec2(.8660254,.5)*g,.5-v);}
+float h1(vec2 p){p=fract(p*vec2(.1031,.1130)+.31);p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x*17.);}
+vec3 vnz(vec2 p){vec2 i=floor(p),f=p-i,u=f*f*(3.-2.*f),d=6.*f*(1.-f);float a=h1(i),b=h1(i+vec2(1.,0.)),c=h1(i+vec2(0.,1.)),e=h1(i+1.),k=a-b-c+e;return vec3(a+(b-a)*u.x+(c-a)*u.y+k*u.x*u.y,d*(vec2(b-a,c-a)+k*u.yx));} // value and slope
+// what the mirror sees: sky, painted horizon, sun or moon, dark ground
 vec3 env(vec3 r){float el=r.y,h=max(el,0.);vec3 c=mix(uHor,uZen,pow(h,.45));
  float b1=smoothstep(.40,.46,el)*smoothstep(.66,.58,el),b2=smoothstep(.80,.86,el);c+=(uHor*.9+vec3(.17,.15,.22))*(b1*(.55+.45*sin(atan(r.z,r.x)*2.+1.))+b2*.6); // soft light panels, so the metal still reads as a mirror after dark
  
@@ -62,8 +67,17 @@ void main(){vec3 V=normalize(uCam-vW),N=normalize(vN);if(dot(N,V)<0.)N=normalize
  vec3 e=vM>1.5?vec3(1.,.80,.98):uGl;if(vM>.5)c=e*vI.y+vec3(1.,.62,.97)*vE*2.2;
  if(uNv>0.){float a=abs(vS),w=fwidth(vS);c=mix(c,mix(uGl,vec3(1.,.80,.98),.55*smoothstep(uNv*.5,0.,a))*vI.y,(1.-smoothstep(uNv,uNv+max(w,uNv*.3),a))*min(1.,uNv/max(w,1e-5)));c+=uGl*.16*vI.y*exp(-a/uNv*.45);} // grown bodies (88-grow.js): the nerve is a distance, so it stays a clean line
 if(vD.x<0.)c+=uGl*.9*-vD.x*pow(.5+.5*sin(acos(clamp(dot(N,V),0.,1.))*11.+vD.x*16.),5.);
- if(vD.x>0.){float q=length(vP),b=pow(.5+.5*sin(q*5.+uT*7.),3.)*vD.x,a=uNv>0.?exp(-abs(vS)/uNv*.3):step(.5,vM);c+=mix(uGl,vec3(1.,.85,.98),b)*(b*(2.2*a+.28)+.5*pow(1.-nv,2.)*vD.x);} // healing: light runs in along the nerves
- if(vPl>.01&&uNv>0.){float k=smoothstep(.35,.65,vPl);vec3 m=vec3(.30,.29,.32)*(uHor*.38+uZen*(.35+.65*max(N.y,0.))+uLC*max(dot(N,uL),0.)*.5)+uLC*pow(max(dot(R,uL),0.),9.)*.07+uHor*.12*pow(1.-nv,3.);c=mix(c,m,k);c*=1.-.55*(1.-abs(2.*vPl-1.));} // armour plates are inert: dull, no mirror, no nerve, a dark seam round them
+ if(vD.x>0.){float q=length(vP),b=pow(.5+.5*sin(q*9.+uT*7.),3.)*vD.x,a=uNv>0.?exp(-abs(vS)/uNv*.9):step(.5,vM);c+=mix(uGl,vec3(1.,.85,.98),b)*(b*(1.1*a+.06)+.5*pow(1.-nv,2.)*vD.x);} // healing: light runs in along the nerves
+ if(uNv>0.){vec3 px=dFdx(vW),py=dFdy(vW);vec2 tx=dFdx(vH),ty=dFdy(vH);if(vPl>.02){ // inert plates, blended into the liquid: whole where the armour is thick, smaller and apart towards its edge
+  vec2 id;vec3 h=hexE(vH,id);float w=clamp(length(tx)+length(ty),.002,.5),cut=mix(.47,.035,smoothstep(.05,.6,vPl)),k=smoothstep(cut-w*.6,cut+w*.6,h.z)*smoothstep(.05,.14,vPl)*(1.-smoothstep(.35,.5,w)*.25),far=1.-smoothstep(.06,.22,w);
+  float dt=tx.x*ty.y-tx.y*ty.x;vec3 T=(px*ty.y-py*tx.y)/(abs(dt)<1e-9?1e-9:dt),B=(py*tx.x-px*ty.x)/(abs(dt)<1e-9?1e-9:dt);T/=max(length(T),1e-5);B/=max(length(B),1e-5);
+  float r=h1(id),bv=smoothstep(cut+.085,cut+.02,h.z);vec2 tl=(vec2(h1(id+7.3),h1(id+3.1))-.5)*.34;vec3 dn=vnz(vH*3.1+id*5.)+vnz(vH*7.3+4.)*.4;
+  float sc=0.;for(int i=0;i<3;i++){float a=6.28*h1(id+float(i)*2.7),ca=cos(a),sa=sin(a);vec2 q=vec2(ca*vH.x+sa*vH.y,ca*vH.y-sa*vH.x)*vec2(1.3,13.+float(i)*5.)+float(i)*3.7;vec2 c=floor(q);float v=abs(q.y-c.y-.5+(fract(q.x)-.5)*.5*(h1(c+1.)-.5));sc+=step(.72,h1(c))*smoothstep(.12,.03,v)*smoothstep(.0,.25,fract(q.x))*smoothstep(1.,.6,fract(q.x));}sc=min(sc,1.)*far;
+  vec2 sl=tl+dn.yz*.11*far-h.xy*bv*1.05*far;vec3 M=normalize(N-T*sl.x-B*sl.y);if(dot(M,V)<0.)M=N;float dl=max(dot(M,uL),0.),ew=bv*far*(.45+.55*vnz(vH*9.).x);
+  vec3 al=vec3(.20,.195,.215)*(.72+.5*r)*(.82+.36*dn.x);al=mix(al,vec3(.40,.39,.42),clamp(sc*.55+ew*.6,0.,.8));vec3 H=normalize(uL+V);
+  vec3 m=al*(uHor*.75+uZen*(.45+.55*M.y)+uLC*dl*1.15)+uLC*pow(max(dot(M,H),0.),22.)*dl*(.10+.35*ew+.2*sc)+uHor*.10*pow(1.-max(dot(M,V),0.),4.);if(uPn>0){vec3 ps;vec3 pd=ptL(vW,M,V,12.,ps);m+=al*pd+ps*.15;}
+  float gr=smoothstep(.02,.2,vPl)*smoothstep(cut,cut-.05-w,h.z)*smoothstep(.30,.5,vPl);c*=1.-.75*gr; // a dark joint where two plates meet
+  c=mix(c,m,k);}}
 c=mix(c,vec3(1.),vD.x<0.?vI.x*.2:vI.x);
  float f=1.-exp(-pow(uFD*length(uCam-vW),2.));o=vec4(mix(c,uFog,clamp(f*(vM>.5?.7:1.),0.,1.)),1.);}`;
  const sh=(t,src)=>{const x=gl.createShader(t);gl.shaderSource(x,src);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(x));return x};
