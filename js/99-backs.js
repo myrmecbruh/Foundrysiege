@@ -1,18 +1,21 @@
 // ---------- modules on the drones' backs ----------
 // [gospel] (user, Dec 25 to 27): drones carry modules on their backs, and those dictate what a drone does: armed ones fight, the others run from enemies. "Like Desynced, Modules should be the same cost and process and effect as when built in a frame. They are literally the same object."
 // So d.mods holds the same records as a frame's b.mods ({k, ghost, paid, got, wp, ...}, dk = which deck) and goes through the same code: Module tool > ghost > drones bring MOD[k].cost > modWeld with the Zapper > Disassemble gives the parts back. Numbers come from MOD, TUR.gun and 21-gaps.js, never from here.
-// Slot sizes [gospel] (user, Dec 28): a small one takes a module of 1 block, a medium one up to 4, a large one up to 8 (no drone has one yet). Every module may go on a drone if it fits, except input and output [gospel] (Dec 28).
-// BK_AT: the decks per kind, [right, forward, up, half its width in metres, the most blocks it takes]; the Imp has none.
+// Slot sizes [gospel] (user, Dec 28): a small one takes a module of 1 block, a medium one up to 4, a large one up to 8 (only the Golem has one). Every module may go on a drone if it fits, except input and output [gospel] (Dec 28).
+// BK_AT: the decks per kind, [right, forward, up, half its width in metres, the most blocks it takes]; the Imp and the Mule have none.
 // A frame's storage is what a drone has in its claws. One exception, Claude's: a gun keeps 20 rounds (d.mg), as many as the smallest frame holds.
-const BKS={small:1,medium:4,large:8},BK_AT={rover:[[0,-.2,.525,.17,BKS.small]],salam:[[0,-.24,.42,.175,BKS.small]],journ:[[0,.2,.485,.175,BKS.small],[0,-.2,.485,.175,BKS.small]],pig:[[0,-.09,.555,.27,BKS.medium]]};
+const BKS={small:1,medium:4,large:8},BK_AT={rover:[[0,-.2,.525,.17,BKS.small]],salam:[[0,-.24,.42,.175,BKS.small]],journ:[[0,.2,.485,.175,BKS.small],[0,-.2,.485,.175,BKS.small]],pig:[[0,-.09,.555,.27,BKS.medium]],
+ porter:[[0,-.29,.475,.27,BKS.medium]],ram:[[0,.01,.645,.27,BKS.medium],[0,-.455,.63,.175,BKS.small]],golem:[[0,0,.83,.37,BKS.large]],pilot:[[0,-.11,.705,.175,BKS.small]],overseer:[[0,-.075,.885,.27,BKS.medium]]};
 // s: how much of the deck's width it takes
 const BKM={repair:{s:.95},battery:{s:.95},beacon:{s:.8},gun:{s:1},relay:{s:.95},radar:{s:1},flame:{s:1},armor:{s:1},harm:{s:1}},BKW={gun:'am',flame:'resin'}/* what a weapon shoots; d.mg: how much of it is aboard */,BKN={bat:400,heal:5,plate:25,mag:20,near:17,seek:46}; // bat, heal, plate: as in 21-gaps.js
-const bkFits=(D,k)=>MOD[k].v.length<=D[4],bkNote=k=>MOD[k].d+=MOD[k].v.length>BKS.small?' Also fits on a Pig\'s back.':' Also fits on the back of a drone.';
+const bkFits=(D,k)=>MOD[k].v.length<=D[4],bkNote=k=>{const n=MOD[k].v.length;MOD[k].d+=n>BKS.medium?' Also fits on a Golem\'s back.':n>BKS.small?' Also fits on the back of a Pig and of bigger drones.':' Also fits on the back of a drone.'};
+// who can carry module k, for messages
+const bkWho=k=>MOD[k].v.length>BKS.medium?'Golem':'Pig';
 for(const k in BKM)bkNote(k);
-const bkArm=d=>d.mods&&d.mods.find(m=>BKW[m.k]&&!m.ghost),bkAmmo=d=>BKW[(bkArm(d)||{}).k]||'am',bkWorn=d=>!!d.mods&&d.mods.some(m=>!m.ghost&&(m.ko||m.hp!==undefined&&m.hp<modMax(m)));
+const bkArm=d=>d.mods&&d.mods.find(m=>(BKW[m.k]||m.k==='arc')&&!m.ghost),bkAmmo=d=>BKW[(bkArm(d)||{}).k]||'am',bkWorn=d=>!!d.mods&&d.mods.some(m=>!m.ghost&&(m.ko||m.hp!==undefined&&m.hp<modMax(m)));
 const bkMod=(d,k)=>d.mods&&d.mods.find(m=>m.k===k&&!m.ghost),bkHas=(d,k)=>!!bkMod(d,k),bkGhost=d=>!!d.mods&&d.mods.some(m=>m.ghost);
 // why module k can't go on deck i of drone d; null = it can
-function bkWhy(d,i,k){const D=BK_AT[d.k],n=MOD[k].n;if(!D)return'An '+cwT(d).n+' has no room on its back';if(!BKM[k])return BKNO[k]||n+' is too big for any drone';if(!bkFits(D[i],k))return'Too big for a '+cwT(d).n+': a Pig can carry it';return d.mods&&d.mods.some(m=>m.dk===i)?'That place is taken':(modLock(k)||{}).t||null}
+function bkWhy(d,i,k){const D=BK_AT[d.k],n=MOD[k].n;if(!D)return(/^[IO]/.test(cwT(d).n)?'An ':'A ')+cwT(d).n+' has no room on its back';if(!BKM[k])return BKNO[k]||n+' is too big for any drone';if(!bkFits(D[i],k))return'Too big for a '+cwT(d).n+': a '+bkWho(k)+' can carry it';return d.mods&&d.mods.some(m=>m.dk===i)?'That place is taken':(modLock(k)||{}).t||null}
 // ---------- what they change ----------
 // charge in MJ: its own and 400 for each battery; power: its own and that of every module at work
 const bkCap=d=>{const c=CWT[d.k];return c.T*c.mw+BKN.bat*(d.mods||[]).filter(m=>m.k==='battery'&&!m.ghost).length};
@@ -27,10 +30,10 @@ if(!CW_OFF){const _c=modCandidate;modCandidate=function(){const a=tool==='module
  // Disassemble: the module, not the drone
  const _d=actDown;actDown=function(){if(tool==='del'&&started&&!over&&!(P.dead>0)&&!CW.pick){doAim();const a=bkAim();if(a){const m=(a.d.mods||[]).find(m=>m.dk===a.i)||(a.d.mods||[])[0];if(m)bkTake(a.d,m);else toast('Nothing on its back to take off',1);return}}return _d.apply(this,arguments)};
  // the Zapper welds it on, and loads a gun that is low, as it does with a turret
- const _f=fire;fire=function(){const d=tool==='gun'&&started&&!over&&!(P.dead>0)&&!OH.on?cwAim(aimR(16)):null;if(!d||!d.mods||enemyInFront())return _f.apply(this,arguments);const K=bkAmmo(d),fix=!bkGhost(d)&&bkWorn(d),low=!bkGhost(d)&&!fix&&!!bkArm(d)&&(d.mg||0)<BKN.mag&&((pack[K]||0)>0||nearHQ()&&inv[K]>0);if(!bkGhost(d)&&!fix&&!low)return _f.apply(this,arguments);
+ const _f=fire;fire=function(){const d=tool==='gun'&&started&&!over&&!(P.dead>0)&&!OH.on?cwAim(aimR(16)):null;if(!d||!d.mods||enemyInFront())return _f.apply(this,arguments);const K=bkAmmo(d),fix=!bkGhost(d)&&bkWorn(d),low=!bkGhost(d)&&!fix&&!!bkArm(d)&&bkArm(d).k!=='arc'&&(d.mg||0)<BKN.mag&&((pack[K]||0)>0||nearHQ()&&inv[K]>0);if(!bkGhost(d)&&!fix&&!low)return _f.apply(this,arguments);
   zapFire('weld',Math.hypot(d.x-P.x,d.z-P.z));P.kick=1;d._hold=time+1.5;if(!low){modWeld(d,BAL.zapCd*BOON.weld);return}
   const n=Math.min(10,BKN.mag-(d.mg||0)),a=Math.min(n,pack[K]||0);if(a){pack[K]-=a;if(!pack[K])delete pack[K]}const m=nearHQ()?Math.min(n-a,inv[K]||0):0;if(m)inv[K]-=m;d.mg=(d.mg||0)+a+m;if(time>weldMsgT){weldMsgT=time+1;toast('Loading '+IT[K].n.toLowerCase()+': '+d.mg+'/'+BKN.mag)}}}
-function bkTake(d,m){const at={cx:d.x/S,cy:d.z/S,sto:d.l},c=m.paid||!m.ghost?MOD[m.k].cost:m.got||{};for(const k in c)partsBack(k,c[k],at);if(BKW[m.k]&&!m.ghost&&d.mg>0){partsBack(BKW[m.k],d.mg,at);d.mg=0}d.mods.splice(d.mods.indexOf(m),1);frameCalc(d);snd('c_fix',{at:[d.x,STH*d.l+.6,d.z]});burst(d.x/S,d.z/S,.7,6,'spark',2);toast(MOD[m.k].n+' taken off')}
+function bkTake(d,m){const at={cx:d.x/S,cy:d.z/S,sto:d.l},c=m.paid||!m.ghost?MOD[m.k].cost:m.got||{};for(const k in c)partsBack(k,c[k],at);if(m.k==='arc')d.mg=0;if(m.k==='gencore'&&m.held)partsBack('coal',m.held,at);if(BKW[m.k]&&!m.ghost&&d.mg>0){partsBack(BKW[m.k],d.mg,at);d.mg=0}d.mods.splice(d.mods.indexOf(m),1);frameCalc(d);snd('c_fix',{at:[d.x,STH*d.l+.6,d.z]});burst(d.x/S,d.z/S,.7,6,'spark',2);toast(MOD[m.k].n+' taken off')}
 // the drones bring the parts, to each other or to themselves. Its box moves with it
 {const _s=cwScan;cwScan=function(){_s();for(const d of CW.L){if(!bkGhost(d))continue;const w=cwOwed(d);if(!Object.keys(w).length)continue;d._q=d._q||{get x0(){return d.x},get x1(){return d.x},get z0(){return d.z},get z1(){return d.z},get y(){return STH*d.l}};CW.gh.push({o:d,w,q:d._q,get x(){return d.x},get z(){return d.z}})}};
  const _m=cwMove;cwMove=function(d,s,dt){if(s.o.t==='crew'){if(d._tq&&Math.hypot(d._tq[0]-s.o.x,d._tq[1]-s.o.z)>1.2)d._gk=null;if(!d._gk||!d._tq)d._tq=[s.o.x,s.o.z]}return _m(d,s,dt)}}
@@ -46,10 +49,10 @@ function bkGun(d,dt){const m=bkMod(d,'gun'),g=d._g=d._g||{tc:0,cd:0,ang:d.h,pit:
  const live=g.tgt&&g.tgt.hp>0&&!g.tgt.dead;m.on=!!live;if(!live)g.ang=was+Math.max(-2*dt,Math.min(2*dt,Math.atan2(Math.sin(d.h-was),Math.cos(d.h-was))))}
 // who an armed drone goes for: near itself, or near the HQ
 function bkFoe(d){let t=null,bs=1e9;for(const e of enemies){if(e.dead||e.gd)continue;const x=e.x*S,z=e.y*S,s=Math.hypot(x-d.x,z-d.z);if(s<bs&&(s<BKN.seek||Math.hypot(x-hq.cx*S,z-hq.cy*S)<HQ_R+12)){bs=s;t=e}}return t&&[t,bs]}
-function bkFight(d,dt){const gun_=bkArm(d).k==='gun',near=gun_?BKN.near:TUR.flame.R*S*.65,far=gun_?gunR()*S:TUR.flame.R*S,f=bkFoe(d);if(!f)return false;const[t,s]=f;d._j=null;d._s='fighting';if(s<near){cwStop(d);return true}
+function bkFight(d,dt){const K=bkArm(d).k,gun_=K==='gun',T=TUR[K],near=gun_?BKN.near:T.R*S*.65,far=gun_?gunR()*S:T.R*S,f=bkFoe(d);if(!f)return false;const[t,s]=f;d._j=null;d._s='fighting';if(s<near){cwStop(d);return true}
  d._ft=(d._ft||0)-dt;if(!d._p||d._ft<=0){d._ft=1.2;d._gk=null;d._nt=0;const tx=t.x,ty=t.y;if(!cwGo(d,(x,y)=>Math.hypot(x+.5-tx,y+.5-ty)*S<near-2,tx*S,ty*S,'foe')){d._p=null;d.v=0;d._ft=2;return s<far}}if(d._p)cwDrive(d,dt);return true}
 {const _o=cwOne;cwOne=function(d,dt){if(!d.mods||!d.mods.length)return _o(d,dt);const e0=d.e;try{one(d,dt)}finally{const c=CWT[d.k];if(d.e>e0)d.e=e0+(d.e-e0)*c.T*c.mw/bkCap(d);/* more charge takes longer to fill */bkHeal(d,dt)}};
- function one(d,dt){const armed=!!bkArm(d),K=bkAmmo(d);if(armed){d.mg=d.mg||0;if(bkHas(d,'gun'))bkGun(d,dt)}
+ function one(d,dt){const armed=!!bkArm(d),K=bkAmmo(d);if(armed){d.mg=bkArm(d).k==='arc'?BKN.mag/* lightning needs no rounds, only charge */:d.mg||0;if(bkHas(d,'gun'))bkGun(d,dt)}
   if(bkWait(d)){power(d,dt);d.v=0;d._j=null;d._idle=undefined;cwStop(d);d._s=Object.keys(cwOwed(d)).length?'waiting for the parts of its module':bkGhost(d)?'waiting for you to weld its module':'being repaired';return}
   if(!armed||d.ord||d.mg<=0&&!(inv[K]>0)||d.e<=0){d._rl8=0;return _o(d,dt)}
   // out of rounds or, in a quiet moment, short of them: to the HQ
@@ -67,9 +70,9 @@ if(!CW_OFF){const _m=minimap;minimap=function(){_m();if(!grid)return;for(const d
  d.mods=n?L.filter(m=>m&&BKM[m.k]&&n[m.dk]):[];d._cap=bkCap(d)}}]}
 // drones saved with a module that is too big for them since the slot sizes of Dec 28: its parts go to the HQ
 {const _a=svApply;svApply=function(){const r=_a.apply(this,arguments),off=new Set();for(const d of CW.L){const D=BK_AT[d.k];if(!D||!d.mods)continue;const bad=d.mods.filter(m=>!bkFits(D[m.dk],m.k));if(!bad.length)continue;
-  for(const m of bad){const c=m.paid||!m.ghost?MOD[m.k].cost:m.got||{};for(const k in c)inv[k]=(inv[k]||0)+c[k];off.add(MOD[m.k].n+' is too big for a '+cwT(d).n)}
+  for(const m of bad){const c=m.paid||!m.ghost?MOD[m.k].cost:m.got||{};for(const k in c)inv[k]=(inv[k]||0)+c[k];off.add(MOD[m.k].n+' is too big for a '+cwT(d).n+' now: its parts are at the HQ, a '+bkWho(m.k)+' can carry it')}
   d.mods=d.mods.filter(m=>!bad.includes(m));d._cap=bkCap(d)}
- for(const t of off)toast(t+' now: its parts are at the HQ, a Pig can carry it',1);return r}}
+ for(const t of off)toast(t,1);return r}}
 // ---------- the drone's panel ----------
 if(!CW_OFF){const _r=renderInfo;let last='',base='';renderInfo=function(){const d=infoB;if(!d||d.t!=='crew'||!BK_AT[d.k])return _r();const was=lastInfo;if(was===last)lastInfo=base;_r();base=lastInfo;const h=base+panel(d);if(h!==was)$('info').innerHTML=h;lastInfo=last=h};
  const L=t=>`<div class="lbl">${t}</div>`,panel=d=>{const D=BK_AT[d.k],M=d.mods||[],s=cwState(d);
@@ -77,13 +80,13 @@ if(!CW_OFF){const _r=renderInfo;let last='',base='';renderInfo=function(){const 
   if(s)h+=`<div style="color:#cfe8a0">${s}</div>`+(Object.keys(cwOwed(d)).length?'<div class="row"><button data-a="craftg">Craft its parts</button></div>':'');
   if(bkArm(d))h+=L('Target')+`<div class="seg">${[['near','Nearest'],['tough','Toughest'],['fly','Flyers']].map(([k,n])=>`<button data-a="bkpri" data-k="${k}"${k===(d.pri||'near')?' class="on"':''}>${n}</button>`).join('')}</div>`;
   if(bkHas(d,'beacon'))h+=bcRow(d,'bkbc');h+=bkMore(d);
-  return h+(M.length<D.length?`<div class="lbl">Pick a module in the Build menu and aim at the drone to put it on. It costs and does the same as in a frame. This back takes modules of ${D[0][4]>1?'up to '+D[0][4]+' blocks':'1 block'}: ${Object.keys(BKM).filter(k=>bkFits(D[0],k)).map(k=>MOD[k].n.toLowerCase()).join(', ')}.</div>`:'')};
+  return h+(M.length<D.length?`<div class="lbl">Pick a module in the Build menu and aim at the drone to put it on. It costs and does the same as in a frame. ${D.length>1&&D[0][4]!==D[1][4]?'The front':'This back'} takes modules of ${D[0][4]>1?'up to '+D[0][4]+' blocks':'1 block'}${D.length>1&&D[0][4]!==D[1][4]?', the rear of '+(D[1][4]>1?'up to '+D[1][4]+' blocks':'1 block'):''}: ${Object.keys(BKM).filter(k=>bkFits(D[0],k)).map(k=>MOD[k].n.toLowerCase()).join(', ')}.</div>`:'')};
  $('info').addEventListener('click',e=>{const b=e.target.closest('button'),d=infoB;if(!b||!['bkpri','bkbc'].includes(b.dataset.a)||!d||d.t!=='crew')return;if(b.dataset.a==='bkbc')d.bc=b.dataset.v;else d.pri=b.dataset.k;lastInfo='';renderInfo()})}
 // ---------- looks: the frame modules' own models, small, on the deck ----------
 function bkDraw(d,A,hit,g){const c=tool==='module'&&modAim&&modAim.b===d&&BKM[modK]&&BK_AT[d.k]?modAim:null;if(!d.mods&&!c)return;for(const m of d.mods||[]){TXG=m.ghost?txTintF(m.k,ghA(.3+.5*(m.wp||0),ghFull(m,MOD[m.k].cost))):0;try{bkPut(d,A,m,hit,g)}finally{TXG=0}}
  if(c&&!(d.mods||[]).some(m=>m.dk===c.dk)){TXG=txTint(c.err?[1,.35,.3,.45]:[.35,1,.5,.45],.55);try{bkPut(d,A,{k:modK,dk:c.dk},0,g)}finally{TXG=0}}}
 function bkPut(d,A,m,hit,g){const k=m.k;const at=BK_AT[d.k][m.dk];const n=txName(k);if(!at||!txOK(n))return;const ex=k==='welder'?[1,1]:[0,1].map(i=>Math.max(...TXV[k].map(v=>v[i]))+1),big=Math.max(...ex),s=at[3]*2*BKM[k].s/big,B=A.slice();for(let j=0;j<9;j++)B[j]*=s;const o=txAdd(B,[(at[0]/s)-ex[0]/2,(at[1]/s)-ex[1]/2,at[2]/s]);o[10]-=gY(o[9],o[11]);const on=d.e>0&&!m.ghost;
- const l=k==='repair'||k==='welder'?on&&m.on?1:.12:k==='relay'?bkOn(d,m)?1:.05:k==='radar'||k==='flame'?on&&m.on?1:.25:k==='battery'?on?.1+.9*d.e:.05:k==='beacon'?on?.75+.25*Math.sin(time*3):.05:g;const br=m.ko?.35:isArm(m)&&m.hp!==undefined?.55+.45*m.hp/modMax(m):1,ls=m.ko||k==='relay'&&on&&!bkOn(d,m)?3:on?k==='beacon'?bcOf(d)[2]:2:0;if(k==='beacon'&&on&&!m.ko&&!TXG)bcLight(o,d,l,.6);if(k==='flame'&&!m.ghost)FLT.of.set(m,bkBody(d));txPut(n+'0',o,br,l,hit,ls);
+ const l=k==='repair'||k==='welder'?on&&m.on?1:.12:k==='relay'?bkOn(d,m)?1:.05:k==='radar'||k==='flame'||k==='furnace'||k==='gencore'?on&&m.on?1:.25:k==='arc'?on&&m.on?.5+.5*Math.random():.25:k==='battery'?on?.1+.9*d.e:.05:k==='beacon'?on?.75+.25*Math.sin(time*3):.05:g;const br=m.ko?.35:isArm(m)&&m.hp!==undefined?.55+.45*m.hp/modMax(m):1,ls=m.ko||k==='relay'&&on&&!bkOn(d,m)?3:on?k==='beacon'?bcOf(d)[2]:2:0;if(k==='beacon'&&on&&!m.ko&&!TXG)bcLight(o,d,l,.6);if(k==='flame'&&!m.ghost)FLT.of.set(m,bkBody(d));txPut(n+'0',o,br,l,hit,ls);
  if(k!=='gun'){if(TXR.vao[n+'1'])txPut(n+'1',txTurn(m,o,time),br,l,hit,ls);return}
  // the barrels turn on their ring, whatever way the drone looks
  const q=!TXG&&d._g||{ang:d.h,pit:0};q.cx=d.x/S;q.cy=d.z/S;const a=(q.ang??d.h)-d.h,X=[0,1,2].map(r=>B[r]*Math.cos(a)-B[3+r]*Math.sin(a)),Y=[0,1,2].map(r=>B[3+r]*Math.cos(a)+B[r]*Math.sin(a)),c=txAdd(o,[1,1,0]);
