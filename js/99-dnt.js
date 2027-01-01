@@ -24,5 +24,5 @@ function dntDraw(){const now=performance.now(),dt=paused?0:Math.min(.1,(now-DNT.
  if(!paused&&(want?was===0&&DNT.open>0:was===1&&DNT.open<1))snd(want?'h_open':'h_shut',{at:[hq.cx*S+DNT.x,DNT.h,hq.cy*S+DNT.z],vol:.35});
  if(typeof DNT_P==='undefined'||!txOK('dnt'))return;const t=DNT.open,e=t*t*(3-2*t),k=.1,B=[-k,0,0,0,0,-k,0,-k,0,hq.cx*S+DNT.x,DNT.y,hq.cy*S+DNT.z],glow=DNT.down>0?1:.35+.3*e+(DNT.n?.25*Math.sin(now/160):0),v=(M,x,y,z,w)=>[0,1,2].map(i=>M[i]*x+M[3+i]*y+M[6+i]*z+(w?M[9+i]:0));
  for(const[key,a,ax,deg,up,btn]of DNT_P){const M=[...v(B,a[0],a[1],a[2]),...v(B,a[3],a[4],a[5]),...v(B,a[6],a[7],a[8]),...v(B,a[9],a[10],a[11]+up*e,1)];let Q=deg?txSpin(M,ax,[0,0,0],deg*e*PI/180):M;if(btn&&DNT.down>0)Q=txAdd(Q,[0,0,-.55*Math.sin(DNT.down*PI)]);txPut(key,Q,1,glow,hq.hit>0?.08:0,0)}}
-try{if(gl&&TXR.P&&typeof DNT_M!=='undefined')setInit('dnt',DNT_M,DNT_B64,{},'DO NOT TOUCH button')}catch(e){console.error('button off:',e)}
+if(gl&&TXR.P)txLateJs('js/99-dnt-data.js',()=>setInit('dnt',DNT_M,DNT_B64,{},'DO NOT TOUCH button'));
 {const _d=hqDraw;hqDraw=function(b){_d.apply(this,arguments);if(b===hq)dntDraw()}}
