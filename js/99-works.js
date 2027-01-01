@@ -7,7 +7,7 @@ const DWK={kinds:['salam','journ','pig'],tier:{},room:60,cen:[1,.58,1.39],up:[0,
 const wkLock=k=>(DWK.tier[k]||2)>Math.max(2,tier); // a kind you can't pick yet
 const WK_NO={in:{},tm:1,no:1},wkOff=b=>b.mods.some(m=>m.k==='works'&&m.mk===null),wkRec=b=>wkOff(b)?WK_NO:CWT[b.dw]&&CWT[b.dw].rec||CWT.salam.rec;
 {const rows=(y0,y1,z)=>{const o=[];for(let y=y0;y<y1;y++)for(const x of[0,1])o.push([x,y,z]);return o},V=rows(1,4,0).concat(rows(0,4,1)),rz=v=>[-v[1],v[0],v[2]];
- Object.assign(MOD,{works:{n:'Droneworks',v:V,cost:{motor:4,gear:4,ic:6,arm:6},rule:'gate',pow:15,tier:2,c:'#538200',d:'Builds bigger drones (click it to pick one): Salamander, Journeyman and Pig, and from tier 3 on Porter, Ram, Mule, Golem, Pilot and Overseer. Bottom layer, its gate on an outer face: finished drones drive out there. The room under its overhanging back takes an input port.'}});
+ Object.assign(MOD,{works:{n:'Droneworks',v:V,cost:{motor:4,gear:4,ic:6,arm:6},rule:'gate',pow:15,tier:2,c:'#538200',d:'Builds bigger drones (click it to pick one): Salamander, Journeyman and Pig, and from tier 3 on Porter, Ram, Mule, Golem, Pilot, Overseer and Tinker. Bottom layer, its gate on an outer face: finished drones drive out there. The room under its overhanging back takes an input port.'}});
  MOD.works.or=[V.slice()];for(let i=0;i<3;i++)MOD.works.or.push(MODNORM(MOD.works.or[i].map(rz)));
  WORK.works=1;TXV.works=V;MODS.push('works');MC.works=hx(MOD.works.c);BM_ICON.push('works');BM_FAM.find(f=>f.n==='Logistics').k.push('works');BM_SUB.Logistics.find(g=>g[0]==='Transport')[1].push('works');SCR_BAD.works=1;WK_LOOP.works='m_hum';BP_SET.push('dw')}
 // the way the gate looks: away from the overhang. [dx, dy, middle of the door's edge in slots]

@@ -351,6 +351,14 @@ Drone,Overseer,Items it carries,4,claws,4
 Drone,Overseer,Power use,1,MW,1
 Drone,Overseer,Power while charging,8,MW,8
 Drone,Overseer,Runs without power for,180,s,180
+Drone,Tinker,Cost,1 Processor + 2 Shell plate + 2 Power cell,items,1 Processor + 2 Shell plate + 2 Power cell
+Drone,Tinker,Building time,12,s,12
+Drone,Tinker,Health,200,,200
+Drone,Tinker,Speed,10,m/s,10
+Drone,Tinker,Items it carries,2,claws,2
+Drone,Tinker,Power use,1,MW,1
+Drone,Tinker,Power while charging,6,MW,6
+Drone,Tinker,Runs without power for,180,s,180
 Drone,All drones,Most you can have,24,,24
 Drone,All drones,Charging time,8,s,8
 Drone,Gun on a drone,Rounds it holds,20,,20

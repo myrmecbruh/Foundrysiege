@@ -105,7 +105,7 @@ function evMove(e,go,dt){if(!e.fam)return go(e,dt);if(e.shy===undefined)e.shy=Ma
 const EV_XS=new WeakMap,evXs=g=>{let r=EV_XS.get(g);if(!r){const m=evSum(GROW.plan(evO(g)));EV_XS.set(g,r=[m.s,m.h,m.l*.5,m.b])}return r};
 const evFar=(g,a,h,b)=>{let d=0;if(g.length>EV_N||h.length>EV_N){const p=evXs(g),q=evXs(h);for(let i=0;i<4;i++)d+=.4*Math.min(1.5,Math.abs(p[i]-q[i]))**2}for(let i=0;i<EV_N;i++){const w=i===3||i===4||i===10?.15:i===0||i===11?2:1;d+=w*(g[i]-h[i])**2}return d+(a===b?0:.12)};
 // what a point spent on this design should bring: the results of designs like it, pulled towards the family's average while there are few
-// two memories, both of designs like it only, and both fading (v3.56) [gospel, Jan 1: dual-channel evolution, no fixed numbers, emergent]:
+// two memories, both of designs like it only, and both fading (v3.59) [gospel, Jan 1: dual-channel evolution, no fixed numbers, emergent]:
 //   what worked: o.A for o.W Threat. What killed us: o.K[weapon] = [Threat that fell to it, fire that took]. What took more fire per Threat than the family's average, against the weapons that kill its like, is worth more.
 // So nobody tells them which trait answers which weapon: plates, dodging, size or numbers all show in the same figure
 function evGuess(g,a,v){let W=0,A=0,w=0,s=0;const K={};for(const o of v.obs){W+=o.W;A+=o.A;const k=Math.exp(-evFar(g,a,o.g,o.a)/EV.kin);w+=o.W*k;s+=o.A*k;for(const z in o.K){const q=K[z]=K[z]||[0,0,0,0],p=o.K[z];q[0]+=p[0];q[1]+=p[1];q[2]+=p[0]*k;q[3]+=p[1]*k}}const m=W?A/W:.3,tr=EV.trust;
