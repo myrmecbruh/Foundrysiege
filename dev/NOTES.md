@@ -2,13 +2,19 @@
 
 Artifact slug fc47b8e4-19d6-4bed-af27-534911be4e1f. Bump the version in index.html (welcome card) on every publish. Standing approval to republish.
 
-## v3.66: tricone bits on the drills
+## v3.68: tricone bits on the drills
 - [gospel] (user, Dec 28): "replace with those real tricone drill heads"; (Jan 1): "Drill head C with round studs like B".
 - js/68-tricone.js (drillDepth and drillPose moved here from 68-stilts.js), 68-tricone-data.js, tx/tricone_*; art and how to bake it: models/tricone/README.md. The housing is still drill0; drill1 and drill2 in 31-textured-data.js (the old shaft core and screw) are no longer drawn.
 - The bit turns clockwise seen from above, like a real one; each cone turns back 1.5 times as fast (TRC.ROLL), so its foot stands nearly still on the rock. Game space is mirrored against Blender: the same sums hold, but clockwise is +T there.
 - tcParts(C, a, put) gives the body and three cones, for anything that draws a drill: ghosts, knocked-out drills, wrecks, drones' backs, the icon. From 24 m the cones lose their studs.
 - Shaft: each section is stretched to reach from the one above to the next, so there are no gaps at any depth.
 - Test: node dev/tricone-test.js . [picture prefix]
+
+## v3.66: DO NOT TOUCH button (js/99-dnt.js)
+- User, Dec 30: "Add a DO NOT TOUCH button inside the Anvil, that ads 50 temporary threat for the next wave each time you press it", "real art". Jan 1: "Put the button on the ceiling. Console B, cage A, no pedestal", then "Button is good, add warning triangle on cage".
+- DNT.n waits beside Threat and is spent whole in suRaid(): bought with evBuy, counted in SU.out, so it is in the raid's announced and survived Threat. Never add it to threat(), the raid's T, a pot or the hoard.
+- The words are page text, shown only while you aim at it from within DNT.far; no letters on the model. [slop]: the guard opening by itself, sounds, the +50 beside the Threat number.
+- Model: models/dnt (README there). DNT_P in js/99-dnt-data.js says where the pieces sit. Test: node dev/dnt-test.js . [picture prefix]
 
 ## v3.63: liquid metal drips upwards
 - User, Dec 30: "Dropped liquid metal give me some options of it dripping upwards against gravity"; picked C, "Threads that snap", of four on Jan 1. The other three stay in models/liquid_metal/drip (drip.py a, b, d).
@@ -1622,3 +1628,12 @@ Picked by the user from old, current and touch-up side by side. models/welder/sc
 - js/99-visor.js, its header explains it. Nine pictures tx/visor1-9.webp, drawn on their own canvas #vis between the world and the HUD, only when something changes. models/visor: visor.py (kit), looks.py (A, B and C), frames.sh. The lip rests on the toolbar (vsLip).
 - ZP.red turns the Zapper's lights red (43-zapper.js). Test: node dev/visor-test.js . [picture prefix]
 - Not live: js/99-moods.js, looks for what enemies do (healing, dodging, retreating, pack, armour), shown to the user, who wants something changed. The shader in 34-enemies.js can already draw them (iE, FOE.e); nothing sets it. Pictures: dev/moods-shots.js, after adding the script to index.html.
+
+## v3.67: the module pole
+- [gospel] (user, Dec 30): a standalone pole of 1 x 1 m for one single-block module, for long power lines without dozens of relay frames, dragged out in a row. Look: "Pole a, but twice as tall, retain girth" (Jan 1), so the slot is 4 m up. [slop]: 2 rods and 1 iron plate, 80 health, one every 12 m (the relay's reach in the stats sheet), a relay goes up with it unless E, R or Rotate picks another module or none, at most 24 in one drag.
+- js/99-pole.js; its header explains the code. In the build menu under Frames. A pole is a frame (FR.mpole, mods) that stands in a lane like a belt (BELTY, LG), its x and y are halves of a tile. So BELTY[b.t] with b.mods is a pole: code about moving items asks BELTY[b.t]&&!b.mods, code about what stands in a lane just BELTY[b.t].
+- A drag that begins at a relay, on a pole or in a frame, carries its line on. Each pole stands as far along as the relay reaches and steps aside where something is in the way (plRow). Nothing is built before you let go; right-click or another tool cancels.
+- Poles stand on the ground only, not on upper floors. Belts fit beside one in the same tile, raised belts pass over it from 5 m.
+- A relay up there does not rise (99-popup.js): it has no frame to rise out of.
+- Model: models/pole (README). Test: node dev/pole-test.js . [picture prefix].
+- Mesh zero is 2 m above the ground (plMx, pole_pack.py): a corner holds 4 m at most either way. Look out for the names of js/01-plateau.js (plMake, plErr, plCross): they begin with pl too.
