@@ -1540,3 +1540,11 @@ Picked by the user from old, current and touch-up side by side. models/welder/sc
 - js/99-hoard.js, its header explains it. hoGet(n) = what one has, hoPay(n, x) = it spends x. Anything a fabricator sends must be paid that way; use hoBuy and hoOut for guards.
 - One that was saving for a giant spends the pot on the wave too.
 - Tests: node dev/hoard-test.js .
+
+## v3.56: families that split, two memories, levels
+- [gospel] (user, Jan 1): no limit on families per fabricator, they split by themselves upon varied successes when the population allows; no fixed numbers, emergent systems; dual-channel evolution; everything evolves, no roles; traits smooth, shown as levels 1 to 6. The rest is [slop].
+- What killed us: every enemy counts the fire spent on it by weapon (evFire, shots that missed it too: gsMiss), a design keeps Threat lost and fire taken per weapon (o.K). evGuess favours designs whose like took more fire per Threat from the weapons that kill their like. The fixed bonus for plates against guns and spikes against arcs is GONE: don't bring it back, no trait is named as an answer anywhere. v.mem is no longer used.
+- Families: evPick gives each bit of Threat to the design that promises most, less the more its like already got. evRoom = how many fills there are: EV.kinds at 100 Threat, with the root of Threat. Mating is among the like (evMate), and small families get children too (c.p). q.w = part of the Threat, q.f = family; e.grp = the family of an enemy, packs keep to it.
+- On paper: 2 families at 12 Threat, 5 at 100, 12 at 400, 19 at 1000; after 14 raids 1.4 to 1.6 times the fire per Threat. Against guns they mostly get bigger, sometimes plated. A body takes 0.12 s and 0.4 MB.
+- Levels: evAmt, evLv, evMean in js/85-evolve.js; in the raid messages and the Rangefinder. Packs are left out of the messages on purpose.
+- To try numbers: node dev/evolve-lab.js . gun 24 6 30 "EV.kill=1".
