@@ -2,6 +2,11 @@
 
 Artifact slug fc47b8e4-19d6-4bed-af27-534911be4e1f. Bump the version in index.html (welcome card) on every publish. Standing approval to republish.
 
+## v3.67: seeing what the Tide can do
+- [gospel] (user, Jan 1): healing = "snapping drips like LM picks", retreating = no look, pack = "thin faint connective static", energy armour = rings when hit, "Ballistic armor is inert built-in plates". Dodging leaves liquid trails.
+- js/99-moods.js: only draws, changes no rules. Threads are baked (models/liquid_metal/mend/mend.py > js/99-mend-data.js): 's' from the ground into a healing body, 'l' from the healer to the hurt one. foeAdd for loose pieces: dd 0, lm = -size.
+- Plates: plates() in js/88-grow.js lays hard shields on the grown skin, each rigid on one trunk bone, simpler further away. N.w = 127 marks them, 34-enemies.js draws them dull. Pictures: node dev/moods-shots.js . /tmp/mood_ plates,heal (at most two names a run).
+
 ## v3.66: DO NOT TOUCH button (js/99-dnt.js)
 - User, Dec 30: "Add a DO NOT TOUCH button inside the Anvil, that ads 50 temporary threat for the next wave each time you press it", "real art". Jan 1: "Put the button on the ceiling. Console B, cage A, no pedestal", then "Button is good, add warning triangle on cage".
 - DNT.n waits beside Threat and is spent whole in suRaid(): bought with evBuy, counted in SU.out, so it is in the raid's announced and survived Threat. Never add it to threat(), the raid's T, a pot or the hoard.
@@ -1619,4 +1624,3 @@ Picked by the user from old, current and touch-up side by side. models/welder/sc
 - [gospel] (user, Jan 1): "combat visor drops on automatically when engaging enemies in combat, with visuals (glass dropping down over eyes, red lights on zapper)"; look A, drop plate, picked on a card. [slop]: it comes with the Rangefinder; what counts as a fight; the sounds (old ones, faster).
 - js/99-visor.js, its header explains it. Nine pictures tx/visor1-9.webp, drawn on their own canvas #vis between the world and the HUD, only when something changes. models/visor: visor.py (kit), looks.py (A, B and C), frames.sh. The lip rests on the toolbar (vsLip).
 - ZP.red turns the Zapper's lights red (43-zapper.js). Test: node dev/visor-test.js . [picture prefix]
-- Not live: js/99-moods.js, looks for what enemies do (healing, dodging, retreating, pack, armour), shown to the user, who wants something changed. The shader in 34-enemies.js can already draw them (iE, FOE.e); nothing sets it. Pictures: dev/moods-shots.js, after adding the script to index.html.
