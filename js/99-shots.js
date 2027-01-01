@@ -29,7 +29,7 @@ function gsStep(dt){
 // Kept on the enemy: dg = seconds of darting left, dgx, dgy = which way, dgn = game time it is ready again.
 const DG={t:.28,see:.14,rest:2.1,quick:1.4,v:4,far:.55}; // see: reaction time of the slowest, rest - quick x gene: seconds between two darts, v: tiles a second for one the size of a first crawler, far: how many seconds ahead it looks
 const dgSpd=e=>{const s=EN[e.t];return DG.v*(.7+.6*s.dodge)*(s.z?(s.z/.78)**-.45:1)};
-const dgCan=e=>EN[e.t].dodge>0&&!(e.dg>0)&&!(time<e.dgn)&&!(time-e._bt<.5)&&!e.dead;
+const dgCan=e=>EN[e.t].dodge>0&&!(e.dg>0)&&!(time<e.dgn)&&!(time-e._bt<.5)&&!e.dead&&!e.cw;
 function dgWay(e,x,y){const s=EN[e.t],l=dgSpd(e)*DG.t;for(const k of[.5,1]){const X=e.x+x*l*k,Y=e.y+y*l*k;if(!s.fly&&solid(Math.floor(X),Math.floor(Y)))return false}return s.fly||!plCross(e.x,e.y,e.x+x*l,e.y+y*l)}
 // (x,y): the side to try first; the other one if there is no room
 function dgGo(e,x,y){const l=Math.hypot(x,y)||1;x/=l;y/=l;if(!dgWay(e,x,y)){x=-x;y=-y;if(!dgWay(e,x,y))return false}e.dg=DG.t;e.dgx=x;e.dgy=y;e.dgn=time+DG.t+DG.rest-DG.quick*EN[e.t].dodge;return true}

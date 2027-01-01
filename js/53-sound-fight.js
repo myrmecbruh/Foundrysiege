@@ -1,6 +1,6 @@
 // ---------- sounds of the fight and the world: drones, guns, damage, big moments, weather (sound batches 4 and 5) ----------
 const FG={t:0,wave:0,nests:null,nn:0,on:false,warn:false,tier:1,tut:0,over:false,arc:null};
-const fgE=e=>[e.x*S,EH[e.t]||1,e.y*S],fgN=n=>[n.cx*S,2,n.cy*S];
+const fgE=e=>[e.x*S,eH(e)||1,e.y*S],fgN=n=>[n.cx*S,2,n.cy*S];
 // ---------- voices [gospel, Dec 24: sounds tuned by traits; which trait does what is Claude's proposal] ----------
 // Every design has its own voice, made once from its genes out of the recordings of the three first enemies: it is played faster or slower, filtered, swells with its gait and gets layers.
 //   size, bulk: deep and loud or high and thin · arch: how open the throat sounds (looks only, so every family drifts to its own voice) · neck: a longer throat, lower call
