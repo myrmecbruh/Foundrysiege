@@ -29,7 +29,7 @@ function wkTow(d,j,dt){const w=j.w,n=cwNm(w);if(!CW.W.includes(w)||w.hm||!(wkArm
 function wkMend(w,dt){if(!w.pd){if(CW.L.length>=CW.max||Object.keys(wkLack(w)).length)return;const n=wkNeed(w);for(const k in n)inv[k]-=n[k];w.pd=1;w.p=0}
  w.p+=dt/Math.max(1,(CWT[w.k].rec||{}).tm||5);if(w.p<1)return;CW.W.splice(CW.W.indexOf(w),1);const d=cwDress({id:w.id,k:w.k,x:w.x,z:w.z,l:0,h:w.h,e:WKD.e,hp:1,ld:null,ord:null,mods:w.mods,mg:w.mg||0});for(const k of['pri','pr','bc'])if(w[k])d[k]=w[k];d.hp=d.mhp;d._cap=bkCap(d);d._idle=1;CW.L.push(d);toast(cwNm(d)+' is repaired');snd('c_frame',{at:[d.x,.6,d.z]})}
 const wkPulls=()=>{for(const w of CW.W)if(w.by){const d=CW.L.find(d=>d.id===w.by);if(d){d._tow=w;wkPull(w,d)}}};
-if(!CW_OFF){const _c=cwT;cwT=d=>{const c=_c(d);return d._tow?c._tw=c._tw||Object.assign({},c,{v:c.v*WKD.v}):c};
+if(!CW_OFF){const _c=cwT;cwT=d=>{const c=_c(d);return d._tow?Object.assign(Object.create(c),{v:c.v*WKD.v}):c};
  const _t=cwThink;cwThink=function(d){if(CW.W.length&&!d.ld&&d.e>=.35){const w=wkPick(d);if(w){d._j={t:'tow',w};return}}_t(d)};
  const _j=cwJob;cwJob=function(d,j,dt){if(j.t==='tow')wkTow(d,j,dt);else _j(d,j,dt)};
  const _s=cwStep;cwStep=function(dt){_s(dt);if(!CW.W.length)return;for(const w of CW.W)if(w.by){const d=CW.L.find(d=>d.id===w.by);if(!d||!d._j||d._j.w!==w){if(d)d._tow=null;w.by=0;w._tr=null}}wkPulls();for(const w of CW.W.slice())if(w.hm)wkMend(w,dt)};

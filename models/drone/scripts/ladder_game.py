@@ -27,9 +27,9 @@ def band(b, x, C, w, n):
 def out_(H, h): cy = sum(p[0] for p in H)/len(H); cz = sum(p[1] for p in H)/len(H); return [(y+(y-cy)/math.hypot(y-cy, z-cz)*h, z+(z-cz)/math.hypot(y-cy, z-cz)*h) for y, z in H]
 
 
-JN = 40; IN = 24; PIN = 1.15; SHIFT = dict(im=.15, pg=1.75)
+JN = 35; IN = 24; PIN = 1.15; SHIFT = dict(im=.15, pg=1.75)
 def body(k):
-    CUR[0] = k; LM[k] = []; b = dict(dw=lambda: dwl_b(0), pg=lambda: ingot(B(), 1.75, 0), im=lambda: imt_a(0), jy=lambda: jot_d(0), sa=lambda: sll_a(0))[k](); dz = SHIFT.get(k, 0)
+    CUR[0] = k; LM[k] = []; b = dict(dw=lambda: dwl_b(0), pg=lambda: ingot(B(), 1.75, 0), im=lambda: imt_a(0), jy=lambda: jot_e(0), sa=lambda: sll_a(0))[k](); dz = SHIFT.get(k, 0)
     for m in LM[k]: m[0] = m[0]+V((0, 0, dz))
     if k == 'im': TR['im'] = [[round(c/10, 4) for c in p] for p in loop([(.1, 3.35, .72), (1.95, .98, .74), (-1.95, .98, .74)], IN)[0]]
     return b
@@ -69,7 +69,7 @@ def jyrim(far=0):
 def tlink(): b = B(); b.hull([(s, u, h) for s in (-1, 1) for u in (-.2, .2) for h in (0, .1)], 'gun', 0); return b.hull([(s*x, u, h) for s in (-1, 1) for x, u, h in ((.95, -.1, .08), (.95, .1, .08), (.87, -.05, .22), (.87, .05, .22))], 'black', 0)
 
 
-RIMS = [(4.9, 1.75, 1), (3.3, .8, .95), (-3.3, .8, .95), (-4.9, 1.75, 1), (-1.15, .62, .77), (1.15, .62, .77)]
+RIMS = [(4.1, 1.75, 1), (2.6, .8, .95), (-2.6, .8, .95), (-4.1, 1.75, 1), (-.85, .62, .77), (.85, .62, .77)]
 def feet(b, k, lk=1):       # what moves, in rest
     def mirror(f):
         for s in (1, -1):
@@ -89,9 +89,9 @@ def feet(b, k, lk=1):       # what moves, in rest
     if k == 'pg': mirror(pg)
     if k == 'im' and lk: mirror(lambda: links(TR['im'], 2.5, .55))
     if k == 'jy':
-        if lk: mirror(lambda: links(TR['jy'], 2.85, .44))
+        if lk: mirror(lambda: links(TR['jy'], 3.3, .44))
         def rims():
-            t = B(); [put(t, jyrim(1-lk), q, (2.85, y, z)) for y, z, q in RIMS]; return t
+            t = B(); [put(t, jyrim(1-lk), q, (3.3, y, z)) for y, z, q in RIMS]; return t
         mirror(rims)
     if k == 'sa' and lk: at(b, sfront(), 0, (0, 6.6, 1.95)); [at(b, srear(), 90-90*s, (s*2.95, -3.0, 2.55)) for s in (1, -1)]
     return b

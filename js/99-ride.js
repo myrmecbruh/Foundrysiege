@@ -6,7 +6,7 @@
 const RIDE={rover:{f:2,z:.3,pu:.05,pd:.12,r:.07,b:.35,c:.6,w:.33,l:.3}/* on two legs, it leans into its run: 99-ladder.js */,
  imp:{f:2.7,z:.17,pu:.09,pd:.14,r:.1,b:1.1,c:.2,w:.25,l:.2},
  salam:{f:1.9,z:.2,pu:.13,pd:.11,r:.14,b:1.1,c:.28,w:.3,l:.5},
- journ:{f:1.6,z:.2,pu:.07,pd:.09,r:.08,b:.7,c:.4,w:.28,l:.4}/* high on rocker arms */,
+ journ:{f:1.6,z:.2,pu:.08,pd:.1,r:.07,b:.7,c:.4,w:.33,l:.32}/* high on rocker arms */,
  pig:{f:1.15,z:.3,pu:.06,pd:.075,r:.035,b:.35,c:.45,w:.37,l:.4},
  porter:{f:2,z:.22,pu:.1,pd:.11,r:.1,b:1,c:.35,w:.34,l:.42},
  ram:{f:1.05,z:.32,pu:.045,pd:.06,r:.03,b:.5,c:.4,w:.36,l:.55},

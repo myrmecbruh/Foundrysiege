@@ -4,7 +4,7 @@
 // Slot sizes [gospel] (user, Dec 28): a small one takes a module of 1 block, a medium one up to 4, a large one up to 8 (only the Golem has one). Every module may go on a drone if it fits, except input and output [gospel] (Dec 28).
 // BK_AT: the decks per kind, [right, forward, up, half its width in metres, the most blocks it takes]; the Imp and the Mule have none.
 // A frame's storage is what a drone has in its claws. One exception, Claude's: a gun keeps 20 rounds (d.mg), as many as the smallest frame holds.
-const BKS={small:1,medium:4,large:8},BK_AT={rover:[[0,-.095,.915,.19,BKS.small]],salam:[[0,-.24,.42,.175,BKS.small]],journ:[[0,.185,.567,.16,BKS.small],[0,-.185,.567,.16,BKS.small]],pig:[[0,-.095,.73,.27,BKS.medium]],
+const BKS={small:1,medium:4,large:8},BK_AT={rover:[[0,-.095,.915,.19,BKS.small]],salam:[[0,-.24,.42,.175,BKS.small]],journ:[[-.185,0,.567,.16,BKS.small],[.185,0,.567,.16,BKS.small]],pig:[[0,-.095,.73,.27,BKS.medium]],
  porter:[[0,-.29,.475,.27,BKS.medium]],ram:[[0,.01,.645,.27,BKS.medium],[0,-.455,.63,.175,BKS.small]],golem:[[0,0,.83,.37,BKS.large]],pilot:[[0,-.11,.705,.175,BKS.small]],overseer:[[0,-.075,.885,.27,BKS.medium]]};
 // s: how much of the deck's width it takes
 const BKM={repair:{s:.95},battery:{s:.95},beacon:{s:.8},gun:{s:1},relay:{s:.95},radar:{s:1},flame:{s:1},armor:{s:1},harm:{s:1}},BKW={gun:'am',flame:'resin'}/* what a weapon shoots; d.mg: how much of it is aboard */,BKN={bat:400,heal:5,plate:25,mag:20,near:17,seek:46}; // bat, heal, plate: as in 21-gaps.js

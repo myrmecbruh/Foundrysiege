@@ -11,7 +11,7 @@
 const TK_K={rover:{at:[],foot:1,wr:3}/* feet: lgFeet (99-ladder.js) makes the prints and the dust */,
  imp:{at:[[.25,-.2],[-.25,-.2]],w:.082,L:.66,k:.7,life:60,q:.1,wr:3,row:1},
  salam:{at:[[0,.66,.083,.82],[.295,-.3],[-.295,-.3]],w:.158,L:.96,k:.8,life:75,q:.24,wr:5},
- journ:{at:[[.285,-.33],[-.285,-.33]],w:.066,L:.53,k:.85,life:80,q:.24,wr:6,row:1},
+ journ:{at:[[.33,-.27],[-.33,-.27]],w:.066,L:.45,k:.85,life:80,q:.24,wr:6,row:1},
  pig:{at:[],foot:1,wr:8},
  porter:{at:[[.335,-.41],[-.335,-.41]],w:.12,L:.96,k:.9,life:85,q:.3,wr:6},
  ram:{at:[[.355,-.6],[-.355,-.6]],w:.149,L:1.196,k:1.1,life:140,q:.6,wr:12,row:1},
