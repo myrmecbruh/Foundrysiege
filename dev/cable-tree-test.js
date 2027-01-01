@@ -18,6 +18,8 @@ const srv=http.createServer((q,r)=>{let u=q.url.split('?')[0];if(u==='/')u='/ind
   // near the HQ: straight from it. Tile = 2 m, HQ 34 m, relay 12 m
   let a=put(10,0,dr);tick();ck('a frame near the HQ hangs on it, and works',src(a)?.hq&&a.npf>0,up(a).length);
   {const[s,l]=up(a)[0],C=[[0,0],[1,0],[0,1],[1,1]].map(([i,j])=>[(a.x+i)*S,(a.y+j)*S]).sort((p,q)=>Math.hypot(p[0]-s.p[0],p[1]-s.p[1])-Math.hypot(q[0]-s.p[0],q[1]-s.p[1]))[0];const e=cbEnd(l);ck('on its closest upper corner',Math.hypot(e[0]-C[0],e[2]-C[1])<.2&&Math.abs(e[1]-gY(e[0],e[2])-BH[a.t]-(a.up||0))<.01,e)}
+  {const l=up(a)[0],e=cbEnd(l[0],l[1]),q=[[1,1],[1,-1],[-1,1],[-1,-1]].map(([i,j])=>[hq.cx*S+i*HQ_PLUG[0],hq.cy*S+j*HQ_PLUG[1]]),d=c=>Math.hypot(c[0]-l[1].p[0],c[1]-l[1].p[1]),n=q.slice().sort((u,v)=>d(u)-d(v))[0];
+   ck('from the nearest corner of the Anvil',Math.abs(Math.hypot(e[0]-n[0],e[2]-n[1])-HQ_PLUG[3])<1e-6,e);ck('each side has its own corner',new Set([[1,1],[1,-1],[-1,1],[-1,-1]].map(([i,j])=>cbEnd({hq:1},{p:[hq.cx*S+i*20,hq.cy*S+j*20]}).map(v=>v.toFixed(1)).join())).size===4)}
   let p=put(12,0,[['store',SLAB]]),q=put(12,1,[]);tick();ck('no cable to what needs no power',!up(p).length&&!up(q).length&&!vmPower(p));
   let r=put(13,0,rl);tick();ck('a nearer relay takes it over',src(a)?.b===r&&up(r).some(l=>l[0].hq),[!!src(a)?.b]);cbTick();cbTick();
   const n0=CB.off.length;put(9,1,rl);tick();cbTick();ck('changing over drops no cable',CB.off.length===n0&&CB.on.size===pnLinks.length,[n0,CB.off.length]);pop();
