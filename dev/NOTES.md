@@ -2,6 +2,12 @@
 
 Artifact slug fc47b8e4-19d6-4bed-af27-534911be4e1f. Bump the version in index.html (welcome card) on every publish. Standing approval to republish.
 
+## v3.66: DO NOT TOUCH button (js/99-dnt.js)
+- User, Dec 30: "Add a DO NOT TOUCH button inside the Anvil, that ads 50 temporary threat for the next wave each time you press it", "real art". Jan 1: "Put the button on the ceiling. Console B, cage A, no pedestal", then "Button is good, add warning triangle on cage".
+- DNT.n waits beside Threat and is spent whole in suRaid(): bought with evBuy, counted in SU.out, so it is in the raid's announced and survived Threat. Never add it to threat(), the raid's T, a pot or the hoard.
+- The words are page text, shown only while you aim at it from within DNT.far; no letters on the model. [slop]: the guard opening by itself, sounds, the +50 beside the Threat number.
+- Model: models/dnt (README there). DNT_P in js/99-dnt-data.js says where the pieces sit. Test: node dev/dnt-test.js . [picture prefix]
+
 ## v3.63: liquid metal drips upwards
 - User, Dec 30: "Dropped liquid metal give me some options of it dripping upwards against gravity"; picked C, "Threads that snap", of four on Jan 1. The other three stay in models/liquid_metal/drip (drip.py a, b, d).
 - js/87-drip-data.js (loads late, about 0.9 MB as gzip) is a 4 s loop of 96 whole meshes, about 1,100 triangles each; lqFrame (js/87-liquid.js) picks the frame. Heaps share 8 moments, so at most 8 draw calls. Beyond LQD.D (45 m, half on phones, less with automatic quality) the still heap of v1.96 is drawn.
@@ -1615,7 +1621,7 @@ Picked by the user from old, current and touch-up side by side. models/welder/sc
 - ZP.red turns the Zapper's lights red (43-zapper.js). Test: node dev/visor-test.js . [picture prefix]
 - Not live: js/99-moods.js, looks for what enemies do (healing, dodging, retreating, pack, armour), shown to the user, who wants something changed. The shader in 34-enemies.js can already draw them (iE, FOE.e); nothing sets it. Pictures: dev/moods-shots.js, after adding the script to index.html.
 
-## v3.66: the module pole
+## v3.67: the module pole
 - [gospel] (user, Dec 30): a standalone pole of 1 x 1 m for one single-block module, for long power lines without dozens of relay frames, dragged out in a row. Look: "Pole a, but twice as tall, retain girth" (Jan 1), so the slot is 4 m up. [slop]: 2 rods and 1 iron plate, 80 health, one every 12 m (the relay's reach in the stats sheet), a relay goes up with it unless E, R or Rotate picks another module or none, at most 24 in one drag.
 - js/99-pole.js; its header explains the code. In the build menu under Frames. A pole is a frame (FR.mpole, mods) that stands in a lane like a belt (BELTY, LG), its x and y are halves of a tile. So BELTY[b.t] with b.mods is a pole: code about moving items asks BELTY[b.t]&&!b.mods, code about what stands in a lane just BELTY[b.t].
 - A drag that begins at a relay, on a pole or in a frame, carries its line on. Each pole stands as far along as the relay reaches and steps aside where something is in the way (plRow). Nothing is built before you let go; right-click or another tool cancels.

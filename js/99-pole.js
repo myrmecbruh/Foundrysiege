@@ -1,4 +1,4 @@
-// ---------- the module pole: a mast on 1 x 1 m that carries one single-block module (v3.66) ----------
+// ---------- the module pole: a mast on 1 x 1 m that carries one single-block module (v3.67) ----------
 // [gospel] (user, Dec 30): "a new item that is a 1 meter by 1 meter standalone pole that you can place a single block module on. This would allow for long power lines without having to build dozens of power relay frames one at a time. Perhaps these could be dragged. to automatically place many in a row."
 // [gospel] (user, Jan 1): "Pole a, but twice as tall, retain girth": look A, the slot 4 m up. Price, spacing and the choice of module while you place are Claude's [slop].
 // In the code it is a frame one slot wide and five high (FR.mpole) whose top slot alone can be used, and it stands on a lane like a belt (BELTY, LG), so x, y, fw, fh are halves of a tile.

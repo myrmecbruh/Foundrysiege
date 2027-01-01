@@ -289,3 +289,4 @@ html.ph #bar .tb{width:78px}html.ph #hold .tb{width:66px}html.ph #hold .bmi{widt
 @keyframes thq{from{transform:scaleY(1)}to{transform:scaleY(1.45) translateX(-2px)}}@media(prefers-reduced-motion:reduce){#thr.pent #tho{animation:none}}
 
 .gov{display:flex;gap:28px;margin:14px 0 18px}.gov b{display:block;font-size:34px;line-height:1.1;color:#ff8a7a;font-variant-numeric:tabular-nums}.gov div+div b{color:#fff}.gov span{font-size:13px;color:#9aa2ae}
+#dntl{position:fixed;left:50%;top:58%;transform:translateX(-50%);padding:5px 12px;border:2px solid #ffcf3a;border-radius:6px;background:#1a1d22e0;color:#ff5a4a;font-weight:700;font-size:16px;letter-spacing:.08em;white-space:nowrap;pointer-events:none;display:none}#dntl.on{display:block}#thr em#thn{flex:none;margin-right:7px;color:#ff5a4a;font-weight:700}#thr em#thn:empty{display:none}html.ph #thr.dnt span{display:none}
