@@ -23,11 +23,11 @@ const srv=http.createServer((q,r)=>{let u=q.url.split('?')[0];if(u==='/')u='/ind
   {P.x=p.cx*S+3;P.z=p.cy*S;pack={fe:9,rod:9,wire:9};for(let i=0;i<200&&(p.ghost||p.mods[0].ghost);i++){if(p.ghost)weld_(p,.05);else modWeld(p,.05)}function weld_(b,dt){window.weld(b,dt)}tick();ck('welds, then its relay, for its price',!p.ghost&&!p.mods[0].ghost&&pack.rod===9-2-1&&pack.fe===9-1&&pack.wire===9-3,pack)}
   ck('linked to the HQ',p.npf>0&&pnLinks.length===1);{const e=cbEnd(pnLinks[0][1].b===p?pnLinks[0][1]:pnLinks[0][0]);ck('the cable ends on the relay, 5 m up',Math.abs(e[1]-gY(e[0],e[2])-5)<.01,e[1])}
   // a line from that relay outwards
-  const L=go(at(20),at(74)),N=poles();ck('a drag from a relay goes on from it',N.length===L.length+1&&N.length>=5,[N.length,L]);
+  const L=go(at(20),at(74)),N=poles();ck('a drag from a relay goes on from it',N.length===L.length+1&&N.length===1+Math.ceil(54/RELAY_R),[N.length,L]);
   {const q=N.map(b=>[b.cx*S,b.cy*S]);let m=0;for(let i=1;i<q.length;i++)m=Math.max(m,Math.hypot(q[i][0]-q[i-1][0],q[i][1]-q[i-1][1]));ck('never further apart than the reach',m<=RELAY_R+1e-6&&m>RELAY_R-3,m);const z=at(74);ck('the last stands where you point',N.at(-1).lx===z[0]&&N.at(-1).ly===z[1])}
   N.forEach(weld);tick();ck('power runs down the line',N.every(b=>b.npf>0),N.map(b=>b.npf));ck('one cable from pole to pole',pnLinks.length===N.length,pnLinks.length);
   // something in the way
-  const mid=at(32);pop();{const[x,y]=mid;place('wall',x>>1,y>>1,0,true);now=at(20);const l=go(at(20),at(56));ck('steps round what is in the way',l.length>=4&&l.every(q=>!q[2])&&poles().length===l.length,l)}pop();
+  const mid=at(20+RELAY_R);pop();{const[x,y]=mid;place('wall',x>>1,y>>1,0,true);now=at(20);const l=go(at(20),at(56));ck('steps round what is in the way',l.length>=1+Math.ceil(36/RELAY_R)&&l.every(q=>!q[2])&&poles().length===l.length,l)}pop();
   ck('at a slant too',(()=>{const l=go(at(20,-3),at(50,3));const c=l.map(q=>plC(q));let m=0;for(let i=1;i<c.length;i++)m=Math.max(m,Math.hypot(c[i][0]-c[i-1][0],c[i][1]-c[i-1][1]));window.__l=[l,m];pop();return l.every(q=>!q[2])&&m<=RELAY_R+1e-6&&l.length<=5})(),window.__l);
   // modules
   go(at(20));p=poles()[0];const sl=[[0,0,4]];ck('taken is taken',modFit(p,'beacon',sl,-1)==='This pole is taken');p.mods=[];frameCalc(p);

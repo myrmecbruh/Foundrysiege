@@ -1,7 +1,7 @@
 // ---------- uses for the region parts (v2.44, relays v2.52) [slop: the uses named on the production page, all amounts] ----------
 // A heavy motor, a processor or a power cell is fitted into a module that stands already: click the machine, press its button. m.up = 1 on the module: saved with it,
 // handed back when it is taken out or the module is disassembled, lost when the module is destroyed; blueprints don't carry it. The ember core is fuel: gencore in 19-frames.js.
-const UPG={drill:{i:'servo',x:2,t:'twice the speed'},press:{i:'servo',x:2,t:'twice the speed'},drawer:{i:'servo',x:2,t:'twice the speed'},arm:{i:'proc',x:2,t:'twice the speed'},gun:{i:'proc',t:'reach 40 m'},battery:{i:'cell',bat:2,t:'1200 MJ'},relay:{i:'cell',t:'reach 24 m'}};
+const UPG={drill:{i:'servo',x:2,t:'twice the speed'},press:{i:'servo',x:2,t:'twice the speed'},drawer:{i:'servo',x:2,t:'twice the speed'},arm:{i:'proc',x:2,t:'twice the speed'},gun:{i:'proc',t:'reach 40 m'},battery:{i:'cell',bat:2,t:'1200 MJ'},relay:{i:'cell',t:'reach 48 m'}};
 {const w={servo:'heavy motor',proc:'processor',cell:'power cell'};for(const k in UPG)MOD[k].d+=` A ${w[UPG[k].i]} fitted into it later, once a Lab has researched it: ${UPG[k].t}.`;
  const _c=frameCalc;frameCalc=function(b){_c(b);for(const m of b.fx.work)if(m.up&&UPG[m.k]&&UPG[m.k].x)m.mult=(m.mult||1)*UPG[m.k].x;
   for(const m of b.mods)if(m.up&&m.k==='battery'&&!m.ghost&&!m.ko)b.fx.bat+=UPG.battery.bat};
