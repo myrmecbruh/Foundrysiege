@@ -238,6 +238,27 @@ def jot_d(load):       # the user's pick (Jan 1): "A but Lighter like mars rover
     both(b, side); return b
 
 
+def jot_e(load):       # his change to it (Jan 1): "Rotate body so the two slots are side-by-side with face in front like the Twinbot in Desynced": the same thin body crosswise on two shorter treads, a claw at each of its corners, its two eyes on a short neck in the middle of the front
+    b = B(); z = 4.75; L = 5.0; X = 3.3; u = B(); S0 = [(-L, z, .95, .35, .3, 3.4), (-L+.35, z, 1.45, .6, .5, 3.8), (-2.6, z, 1.6, .66, .55, 4), (2.6, z, 1.6, .66, .55, 4), (L-.35, z, 1.45, .6, .5, 3.8), (L, z, .95, .35, .3, 3.4)]
+    _, S = shell_(u, S0, (-3.55, 3.55)); [hoop(u, near_(S, y), .1, .07) for y in (-3.6, 0, 3.6)]; at(b, u, 90)
+    for i, s in enumerate((-1, 1)): u = B(); slot(u, 0, z+.92, i, load, 1.6); at(b, u, 0, (s*1.85, 0, 0))
+    for i, (s, q) in enumerate(((1, 1), (-1, 1), (1, -1), (-1, -1))): port(b, (s*4.25, q*.86, z+.44), (s*.22, q*.5, .84), .62, i, load)
+    lampb(b, (0, -1.6, z), (0, -1, 0))
+    b.hull([(s*x, y, h) for s in (-1, 1) for x, y, h in ((.95, 1.2, z-.45), (.95, 1.2, z+.45), (.7, 2.15, z-.3), (.7, 2.15, z+.3))], 'steel', .1); horn(b, [(0, 1.8, z+.1), (0, 2.45, z+.35), (0, 2.5, z+1.0)], (.5, .5), (.38, .38), 'steel_e', (1, 0, 0)); b.lathe([(z+.85, .3, 'gun'), (z+.9, .46, 'copper_e'), (z+1.12, .46, 'copper_e'), (z+1.16, .2, 'gun')], ax='z', c=(0, 2.5, 0), seg=24)       # a nose, a neck
+    b.hull([(s*x, y, h) for s in (-1, 1) for x, y, h in ((1.12, 2.1, z+1.15), (1.12, 2.95, z+1.15), (1.12, 2.95, z+1.98), (1.02, 2.1, z+2.05))], 'steel', .1); b.box(-.45, .45, 2.15, 2.8, z+2.0, z+2.14, 'green', .05); [b.lathe([(2.9, .33, 'steel_e'), (3.22, .33, 'steel_e'), (3.22, .25, 'black'), (3.05, .23, 'eye'), (3.07, .02, 'eye')], ax='y', c=(s*.55, 0, z+1.57), seg=28) for s in (-1, 1)]
+
+    def side(t):
+        C = JTC; band(t, X, C, .44, 46)
+        for y, h, r in C: rim(t, X, y, h, r-.05, .3)
+        for y in (-.85, .85): rim(t, X, y, .62, .56, .26, 5)
+        rod = lambda *P: horn(t, P, (.24, .34), (.2, .28), 'steel', (1, 0, 0)); o = X+.45
+        for q in (1, -1): rod((o-.02, q*4.1, 1.75), (o, q*2.6, .85), (o, q*1.5, 1.2), (o, 0, 1.25)); horn(t, [(2.1, q*.15, 3.75), (2.6, q*1.1, 3.55), (X, q*2.2, 2.9), (o-.05, q*2.35, .95)], (.36, .5), (.24, .34), 'steel', (1, 0, 0)); joint_(t, (X, q*2.15, 2.92), .34, .26); horn(t, [(X, q*2.3, 2.85), (X, q*3.35, 2.95), (X, q*4.4, 2.78), (X, q*5.1, 2.1)], (.85, .08), (.85, .08), 'green')
+        for y in (-.85, .85): t.rod((o-.05, y, 1.2), (o-.05, y, .62), .1, 'steel_e', 12)
+        t.rod((1.9, 0, z-.4), (1.9, 0, 3.75), .34, 'steel_e', 20); t.lathe([(1.25, .3, 'gun'), (1.35, .48, 'steel_e'), (2.25, .48, 'steel'), (2.4, .4, 'green'), (2.47, .15, 'gun')], ax='x', c=(0, 0, 3.75), seg=32); pipe(t, [(1.5, .9, z-.3), (2.2, 1.1, 4.0), (2.7, 1.7, 3.5), (3.1, 2.3, 2.4)], .07)
+    both(b, side); return b
+
+
+JTC = [(4.1, 1.75, .78), (2.6, .8, .74), (-2.6, .8, .74), (-4.1, 1.75, .78)]
 def jot_b(load):       # two equal halves joined at a hinge, each with its own pair of treads, a module and two claws: it bends through corners
     b = B(); z = 3.5
 
