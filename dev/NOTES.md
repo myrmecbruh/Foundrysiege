@@ -1495,3 +1495,8 @@ Picked by the user from old, current and touch-up side by side. models/welder/sc
 ## v3.48: game over
 - [gospel]: the run ends when the Anvil falls, final Threat is the score, the save is deleted (Dec 28); no leaderboard or list of best runs, too early (Dec 31). lose() in js/05-sim.js, svDrop() in js/78-save.js (only the save of this same world, never a guest's own). [slop]: the card, a warning at 40% (js/29-needs.js).
 - Test: node dev/gameover-test.js . [picture].
+
+## v3.49: the user's enemy sheets
+- User (Dec 31): "put this into a spreadsheet that I can modify on my own that the game draws from." balance/enemy_traits.csv (a row per trait, a column per effect, every column works for every trait) and balance/enemy_rules.csv. js/84-enemy-sheet.js reads them at every start, checks each cell and keeps the built-in number for a bad one; the welcome card names it (#esbad).
+- RULE: the numbers in balance/ are the user's. Never overwrite them. A new trait needs its row in the CSV and in the copy in 84-enemy-sheet.js, an entry in evHas and one in EV_PR (85-evolve.js).
+- The numbers equal v3.48 (4,000 random designs compared, speed and reach within 0.04 %). If a test about balance fails, look first whether the user changed a number. Test: node dev/sheet-test.js .

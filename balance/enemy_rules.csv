@@ -1,0 +1,23 @@
+Setting,Value,Unit,What it does
+Walking speed,5.3,m/s,Before legs and size
+Flying speed,4.6,m/s,Before wings and size
+Size price growth,1.35,power,How fast every price rises with size
+Behaviour price growth,0.7,power,The same for packs; avoiding; hunting and dodging. Lower is cheaper on big ones
+Giant size,3.4,x a crawler,Beyond this size prices rise even faster
+Giant extra price,0.4,power,How much faster
+Cheapest enemy,0.3,Threat,No enemy costs less than this
+Results fade by half,15,minutes,How long fabricators remember what worked
+Experiments,25,%,Share of a raid's Threat spent on trying new things
+Designs in a raid,6,designs,Shared by all fabricators that raid
+Dearest design,40,%,Most of its share a fabricator may spend on one enemy
+Change chance,30,%,Chance that a trait changes in a new design
+Change size,14,%,How big such a change usually is
+Saving chance,20,%,Chance after a raid to start saving for a giant
+Saving starts after,3,raids,
+Giant price at least,2.2,raid shares,
+Giant price at most,4,raid shares,
+Dodge length,0.28,seconds,
+Dodge speed,8,m/s,For a small crawler
+Dodge reaction,0.14,seconds,Lower sees shots sooner
+Dodge rest,2.1,seconds,Pause between two dodges at no strength
+Dodge rest saved,1.4,seconds,Taken off that pause at full strength
