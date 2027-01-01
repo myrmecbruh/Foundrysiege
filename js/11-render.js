@@ -78,7 +78,7 @@ function minimap(){if(!grid)return;const k=2,ox=Math.round(144-P.x/S*k),oy=Math.
  for(let y=Math.floor(-oy/k/CS);y*CS*k<192-oy;y++)for(let x=Math.floor(-ox/k/CS);x*CS*k<288-ox;x++){const c=chunks.get(chK(x,y));if(c&&c.cv)mc.drawImage(c.cv,x*CS*k,y*CS*k,CS*k,CS*k)}
  if(PL.on)mc.drawImage(plMap(),-FM*k,-FM*k);
  mc.fillStyle='#00000030';mc.fillRect(-ox,-oy,288,192);
- for(const b of blds){mc.fillStyle=b===hq?'#f2b33d':b.t==='pipe'?'#5aa9d6':BELTY[b.t]?'#8b95a3':b.t==='wall'?'#c9c5bd':b.mods&&b.mods.some(m=>isTur(m)&&!m.ghost)?'#7fe07a':b.ghost?'#5fa8ff80':'#5fa8ff';mc.fillRect(b.x*k,b.y*k,b.fw*k,b.fh*k)}
+ for(const b of blds){mc.fillStyle=b===hq?'#f2b33d':b.t==='pipe'?'#5aa9d6':BELTY[b.t]&&!b.mods?'#8b95a3':b.t==='wall'?'#c9c5bd':b.mods&&b.mods.some(m=>isTur(m)&&!m.ghost)?'#7fe07a':b.ghost?'#5fa8ff80':'#5fa8ff';mc.fillRect(b.x*k,b.y*k,b.fw*k,b.fh*k)}
  mc.fillStyle='#7a2a1a';for(const w of new Set(wrecks.values()))mc.fillRect(w.x*k,w.y*k,w.fw*k,w.fh*k);
  for(const n of nodes){const o=ore.get(n[1]*W+n[0]);if(!o)continue;mc.fillStyle=o.t==='coal'?'#000':IT[o.t].c;mc.beginPath();mc.arc((n[0]+.5)*k,(n[1]+.5)*k,3.5,0,7);mc.fill();mc.strokeStyle='#fffa';mc.lineWidth=1;mc.stroke()}
  mc.fillStyle='#c25cff';for(const n of nests){mc.beginPath();mc.arc(n.cx*k,n.cy*k,5,0,7);mc.fill()}

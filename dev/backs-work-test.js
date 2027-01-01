@@ -19,8 +19,9 @@ window.lookF=d=>{d._y=undefined;const g=eye()[1],t=gY(d.x,d.z)+.65;P.yaw=Math.at
   // own work from a storage; an output comes first
   reset();const SL=[[0,0,0],[1,0,0],[0,1,0],[1,1,0]],box=fr('fr1',8,-3,[['store',SL]]);box.st={fe:9};const gh=place('fr1',Math.floor(hq.cx)+14,Math.floor(hq.cy)-3,0,true);gh.ghost=1;gh.cost={fe:3};gh.paid=0;gh.wp=0;const w=free('pig',5,-6,[]);let src=0;run(60,()=>{if(w._j&&w._j.src===box)src=1;return gh.got&&gh.got.fe>=3});o.store=[src,gh.got,box.st.fe];
   const port=fr('fr1',8,4,[['store',SL.map(v=>[v[0],v[1],1])],['out',[[1,0,0]],0]]);port.st={cu:30};o.ports=[cwFree(port,'cu')];port._ot=time;o.ports.push(cwFree(port,'cu'));
-  // press on its own work: a ghost wants gears, there is only iron. It is pressed on the way
-  reset();gh.dead=1;blds=blds.filter(b=>b!==gh);const g2=place('fr1',Math.floor(hq.cx)+22,Math.floor(hq.cy)-6,0,true);g2.ghost=1;g2.cost={gear:1,rod:2};g2.paid=0;g2.wp=0;box.st={};inv.fe=6;const p1=free('pig',6,-6,['press']);let drove=0;run(90,()=>{if(p1.ld&&p1.ld.q&&p1.v>1)drove=1;return g2.got&&g2.got.gear>=1&&g2.got.rod>=2});o.press=[g2.got,inv.fe,drove];
+  // press on its own work: a ghost wants gears, there is only iron. It is pressed on the way.
+  // One order [gospel]: the HQ's bench and the press never make the same part, so 3 iron go and nothing is left over
+  wbQ=[];wbP=-1;reset();gh.dead=1;blds=blds.filter(b=>b!==gh);const g2=place('fr1',Math.floor(hq.cx)+22,Math.floor(hq.cy)-6,0,true);g2.ghost=1;g2.cost={gear:1,rod:2};g2.paid=0;g2.wp=0;box.st={};inv.fe=6;const p1=free('pig',6,-6,['press']);let drove=0;run(90,()=>{if(p1.ld&&p1.ld.q&&p1.v>1)drove=1;return g2.got&&g2.got.gear>=1&&g2.got.rod>=2});o.press=[g2.got,inv.fe,drove];
   g2.dead=1;blds=blds.filter(b=>b!==g2);
   // drawer and charger on a route
   reset();inv.cu=4;const d1=free('pig',6,-6,['drawer']);d1.ord={m:'route',a:hq,b:box,k:'cu'};run(90,()=>box.st.wire>=4);o.draw=[{...box.st},inv.cu];reset();box.st={};inv.cell=2;const c1=free('pig',6,-6,['charg']);c1.ord={m:'route',a:hq,b:box,k:'cell'};run(120,()=>box.st.celc>=2);o.charg=[{...box.st},inv.cell];
