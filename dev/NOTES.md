@@ -1601,7 +1601,15 @@ Picked by the user from old, current and touch-up side by side. models/welder/sc
 - Healing [gospel] (card, Jan 1: "Themselves and others"): gene 23, heal; js/99-heal.js. Row "Healing" in the traits sheet, five "Healing" rows in the rules sheet, which need their limits in ES.S (84-enemy-sheet.js) or the sheet fails to load. One on its way home that is well again turns round.
 - Test: node dev/hunt-test.js . Without ?built, which turns the drones off.
 
-## v3.64: the combat visor drops over your eyes
+## Power connectors on the Anvil's corners (v3.64)
+- [gospel] (user, Dec 28): "power connectors on each corner of Anvil"; picked look A, the insulator post (Jan 1): "but only extends up when connected, otherwise retracts inside"; no lids, its own cap plugs the hole (card, Jan 1). [slop]: speed (1.1 s), the door sound.
+- js/83-hqplug.js draws base and post on the four corners (one mesh set, mirrored) and moves HPL.t (0 sunk, 1 up). A loaded game starts with the right ones up. Looks only, nothing saved or synced: every player works it out from the cables.
+- js/82-cables.js: a cable of the HQ starts at the corner on the side it goes to (hqCorner), at one of eight sockets (hqPlug), and rides up with the post. HQ_PLUG holds the places. Reach is still measured from the middle of the HQ.
+- The post sinks into the solid end blocks of the hull, not into the bay. In the opening they are down (mshAnvil).
+- Model and bake: models/hqplug. anvil_live.py there rebuilds the Anvil in Blender as the game draws it.
+- Test: node dev/cable-tree-test.js . [picture prefix] (pictures 5 to 7).
+
+## v3.65: the combat visor drops over your eyes
 - [gospel] (user, Jan 1): "combat visor drops on automatically when engaging enemies in combat, with visuals (glass dropping down over eyes, red lights on zapper)"; look A, drop plate, picked on a card. [slop]: it comes with the Rangefinder; what counts as a fight; the sounds (old ones, faster).
 - js/99-visor.js, its header explains it. Nine pictures tx/visor1-9.webp, drawn on their own canvas #vis between the world and the HUD, only when something changes. models/visor: visor.py (kit), looks.py (A, B and C), frames.sh. The lip rests on the toolbar (vsLip).
 - ZP.red turns the Zapper's lights red (43-zapper.js). Test: node dev/visor-test.js . [picture prefix]

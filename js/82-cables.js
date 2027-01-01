@@ -10,10 +10,16 @@ let cbId=0;const cbIds=new WeakMap(),cbB=b=>{let i=cbIds.get(b);if(!i)cbIds.set(
 const cbKey=n=>n.hq?'hq':cbB(n.b)+':'+(n.leaf?'top':n.m.vx[0].join()),cbLive=n=>n.hq?!!hq&&!hq.dead:n.leaf?pwLeaf(n.b)||!n.b.dead&&n.b.mods.some(m=>m.k==='relay'&&!m.ghost&&!m.ko)/* it got a relay of its own: the cable moves there, it doesn't tear */:!n.b.dead&&!n.m.ko&&!n.m.ghost&&n.b.mods.includes(n.m);
 const cbPow=n=>n.hq||!n.b.dead&&n.b.npf>0;
 // where a cable plugs in
-const cbEnd=n=>[n.p[0],(n.hq?6.8:n.leaf?n.y:n.y+.5+(n.relay?.9*puE(puP(n.b,n.m),0,1):0))+gY(n.p[0],n.p[1]),n.p[1]];
-function cbMake(A,B){const a=cbEnd(A),b=cbEnd(B),d=Math.hypot(b[0]-a[0],b[1]-a[1],b[2]-a[2]),n=Math.max(5,Math.min(46,Math.round(d/.7))),sag=Math.max(.034*d,Math.min(.06*d,Math.min(a[1]-gY(a[0],a[2]),b[1]-gY(b[0],b[2]))-2.3)),p=[],o=[];
+// the Anvil has a connector on each corner of its roof (models/hqplug): HQ_PLUG = [metres from its middle along x and z, height of the sockets, how far out they sit]. A cable takes the corner on the side it goes to, and the socket that looks that way, one of eight
+const HQ_PLUG=[5.1,2.68,7.175,.23];
+const hqCorner=(x,z)=>(x<hq.cx*S?2:0)+(z<hq.cy*S?1:0);
+// up = as if the post were up already; it sinks into the roof while no cable hangs on it (83-hqplug.js), and a new cable rides up with it
+function hqPlug(x,z,up){const i=hqCorner(x,z),px=hq.cx*S+(i>1?-1:1)*HQ_PLUG[0],pz=hq.cy*S+(i&1?-1:1)*HQ_PLUG[1],a=(Math.floor(Math.atan2(z-pz,x-px)/(PI/4))+.5)*PI/4;return[px+Math.cos(a)*HQ_PLUG[3],Math.max(6.3,HQ_PLUG[2]-(up?0:hplSink(i)))+gY(hq.cx*S,hq.cy*S),pz+Math.sin(a)*HQ_PLUG[3]]}
+// o = what the other end hangs on
+const cbEnd=(n,o,up)=>n.hq?hqPlug(o.p[0],o.p[1],up):[n.p[0],(n.leaf?n.y:n.y+.5+(n.relay?.9*puE(puP(n.b,n.m),0,1):0))+gY(n.p[0],n.p[1]),n.p[1]];
+function cbMake(A,B){const a=cbEnd(A,B),b=cbEnd(B,A),d0=cbEnd(A,B,1),d1=cbEnd(B,A,1),D=Math.hypot(d1[0]-d0[0],d1[1]-d0[1],d1[2]-d0[2]),d=Math.hypot(b[0]-a[0],b[1]-a[1],b[2]-a[2]),n=Math.max(5,Math.min(46,Math.round(d/.7))),sag=Math.max(.034*d,Math.min(.06*d,Math.min(a[1]-gY(a[0],a[2]),b[1]-gY(b[0],b[2]))-2.3)),p=[],o=[];
  for(let i=0;i<=n;i++){const t=i/n,q=[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t-4*sag*t*(1-t),a[2]+(b[2]-a[2])*t];p.push(q);o.push(q.slice())}
- const c={A,B,n,p,o,l:d*(1+8/3*(sag/d)**2)/n,fa:0,fb:0,ja:0,jb:0,t:0,arc:0,far:false};for(let i=0;i<40;i++)cbStep(c,null);for(let i=0;i<=n;i++)o[i]=p[i].slice();return c}
+ const c={A,B,n,p,o,l:D*(1+8/3*(sag/d)**2)/n,fa:0,fb:0,ja:0,jb:0,t:0,arc:0,far:false};for(let i=0;i<40;i++)cbStep(c,null);for(let i=0;i<=n;i++)o[i]=p[i].slice();return c}
 // the gust at a place, 0..1: the plants' own formula
 const cbGust=(x,z)=>(Math.sin(time*1.3*Math.max(GRS.gust,.2)/3+x*.45+z*.3)*.5+.5)*.7+.3*Math.sin(time*3.7+x*.2); // a hose is stiffer than a stalk: the quick part comes in longer waves
 // things that push: [x, y0, y1, z, radius, vx, vz]
@@ -56,7 +62,7 @@ function cbTick(){const dt=Math.max(0,Math.min(.1,time-CB.t));CB.t=time;CB.dt=Ma
  CB.acc=Math.min(.05,CB.acc+dt);let ns=0;while(CB.acc>=CB_STEP){CB.acc-=CB_STEP;ns++}const push=cbPushers();CB.pv=[P.x,P.z];for(const e of enemies){(e.cbv??=[0,0])[0]=e.vx??e.x*S;e.cbv[1]=e.vz??e.y*S}
  const each=c=>{const m=c.p[c.n>>1],a=c.p[0],b=c.p[c.n],nr=q=>(q[0]-P.x)**2+(q[2]-P.z)**2<CB_NEAR**2;if(!nr(m)&&!nr(a)&&!nr(b)&&c.t<CB_LIFE-1)return;
   // the plugs shake with the machine they sit on
-  for(const[i,N,k]of[[0,c.A,'ja'],[c.n,c.B,'jb']])if(!(i?c.fb:c.fa)){const e=cbEnd(N),j=c[k];if(j>.01){for(let q=0;q<3;q++)e[q]+=zhV(.18)*j;c[k]*=Math.exp(-dt*9)}for(let q=0;q<3;q++)c.p[i][q]=c.o[i][q]=e[q]}
+  for(const[i,N,k]of[[0,c.A,'ja'],[c.n,c.B,'jb']])if(!(i?c.fb:c.fa)){const e=cbEnd(N,i?c.A:c.B),j=c[k];if(j>.01){for(let q=0;q<3;q++)e[q]+=zhV(.18)*j;c[k]*=Math.exp(-dt*9)}for(let q=0;q<3;q++)c.p[i][q]=c.o[i][q]=e[q]}
   const x0=Math.min(a[0],b[0],m[0])-4,x1=Math.max(a[0],b[0],m[0])+4,z0=Math.min(a[2],b[2],m[2])-4,z1=Math.max(a[2],b[2],m[2])+4,pu=push.filter(u=>u[0]>x0&&u[0]<x1&&u[3]>z0&&u[3]<z1);for(let i=0;i<ns;i++)cbStep(c,pu)};
  for(const c of CB.on.values())each(c);
  for(const c of CB.off){each(c);if(c.arc>0){c.arc-=dt;const live=!c.fa&&cbPow(c.A)||!c.fb&&cbPow(c.B);if(!live&&c.t>.6)c.arc=0;else if(Math.random()<dt*(.5+c.arc*.65)){const e=c.fa&&(!c.fb||Math.random()<.5)?0:c.n,q=c.p[e];cbSpark(q,.25+zhR()*.5);for(let j=0;j<4;j++){const o=c.o[e?e-j:j];o[0]-=zhV(.07);o[1]-=zhR()*.07;o[2]-=zhV(.07)}}}}}
