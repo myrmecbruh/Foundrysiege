@@ -1578,7 +1578,7 @@ Picked by the user from old, current and touch-up side by side. models/welder/sc
 
 ## v3.60: drone wrecks
 - User (Dec 31): "What happens when drones die? I think i want them to be fixable wrecks like frames"; card (Jan 1): "Tow it home first: another drone drags the wreck to the Anvil, where it is repaired for half its parts. Slower, but you never go out yourself." Everything else is [slop] and listed at the top of js/99-drone-wrecks.js.
-- CW.W is the list of wrecks. A dead drone goes there from cwStep through cwWreck (99-crew.js). Job 'tow' (wkTow) in cwJob; d._tow = the wreck on its hose, cwT then gives half the speed. wkPull lets the wreck follow the crumbs of its tower's way. wkMend repairs beside the HQ.
+- CW.W is the list of wrecks. A dead drone goes there from cwStep through cwWreck (99-crew.js). Job 'tow' (wkTow) in cwJob; d._tow = the wreck on its hose, cwT then gives the pace of its team: P/(P+W) by size (wkSize, the blocks of the decks), [gospel] (user, Jan 1): "speed should be affected by relative size (slot size?) and several can team up if available". w.by leads, w.hs help (wkHelp, wkSide), three at most. wkPull lets the wreck follow the crumbs of its tower's way. wkMend repairs beside the HQ.
 - Drawing: a wreck is drawn by its kind's own CW_DR as a drone without charge; while that runs, txPut is swapped for one that puts soot on everything (lampS 10 and up, the shader's damage). cwRide tilts it. A NEW KIND needs nothing, except by (and cart) in its table, for the length of the hose.
 - The claw that pulls: cwTowAt picks the mount that looks most at the wreck; t3Claws and lgTail send that one there.
 - Saved as SV_W.cww; co-op NT_W.cww (wkNet): while towed only the place where it began is sent, the guest drags it along itself.
