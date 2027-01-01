@@ -1543,3 +1543,9 @@ Picked by the user from old, current and touch-up side by side. models/welder/sc
 
 ## v3.56: the mouse cursor
 - [gospel] (user, Jan 1): the armour arrow "as a hologram", always blue. style.css `--cu` (at rest) and `--cd` (dragging: backpack, big map, sliders); use these two for any new cursor. Hotspot 2 1. Overhead mode still hides it. Sources: models/cursor.
+
+## v3.57: the Tinker
+- Legs [gospel] (user, Jan 1, picker `tnl`): "Option B but lose the decorative arms on the ring". Built in the Droneworks from tier 3. Claws and legs were turned apart so that they don't cross ([slop], shown to the user).
+- js/99-tier3.js: T3[k].legs is the leg plan (T3_L Golem, T3_LT Tinker: links, feet, step, print); t3Feet and t3Leg take it. The Tinker has a third link (e) and steps with crosswise pairs. Its ring turns while the module under it works. Data js/99-tier3c-data.js, pictures tx/tier3v_*, letter V of run_all.py (1024 px).
+- "Works 3 times faster": CWT.tinker.x, used by cwX in frameUpd (stand-in frames, b.dr), bkHeal and bkGun. On its one-block deck only the Mender gains from it today (15 health a second).
+- Shadows of the Golem and Tinker (tx/fx_shade_*): the dark dots of their feet were painted out after the bake, because the feet move and the picture does not. Do it again after a new bake.

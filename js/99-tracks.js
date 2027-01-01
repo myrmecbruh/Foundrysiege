@@ -18,7 +18,8 @@ const TK_K={rover:{at:[[.485,-.47],[-.485,-.47]],w:.133,L:1.058,k:.85,life:75,q:
  mule:{at:[[.275,-.645],[-.275,-.645]],w:.06,L:.48,k:.7,life:60,q:.16,wr:4},
  golem:{at:[],foot:1,wr:3}, // six feet: t3Feet (99-tier3.js) makes the prints and the dust where each comes down
  pilot:{at:[[.38,-.54],[-.38,-.54]],w:.167,L:1.33,k:.55,life:65,q:.22,wr:4},
- overseer:{at:[[.485,-.6],[-.485,-.6]],w:.083,L:.66,k:.9,life:85,q:.35,wr:6}};
+ overseer:{at:[[.485,-.6],[-.485,-.6]],w:.083,L:.66,k:.9,life:85,q:.35,wr:6},
+ tinker:{at:[],foot:1,wr:2}};
 const TK={N:SMALL?4096:8192,F:12,a:null,n:0,lo:1e9,hi:-1,P:null,u:{},far:75,hq:null,last:0,bad:0};
 function tkInit(){TK.a=new Float32Array(TK.N*TK.F);const VS=`#version 300 es
 precision highp float;layout(location=0)in vec2 aQ;layout(location=1)in vec4 iA;layout(location=2)in vec4 iB;layout(location=3)in vec4 iC;uniform mat4 uVP;${LIFT_GLSL}uniform float uT;uniform vec3 uCam;out vec2 vU;out float vF;flat out vec3 vR;
