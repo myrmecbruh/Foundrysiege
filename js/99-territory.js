@@ -71,7 +71,7 @@ function trGo(e,x,y,dt){if(!EN[e.t].fly&&!((e.bl=e.bl||0)>5)){const a=Math.atan2
   if(!free(a)){e.sd=e.sd||(e.ph%2<1?1:-1);e.bl+=dt;for(const k of[.6,1.2,1.8,2.4,-.6,-1.2,-1.8]){const q=a+k*e.sd;if(free(q))return moveTo(e,e.x+Math.cos(q)*2,e.y+Math.sin(q)*2,dt)}}else e.bl=Math.max(0,e.bl-dt*.3)}
  else if(e.bl>5&&(e.bl+=dt)>8)e.bl=0;moveTo(e,x,y,dt)}
 // raiders still far from the plateau: machines within 40 tiles first, then on to the HQ
-function trMarch(e,dt){if(P.dead<=0&&Math.hypot(P.x/S-e.x,P.z/S-e.y)<foeSee(e))return false;if((e.rt=(e.rt||0)-dt)<=0||e.mt&&e.mt.dead){e.rt=1+Math.random();e.mt=null;let bd=40;for(const b of blds){if(b.dead||b.ghost||b===hq)continue;const d=Math.hypot(b.cx-e.x,b.cy-e.y);if(d<bd){bd=d;e.mt=b}}}
+function trMarch(e,dt){if(e.cw)return false;if(P.dead<=0&&Math.hypot(P.x/S-e.x,P.z/S-e.y)<foeSee(e))return false;if((e.rt=(e.rt||0)-dt)<=0||e.mt&&e.mt.dead){e.rt=1+Math.random();e.mt=null;let bd=40;for(const b of blds){if(b.dead||b.ghost||b===hq)continue;const d=Math.hypot(b.cx-e.x,b.cy-e.y);if(d<bd){bd=d;e.mt=b}}}
  if(e.hit>0)e.hit-=dt;if(e.burn>0){e.burn-=dt;e.bt=(e.bt||0)+dt;if(e.bt>=.5){e.bt-=.5;fltHurt(e,TUR.flame.burn*.5,'burn');if(e.dead)return true}}
  if(e.mt){const q=rectD(e,e.mt);if(q[2]<.45+EN[e.t].r)bite(e,e.mt,dt);else trGo(e,q[0],q[1],dt)}else trGo(e,hq.cx,hq.cy,dt);return true}
 {const _e=updEnemy;updEnemy=function(e,dt){if(e.gd!==2)return!e.gd&&PL.on&&!EN[e.t].fly&&fI(Math.floor(e.x),Math.floor(e.y))<0&&trMarch(e,dt)?undefined:_e(e,dt);if(e.hit>0)e.hit-=dt;const s=EN[e.t],on=(x,y)=>Math.hypot(x-e.hx,y-e.hy)<e.hr+3;

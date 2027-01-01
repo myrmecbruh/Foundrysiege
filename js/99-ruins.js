@@ -48,7 +48,7 @@ function ruOpen(m){const c=ruLoot(m);if(CW_OFF&&!ruRoom(c)){RU.p[m.key]=.98;ruSa
  const hp=ruAt(m,RUH[m.ru]),pile={cx:hp[0]/S,cy:hp[2]/S};for(const k of Object.keys(c).sort((a,b)=>!!(RUI[b]||ART[b])-!!(RUI[a]||ART[a]))){partsBack(k,c[k],pile);if(k in RU.n)RU.n[k]++;if(ART[k]){RU.giv[k]=1;LB.out[k]=(LB.out[k]||0)+c[k];lbSend('out',k)}}if(ruPod(m.ru)){LB.pod=1;lbSend('pod')}RU.got[m.key]=1;ruSee(m);delete RU.p[m.key];const K=RUK[m.ru];RU.thr+=K.thr;if(K.thr)thCalc();snd('z_ore');snd('p_item',{rate:.7});const at=ruAt(m,RUH[m.ru]);burst(at[0]/S,at[2]/S,1.4,14,'built',4);
  const top=Object.keys(c)[0],got=Object.keys(c).map(k=>c[k]+' '+ic(k)+' '+IT[k].n).join(', ');const a=Object.keys(c).find(k=>ART[k]);toast('Found '+got+(RUI[top]?'. A part the Hammer lost: take it to where it crashed':'')+(a?'. Bring the '+IT[a].n.toLowerCase()+' to a Lab':'')+(K.thr?'. +1 Threat':''))}
 function ruSee(m){if(!RU.seen[m.key])RU.seen[m.key]=[m.ru,Math.round(m.parts[0][1]),Math.round(m.parts[0][2])]}
-{const _f=fire;fire=function(){const q=started&&!over&&!(P.dead>0)&&tool==='gun'?ruAim(RU.reach+(P.y>1?2:0)):null;if(!q||enemies.some(e=>{const t=raySph(eye(),fwd(),[e.x*S,EH[e.t],e.y*S],EN[e.t].hr);return t>0&&t<q.t}))return _f.apply(this,arguments);
+{const _f=fire;fire=function(){const q=started&&!over&&!(P.dead>0)&&tool==='gun'?ruAim(RU.reach+(P.y>1?2:0)):null;if(!q||enemies.some(e=>{const t=raySph(eye(),fwd(),[e.x*S,eH(e),e.y*S],EN[e.t].hr);return t>0&&t<q.t}))return _f.apply(this,arguments);
  zapFire('weld',q.t);P.kick=1;const m=q.m,p=RU.p[m.key]=(RU.p[m.key]||0)+.17/RUK[m.ru].t;if(Math.random()<.5)burst(q.h[0]/S,q.h[2]/S,q.h[1]-gY(q.h[0],q.h[2]),2,'spark',3);if(p>=1)ruOpen(m)}}
 // ---------- learning ----------
 let ruT=0;

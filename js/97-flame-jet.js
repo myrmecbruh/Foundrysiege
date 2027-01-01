@@ -29,7 +29,7 @@ function fjSplash(p,h,k,far){const V=Math.hypot(p.vx,p.vz)||1,gy=h?p.y:gY(p.x,p.
  for(let i=h?2:1;i>0;i--)if(Math.random()<(far?.25:.62)*k){const a=Math.random()*6.283,w=wrR(.8,3.6);fjDrop([p.x,p.y+.08,p.z],[p.vx*(h?-.06:.24)+Math.cos(a)*w,wrR(1.2,4.6),p.vz*(h?-.06:.24)+Math.sin(a)*w],wrR(.10,.24))}
  if(Math.random()<.6*k)fjFlame([p.x+wrR(-.2,.2),p.y+.05,p.z+wrR(-.2,.2)],[p.vx*.16+wrR(-1.2,1.2),wrR(1,2.6),p.vz*.16+wrR(-1.2,1.2)],wrR(.75,1.35),wrR(.45,.8),.62);
  if(Math.random()<.05*k)wfxSparks(p.x,p.y+.2-gY(p.x,p.z),p.z,3,4)}
-function fjStep(dt,T){const G=FJ.g;FJ.foe=[];if(FJ.J.length||FJ.dr.length){for(const e of enemies){if(e.dead)continue;const x=e.vx??e.x*S,z=e.vz??e.y*S;if(!wrNear(x,z,170))continue;const g=gY(x,z),h=EH[e.t]||1,r=(EN[e.t].r||.3)*S+.12;FJ.foe.push([x,z,r*r,EN[e.t].fly?g+h-1.1:g-.2,EN[e.t].fly?g+h+.9:g+h*1.5+.2,e])}
+function fjStep(dt,T){const G=FJ.g;FJ.foe=[];if(FJ.J.length||FJ.dr.length){for(const e of enemies){if(e.dead)continue;const x=e.vx??e.x*S,z=e.vz??e.y*S;if(!wrNear(x,z,170))continue;const g=gY(x,z),h=eH(e)||1,r=(EN[e.t].r||.3)*S+.12;FJ.foe.push([x,z,r*r,EN[e.t].fly?g+h-1.1:g-.2,EN[e.t].fly?g+h+.9:g+h*1.5+.2,e])}
    for(const n of nests)FJ.foe.push([n.cx*S,n.cy*S,(1.15*S)**2,gY(n.cx*S,n.cy*S)-.2,gY(n.cx*S,n.cy*S)+3.4,n])}
  for(const j of FJ.J){const far=j.p.length&&!wrNear(j.p[0].x,j.p[0].z,75);let hx=0,hy=0,hz=0,hn=0;
   for(const p of j.p){p.t+=dt;p.vy-=G*dt;const d=1-dt*(.05+.25*Math.min(1,p.t));p.vx*=d;p.vz*=d;p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt;if(p.t>3){p.x_=1;continue}
