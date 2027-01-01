@@ -1,6 +1,6 @@
 """Bakes the post, its base and a lid: one set of pictures. designs=../../hqplug/scripts/hqplug.py extra=../../hqplug/scripts/hqplug_bake.py looks=P res=1024; then hqplug_pack.py. OPTIX if there is one, else the processor."""
 import numpy as np
-KEEP = ['base', 'post', 'lid0']; P = {k: PARTS['P'][k] for k in KEEP}; SMALL = (); LAMP = 'lamp'
+KEEP = ['base', 'post']; P = {k: PARTS['P'][k] for k in KEEP}; SMALL = (); LAMP = 'lamp'
 D = ROOT+'/hqplug/bake/'; os.makedirs(D, exist_ok=True); RES = int(opt.get('res', 1024))
 obs = [P[k] for k in KEEP]
 for o in list(bpy.data.objects):
