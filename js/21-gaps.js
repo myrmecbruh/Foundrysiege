@@ -1,7 +1,7 @@
 // ---------- filling the design gaps: assembler arm, power networks + relays, battery, switch, Mender (`repair`: called Repair kit until v3.08), beacon ----------
 Object.assign(MOD,{
  arm:{n:'Assembler arm',v:[0,1].flatMap(x=>[0,1,2].flatMap(y=>[0,1].map(z=>[x,y,z]))).filter(v=>!(v[0]===1&&v[1]===2&&v[2]===1)),cost:{motor:2,ic:1},rule:'arm',pow:12,pol:3,c:'#6f8fb0',d:'Builds parts, ammo and circuits (click it to pick the recipe). Needs empty space directly above it for the arm to swing.'},
- relay:{n:'Power relay',v:[[0,0,0]],cost:{wire:3,rod:1},rule:'top',c:'#e6c84a',d:'Top layer. Its cables carry power to other relays and to every frame up to 12 m away that needs some. Green lamp: linked. Red lamp: out of reach.'},
+ relay:{n:'Power relay',v:[[0,0,0]],cost:{wire:3,rod:1},rule:'top',c:'#e6c84a',d:'Top layer. Its cables carry power to other relays and to every frame up to 24 m away that needs some. Green lamp: linked. Red lamp: out of reach.'},
  battery:{n:'Small Battery',v:[[0,0,0]],cost:{wire:2,fe:4},tier:2,c:'#3fa86a',d:'Stores 400 MJ for its power network: about 30 s of ride-through.'},
  sw:{n:'Switch',v:[[0,0,0]],cost:{wire:2,fe:1},tier:2,c:'#8a7fd0',d:'Runs the frame only when its rule is true (click it to set it).'},
  repair:{n:'Mender',v:[[0,0,0]],cost:{gear:1,wire:2,fe:2},pow:1,tier:2,c:'#930027',d:'Heals the frame and its modules 5 HP/s, using 1 iron plate per 25 HP from storage.'},
@@ -41,9 +41,9 @@ const _frameUpd=frameUpd;frameUpd=function(b,dt){const F=b.fx,saved=pf;const gat
 // the old frameUpd pushed pf into modules via the global; drills etc. read it through pf, which now carries the frame's network power
 // ---------- power networks ----------
 // [gospel] (user, Dec 28): no power hookups. Cables run from the Anvil (HQ) or the nearest relay to the closest upper corner of every frame that needs power, so sources, relays and frames form a branching tree with the frames as its leaves.
-// Nodes: the HQ (reaches 34 m) and every relay (12 m, 24 with a power cell). They are joined by the shortest set of cables that reaches them all, never in a ring. Frames conduct nothing: each hangs on one relay or the HQ.
+// Nodes: the HQ (reaches 34 m) and every relay (24 m, 48 with a power cell). They are joined by the shortest set of cables that reaches them all, never in a ring. Frames conduct nothing: each hangs on one relay or the HQ.
 // A frame is in reach when any part of its footprint is. A frame with a relay in it needs no cable of its own. Generators, sockets and batteries are leaves too: what they give flows up the same cable. Relays on drones reach frames without a cable.
-let pnets=[],pnetT=0;let RELAY_R=12,HQ_R=34;const relR=m=>m&&m.up?RELAY_R*2:RELAY_R/* a power cell doubles a relay's reach, both ways: 98-upgrades.js */; // the HQ powers everything within 34 m, so the guaranteed starting nodes (~30 m) work without poles
+let pnets=[],pnetT=0;let RELAY_R=24,HQ_R=34;const relR=m=>m&&m.up?RELAY_R*2:RELAY_R/* a power cell doubles a relay's reach, both ways: 98-upgrades.js */; // the HQ powers everything within 34 m, so the guaranteed starting nodes (~30 m) work without poles
 let bkFrames=()=>[],bkSize=()=>1; // drones with modules, each as a stand-in frame: 99-backs-frame.js
 // modules that take power from the network or give it: a frame with one of them gets a cable, knocked out or not
 const PW_GIVE={gencore:1,turb:1,sock:1},pwNeeds=m=>!m.ghost&&!!(MOD[m.k].pow>0||PW_GIVE[m.k]||m.k==='battery'||m.k==='bed');
