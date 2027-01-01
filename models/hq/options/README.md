@@ -24,3 +24,11 @@ On the picker: `hammer2`, `anvil2` (pics35.json).
 
     python3 round2.py <out> <letters> ground,tail,fly,bare <samples> <width>
     python3 round2.py check A B AC ...    # AC = Hammer A with Anvil C; JOINED: parts that touch nothing; SEALED: rays that get out of the shut Anvil
+
+### Landing gear (Jan 1)
+
+`gear.py` holds three looks for thicker skids with hydraulic legs that fold away: A two long runners, B four fat
+shoes folding into belly wells, C four outrigger legs with knees. The last number is how far down it is (1 down, 0 folded).
+
+    python3 gear.py <out> ABC low,corner 14 800 1        # on the ground
+    python3 gear.py <out> ABC flyg 12 800 0,0.5          # in the air

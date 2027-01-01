@@ -90,7 +90,7 @@ OPEN=rounded([(-5.0,-5),(5.0,-5),(5.0,3.5),(3.5,5.75),(-3.8,5.75),(-5.0,4.5)],[.
 def finish(s,lite=False):
     """cut the holes, apply the bevels, smooth"""
     C=[]
-    for P,a,b in cutters():
+    for P,a,b in cutters()+getattr(s,'wells',[]):
         bm=bmesh.new();A=[bm.verts.new((x,a,z)) for x,z in P];B=[bm.verts.new((x,b,z)) for x,z in P];n=len(P);bm.faces.new(A);bm.faces.new(B[::-1]);[bm.faces.new((A[i],B[i],B[(i+1)%n],A[(i+1)%n])) for i in range(n)];bmesh.ops.recalc_face_normals(bm,faces=bm.faces)
         me=bpy.data.meshes.new('c');bm.to_mesh(me);bm.free();o=bpy.data.objects.new('c',me);bpy.context.scene.collection.objects.link(o);xs=[p[0] for p in P];zs=[p[1] for p in P];C.append((o,((min(xs),max(xs)),(a,b),(min(zs),max(zs)))))
     for o in s.objs:
@@ -244,6 +244,7 @@ def H3(s):
     # ---- skids: bent runners on round legs ----
     for q in(1,-1):
         for x in(8.6,-9.2):
+            if getattr(s,'gear',None):break # gear.py draws its own
             zz=key(x)[2];C=rounded([(x-2.0,.42),(x-1.5,.14),(x+1.5,.14),(x+2.2,.75)],.5,.45 if s.lean else .15,closed=False);T=[V((b[0]-a[0],0,b[1]-a[1])) for a,b in zip(C,C[1:])];T.append(T[-1]);sweep(s,[V((u,q*2.4,v)) for u,v in C],[V((-t.z,0,t.x)).normalized() for t in T],.26,.12,'dark',prof=BEAD5 if s.lean else BEAD)
             for a in(-.8,.8):s.lathe([(.24,0),(.2,.12),(.12,.22),(.12,zz+.5),(.2,zz+.6)],(x+a,q*2.4,.12),(-a*.25,0,1),'metal',n=18)
         pod(s,(8.7,8.75,3.5),q,(8.5,5.75,4.1));pod(s,(-9.6,8.9,5.6),q,(-9.5,5.3,5.3),1.0)
