@@ -35,13 +35,13 @@ addEventListener('orientationchange',()=>{for(const t of[120,500])setTimeout(()=
 </ul></div></div>
 <script>/* loading screen: counts the game's scripts, then the textures each module asks for (every new Image), then hides once the world is built and drawn */
 /* the user's spreadsheets, asked for before anything else so no picture can hold them up: 84-enemy-sheet.js, 99-stats-sheet.js */window.SHEET={};for(const f of['enemy_traits','enemy_rules','game_stats'])SHEET[f]=fetch('balance/'+f+'.csv',{cache:'no-cache',signal:AbortSignal.timeout?AbortSignal.timeout(60000):undefined}).then(r=>{if(!r.ok)throw Error(r.status);return r.text()}).catch(e=>{console.warn('sheet '+f+' not read:',e.message);return null});
-(function(){const NS=200,L={s:0,i:0,id:0,ready:false},f=document.getElementById('lfill'),m=document.getElementById('lmsg');
+(function(){const NS=201,L={s:0,i:0,id:0,ready:false},f=document.getElementById('lfill'),m=document.getElementById('lmsg');
  const show=()=>{const p=L.ready?1:Math.min(.98,.55*L.s/NS+(L.i?.43*L.id/L.i:0));f.style.width=(p*100).toFixed(1)+'%';m.textContent=L.s<NS?'Loading game code… '+L.s+'/'+NS:L.id<L.i||typeof TXR==='undefined'||TXR.pend>0?'Loading textures… '+L.id+'/'+L.i:'Building the world…'};
  document.addEventListener('load',e=>{if(e.target&&e.target.tagName==='SCRIPT'){L.s++;show()}},true);
  const I=window.Image;window.Image=function(w,h){const i=new I(w,h);L.i++;let d=false;const ok=()=>{if(d)return;d=true;L.id++;show();check()};i.addEventListener('load',ok);i.addEventListener('error',ok);show();return i};window.Image.prototype=I.prototype;
  let win=false;const check=()=>{if(!win||L.id<L.i||L.ready||typeof TXR==='undefined'||TXR.pend>0)return;L.ready=true;show();requestAnimationFrame(()=>requestAnimationFrame(()=>{const e=document.getElementById('load');e.classList.add('out');setTimeout(()=>e.remove(),450);if(window.__ldDone)window.__ldDone()}))};
  window.__ldCheck=check;addEventListener('load',e=>{if(e.target===document||e.target===window){win=true;L.s=NS;show();setTimeout(check,50)}});show()})();</script>
-<canvas id="gl"></canvas><canvas id="o2"></canvas>
+<canvas id="gl"></canvas><canvas id="vis" hidden></canvas><canvas id="o2"></canvas>
 <div id="hud"><span class="chip" id="hWv"></span><span class="chip" id="hPw"></span><span class="chip" id="hHq"></span><span class="chip" id="hYou"></span><button class="chip off" id="hPz"></button>
 <span id="ctl"><button id="bVw" aria-haspopup="true" aria-expanded="false">View</button><button id="bD" title="Menu and options (Esc)">Menu</button><button id="bV" title="Sound">🔊</button><button id="bP" title="Pause">II</button><button id="bS">1x</button></span><div id="goal"></div></div>
 <canvas id="mm" width="288" height="192"></canvas><button id="thr" aria-haspopup="true" aria-expanded="false"><span>Threat</span><em id="thx"></em><b id="thv"></b><i id="tho"></i></button><div id="thp"><div id="thd"></div><button id="bT" title="Call the next raid now">Taunt next raid <kbd data-ak="n">N</kbd></button></div><div id="fps"></div>
@@ -239,6 +239,7 @@ addEventListener('orientationchange',()=>{for(const t of[120,500])setTimeout(()=
 <script src="js/99-hunt.js"></script>
 <script src="js/99-heal.js"></script>
 <script src="js/99-moods.js"></script>
+<script src="js/99-visor.js"></script>
 <script src="js/99-drone-wrecks.js"></script><script src="js/99-net.js"></script>
 <script src="js/99-hq-ports.js"></script>
 <script src="js/99-wander.js"></script>
