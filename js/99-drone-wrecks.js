@@ -1,7 +1,7 @@
 // ---------- drones that were shot down: tow the wreck home, repair it there ----------
 // [gospel] (user, Dec 31): "What happens when drones die? I think i want them to be fixable wrecks like frames"; (card, Jan 1) "Tow it home first: another drone drags the wreck to the Anvil, where it is repaired for half its parts. Slower, but you never go out yourself."
 // All the rest is [slop]: who goes (the nearest one without work, before hauling), half speed while towing, full health and half a charge after the repair, as long as building it takes, and that what it carried lies beside it. Its modules come back with it, knocked-out ones stay knocked out.
-// CW.W: the wrecks. {wk 1, id, k, x, z, l, h, mods, mg, t0 when it fell, by = id of the drone that tows it, ax, az, ah where that began, hm 1 beside the HQ, pd 1 its parts are paid, p how far the repair is}. No new models: it is the drone itself, charred, tilted and burning (fire and smoke: 58-wrecks.js).
+// CW.W: the wrecks. {wk 1, id, k, x, z, l, h, mods, mg, t0 when it fell, by = id of the drone that tows it, ax, az, ah where that began, hm 1 beside the HQ, pd 1 its parts are paid, p how far the repair is}. No new models: it is the drone itself, sooty (the shader's own damage, lampS 10 and up), tilted and burning (fire and smoke: 58-wrecks.js).
 // The drone that tows holds d._tow; the wreck follows the crumbs (_tr) of its way, so it never cuts a corner. A guest works that out for itself (NT_W.cww in this file).
 CW.W=[];
 const WKD={v:.5,e:.5,max:40},wkM=d=>typeof LGT!=='undefined'&&LGT[d.k]||T3[d.k]||{by:.4},wkLen=d=>{const m=wkM(d);return m.by+(m.cart||0)};
@@ -42,9 +42,11 @@ if(!CW_OFF){const _c=cwT;cwT=d=>{const c=_c(d);return d._tow?Object.assign(Objec
  const _r=cwRide;cwRide=function(d,A,D){if(!d.wk)return _r(d,A,D);const c=char(d),s=d.id*7.3+1,legs=wkM(d).feet||wkM(d).legs,B=wrPose(A,wrTurn(s,.13*c,.22*c),[A[9],A[10]+.2,A[11]],[0,-(legs?.16:.04)*c,0]);return B};
  // the claw that holds the wreck: of the mounts of body O the one that looks most its way. [which, where in the body's space]
  cwTowAt=function(d,O,mt,i0){const w=d._tow;if(!w||wkM(d).cart&&i0!==8)return null;const a=Math.atan2(d.z-w.z,d.x-w.x),l=wkLen(w)*.8,q=lgIn(O,[w.x+Math.cos(a)*l,gY(w.x,w.z)+cwH(w,w.x,w.z)+.5,w.z+Math.sin(a)*l]);let b=0,bs=-9;mt.forEach((m,i)=>{const s=m[1][0]*q[0]+m[1][1]*q[1]+.01*i;if(s>bs){bs=s;b=i}});return[b,q]};
- function wkDraw(w,T,rdt){const D=Math.hypot(w.x-P.x,w.z-P.z);if(D>190||!CW_DR[w.k])return;const c=char(w),I=(w.hm?.25:1)*wrHeat(w)*c,fl=.75+.25*Math.sin(T*9+w.id)*Math.sin(T*5.3+w.id),put=txPut;CH=1-.68*c;HT=.08*I*fl;w._3t=0;w._g2=w._g6=null;w.v=w._tr2=0;w.hit=0;
-  txPut=function(k,A,b,g,h,l,a,o){return put(k,A,b*CH,(g||0)*(1-c),HT,l,a,o)};try{const t=w._tr;w._tr=0;try{CW_DR[w.k](w,D,1)}finally{w._tr=t}}finally{txPut=put}
-  if(D>150||paused)return;const y=cwH(w,w.x,w.z)+.55;if(w.pd){if(Math.random()<rdt*5)wfxSparks(w.x,y,w.z,8,3);return}const e=w._e=w._e||[0,0,0,.25];e[0]=w.x;e[1]=y;e[2]=w.z;wfxEmit(e,I*.55,rdt*.6)}
+ function wkDraw(w,T,rdt){const D=Math.hypot(w.x-P.x,w.z-P.z);if(D>190||!CW_DR[w.k])return;const c=char(w),I=(w.hm?.25:1)*wrHeat(w)*c,fl=.75+.25*Math.sin(T*9+w.id)*Math.sin(T*5.3+w.id),put=txPut;CH=1-.25*c;HT=(.01+.05*I*fl)*c;w._3t=0;w._g2=w._g6=null;w.v=w._tr2=0;w.hit=0;
+  txPut=function(k,A,b,g,h,l,a,o){return put(k,A,b*CH,(g||0)*(1-c)+(.2+.7*I*fl)*c,HT,c>.03?10+.68*c:l,a,o)};try{const t=w._tr;w._tr=0;try{CW_DR[w.k](w,D,1)}finally{w._tr=t}}finally{txPut=put}
+  if(D>150||paused)return;const y=cwH(w,w.x,w.z)+.55;if(w.pd){if(Math.random()<rdt*5)wfxSparks(w.x,y,w.z,8,3);return}// small flames and a thin column of smoke: a drone is no machine
+  const e=w._e=w._e||{f:0,s:0};e.f+=rdt*9*I;while(e.f>1){e.f--;const h=wrR(.28,.5)*(.6+.6*I);wfxAdd(1,w.x+wrR(-.22,.22),y+h*.3,w.z+wrR(-.22,.22),wrR(-.08,.08),wrR(.25,.6),wrR(-.08,.08),wrR(.6,1),h,h*1.1,null)}
+  e.s+=rdt*(1+2.5*I);while(e.s>1){e.s--;const g=wrR(.11,.2);wfxAdd(0,w.x+wrR(-.15,.15),y+.3,w.z+wrR(-.15,.15),wrR(-.1,.1)+.25,wrR(.9,1.5),wrR(-.1,.1)+.1,wrR(2.5,4.5),wrR(.22,.36),wrR(.9,1.5),[g,g*.96,g*.92])}if(Math.random()<rdt*.6*I)wfxSparks(w.x,y,w.z,6,3)}
  let last=0;const _d=cwDraw;cwDraw=function(T){const now=performance.now(),rdt=Math.min(.1,(now-last)/1000);last=now;if(typeof ntG==='function'&&ntG())wkPulls();for(const d of CW.L)if(d._tow&&(!CW.W.includes(d._tow)||d._tow.by!==d.id))d._tow=null;_d.apply(this,arguments);for(const w of CW.W)wkDraw(w,T,rdt)};
  const dot=(g,x,y,r)=>{g.fillStyle='#8a2f1c';g.strokeStyle='#ffb08a';g.lineWidth=1;g.beginPath();g.arc(x,y,r,0,7);g.fill();g.stroke()};
  const _m=minimap;minimap=function(){_m();if(grid)for(const w of CW.W)dot(mc,w.x/S*2,w.z/S*2,2)};
