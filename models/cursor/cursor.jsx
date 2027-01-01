@@ -3,7 +3,7 @@
   var ru = app.preferences.rulerUnits, dd = app.displayDialogs; app.preferences.rulerUnits = Units.PIXELS; app.displayDialogs = DialogModes.NO;
   function rgb(r, g, b) { var c = new SolidColor(); c.rgb.red = r; c.rgb.green = g; c.rgb.blue = b; return c; }
   function lay(src, name, c, grow, blur, op) { // the arrow's outline, filled, wider and soft
-    var l = src.duplicate(); l.name = name; l.move(src, ElementPlacement.PLACEAFTER); d.activeLayer = l; l.transparentPixelsLocked = true; d.selection.selectAll(); d.selection.fill(c); d.selection.deselect(); l.transparentPixelsLocked = false;
+    var l = src.duplicate(); l.name = name; l.move(src, ElementPlacement.PLACEAFTER); d.activeLayer = l; d.selection.selectAll(); d.selection.fill(c, ColorBlendMode.NORMAL, 100, true); d.selection.deselect();
     for (var i = 0; i < 3; i++) { var m = l.duplicate(); l = m.merge(); } // solid, the arrow itself is see-through
     l.applyGaussianBlur(blur); for (var j = 0; j < grow; j++) { var q = l.duplicate(); l = q.merge(); } l.opacity = op; l.name = name; return l; }
   var d, out = [];
