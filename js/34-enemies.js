@@ -47,9 +47,9 @@ void main(){vec3 p,n;vE=0.;if(iC.y<0.){p=aP.xyz*uS*-iC.y;p.y*=iB.x;n=normalize(v
  const FS=`#version 300 es
 precision highp float;in vec3 vN,vW,vP;in vec2 vH;in float vM,vE,vS,vPl;uniform float uNv,uT;flat in vec2 vI,vD;out vec4 o;
 uniform vec3 uCam,uL,uLC,uHor,uZen,uFog,uGl;uniform float uFD,uDay,uLandOK;uniform sampler2D uLand;
-${DL_GLSL}// ballistic armour: six-sided plates. a.xy the way to the nearest edge, a.z how far in from it (0..0.5), id the plate
-vec3 hexE(vec2 p,out vec2 id){const vec2 s=vec2(1.7320508,1.);vec4 c=floor(vec4(p,p-vec2(.8660254,.5))/s.xyxy)+.5;vec4 h=vec4(p-c.xy*s,p-(c.zw+.5)*s);vec2 q;if(dot(h.xy,h.xy)<dot(h.zw,h.zw)){q=h.xy;id=c.xy;}else{q=h.zw;id=c.zw+.5;}
- vec2 a=abs(q),g=sign(q);float u=a.y,v=dot(a,vec2(.8660254,.5));return u>v?vec3(0.,g.y,.5-u):vec3(vec2(.8660254,.5)*g,.5-v);}
+${DL_GLSL}// ballistic armour: shields, q runs -1..1 over one, t its outline (88-grow.js SH). How far in from the edge, and the height of its relief
+float shE(vec2 q,int t){vec2 a=vec2(q.x,abs(q.y));return t==0?1.-length(q):t==1?.9-max(a.y,a.y*.5+abs(a.x)*.866):min(min(.95-a.x,.74-a.y),.80+a.x*.584-a.y*.811);}
+float shH(vec2 q,int t){float d=shE(q,t),h=.05*smoothstep(.0,.05,d)-.035*smoothstep(.13,.17,d);float l=length(q);if(t==0)h+=.05*smoothstep(.34,.26,l)-.012*smoothstep(.02,.0,abs(l-.58));else if(t==1)h+=.03*smoothstep(.42,.47,d);else h+=.05*smoothstep(.10,.0,abs(q.y));return h;}
 float h1(vec2 p){p=fract(p*vec2(.1031,.1130)+.31);p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x*17.);}
 vec3 vnz(vec2 p){vec2 i=floor(p),f=p-i,u=f*f*(3.-2.*f),d=6.*f*(1.-f);float a=h1(i),b=h1(i+vec2(1.,0.)),c=h1(i+vec2(0.,1.)),e=h1(i+1.),k=a-b-c+e;return vec3(a+(b-a)*u.x+(c-a)*u.y+k*u.x*u.y,d*(vec2(b-a,c-a)+k*u.yx));} // value and slope
 // what the mirror sees: sky, painted horizon, sun or moon, dark ground
@@ -68,16 +68,15 @@ void main(){vec3 V=normalize(uCam-vW),N=normalize(vN);if(dot(N,V)<0.)N=normalize
  if(uNv>0.){float a=abs(vS),w=fwidth(vS);c=mix(c,mix(uGl,vec3(1.,.80,.98),.55*smoothstep(uNv*.5,0.,a))*vI.y,(1.-smoothstep(uNv,uNv+max(w,uNv*.3),a))*min(1.,uNv/max(w,1e-5)));c+=uGl*.16*vI.y*exp(-a/uNv*.45);} // grown bodies (88-grow.js): the nerve is a distance, so it stays a clean line
 if(vD.x<0.)c+=uGl*.9*-vD.x*pow(.5+.5*sin(acos(clamp(dot(N,V),0.,1.))*11.+vD.x*16.),5.);
  if(vD.x>0.){float q=length(vP),b=pow(.5+.5*sin(q*9.+uT*7.),3.)*vD.x,a=uNv>0.?exp(-abs(vS)/uNv*.9):step(.5,vM);c+=mix(uGl,vec3(1.,.85,.98),b)*(b*(1.1*a+.06)+.5*pow(1.-nv,2.)*vD.x);} // healing: light runs in along the nerves
- if(uNv>0.){vec3 px=dFdx(vW),py=dFdy(vW);vec2 tx=dFdx(vH),ty=dFdy(vH);if(vPl>.02){ // inert plates, blended into the liquid: whole where the armour is thick, smaller and apart towards its edge
-  vec2 id;vec3 h=hexE(vH,id);float w=clamp(length(tx)+length(ty),.002,.5),cut=mix(.47,.035,smoothstep(.05,.6,vPl)),k=smoothstep(cut-w*.6,cut+w*.6,h.z)*smoothstep(.05,.14,vPl)*(1.-smoothstep(.35,.5,w)*.25),far=1.-smoothstep(.06,.22,w);
-  float dt=tx.x*ty.y-tx.y*ty.x;vec3 T=(px*ty.y-py*tx.y)/(abs(dt)<1e-9?1e-9:dt),B=(py*tx.x-px*ty.x)/(abs(dt)<1e-9?1e-9:dt);T/=max(length(T),1e-5);B/=max(length(B),1e-5);
-  float r=h1(id),bv=smoothstep(cut+.085,cut+.02,h.z);vec2 tl=(vec2(h1(id+7.3),h1(id+3.1))-.5)*.34;vec3 dn=vnz(vH*3.1+id*5.)+vnz(vH*7.3+4.)*.4;
-  float sc=0.;for(int i=0;i<3;i++){float a=6.28*h1(id+float(i)*2.7),ca=cos(a),sa=sin(a);vec2 q=vec2(ca*vH.x+sa*vH.y,ca*vH.y-sa*vH.x)*vec2(1.3,13.+float(i)*5.)+float(i)*3.7;vec2 c=floor(q);float v=abs(q.y-c.y-.5+(fract(q.x)-.5)*.5*(h1(c+1.)-.5));sc+=step(.72,h1(c))*smoothstep(.12,.03,v)*smoothstep(.0,.25,fract(q.x))*smoothstep(1.,.6,fract(q.x));}sc=min(sc,1.)*far;
-  vec2 sl=tl+dn.yz*.11*far-h.xy*bv*1.05*far;vec3 M=normalize(N-T*sl.x-B*sl.y);if(dot(M,V)<0.)M=N;float dl=max(dot(M,uL),0.),ew=bv*far*(.45+.55*vnz(vH*9.).x);
-  vec3 al=vec3(.20,.195,.215)*(.72+.5*r)*(.82+.36*dn.x);al=mix(al,vec3(.40,.39,.42),clamp(sc*.55+ew*.6,0.,.8));vec3 H=normalize(uL+V);
+ if(uNv>0.){vec3 px=dFdx(vW),py=dFdy(vW);vec2 tx=dFdx(vH),ty=dFdy(vH);if(vPl>.5){ // an inert shield, hard against the liquid it grows from
+  vec2 id=floor((vH+4.)/8.),q=vH-id*8.;int t=int(id.y+.5);float w=clamp(length(tx)+length(ty),.002,.5),far=1.-smoothstep(.06,.25,w),dt=tx.x*ty.y-tx.y*ty.x;dt=abs(dt)<1e-9?1e-9:dt;
+  vec3 T=(px*ty.y-py*tx.y)/dt,B=(py*tx.x-px*ty.x)/dt;T/=max(length(T),1e-5);B/=max(length(B),1e-5);if(!(dot(T,T)<2.&&dot(B,B)<2.)){T=vec3(0.);B=T;}
+  float e=max(.012,w*.5),h0=shH(q,t),d=shE(q,t);vec2 gr=vec2(shH(q+vec2(e,0.),t)-h0,shH(q+vec2(0.,e),t)-h0)/e;vec2 o_=id*5.3+2.;vec3 dn=vnz(q*2.3+o_)+vnz(q*5.1+o_+4.)*.45;
+  float sc=0.;for(int i=0;i<4;i++){float a=6.28*h1(id+float(i)*2.7),ca=cos(a),sa=sin(a);vec2 k=vec2(ca*q.x+sa*q.y,ca*q.y-sa*q.x)*vec2(1.1,9.+float(i)*5.)+float(i)*3.7+id.x;vec2 c2=floor(k);float v=abs(k.y-c2.y-.5+(fract(k.x)-.5)*.5*(h1(c2+1.)-.5));sc+=step(.70,h1(c2))*smoothstep(.12,.03,v)*smoothstep(.0,.25,fract(k.x))*smoothstep(1.,.6,fract(k.x));}sc=min(sc,1.)*far;
+  float pit=smoothstep(.80,.9,vnz(q*4.3+o_*1.7).x);vec2 sl=(gr*.9+dn.yz*.10+vec2(pit*.15))*far;vec3 M=normalize(N-T*sl.x-B*sl.y);if(dot(M,V)<0.)M=N;float dl=max(dot(M,uL),0.),ew=clamp(smoothstep(.07,.0,d)+smoothstep(.02,.0,abs(d-.13))*.5,0.,1.)*(.35+.65*vnz(q*9.+o_).x)*far;
+  vec3 al=vec3(.19,.185,.205)*(.8+.35*h1(id+.7))*(.80+.40*dn.x)*(1.-.35*smoothstep(.10,.16,d)*smoothstep(.24,.16,d));al=mix(al,vec3(.42,.41,.44),clamp(sc*.5+ew*.65,0.,.8));vec3 H=normalize(uL+V);
   vec3 m=al*(uHor*.75+uZen*(.45+.55*M.y)+uLC*dl*1.15)+uLC*pow(max(dot(M,H),0.),22.)*dl*(.10+.35*ew+.2*sc)+uHor*.10*pow(1.-max(dot(M,V),0.),4.);if(uPn>0){vec3 ps;vec3 pd=ptL(vW,M,V,12.,ps);m+=al*pd+ps*.15;}
-  float gr=smoothstep(.02,.2,vPl)*smoothstep(cut,cut-.05-w,h.z)*smoothstep(.30,.5,vPl);c*=1.-.75*gr; // a dark joint where two plates meet
-  c=mix(c,m,k);}}
+  c=m;}}
 c=mix(c,vec3(1.),vD.x<0.?vI.x*.2:vI.x);
  float f=1.-exp(-pow(uFD*length(uCam-vW),2.));o=vec4(mix(c,uFog,clamp(f*(vM>.5?.7:1.),0.,1.)),1.);}`;
  const sh=(t,src)=>{const x=gl.createShader(t);gl.shaderSource(x,src);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(x));return x};
