@@ -1524,6 +1524,13 @@ Picked by the user from old, current and touch-up side by side. models/welder/sc
 - "Defenders at crash sites are invisible" was NOT reproduced: guards at the Hammer drew at every Threat and after loading. foeAdd now draws a drop for any enemy whose body is missing.
 - Tier goals count only what belts bring to the HQ, on purpose since the parts rework; the goal line now says so.
 
+## v3.XX: the speed ladder: legs and treads
+- [gospel] (user, Dec 28 and Jan 1): 10 m/s drones walk, 15 m/s run on treads, 20 and up on wheels; the looks (Dwarf on two legs, Pig on two shoes swung by cranks, Imp on two three-cornered treads, Journeyman light like a Mars rover), and claws behind shutters for the older drones too. [slop]: all movement.
+- js/99-ladder.js draws rover, imp, pig, journ and salam (LGT: mounts, feet or treads of each). lgFeet: two feet planted in the world, prints and dust where they come down (TK_K foot:1); lgLeg the Dwarf's three links; lgShoe the Pig's discs, rods and shoe; lgTail: the Imp carries what it holds over its head, empty the tail is in. Claws are t3Claws (99-tier3.js); a mount's 4th entry is where it reaches: right, forward, up.
+- Gone: js/99-crew-data.js, tx/rover_*, cwPut, cwPutImp, t2Draw. 99-imp-data.js stays for the claw of all drones, 99-tier2-data.js for the Salamander's wheels.
+- Decks moved (BK_AT), springs (RIDE) and tracks (TK_K) follow the new bodies.
+- Tests: dev/ladder-test.js; pictures: dev/ladder-shots.js out [kinds] [walk [m/s]].
+
 ## v3.53: six tier 3 drones
 - Porter, Ram, Mule, Golem, Pilot, Overseer, built in the Droneworks from tier 3 on (DWK.tier, wkLock). [gospel] (user, Dec 28): the looks, the Golem as a crab, the speeds, claws on tentacles behind shutters. Health, claws, recipes and the rest accepted "for playtesting". [slop]: tier lock, turning, all movement. The Tinker is missing: it waits for its legs (`tnl` on the picker).
 - js/99-tier3.js: kinds, T3 (wheels, mounts, lamp of each), t3Claw (one claw; d._cu per mount: -1 shut, 0 holding at its mount, 1 out), t3Feet (the Golem's six feet: planted in the world, two groups of three, they make their own prints and dust, TK_K.golem.foot), t3Tread, the Mule's three carts (d._bd is the bend). Data and pictures come after the start (txLateJs); always ask txOK.
