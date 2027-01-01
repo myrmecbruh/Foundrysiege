@@ -2,7 +2,7 @@
 // Replaces enemy3() and fab3() with the rigged Blender models in 33-enemies-data.js. Every bone matrix of every animation frame
 // sits in one texture per kind, so all enemies of a kind and detail level go out in a single instanced draw, each on its own frame.
 // Walkers advance their loop by the distance they cover, so feet stay planted. If anything fails, the old box-built enemies show.
-const FOE={crowd:1,ok:false,off:false,K:{},list:{},stats:{calls:0,tris:0}};
+const FOE={e:[0,0,0,0],g:1,crowd:1,ok:false,off:false,K:{},list:{},stats:{calls:0,tris:0}};
 // bred enemies stand under their own name once their body is grown (85-evolve.js); until then a drop of metal stands in
 const FOE_KIND={crawl:'drop0',fly:'drop0',brute:'drop0',nest:'fabricator'};
 // per kind: metres walked per loop (0 = runs on time, seconds per loop), where levels 1-3 start (m), size for culling, strike reach (m) and dip (rad)
@@ -11,16 +11,17 @@ const FOE_SET={fabricator:{loop:3,lod:[15,45,110],r:7.5,reach:0,dip:0}};
 function foeVao(bin,l){const vao=gl.createVertexArray();gl.bindVertexArray(vao);const vb=gl.createBuffer(),ib=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,vb);gl.bufferData(gl.ARRAY_BUFFER,bin.subarray(l.v,l.v+l.nv*20),gl.STATIC_DRAW);
    gl.vertexAttribPointer(0,4,gl.SHORT,true,20,0);gl.vertexAttribPointer(1,4,gl.BYTE,true,20,8);gl.vertexAttribIPointer(2,4,gl.UNSIGNED_BYTE,20,12);gl.vertexAttribPointer(3,4,gl.UNSIGNED_BYTE,true,20,16);
    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(bin.buffer,l.i,l.ni),gl.STATIC_DRAW);
-   gl.bindBuffer(gl.ARRAY_BUFFER,FOE.ib);gl.vertexAttribPointer(4,4,gl.FLOAT,false,48,0);gl.vertexAttribPointer(5,4,gl.FLOAT,false,48,16);gl.vertexAttribPointer(6,2,gl.FLOAT,false,48,32);gl.vertexAttribPointer(7,2,gl.FLOAT,false,48,40);
-   for(let a=0;a<8;a++)gl.enableVertexAttribArray(a);for(let a=4;a<8;a++)gl.vertexAttribDivisor(a,1);gl.bindVertexArray(null);return{vao,n:l.ni,free:[vb,ib]}}
+   gl.bindBuffer(gl.ARRAY_BUFFER,FOE.ib);gl.vertexAttribPointer(4,4,gl.FLOAT,false,64,0);gl.vertexAttribPointer(5,4,gl.FLOAT,false,64,16);gl.vertexAttribPointer(6,2,gl.FLOAT,false,64,32);gl.vertexAttribPointer(7,2,gl.FLOAT,false,64,40);gl.vertexAttribPointer(8,4,gl.FLOAT,false,64,48);
+   for(let a=0;a<9;a++)gl.enableVertexAttribArray(a);for(let a=4;a<9;a++)gl.vertexAttribDivisor(a,1);gl.bindVertexArray(null);return{vao,n:l.ni,free:[vb,ib]}}
 // corners that lie on the glowing nerves, kept for the arcs of 72-enemy-fx.js: position (m), normal, four bones, four weights
 function foeSeams(bin,h){const l=h.lods[1],dv=new DataView(bin.buffer,bin.byteOffset),o=[];for(let i=0;i<l.nv;i++){const a=l.v+i*20;if(dv.getInt16(a+6,true)<1)continue;const g=(n,k)=>dv.getInt16(a+n*2,true)/32767*k;
  o.push([g(0,h.scale),g(1,h.scale),g(2,h.scale),dv.getInt8(a+8)/127,dv.getInt8(a+9)/127,dv.getInt8(a+10)/127,bin[a+12],bin[a+13],bin[a+14],bin[a+15],bin[a+16]/255,bin[a+17]/255,bin[a+18]/255,bin[a+19]/255])}return o}
 function foeInit(){const bin=Uint8Array.from(atob(FOE_BIN),c=>c.charCodeAt(0));
  const VS=`#version 300 es
 precision highp float;precision highp int;precision highp sampler2D;
-layout(location=0)in vec4 aP;layout(location=1)in vec4 aN;layout(location=2)in uvec4 aJ;layout(location=3)in vec4 aW;layout(location=4)in vec4 iA;layout(location=5)in vec4 iB;layout(location=6)in vec2 iC;layout(location=7)in vec2 iD;
-uniform mat4 uVP;uniform sampler2D uB;uniform float uS,uF,uD,uDB,uSw;uniform vec2 uGe;uniform float uNv;out vec3 vN,vW;out float vM,vE,vS;flat out vec2 vI;
+layout(location=0)in vec4 aP;layout(location=1)in vec4 aN;layout(location=2)in uvec4 aJ;layout(location=3)in vec4 aW;layout(location=4)in vec4 iA;layout(location=5)in vec4 iB;layout(location=6)in vec2 iC;layout(location=7)in vec2 iD;layout(location=8)in vec4 iE; // iE: what it is doing, 99-moods.js: x healing (below 0: a shot runs off its armour), y retreating, zw how far its body trails behind a dodge
+
+uniform mat4 uVP;uniform sampler2D uB;uniform float uS,uF,uD,uDB,uSw;uniform vec2 uGe;uniform float uNv;out vec3 vN,vW,vP;out float vM,vE,vS;flat out vec2 vI,vD;
 ${LIFT_GLSL}
 mat3x4 bone(int i,int f){return mat3x4(texelFetch(uB,ivec2(i*3,f),0),texelFetch(uB,ivec2(i*3+1,f),0),texelFetch(uB,ivec2(i*3+2,f),0));}
 mat3x4 pose(int f){return bone(int(aJ.x),f)*aW.x+bone(int(aJ.y),f)*aW.y+bone(int(aJ.z),f)*aW.z+bone(int(aJ.w),f)*aW.w;}
@@ -38,11 +39,13 @@ void main(){vec3 p,n;vE=0.;if(iC.y<0.){p=aP.xyz*uS*-iC.y;p.y*=iB.x;n=normalize(v
  float c=cos(iB.z),s=sin(iB.z);p.yz=vec2(c*p.y-s*p.z,s*p.y+c*p.z);n.yz=vec2(c*n.y-s*n.z,s*n.y+c*n.z);
  c=cos(iB.y);s=sin(iB.y);p.xy=vec2(c*p.x-s*p.y,s*p.x+c*p.y);n.xy=vec2(c*n.x-s*n.y,s*n.x+c*n.y);
  c=cos(iA.w);s=sin(iA.w);p.xz=vec2(c*p.x-s*p.z,s*p.x+c*p.z);n.xz=vec2(c*n.x-s*n.z,s*n.x+c*n.z);
- vW=p+iA.xyz;
+ // a dodge: the liquid is left behind in strands and catches up
+ if(iE.z!=0.||iE.w!=0.){float q=.5+.5*sin(p.y*11.+sin(p.x*4.+p.z*5.)*1.6);p.xz-=iE.zw*(.12+.88*q*q*q);}
+ vW=p+iA.xyz;vP=p;vD=iE.xy;
  // a loose piece lying on the ground (a puddle, a heap) follows the slope under each of its corners
  if(iC.y<0.&&iA.y<.05){float g0=gH(iA.xz),g1=.8*length(p.xz);vW.y+=g0+clamp(gH(vW.xz)-g0,-g1,g1);n=normalize(n-vec3(gH(vW.xz+vec2(.5,0.))-gH(vW.xz-vec2(.5,0.)),0.,gH(vW.xz+vec2(0.,.5))-gH(vW.xz-vec2(0.,.5)))*max(n.y,0.));}else vW.y+=gH(iA.xz);vN=n;vM=uNv>0.?0.:aP.w*32767.;vS=aP.w*4.096;vI=vec2(iB.w,iC.x);gl_Position=uVP*vec4(vW,1.);}`;
  const FS=`#version 300 es
-precision highp float;in vec3 vN,vW;in float vM,vE,vS;uniform float uNv;flat in vec2 vI;out vec4 o;
+precision highp float;in vec3 vN,vW,vP;in float vM,vE,vS;uniform float uNv,uT;flat in vec2 vI,vD;out vec4 o;
 uniform vec3 uCam,uL,uLC,uHor,uZen,uFog,uGl;uniform float uFD,uDay,uLandOK;uniform sampler2D uLand;
 ${DL_GLSL}// what the mirror sees: sky, painted horizon, sun or moon, dark ground
 vec3 env(vec3 r){float el=r.y,h=max(el,0.);vec3 c=mix(uHor,uZen,pow(h,.45));
@@ -51,18 +54,22 @@ vec3 env(vec3 r){float el=r.y,h=max(el,0.);vec3 c=mix(uHor,uZen,pow(h,.45));
  if(uLandOK>.5){float u=atan(r.z,r.x)/3.14159265,v=(380.-asin(clamp(el,-1.,1.))*564.68)/500.;if(v>0.&&el>-.15){vec4 t=textureLod(uLand,vec2(u,min(v,.98)),3.);c=mix(c,t.rgb*(.3+.78*uDay),t.a*.9);}}
  vec3 g=(uHor*.10+uLC*max(uL.y,0.)*.07+.012)*mix(1.,.45,clamp(-el,0.,1.));return mix(g,c,smoothstep(-.05,.02,el));}
 void main(){vec3 V=normalize(uCam-vW),N=normalize(vN);if(dot(N,V)<0.)N=normalize(N-V*dot(N,V)*1.02);
+ if(vD.x<0.){float q=acos(clamp(dot(N,V),0.,1.));N=normalize(N+normalize(N-V*dot(N,V)+1e-4)*sin(q*11.+vD.x*16.)*.5*-vD.x);} // armour: rings run over the liquid where a shot came in
  float nv=max(dot(N,V),0.),fr=pow(1.-nv,5.);vec3 R=reflect(-V,N);
  vec3 c=env(R)*mix(vec3(.42,.41,.47),vec3(1.),fr)+uLC*(pow(max(dot(R,uL),0.),420.)*5.+pow(max(dot(R,uL),0.),28.)*.22);
  c+=uGl*.10*(1.-nv)*(1.-nv);                                         // faint spill of its own light along the rim
  if(uPn>0){vec3 ps;vec3 pd=ptL(vW,N,V,60.,ps);c+=pd*.10+ps*1.1;}                 // flashes and its neighbours' glow
  vec3 e=vM>1.5?vec3(1.,.80,.98):uGl;if(vM>.5)c=e*vI.y+vec3(1.,.62,.97)*vE*2.2;
  if(uNv>0.){float a=abs(vS),w=fwidth(vS);c=mix(c,mix(uGl,vec3(1.,.80,.98),.55*smoothstep(uNv*.5,0.,a))*vI.y,(1.-smoothstep(uNv,uNv+max(w,uNv*.3),a))*min(1.,uNv/max(w,1e-5)));c+=uGl*.16*vI.y*exp(-a/uNv*.45);} // grown bodies (88-grow.js): the nerve is a distance, so it stays a clean line
-c=mix(c,vec3(1.),vI.x);
+if(vD.x<0.)c+=uGl*.9*-vD.x*pow(.5+.5*sin(acos(clamp(dot(N,V),0.,1.))*11.+vD.x*16.),5.);
+ if(vD.x>0.){float q=length(vP),b=pow(.5+.5*sin(q*5.+uT*7.),3.)*vD.x,a=uNv>0.?exp(-abs(vS)/uNv*.3):step(.5,vM);c+=mix(uGl,vec3(1.,.85,.98),b)*(b*(2.2*a+.28)+.5*pow(1.-nv,2.)*vD.x);} // healing: light runs in along the nerves
+ if(vD.y>0.){float a=uNv>0.?smoothstep(uNv*2.2,uNv,abs(vS)):step(.5,vM);c=mix(c,vec3(dot(c,vec3(.33)))*vec3(.30,.27,.33)+vec3(.012,.010,.016),.8*vD.y*(1.-a));c*=1.-.35*vD.y*a;} // retreating: the shine is gone, the nerve only smoulders
+c=mix(c,vec3(1.),vD.x<0.?vI.x*.2:vI.x);
  float f=1.-exp(-pow(uFD*length(uCam-vW),2.));o=vec4(mix(c,uFog,clamp(f*(vM>.5?.7:1.),0.,1.)),1.);}`;
  const sh=(t,src)=>{const x=gl.createShader(t);gl.shaderSource(x,src);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(x));return x};
  const p=FOE.p=gl.createProgram();gl.attachShader(p,sh(gl.VERTEX_SHADER,VS));gl.attachShader(p,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(p));
- FOE.u={};for(const n of['uVP','uB','uS','uF','uD','uDB','uSw','uGe','uNv','uCam','uL','uLC','uHor','uZen','uFog','uGl','uFD','uDay','uLandOK','uLand','uPn','uPp','uPc'])FOE.u[n]=gl.getUniformLocation(p,n);
- FOE.ib=gl.createBuffer();FOE.ia=new Float32Array(12*64);gl.activeTexture(gl.TEXTURE5);
+ FOE.u={};for(const n of['uVP','uB','uS','uF','uD','uDB','uSw','uGe','uNv','uCam','uL','uLC','uHor','uZen','uFog','uGl','uFD','uDay','uLandOK','uLand','uPn','uPp','uPc','uT'])FOE.u[n]=gl.getUniformLocation(p,n);
+ FOE.ib=gl.createBuffer();FOE.ia=new Float32Array(16*64);gl.activeTexture(gl.TEXTURE5);
  for(const k in FOE_HEAD){const h=FOE_HEAD[k],t=gl.createTexture(),D=typeof FXD_HEAD!=='undefined'&&FXD_HEAD.anim[k],w=h.nb*12,B=new Uint16Array(w*(h.F+(D?D.F:0)));B.set(new Uint16Array(bin.buffer,h.b,w*h.F));if(D){h.D=D.F;B.set(new Uint16Array(FXD_BIN.buffer,D.b,w*D.F),w*h.F)}h.B=B;gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA16F,h.nb*3,h.F+(h.D||0),0,gl.RGBA,gl.HALF_FLOAT,B);
   for(const[a,b]of[[gl.TEXTURE_MIN_FILTER,gl.NEAREST],[gl.TEXTURE_MAG_FILTER,gl.NEAREST],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,a,b);
   FOE.K[k]={h,t,L:h.lods.map(l=>foeVao(bin,l)),seams:foeSeams(bin,h)}}
@@ -70,7 +77,7 @@ c=mix(c,vec3(1.),vI.x);
 // queue one enemy for this frame: x,y,z, yaw, loop phase 0..1, pitch, roll, white flash 0..1, glow
 function foeAdd(k,x,y,z,yaw,ph,pitch,roll,flash,glow,dd=0,lm=0,sh=0){if(EN[k]&&!FOE.K[k]){k='drop0';y=Math.max(y,.3);sh=-.55}/* an enemy without a body is a drop of metal, never nothing (v3.52) */const s=FOE_SET[k];if(!s||!FOE.K[k])return;const ch=y+(s.mid??(k==='fabricator'?3.4:.4)),cy=ch+gY(x,z),w=VP[3]*x+VP[7]*cy+VP[11]*z+VP[15];if(w<-s.r)return;
  if(w>s.r){const m=1.9*s.r;if(Math.abs(VP[0]*x+VP[4]*cy+VP[8]*z+VP[12])>w+m||Math.abs(VP[1]*x+VP[5]*cy+VP[9]*z+VP[13])>w+m)return}
- const d=Math.hypot(x-P.x,ch-P.y-1.7,z-P.z)/FOE.coarse/FOE.crowd;let L=0;while(L<3&&d>=s.lod[L])L++;(FOE.list[k+L]??=[]).push(x,y,z,yaw,ph,pitch,roll,flash,glow,dd,lm,sh)}
+ const d=Math.hypot(x-P.x,ch-P.y-1.7,z-P.z)/FOE.coarse/FOE.crowd;let L=0;while(L<3&&d>=s.lod[L])L++;(FOE.list[k+L]??=[]).push(x,y,z,yaw,ph,pitch,roll,flash,glow*FOE.g,dd,lm,sh,...FOE.e)}
 const foeGlow=(f,T,s)=>f<.35?(Math.sin(T*31+s*9)*Math.sin(T*17+s*5)>-.1?1:.25):.88+.12*Math.sin(T*4+s); // lights stutter when badly hurt
 const _enemy3=enemy3;enemy3=function(e,T){if(!FOE.ok)return;let k=FOE_KIND[e.t];const s=FOE_SET[k]||{loop:2,reach:0,dip:0},x=e.x*S,z=e.y*S,TAU=PI*2;
  if(e.vT===undefined){e.vT=T;e.vx=x;e.vz=z;e.vh=e.hd;e.vp=e.ph/6;e.vb=0;e.vs=0}
@@ -86,10 +93,10 @@ const _fab3=fab3;fab3=function(n,T,rdt){if(!FOE.ok)return;const x=n.cx*S,z=n.cy*
 // all queued enemies, one draw per kind and level; runs with the other solid things, just before the plants
 function drawFoes(SKY,fog,fd){FOE.crowd=Math.min(1,Math.max(.5,Math.sqrt(40/Math.max(1,enemies.length)))); // more than 40 at once: the lighter models start nearer (v2.27)
  const l=FOE.list;FOE.stats.calls=FOE.stats.tris=0;if(!FOE.ok||!Object.values(l).some(a=>a.length))return;const u=FOE.u,L=SKY.L;
- gl.useProgram(FOE.p);dlSet(u);gl.uniformMatrix4fv(u.uVP,false,VP);gl.uniform3fv(u.uCam,eye());gl.uniform3f(u.uL,L[0],Math.max(.05,L[1]),L[2]);gl.uniform3fv(u.uLC,SKY.LC);gl.uniform3fv(u.uHor,SKY.hor);gl.uniform3fv(u.uZen,SKY.zen);gl.uniform3fv(u.uFog,fog);gl.uniform3f(u.uGl,1,.27,.92);gl.uniform1f(u.uFD,fd);gl.uniform1f(u.uDay,SKY.day);gl.uniform1f(u.uLandOK,landOK);gl.uniform1i(u.uLand,3);gl.uniform1i(u.uB,5);
+ gl.useProgram(FOE.p);dlSet(u);gl.uniformMatrix4fv(u.uVP,false,VP);gl.uniform3fv(u.uCam,eye());gl.uniform3f(u.uL,L[0],Math.max(.05,L[1]),L[2]);gl.uniform3fv(u.uLC,SKY.LC);gl.uniform3fv(u.uHor,SKY.hor);gl.uniform3fv(u.uZen,SKY.zen);gl.uniform3fv(u.uFog,fog);gl.uniform3f(u.uGl,1,.27,.92);gl.uniform1f(u.uFD,fd);gl.uniform1f(u.uDay,SKY.day);gl.uniform1f(u.uT,time%628.3185);gl.uniform1f(u.uLandOK,landOK);gl.uniform1i(u.uLand,3);gl.uniform1i(u.uB,5);
  gl.activeTexture(gl.TEXTURE5);for(const k in FOE.K){const K=FOE.K[k];let first=true;for(let i=0;i<4;i++){const a=l[k+i];if(!a||!a.length)continue;if(first){gl.bindTexture(gl.TEXTURE_2D,K.t);gl.uniform1f(u.uS,K.h.scale);gl.uniform1f(u.uF,K.h.F);gl.uniform1f(u.uD,K.h.D||1);gl.uniform1f(u.uDB,5.);gl.uniform1f(u.uSw,.032*(FOE_SET[k].r||1)**.7);gl.uniform2fv(u.uGe,FOE_SET[k].gene||[0,0]);gl.uniform1f(u.uNv,K.nerve||0);first=false}
   if(FOE.ia.length<a.length)FOE.ia=new Float32Array(a.length*2);FOE.ia.set(a);gl.bindVertexArray(K.L[i].vao);gl.bindBuffer(gl.ARRAY_BUFFER,FOE.ib);gl.bufferData(gl.ARRAY_BUFFER,FOE.ia.subarray(0,a.length),gl.DYNAMIC_DRAW);
-  gl.drawElementsInstanced(gl.TRIANGLES,K.L[i].n,gl.UNSIGNED_SHORT,0,a.length/12);FOE.stats.calls++;FOE.stats.tris+=K.L[i].n/3*a.length/12;a.length=0}}
+  gl.drawElementsInstanced(gl.TRIANGLES,K.L[i].n,gl.UNSIGNED_SHORT,0,a.length/16);FOE.stats.calls++;FOE.stats.tris+=K.L[i].n/3*a.length/16;a.length=0}}
  gl.activeTexture(gl.TEXTURE0);gl.bindVertexArray(null);gl.useProgram(prog)}
 const _foeGrass=drawGrass;drawGrass=function(SKY,fog,fd,T){drawFoes(SKY,fog,fd);_foeGrass(SKY,fog,fd,T)};
 // aim where the bodies are (EN.hr = radius of the ball that counts as a hit), and the Fabricator can be hit anywhere on its mound or spires
