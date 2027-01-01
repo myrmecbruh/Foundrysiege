@@ -228,7 +228,7 @@ function cwStep(dt){CW.t-=dt;cwAsk-=1;if(CW.t<=0){CW.t=.4;CW.pw=pwSources();cwSc
  for(const k in CWT)if(inv[k]>0){inv[k]--;const r=CWT[k].rec.in;if(CW.L.length>=CW.max){for(const i in r)inv[i]=(inv[i]||0)+r[i];cwFull()}else{const s=cwDoor(CW.nid),d=cwNew((s[0]+.5)*S,(s[1]+.5)*S,k);toast(cwNm(d)+' is ready');snd('c_frame',{at:[d.x,.6,d.z]})}}
  if(!CW.L.length){CW.ft+=dt;if(CW.ft>CW.free){CW.ft=0;const s=cwDoor(),d=cwNew((s[0]+.5)*S,(s[1]+.5)*S,'imp');toast('The HQ has put together a new Imp for you: '+cwNm(d))}}
  for(const d of CW.L.slice()){cwOne(d,dt);
-  for(const e of enemies)if(!e.dead&&!EN[e.t].fly&&!d.l&&Math.hypot(e.x*S-d.x,e.y*S-d.z)<1.5+EN[e.t].r)cwHurt(d,EN[e.t].dmg/EN[e.t].rate*dt)
+  for(const e of enemies)if(!e.dead&&!EN[e.t].fly&&!d.l&&Math.hypot(e.x*S-d.x,e.y*S-d.z)<1.5+EN[e.t].r){const a=EN[e.t].dmg/EN[e.t].rate*dt,h=d.hp;cwHurt(d,a);evDrone(e,d,a,h)}
   if(d.hp<=0){cwDrop(d);CW.L.splice(CW.L.indexOf(d),1);d.dead=true;burst(d.x/S,d.z/S,STH*d.l+.6,16,'blast',5);cwWreck(d)||toast(cwNm(d)+' was destroyed'+(CW.L.length?'':'. The HQ builds a new one, it takes a moment'),1)}}
  cwPick()}
 // you pick up a heap you stand on, as far as it fits

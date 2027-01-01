@@ -1583,3 +1583,8 @@ Picked by the user from old, current and touch-up side by side. models/welder/sc
 - The claw that pulls: cwTowAt picks the mount that looks most at the wreck; t3Claws and lgTail send that one there.
 - Saved as SV_W.cww; co-op NT_W.cww (wkNet): while towed only the place where it began is sent, the guest drags it along itself.
 - Test: node dev/drone-wrecks-test.js . [picture prefix] [kinds]
+
+## v3.61: what the Tide values
+- [gospel] (card, Jan 1): the user's ranking, Anvil 100, drones 50, buildings 25, you 10, closeness 20; five rows in balance/enemy_rules.csv, in the code EVW as multiples of a building. Assists (15) wait for the radar ping. An end counts as 25 damage more for a building, 50 for a drone [slop].
+- Enemies still only hurt drones they touch; none goes looking for them yet.
+- Retreating [gospel] (card, Jan 1): gene 22, flee; js/99-flee.js, its header explains it. Row "Retreating" in the traits sheet. It walks back along its own marks, so walls built since may shut the way: then it fights on. Test: node dev/flee-test.js .
