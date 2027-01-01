@@ -303,6 +303,54 @@ Drone,Pig,Items it carries,2,claws,2
 Drone,Pig,Power use,2,MW,2
 Drone,Pig,Power while charging,8,MW,8
 Drone,Pig,Runs without power for,180,s,180
+Drone,Porter,Cost,5 Circuit + 5 Steel + 5 Quartz,items,5 Circuit + 5 Steel + 5 Quartz
+Drone,Porter,Building time,16,s,16
+Drone,Porter,Health,350,,350
+Drone,Porter,Speed,20,m/s,20
+Drone,Porter,Items it carries,4,claws,4
+Drone,Porter,Power use,1.5,MW,1.5
+Drone,Porter,Power while charging,6,MW,6
+Drone,Porter,Runs without power for,180,s,180
+Drone,Ram,Cost,10 Circuit + 5 Steel + 2 Quartz,items,10 Circuit + 5 Steel + 2 Quartz
+Drone,Ram,Building time,16,s,16
+Drone,Ram,Health,550,,550
+Drone,Ram,Speed,15,m/s,15
+Drone,Ram,Items it carries,4,claws,4
+Drone,Ram,Power use,1.5,MW,1.5
+Drone,Ram,Power while charging,8,MW,8
+Drone,Ram,Runs without power for,180,s,180
+Drone,Mule,Cost,2 Circuit + 5 Steel + 5 Quartz,items,2 Circuit + 5 Steel + 5 Quartz
+Drone,Mule,Building time,9,s,9
+Drone,Mule,Health,100,,100
+Drone,Mule,Speed,30,m/s,30
+Drone,Mule,Items it carries,12,claws,12
+Drone,Mule,Power use,1.5,MW,1.5
+Drone,Mule,Power while charging,6,MW,6
+Drone,Mule,Runs without power for,180,s,180
+Drone,Golem,Cost,5 Processor + 10 Steel + 20 Quartz,items,5 Processor + 10 Steel + 20 Quartz
+Drone,Golem,Building time,16,s,16
+Drone,Golem,Health,700,,700
+Drone,Golem,Speed,10,m/s,10
+Drone,Golem,Items it carries,8,claws,8
+Drone,Golem,Power use,1.5,MW,1.5
+Drone,Golem,Power while charging,8,MW,8
+Drone,Golem,Runs without power for,180,s,180
+Drone,Pilot,Cost,1 Processor + 3 Shell plate + 2 Power cell,items,1 Processor + 3 Shell plate + 2 Power cell
+Drone,Pilot,Building time,12,s,12
+Drone,Pilot,Health,250,,250
+Drone,Pilot,Speed,20,m/s,20
+Drone,Pilot,Items it carries,4,claws,4
+Drone,Pilot,Power use,1,MW,1
+Drone,Pilot,Power while charging,6,MW,6
+Drone,Pilot,Runs without power for,180,s,180
+Drone,Overseer,Cost,5 Processor + 15 Shell plate + 2 Power cell,items,5 Processor + 15 Shell plate + 2 Power cell
+Drone,Overseer,Building time,16,s,16
+Drone,Overseer,Health,600,,600
+Drone,Overseer,Speed,25,m/s,25
+Drone,Overseer,Items it carries,4,claws,4
+Drone,Overseer,Power use,1,MW,1
+Drone,Overseer,Power while charging,8,MW,8
+Drone,Overseer,Runs without power for,180,s,180
 Drone,All drones,Most you can have,24,,24
 Drone,All drones,Charging time,8,s,8
 Drone,Gun on a drone,Rounds it holds,20,,20

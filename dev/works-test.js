@@ -20,10 +20,11 @@ if(errs.length)console.log(errs.join('\n'));
   console.log('# builds');
   // parts it takes, by kind
   let f=mkW(0,0);window.F=f;run(1);o.dw=f.dw;o.cap=f.fx.cap;o.uses=['ic','arm','wire','fe'].map(k=>frameUses(f).has(k));o.wait=vmIdle(f,f.mods[0]);
+  setOpt(f,'dw','golem');o.lock=[f.dw,(framePanel(f).match(/data-k="dw"/g)||[]).length,/From tier 3 on also: Porter/.test(framePanel(f))];tier=3;
   o.kinds={};for(const k of DWK.kinds){setOpt(f,'dw',k);const q=CWT[k].rec;f.st={...q.in};const n=CW.L.length;let mw=0;const t=run(60,()=>{mw=Math.max(mw,f.fpw);return CW.L.length>n}),d=CW.L[CW.L.length-1],e=wkExit(f,f.mods[0]);o.kinds[k]=[d.k===k,Math.abs(t-q.tm)<1.2,mw,Object.values(f.st).reduce((a,c)=>a+c,0),Math.hypot(d.x-(e.x+.5)*S,d.z-(e.y+.5)*S)<S];d.id0=1;
    if(k==='salam'){f.st={...q.in};const n2=CW.L.length;d.x=(e.x+.5)*S;d.z=(e.y+.5)*S;const keep=[d.x,d.z],_c=cwOne;cwOne=()=>{};run(8);o.block=[CW.L.length===n2,f.mods[0].wy,vmIdle(f,f.mods[0]),/front of the gate/.test(framePanel(f))];cwOne=_c;d.x+=6;run(1);o.unblock=CW.L.length===n2+1}
-   run(4);console.log('# '+k)}
-  {const m=CW.max;CW.max=CW.L.length;f.st={...CWT.pig.rec.in};run(14);o.full=[f.mods[0].wy,f.st.ic];CW.max=m;run(.2);o.after=f.st.ic||0}
+   if(CWT[k]&&DWK.tier[k])CW.L=CW.L.filter(q=>q!==d);/* or all of them together take more power than the HQ has */run(4);console.log('# '+k)}
+  setOpt(f,'dw','pig');{const m=CW.max;CW.max=CW.L.length;f.st={...CWT.pig.rec.in};run(14);o.full=[f.mods[0].wy,f.st.ic];CW.max=m;run(.2);o.after=f.st.ic||0}
   console.log('# settings');
   // changing the kind starts afresh; saved; blueprint keeps it
   f.st={...CWT.pig.rec.in};run(3);const p=f.mods[0].p;setOpt(f,'dw','journ');o.reset=[p>.1,f.mods[0].p];run(.5);setOpt(f,'dw','nonsense');o.bad=f.dw;o.panel=[/Droneworks builds/.test(framePanel(f)),(framePanel(f).match(/data-k="dw"/g)||[]).length];
@@ -32,7 +33,7 @@ if(errs.length)console.log(errs.join('\n'));
  console.log(JSON.stringify(r));
  ck('fits a 1x2x1 frame whichever way it stands, both ways round',r.fit.every(q=>q[1]===2),r.fit);ck('not on the upper layer',!!r.ups,r.ups);ck('takes the parts of what it builds',r.dw==='salam'&&r.uses[0]&&r.uses[1]&&!r.uses[2],r.uses);ck('room for them',r.cap>=80,r.cap);ck('says what it waits for',/5 circuit.*1 /i.test(r.wait),r.wait);
  for(const k in r.kinds)ck('builds '+k+' in its time, uses the parts, lets it out at the gate',r.kinds[k][0]&&r.kinds[k][1]&&r.kinds[k][2]===15&&!r.kinds[k][3]&&r.kinds[k][4],r.kinds[k]);
- ck('waits while the gate is blocked',r.block[0]&&/gate/.test(r.block[1])&&r.block[3]&&r.unblock,[r.block,r.unblock]);ck('enough drones: waits, keeps the parts',/as many/.test(r.full[0])&&r.full[1]===10&&r.after===0,[r.full,r.after]);ck('another kind starts afresh',r.reset[0]&&r.reset[1]===0&&r.bad==='journ',[r.reset,r.bad]);ck('panel',r.panel[0]&&r.panel[1]===3,r.panel);ck('blueprint',r.bp[0]==='journ'&&r.bp[1]==='Droneworks',r.bp);ck('saved',r.load[0]==='journ'&&r.load[1]&&r.load[2]===5,r.load);
+ ck('waits while the gate is blocked',r.block[0]&&/gate/.test(r.block[1])&&r.block[3]&&r.unblock,[r.block,r.unblock]);ck('enough drones: waits, keeps the parts',/as many/.test(r.full[0])&&r.full[1]===10&&r.after===0,[r.full,r.after]);ck('another kind starts afresh',r.reset[0]&&r.reset[1]===0&&r.bad==='journ',[r.reset,r.bad]);ck('panel',r.panel[0]&&r.panel[1]===9,r.panel);ck('the tier 3 drones only from tier 3 on',r.lock[0]==='salam'&&r.lock[1]===3&&r.lock[2],r.lock);ck('blueprint',r.bp[0]==='journ'&&r.bp[1]==='Droneworks',r.bp);ck('saved',r.load[0]==='journ'&&r.load[1]&&r.load[2]===5,r.load);
  if(shot){const pic=async(n,dx,dz,up,kind,p,view)=>{await pg.evaluate(([dx,dz,up,kind,p,view])=>{const f=F,m=f.mods.find(m=>m.k==='works');f.dw=m._dw=kind;f.st={...CWT[kind].rec.in};m.p=p;m.on=true;m._w=1;f.npf=1;waveT=1e9;paused=false;const e=wkExit(f,m),r=[-e.dy,e.dx];const X=f.cx*S,Z=f.cy*S;P.x=X+e.dx*dx+r[0]*dz;P.z=Z+e.dy*dx+r[1]*dz;P.y=0;P.yaw=Math.atan2(P.x-X,P.z-Z);P.pitch=up;for(let i=0;i<14;i++)render(time,.03);sel=view?f:null;hud();uiPlace()},[dx,dz,up,kind,p,view]);await pg.screenshot({path:shot+n+'.png'})};
   await pic('front',5.2,2.4,-.08,'journ',.95);await pic('door',4.6,.3,-.1,'pig',.5);await pic('back',-5,-2.6,-.05,'salam',.7);await pic('panel',5,-2.6,-.06,'salam',.4,1)}
  if(errs.length)console.log(errs.join('\n'));console.log(fail||errs.length?'FAILED '+fail:'PASS');await b.close();srv.close();process.exit(fail||errs.length?1:0)});
