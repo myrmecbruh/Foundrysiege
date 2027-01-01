@@ -48,7 +48,7 @@ function ruOpen(m){const c=ruLoot(m);if(CW_OFF&&!ruRoom(c)){RU.p[m.key]=.98;ruSa
  const hp=ruAt(m,RUH[m.ru]),pile={cx:hp[0]/S,cy:hp[2]/S};for(const k of Object.keys(c).sort((a,b)=>!!(RUI[b]||ART[b])-!!(RUI[a]||ART[a]))){partsBack(k,c[k],pile);if(k in RU.n)RU.n[k]++;if(ART[k]){RU.giv[k]=1;LB.out[k]=(LB.out[k]||0)+c[k];lbSend('out',k)}}if(ruPod(m.ru)){LB.pod=1;lbSend('pod')}RU.got[m.key]=1;ruSee(m);delete RU.p[m.key];const K=RUK[m.ru];RU.thr+=K.thr;if(K.thr)thCalc();snd('z_ore');snd('p_item',{rate:.7});const at=ruAt(m,RUH[m.ru]);burst(at[0]/S,at[2]/S,1.4,14,'built',4);
  const top=Object.keys(c)[0],got=Object.keys(c).map(k=>c[k]+' '+ic(k)+' '+IT[k].n).join(', ');const a=Object.keys(c).find(k=>ART[k]);toast('Found '+got+(RUI[top]?'. A part the Hammer lost: take it to where it crashed':'')+(a?'. Bring the '+IT[a].n.toLowerCase()+' to a Lab':'')+(K.thr?'. +1 Threat':''))}
 function ruSee(m){if(!RU.seen[m.key])RU.seen[m.key]=[m.ru,Math.round(m.parts[0][1]),Math.round(m.parts[0][2])]}
-{const _f=fire;fire=function(){const q=started&&!over&&!(P.dead>0)&&tool==='gun'?ruAim(RU.reach+(P.y>1?2:0)):null;if(!q||enemies.some(e=>{const t=raySph(eye(),fwd(),[e.x*S,EH[e.t],e.y*S],EN[e.t].hr);return t>0&&t<q.t}))return _f.apply(this,arguments);
+{const _f=fire;fire=function(){const q=started&&!over&&!(P.dead>0)&&tool==='gun'?ruAim(RU.reach+(P.y>1?2:0)):null;if(!q||enemies.some(e=>{const t=raySph(eye(),fwd(),[e.x*S,eH(e),e.y*S],EN[e.t].hr);return t>0&&t<q.t}))return _f.apply(this,arguments);
  zapFire('weld',q.t);P.kick=1;const m=q.m,p=RU.p[m.key]=(RU.p[m.key]||0)+.17/RUK[m.ru].t;if(Math.random()<.5)burst(q.h[0]/S,q.h[2]/S,q.h[1]-gY(q.h[0],q.h[2]),2,'spark',3);if(p>=1)ruOpen(m)}}
 // ---------- learning ----------
 let ruT=0;
@@ -77,3 +77,10 @@ function ruDraw(m,d){if(d>RU.see)return;const[k,x,z,s,a]=m.parts[0],set=k in RUW
 // on the map: seen from above, dimmed once searched
 const RUP={};for(const k in RUK){const i=RUP[k]=new Image();i.src='tx/ru_'+k+'.webp'}
 function ruMap(g,X,Y,see){const z=MP.z;for(const m of ruMarks(1)){const x=m.x/S,y=m.z/S,i=RUP[m.kind];if(!see(x,y,20)||!i||!i.naturalWidth)continue;const s=ruPod(m.kind)?22:34,q=X(x),r=Y(y);g.globalAlpha=m.got?.45:1;g.fillStyle=m.got?'#0008':'#1d6b5cc0';g.beginPath();g.arc(q,r,s*.62,0,7);g.fill();if(!m.got){g.strokeStyle='#8df0cf';g.lineWidth=2;g.stroke()}g.drawImage(i,q-s/2,r-s/2,s,s);g.globalAlpha=1}}
+// ---------- what is stored at the HQ says where it goes (v3.52): an artifact was hard to find again among the stock ----------
+function ruStored(L){for(const k of L){if(ART[k])toast(`${ic(k)} ${IT[k].n} is now first under <b>Stock</b> in the HQ. It belongs in a Lab: take it there to open a research package`);else if(RUI[k])toast(`${ic(k)} ${IT[k].n} is now first under <b>Stock</b> in the HQ. The Hammer needs it: take it to where it crashed`)}}
+{const _h=hqAction;hqAction=function(a,k){const L=a==='stash'&&nearHQ()?RU_KEYS.filter(k=>pack[k]>0):[];const r=_h.apply(this,arguments);ruStored(L);return r}}
+// ---------- ships, outposts and pods you have seen, on the minimap: their picture in a ring, dimmed once searched; the nearest ship or outpost you haven't searched keeps to the edge up to 600 m off ----------
+{const _m=minimap;minimap=function(){_m();if(!grid)return;let L=ruMarks(1).map(m=>({m,a:(m.x-P.x)/S*2,b:(m.z-P.z)/S*2,d:Math.hypot(m.x-P.x,m.z-P.z)})),n=null;for(const q of L)if(!q.m.got&&!ruPod(q.m.kind)&&q.d<600&&(!n||q.d<n.d))n=q;
+ mc.save();mc.setTransform(1,0,0,1,0,0);for(const q of L){let{a,b}=q;if(Math.abs(a)>132||Math.abs(b)>84){if(q!==n)continue;const f=Math.min(132/Math.max(1,Math.abs(a)),84/Math.max(1,Math.abs(b)));a*=f;b*=f}
+  const i=RUP[q.m.kind],s=ruPod(q.m.kind)?15:22;mc.globalAlpha=q.m.got?.45:1;mc.fillStyle=q.m.got?'#000a':'#1d6b5ce0';mc.beginPath();mc.arc(144+a,96+b,s*.6,0,7);mc.fill();if(!q.m.got){mc.strokeStyle='#8df0cf';mc.lineWidth=1.5;mc.stroke()}if(i&&i.naturalWidth)mc.drawImage(i,144+a-s/2,96+b-s/2,s,s)}mc.restore()}}

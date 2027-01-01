@@ -36,7 +36,7 @@ const srv=http.createServer((q,r)=>{let u=decodeURIComponent(q.url.split('?')[0]
    at(f.cx*S,f.cy*S);let z=0;const _z=zapFire;zapFire=function(){z++;return _z.apply(this,arguments)};setTool('gun');doAim();actDown();fire();actUp();zapFire=_z;ok('a click opens the machine',sel===f,sel&&sel.t);ok('no zapping from above',!z);sel=null;
    // back
    ohGo(0);run(1);ok('down again',!OH.on&&Math.abs(P.pitch+.05)<.01&&eye()[1]-gY(P.x,P.z)<2.5,[P.pitch]);
-   ohGo(1);run(.6);const w=svMake();ok('a save works from above',!!w&&Math.abs(P.pitch-OH.p)<.01);P.hp=100;const _u=step;P.hp=90;ok('esc leaves',omKey({key:'Escape',target:document.body,preventDefault(){}})&&!OH.want&&!OM.open);run(1);
+   ohGo(1);run(.6);const w=svMake();ok('a save works from above',!!w&&Math.abs(P.pitch-OH.p)<.01);P.hp=100;const _u=step;P.hp=90;ok('esc opens the menu',omKey({key:'Escape',target:document.body,preventDefault(){}})&&OM.open);omClose(0);paused=false;ohGo(0);run(1);
    ohGo(1);run(.6);mapToggle(1);ok('the map ends it',!OH.on&&MP.open);mapToggle(0);
    ohGo(1);run(.6);P.dead=2;run(.1);ok('death ends it',!OH.on);P.dead=0;P.hp=100;ohGo(1);newGame();ok('a new game ends it',!OH.on);return o},!!s.t);
   for(const[v,n,x]of r){if(!v)fail++;console.log((v?'ok   ':'FAIL ')+s.n+': '+n+(v||x===undefined?'':' ['+JSON.stringify(x)+']'))}

@@ -15,7 +15,7 @@ $('bT').addEventListener('click',()=>muPop(''));gc.addEventListener('pointerdown
 // ---------- toolbar ----------
 const muH=document.createElement('div'),muSpare=document.createElement('div'),bagB=document.createElement('button');muH.id='hold';muSpare.hidden=true;document.body.append(muH,muSpare);
 bagB.className='tb';bagB.innerHTML='<canvas width="56" height="56"></canvas><div>Backpack</div>';bagB.onclick=()=>{bagB.blur();bpToggle()};
-{const keep=[tbs.gun,modBtn,TG.G[0].b,bpBtn,tbs.del,bagB];muSpare.append(...bar.children);bar.append(...keep);
+{const keep=[tbs.gun,TG.G[0].b,modBtn,bpBtn,tbs.del,bagB];muSpare.append(...bar.children);bar.append(...keep);
  for(const[b,k]of[[tbs.gun,'f'],[tbs.del,'x'],[bagB,'tab']]){const h=document.createElement('div');h.className='hk';h.innerHTML=KH(k);b.append(h)}
  const pic=()=>tbPic(bagB,bmImg,BM_ICON.indexOf('store'),BM_COLS);if(bmImg.complete)pic();bmImg.addEventListener('load',pic)}
 
@@ -25,12 +25,12 @@ muH.innerHTML='<i></i><div class="hn"><b></b><div></div></div>';
  const chg=mk('hc','Change',()=>bmOpen()),done=mk('hd','Done',()=>setTool('gun')),pic=()=>{tbCell(chg,'frame');tbCell(done,'gun')};muH.append(rotB,flipB,chg,done);if(tbImg.complete)pic();tbImg.addEventListener('load',pic)}
 const muPlaces=t=>t==='module'||bmTool(t)||!!PRESET[t];
 // called by uiPlace() before it measures anything
-function muHold(){const bp=!!PRESET[tool],on=started&&!over&&muPlaces(tool)&&!bm.open&&!(BP.v>0),k=tool==='module'?modK:tool,B=document.body.classList;
+function muHold(){const bp=!!PRESET[tool],tip=tool==='module'&&modTips(),on=started&&!over&&muPlaces(tool)&&!bm.open&&!(BP.v>0),k=tool==='module'?modK:tool,B=document.body.classList;
  if(on!==MNU.on){MNU.on=on;B.toggle('hd',on);if(!on)(TG.G[0].row).append(rotB)}
  if(!on)return;if(rotB.parentNode!==muH)flipB.before(rotB);
- const h=[k,bp?tbs[k]||1:bmIc(k),bp?DEF[k].n:FR[k]?DEF[k].n:bmN(k),bp?costStr(DEF[k].cost):bmCostH(k)].join('|');if(h===MNU.hold)return;MNU.hold=h;
+ const h=[k,bp?tbs[k]||1:bmIc(k),bp?DEF[k].n:FR[k]?DEF[k].n:bmN(k),bp?costStr(DEF[k].cost):bmCostH(k),tip].join('|');if(h===MNU.hold)return;MNU.hold=h;
  muH.querySelector('i').outerHTML=bp?`<i class="bmi" style="background-image:url(tx/tools.webp);background-position:${100/7}% 100%"></i>`:bmIc(k);muH.querySelector('b').textContent=bp?DEF[k].n:FR[k]?DEF[k].n:bmN(k);muH.querySelector('.hn div').innerHTML=bp?costStr(DEF[k].cost):bmCostH(k);
- flipB.style.display=bp?'':'none';muH.querySelector('.hc').style.display=bp?'none':''}
+ flipB.style.display=bp||tip?'':'none';flipB.children[1].textContent=tip?'Tip':'Flip';muH.querySelector('.hc').style.display=bp?'none':''}
 
 // ---------- the long hint goes after a few seconds; what asks you for something stays ----------
 {const _h=hud;hud=function(){_h();const e=$('hint'),t=performance.now(),s=tool+e.textContent;if(s!==MNU.hint){MNU.hint=s;MNU.hintT=t}document.body.classList.toggle('hq',t-MNU.hintT>7000&&!(CW_OFF?0:CW.pick)&&!(tool==='belt'&&BLR.s));
@@ -41,7 +41,7 @@ $('hPz').onclick=()=>{$('hPz').blur();omOpen()};
 // ---------- panels ----------
 const muNames=new WeakMap();
 // what a machine is, from what stands in it: "Smelter", "Ammo assembler"
-function muName(b){if(b===hq)return'HQ';if(!FR[b.t]||b.ghost)return DEF[b.t].n;const k=b.mods.map(m=>m.k+(m.ghost?1:'')).join()+[b.fu,b.pr,b.ar,b.fin,b.fout,b.dw].join();let n=muNames.get(b);
+function muName(b){if(b===hq)return'HQ';if(!FR[b.t]||b.ghost)return DEF[b.t].n;const k=b.mods.map(m=>m.k+(m.ghost?1:'')+(m.mk??'')).join()+[b.fu,b.pr,b.ar,b.fin,b.fout,b.dw].join();let n=muNames.get(b);
  if(!n||n.k!==k){const d=b.mods.length&&bpFromFrame(b);muNames.set(b,n={k,n:d?bpSuggest(d).replace(/ \d+$/,''):b.mods.length?DEF[b.t].n:'Empty frame'})}return n.n}
 function muHead(b){const fr=FR[b.t],n=muName(b),w=fr&&!b.ghost?b.off?['idle','Switched off',(isTouch()?'Tap':'Click')+' Off to switch it on again.']:vmWhy(b):null,tell=w&&(w[0]==='bad'||w[0]==='warn'||w[2]);
  return`<div class="ih"><div class="it"><b>${n}</b>${n!==DEF[b.t]?.n&&fr?`<small>${DEF[b.t].n}</small>`:''}${b===hq?`<small>Roof guns ${ic('am')} ${inv.am}</small>`:''}</div>${OFFABLE[b.t]&&!b.ghost?`<button data-a="set" data-k="off" data-v="${b.off?0:1}" class="io${b.off?' no':''}" title="Switch it ${b.off?'on':'off'}" aria-pressed="${!b.off}">${b.off?'Off':'On'}</button>`:''}<button data-a="close" class="ix" title="Close" aria-label="Close">✕</button></div>`
@@ -49,7 +49,7 @@ function muHead(b){const fr=FR[b.t],n=muName(b),w=fr&&!b.ghost?b.off?['idle','Sw
 // the tab a heading belongs to; null = the first one
 const muTab=(t,h)=>h?/^(HQ stock|Backpack)/.test(t)?'Stock':/^(The Hammer|Your dropship)/.test(t)?'Hammer':/^(Your equipment|Research|Learned)/.test(t)?'Gear':null
  :/^(Input ports|Output ports|Pipe port)/.test(t)?'Ports':/^(Modules|Fit a part)/.test(t)?'Parts':null;
-function muInfo(b,h){const el=$('info'),t=document.createElement('template');t.innerHTML=h;const isHQ=b===hq,gh=isGhost(b),T=isHQ?['Craft','Stock','Hammer','Gear']:FR[b.t]&&!b.ghost?['Make','Ports','Parts']:[gh?'Build':'Settings'];if(gh)T.push('Craft');if(gh&&!T.includes('Make'))T.push('Stock');
+function muInfo(b,h){const el=$('info'),t=document.createElement('template');t.innerHTML=h;const isHQ=b===hq,gh=isGhost(b),T=isHQ?['Craft','Stock','Ports','Hammer','Gear']:FR[b.t]&&!b.ghost?['Make','Ports','Parts']:[gh?'Build':'Settings'];if(gh)T.push('Craft');if(gh&&!T.includes('Make'))T.push('Stock');
  const tab=Object.fromEntries(T.map(k=>[k,''])),foot={},B=[],top=[];let lead='',main='';const put=(k,e)=>{if(k in tab)tab[k]+=e.outerHTML};
  const sort=(L,hqs)=>{let cur=hqs?'Craft':T[0];for(const e of[...L]){if(e.dataset.tab){put(e.dataset.tab,e);continue}if(e.dataset.foot){const k=e.dataset.foot;if(k in tab)foot[k]=(foot[k]||'')+e.outerHTML;continue}
   if('hq'in e.dataset){sort(e.children,1);continue}
@@ -76,3 +76,13 @@ $('info').addEventListener('click',e=>{const b=e.target.closest('[data-mt]');if(
  omEl.addEventListener('click',e=>{const b=e.target.closest('[data-sp]');if(!b)return;speed=+b.dataset.sp;$('bS').textContent=speed+'x';for(const x of b.parentNode.querySelectorAll('button')){const on=x===b;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on)}})}
 {const _n=newGame;newGame=function(){muPop('');return _n.apply(this,arguments)}}
 tgFace();vmUI();ohUI();
+
+// ---------- a flash on every button that took a click ----------
+// [gospel] (user, Dec 28): "add button flashes to tell player click was successful". Look and length are [slop].
+// It lies over the button instead of in it: panels redraw their buttons and menus close on the click. On <html>, outside the page that is turned on upright phones. The held buttons (fire, jump) stay out
+const BFL={n:0,syn:null,t:0};
+addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.target.closest('button,.tb,label.ck');if(!b||b.disabled||b.closest('#act,#jmp,#jump'))return;const r=b.getBoundingClientRect(),n=performance.now();
+ // the workbench answers on press with a made-up click; the real one that follows is the same press
+ if(!e.isTrusted){if(!r.width)return;BFL.syn=b.textContent;BFL.t=n}else{const s=BFL.syn===b.textContent&&n-BFL.t<1500;BFL.syn=null;if(s)return}
+ if(!r.width||typeof b.animate!=='function')return;const f=document.createElement('i');f.className='bfl';f.style.cssText=`left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;border-radius:${getComputedStyle(b).borderRadius}`;document.documentElement.append(f);BFL.n++;
+ const a=f.animate([{opacity:1},{opacity:.8,offset:.25},{opacity:0}],{duration:320,easing:'ease-out'});a.onfinish=a.oncancel=()=>f.remove()},true);

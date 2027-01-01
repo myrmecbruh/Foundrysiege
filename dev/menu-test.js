@@ -17,7 +17,7 @@ const srv=http.createServer((q,r)=>{let u=decodeURIComponent(q.url.split('?')[0]
    {getSelection().selectAllChildren($('hud'));document.dispatchEvent(new Event('selectionchange'));ok('no text can be selected',getSelection().isCollapsed)}
    // hotkeys still pick nested tools at once
    for(const[k,t]of[['1','belt'],['5','wall'],['6','split'],['7','junc'],['8','pipe'],['9','bmot']]){key(k);ok('key '+k,tool===t,tool)}
-   key('2');const a=tool;key('2');ok('2 takes the next shape',FR[a]&&FR[tool]&&a!==tool,tool);up();ok('a card stands in for the toolbar',muH.offsetHeight>0&&getComputedStyle(bar).visibility==='hidden');ok('it names the frame',muH.querySelector('b').textContent===DEF[tool].n,muH.textContent);
+   key('4');const a=tool;key('4');ok('4 takes the next shape',FR[a]&&FR[tool]&&a!==tool,tool);up();ok('a card stands in for the toolbar',muH.offsetHeight>0&&getComputedStyle(bar).visibility==='hidden');ok('it names the frame',muH.querySelector('b').textContent===DEF[tool].n,muH.textContent);
    {const r=rotOff;rotB.click();ok('Rotate on it',rotOff===(r+1)%4&&rotB.offsetHeight>0);muH.querySelector('.hc').click();ok('Change opens the menu',bm.open);bmClose();muH.querySelector('.hd').click();up();ok('Done puts the Zapper back',tool==='gun'&&!muH.offsetHeight)}
    key('0');const c=tool;key('0');ok('0 takes the next piece',STT[c]&&STT[tool]&&c!==tool,tool);
    // build menu
@@ -30,7 +30,7 @@ const srv=http.createServer((q,r)=>{let u=decodeURIComponent(q.url.split('?')[0]
    tier=1;bmOpen();bmFam(BM_FAM.findIndex(f=>f.n==='Power'));bm.pick='battery';bmDraw();ok('a locked piece says why and has no Place',/tier/i.test(bmEl.querySelector('.bml').textContent)&&!bmEl.querySelector('[data-go]'));bmClose();tier=3;setTool('gun');
    // lists that open on a tap
    const see=e=>e.offsetHeight>0;$('bVw').click();ok('View opens its list',see(vmEl));vmEl.querySelector('[data-v=power]').click();ok('a view is taken and the list closes',VMD.m==='power'&&!see(vmEl));viewSet('');$('thr').click();ok('Threat opens Taunt',see($('bT')));$('bVw').click();ok('one list at a time',!see($('bT'))&&see(vmEl));
-   omKey(new KeyboardEvent('keydown',{key:'Escape'}));ok('Esc closes the list first',!see(vmEl)&&!OM.open);
+   omKey(new KeyboardEvent('keydown',{key:'Escape'}));ok('Esc closes the list and opens the menu',!see(vmEl)&&OM.open);omClose(0);
    hud();ok('health only when hurt',!see($('hYou')));P.hp=50;hud();ok('hurt: it shows',see($('hYou')));P.hp=100;speed=2;hud();ok('speed is told',/2x/.test($('hPz').textContent));speed=1;
    // panels
    const T=()=>[...$('info').querySelectorAll('.itb button')].map(b=>b.textContent).join(),tab=k=>{$('info').querySelector(`[data-mt=${k}]`).click();hud()},act=a=>[...$('info').querySelectorAll(`[data-a=${a}]`)].some(see);

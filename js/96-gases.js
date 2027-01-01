@@ -12,8 +12,8 @@ Object.assign(TXV,{burn:flat2[0],turb:flat2[0],sep:CUBE,harm:TXV.armor});for(con
 {const F=n=>BM_FAM.find(f=>f.n===n).k;F('Production').push('burn');F('Power').push('turb');F('Environment').push('sep');F('Defence').splice(F('Defence').indexOf('armor')+1,0,'harm')}
 WK_LOOP.burn='m_furnace';WK_LOOP.turb='m_gen';WK_LOOP.sep='m_filter';
 // ---------- who makes and uses what ----------
-const flRec=(b,k)=>k==='furnace'?FURN[b.fu]:REC[b.ar||0],flOf=r=>({us:r?[...Object.keys(r.fl||{}),...Object.keys(r.bo||{})]:[]});
-Object.assign(FLU,{burn:{mk:['heat']},turb:{us:['water']},sep:{mk:['oxy','nit']},gun:{us:['nit']},furnace:{f:b=>flOf(FURN[b.fu])},arm:{f:b=>flOf(REC[b.ar||0])}});
+const flRec=(b,m)=>MKK[m.k]?mRec(b,m):null,flOf=r=>({us:r?[...Object.keys(r.fl||{}),...Object.keys(r.bo||{})]:[]});
+Object.assign(FLU,{burn:{mk:['heat']},turb:{us:['water']},sep:{mk:['oxy','nit']},gun:{us:['nit']},furnace:{f:(b,m)=>flOf(mRec(b,m))},arm:{f:(b,m)=>flOf(mRec(b,m))}});
 flUse=function(b,r,p){if(!r.fl&&!r.bo)return p;const lim=q=>{for(const k in r.fl||{}){const N=flNet(b,k);q=Math.min(q,N?N.vol/r.fl[k]:0)}return q};let g=lim(p);if(!(g>1e-9))return 0;
  for(const k in r.bo||{}){const N=flNet(b,k),x=N?Math.min(g,N.vol/r.bo[k],lim(2*g)-g):0;if(x>0){flTake(b,x*r.bo[k],k);g+=x}}for(const k in r.fl||{})flTake(b,g*r.fl[k],k);return g};
 {const _u=frameUses;frameUses=function(b){const u=_u(b);for(const m of b.mods)if(!m.ghost&&!m.ko){if(m.k==='burn')u.add('coal').add('resin');if(m.k==='gun')u.add('amp')}return u};
@@ -30,8 +30,8 @@ function turbGen(b,m){return b.mods.find(g=>g.k==='gencore'&&!g.ghost&&!g.ko&&ht
 // ---------- guns: nitrogen, piercing rounds. Healing armour takes hits as armour does ----------
 {const _g=gun;gun=function(b,R,ammo,dt,dmg,mh){if(!b.mods)return _g.apply(this,arguments);
   if(b.tgt&&!b.tgt.dead&&ammo>0&&flTake(b,GAS.cold/60*dt,'nit')>0){b.cd-=dt*(GAS.rate-1);b._cold=time}
-  const h=hurt;if(b._amp)hurt=function(t,d,src){return h.call(this,t,d*(1+GAS.pierce),src==='gun'?'pierce':src)};try{return _g.apply(this,arguments)}finally{if(b._amp)hurt=h}};}
-{const _m=modMax;modMax=m=>m.k==='harm'?300:_m(m)}
+  return _g.apply(this,arguments)}} // piercing rounds: gsFire() in 99-shots.js
+{const _m=modMax;modMax=m=>m.k==='harm'?MOD.harm.mhp??300:_m(m)}
 // ---------- looks: meshes 96-gases-data.js, pictures tx/gas_*, tx/scr3_* (models/gases) ----------
 const GLK={}; // the turbine's glass panes: 96-glass-data.js, tx/glass_* (models/gases/scripts/turb_glass.py)
 try{if(gl&&TXR.P){const K={},I=['tank','tanko','tankn','botl','amp'],H={};setInit('gas',GSM,GSB64,K,'gases');setInit('scr3',SCRM,SCRB64,SCK3,'screen pictures 3');for(const k of I){ITK[k]=K[k];H[k]=GSM[k]}fabHeights(H,GSB64);setInit('glass',GLM,GLB64,GLK,'glass');
@@ -39,16 +39,16 @@ try{if(gl&&TXR.P){const K={},I=['tank','tanko','tankn','botl','amp'],H={};setIni
 {const _l=txLook;txLook=(b,m)=>m.k==='burn'?[m.on?.85+.15*Math.sin(time*8+m.vx[0][0]):m.fuel>0?.25:.03,m.on?2:0]:m.k==='turb'?[m.on?1:.1,m.on?2:0]:m.k==='sep'?[m.on?1:.15,m.on?2:b.npf>0?1:0]:_l(b,m);
  const _t=txTurn;txTurn=(m,A,T)=>m.k==='turb'||m.k==='sep'?(m.k==='turb'&&GLK.turb&&txOK('glass')&&txGlass(GLK.turb,A,m.ko?.35:1),m._w=(m._w||0)+((m.on?1:0)-(m._w||0))*.03,m._a=paused?m._a||0:(m._a||0)+m._w*.35,m.k==='turb'?txSpin(A,0,[0,.5,.57],m._a):txSpin(A,1,[.5,0,.62],m._a)):_t(m,A,T)}
 // ---------- panels and the Power view ----------
-const flMiss=(b,m)=>{const r=flRec(b,m.k),k=r&&r.fl&&Object.keys(r.fl).find(k=>!flHas(b,k));return k?k==='heat'?'needs heat. Fit a burner in this frame, or pipe heat in from one or from a pump beside lava':'needs '+FLUID[k].n.toLowerCase()+' from its pipes. '+(k==='lm'?'Run a pipe from the hull of the HQ, or bring bottles to an emptier':''):null};
+const flMiss=(b,m)=>{const r=flRec(b,m),k=r&&r.fl&&Object.keys(r.fl).find(k=>!flHas(b,k));return k?k==='heat'?'needs heat. Fit a burner in this frame, or pipe heat in from one or from a pump beside lava':'needs '+FLUID[k].n.toLowerCase()+' from its pipes. '+(k==='lm'?'Run a pipe from the hull of the HQ, or bring bottles to an emptier':''):null};
 {const _i=vmIdle;vmIdle=function(b,m){if(m.on)return null;const n=MOD[m.k].n,s=b.st;
   if(m.k==='burn')return flNet(b,'heat')&&flNet(b,'heat').vol>=flNet(b,'heat').cap-.1?null:n+': waiting for coal or resin fuel';
   if(m.k==='turb'){const g=turbGen(b,m);return n+(!g?b.mods.some(q=>q.k==='gencore'&&!q.ko&&htTouch(q,m))?': that generator already has a turbine':': it must touch a generator core':!g.on?': its generator is not running':': no water')}
   if(m.k==='sep')return n+(b._fk&&b._fk.oxy?': its oxygen and nitrogen are full. Use some':': starting');
   if(m.k==='gun'&&s.amp)return null;
-  if(m.k==='furnace'||m.k==='arm'){const r=flRec(b,m.k),f=flMiss(b,m);if(f&&r&&Object.keys(r.in).every(i=>(s[i]||0)>=r.in[i]))return n+': '+f}
+  if(m.k==='furnace'||m.k==='arm'){const r=flRec(b,m),f=flMiss(b,m);if(f&&r&&Object.keys(r.in).every(i=>(s[i]||0)>=r.in[i]))return n+': '+f}
   return _i(b,m)};
- const _p=framePanel;framePanel=function(b){let h=_p(b);if(b.ghost||!b.fx)return h;const o=[];for(const m of b.fx.work){const r=(m.k==='furnace'||m.k==='arm')&&flRec(b,m.k);if(r&&(r.fl||r.bo)){const l=Object.entries(r.fl||{}).map(([k,v])=>v+' '+FLUID[k].n.toLowerCase()),f=flMiss(b,m);o.push(`<div>${IT[r.out||b.fu].n} also takes ${l.join(' and ')} each${r.bo?`. Oxygen doubles its speed${flHas(b,'oxy')?' (running)':''}`:''}</div>`+(f?`<div style="color:#ffc24a">${MOD[m.k].n} ${f}</div>`:''))}
+ const _p=framePanel;framePanel=function(b){let h=_p(b);if(b.ghost||!b.fx)return h;const o=[];for(const m of b.fx.work){const r=(m.k==='furnace'||m.k==='arm')&&flRec(b,m);if(r&&(r.fl||r.bo)){const l=Object.entries(r.fl||{}).map(([k,v])=>v+' '+FLUID[k].n.toLowerCase()),f=flMiss(b,m);o.push(`<div>${IT[mOut(b,m)].n} also takes ${l.join(' and ')} each${r.bo?`. Oxygen doubles its speed${flHas(b,'oxy')?' (running)':''}`:''}</div>`+(f?`<div style="color:#ffc24a">${MOD[m.k].n} ${f}</div>`:''))}
    if(m.k==='turb')o.push(`<div>Turbine: ${m.on?Math.round(m.mw)+' MW':'stands still'}</div>`);if(m.k==='gun')o.push(`<div>${b.st.amp?'Piercing rounds: '+Math.floor(b.st.amp)+'. ':''}${time-(b._cold??-9)<1?'Cooled by nitrogen, fires 1.5 times as fast':''}</div>`)}
   return o.join('')+h}}
 // older saves: steel now needs heat
-{const _a=svApply;svApply=function(){const r=_a.apply(this,arguments);if(blds.some(b=>b.mods&&b.fu==='steel'&&!b.ghost&&b.mods.some(m=>m.k==='furnace')&&!b.mods.some(m=>m.k==='burn')&&!(b.fv&&b.fv.heat>0)))setTimeout(()=>toast('Steel needs heat now: fit a burner in the furnace\'s frame, or pipe heat to it',1),4000);return r}}
+{const _a=svApply;svApply=function(){const r=_a.apply(this,arguments);if(blds.some(b=>b.mods&&!b.ghost&&b.mods.some(m=>m.k==='furnace'&&mMk(b,m)==='steel')&&!b.mods.some(m=>m.k==='burn')&&!(b.fv&&b.fv.heat>0)))setTimeout(()=>toast('Steel needs heat now: fit a burner in the furnace\'s frame, or pipe heat to it',1),4000);return r}}

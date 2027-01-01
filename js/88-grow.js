@@ -8,7 +8,7 @@ const V=(x,y,z)=>[x,y,z],add=(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]],sub=(a,b)=>[
  cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],len=a=>Math.hypot(a[0],a[1],a[2]),nrm=a=>mul(a,1/(len(a)||1)),mix=(a,b,t)=>a+(b-a)*t,mixV=(a,b,t)=>[mix(a[0],b[0],t),mix(a[1],b[1],t),mix(a[2],b[2],t)],cl=(v,a,b)=>Math.max(a,Math.min(b,v)),TAU=Math.PI*2;
 // genes, all 0..1. Whole numbers come from rounding, so a leg pair can appear or vanish in one generation
 // the last three are behaviour, not shape (85-evolve.js): they cost nothing here
-const GENES=['size','long','bulk','front','arch','neck','tail','legs','legL','legW','splay','wing','jaw','arm','spike','plate','pack','wary','hunt'];
+const GENES=['size','long','bulk','front','arch','neck','tail','legs','legL','legW','splay','wing','jaw','arm','spike','plate','pack','wary','hunt','dodge','climb'];
 // ---- parts that can grow anywhere (g.x), any number of them, also on each other ----
 // kind  a quarter each: a string of segments, a head on a neck, a leg, a limb with a blade     on  what it grows from: 0 the trunk, n the n-th part
 // at    where along that    sym  below .3 one on the midline, above .93 one on one side, else a pair    up, back  which way it points    size, len
@@ -87,7 +87,8 @@ function mesh(R,cell){let lo=[1e9,1e9,1e9],hi=[-1e9,-1e9,-1e9];for(const q of R)
  for(let k=1;k<nz-1;k++)for(let j=1;j<ny-1;j++)for(let i=1;i<nx-1;i++){const m=id(i,j,k),s=F[m]<0;if(s!==F[m+1]<0)quad(vi[m],vi[m-nx],vi[m-nx-nx*ny],vi[m-nx*ny],s);if(s!==F[m+nx]<0)quad(vi[m],vi[m-nx*ny],vi[m-1-nx*ny],vi[m-1],s);if(s!==F[m+nx*ny]<0)quad(vi[m],vi[m-1],vi[m-1-nx],vi[m-nx],s)}
  return{P,T,vol:vol*cell**3}}
 // the whole body: levels of detail, bones per frame, what its shape can do
-function grow(g,q=1){const pl=plan(g),R0=limbs(g,null),R=prep(R0),nb=R.length,span=Math.max(pl.L+(g.tail>.2?pl.z*g.tail:0),pl.walk?pl.leg*2.2:0,pl.fly?pl.z*(1.4+2*g.wing):0,pl.X.length?Math.max(...[0,1,2].map(i=>Math.max(...R.map(q=>Math.max(q.a[i],q.b[i])))-Math.min(...R.map(q=>Math.min(q.a[i],q.b[i])))))*.8:0);let cell=cl(span/72,.02*pl.z,.07)/q;
+function grow(g,q=1){const pl=plan(g),R0=limbs(g,null),R=prep(R0),nb=R.length,span=Math.max(pl.L+(g.tail>.2?pl.z*g.tail:0),pl.walk?pl.leg*2.2:0,pl.fly?pl.z*(1.4+2*g.wing):0,pl.X.length?Math.max(...[0,1,2].map(i=>Math.max(...R.map(q=>Math.max(q.a[i],q.b[i])))-Math.min(...R.map(q=>Math.min(q.a[i],q.b[i])))))*.8:0);let cell=cl(span/72,.02*pl.z,Math.max(.07,.026*pl.z))/q; // giants: the grid grows with them, or it would never finish
+
  let Q=R;const near=(x,y,z,D)=>{let f=9;for(let i=0;i<nb;i++){const d=D[i]=dist(Q[i],x,y,z);if(d<R[i].k*1.5+cell*2)f=f>8?d:smin(f,d,R[i].k)}return f},D=new Float32Array(nb),lods=[],parts=[];
  // nothing may get thinner than the grid can hold, so each coarser level has thicker tips
  const thick=c=>R.map(o=>{const r={...o},m=c*.85;r.ra=Math.max(r.ra,m*(r.f>2?1.6:1));r.rb=Math.max(r.rb,m);r.f=Math.min(r.f,Math.max(1,Math.max(r.ra,r.rb)/(c*.75)));r.R=Math.max(r.ra,r.rb)+r.bu+r.k*1.5;return r}),KS=[1,1.7,3,5],mk=()=>{RL=KS.map(k=>thick(cell*k));return KS.map((k,i)=>mesh(RL[i],cell*k))};let RL,off=0,vol=0,mx=0,low=1e9;

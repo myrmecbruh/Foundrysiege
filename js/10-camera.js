@@ -1,9 +1,21 @@
 // ---------- camera, aim ----------
-let VW=0,VH=0,pr=1,autoRes=1,autoN=0;const VP=new Float32Array(16);
+let VW=0,VH=0,pr=1;
+const AQ={n:0,res:1,far:1,aa:4,glow:1,low:0,high:0,skip:0,t:0,up:-1e9,hold:0,wait:120,down:-1e9,f0:0,n0:0,rest:0};const VP=new Float32Array(16);
 // VW, VH: the picture in screen pixels, always landscape on touch screens (lay() in index.html). Layout units are SCR.W, SCR.H = VW, VH / SCR.ui
-function resize(){pr=Math.min(1.5,devicePixelRatio||1);VW=SCR.vw;VH=SCR.vh;gc.width=Math.max(1,VW*pr*OPT.res*autoRes|0);gc.height=Math.max(1,VH*pr*OPT.res*autoRes|0);o2.width=VW*pr|0;o2.height=VH*pr|0}
-// phones only: once everything is loaded, below 27 pictures a second for 3 seconds on end, the 3D picture gets a step coarser, twice at most, until the page is loaded again. fps: counted every half second in 15-loop.js
-function autoStep(fps){if(!SMALL||!started||over||paused||document.hidden||TXL.n||GL_ON&&!glReady()){autoN=0;return}autoN=fps<27?autoN+1:0;if(autoN>=6&&autoRes>.75){autoN=-6;autoRes*=.84;resize()}}
+function resize(){pr=Math.min(1.5,devicePixelRatio||1);VW=SCR.vw;VH=SCR.vh;const q=Math.max(Math.min(.4,OPT.res),OPT.res*AQ.res);gc.width=Math.max(1,VW*pr*q|0);gc.height=Math.max(1,VH*pr*q|0);o2.width=VW*pr|0;o2.height=VH*pr|0}
+// ---- automatic quality (v3.23): holds 30 pictures a second or more. autoStep gets the frame rate twice a second from 15-loop.js; all counts are such half seconds ----
+// Each step down: [size of the 3D picture, how far plants and detailed models reach, edge smoothing at most, glow]
+const AQ_L=[[1,1,4,1],[.9,.85,4,1],[.8,.7,2,1],[.7,.6,2,1],[.62,.5,0,1],[.55,.42,0,0]];
+function aqSet(n){AQ.n=n;[AQ.res,AQ.far,AQ.aa,AQ.glow]=AQ_L[n];aqFar();AQ.low=AQ.high=0;AQ.skip=3;resize();try{localStorage.setItem('fs-aq',n)}catch(e){}}
+function aqFar(){LODK=(SMALL?.5:1)*AQ.far;[[FLOD,[13,27]],[CL_LOD,[45,95]],[CL_LODR,[28,60]]].forEach(([a,m])=>m.forEach((v,i)=>a[i]=v*LODK));floraAt=[1e9,1e9]}
+// Under 29 for 1.5 s: a step down, two when it is under 20 (not at 30: a phone saving power shows exactly 30). 45 or more for 10 s: a step up again; if that doesn't last 15 s, the next try waits a minute, then two, ...
+// If all the steps together win less than a tenth, the picture isn't what is slow: back to how it looked, and leave it for two minutes.
+function autoStep(fps){if(!OPT.auto){if(AQ.n)aqSet(0);return}if(TXL.all||!started||over||paused||document.hidden||GL_ON&&!glReady()){AQ.low=AQ.high=0;AQ.skip=2;return}
+ if(!AQ.t++){let n=0;try{n=(+localStorage.getItem('fs-aq')||0)-1}catch(e){}if(n>0&&n<AQ_L.length&&!AQ.n)aqSet(n)} // starts one step better than where the last visit ended
+ if(AQ.skip>0){AQ.skip--;return}const M=AQ_L.length-1;AQ.low=fps<29?AQ.low+1:0;AQ.high=fps>=45?AQ.high+1:0;
+ if(AQ.low>=(fps<20?2:3)&&AQ.t>=AQ.rest){if(AQ.n<M){if(AQ.t-AQ.down>40){AQ.f0=fps;AQ.n0=AQ.n}if(AQ.t-AQ.up<30){AQ.hold=AQ.t+AQ.wait;AQ.wait=Math.min(1200,AQ.wait*2)}AQ.down=AQ.t;aqSet(Math.min(M,AQ.n+(fps<20?2:1)))}
+  else if(AQ.t-AQ.down<40&&fps<AQ.f0*1.1){AQ.rest=AQ.t+240;AQ.down=-1e9;aqSet(AQ.n0)}}
+ else if(AQ.n&&AQ.high>=20&&AQ.t>=AQ.hold){AQ.up=AQ.t;aqSet(AQ.n-1)}}
 addEventListener('resize',resize);resize();
 // OH: the overhead build mode (99-overhead.js). While it is on, P.yaw and P.pitch are the overhead view's, eye() is up there and fwd() goes through the cursor.
 // aimR: a reach in metres for aiming, longer from up there
@@ -22,7 +34,7 @@ function camMat(){const e=eye(),c=Math.cos(P.yaw),s=Math.sin(P.yaw),cp=Math.cos(
 // The slack is for what bends with the land. SMALL: phones and tablets, where the lighter models take over nearer (LODK), because the picture has far fewer dots.
 let FARK=450; // how far the picture reaches in metres; a scene can look further
 let FOGK=1; // thinner fog while a scene looks far (99-hammer.js)
-const CAM={on:false},SMALL=matchMedia('(pointer:coarse)').matches,LODK=SMALL?.5:1;
+const CAM={on:false},SMALL=matchMedia('(pointer:coarse)').matches;let LODK=SMALL?.5:1; // LODK: also AQ.far
 function camSees(x,y,z,R){const C=CAM,e=C.e,a=x-e[0],b=y-e[1],c=z-e[2],d=a*C.f[0]+b*C.f[1]+c*C.f[2],q=R*1.3+.5;if(d<-q)return false;if(R*C.px<d*1.1)return false;
  return Math.abs(a*C.r[0]+b*C.r[1]+c*C.r[2])-d*C.tx<q*C.cx&&Math.abs(a*C.u[0]+b*C.u[1]+c*C.u[2])-d*C.ty<q*C.cy}
 function proj(x,y,z){return projT(x,y+gY(x,z),z)}

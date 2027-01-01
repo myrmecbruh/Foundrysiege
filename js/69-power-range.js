@@ -17,13 +17,18 @@ const pwMust=b=>!!b.mods&&b.mods.some(m=>!m.ghost&&!m.ko&&MOD[m.k].pow>0)&&!b.mo
 const pwFar=g=>Math.max(1,Math.ceil(g))+' m out of reach';
 function pwDead(b){const g=pwMiss(b,pwSources(b));return'No power'+(g>0&&g<1e9?': '+pwFar(g):'')}
 const pwPlanning=()=>!!(FR[tool]||PRESET[tool]&&FR[PRESET[tool].fr]||tool==='module'&&modK==='relay');
+// where power will reach once the relays of what you hold stand: only those that would link here [gospel] (user, Dec 30: show it distinctly)
+function pwFuture(){let n=[];if(tool==='module'){const c=modAim;if(modK==='relay'&&c&&c.vx&&!c.err){const w=slotW(c.b,c.vx[0]);n=[[w[0],w[2],RELAY_R]]}}else if(PRESET[tool]&&FR[PRESET[tool].fr]){const s=spec();if(s)n=pwNodes(prevFrame(tool,s.x,s.y,s.d),1)}
+ if(!n.length)return n;const src=pwSources();let L=n.map(q=>({relay:true,r:q[2]||RELAY_R,p:[q[0],q[1]]})),out=[];for(let on=true;on;){on=false;L=L.filter(q=>{if(pwGap(q.p[0],q.p[1],q.r,[...src,...out])>0)return true;out.push(q);on=true;return false})}return out}
+let pwFut=[];
 // ---------- the outline ----------
 let pwLine=[],pwSig='';
 function pwOutline(){const cs=pwSources().filter(s=>s.hq||s.relay).map(s=>[s.p[0],s.p[1],s.hq?HQ_R:s.r]),sig=cs.join('|');if(sig===pwSig)return pwLine;pwSig=sig;pwLine=[];
  for(const c of cs){const n=Math.round(2*PI*c[2]/2.2);for(let i=0;i<n;i++){const a=i/n*2*PI,x=c[0]+Math.cos(a)*c[2],z=c[1]+Math.sin(a)*c[2];
    if(cs.some(o=>o!==c&&(Math.hypot(o[0]-x,o[1]-z)<o[2]-.01)))continue;pwLine.push([x,z,-a-PI/2])}}return pwLine} // the arrow (+z of the model) points at the powered side
-const PW_COL=hx('#fdd343'),_pwCables=drawCables;drawCables=function(){_pwCables();if(!started||over||P.dead>0||!pwPlanning()&&VMD.m!=='power')return;rangeMesh();
- for(const[x,z,a]of pwOutline())if((x-P.x)**2+(z-P.z)**2<14400)put('rangem',x,terrH(x,z),z,a,0,0,1.5,2.2,1.5,PW_COL,.45)};
+const PW_COL=hx('#fdd343'),PW_NEW=hx('#4fb4ff'),_pwCables=drawCables;drawCables=function(){_pwCables();if(!started||over||P.dead>0||!pwPlanning()&&VMD.m!=='power')return;rangeMesh();
+ for(const[x,z,a]of pwOutline())if((x-P.x)**2+(z-P.z)**2<14400)put('rangem',x,terrH(x,z),z,a,0,0,1.5,2.2,1.5,PW_COL,.45);
+ pwFut=pwPlanning()?pwFuture():[];for(const c of pwFut){const n=Math.round(2*PI*c.r/2.2);for(let i=0;i<n;i++){const a=i/n*2*PI,x=c.p[0]+Math.cos(a)*c.r,z=c.p[1]+Math.sin(a)*c.r;if(pwFut.some(o=>o!==c&&Math.hypot(o.p[0]-x,o.p[1]-z)<o.r-.01))continue;put('rangem',x,terrH(x,z),z,-a-PI/2,0,0,1.5,2.2,1.5,PW_NEW,.6)}}};
 // ---------- words: does the thing you are placing get power, and which built frames do not ----------
 function pwPlan(){const src=pwSources(),say=g=>g<=0?[1,'In power range']:[0,'No power here: '+pwFar(g)];if(tool==='module'){const c=modAim;if(!c||!c.vx||c.err)return null;const w=slotW(c.b,c.vx[0]);return say(pwGap(w[0],w[2],true,src))}
  const sp=spec();if(!sp)return null;
@@ -31,7 +36,7 @@ function pwPlan(){const src=pwSources(),say=g=>g<=0?[1,'In power range']:[0,'No 
  const[fw,fh]=fpOf(tool,sp.d);return say(pwGapB({x:sp.x,y:sp.y,fw,fh},src))}
 const _pwOver=overlay;overlay=function(T){_pwOver(T);if(!grid||!started||over||P.dead>0)return;
  for(const b of blds)if(b.mods&&!b.ghost&&!b.dead&&!(b.npf>0)&&!(b.age0>time-1)){const d=Math.hypot(b.cx*S-P.x,b.cy*S-P.z);if(d>40||!pwNodes(b).length&&!pwMust(b))continue;const q=proj(b.cx*S,BH[b.t]+(b.up||0)+2.1,b.cy*S);if(q)rich([{i:'pow'},pwDead(b)],q[0],q[1],'#ff8a7a')}
- if(pwPlanning()){const r=pwPlan();const o=aim.hit&&!aim.b&&!aim.rock&&nodeBy(...aim.cell),q=o&&ore.get(o[1]*W+o[0]);if(r)rich([{i:'pow'},r[1],...(q?[' · ',{i:q.t},IT[q.t].n]:[])],VW/2,VH/2+50,['#ff8a7a','#8dffa0','#ffd23a'][r[0]])}};
+ if(pwPlanning()){const r=pwPlan();const o=aim.hit&&!aim.b&&!aim.rock&&nodeBy(...aim.cell),q=o&&ore.get(o[1]*W+o[0]);if(r)rich([{i:'pow'},r[1]+(r[0]&&pwFut.length?' · blue: new range':''),...(q?[' · ',{i:q.t},IT[q.t].n]:[])],VW/2,VH/2+50,['#ff8a7a','#8dffa0','#ffd23a'][r[0]])}};
 // say so the moment a relay, or the first module of a frame that needs power, is finished out of reach
 const PW_TOLD=new WeakSet(),_pwWeld=modWeld;modWeld=function(b,dt){const was=(b.mods||[]).filter(m=>m.ghost),r=_pwWeld.apply(this,arguments);
  for(const m of was)if(!m.ghost&&!(b.npf>0)&&(m.k==='relay'||pwNeeds(m)&&pwMust(b)&&!pwNodes(b).length&&!PW_TOLD.has(b))){b.age0=time;const g=pwMiss(b,pwSources(b));PW_TOLD.add(b);if(g>0)toast((m.k==='relay'?MOD.relay.n:'This frame')+' has no power: '+pwFar(g)+' of the nearest relay or the HQ',1)}return r};

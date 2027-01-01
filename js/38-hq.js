@@ -24,8 +24,8 @@ const hqBlock=(x,z)=>hqPen(x,z)>0;
 function hqFloor(x,z){if(!hq)return 0;x-=hq.cx*S;z-=hq.cy*S;if(Math.abs(x)>6||Math.abs(z)>6)return 0;let h=0;for(const b of HQB)if(b[3]<=P.y+.7&&b[3]>h&&x>b[0]-.15&&x<b[1]+.15&&z>b[4]-.15&&z<b[5]+.15)h=b[3];return h}
 // ---------- belts ----------
 // called by accept(): only the six intakes take belt items
-function hqTake(item,lx,ly){const i=hqPort(lx,ly);if(i<0){if(time-HQD.warn>45){HQD.warn=time;toast('The HQ takes belts only at its six lit intakes: two on each open side, two at the closed end',1)}return false}
- if(HQD.feed.length<40)HQD.feed.push({i,it:item,t:0});return true}
+function hqTake(item,lx,ly){const i=hqPort(lx,ly);if(i<0){if(time-HQD.warn>45){HQD.warn=time;toast('The HQ takes belts only at its six lit ports: two on each open side, two at the closed end',1)}return false}
+ if(hqoOut(i))return false;if(HQD.feed.length<40)HQD.feed.push({i,it:item,t:0});return true}
 // a build aimed at the ship lands beside it: belts snap to the nearest intake, other things to the tile where you look onto the plot
 const _hqCur=curCell;curCell=function(){const c=_hqCur();if(!hq||tool==='del'||tool==='inspect'||!aim.hit)return c;
  const inside=c?c[0]>=hq.x&&c[0]<hq.x+hq.fw&&c[1]>=hq.y&&c[1]<hq.y+hq.fh:aim.b===hq;if(!inside)return c;
@@ -60,13 +60,13 @@ function hqDraw(b,T){const ox=b.cx*S,oz=b.cy*S,hit=b.hit>0?.08:0;hqDoors();
  // doors: six panels a side, sliding down out of the roof lip one behind the other
  for(const i of[0,1]){const t=HQD.open[i],e=t*t*(3-2*t),s=i?-1:1;for(let k=0;k<6;k++)hqPut(k<4?'hqhull1':'hqhull2',[2,0,0,0,0,2*s,0,2,0,ox,4.24-.6667*k*(1-e)+.7*e-.02*k*e,oz+s*(3.53-.052*k)],hit,0)}
  // belt intakes, each with a built-in metre of running belt
- const ph=paused?0:(T*BS)%1;for(const[px,pz,dx,dz]of HQP){const X=[dz,-dx],cx=ox+px,cz=oz+pz;hqPut('hqhull3',[2*X[0],0,2*X[1],2*dx,0,2*dz,0,2,0,cx,0,cz],hit,0);
-  const A=[X[0],0,X[1],dx,0,dz,0,1,0,cx-X[0]*.5,0,cz-X[1]*.5];if(txOK('port_in'))txPut('port_in0',A,1,1,hit,2);
-  if(txOK('belt')){const B=txAdd(A,[0,1,0]);txPut('belt0',B,1,1,hit,2);txPut('belt1',B,1,1,hit,2,1,ph);txPut('belt1',B,1,1,hit,2,1,ph-1)}}
- for(const f of HQD.feed){const p=HQP[f.i],d=2-f.t;DK=p[2]?[-p[2],ox+p[0]+p[2]]:[-2*p[3],oz+p[1]+p[3]];item3(f.it,ox+p[0]+p[2]*d,oz+p[1]+p[3]*d,.25,undefined,[-p[2],-p[3]]);DK=null}
+ const ph=paused?0:(T*BS)%1;for(const[pi,[px,pz,dx,dz]]of HQP.entries()){const O=hqoOut(pi),pf=O?1-ph:ph,X=[dz,-dx],cx=ox+px,cz=oz+pz;hqPut('hqhull3',[2*X[0],0,2*X[1],2*dx,0,2*dz,0,2,0,cx,0,cz],hit,0);
+  const A=[X[0],0,X[1],dx,0,dz,0,1,0,cx-X[0]*.5,0,cz-X[1]*.5];if(O?txOK('port_out'):txOK('port_in'))txPut(O?'port_out0':'port_in0',A,1,1,hit,2);
+  if(txOK('belt')){const B=txAdd(A,[0,1,0]);txPut('belt0',B,1,1,hit,2);txPut('belt1',B,1,1,hit,2,1,pf);txPut('belt1',B,1,1,hit,2,1,pf-1)}}
+ for(const f of[...HQD.feed,...HQO.q.flatMap((q,i)=>q.map(g=>({i,it:g.it,t:1.7-g.t})))]){const p=HQP[f.i],d=2-f.t;DK=p[2]?[-p[2],ox+p[0]+p[2]]:[-2*p[3],oz+p[1]+p[3]];item3(f.it,ox+p[0]+p[2]*d,oz+p[1]+p[3]*d,.25,undefined,[-p[2],-p[3]]);DK=null}
  if(TXR.tex.furnace)txPut('furnace0',[.95,0,0,0,0,.95,0,.95,0,ox-3.3,.16,oz-2.2],1,hqBurn>0?.85+.15*Math.sin(T*7):.35,hit,0);
  if(TXR.tex.gun)tl.concat(tl.length?[]:[{va:PI},{va:0}]).forEach((t,i)=>{const c=Math.cos(t.va),s=Math.sin(t.va),e=1.1,x=ox+(i?2.35:-2.35),G=(c,s)=>[-s*e,0,c*e,c*e,0,s*e,0,e,0,x-(-s+c)*e,6.47,oz-(c+s)*e];txPut('gun0',G(1,0),1,1,hit,0);const B=G(c,s),L=[inv.am>0?1:.6,1,hit,inv.am>0?2:3];txPut('gun1',B,...L);gunTilt(B,t,L)})}
 const _hqBld=bld3;bld3=function(b,T){if(b.t!=='hq')return _hqBld(b,T);hqDraw(b,T)};
 // with the Conveyor tool in hand the six intakes show where a belt has to end
-const _hqPrev=portPreviewAll;portPreviewAll=function(T){_hqPrev(T);if(tool!=='belt'||!hq)return;for(const[lx,ly,d]of hqLanes()){const o=laneAt(lx,ly),good=o&&o.t==='belt'&&o.d===d,col=!o?C.inport:good?[.35,1,.45]:[1,.3,.25];portSign(lx+.5,ly+.5,d,col,T,!!o)}};
+const _hqPrev=portPreviewAll;portPreviewAll=function(T){_hqPrev(T);if(tool!=='belt'||!hq)return;hqLanes().forEach(([lx,ly,d],i)=>{const o=laneAt(lx,ly),O=hqoOut(i),good=o&&o.t==='belt'&&(o.d===d)!==O,col=!o?O?C.yel:C.inport:good?[.35,1,.45]:[1,.3,.25];portSign(lx+.5,ly+.5,O?(d+2)%4:d,col,T,!!o,O)})};
 try{if(gl&&TXR.P)hqInit()}catch(e){console.error('HQ model off:',e)}

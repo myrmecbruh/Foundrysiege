@@ -14,7 +14,7 @@ const MOD={
  press:{n:'Press',v:[[0,0,0],[1,0,0],[2,0,0],[1,1,0]],cost:{motor:1,fe:4},pow:6,pol:1,c:'#5f7f9a',d:'Iron plates to rods (60/min), gears (30/min) or armour (20/min); click it to pick.'},
  drawer:{n:'Drawer',v:[[0,0,0],[1,0,0]],cost:{motor:1,fe:2},pow:4,c:'#b0703a',d:'Copper plates to wire, 60 wire/min.'},
  fan:{n:'Fan',v:[[0,0,0],[1,0,0],[0,0,1],[1,0,1]],cost:{motor:1,fe:2},rule:'fan',pow:2,c:'#9fb0c0',d:'Cools the furnace or generator it touches. Outer face, facing out sideways or up, never down.'},
- gun:{n:'Gun mount',v:SLAB,cost:{motor:1,gear:2,arm:2},rule:'top',pow:4,c:'#454a52',d:'Turret. Top layer with nothing above. Rises out of the frame when loaded and enemies come near. Fires ammo from storage: 45 damage a shot, 150 shots a minute, 30 m reach. Walls, machines and rock block its shots, so mount it high.'},
+ gun:{n:'Gun mount',v:SLAB,cost:{motor:1,gear:2,arm:2},rule:'top',pow:4,c:'#454a52',d:'Turret. Top layer with nothing above. Rises out of the frame when loaded and enemies come near. Fires ammo from storage: 50 damage a shot, 150 shots a minute, 30 m reach. Takes a moment to swing round, and its shots aim ahead of moving enemies. Walls, machines and rock block its shots, so mount it high.'},
  gencore:{n:'Generator core',v:CUBE,cost:{motor:1,wire:4,arm:4},pol:5,c:'#6a5a4a',d:'Burns 15 coal/min for 40 MW and gets hot: a fan or a water jacket must touch it. Resin fuel lasts twice as long and makes half the pollution; an ember core burns 10 minutes for 120 MW without smoke. A cable takes its power to the nearest relay or the HQ.'},
  speed:{n:'Speed motor',v:[[0,0,0],[0,1,0]],cost:{motor:1,wire:2},pow:5,tier:2,c:'#4f7fb0',d:'+50% speed for the work module it touches.'}};
 const MODS=Object.keys(MOD),WORK={drill:1,furnace:1,press:1,drawer:1,gencore:1,gun:1};
@@ -54,53 +54,69 @@ const PRESET={
 DEF.press={n:'Parts press',cost:{kit:2},hp:300,d:'Preset: 1×2×1 frame with press + drawer: plates to rods, gears or armour, and copper to wire.'};FP.press=[1,2];BIG.press=1;/* goes down as a ghost like every machine, so its parts are paid once, while welding */
 for(const t in PRESET){const p=PRESET[t];FP[t]=FP[p.fr];BH[t]=BH[p.fr];const c=Object.assign({},DEF[p.fr].cost);for(const[k]of p.m)for(const i in MOD[k].cost)c[i]=(c[i]||0)+MOD[k].cost[i];DEF[t].cost=c;DEF[t].d=`Preset: ${DEF[p.fr].n} frame with `+p.m.map(m=>MOD[m[0]].n.toLowerCase()).join(', ')+'. Place it, then weld the frame and each module with the Zapper.'}
 // make a frame building (from a frame tool or a preset)
+// ---------- what a module makes: each furnace, press and assembler has its own setting ----------
+// [gospel] (user, Dec 30): "each module picks its own product", "they should not have a default setting and warn they need assignment".
+// m.mk = the item (furnace, press) or the number in REC (arm); null = nothing picked yet, it stands still. Not there at all: built before v3.35, it follows the frame's old setting (b.fu, b.pr, b.ar)
+const MKK={furnace:'fu',press:'pr',arm:'ar'},mMk=(b,m)=>m.mk!==undefined?m.mk:m.k==='arm'?b.ar||0:m.k==='furnace'?b.fu||'plate':b.pr,mUnset=(b,m)=>m.mk===null||!!MKK[m.k]&&mMk(b,m)==null,mkNew=k=>MKK[k]||k==='works'?{mk:null}:{};
+const mRec=(b,m)=>{const v=mMk(b,m);return v==null?null:(m.k==='arm'?REC[v]:m.k==='press'?PRESS[v]:FURN[v])||null},mOut=(b,m)=>{const r=mRec(b,m);return r?r.out||mMk(b,m):null},mPlates=(b,m)=>m.k==='furnace'&&mMk(b,m)==='plate';
+const mkAll=(b,k,v)=>{for(const m of b.mods||[])if(MKK[m.k]===k){m.mk=v;m.p=0}};
+function mkRows(b){const n={};for(const m of b.mods)if(MKK[m.k])n[m.k]=(n[m.k]||0)+1;const c={};return b.mods.map((m,i)=>{if(!MKK[m.k]||m.ko)return'';c[m.k]=(c[m.k]||0)+1;const v=mMk(b,m),bt=(q,t)=>`<button data-a="set" data-k="mk${i}" data-v="${q}" class="${q===v?'on':''}">${t}</button>`,
+ /* what each costs, as the workbench shows it [gospel] (user, Dec 31); red = neither here nor in your backpack */pr=(q,o,t,n)=>`<button data-a="set" data-k="mk${i}" data-v="${q}" class="${q===v?'on':''}" title="${Object.entries(o.in).map(([k,c])=>c+' '+IT[k].n).join(', ')}${o.tm?' · '+o.tm+'s':''}">${ic(t)}<span>${n}${(o.k||1)>1?' ×'+o.k:''}</span><small>${Object.entries(o.in).map(([k,c])=>`<span class="cst${(b.st[k]||0)+(pack[k]||0)<c?' no':''}">${c}${ic(k)}</span>`).join('')}</small></button>`,r=mRec(b,m);
+ return`<div class="lbl">${m.k==='arm'?'Assembler':MOD[m.k].n}${n[m.k]>1?' '+c[m.k]:''} makes</div>`+(v==null?'<div style="color:#ffc24a">Nothing picked yet, so it stands still. Choose:</div>':'')+(m.k==='furnace'?`<div class="seg" style="flex-wrap:wrap">`:`<div class="mug">`)+(m.k==='arm'?REC.map((x,j)=>x.old&&j!==v?'':pr(j,x,x.out,x.n)).join(''):m.k==='press'?[['rod','Rods'],['gear','Gears'],['arm','Armour']].map(([q,t])=>pr(q,PRESS[q],q,t)).join(''):bt('plate',ic('fe')+ic('cu')+' Plates')+bt('steel',ic('steel')+' Steel')+bt('resin',ic('resin')+' Resin fuel'))+'</div>'
+ +(m.k==='furnace'&&r?`<div>${costStr(r.in)} each</div>`:'')+(r&&r.old?`<div>The ${r.old} makes ${IT[r.out].n.toLowerCase()} now. This assembler carries on until you change it.</div>`:'')}).join('')}
 function frameInit(b,preset){b.mods=[];b.st={};b.fin='any';b.fout='any';b.pr='rod';b.fu='plate';b.fx=null;b.am=0;b.ang=-1.57;b.tc=0;b.tgt=null;b.pri='near';
- if(preset){const P_=PRESET[preset];b.preset=preset;for(const[k,cv,cd]of P_.m){const vx=cv.map(c=>canon(b,c[0],c[1],c[2]));b.mods.push({k,vx,face:cd?cdir(b,cd):(k==='fan'?fanFace(b,vx):-1),ghost:1,paid:0,wp:0,p:0})}}
+ if(preset){const P_=PRESET[preset];b.preset=preset;for(const[k,cv,cd,mk]of P_.m){const vx=cv.map(c=>canon(b,c[0],c[1],c[2]));b.mods.push({k,vx,face:cd?cdir(b,cd):(k==='fan'?fanFace(b,vx):-1),ghost:1,paid:0,wp:0,p:0,...(mk!==undefined?{mk}:{})})}}
  frameCalc(b)}
 function frameCalc(b){const built=b.mods.filter(m=>!m.ghost&&!m.ko),touch=(a,c)=>a.vx.some(v=>c.vx.some(w=>Math.abs(v[0]-w[0])+Math.abs(v[1]-w[1])+Math.abs(v[2]-w[2])===1));
- const F={power:true,ins:built.filter(m=>m.k==='in'),outs:built.filter(m=>m.k==='out'),cap:20+200*built.filter(m=>m.k==='store').length,work:[]};
- for(const m of built)if(WORK[m.k]){let mult=1;if(built.some(s=>s.k==='speed'&&touch(s,m)))mult*=1.5;m.mult=mult;F.work.push(m)}
- F.prod=new Set();for(const m of F.work){if(m.k==='drill'){F.prod.add('io').add('co').add('coal');for(const v of m.vx){const o=ore.get((b.y+(v[1]>>1))*W+b.x+(v[0]>>1));if(o)F.prod.add(o.t)}}if(m.k==='furnace'){if(FURN[b.fu])F.prod.add(b.fu);else F.prod.add('fe').add('cu')}if(m.k==='press')F.prod.add('rod').add('gear').add('arm');if(m.k==='drawer')F.prod.add('wire')}
+ const F={power:true,ins:built.filter(m=>m.k==='in'),outs:built.filter(m=>m.k==='out'),cap:BAL.room+BAL.store*built.filter(m=>m.k==='store').length,work:[]};
+ for(const m of built)if(WORK[m.k]){let mult=1;if(built.some(s=>s.k==='speed'&&touch(s,m)))mult*=BAL.speed;m.mult=mult;F.work.push(m)}
+ F.prod=new Set();for(const m of F.work){if(m.k==='drill'){F.prod.add('io').add('co').add('coal');for(const v of m.vx){const o=ore.get((b.y+(v[1]>>1))*W+b.x+(v[0]>>1));if(o)F.prod.add(o.t)}}if(mPlates(b,m))F.prod.add('fe').add('cu');else if(m.k==='furnace'||m.k==='press'){const o=mOut(b,m);if(o)F.prod.add(o)}if(m.k==='drawer')F.prod.add('wire')}
+ for(const m of F.work)if(m.k==='arm'&&mRec(b,m)){const n=Object.values(mRec(b,m).in).reduce((a,v)=>a+v,0);if(n>14)F.cap+=2*n}/* a big recipe, the Pig's, brings room for two of its loads */
  const base=DEF[b.t].hp;b.mhp=base;if(!b.ghost)b.hp=Math.min(b.hp,b.mhp);b.fx=F}
 const stN=b=>Object.values(b.st).reduce((a,v)=>a+v,0);
 function stAdd(b,k,n){n=n||1;if(stN(b)+n>b.fx.cap)return false;b.st[k]=(b.st[k]||0)+n;return true}
 function stTake(b,k,n){n=n||1;if((b.st[k]||0)<n)return false;b.st[k]-=n;if(!b.st[k])delete b.st[k];return true}
 // items the frame's built modules consume right now (with their current settings); anything else in storage is unusable and leaves through the output ports
 function frameUses(b){const u=new Set(),add=o=>{for(const i in o)u.add(i)};
- for(const m of b.mods){if(m.ghost||m.ko)continue;switch(m.k){case 'furnace':if(FURN[b.fu])add(FURN[b.fu].in);else u.add('io').add('co');break;case 'press':add(PRESS[b.pr].in);break;case 'drawer':u.add('cu');break;case 'arm':add(REC[b.ar||0].in);break;case 'gencore':u.add('coal').add('resin').add('core');break;case 'gun':u.add('am');break;case 'repair':u.add('fe');break;case 'dish':u.add('ic');break}}
+ for(const m of b.mods){if(m.ghost||m.ko)continue;switch(m.k){case 'furnace':case 'press':case 'arm':if(mPlates(b,m))u.add('io').add('co');else add(mRec(b,m)?.in);break;case 'drawer':u.add('cu');break;case 'gencore':u.add('coal').add('resin').add('core');break;case 'gun':u.add('am');break;case 'repair':u.add('fe');break;case 'dish':u.add('ic');break}}
  return u}
 // item arriving from a belt in lane (sx,sy)
 function frameAccept(b,item,sx,sy){if(b.ghost||!b.fx)return false;
  for(const p of b.fx.ins){const l=portLane(b,p);if((IVH<0||portH(b,p)===IVH)&&l[0]===sx&&l[1]===sy)return frameTakes(b,item)&&stAdd(b,item)}return false}
 // is there room for one more of item? Inputs leave a quarter of storage free for products. Items still on a lift to this machine count as stored (77-lift.js)
 let lfTransit=b=>null;
-function frameTakes(b,item){if(b.ghost||!b.fx||(b.fin!=='any'&&item!==b.fin))return false;const tr=lfTransit(b),n=stN(b)+(tr?Object.values(tr).reduce((a,v)=>a+v,0):0);if(n+1>b.fx.cap)return false;
+function frameTakes(b,item){if(b.ghost||!b.fx||(b.fin!=='any'&&item!==b.fin))return false;if(b.fx.work.some(m=>mUnset(b,m))&&!frameUses(b).has(item)&&!b.mods.some(m=>m.k==='store'&&!m.ghost&&!m.ko))return false;/* nothing picked yet: it takes nothing in for that module */const tr=lfTransit(b),n=stN(b)+(tr?Object.values(tr).reduce((a,v)=>a+v,0):0);if(n+1>b.fx.cap)return false;
  if(b.fx.prod.size&&!b.fx.prod.has(item)&&n>=b.fx.cap*.75)return false;
+ // [gospel] (user, Dec 30): a machine takes only what its next 2 crafts need. One with a Storage module fills that as before
+ const q=frameCraft(b)[item];if(q&&(b.st[item]||0)+(tr&&tr[item]||0)>=2*q&&!b.mods.some(m=>m.k==='store'&&!m.ghost&&!m.ko))return false;
  const ks=frameIns(b);return!(ks.length>1&&ks.includes(item)&&(b.st[item]||0)+(tr&&tr[item]||0)>=b.fx.cap*.75/ks.length)}
+// what one craft of every module takes together: {item: n}
+const pressIn=(b,m)=>m.k==='drawer'?{cu:1}:MKK[m.k]?mRec(b,m)?.in||null:m.k==='works'?wkRec(b).in:null;
+function frameCraft(b){const o={};for(const m of b.fx.work){const r=pressIn(b,m)||(mPlates(b,m)?{io:1,co:1}:null);for(const i in r)o[i]=(o[i]||0)+r[i]}return o}
 // an output port hands one item to t, the belt or machine in its lane; ports with a lift: 77-lift.js
 let outPut=(b,p,t,k,l)=>accept(t,k,l[0]-DX[p.face],l[1]-DY[p.face]);
 // ingredients the work modules use; with two or more, each gets an equal share of the input room, so a pile of one (iron) can't lock out the other (copper)
-function frameIns(b){const s=new Set();for(const m of b.fx.work){if(m.k==='furnace'){if(FURN[b.fu])for(const i in FURN[b.fu].in)s.add(i);else{s.add('io');s.add('co')}}if(m.k==='press')for(const i in PRESS[b.pr].in)s.add(i);if(m.k==='drawer')s.add('cu');if(m.k==='gencore')s.add('coal');if(m.k==='arm'&&typeof REC!=='undefined')for(const i in REC[b.ar||0].in)s.add(i)}return[...s]}
+function frameIns(b){const s=new Set();for(const m of b.fx.work){if(mPlates(b,m))s.add('io').add('co');else if(MKK[m.k])for(const i in mRec(b,m)?.in)s.add(i);if(m.k==='drawer')s.add('cu');if(m.k==='gencore')s.add('coal')}return[...s]}
 const PRESS={rod:{in:{fe:1},k:2,rate:30},gear:{in:{fe:2},k:1,rate:30},arm:{in:{fe:3},k:1,rate:20}};
 // what a furnace can be set to besides plates (b.fu = the item it makes, 'plate' = ore to plates); rates per minute at full speed
 // fl = what else one piece takes from the machine's pipes (93-pipes.js), bo = what doubles the speed as long as there is some
 let flUse=(b,r,p)=>p; // how far a step of p (1 = one piece) gets with what the pipes hold
 const CORE_T=600; // seconds an ember core burns in a generator core
 const FURN={steel:{in:{fe:2,coal:1},k:1,rate:15,fl:{heat:2},bo:{oxy:1}},resin:{in:{sap:2},k:1,rate:15}};
-function frameUpd(b,dt){const F=b.fx;b.work=false;b.fpw=0;b.fsup=0;b.fpol=0;if(b.hit>0)b.hit-=dt;if(b.off)return;const pw=F.power?pf:0;
+function frameUpd(b,dt){const F=b.fx;b.work=false;b.fpw=0;b.fsup=0;b.fpol=0;if(b.hit>0)b.hit-=dt;if(b.off)return;const pw=F.power?pf:0,rs={};/* parts the presses before this one are working on */
  for(const m of F.work){const M=MOD[m.k];let on=false;
-  if(m.k==='gencore'){if(!F.power)continue;if((m.fuel||0)<=0){m.co=stTake(b,'core')?1:0;m.rs=!m.co&&stTake(b,'resin');if(m.co)m.fuel=CORE_T;else if(m.rs||stTake(b,'coal'))m.fuel=(m.rs?8:4)/m.mult}/* an ember core first: three times the power for ten minutes, no smoke; then resin: twice as long as coal, half the pollution */if(m.fuel>0){m.fuel-=dt;b.fsup+=(m.co?120:40)*m.mult*BOON.pow;on=true}}
+  if(m.k==='gencore'){if(!F.power)continue;if((m.fuel||0)<=0){m.co=stTake(b,'core')?1:0;m.rs=!m.co&&stTake(b,'resin');if(m.co)m.fuel=CORE_T;else if(m.rs||stTake(b,'coal'))m.fuel=(m.rs?2:1)*BAL.genT/m.mult}/* an ember core first: three times the power for ten minutes, no smoke; then resin: twice as long as coal, half the pollution */if(m.fuel>0){m.fuel-=dt;b.fsup+=(m.co?BAL.core:BAL.gen)*m.mult*BOON.pow;on=true}}
   else if(m.k==='gun'){const ak=b.st.amp?'amp':'am';if(!F.power||!b.st[ak])continue;b._amp=ak==='amp';if(!puUp(b,m))b.cd=Math.max(b.cd,dt+.01);/* 99-popup.js: aims, but fires only once it is up *//* piercing rounds go first */const used=gun(b,gunR(b),b.st[ak],dt,TUR.gun.dmg*pw,gunH(b,m));if(used>0){stTake(b,ak,Math.min(used,b.st[ak]));on=true}else on=!!b.tgt}
   else if(pw>0){const rate=m.mult*pw/60;
-   if(m.k==='drill'){const v=m.vx.find(v=>ore.get((b.y+(v[1]>>1))*W+b.x+(v[0]>>1))),ni=v&&(b.y+(v[1]>>1))*W+b.x+(v[0]>>1),o=v&&ore.get(ni);if(o&&o.a>0&&stN(b)<F.cap){m.p+=dt*30*rate*BOON.drill;on=true;while(m.p>=1&&stN(b)<F.cap){m.p--;o.a--;stAdd(b,o.t);if(o.a<=0){ore.set(ni,null);groundDirty=true;break}}}}
-   if(m.k==='furnace'&&FURN[b.fu]){const r=FURN[b.fu];if(Object.keys(r.in).every(i=>(b.st[i]||0)>=r.in[i])&&(b.st[b.fu]||0)<F.cap*.25){const q=flUse(b,r,dt*r.rate*rate);m.p+=q;on=q>0;if(m.p>=1){m.p=0;for(const i in r.in)stTake(b,i,r.in[i]);stAdd(b,b.fu,r.k)}}}
-   else if(m.k==='furnace'){const lim=F.cap*.125,ok=o=>(b.st[o]||0)>0&&(b.st[o==='io'?'fe':'cu']||0)<lim,k=ok('io')&&(!ok('co')||(b.st.io||0)>=(b.st.co||0))?'io':ok('co')?'co':null;if(k){/* a plate that can't leave pauses that ore, so the other ore still gets smelted */m.p+=dt*15*rate;on=true;if(m.p>=1){m.p=0;stTake(b,k);stAdd(b,k==='io'?'fe':'cu')}}}
-   if(m.k==='press'){const r=PRESS[b.pr];if(Object.keys(r.in).every(i=>(b.st[i]||0)>=r.in[i])&&stN(b)<F.cap){m.p+=dt*r.rate*rate;on=true;if(m.p>=1){m.p=0;for(const i in r.in)stTake(b,i,r.in[i]);stAdd(b,b.pr,r.k)}}}
-   if(m.k==='drawer'){if(b.st.cu&&stN(b)<F.cap){m.p+=dt*30*rate;on=true;if(m.p>=1){m.p=0;stTake(b,'cu');stAdd(b,'wire',2)}}}}
+   if(m.k==='drill'){const v=m.vx.find(v=>ore.get((b.y+(v[1]>>1))*W+b.x+(v[0]>>1))),ni=v&&(b.y+(v[1]>>1))*W+b.x+(v[0]>>1),o=v&&ore.get(ni);if(o&&o.a>0&&stN(b)<F.cap){m.p+=dt*BAL.drill*rate*BOON.drill;on=true;while(m.p>=1&&stN(b)<F.cap){m.p--;o.a--;stAdd(b,o.t);if(o.a<=0){ore.set(ni,null);groundDirty=true;break}}}}
+   if(m.k==='furnace'&&mRec(b,m)){const r=mRec(b,m),fo=mOut(b,m);if(Object.keys(r.in).every(i=>(b.st[i]||0)>=r.in[i])&&(b.st[fo]||0)<F.cap*.25){const q=flUse(b,r,dt*r.rate*rate);m.p+=q;on=q>0;if(m.p>=1){m.p=0;for(const i in r.in)stTake(b,i,r.in[i]);stAdd(b,fo,r.k)}}}
+   else if(mPlates(b,m)){const lim=F.cap*.125,ok=o=>(b.st[o]||0)>0&&(b.st[o==='io'?'fe':'cu']||0)<lim,k=m.p>0&&m.ck&&ok(m.ck)?m.ck:ok('io')&&ok('co')?m.ck==='io'?'co':'io':ok('io')?'io':ok('co')?'co':null;/* both ores there: in turns. By the bigger pile, a belt that kept one topped up starved the other */if(k){m.ck=k;/* a plate that can't leave pauses that ore, so the other ore still gets smelted */m.p+=dt*BAL.smelt*rate;on=true;if(m.p>=1){m.p=0;stTake(b,k);stAdd(b,k==='io'?'fe':'cu')}}}
+   if(m.k==='press'&&mRec(b,m)){const r=mRec(b,m),has=Object.keys(r.in).every(i=>(b.st[i]||0)-(rs[i]||0)>=r.in[i]);if(has)for(const i in r.in)rs[i]=(rs[i]||0)+r.in[i];if(has&&stN(b)<F.cap){m.p+=dt*r.rate*rate;on=true;if(m.p>=1){m.p=0;for(const i in r.in){stTake(b,i,r.in[i]);rs[i]-=r.in[i]}stAdd(b,mOut(b,m),r.k)}}}
+   if(m.k==='drawer'){if(b.st.cu&&stN(b)<F.cap){m.p+=dt*BAL.draw*rate;on=true;if(m.p>=1){m.p=0;stTake(b,'cu');stAdd(b,'wire',BAL.drawK)}}}}
   m.on=on;if(on){b.work=true;b.fpw+=M.pow||0;b.fpol+=(M.pol||0)*(m.co?0:m.rs?.5:1)}}
  // output ports push products (anything, if the frame makes nothing)
  for(const p of F.outs){p.cd=(p.cd||0)-dt;if(p.cd>0)continue;const l=portLane(b,p),h=portH(b,p),t=laneIn(l[0],l[1],h);if(!t||t===b)continue;
-  const use=F.prod.size?frameUses(b):null;for(const k of Object.keys(b.st)){if(use&&!F.prod.has(k)&&use.has(k))continue;if(b.fout!=='any'&&k!==b.fout)continue;IVH=FR[t.t]?-1:h;const ok=outPut(b,p,t,k,l);IVH=0;if(ok){stTake(b,k);p.cd=.25;b._ot=time;break}}}}
+  const use=F.prod.size?frameUses(b):null,cr=use&&F.work.length>1?frameCraft(b):null;for(const k of Object.keys(b.st)){if(use&&!F.prod.has(k)&&use.has(k))continue;if(cr&&cr[k]&&F.prod.has(k)&&b.st[k]<=2*cr[k])continue;/* made here and used here: enough for 2 crafts stays */if(b.fout!=='any'&&k!==b.fout)continue;IVH=FR[t.t]?-1:h;const ok=outPut(b,p,t,k,l);IVH=0;if(ok){stTake(b,k);p.cd=.25;b._ot=time;break}}}}
 // ---------- aiming into a frame's slots ----------
 function frameRay(){const o=eye(),f=fwd();let best=null;
  for(const b of blds){if(!FR[b.t]||b.dead)continue;const[nx,ny,nz]=fdim(b),x0=b.x*S,z0=b.y*S,mn=[x0,0,z0],mx=[x0+nx,nz,z0+ny];
@@ -117,13 +133,13 @@ function frameRay(){const o=eye(),f=fwd();let best=null;
  return best}
 // ---------- Frame tool and Module tool ----------
 let frShape='fr1',modK='drill',modRot=0,modAim=null;const FRS=Object.keys(FR);
-function modCandidate(){const r=frameRay();if(!r||!r.anchor||r.b.ghost)return r?{b:r.b,hit:r.hit,err:r.b.ghost?'Weld the frame first':'Aim at an empty slot'}:null;
+function modCandidate(){const r=frameRay();if(!r||!r.anchor)return r?{b:r.b,hit:r.hit,err:'Aim at an empty slot'}:null;/* a ghost frame takes them too: planned now, welded after the frame (v3.36) */
  const ors=MOD[modK].or,o=ors[modRot%ors.length];let firstErr=null;
  for(const anchorV of o){const vx=o.map(v=>[v[0]-anchorV[0]+r.anchor[0],v[1]-anchorV[1]+r.anchor[1],v[2]-anchorV[2]+r.anchor[2]]);
   let face=-1;if(MOD[modK].rule==='port'){const fs=portFaces(r.b,vx[0]);face=fs.length?fs[modFi%fs.length]:-1}if(modK==='fan'){face=fanFace(r.b,vx)}
   const e=modFit(r.b,modK,vx,face);if(!e)return{b:r.b,vx,face,hit:r.hit};if(!firstErr)firstErr={b:r.b,vx,face,err:e}}
  return firstErr}
-function modPlace(){const c=modCandidate();if(!c||!c.vx||c.err){if(c&&c.err)toast(c.err,1);return}c.b.mods.push({k:modK,vx:c.vx,face:c.face,ghost:1,paid:0,wp:0,p:0});frameCalc(c.b);P.kick=.5}
+function modPlace(){const c=modCandidate();if(!c||!c.vx||c.err){if(c&&c.err)toast(c.err,1);return}c.b.mods.push({k:modK,vx:c.vx,face:c.face,ghost:1,paid:0,wp:0,p:0,...mkNew(modK)});frameCalc(c.b);P.kick=.5}
 // what a ghost module still lacks (m.got: what the drones have brought)
 const modOwed=m=>{const c=MOD[m.k].cost,o={};if(!m.paid)for(const k in c){const n=c[k]-(m.got&&m.got[k]||0);if(n>0)o[k]=n}return o};
 // which ghost module the Zapper works on: the one you aim at if its parts are paid or in reach, else one already started, else any you have the parts for (v1.73: was strictly in order)
@@ -132,7 +148,7 @@ function modNext(b){const g=b.mods.filter(m=>m.ghost);if(g.length<2)return g[0]|
  const r=frameRay(),a=r&&r.b===b&&r.hit&&r.hit.m.ghost?r.hit.m:null;if(a&&ok(a))return a;return g.find(m=>m.paid)||g.find(ok)||a||g[0]}
 function modWeld(b,dt){const m=modNext(b);if(!m)return false;
  if(!m.paid){const miss=payParts(modOwed(m),nearHQ());if(miss){if(time>weldMsgT){weldMsgT=time+2;toast('Need '+costStr(miss)+' for '+MOD[m.k].n+(nearHQ()?'':' (refill at the HQ)'),1)}return true}m.paid=1}
- m.wp=Math.min(1,m.wp+dt/(1+Object.values(MOD[m.k].cost).reduce((a,v)=>a+v,0)*.15));if(m.wp>=1){m.ghost=0;frameCalc(b);burst(b.cx,b.cy,1,10,'built',3);toast(MOD[m.k].n+' fitted')}return true}
+ m.wp=Math.min(1,m.wp+dt/(1+Object.values(MOD[m.k].cost).reduce((a,v)=>a+v,0)*.15));if(m.wp>=1){m.ghost=0;frameCalc(b);burst(b.cx,b.cy,1,10,'built',3);toast(MOD[m.k].n+' fitted'+(mUnset(b,m)?'. It has nothing to make yet: click it and choose':''),mUnset(b,m)?1:0)}return true}
 // Disassemble tool target: the module under the crosshair, or null for the whole machine (frame edges, empty slots)
 function delMod(b){if(!b||!b.mods)return null;const r=frameRay();return r&&r.b===b&&r.hit&&!r.edge?r.hit.m:null}
 function modGrind(b,m){{const c=m.paid||!m.ghost?MOD[m.k].cost:m.got||{};for(const k in c)partsBack(k,c[k],b)}b.mods.splice(b.mods.indexOf(m),1);frameCalc(b)}
@@ -150,8 +166,8 @@ const frBtn=mkTool('Frame',()=>{if(FR[tool])frShape=FRS[(FRS.indexOf(frShape)+1)
 const modBtn=mkTool('Module',()=>bmToggle()); // the build menu; what you pick there is the tool
 const _setTool=setTool;setTool=function(t){if(t==='module'){tool='module';actUp();for(const k in tbs)tbs[k].classList.remove('on');sel=null;$('act').textContent='FIT';$('act').classList.remove('sm')}else _setTool(t);frBtn.classList.toggle('on',!!FR[t]);modBtn.classList.toggle('on',t==='module');
  frBtn.querySelector('.k').innerHTML=FR[t]||tool===frShape?DEF[frShape].n.replace('Frame ',''):'';modBtn.querySelector('.k').innerHTML=MOD[modK].n.split(' ')[0];
- if(FR[t])$('hint').innerHTML=`${DEF[t].n} — ${costStr(DEF[t].cost)} · ${isTouch()?'<b>Change</b> has the other shapes':KL('e')+' or '+KL('2')+' takes the next shape'}. ${DEF[t].d}`;
- if(t==='module'){const M=MOD[modK];$('hint').innerHTML=`${M.n} — ${costStr(M.cost)} · ${M.d} Aim into a frame${typeof BKM!=='undefined'&&BKM[modK]?' or at a drone':''} and click to place, then weld it with the Zapper. ${KL('r')} turns · ${isTouch()?'<b>Change</b>':KL('3')+' or '+KL('b')} opens the build menu · ${KL('e')} next in its family.`}};
+ if(FR[t])$('hint').innerHTML=`${DEF[t].n} — ${costStr(DEF[t].cost)} · ${isTouch()?'<b>Change</b> has the other shapes':KL('e')+' or '+KL('4')+' takes the next shape'}. ${DEF[t].d}`;
+ if(t==='module'){const M=MOD[modK];$('hint').innerHTML=`${M.n} — ${costStr(M.cost)} · ${M.d} Aim into a frame${typeof BKM!=='undefined'&&BKM[modK]?' or at a drone':''} and click to place, then weld it with the Zapper. ${isTouch()?'<b>Rotate</b>':KL('r')} turns${modTips()?` · ${isTouch()?'<b>Tip</b>':KL('h')} tips it over`:''} · ${isTouch()?'<b>Change</b>':KL('2')+' or '+KL('b')} opens the build menu · ${KL('e')} next in its family.`}};
 addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;const k=e.key.toLowerCase();if(k==='e'&&FR[tool]){frShape=FRS[(FRS.indexOf(frShape)+1)%FRS.length];setTool(frShape)}if(k==='e'&&tool==='module')bmNext()});
 const _rotate=rotate;rotate=function(){if(tool==='module'){modTurn('yaw');return}_rotate()};
 const _rotBld=rotBld;rotBld=function(b){if(b&&b.mods&&b.mods.length){toast('Disassemble the modules before rotating a frame',1);return}_rotBld(b)};
@@ -159,12 +175,11 @@ const _rotBld=rotBld;rotBld=function(b){if(b&&b.mods&&b.mods.length){toast('Disa
 // extra choices for the port filters: circuits, motors and so on only when this machine holds, uses or makes them, so the list stays short
 const portItems=b=>[...new Set([...Object.keys(b.st),...frameUses(b),...b.fx.prod,b.fin,b.fout])].filter(k=>IT[k]&&!['io','co','coal','fe','cu','am','rod','gear','wire'].includes(k));
 function framePanel(b){const F=b.fx,L=t=>`<div class="lbl">${t}</div>`;let h='';
- if(b.ghost)return L('Ghost frame: weld it with the Zapper, then fit and weld modules.');
+ if(b.ghost)return L(b.mods.length?'Ghost frame: weld it with the Zapper, then its modules.':'Ghost frame: weld it with the Zapper. You can plan its modules before that: hold one and aim inside.')+(b.mods.length?L('Planned')+b.mods.map(m=>`<div>◌ ${MOD[m.k].n}${m.lift?' with lift':''}</div>`).join('')+mkRows(b):'');
  h+=`<div>Storage ${stN(b)}/${F.cap}</div>`; // power and everything that stops it: the strip on top (vmWhy)
  h+=`<div>${Object.keys(b.st).length?Object.keys(b.st).map(k=>`<span class="cst">${ic(k)}${b.st[k]}</span>`).join(''):'empty'}</div>`;
  h+=L('Modules')+b.mods.map(m=>`<div>${m.ghost?'◌ ':m.ko?'✖ ':m.on?'● ':'○ '}${MOD[m.k].n}${m.lift?' with lift':''}${m.ghost?' (weld it)':m.ko?' <span style="color:#ff6b5a">knocked out — weld to repair</span>':m.hp!==undefined&&m.hp<modMax(m)?' '+Math.round(m.hp/modMax(m)*100)+'%':''}${m.mult&&Math.abs(m.mult-1)>.004&&!m.ghost?' ×'+ +m.mult.toFixed(2):''}</div>`).join('');
- if(b.mods.some(m=>m.k==='press'&&!m.ghost))h+=L('Press makes')+seg('pr',[['rod',ic('rod')+' Rods'],['gear',ic('gear')+' Gears'],['arm',ic('arm')+' Armour']],b.pr);
- if(b.mods.some(m=>m.k==='furnace'&&!m.ghost))h+=L('Furnace makes')+seg('fu',[['plate',ic('fe')+ic('cu')+' Plates'],['steel',ic('steel')+' Steel'],['resin',ic('resin')+' Resin fuel']],b.fu||'plate')+(FURN[b.fu]?`<div>${costStr(FURN[b.fu].in)} each</div>`:'');
+ h+=mkRows(b);
  const opts=[['any','Any']].concat(['io','co','coal','fe','cu','am','rod','gear','wire',...portItems(b)].map(k=>[k,ic(k)]));
  if(F.ins.length)h+=L('Input ports accept')+seg('fin',opts,b.fin).replace('class="seg"','class="seg" style="flex-wrap:wrap"');if(F.outs.length)h+=L('Output ports send')+seg('fout',opts,b.fout).replace('class="seg"','class="seg" style="flex-wrap:wrap"');
  if(b.mods.some(m=>m.k==='gun'))h+=L('Target')+seg('pri',[['near','Nearest'],['tough','Toughest'],['fly','Flyers']],b.pri)+(b.blk?'<div style="color:#ffc24a">Enemies in range, but something blocks the shot. Mount the gun higher or clear its view.</div>':'');

@@ -2,6 +2,15 @@
 
 Artifact slug fc47b8e4-19d6-4bed-af27-534911be4e1f. Bump the version in index.html (welcome card) on every publish. Standing approval to republish.
 
+## v3.24: smoother start
+- User (PC): "drops under 30 a lot in the start then seems to level out". Cause: 55 sets of pictures (about 190 pictures, most 2048) went to the card whole, up to 22 ms each, in the first 15 s; and autoStep waited for all of them.
+- txUp(bitmap, unit) (js/32-textured.js) uploads 2 MB a frame; use it for every picture that loads during play. Sets nobody asked for start half a second apart (TXL.nap); wanted ones still at once. autoStep no longer waits for TXL.n or flights.
+
+## v3.23: automatic quality
+- User: "dynamically adjust quality to maintain 30+ fps (this is top to-do priority)". AQ, AQ_L, autoStep, aqSet in js/10-camera.js; replaces the phones-only autoRes. Steps and waiting times are guesses. Off with ?all (tests), in flights and while pictures load.
+- New costly things can take part: read AQ.far (reach of details), AQ.glow or AQ.n, or LODK, at drawing time. Distances worked out from LODK at load must be listed in aqFar.
+- The counter shows "auto −2" when two steps down. Test: node dev/quality-test.js .
+
 ## v3.15: a memory budget for phones
 - User: "Can you dynamically allocate max memory? So different browsers on different phones just stay under the limit?" No browser tells a page its limit, and Safari and Firefox don't even tell the phone's memory (navigator.deviceMemory: Chrome only). So js/00-memory.js counts (MEM.used) and keeps under MEM.cap. All numbers are guesses to be tuned: 850 MB where the phone says nothing, 600 / 800 / 1000 by deviceMemory, never under 560 (about what remains when everything is as small as it gets).
 - Over the cap, once a second (MEM.room): sets not drawn for 20 s are deleted, then sounds not heard for 90 s, then the biggest pictures are halved on the card from their own mipmaps (MEM.half, not under 256).
@@ -1382,3 +1391,140 @@ Picked by the user from old, current and touch-up side by side. models/welder/sc
 - Cost for 24 drones, measured in Chromium with its CPU slowed 6 times as a stand-in for a phone: springs 0.37 ms a frame, cannon-es 3.9 ms, Rapier 2.7 ms (and 1.6 MB more to load), before any machine or belt is a collider.
 - Known: at 20 m/s stopping in 6 m is 3.4 g, at 30 m/s it will be 7.7 g.
 - Test: node dev/ride-test.js .
+
+## Button flashes, standing drones, start sound (v3.25)
+- [gospel] (user, Dec 28): "add button flashes to tell player click was successful". js/99-menus.js, .bfl in style.css: one listener for all buttons, nothing to do for new ones.
+- A drone that nobody drives (cwRoll not called in a step) runs its speed down to 0 in js/99-ride.js. Before, what was left from rolling out stayed in d.v for ever, and the wheels and the motor sound with it.
+- u_start (acStart, js/51-sound-actions.js) waits until the opening is over.
+- Test: node dev/feedback-test.js .
+
+## Small playtest fixes (v3.26)
+[gospel] (user, Dec 30), from the playtest of v3.25.
+- Automatic build queue (wbAuto, js/30-workbench.js): "Automatic but slow". A new ghost queues what all ghosts still lack; no limit on the queue; the bench is no faster. Clear stays cleared until the next new ghost. C still queues by hand. Parts already queued are made even if a factory delivers them first.
+- Number keys: 1 belts, 2 build menu, 3 blueprints, 4 frame, 5 wall, 6 router, 7 junction, 8 pipe, 9 belt motor, 0 structures. The wheel goes along the bar, with the belt row in its place.
+- Minimap: 99-territory.js and 99-endings.js left the canvas in screen coordinates for whatever drew after them, the drones. A wrapper of minimap() that changes the transform has to restore it.
+- beltBack (js/03-buildings.js): items on a belt, router or junction are given back by remove(). Whoever swaps one piece for another sets it.it to null first.
+- Relay reach was 12 m already and is unchanged.
+- Test: node dev/playtest-fixes-test.js .
+
+## Pig at the Assembler, keys, fairer machines (v3.27)
+[gospel] (user, Dec 30) unless marked.
+- The Pig's recipe is also in REC (js/99-tier2.js). Keep REC in order, saves hold the index. A recipe of more than 14 parts gives its frame room for two loads [slop].
+- Esc is always the menu (omShut closes what is open first), Alt frees the mouse and takes it back (altKey), P and Pause pause. Esc no longer ends a belt line or leaves the overhead view: right click and Q do.
+- frameTakes: only what the next 2 crafts need (frameCraft). Frames with a Storage module are left out [slop].
+- Furnace on Plates: both ores in turns (m.ck). Before, by the bigger pile, so a belt that kept iron topped up starved the copper.
+- Presses in one frame no longer start on the same plates (rs in frameUpd); a waiting bar shows how many of the parts are there (pgVal).
+- A frame that gets a relay of its own moves its cable there; it no longer tears (cbLive).
+- Drones fetch liquid metal within CW.R of the HQ or in reach of the network; armed ones with rounds go near enemies too.
+- Not reproduced: a press changed in one copy of a blueprint changing the other; "Ore nearby" standing still.
+
+## Small signs (v3.28)
+- Relay in hand: power tiles by the square metre (ptCells). Frames keep whole tiles: one metre in reach is enough for them.
+- ghFull, ghA (js/32-textured.js): a ghost with all its parts pulses. bmSize (js/36-buildmenu.js): module sizes, the same limits as BKS.
+- Relay lamp: green, slow yellow in a brownout, red at 3 a second without a link (not faster, for people sensitive to flashes).
+- packWarn (js/99-crew.js), bpDrop (js/47-backpack.js), lowPlates (js/29-needs.js). Dropping and the plates hint are [slop] in how they work.
+- Test: node dev/signs-test.js .
+
+## Beacon colours (v3.30)
+- BC, bcOf, bcRow in js/21-gaps.js; `bc` on the frame or the drone, saved with it and in blueprints. Lamp codes 4 to 9 of the textured shader (bcC) are these colours. Beacons now cast light (bcLight). Test: node dev/beacon-test.js .
+
+## Glow for the next raid (v3.31)
+- raidGlow in js/11-render.js, only for hotNests() and only while that fabricator is off the minimap. Test: node dev/raid-glow-test.js .
+
+## Order of ghosts (v3.32)
+- txDraw (js/32-textured.js) sorts ghost copies far to near over all models; the nearest TX_NEAR (80) first write their depth, so each shows one layer. Frames count as 2 m further. TXR.C: middle of each mesh. Test: node dev/ghost-order-test.js . [picture]
+
+## Drones drive out of the Anvil (v3.33)
+- cwOutRoll (js/99-crew.js) moves them during the opening (hamIntro calls it with its own clock); d._away = still inside, not drawn. Skipping puts them outside. Test: node dev/roll-out-test.js . [picture prefix]
+
+## The Anvil's ports work both ways (v3.34)
+- js/99-hq-ports.js: HQO.p (setting per port), HQO.q (on its way out), HQO.o (went out by belt; coming back it doesn't count for the tier again). Co-op: NT_W.hqo, message hp2. Panel tab Ports. Test: node dev/hq-ports-test.js . [picture]
+
+## v3.35: every module picks its own product
+- User: "each module picks its own product", "they should not have a default setting and warn they need assignment" [gospel]. m.mk (js/19-frames.js, top): item for furnace and press, REC number for the assembler, null = nothing picked (stands still), missing = built before v3.35, follows b.fu, b.pr, b.ar. Always read through mRec(b,m), mOut(b,m), mPlates(b,m), mUnset(b,m); never b.fu, b.pr or b.ar. New modules: spread mkNew(k). The Droneworks uses mk null the same way, but its kind stays in b.dw.
+- Warnings [slop]: toast when welded, amber lines in the panel, words over the frame within 45 m, slow yellow blink on the module.
+- A product another module in the same frame uses: 2 crafts' worth stays in before the ports send it on [slop].
+- Blueprints carry the pick as the 4th entry of a module. Test: node dev/product-test.js .
+
+## v3.36: plan modules inside ghost frames
+- User note 20 [gospel]. modCandidate, the lift part and tutLay no longer refuse a ghost frame; the rest worked already, as pasted blueprints are ghost frames with ghost modules. The ghost's panel lists what is planned and lets you pick products. Test: node dev/plan-test.js .
+
+## v3.37: the opening keeps time with its sounds
+- User: the Hammer goes silent near landing, a bug [gospel]. Cause: a step of the game is .05 s at most, so under 20 fps the picture fell behind while the sounds ran on, and i_come (6.8 s) ended before touchdown. dtLag (js/15-loop.js) holds what was left out, up to .5 s a picture; flights with intro add it. A freeze longer than .5 s still delays the picture. Test: node dev/opening-clock-test.js .
+
+## v3.38: alert tray
+- User, Dec 30: "make absolutely sure the player knows when a node is running out"; mockup approved, "Collapse it until tapped" [gospel]. js/99-alerts.js: alOre, alRaid, alPower, alIdle each push {k, lv, red, ic, x, y, h, s}, once a second (alTick). A closed alert comes back only with a higher lv, or after its cause was gone. It never opens by itself.
+- Limits in ALR are [slop]: ore at 30 and 5 minutes, two minutes of standing still, 20 s without ammo. Machines stopped by a full storage are left out on purpose.
+- A new kind of alert: one more function in alTick. Placed by uiPlace. Test: node dev/alerts-test.js . ; ui-audit steps 5b and 5c.
+
+## v3.39: tipping a module
+- User asked how to tip a module [gospel]; hint and button only show for what can be tipped: modTips (js/27-shapes.js). The hold card's Flip button is called Tip then. Test for v3.39 to v3.43: node dev/batch-test.js .
+
+## v3.40: future power range
+- User note 22 [gospel]. pwFuture (js/69-power-range.js) lists the relays in hand that would link; blue markers and blue tiles (state 3 in 91-power-tiles.js) show what they would add.
+
+## v3.41: liquid metal follows slopes
+- User's screenshot note [gospel]. Loose pieces of the foe shader (iC.y < 0) lying on the ground take the height under each corner; flat sprites (mode fl) tilt with the land.
+
+## v3.42: the arm always runs off screen
+- User's screenshot note [gospel]. js/43-zapper.js: rings go to the end of the curve, and its end moves out with the screen's width.
+
+## v3.43: items slide through routers
+- User [gospel]: items should move in and out, not disappear and reappear. Drawing only: spPos, spOut, spGive (js/03-buildings.js); _rt on the belt that got the item.
+
+## v3.44: heat on ore, flickering frames, right-click
+- All [gospel] (user's playtest notes 4b, 19, 9). Mined ore keeps blue spots that cool in 5 s ([slop]: size, time, colour): MF.ht, mfHeat, mfHeatDraw in js/75-flashes.js, drawn with the dust picture.
+- Frames: the outer face of the eight splice plates lay in one plane with the brace under it. The braces are now 6 mm lower, in the frame and its three roof tiles (data files only, not in the Blender model). After a new bake of either run `node dev/flush-faces.js fix`.
+- The browser's menu only opens in text fields (js/14-input.js). Custom cursor: needs art.
+- Test: dev/batch-test.js sections 6 and 7 (7 is a picture of a frame).
+
+## v3.45: turrets turn and their shots fly
+- User approved the plan (Dec 31) [gospel]: turning speed, shots with flight time that aim ahead, arc towers undodgeable, raids about as hard as before. Numbers [slop]: TUR.gun and TUR.hq turn (rad/s) and v (m/s); damage 45 to 50 and 14 to 16 makes up for the misses.
+- js/99-shots.js: gsLead (where to aim), gsFire, gsStep (in step(): speeds of enemies e._vx/_vy, flight, hits). gun() (js/03-buildings.js) only turns and fires; a shot hurts the first enemy it meets, with src gun or pierce. The streak and the sparks follow the shot (mfShot, mfLand in js/75-flashes.js).
+- New guns: call gun() or gsFire(), never hurt() from afar, or nothing can dodge them.
+- Test: node dev/shots-test.js . [rounds] [picture.jpg]; it also fights raids with the old aimbot next to the new guns. TUNE='TUR.gun.v=60' tries other numbers.
+
+## v3.46: dodging
+- [gospel] (Dec 31): dodgers dodge anything they can get away with; found by chance, paid with Threat. Gene 20, dodge (js/88-grow.js), price 'dodging' in evParts, code dgWatch, dgGo at the end of js/99-shots.js. Reaction time, dart and rest are [slop], in DG.
+- Lightning can't be dodged. The Zapper and flames are only dodged after the first hit. Nobody dodges while biting.
+- A NEW GENE goes at the end of GENES and evFix must learn the old length: free parts come right after the genes, so the length alone tells which version a design is from. Works until (new - old) is a multiple of 8.
+- Test: node dev/shots-test.js .
+
+## v3.47: saving up for giants
+- [gospel] (Dec 31): giants come from Threat saved over several skipped raids; no limit to size; "It's quiet. Too quiet." and the Threat bar overloading; only real Threat is spent. All in js/85-saving.js (its header explains it). [slop]: one fabricator saves at a time, 3 to 4 raids, 1 chance in 5 after a raid from the fourth on, more or less by how well its giants did; destroying it destroys the pot.
+- startWave() buys through suRaid(). TH.raid (and so your best) counts what really came. An empty raid has no siren.
+- Size gene: no upper limit for walkers; flyers stay at 1, because their height is fixed. Beyond 3.4 times a first crawler each step costs more (evParts). The body grid grows with the size (88-grow.js).
+- Giants still walk and bite like big normal enemies: stomping, breaking apart and carcasses are not built.
+- In the test world (?built) SU.p is 0, so raids are regular. Test: node dev/saving-test.js . [picture prefix].
+
+## v3.48: game over
+- [gospel]: the run ends when the Anvil falls, final Threat is the score, the save is deleted (Dec 28); no leaderboard or list of best runs, too early (Dec 31). lose() in js/05-sim.js, svDrop() in js/78-save.js (only the save of this same world, never a guest's own). [slop]: the card, a warning at 40% (js/29-needs.js).
+- Test: node dev/gameover-test.js . [picture].
+
+## v3.49: the user's enemy sheets
+- User (Dec 31): "put this into a spreadsheet that I can modify on my own that the game draws from." balance/enemy_traits.csv (a row per trait, a column per effect, every column works for every trait) and balance/enemy_rules.csv. js/84-enemy-sheet.js reads them at every start, checks each cell and keeps the built-in number for a bad one; the welcome card names it (#esbad).
+- RULE: the numbers in balance/ are the user's. Never overwrite them. A new trait needs its row in the CSV and in the copy in 84-enemy-sheet.js, an entry in evHas and one in EV_PR (85-evolve.js).
+- The numbers equal v3.48 (4,000 random designs compared, speed and reach within 0.04 %). If a test about balance fails, look first whether the user changed a number. Test: node dev/sheet-test.js .
+
+## v3.50: climbing, and the combat visor
+- Visor [gospel] (user's playtest note 11): "highlights enemies nearby, stats when pointed at". [slop]: it is part of the Rangefinder, which did the first half already, so no new art. grStats, grCard in js/99-gear.js; not in the overhead view.
+- Climbing [gospel] (Dec 31): over walls and cliffs, by chance, paid with Threat; the higher, the longer they are slow. Spiked wall tops: later, need art. js/99-climb.js, its header explains it. Gene 21, climb; row "Climbing" in the traits sheet, "Climbing speed" and "Climbing speed gained" in the rules sheet.
+- evFix now works for any number of genes missing (less than 8), no longer only one. New genes still go at the END.
+- How high an enemy's middle is: eH(e), never EH[e.t], or climbers are aimed at where they aren't.
+- Cliffs: climbers go up the outside of the rock models (clFace reads their shape); walking on the height map would hide them inside the rock. Table mountains out in the regions are not climbed.
+- Guards don't climb. Machines are not climbed, only walls.
+- Test: node dev/climb-test.js . [picture prefix].
+
+## v3.51: the user's stats sheet
+- User (Dec 31): "create another spreadsheet that is editable and the game draws from, that lists all gameplay stats for buildings, drones, players etc". balance/game_stats.csv, a number or a cost a row (Group, Thing, Stat, Value, Unit, Built-in). js/99-stats-sheet.js lists what can be edited (GT.L) and puts the values in place before the game starts; bad cells keep the built-in number and are named on the welcome card (#gsbad). A changed number is added to the description of its module or building.
+- RULE: the Value column is the user's. Never change it. After adding a module, recipe, drone, piece of equipment or a stat line: node dev/stats-sheet.js . (adds rows, keeps values).
+- RULE: numbers that were typed in several places now live in BAL (js/00-core.js): player, Anvil, drill, furnace, drawer, generator, battery, Mender. Use BAL.x; a module's power is MOD[k].pow, its health modMax. RELAY_R, HQ_R and BS can change before the game starts, so don't copy them into constants at load.
+- Not in the sheet: Threat and raids, land generation, shapes of modules. Test: node dev/stats-sheet-test.js .
+
+## v3.52: backpack by hand, recipe prices, ships on the minimap
+- User's playtest batch of Dec 31 [gospel]; how each works is [slop]. Test: dev/pack-test.js.
+- Backpack (js/47-backpack.js): opening it frees the mouse. A click drops one stack, a drag takes all you carry of the kind: into a machine (bpInto, bpFits: only what it uses, more than the 2 crafts a belt brings), onto its open panel, the HQ, or the ground. Heaps you dropped stay down until you were 4 m away (BP.no, bpLeft).
+- Recipe buttons of assemblers and presses show their prices (pr in mkRows). Searched and unsearched ruins on the minimap (js/99-ruins.js). Artifacts and ship parts come first in the HQ's stock, with a message where they belong (ruStored).
+- Cliffs: a second piece under each upper step that hangs over (clChunk).
+- "Defenders at crash sites are invisible" was NOT reproduced: guards at the Hammer drew at every Threat and after loading. foeAdd now draws a drop for any enemy whose body is missing.
+- Tier goals count only what belts bring to the HQ, on purpose since the parts rework; the goal line now says so.

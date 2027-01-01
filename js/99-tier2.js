@@ -6,6 +6,8 @@ Object.assign(CWT,{
  pig:{n:'Pig',hp:350,v:cwSpd('pig'),turn:2.6,mw:2,chg:8,T:180,cap:2,eye:36}});
 CWT.salam.rec={n:'Salamander',in:{ic:5,arm:1},out:'salam',k:1,tm:6};CWT.journ.rec={n:'Journeyman',in:{ic:5,arm:10,wire:10},out:'journ',k:1,tm:12};CWT.pig.rec={n:'Pig',in:{ic:10,arm:10,wire:10},out:'pig',k:1,tm:12};
 for(const k of['salam','journ','pig'])cwKind(k);
+// [gospel] (user, Dec 30): the Pig is made at the Assembler too, by the same recipe, so it comes sooner than the Droneworks
+if(!CW_OFF)REC.push(CWT.pig.rec);
 // ---------- looks ----------
 // wh: wheels [right, forward, up, radius, mesh, both sides alike]; bx, by: where the ground is measured; arms: root, elbow and wrist joint in rest, turn of the claw, thickness; reach: how far the claw goes forward and down to take something; lamp: forward, up
 const T2F={d:34},T2K={},T2={      // T2F.d: from how far the simple versions are shown

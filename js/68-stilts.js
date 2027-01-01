@@ -12,7 +12,7 @@ function stiltsWreck(b,P,sd){if(!txOK('stilts'))return;legsOf(b).forEach((l,n)=>
 // ---------- drill: the bit goes down on a shaft of three sections that slide out of each other ----------
 // how far down the bit goes to bite into the crystal under it; kept once the ore is gone
 function drillDepth(b,m){if(m.dep)return m.dep;let top=0;for(const v of m.vx){const x=b.x+(v[0]>>1),y=b.y+(v[1]>>1);if(ore.get(y*W+x))top=Math.max(top,terrH((x+.5)*S,(y+.5)*S))}return m.dep=Math.max(.8,b.up-top+.45)}
-function drillPose(b,m,A,T,on,pw,L){const a=m.ko?0:T*(on?7:0),C=txSpin(A,2,[1,1,0],a);if(!b.up||TXG){txPut('drill2',C,...L);return C}
+function drillPose(b,m,A,T,on,pw,L){const a=m.ko?0:-T*(on?7:0),C=txSpin(A,2,[1,1,0],a);if(!b.up||TXG){txPut('drill2',C,...L);return C}
  const D=drillDepth(b,m),dt=Math.min(.1,Math.max(0,T-(m._t??T)));m._t=T;const to=on||(pw&&m.ext>.5&&stN(b)>=b.fx.cap)?D:0;m.ext=m.ext===undefined?0:m.ext+Math.max(-.9*dt,Math.min(.9*dt,to-m.ext));
  const e=m.ext-(on&&m.ext>=D-.01?.12+.12*Math.sin(T*1.6):0);if(e>.05&&txOK('stilts'))for(let k=1;k<4;k++)txPut(STK['t'+k],txAdd(C,[1,1,-e*k/4]),L[0],0,L[2],0);
  txPut('drill2',txAdd(C,[0,0,-e]),...L);return C}

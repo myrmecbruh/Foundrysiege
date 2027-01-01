@@ -1,14 +1,14 @@
 // ---------- game menu and options (v2.01) ----------
 // Esc or the cog opens the game menu and pauses; the start card has an Options button too. Settings and the key layer: 00-options.js.
 // The browser itself takes the first Esc to free the mouse and does not tell the page, so losing the mouse without the game asking for it counts as Esc.
-// Esc closes an open panel first (build menu, map, backpack, sound, a machine's panel), then opens the menu, then closes it again.
+// [gospel] (user, Dec 30): Esc is always the menu, Alt frees the mouse and takes it back, P and Pause pause. So Esc shuts whatever is open (omShut) and opens the menu; in the menu it goes back.
 const omEl=(()=>{const e=document.createElement('div');e.id='om';e.setAttribute('role','dialog');e.setAttribute('aria-modal','true');e.setAttribute('aria-label','Game menu');document.body.appendChild(e);return e})();
 const OM_TABS=[['gfx','Graphics'],['snd','Sound'],['ctl','Controls'],['game','Game']];
 const OM_Q={Low:{res:.7,aa:0,bloom:0,bump:0,clut:.4},Medium:{res:SMALL?1:.85,aa:2,bloom:1,bump:1,clut:.7},High:{res:1,aa:4,bloom:1,bump:1,clut:1}};
 const omFull=()=>!!document.documentElement.requestFullscreen;
 const visSave=()=>{try{localStorage.setItem('fs-vis',JSON.stringify(VIS))}catch(e){}$('fps').style.display=VIS.fps?'':'none';if($('dbg').style.display==='block')visUI()};
 const omQ=()=>Object.keys(OM_Q).find(q=>Object.entries(OM_Q[q]).every(([k,v])=>(k in OPT?OPT[k]:VIS[k])===v))||'';
-function omApply(){resize();gc.style.filter=OPT.bright===1?'':`brightness(${OPT.bright})`}
+function omApply(){if(!OPT.auto&&AQ.n)aqSet(0);resize();gc.style.filter=OPT.bright===1?'':`brightness(${OPT.bright})`}
 // ---- rows ----
 const omR=(id,l,v,a,b,st,u,t)=>`<label class="or"><span>${l}</span><input type="range" data-o="${id}" min="${a}" max="${b}" step="${st}" value="${v}" aria-label="${l}"><output>${v}${u||''}</output></label>${t?`<small>${t}</small>`:''}`;
 const omC=(id,l,on,t)=>`<label class="or ock"><span>${l}</span><input type="checkbox" data-o="${id}"${on?' checked':''}></label>${t?`<small>${t}</small>`:''}`;
@@ -17,10 +17,10 @@ const omPc=v=>Math.round(v*100);
 const omTut=()=>{if(started)return TUT.on;let s=null;try{s=localStorage.getItem('fs-tut')}catch(e){}return !tutOff(s)};
 const OM_BODY={
  gfx:()=>omS('q','Quality',Object.keys(OM_Q).map(q=>[q,q]),omQ())+(omFull()?omC('full','Fullscreen',!!document.fullscreenElement):'')
-  +omR('res','Resolution',omPc(OPT.res),50,150,5,'%','Lower is faster, higher is sharper.')+omR('fov','Field of view',OPT.fov,60,95,1,'°')+omR('bright','Brightness',omPc(OPT.bright),60,160,5,'%')
+  +omR('res','Resolution',omPc(OPT.res),50,150,5,'%','Lower is faster, higher is sharper.')+omC('auto','Automatic quality',OPT.auto,'Lowers the picture a little when it runs under 30 frames a second, and raises it again when there is room.')+omR('fov','Field of view',OPT.fov,60,95,1,'°')+omR('bright','Brightness',omPc(OPT.bright),60,160,5,'%')
   +omS('aa','Edge smoothing',[[0,'Off'],[2,'2×'],[4,'4×']],OPT.aa)+omC('bloom','Glow',VIS.bloom)+omC('bump','Surface detail',VIS.bump)+omR('clut','Plant density',omPc(Math.min(2,VIS.clut)),0,200,10,'%'),
  snd:()=>omC('mute','Mute all',SND.mute)+[['all','Master'],...Object.entries(SND_BUS)].map(([k,l])=>omR('v_'+k,l,omPc(SND.vol[k]),0,100,1)).join('')+(started&&!over?'<div class="orow"><button data-m="mix">Open mixer</button></div>':''),
- ctl:()=>omR('sens',isTouch()?'Look speed':'Mouse speed',omPc(OPT.sens),20,300,5,'%')+omC('invert','Invert up and down',OPT.invert)+(isTouch()?'':'<div class="okn">Click a key, then press the new one. Esc cancels.</div>'
+ ctl:()=>omR('sens',isTouch()?'Look speed':'Mouse speed',omPc(OPT.sens),20,300,5,'%')+omC('invert','Invert up and down',OPT.invert)+(isTouch()?'':'<div class="okn">Click a key, then press the new one. Esc cancels. Always the same: <b>Alt</b> frees the mouse, <b>Esc</b> is the menu, <b>Pause</b> pauses too.</div>'
   +KEYS.map(([g,l])=>`<h4>${g}</h4><div class="okg">${l.map(([k,n])=>`<div><span>${n}</span><button data-key="${k}" class="${OM.wait===k?'on':OPT.keys[k]===0?'no':''}" aria-label="${n}: ${OPT.keys[k]===0?'no key':KL(k)}">${OM.wait===k?'Press a key':OPT.keys[k]===0?'No key':KL(k)}</button></div>`).join('')}</div>`).join('')+'<div class="okn">The mouse builds and fires, right-click goes back to the Zapper, the wheel changes tool.</div>'),
  game:()=>omC('fps','Frame rate counter',VIS.fps)+omC('comp','Compass',VIS.comp)+omC('tut','Tutorial',omTut())+omC('terr','Fabricators everywhere',OPT.terr,'They stand all over the regions, guard their land, and those nearest to what you built send the raids. Off: only at the ramps.')+'<small>The game saves by itself every minute between raids, when it is paused and when you leave.</small>'+(started&&!over?`<div class="orow"><button data-m="dbg">Debug panel${isTouch()||OPT.keys['`']===0?'':' ('+KL('`')+')'}</button></div>`:'')};
 function omDraw(){const live=started&&!over,y=OM.view==='opt'&&omEl.querySelector('.ob')?omEl.querySelector('.ob').scrollTop:0;
@@ -42,14 +42,16 @@ function omKey(e){const esc=e.key==='Escape';
  if(OM.open){if(OM.wait!==null){e.preventDefault();if(esc){OM.wait=null;omDraw()}else omBind(e);return true}
   if(esc){e.preventDefault();if(!e.repeat&&performance.now()-OM.t>250)omBack();return true}return false}
  if(e.repeat||!started||over)return false;const t=e.target;if(t&&(t.isContentEditable||(t.tagName==='INPUT'&&t.type==='text'))){if(!t.isContentEditable){t.blur();return true}return false}
- if(bm.open||MP.open||BP.want)return false;if(MNU.pop){muPop('');return true}
- if(MIX.open){mixToggle();return true}if(omShown('sndp')){sndToggle();return true}if(omShown('dbg')){dbgToggle();return true}
- if(sel&&!sel.dead){if(locked)document.exitPointerLock();else{sel=null;lastInfo='';renderInfo()}return true}
- omOpen();return true}
+ e.preventDefault();omShut();omOpen();return true}
+// shuts every panel over the game; none of them takes the mouse back
+function omShut(){if(bm.open){bm.relock=false;bmClose()}if(MP.open){MP.relock=false;mapToggle(0)}if(BP.want){BP.relock=false;bpToggle(0)}if(MNU.pop)muPop('');if(LBU.on)lbShow(0);if(omShown('dbg'))dbgToggle();if(sel){sel=null;lastInfo='';renderInfo()}}
+// Alt. Its default is held back on the way down and up, or Firefox on Windows opens its own menu bar
+function altKey(e){if(e.key!=='Alt'||!started||isTouch())return false;e.preventDefault();if(e.type!=='keydown'||e.repeat||over||OM.open)return true;
+ if(locked)document.exitPointerLock();else if(!lockFail&&!bm.open&&!MP.open)try{const r=gc.requestPointerLock();if(r&&r.catch)r.catch(()=>{})}catch(_){}return true}
 {const x=document.exitPointerLock;if(x)document.exitPointerLock=function(){OM.free=performance.now();return x.call(document)}}
 document.addEventListener('pointerlockchange',()=>{if(document.pointerLockElement||performance.now()-OM.free<400)return;
  // a moment later the page knows whether another window took over: then the game just goes on
- setTimeout(()=>{if(locked||OM.open||!started||over||document.hidden||!document.hasFocus()||bm.open||MP.open||BP.want||MIX.open||omShown('sndp')||omShown('dbg')||(sel&&!sel.dead))return;omOpen()},60)});
+ setTimeout(()=>{if(locked||OM.open||!started||over||document.hidden||!document.hasFocus())return;omShut();omOpen()},60)});
 // ---- keys ----
 function omBind(e){const k=e.key.toLowerCase(),id=OM.wait;if(e.repeat||!e.code||/^(control|alt|altgraph|meta|contextmenu|dead|process|unidentified|f\d+)$/.test(k))return;
  for(const a of KEY_ALL)if(a!==id&&(OPT.keys[a]?OPT.keys[a].c===e.code:OPT.keys[a]===undefined&&a===k))OPT.keys[a]=0; // one key, one action: the other one loses it
@@ -76,7 +78,7 @@ omEl.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)retur
  else if(d.m==='save'){b.textContent=saveGame()?'Saved':'Could not save';setTimeout(()=>{if(b.isConnected)b.textContent='Save game'},1800)}
  else if(d.m==='quit'){if(!saveGame()&&!OM.lose){OM.lose=true;b.textContent='Could not save. Quit anyway?';return}location.reload()}
  else if(d.m==='mix'){omClose();if(!MIX.open)mixToggle()}else if(d.m==='dbg'){omClose();if(!omShown('dbg'))dbgToggle()}
- else if(d.m==='reset'){const T=OM.tab;if(T==='gfx'){for(const k of['res','aa','fov','bright'])OPT[k]=OPTDEF[k];Object.assign(VIS,{bloom:1,bump:1,clut:1});optSave();visSave();omApply()}
+ else if(d.m==='reset'){const T=OM.tab;if(T==='gfx'){for(const k of['res','aa','fov','bright','auto'])OPT[k]=OPTDEF[k];Object.assign(VIS,{bloom:1,bump:1,clut:1});optSave();visSave();omApply()}
   else if(T==='snd'){Object.assign(SND.vol,SND_DEF);SND.mute=false;sndMix();sndSave();sndIcon()}else if(T==='ctl'){OPT.sens=1;OPT.invert=0;OPT.keys={};OM.wait=null;optSave();omLabels()}
   else{Object.assign(VIS,{fps:1,comp:1});visSave();omSet('terr',1)}omDraw()}});
 document.addEventListener('fullscreenchange',()=>{if(OM.open&&OM.view==='opt')omDraw()});

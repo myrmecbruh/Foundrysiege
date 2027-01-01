@@ -199,5 +199,5 @@ MSH.snds=[];function mshSnd(n,o){const v=snd(n,o);if(v)MSH.snds.push(v);return v
 const MSH_CUE=[[.05,'i_space'],[.7,'i_horn'],[10.25,'i_pass'],[16.5,'i_slip'],[20.5,'i_entry'],[24.8,'i_stress'],[28.6,'i_cloud']];
 function mshScene(F,dt){try{sndFrame()}catch(e){}const f=$('flyf'),t=F.t;if(F.wait()){F.t=F.sp-.01;F.warm=(F.warm||0)+1;f.style.background='';return false} // while it waits, the place where it lands is drawn behind the black, so that nothing stutters at that cut
  if(!mshReady()||t>=F.sp){if(t<F.sp)F.t=F.sp;const u=F.t-F.sp;if(u<.6){f.style.background='#d9d3e6'}else if(f.style.background)f.style.background='';return false}
- $('flyn').textContent=F.note;if(F.t>0)for(const[a,n]of MSH_CUE)if(t>=a&&!F['c'+n]){F['c'+n]=1;if(t<a+.6)mshSnd(n)}
+ $('flyn').textContent=F.note;if(F.t>0)for(const[a,n]of MSH_CUE)if(t>=a&&!F['c'+n]){F['c'+n]=1;if(t<a+1.2)mshSnd(n)}
  mshRender(F,dt);const cut=MSH.cut.reduce((m,c)=>Math.max(m,1-Math.abs(t-c)/.10),0),end=plS(F.sp-.5,F.sp-.05,t),off=F.t>F.len-.7?1:0;f.style.background=end>0&&!off?'#d9d3e6':'';f.style.opacity=off?1:Math.max(end,F.t<=0?1:1-t/1.6,cut*.85,0);HAM.pose=null;return true}

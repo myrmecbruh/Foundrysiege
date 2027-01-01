@@ -13,7 +13,7 @@ const SFX={
  z_ore:{n:3,bus:'z',pri:3,vol:.6,pit:.03,max:2},
  z_pose_idle:{n:1,bus:'z',pri:2,vol:.3,pit:.03,max:1},z_pose_mine:{n:1,bus:'z',pri:2,vol:.4,pit:.03,max:1},z_pose_weld:{n:1,bus:'z',pri:2,vol:.4,pit:.03,max:1},
  z_pose_shoot:{n:1,bus:'z',pri:2,vol:.45,pit:.03,max:1},z_pose_build:{n:1,bus:'z',pri:2,vol:.38,pit:.03,max:1},z_pose_carry:{n:1,bus:'z',pri:2,vol:.42,pit:.03,max:1},
- z_tap:{n:4,bus:'z',pri:1,vol:.32,pit:.06,max:4},z_cable:{n:3,bus:'z',pri:1,vol:.28,pit:.06,max:1}};
+ z_tap:{n:4,bus:'z',pri:1,vol:.32,pit:.06,max:4}};
 const SND_BUS={z:'Zapper',m:'Machines',e:'Enemies',w:'World',u:'Menus',mu:'Music'},SND_DEF={all:.8,z:1,m:1,e:1,w:1,u:1,mu:.8};
 const SND={ctx:null,vol:Object.assign({},SND_DEF),mute:false,bus:{},voices:[],loops:{},buf:{},last:{},log:[],max:matchMedia('(pointer:coarse)').matches?24:44,off:false,pz:false,pct:{},off1:new Set(),solo:new Set()};
 // volume of one sound with the player's own setting from the mixer (54-sound-mixer.js): pct 0..200, off1 = muted, solo = only these are heard

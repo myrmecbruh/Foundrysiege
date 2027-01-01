@@ -14,7 +14,7 @@ OH.ray=()=>{const c=Math.cos(P.yaw),s=Math.sin(P.yaw),cp=Math.cos(P.pitch),sp=Ma
  const v=[c*x+s*sp*y-s*cp,cp*y+sp,-s*x+c*sp*y-c*cp],l=Math.hypot(...v);return v.map(q=>q/l)};
 const ohMid=()=>{OH.mx=VW/2;OH.my=VH/2};
 function ohGo(on){on=on?1:0;if(on===OH.want||on&&(!ohOK()||!ohFree()))return;OH.want=on;actUp();OH.rd=OH.pan=OH.pin=null;OH.ptr.clear();
- if(on){if(MP.open)mapToggle(0);if(bm.open)bmToggle(0);bpToggle(0);OH.relock=locked;if(locked)try{document.exitPointerLock()}catch(e){}
+ if(on){if(MP.open)mapToggle(0);if(bm.open)bmToggle(0);const wl=BP.want&&BP.relock;BP.relock=false;bpToggle(0);OH.relock=locked||wl;if(locked)try{document.exitPointerLock()}catch(e){}
   if(!OH.on){OH.p0=P.pitch;OH.x=P.x-Math.sin(P.yaw)*5;OH.z=P.z-Math.cos(P.yaw)*5;OH.gy=gY(P.x,P.z);OH.l=9;OH.k=0;ohMid()}OH.on=true;ohStep(0);
   if(!OH.said){OH.said=true;toast(isTouch()?'Drag to move, pinch to zoom, twist to turn':`Overhead: ${KL('w')} ${KL('a')} ${KL('s')} ${KL('d')} move the view, the wheel zooms, right-drag turns. ${KL('q')} brings you back`)}}
  else if(OH.relock&&!locked&&!lockFail)try{const r=gc.requestPointerLock();if(r&&r.catch)r.catch(()=>{})}catch(e){}
@@ -49,7 +49,6 @@ function ohStep(dt){if(!OH.on)return;if(!ohFree()||!ohOK()&&OH.want){ohEnd();ret
  const _g=newGame;newGame=function(){ohEnd();return _g.apply(this,arguments)};const _v=svApply;svApply=function(){ohEnd();return _v.apply(this,arguments)};
  // a save made from up there keeps where you look on foot
  const _w=svMake;svMake=function(){if(!OH.on)return _w.apply(this,arguments);const p=P.pitch;P.pitch=OH.p0;try{return _w.apply(this,arguments)}finally{P.pitch=p}};
- const _k=omKey;omKey=function(e){if(e.key==='Escape'&&OH.want&&!OM.open&&!MP.open&&!bm.open&&!BP.want&&!(sel&&!sel.dead)){ohGo(0);return true}return _k(e)};
  for(const n of['mapToggle','bpToggle']){const _t=window[n];window[n]=function(on){if(OH.on&&on!==0)ohEnd();return _t.apply(this,arguments)}}}
 // ---------- mouse and fingers ----------
 {const cap=(t,f)=>gc.addEventListener(t,e=>{if(!OH.on||!started)return;f(e)},{capture:true,passive:false}),at=e=>{[OH.mx,OH.my]=evP(e)};

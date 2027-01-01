@@ -28,7 +28,7 @@ if(!CW_OFF){const _c=modCandidate;modCandidate=function(){const a=tool==='module
  const _d=actDown;actDown=function(){if(tool==='del'&&started&&!over&&!(P.dead>0)&&!CW.pick){doAim();const a=bkAim();if(a){const m=(a.d.mods||[]).find(m=>m.dk===a.i)||(a.d.mods||[])[0];if(m)bkTake(a.d,m);else toast('Nothing on its back to take off',1);return}}return _d.apply(this,arguments)};
  // the Zapper welds it on, and loads a gun that is low, as it does with a turret
  const _f=fire;fire=function(){const d=tool==='gun'&&started&&!over&&!(P.dead>0)&&!OH.on?cwAim(aimR(16)):null;if(!d||!d.mods||enemyInFront())return _f.apply(this,arguments);const K=bkAmmo(d),fix=!bkGhost(d)&&bkWorn(d),low=!bkGhost(d)&&!fix&&!!bkArm(d)&&(d.mg||0)<BKN.mag&&((pack[K]||0)>0||nearHQ()&&inv[K]>0);if(!bkGhost(d)&&!fix&&!low)return _f.apply(this,arguments);
-  zapFire('weld',Math.hypot(d.x-P.x,d.z-P.z));P.kick=1;d._hold=time+1.5;if(!low){modWeld(d,.17*BOON.weld);return}
+  zapFire('weld',Math.hypot(d.x-P.x,d.z-P.z));P.kick=1;d._hold=time+1.5;if(!low){modWeld(d,BAL.zapCd*BOON.weld);return}
   const n=Math.min(10,BKN.mag-(d.mg||0)),a=Math.min(n,pack[K]||0);if(a){pack[K]-=a;if(!pack[K])delete pack[K]}const m=nearHQ()?Math.min(n-a,inv[K]||0):0;if(m)inv[K]-=m;d.mg=(d.mg||0)+a+m;if(time>weldMsgT){weldMsgT=time+1;toast('Loading '+IT[K].n.toLowerCase()+': '+d.mg+'/'+BKN.mag)}}}
 function bkTake(d,m){const at={cx:d.x/S,cy:d.z/S,sto:d.l},c=m.paid||!m.ghost?MOD[m.k].cost:m.got||{};for(const k in c)partsBack(k,c[k],at);if(BKW[m.k]&&!m.ghost&&d.mg>0){partsBack(BKW[m.k],d.mg,at);d.mg=0}d.mods.splice(d.mods.indexOf(m),1);frameCalc(d);snd('c_fix',{at:[d.x,STH*d.l+.6,d.z]});burst(d.x/S,d.z/S,.7,6,'spark',2);toast(MOD[m.k].n+' taken off')}
 // the drones bring the parts, to each other or to themselves. Its box moves with it
@@ -59,8 +59,8 @@ function bkFight(d,dt){const gun_=bkArm(d).k==='gun',near=gun_?BKN.near:TUR.flam
  // the first lines of cwOne
  function power(d,dt){const p=cwIn(d.x,d.z);d._in=p;d.hit=Math.max(0,(d.hit||0)-dt);d._tr=0;d.e=p?Math.min(1,d.e+dt/CW.chg*Math.min(1,pf)):Math.max(0,d.e-dt/cwT(d).T*(d.v>.1?1:.35))}}
 // a beacon marks its drone on both maps, as it marks a frame
-if(!CW_OFF){const _m=minimap;minimap=function(){_m();if(!grid)return;for(const d of CW.L)if(bkHas(d,'beacon')){mc.strokeStyle='#7ff0ff';mc.lineWidth=1.5;mc.beginPath();mc.arc(d.x/S*2,d.z/S*2,5,0,7);mc.stroke()}};
- const _g=mapDraw;mapDraw=function(){_g();const g=mapC,z=MP.z;for(const d of CW.L)if(bkHas(d,'beacon')){g.strokeStyle='#7ff0ff';g.lineWidth=2;g.beginPath();g.arc((d.x/S-MP.x)*z+VW/2,(d.z/S-MP.y)*z+VH/2,Math.max(8,1.6*z),0,7);g.stroke()}}}
+if(!CW_OFF){const _m=minimap;minimap=function(){_m();if(!grid)return;for(const d of CW.L)if(bkHas(d,'beacon')){mc.strokeStyle=bcOf(d)[1];mc.lineWidth=1.5;mc.beginPath();mc.arc(d.x/S*2,d.z/S*2,5,0,7);mc.stroke()}};
+ const _g=mapDraw;mapDraw=function(){_g();const g=mapC,z=MP.z;for(const d of CW.L)if(bkHas(d,'beacon')){g.strokeStyle=bcOf(d)[1];g.lineWidth=2;g.beginPath();g.arc((d.x/S-MP.x)*z+VW/2,(d.z/S-MP.y)*z+VH/2,Math.max(8,1.6*z),0,7);g.stroke()}}}
 // saved with the drone. v2.92 kept them in bk (on it), bw (wanted), ac: those become the same records
 {const w=SV_W.crew,g=w[0],p=w[1];SV_W.crew=[()=>{const o=g();o.L.forEach((q,i)=>{const d=CW.L[i];if(d.mods&&d.mods.length)q.mods=JSON.parse(JSON.stringify(d.mods,(k,v)=>k[0]==='_'?undefined:v));if(d.pr)q.pr=d.pr;if(d.mg)q.mg=d.mg;if(d.pri)q.pri=d.pri});return o},v=>{p(v);for(const d of CW.L){const n=BK_AT[d.k],L=Array.isArray(d.mods)?d.mods:[];
  if(n&&!L.length)n.forEach((_,i)=>{const h=d.bk&&d.bk[i],q=d.bw&&d.bw[i],k=h||q;if(BKM[k])L.push({k,dk:i,vx:[[0,0,i]],face:-1,ghost:h?0:1,paid:h?1:0,wp:h?1:0,p:0,acc:k==='repair'&&d.ac||0})});delete d.bk;delete d.bw;delete d.ac;
@@ -76,14 +76,14 @@ if(!CW_OFF){const _r=renderInfo;let last='',base='';renderInfo=function(){const 
   let h=L('On its back')+D.map((_,i)=>{const m=M.find(m=>m.dk===i),w=D.length>1?i?'Rear: ':'Front: ':'';return`<div>${w}${m?(m.ghost?'◌ ':(bkOn(d,m))?'● ':'○ ')+MOD[m.k].n+(m.ghost?' (weld it)':BKW[m.k]?' '+ic(BKW[m.k])+' '+(d.mg|0)+'/'+BKN.mag:bkSay(d,m)):'nothing'}</div>`}).join('');
   if(s)h+=`<div style="color:#cfe8a0">${s}</div>`+(Object.keys(cwOwed(d)).length?'<div class="row"><button data-a="craftg">Craft its parts</button></div>':'');
   if(bkArm(d))h+=L('Target')+`<div class="seg">${[['near','Nearest'],['tough','Toughest'],['fly','Flyers']].map(([k,n])=>`<button data-a="bkpri" data-k="${k}"${k===(d.pri||'near')?' class="on"':''}>${n}</button>`).join('')}</div>`;
-  h+=bkMore(d);
+  if(bkHas(d,'beacon'))h+=bcRow(d,'bkbc');h+=bkMore(d);
   return h+(M.length<D.length?`<div class="lbl">Pick a module in the Build menu and aim at the drone to put it on. It costs and does the same as in a frame. This back takes modules of ${D[0][4]>1?'up to '+D[0][4]+' blocks':'1 block'}: ${Object.keys(BKM).filter(k=>bkFits(D[0],k)).map(k=>MOD[k].n.toLowerCase()).join(', ')}.</div>`:'')};
- $('info').addEventListener('click',e=>{const b=e.target.closest('button'),d=infoB;if(!b||b.dataset.a!=='bkpri'||!d||d.t!=='crew')return;d.pri=b.dataset.k;lastInfo='';renderInfo()})}
+ $('info').addEventListener('click',e=>{const b=e.target.closest('button'),d=infoB;if(!b||!['bkpri','bkbc'].includes(b.dataset.a)||!d||d.t!=='crew')return;if(b.dataset.a==='bkbc')d.bc=b.dataset.v;else d.pri=b.dataset.k;lastInfo='';renderInfo()})}
 // ---------- looks: the frame modules' own models, small, on the deck ----------
-function bkDraw(d,A,hit,g){const c=tool==='module'&&modAim&&modAim.b===d&&BKM[modK]&&BK_AT[d.k]?modAim:null;if(!d.mods&&!c)return;for(const m of d.mods||[]){TXG=m.ghost?txTintF(m.k,.3+.5*(m.wp||0)):0;try{bkPut(d,A,m,hit,g)}finally{TXG=0}}
+function bkDraw(d,A,hit,g){const c=tool==='module'&&modAim&&modAim.b===d&&BKM[modK]&&BK_AT[d.k]?modAim:null;if(!d.mods&&!c)return;for(const m of d.mods||[]){TXG=m.ghost?txTintF(m.k,ghA(.3+.5*(m.wp||0),ghFull(m,MOD[m.k].cost))):0;try{bkPut(d,A,m,hit,g)}finally{TXG=0}}
  if(c&&!(d.mods||[]).some(m=>m.dk===c.dk)){TXG=txTint(c.err?[1,.35,.3,.45]:[.35,1,.5,.45],.55);try{bkPut(d,A,{k:modK,dk:c.dk},0,g)}finally{TXG=0}}}
 function bkPut(d,A,m,hit,g){const k=m.k;const at=BK_AT[d.k][m.dk];const n=txName(k);if(!at||!txOK(n))return;const ex=k==='welder'?[1,1]:[0,1].map(i=>Math.max(...TXV[k].map(v=>v[i]))+1),big=Math.max(...ex),s=at[3]*2*BKM[k].s/big,B=A.slice();for(let j=0;j<9;j++)B[j]*=s;const o=txAdd(B,[(at[0]/s)-ex[0]/2,(at[1]/s)-ex[1]/2,at[2]/s]);o[10]-=gY(o[9],o[11]);const on=d.e>0&&!m.ghost;
- const l=k==='repair'||k==='welder'?on&&m.on?1:.12:k==='relay'?bkOn(d,m)?1:.05:k==='radar'||k==='flame'?on&&m.on?1:.25:k==='battery'?on?.1+.9*d.e:.05:k==='beacon'?on?.75+.25*Math.sin(time*3):.05:g;const br=m.ko?.35:isArm(m)&&m.hp!==undefined?.55+.45*m.hp/modMax(m):1,ls=m.ko||k==='relay'&&on&&!bkOn(d,m)?3:on?2:0;if(k==='flame'&&!m.ghost)FLT.of.set(m,bkBody(d));txPut(n+'0',o,br,l,hit,ls);
+ const l=k==='repair'||k==='welder'?on&&m.on?1:.12:k==='relay'?bkOn(d,m)?1:.05:k==='radar'||k==='flame'?on&&m.on?1:.25:k==='battery'?on?.1+.9*d.e:.05:k==='beacon'?on?.75+.25*Math.sin(time*3):.05:g;const br=m.ko?.35:isArm(m)&&m.hp!==undefined?.55+.45*m.hp/modMax(m):1,ls=m.ko||k==='relay'&&on&&!bkOn(d,m)?3:on?k==='beacon'?bcOf(d)[2]:2:0;if(k==='beacon'&&on&&!m.ko&&!TXG)bcLight(o,d,l,.6);if(k==='flame'&&!m.ghost)FLT.of.set(m,bkBody(d));txPut(n+'0',o,br,l,hit,ls);
  if(k!=='gun'){if(TXR.vao[n+'1'])txPut(n+'1',txTurn(m,o,time),br,l,hit,ls);return}
  // the barrels turn on their ring, whatever way the drone looks
  const q=!TXG&&d._g||{ang:d.h,pit:0};q.cx=d.x/S;q.cy=d.z/S;const a=(q.ang??d.h)-d.h,X=[0,1,2].map(r=>B[r]*Math.cos(a)-B[3+r]*Math.sin(a)),Y=[0,1,2].map(r=>B[3+r]*Math.cos(a)+B[r]*Math.sin(a)),c=txAdd(o,[1,1,0]);

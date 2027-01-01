@@ -1,6 +1,6 @@
 // ---------- sounds of the fight and the world: drones, guns, damage, big moments, weather (sound batches 4 and 5) ----------
 const FG={t:0,wave:0,nests:null,nn:0,on:false,warn:false,tier:1,tut:0,over:false,arc:null};
-const fgE=e=>[e.x*S,EH[e.t]||1,e.y*S],fgN=n=>[n.cx*S,2,n.cy*S];
+const fgE=e=>[e.x*S,eH(e)||1,e.y*S],fgN=n=>[n.cx*S,2,n.cy*S];
 // ---------- voices [gospel, Dec 24: sounds tuned by traits; which trait does what is Claude's proposal] ----------
 // Every design has its own voice, made once from its genes out of the recordings of the three first enemies: it is played faster or slower, filtered, swells with its gait and gets layers.
 //   size, bulk: deep and loud or high and thin · arch: how open the throat sounds (looks only, so every family drifts to its own voice) · neck: a longer throat, lower call
@@ -46,7 +46,7 @@ function fgFoes(){const o={};for(const e of enemies){if(e.dead)continue;const p=
 // heard from the side they come from, always at the same strength
 const fgFrom=n=>{if(!n)return undefined;const x=n.cx*S-P.x,z=n.cy*S-P.z,l=Math.hypot(x,z)||1;return[P.x+x/l*24,P.y+5,P.z+z/l*24]};
 const fgLater=(n,o,t)=>{const h=hq;setTimeout(()=>{if(hq===h&&started&&!over&&!paused)snd(n,o)},t)};
-{const _w=startWave;startWave=function(){const src=(plan&&plan[0])||nests[0],n=nests.length;_w.apply(this,arguments);snd('w_go',{at:fgFrom(src)});FG.on=true;FG.wT=time;if(nests.length>n)fgLater('w_new',{at:fgFrom(nests[nests.length-1])},2600)};}
+{const _w=startWave;startWave=function(){const src=(plan&&plan[0])||nests[0],n=nests.length,q=spawnQ.length;_w.apply(this,arguments);if(spawnQ.length===q)return; /* nothing came: 85-saving.js */snd('w_go',{at:fgFrom(src)});FG.on=true;FG.wT=time;if(nests.length>n)fgLater('w_new',{at:fgFrom(nests[nests.length-1])},2600)};}
 function fgMoments(){if(FG.hq!==hq){FG.hq=hq;FG.on=false;FG.warn=!!warned;FG.tier=tier;FG.tut=TUT.i}
  if(warned&&!FG.warn&&waveT<60)snd('w_min',{at:fgFrom(plan&&plan[0])});FG.warn=warned;
  if(FG.on&&time-FG.wT>6&&!spawnQ.length&&!enemies.length){FG.on=false;snd('w_clear')}

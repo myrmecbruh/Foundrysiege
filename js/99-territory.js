@@ -44,7 +44,7 @@ function trList(){const K=new Set(),far=new Set();if(trOn()){for(const p of allP
 // ---- waking up for a raid ----
 function trRise(k){let n=nests.find(n=>n.terr===k);if(n)return n;n=TR.p.find(n=>n.terr===k)||trMake(k);const s=TR.st[k];if(s.ev){n.ev=s.ev;n.ev.id=1+Math.max(0,...nests.map(q=>q.ev?q.ev.id:0),...enemies.map(e=>e.fam||0));n.ev.next=n.ev.said=null;n.ev.out=0;delete s.ev}else n.ev=undefined;nests.push(n);if(!TR.p.includes(n))TR.p.push(n);return n}
 // back to sleep once its raid is over; what its family learnt stays
-function trRest(){for(const n of nests.slice()){if(!n.terr||plan&&plan.includes(n)||spawnQ.some(q=>q.n===n)||n.ev&&(n.ev.out||enemies.some(e=>!e.dead&&e.fam===n.ev.id)))continue;nests=nests.filter(q=>q!==n);const v=n.ev;n.ev=undefined;if(v&&v.obs&&v.obs.length){v.next=v.said=null;for(const o of v.obs)o.t=null;TR.st[n.terr].ev=v}}}
+function trRest(){for(const n of nests.slice()){if(!n.terr||plan&&plan.includes(n)||spawnQ.some(q=>q.n===n)||n.ev&&(n.ev.out||enemies.some(e=>!e.dead&&e.fam===n.ev.id)))continue;nests=nests.filter(q=>q!==n);const v=n.ev;n.ev=undefined;if(v&&v.obs&&(v.obs.length||v.goal)){v.next=v.said=null;for(const o of v.obs)o.t=null;TR.st[n.terr].ev=v}}}
 // k of the k + 2 nearest to what you have built, by chance
 function trPick(k){const M=trMine();M.push(hq);const L=nests.filter(n=>!n.terr).map(n=>[n.cx,n.cy,()=>n]);if(trOn())for(const key in TR.st){const s=TR.st[key];if(s.p&&!s.dead)L.push([s.p[0]+.5,s.p[1]+.5,()=>trRise(key)])}
  const near=L.map(l=>[M.reduce((d,b)=>Math.min(d,Math.hypot(b.cx-l[0],b.cy-l[1])),1e9),l[2]]).sort((a,b)=>a[0]-b[0]).slice(0,k+2),out=[];while(out.length<k&&near.length)out.push(near.splice(Math.random()*near.length|0,1)[0][1]());return out}
@@ -71,7 +71,7 @@ function trGo(e,x,y,dt){if(!EN[e.t].fly&&!((e.bl=e.bl||0)>5)){const a=Math.atan2
   if(!free(a)){e.sd=e.sd||(e.ph%2<1?1:-1);e.bl+=dt;for(const k of[.6,1.2,1.8,2.4,-.6,-1.2,-1.8]){const q=a+k*e.sd;if(free(q))return moveTo(e,e.x+Math.cos(q)*2,e.y+Math.sin(q)*2,dt)}}else e.bl=Math.max(0,e.bl-dt*.3)}
  else if(e.bl>5&&(e.bl+=dt)>8)e.bl=0;moveTo(e,x,y,dt)}
 // raiders still far from the plateau: machines within 40 tiles first, then on to the HQ
-function trMarch(e,dt){if(P.dead<=0&&Math.hypot(P.x/S-e.x,P.z/S-e.y)<foeSee(e))return false;if((e.rt=(e.rt||0)-dt)<=0||e.mt&&e.mt.dead){e.rt=1+Math.random();e.mt=null;let bd=40;for(const b of blds){if(b.dead||b.ghost||b===hq)continue;const d=Math.hypot(b.cx-e.x,b.cy-e.y);if(d<bd){bd=d;e.mt=b}}}
+function trMarch(e,dt){if(e.cw)return false;if(P.dead<=0&&Math.hypot(P.x/S-e.x,P.z/S-e.y)<foeSee(e))return false;if((e.rt=(e.rt||0)-dt)<=0||e.mt&&e.mt.dead){e.rt=1+Math.random();e.mt=null;let bd=40;for(const b of blds){if(b.dead||b.ghost||b===hq)continue;const d=Math.hypot(b.cx-e.x,b.cy-e.y);if(d<bd){bd=d;e.mt=b}}}
  if(e.hit>0)e.hit-=dt;if(e.burn>0){e.burn-=dt;e.bt=(e.bt||0)+dt;if(e.bt>=.5){e.bt-=.5;fltHurt(e,TUR.flame.burn*.5,'burn');if(e.dead)return true}}
  if(e.mt){const q=rectD(e,e.mt);if(q[2]<.45+EN[e.t].r)bite(e,e.mt,dt);else trGo(e,q[0],q[1],dt)}else trGo(e,hq.cx,hq.cy,dt);return true}
 {const _e=updEnemy;updEnemy=function(e,dt){if(e.gd!==2)return!e.gd&&PL.on&&!EN[e.t].fly&&fI(Math.floor(e.x),Math.floor(e.y))<0&&trMarch(e,dt)?undefined:_e(e,dt);if(e.hit>0)e.hit-=dt;const s=EN[e.t],on=(x,y)=>Math.hypot(x-e.hx,y-e.hy)<e.hr+3;
@@ -96,7 +96,7 @@ function trMarks(){const px=P.x/S,py=P.z/S,M=TR.p.length?trMine():[];
 // ---- maps ----
 const trSeen=()=>trOn()?Object.values(TR.st).filter(s=>s.seen&&s.p&&!s.dead):[];
 function trRound(g,x,y,r){g.beginPath();g.arc(x,y,r,0,7);g.fillStyle='#ff4fe026';g.fill();g.strokeStyle='#ff4fe0b0';g.lineWidth=1.5;g.stroke()}
-{const _m=minimap;minimap=function(){trIn(_m);if(!grid)return;mc.setTransform(1,0,0,1,0,0);for(const n of TR.p)trRound(mc,144+(n.cx-P.x/S)*2,96+(n.cy-P.z/S)*2,trR(TR.st[n.terr])*2)};
+{const _m=minimap;minimap=function(){trIn(_m);if(!grid)return;mc.save();mc.setTransform(1,0,0,1,0,0);for(const n of TR.p)trRound(mc,144+(n.cx-P.x/S)*2,96+(n.cy-P.z/S)*2,trR(TR.st[n.terr])*2);mc.restore()/* what draws after this uses world coordinates */};
  const _d=mapDraw;mapDraw=function(){_d();for(const s of trSeen()){const x=(s.p[0]+.5-MP.x)*MP.z+VW/2,y=(s.p[1]+.5-MP.y)*MP.z+VH/2,r=trR(s)*MP.z;if(x<-r||y<-r||x>VW+r||y>VH+r)continue;trRound(mapC,x,y,r);mpMark(1,x,y,Math.max(38*Math.max(.62,Math.min(1.3,.55+MP.z/12)),6*MP.z))}};
  const _k=mpKey;mpKey=function(){_k();if(!trSeen().length)return;const e=mapEl.querySelector('.mpk'),t='<span><b style="background:#ff4fe040;box-shadow:inset 0 0 0 1.5px #ff4fe0"></b>Its land</span>',m=e.querySelector('em');if(m)m.insertAdjacentHTML('beforebegin',t);else e.insertAdjacentHTML('beforeend',t)}}
 // ---- saving. A save from before gets them wherever nothing is built ----
