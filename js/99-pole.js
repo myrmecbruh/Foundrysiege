@@ -1,4 +1,4 @@
-// ---------- the module pole: a mast on 1 x 1 m that carries one single-block module (v3.63) ----------
+// ---------- the module pole: a mast on 1 x 1 m that carries one single-block module (v3.64) ----------
 // [gospel] (user, Dec 30): "a new item that is a 1 meter by 1 meter standalone pole that you can place a single block module on. This would allow for long power lines without having to build dozens of power relay frames one at a time. Perhaps these could be dragged. to automatically place many in a row."
 // [gospel] (user, Jan 1): "Pole a, but twice as tall, retain girth": look A, the slot 4 m up. Price, spacing and the choice of module while you place are Claude's [slop].
 // In the code it is a frame one slot wide and five high (FR.mpole) whose top slot alone can be used, and it stands on a lane like a belt (BELTY, LG), so x, y, fw, fh are halves of a tile.
@@ -74,5 +74,5 @@ function plDrawB(b,T){if(!txOK('pole'))return;const ghost=GH?txTint(GH,GH[3]+.2)
  const _o=overlay;overlay=function(T){_o.apply(this,arguments);if(!started||over||P.dead>0||tool!=='mpole')return;const L=PLR.L,ok=L.filter(q=>!q[2]).length,x=OH.on?OH.mx:VW/2,y=(OH.on?OH.my:VH/2)-40*SCR.ui,bad=L.find(q=>q[2]);
   if(bad||PLR.e)rich([bad?bad[2]:PLR.e],x,y,'#ff8a7a');else if(ok>1||PLR.s&&PLR.s.on&&ok){const c=plCost();rich([ok+(ok>1?' poles':' pole'),...Object.entries(c).flatMap(([k,v])=>[' · '+v*ok,{i:k}])],x,y,'#e8f6ff')}};
  // shot down: it lies beside its foot, its module next to it
- const _w=wrBuild;wrBuild=function(w){const b=w.src;if(!plIs(b))return _w.apply(this,arguments);if(!txOK('pole'))return null;const sd=w.x*977+w.y*131,x=b.cx*S,z=b.cy*S,a=hash(sd)*6.283,M=wrRot([Math.cos(a),0,Math.sin(a)],1.35),P=[[PLN.pole,wrPose(plMx(x,z),M,[x,0,z],[0,.3,0]),1]];return{P,E:[[x,.4,z,.25]],small:.6}}}
+ const _w=wrBuild;wrBuild=function(w){const b=w.src;if(!plIs(b))return _w.apply(this,arguments);if(!txOK('pole'))return null;const sd=w.x*977+w.y*131,x=b.cx*S,z=b.cy*S,a=hash(sd)*6.283,M=wrRot([Math.cos(a),0,Math.sin(a)],1.5),P=[[PLN.pole,wrPose(plMx(x,z),M,[x,0,z],[0,.42,0]),1]];return{P,E:[[x,.4,z,.25]],small:.6}}}
 try{if(gl&&TXR.P)setInit('pole',PLM,PLB64,PLN,'module pole')}catch(e){console.error('module pole off:',e)}

@@ -1,4 +1,4 @@
-// v3.63: module poles: one alone, a row by dragging, what fits on them, power down the line, collision, belts round them, save, loss
+// v3.64: module poles: one alone, a row by dragging, what fits on them, power down the line, collision, belts round them, save, loss
 // usage: node dev/pole-test.js [game dir] [screenshot prefix]
 const {chromium}=require('playwright'),fs=require('fs'),path=require('path'),http=require('http');const dir=path.resolve(process.argv[2]||'.'),shot=process.argv[3];
 const T={'.html':'text/html','.js':'text/javascript','.css':'text/css','.webp':'image/webp','.jpg':'image/jpeg','.png':'image/png'};
