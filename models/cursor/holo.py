@@ -15,7 +15,7 @@ def holo(n,c,fill,rim,lines=1):
     L(f,mx.inputs[0]);L(tr.outputs[0],mx.inputs[1]);L(em.outputs[0],mx.inputs[2]);L(mx.outputs[0],o.inputs[0]);return M
 _mat,_plate=mat,plate
 for drag in(0,1):
-    col=(1,.38,.03) if drag else (.06,.7,1);hot=(1,.85,.45) if drag else (.6,.96,1)
+    col=(.06,.7,1);hot=(.6,.96,1)
     def mat(n,*a):return holo(n,hot if n in('orange','steel_') else col,{'steel':.2,'orange':.85,'dark':.13,'edge':.22}.get(n,.3),1,n=='steel')
     _s=scene;S0=bpy.context
     scene('A',drag)
