@@ -9,7 +9,7 @@ TRC.C=[0,1,2].map(i=>{const s=Math.sin(TRC.J),c=Math.cos(TRC.J);return tcMul(tcR
 // C = where the bit stands, already turned by a: put(key, placement) for its body and cones
 function tcParts(C,a,put){put(TCK.b,C);const far=Math.hypot(C[9]-P.x,C[11]-P.z)>TRC.FAR,r=tcRz(a*TRC.ROLL);for(let i=0;i<3;i++)put(far?TCK.far:TCK['c'+i],tcMul(C,tcMul(TRC.C[i],r)))}
 // how far down the bit goes to bite into the crystal under it; kept once the ore is gone
-function drillDepth(b,m){if(m.dep)return m.dep;let top=0;for(const v of m.vx){const x=b.x+(v[0]>>1),y=b.y+(v[1]>>1);if(ore.get(y*W+x))top=Math.max(top,terrH((x+.5)*S,(y+.5)*S))}return m.dep=Math.max(.8,b.up-top+.3)}
+function drillDepth(b,m){if(m.dep)return m.dep;let top=0;for(const v of m.vx){const x=b.x+(v[0]>>1),y=b.y+(v[1]>>1);if(ore.get(y*W+x))top=Math.max(top,terrH((x+.5)*S,(y+.5)*S))}return m.dep=Math.max(.8,b.up-top+.45)}
 function drillPose(b,m,A,T,on,pw,L){if(!txOK('tricone'))return null;const a=m.ko||!on?0:T*TRC.SPIN/* clockwise from above, like a real one */,C=txSpin(A,2,[1,1,0],a),put=(q,B)=>txPut(q,B,...L);if(!b.up||TXG){tcParts(txAdd(C,[1,1,TRC.IN]),a,put);return null}
  const D=drillDepth(b,m),dt=Math.min(.1,Math.max(0,T-(m._t??T)));m._t=T;const to=on||(pw&&m.ext>.5&&stN(b)>=b.fx.cap)?D:0;m.ext=m.ext===undefined?0:m.ext+Math.max(-.9*dt,Math.min(.9*dt,to-m.ext));
  const e=m.ext-(on&&m.ext>=D-.01?.06+.06*Math.sin(T*1.6):0);
