@@ -1623,7 +1623,7 @@ Picked by the user from old, current and touch-up side by side. models/welder/sc
 - Healing [gospel] (card, Jan 1: "Themselves and others"): gene 23, heal; js/99-heal.js. Row "Healing" in the traits sheet, five "Healing" rows in the rules sheet, which need their limits in ES.S (84-enemy-sheet.js) or the sheet fails to load. One on its way home that is well again turns round.
 - Test: node dev/hunt-test.js . Without ?built, which turns the drones off.
 
-## (next version): the Hammer's landing gear
+## v3.70: the Hammer's landing gear
 - Look B of three (models/hq/options/gear.py), picked by the user [gospel]. js/99-hammer-gear.js moves it: a pose's `g` is 0 folded to 1 down. The opening and the pick-up set it; a pose without `g` has its doors shut.
 - HAM_CORN and HAM_HINGE must match gear.py (CORN) and what game.py prints as "RES hinges". Every part is drawn by txPut; new letters go in HAM_GEAR, which the space part needs too (js/99-mothership.js keys).
 - Down, the shoes hang .45 m lower than the Anvil's floor and the rods give way on the ground (hamLeg, sink).
