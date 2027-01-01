@@ -132,14 +132,14 @@ function cwRoll(d,dt){const p=d._p;if(!p)return false;let i=d._i||0;const at=k=>
  d._cl=last&&D<1.7?(d._cl||0)+dt:0;
  if(D<(last?.25:.7)||d._cl>1.5&&d.l===p[t][2]){d._cl=0;if(last){d.v=0;d._i=t;return true}d._i=t+1;d._to=t+1;return false}
  const w=Math.atan2(dz,dx),a=Math.atan2(Math.sin(w-d.h),Math.cos(w-d.h)),tr=Math.max(-cwT(d).turn*dt,Math.min(cwT(d).turn*dt,a*7*dt));d.h+=tr;d._tr=tr/dt;
- const over=!d.l&&LG.get(Math.floor(d.z)*LW+Math.floor(d.x))?.6:1,vm=cwT(d).v,up=vm*vm/2/CW_UP,dn=vm*vm/2/CW_DN;
+ const over=!d.l&&LG.get(Math.floor(d.z)*LW+Math.floor(d.x))?.6:1,vm=cwT(d).v,lo=d._tow?vm*.8:0/* a crawl needs no run-up */,up=Math.max(lo,vm*vm/2/CW_UP),dn=Math.max(lo,vm*vm/2/CW_DN);
  // as fast as it may be here to stop at the end, and to be slow enough for the turn at the next corner
  let lim;if(last)lim=.25+Math.sqrt(1.8*dn*Math.max(0,D-.2));else{const[u,v]=at(t+1),q=Math.atan2(v-Z,u-X)-w,c=Math.abs(Math.tan(Math.atan2(Math.sin(q),Math.cos(q))/2)),vc=c<.05?1e3:Math.max(1.2,cwT(d).turn*.9/c);lim=Math.sqrt(vc*vc+1.8*dn*Math.max(0,D-.7));
   let r=D;for(let k=t+1;k<p.length&&r<8;k++)r+=Math.hypot(p[k][0]-p[k-1][0],p[k][1]-p[k-1][1])*S;if(r<8)lim=Math.min(lim,.25+Math.sqrt(1.8*dn*r))}
  const want=Math.min(lim,(d.e>0?vm:0)*over)*Math.max(0,Math.cos(a))**3;d.v=(d.v||0)+Math.max(-dn*dt,Math.min(up*dt,want-(d.v||0)));
  let nx=d.x+Math.cos(d.h)*d.v*dt,nz=d.z+Math.sin(d.h)*d.v*dt;
  // two of them give way to the right
- for(const o of CW.L)if(o!==d&&o.l===d.l){const u=o.x-nx,v=o.z-nz,q=Math.hypot(u,v);if(q<1.5&&q>.01){const f=(1.5-q)*1.6*dt;const ax=nx-u/q*f+Math.sin(d.h)*-f,az=nz-v/q*f+Math.cos(d.h)*f;if(cwOn(d.l,Math.floor(ax/S),Math.floor(az/S))){nx=ax;nz=az}}}
+ for(const o of CW.L)if(o!==d&&o.l===d.l&&!(d._tow&&o._tow===d._tow)){const u=o.x-nx,v=o.z-nz,q=Math.hypot(u,v);if(q<1.5&&q>.01){const f=(1.5-q)*1.6*dt;const ax=nx-u/q*f+Math.sin(d.h)*-f,az=nz-v/q*f+Math.cos(d.h)*f;if(cwOn(d.l,Math.floor(ax/S),Math.floor(az/S))){nx=ax;nz=az}}}
  d.x=nx;d.z=nz;return false}
 const cwStop=d=>{d.v=0;d._tr=0;d._p=null;d._gk=null};
 const cwDrop=(d,x=d.x,z=d.z)=>{if(d.ld){cwHeap(x,z,d.l,{[d.ld.k]:d.ld.n});d.ld=null}};
