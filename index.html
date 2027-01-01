@@ -28,10 +28,10 @@ addEventListener('orientationchange',()=>{for(const t of[120,500])setTimeout(()=
 <!-- CHANGELOG: newest first, keep exactly 5, one short line each. Each new version adds its line on top and drops the bottom one. -->
 <ul id="lchg">
 <li><b>v3.55</b> The Tinker: a tier 3 drone on four long legs. The module it carries works 3 times faster</li>
+<li><b>v3.54</b> Tier goals now say that only parts brought in by belt count</li>
 <li><b>v3.53</b> Six tier 3 drones at the Droneworks: Porter, Ram, Mule, Golem, Pilot and Overseer</li>
 <li><b>v3.52</b> Drag items from the backpack into machines. Ships on the minimap, recipe prices</li>
 <li><b>v3.51</b> Stats of buildings, drones, you and your gear are read from a second spreadsheet</li>
-<li><b>v3.50</b> Enemies can evolve climbing, over walls and cliffs. The Rangefinder now reads the enemy you point at</li>
 </ul></div></div>
 <script>/* loading screen: counts the game's scripts, then the textures each module asks for (every new Image), then hides once the world is built and drawn */
 /* the user's spreadsheets, asked for before anything else so no picture can hold them up: 84-enemy-sheet.js, 99-stats-sheet.js */window.SHEET={};for(const f of['enemy_traits','enemy_rules','game_stats'])SHEET[f]=fetch('balance/'+f+'.csv',{cache:'no-cache',signal:AbortSignal.timeout?AbortSignal.timeout(60000):undefined}).then(r=>{if(!r.ok)throw Error(r.status);return r.text()}).catch(e=>{console.warn('sheet '+f+' not read:',e.message);return null});

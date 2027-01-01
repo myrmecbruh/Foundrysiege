@@ -1531,6 +1531,9 @@ Picked by the user from old, current and touch-up side by side. models/welder/sc
 - Their rows are in balance/game_stats.csv.
 - Tests: dev/tier3-test.js; works-test builds all nine. Known: backs-work-test's "press" line already failed in v3.52.
 
+## v3.54: the tier goal says that only belts count
+- [gospel] (user, Jan 1): "Belts only for tier goal, but that must be said". Said in the goal line, in the HQ's Craft tab and in the tutorial's Next goal step. Test: dev/pack-test.js.
+
 ## v3.55: the Tinker
 - Legs [gospel] (user, Jan 1, picker `tnl`): "Option B but lose the decorative arms on the ring". Built in the Droneworks from tier 3. Claws and legs were turned apart so that they don't cross ([slop], shown to the user).
 - js/99-tier3.js: T3[k].legs is the leg plan (T3_L Golem, T3_LT Tinker: links, feet, step, print); t3Feet and t3Leg take it. The Tinker has a third link (e) and steps with crosswise pairs. Its ring turns while the module under it works. Data js/99-tier3c-data.js, pictures tx/tier3v_*, letter V of run_all.py (1024 px).
