@@ -18,7 +18,9 @@ function clPlace(){CL.h=PL.h;CL.l=[];if(!PL.on)return;clTrace(PL.h,PL.nx,PL.ny,-
 // the same rock along the table mountains of the regions (01-regions.js), smaller and in each region's own colours. m = the chunk's mesh, which keeps its list
 const CL_TINT=[[1,1,1],[.74,.78,.52],[1.08,.98,.88],[.8,1.3,1.18],[1.55,1.22,.98],[1.25,.62,.45],[.5,.42,.4]];
 function clChunk(m){m.cl=[];const L=rgLand(m.cx,m.cy),T=RG.T;if(!L)return;const n=2*CS+1,f=T/PL.H;for(const lv of[0,1])clTrace(L.h,n,n,-PL.H+T*(lv+.5),m.cx*CM,m.cy*CM,3.9,(p,c)=>{const a=clOut(p,3);if(a===null)return false;const r=clR(p),b=.86+r(6)*.2,t=rgMix(rgW(p.x/S,p.z/S),CL_TINT,CL_TINT[0]);
- m.cl.push([p.x,-PL.H+T*lv,p.z,a+(r(1)-.5)*.3,(c+(r(2)<.5?0:1))%4,6.4+r(3)*1.6,9.9*f*(.95+.07*r(4)),5.4+r(5)*1.2,t.map(v=>v*b)]);return true})}
+ const q=[p.x,-PL.H+T*lv,p.z,a+(r(1)-.5)*.3,(c+(r(2)<.5?0:1))%4,6.4+r(3)*1.6,9.9*f*(.95+.07*r(4)),5.4+r(5)*1.2,t.map(v=>v*b)];m.cl.push(q);
+ // the upper step hangs over the lower one where both are close together: a second piece under it, or you look into its open bottom (v3.52)
+ if(lv){let low=q[1];for(const d of[.4,1.2,2,2.8,3.6,4.4])for(const s of[-3,-1.5,0,1.5,3])low=Math.min(low,gY(p.x+Math.sin(a)*d+Math.cos(a)*s,p.z+Math.cos(a)*d-Math.sin(a)*s));const h=q[1]-low;if(h>.05)m.cl.push([p.x,q[1]-Math.min(T*.72,h+1),p.z,a-(r(1)-.5)*.3,(q[4]+1)%4,q[5]*1.04,q[6],q[7]*.97,q[8]])}return true})}
 function clDraw(){if(!PL.on||!MESH.cliff0)return;if(CL.h!==PL.h)clPlace();LAYER='cl';GB=.9;for(const[x,z,a,k,sx,sy,sz,b]of CL.l){const d=(x-P.x)**2+(z-P.z)**2;if(d<62500)put('cliff'+k+clSeen(d,CL_LOD),x,-PL.H,z,a,0,0,sx,sy,sz,[b,b,b],0)}
  if(RG.on){let bud=1;for(const m of RG.mesh.values()){if(!m.cl){if(bud--<=0)continue;clChunk(m)}if(rgBehind((m.cx+.5)*CM,(m.cy+.5)*CM,80))continue;for(const[x,y,z,a,k,sx,sy,sz,t]of m.cl){const d=(x-P.x)**2+(z-P.z)**2;if(d<40000)put('cliff'+k+clSeen(d,CL_LODR),x,y,z,a,0,0,sx,sy,sz,t,0)}}}
  GB=0;LV=0;dlSet(U);flush('cl',false);LAYER='';LV=-999;dlSet(U)}

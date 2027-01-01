@@ -68,7 +68,7 @@ c=mix(c,vec3(1.),vI.x);
   FOE.K[k]={h,t,L:h.lods.map(l=>foeVao(bin,l)),seams:foeSeams(bin,h)}}
  gl.activeTexture(gl.TEXTURE0);FOE.coarse=matchMedia('(pointer:coarse)').matches?.6:1;FOE.ok=true}
 // queue one enemy for this frame: x,y,z, yaw, loop phase 0..1, pitch, roll, white flash 0..1, glow
-function foeAdd(k,x,y,z,yaw,ph,pitch,roll,flash,glow,dd=0,lm=0,sh=0){const s=FOE_SET[k];if(!s||!FOE.K[k])return;const ch=y+(s.mid??(k==='fabricator'?3.4:.4)),cy=ch+gY(x,z),w=VP[3]*x+VP[7]*cy+VP[11]*z+VP[15];if(w<-s.r)return;
+function foeAdd(k,x,y,z,yaw,ph,pitch,roll,flash,glow,dd=0,lm=0,sh=0){if(EN[k]&&!FOE.K[k]){k='drop0';y=Math.max(y,.3);sh=-.55}/* an enemy without a body is a drop of metal, never nothing (v3.52) */const s=FOE_SET[k];if(!s||!FOE.K[k])return;const ch=y+(s.mid??(k==='fabricator'?3.4:.4)),cy=ch+gY(x,z),w=VP[3]*x+VP[7]*cy+VP[11]*z+VP[15];if(w<-s.r)return;
  if(w>s.r){const m=1.9*s.r;if(Math.abs(VP[0]*x+VP[4]*cy+VP[8]*z+VP[12])>w+m||Math.abs(VP[1]*x+VP[5]*cy+VP[9]*z+VP[13])>w+m)return}
  const d=Math.hypot(x-P.x,ch-P.y-1.7,z-P.z)/FOE.coarse/FOE.crowd;let L=0;while(L<3&&d>=s.lod[L])L++;(FOE.list[k+L]??=[]).push(x,y,z,yaw,ph,pitch,roll,flash,glow,dd,lm,sh)}
 const foeGlow=(f,T,s)=>f<.35?(Math.sin(T*31+s*9)*Math.sin(T*17+s*5)>-.1?1:.25):.88+.12*Math.sin(T*4+s); // lights stutter when badly hurt

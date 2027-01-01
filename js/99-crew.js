@@ -231,7 +231,7 @@ function cwStep(dt){CW.t-=dt;cwAsk-=1;if(CW.t<=0){CW.t=.4;CW.pw=pwSources();cwSc
   if(d.hp<=0){cwDrop(d);CW.L.splice(CW.L.indexOf(d),1);d.dead=true;burst(d.x/S,d.z/S,STH*d.l+.6,16,'blast',5);toast(cwNm(d)+' was destroyed'+(CW.L.length?'':'. The HQ builds a new one, it takes a moment'),1)}}
  cwPick()}
 // you pick up a heap you stand on, as far as it fits
-function cwPick(){if(!(P.dead>0))for(const h of CW.P.slice()){if(Math.hypot(h.x-P.x,h.z-P.z)>1.3||Math.abs(P.y-STH*h.l)>2)continue;let g=0;for(const k in h.it){const m=packAdd(k,h.it[k]);g+=m;h.it[k]-=m;if(!h.it[k])delete h.it[k]}if(g)snd('p_item',{rate:.8});if(!Object.keys(h.it).length)CW.P.splice(CW.P.indexOf(h),1)}}
+function cwPick(){if(!(P.dead>0)){bpFar();for(const h of CW.P.slice()){if(Math.hypot(h.x-P.x,h.z-P.z)>1.3||bpLeft(h)||Math.abs(P.y-STH*h.l)>2)continue;let g=0;for(const k in h.it){const m=packAdd(k,h.it[k]);g+=m;h.it[k]-=m;if(!h.it[k])delete h.it[k]}if(g)snd('p_item',{rate:.8});if(!Object.keys(h.it).length)CW.P.splice(CW.P.indexOf(h),1)}}}
 // the pack is full and you look at something on the ground: say so there [gospel] (user, Dec 28)
 function packWarn(){if(!started||over||P.dead>0||OH.on||packUsed()<PACK_STACKS)return;let b=null,bs=70;for(const h of[...CW.P.map(h=>[h.x,h.z,STH*h.l]),...LQ.L.filter(q=>q.at<=time&&q.n>0).map(q=>[q.x*S,q.y*S,0])]){if(Math.hypot(h[0]-P.x,h[1]-P.z)>12)continue;const q=proj(h[0],h[2]+.3,h[1]);if(!q)continue;const d=Math.hypot(q[0]-VW/2,q[1]-VH/2);if(d<bs){bs=d;b=q}}
  if(b)rich(['Backpack full: store or drop something'],b[0],b[1]-26,'#ff8a7a')}
