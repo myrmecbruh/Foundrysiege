@@ -21,6 +21,6 @@ function clickExtra(b){if(b===hq||!isGhost(b))return'';const need=ghostOwed(b),k
  h+=ks.length?`<div>${ks.map(k=>{const have=(pack[k]||0)+(nearHQ()?inv[k]||0:0);return`<span class="cst" style="color:${have>=need[k]?'#7fe08a':'#ffb26b'}">${ic(k)}${Math.min(have,need[k])}/${need[k]}</span>`}).join('')}</div><div class="row"><button data-a="craftg">Craft its parts</button></div>`:'<div>All parts are here: zap it to finish.</div>';
  return h+'<div data-hq>'+hqPanel()+'</div>'}
 $('info').addEventListener('click',e=>{const bt=e.target.closest('button');if(!bt)return;const a=bt.dataset.a;
- if(a==='close'){sel=null;lastInfo='';renderInfo()}else if(a==='craftg'&&sel){const n=ghostOwed(sel);if(Object.keys(n).length)queueFor(n);lastInfo=''}});
+ if(a==='close'){sel=null;lastInfo='';renderInfo()}else if(a==='craftg'&&sel){const n=ghostOwed(sel);if(Object.keys(n).length)wbOrder(n,'');lastInfo=''}});
 // the panel closes when you walk away from what it shows
 const _clkHud=hud;hud=function(){if(sel&&!sel.dead&&started){const d=sel===hq?16:Math.max(20,(sel.fw||1)*S);if(Math.hypot(P.x-sel.cx*S,P.z-sel.cy*S)>d+8&&!OH.on)sel=null}_clkHud()};

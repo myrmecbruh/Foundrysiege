@@ -128,7 +128,7 @@ const NT_DO={
    else if(m){const g=ntDec(d.f||{});pay(m,g,MOD[m.k].cost);for(const k in g)if(!ntBad(k)&&k!=='vx'&&k!=='k')m[k]=g[k];for(const k of d.x||[])if(!ntBad(k))delete m[k];num(m,d.n||{},modMax(m));if(d.got){m.got=m.got||{};num(m.got,d.got)}calc=true}}
   if(calc&&b.mods)frameCalc(b);if(g&&!b.ghost){b.hp=b.mhp;b.wp=1}if(off||g!==b.ghost||BELTY[b.t])flowDirty=orderDirty=true;NT.hot.add(b)},
  s(p,L){ntStSet(L);for(const[k]of L)NT.st.delete(k)}, // so that everybody hears of it
- 'q+'(p,L){for(const k of L)if(WB[k]){wbQ.push(k);if(EQ_L[k])NT.eq[k]=p.i}},qc(){wbQ=[];wbP=-1},
+ 'q+'(p,L,g){if(g)wbSync();for(const k of L)if(WB[k]){wbQ.push(k);if(g)wbMark([k]);if(EQ_L[k])NT.eq[k]=p.i}},qc(){wbQ=[];wbP=-1;wbO={a:{},b:{},t:{}}},
  c(p,id,o){const d=CW.L.find(d=>d.id===id);if(!d)return;const q=ntDec(o);if(q&&q.m==='route'&&(!q.a||!q.b||!ntK(q.k)))return;if(q&&q.m==='fol')q.who=p.i;cwSet(d,q)},
  cb(p,id,L){const d=CW.L.find(d=>d.id===id);if(!d)return;for(const[a,i,v]of L){if(a==='mg'){d.mg=Math.max(0,ntN(d.mg)+ntN(v));continue}if(a==='pr'){if(PRESS[v])d.pr=v;continue}if(a==='pri'){if(['near','tough','fly'].includes(v))d.pri=v;continue}if(a==='bc'){if(BC[v])d.bc=v;continue}
    const m=(d.mods||[]).find(m=>m.dk===i),n=v||{};if(a==='-'){if(m){if(BKW[m.k])d.mg=0;d.mods.splice(d.mods.indexOf(m),1)}continue}
@@ -241,7 +241,7 @@ function ntCatch(){const o=NT.ops;NT.ops=[];const now=performance.now();
  const E=new Set([...ntMine(),...NT.hot]);if(G&&G.mine)for(const b of G.mine)if(b&&b._k==='b')E.add(b);if(orderDirty&&!NT.od)for(const b of blds)if(BELTY[b.t]&&b._h&&b.d!==b._h.d)E.add(b);
  for(const b of E){if(b.dead||b===hq||b._t===now)continue;const c=ntB(b),e=b._bt===NT.fr?ntEdit(b,b._b,c):b._h?ntEdit(b,b._h,c,1):null;if(!e)continue;b._t=now;NT.rq.delete(b._n);ntAsk(b._n);b._h=c;o.push(['g',b._n,e])}
  if(STR.v!==NT.sv){NT.sv=STR.v;const s=ntStDiff();if(s.length)o.push(['s',s])}
- if(ntJ(wbQ)!==ntJ(NT.wq)){if(!wbQ.length)o.push(['qc']);else if(wbQ.length>NT.wq.length)o.push(['q+',wbQ.slice(NT.wq.length)])}
+ if(ntJ(wbQ)!==ntJ(NT.wq)){if(!wbQ.length)o.push(['qc']);else if(wbQ.length>NT.wq.length)o.push(['q+',wbQ.slice(NT.wq.length),wbO.g?1:0]);wbO.g=0}
  for(const h of CW.P){const w=NT.hp.get(h)||{},up={},dn={};for(const k of new Set([...Object.keys(w),...Object.keys(h.it)])){const v=(h.it[k]||0)-(w[k]||0);if(v>0)up[k]=v;if(v<0)dn[k]=-v}if(Object.keys(up).length)o.push(['h',h.x,h.z,h.l,up]);if(Object.keys(dn).length)o.push(['h-',h.x,h.z,dn])}
  for(const[h,it]of NT.hp)if(!CW.P.includes(h)){NT.took.set(ntTk('h',h.x,h.z),now);o.push(['h-',h.x,h.z,it])}
  for(const[q,n]of NT.lq){const m=LQ.L.includes(q)?q.n:0;if(m<n){if(!m)NT.took.set(ntTk('l',q.x,q.y),now);o.push(['l',q.x,q.y,n-m])}}
