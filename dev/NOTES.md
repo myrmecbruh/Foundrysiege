@@ -1620,3 +1620,12 @@ Picked by the user from old, current and touch-up side by side. models/welder/sc
 - js/99-visor.js, its header explains it. Nine pictures tx/visor1-9.webp, drawn on their own canvas #vis between the world and the HUD, only when something changes. models/visor: visor.py (kit), looks.py (A, B and C), frames.sh. The lip rests on the toolbar (vsLip).
 - ZP.red turns the Zapper's lights red (43-zapper.js). Test: node dev/visor-test.js . [picture prefix]
 - Not live: js/99-moods.js, looks for what enemies do (healing, dodging, retreating, pack, armour), shown to the user, who wants something changed. The shader in 34-enemies.js can already draw them (iE, FOE.e); nothing sets it. Pictures: dev/moods-shots.js, after adding the script to index.html.
+
+## v3.67: the module pole
+- [gospel] (user, Dec 30): a standalone pole of 1 x 1 m for one single-block module, for long power lines without dozens of relay frames, dragged out in a row. Look: "Pole a, but twice as tall, retain girth" (Jan 1), so the slot is 4 m up. [slop]: 2 rods and 1 iron plate, 80 health, one every 12 m (the relay's reach in the stats sheet), a relay goes up with it unless E, R or Rotate picks another module or none, at most 24 in one drag.
+- js/99-pole.js; its header explains the code. In the build menu under Frames. A pole is a frame (FR.mpole, mods) that stands in a lane like a belt (BELTY, LG), its x and y are halves of a tile. So BELTY[b.t] with b.mods is a pole: code about moving items asks BELTY[b.t]&&!b.mods, code about what stands in a lane just BELTY[b.t].
+- A drag that begins at a relay, on a pole or in a frame, carries its line on. Each pole stands as far along as the relay reaches and steps aside where something is in the way (plRow). Nothing is built before you let go; right-click or another tool cancels.
+- Poles stand on the ground only, not on upper floors. Belts fit beside one in the same tile, raised belts pass over it from 5 m.
+- A relay up there does not rise (99-popup.js): it has no frame to rise out of.
+- Model: models/pole (README). Test: node dev/pole-test.js . [picture prefix].
+- Mesh zero is 2 m above the ground (plMx, pole_pack.py): a corner holds 4 m at most either way. Look out for the names of js/01-plateau.js (plMake, plErr, plCross): they begin with pl too.

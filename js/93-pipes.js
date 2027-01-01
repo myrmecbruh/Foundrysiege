@@ -97,7 +97,7 @@ const flGive=(b,v,k)=>{const N=flNet(b,k);if(!N)return 0;v=Math.max(0,Math.min(v
   if(!G.n){const a=Math.abs(u),b=Math.abs(v);if(!Math.max(a,b)||a===b)return;G.d=a>b?(u>0?0:2):v>0?1:3}
   flLay(u*DX[G.d]+v*DY[G.d])}}
 function flLay(far){const d=G.d,stop=e=>{if(e&&G.told!==e){G.told=e;toast(e+': the pipe stops here',1)}};let at=(G.end[0]-G.o[0])*DX[d]+(G.end[1]-G.o[1])*DY[d];
- while(at<far){let n=1,ex;while((ex=laneAt(G.end[0]+DX[d]*n,G.end[1]+DY[d]*n))&&BELTY[ex.t]&&ex.t!=='pipe')n++;if(n>FL.arch+1)return stop('More than '+FL.arch+' belts side by side');if(at+n>far)return;
+ while(at<far){let n=1,ex;while((ex=laneAt(G.end[0]+DX[d]*n,G.end[1]+DY[d]*n))&&BELTY[ex.t]&&ex.t!=='pipe'&&!ex.mods)n++;if(n>FL.arch+1)return stop('More than '+FL.arch+' belts side by side');if(at+n>far)return;
   const X=G.end[0]+DX[d]*n,Y=G.end[1]+DY[d]*n;let b=flAt(X,Y);const a=flAt(G.end[0],G.end[1]);if(!a)return;
   if(!b){const e=laneErr('pipe',X/2,Y/2);if(e)return stop(FR[ex&&ex.t]?'':e);b=place('pipe',X/2,Y/2,d,true);if(!b)return}
   if(n>1)flArch(a,b,d,n);FLN.dirty=true;G.mine.add(b);G.end=[X,Y];G.n++;at+=n}}

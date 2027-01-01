@@ -14,9 +14,9 @@ const evY=b=>{ITS=b.sl||0;return .25+evIn(b)+(b.sl||0)*b.p};
 // ---------- what fits where ----------
 // a level belt fills the metre above its floor, a ramp two. skip = belts that are about to move
 function evErr(x,y,lv,sl,skip){const lo=Math.min(lv,lv+sl),hi=Math.max(lv,lv+sl)+1,tx=x>>1,ty=y>>1,i=ty*W+tx;if(lo<0||hi>EVTOP+1)return 'Too high';{const e=stBelt(x,y,lo,hi);if(e)return e}
- for(const b of[LG.get(y*LW+x),...evLst(x,y)])if(b&&!(skip&&skip.has(b))&&evLow(b)<hi&&evHigh(b)+1>lo)return b.t==='pipe'?'Pipe in the way':'Another belt in the way';
+ for(const b of[LG.get(y*LW+x),...evLst(x,y)])if(b&&!(skip&&skip.has(b))&&evLow(b)<hi&&evHigh(b)+1>lo)return b.mods?'Occupied':b.t==='pipe'?'Pipe in the way':'Another belt in the way';
  const g=grid.get(i);if(g&&!BELTY[g.t]&&(g===hq?BH.hq:BH[g.t]+(g.up||0)+(g.t==='wall'?0:1))>lo)return 'Occupied';
- const st=plErr('belt',tx,ty);if(st)return st;const own=LG.get(y*LW+x);if(!(skip&&own&&skip.has(own))&&(rock.get(i)||ore.get(i)||RG.on&&!inHome(tx,ty))&&terrH(x+.5,y+.5)>Math.max(.3,lo-.2))return 'Something tall is in the way';if(!lo&&(rock.get(i)||ore.get(i)))return 'Rock in the way';
+ const st=plErr('belt',tx,ty);if(st)return st;const own=LG.get(y*LW+x);if(own&&own.mods&&BH[own.t]>lo)return 'Occupied';if(!(skip&&own&&skip.has(own))&&(rock.get(i)||ore.get(i)||RG.on&&!inHome(tx,ty))&&terrH(x+.5,y+.5)>Math.max(.3,lo-.2))return 'Something tall is in the way';if(!lo&&(rock.get(i)||ore.get(i)))return 'Rock in the way';
  for(const n of nests)if(n.x>=tx-2&&n.x<tx+3&&n.y>=ty-2&&n.y<ty+3)return 'Too close to a fabricator';return null}
 function evBend(b,lv,sl){laneOff(b);b.lv=lv;b.sl=sl;laneOn(b);b._m=0;orderDirty=true;flowDirty=true}
 // nothing may be built up into a belt overhead
@@ -54,7 +54,7 @@ const evOff=(b,m)=>{m.lift=0;if(m.lf){for(const q of m.lf.q)b.st[q.k]=(b.st[q.k]
 function evLifts(){for(const b of blds)if(b.mods&&!b.ghost)for(const m of b.mods){if(m.lift!==1)continue;const l=portLane(b,m),g=laneAt(l[0],l[1]);let done=!g||!BELTY[g.t];
   if(!done&&g.t==='belt'){m.lift=0;const h=portH(b,m),r=evFit(evPath(g),evPorts());done=(m.k==='out'?laneIn:laneOut)(l[0],l[1],h)===g&&h>0&&r===1;if(!done)m.lift=1}
   if(done)evOff(b,m)}}
-function evAdopt(){for(const b of blds)if(b.mods&&!b.ghost)for(const m of b.mods)if((m.k==='in'||m.k==='out')&&!m.ghost&&m.lift!==2&&m.face>=0&&m.face<4&&lfUp(b,m)){const l=portLane(b,m),g=laneAt(l[0],l[1]);if(g&&BELTY[g.t]&&!b.mods.some(n=>n!==m&&n.k===m.k&&!n.ghost&&!lfUp(b,n)&&n.face===m.face&&portLane(b,n).join()===l.join()))m.lift=1;else if(m.lf){for(const q of m.lf.q)b.st[q.k]=(b.st[q.k]||0)+1;m.lf=null}}
+function evAdopt(){for(const b of blds)if(b.mods&&!b.ghost)for(const m of b.mods)if((m.k==='in'||m.k==='out')&&!m.ghost&&m.lift!==2&&m.face>=0&&m.face<4&&lfUp(b,m)){const l=portLane(b,m),g=laneAt(l[0],l[1]);if(g&&BELTY[g.t]&&!g.mods&&!b.mods.some(n=>n!==m&&n.k===m.k&&!n.ghost&&!lfUp(b,n)&&n.face===m.face&&portLane(b,n).join()===l.join()))m.lift=1;else if(m.lf){for(const q of m.lf.q)b.st[q.k]=(b.st[q.k]||0)+1;m.lf=null}}
  evLifts();const n=blds.reduce((a,b)=>a+(b.mods?b.mods.filter(m=>m.lift===1).length:0),0);if(blds.some(evUp)||n)setTimeout(()=>toast('Raised ports now use elevated belts. '+(n?n+(n>1?' lifts stay':' lift stays')+' where there was no room for a ramp':'Your lifts became ramps')),1500)}
 // ---------- supports ----------
 function evMasts(){const L=blds.filter(evUp),done=new Set();for(const b of L)b._m=0;const starts=L.filter(b=>!evFeed(b).some(evUp));

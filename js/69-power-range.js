@@ -18,7 +18,7 @@ const pwFar=g=>Math.max(1,Math.ceil(g))+' m out of reach';
 function pwDead(b){const g=pwMiss(b,pwSources(b));return'No power'+(g>0&&g<1e9?': '+pwFar(g):'')}
 const pwPlanning=()=>!!(FR[tool]||PRESET[tool]&&FR[PRESET[tool].fr]||tool==='module'&&modK==='relay');
 // where power will reach once the relays of what you hold stand: only those that would link here [gospel] (user, Dec 30: show it distinctly)
-function pwFuture(){let n=[];if(tool==='module'){const c=modAim;if(modK==='relay'&&c&&c.vx&&!c.err){const w=slotW(c.b,c.vx[0]);n=[[w[0],w[2],RELAY_R]]}}else if(PRESET[tool]&&FR[PRESET[tool].fr]){const s=spec();if(s)n=pwNodes(prevFrame(tool,s.x,s.y,s.d),1)}
+function pwFuture(){let n=tool==='mpole'?plFut():[];if(tool==='module'){const c=modAim;if(modK==='relay'&&c&&c.vx&&!c.err){const w=slotW(c.b,c.vx[0]);n=[[w[0],w[2],RELAY_R]]}}else if(PRESET[tool]&&FR[PRESET[tool].fr]){const s=spec();if(s)n=pwNodes(prevFrame(tool,s.x,s.y,s.d),1)}
  if(!n.length)return n;const src=pwSources();let L=n.map(q=>({relay:true,r:q[2]||RELAY_R,p:[q[0],q[1]]})),out=[];for(let on=true;on;){on=false;L=L.filter(q=>{if(pwGap(q.p[0],q.p[1],q.r,[...src,...out])>0)return true;out.push(q);on=true;return false})}return out}
 let pwFut=[];
 // ---------- the outline ----------
@@ -31,6 +31,7 @@ const PW_COL=hx('#fdd343'),PW_NEW=hx('#4fb4ff'),_pwCables=drawCables;drawCables=
  pwFut=pwPlanning()?pwFuture():[];for(const c of pwFut){const n=Math.round(2*PI*c.r/2.2);for(let i=0;i<n;i++){const a=i/n*2*PI,x=c.p[0]+Math.cos(a)*c.r,z=c.p[1]+Math.sin(a)*c.r;if(pwFut.some(o=>o!==c&&Math.hypot(o.p[0]-x,o.p[1]-z)<o.r-.01))continue;put('rangem',x,terrH(x,z),z,-a-PI/2,0,0,1.5,2.2,1.5,PW_NEW,.6)}}};
 // ---------- words: does the thing you are placing get power, and which built frames do not ----------
 function pwPlan(){const src=pwSources(),say=g=>g<=0?[1,'In power range']:[0,'No power here: '+pwFar(g)];if(tool==='module'){const c=modAim;if(!c||!c.vx||c.err)return null;const w=slotW(c.b,c.vx[0]);return say(pwGap(w[0],w[2],true,src))}
+ if(tool==='mpole'){const g=plGap(src);return g===null?null:say(g)}
  const sp=spec();if(!sp)return null;
  if(PRESET[tool]){const f=prevFrame(tool,sp.x,sp.y,sp.d);return pwNodes(f,1).length||f.mods.some(m=>pwNeeds({k:m.k}))?say(pwMiss(f,src,1)):null}
  const[fw,fh]=fpOf(tool,sp.d);return say(pwGapB({x:sp.x,y:sp.y,fw,fh},src))}
