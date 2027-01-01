@@ -16,3 +16,6 @@ models/pole/bake/
 models/pole/ps/
 models/pole/out/
 models/pole/wip/
+models/hqplug/bake/
+models/hqplug/out/
+models/hqplug/log.txt

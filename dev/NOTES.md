@@ -1601,7 +1601,21 @@ Picked by the user from old, current and touch-up side by side. models/welder/sc
 - Healing [gospel] (card, Jan 1: "Themselves and others"): gene 23, heal; js/99-heal.js. Row "Healing" in the traits sheet, five "Healing" rows in the rules sheet, which need their limits in ES.S (84-enemy-sheet.js) or the sheet fails to load. One on its way home that is well again turns round.
 - Test: node dev/hunt-test.js . Without ?built, which turns the drones off.
 
-## v3.64: the module pole
+## Power connectors on the Anvil's corners (v3.64)
+- [gospel] (user, Dec 28): "power connectors on each corner of Anvil"; picked look A, the insulator post (Jan 1): "but only extends up when connected, otherwise retracts inside"; no lids, its own cap plugs the hole (card, Jan 1). [slop]: speed (1.1 s), the door sound.
+- js/83-hqplug.js draws base and post on the four corners (one mesh set, mirrored) and moves HPL.t (0 sunk, 1 up). A loaded game starts with the right ones up. Looks only, nothing saved or synced: every player works it out from the cables.
+- js/82-cables.js: a cable of the HQ starts at the corner on the side it goes to (hqCorner), at one of eight sockets (hqPlug), and rides up with the post. HQ_PLUG holds the places. Reach is still measured from the middle of the HQ.
+- The post sinks into the solid end blocks of the hull, not into the bay. In the opening they are down (mshAnvil).
+- Model and bake: models/hqplug. anvil_live.py there rebuilds the Anvil in Blender as the game draws it.
+- Test: node dev/cable-tree-test.js . [picture prefix] (pictures 5 to 7).
+
+## v3.65: the combat visor drops over your eyes
+- [gospel] (user, Jan 1): "combat visor drops on automatically when engaging enemies in combat, with visuals (glass dropping down over eyes, red lights on zapper)"; look A, drop plate, picked on a card. [slop]: it comes with the Rangefinder; what counts as a fight; the sounds (old ones, faster).
+- js/99-visor.js, its header explains it. Nine pictures tx/visor1-9.webp, drawn on their own canvas #vis between the world and the HUD, only when something changes. models/visor: visor.py (kit), looks.py (A, B and C), frames.sh. The lip rests on the toolbar (vsLip).
+- ZP.red turns the Zapper's lights red (43-zapper.js). Test: node dev/visor-test.js . [picture prefix]
+- Not live: js/99-moods.js, looks for what enemies do (healing, dodging, retreating, pack, armour), shown to the user, who wants something changed. The shader in 34-enemies.js can already draw them (iE, FOE.e); nothing sets it. Pictures: dev/moods-shots.js, after adding the script to index.html.
+
+## v3.66: the module pole
 - [gospel] (user, Dec 30): a standalone pole of 1 x 1 m for one single-block module, for long power lines without dozens of relay frames, dragged out in a row. Look: "Pole a, but twice as tall, retain girth" (Jan 1), so the slot is 4 m up. [slop]: 2 rods and 1 iron plate, 80 health, one every 12 m (the relay's reach in the stats sheet), a relay goes up with it unless E, R or Rotate picks another module or none, at most 24 in one drag.
 - js/99-pole.js; its header explains the code. In the build menu under Frames. A pole is a frame (FR.mpole, mods) that stands in a lane like a belt (BELTY, LG), its x and y are halves of a tile. So BELTY[b.t] with b.mods is a pole: code about moving items asks BELTY[b.t]&&!b.mods, code about what stands in a lane just BELTY[b.t].
 - A drag that begins at a relay, on a pole or in a frame, carries its line on. Each pole stands as far along as the relay reaches and steps aside where something is in the way (plRow). Nothing is built before you let go; right-click or another tool cancels.
