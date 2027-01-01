@@ -37,7 +37,7 @@ function flyCam(r,want){const c=[hq.cx*S,hq.cy*S];let best=null,bs=1e9;for(let i
 const shpUp=t=>{const u=Math.max(0,t-4.5);return[.02*u**3,.62*u*u*Math.min(1,.35+u/6),0]};
 function shpFly(){const c=[hq.cx*S,hq.cy*S],g=gY(...c);snd('h_shut',{at:[c[0],3,c[1]]});
  flyStart({len:SHP.len,cam:flyCam(29,a=>Math.abs(Math.abs(Math.cos(a))-.6)*14),done:shpEnd,run(F,dt){const t=F.t,o=SHP.off=shpUp(t),q=plS(0,2.8,t),h=SHP.hover*(1-q)+.06*Math.sin(t*2)*(1-q),k=t<3?.45:Math.min(1,.45+(t-3)/2.5);if(t>=2.8&&!F.lock){F.lock=1;snd('c_fit',{at:[c[0],6,c[1]]});snd('d_plate',{at:[c[0],6,c[1]],vol:.8});F.shake=.6}
-  F.shake=Math.max(F.shake-dt*1.5,t>3.5?.9*Math.max(0,1-o[1]/60):0);HAM.pose={p:[c[0]+o[0],g+h+o[1],c[1]],yaw:0,pitch:.02*Math.min(3,Math.max(0,t-6)),roll:0,k,main:Math.max(0,Math.min(1,(t-6)/3))};return[c[0]+o[0]*.8,g+4.6+o[1]*1+h*.4,c[1]]}})}
+  F.shake=Math.max(F.shake-dt*1.5,t>3.5?.9*Math.max(0,1-o[1]/60):0);HAM.pose={p:[c[0]+o[0],g+h+o[1],c[1]],yaw:0,pitch:.02*Math.min(3,Math.max(0,t-6)),roll:0,k,main:Math.max(0,Math.min(1,(t-6)/3)),g:1-plS(6.6,9,t)};return[c[0]+o[0]*.8,g+4.6+o[1]*1+h*.4,c[1]]}})}
 function shpEnd(){flyStop();document.body.classList.add('fly');$('flyf').style.opacity=1;HAM.pose=null;HQD.open=[0,0];END.eng=null;END.won.ship=time;endShow('ship');const g=$('go'),_o=g.onclick;g.textContent='Keep playing, as if you had stayed';g.onclick=()=>{_o();flyStop()}}
 END_TXT.ship=['You leave','The Hammer climbs out of the dust with the Anvil in its grip, and the ground lets go. Down there your machines go on working for a while, until the Tide finds them. Up here it is quiet. You are one more light among many, and nobody is looking for one light.'];
 // the Anvil and all that is bolted to it moves by SHP.off

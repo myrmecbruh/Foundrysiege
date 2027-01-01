@@ -101,7 +101,7 @@ def finish(s,lite=False):
     bpy.context.view_layer.update();dg=bpy.context.evaluated_depsgraph_get();s.tris=0
     for o in list(s.objs):
         me=bpy.data.meshes.new_from_object(o.evaluated_get(dg))
-        if max((abs(v.co.y) for v in me.vertices),default=0)>12: # the exact solver now and then keeps the cutter: the other one doesn't
+        if max((abs(v.co.y) for v in me.vertices),default=0)>12 or min((v.co.z for v in me.vertices),default=0)<-1.5: # the exact solver now and then keeps the cutter: the other one doesn't
             for q in o.modifiers:
                 if q.type=='BOOLEAN':q.solver='FLOAT'
             bpy.context.view_layer.update();dg=bpy.context.evaluated_depsgraph_get();me=bpy.data.meshes.new_from_object(o.evaluated_get(dg))

@@ -98,6 +98,61 @@ def gearC(s,g):
             # foot: a broad shoe along the ship, tips up; hangs along the leg when folded
             joint(s,f,side,.32,.9);z=f.z-.62;ski(s,(f.x,f.y,z),1.55,1.75,1.5,q,.34,.6)
             s.hull([(f.x+a,f.y+b*.5,z+.36) for a in(-.8,.8) for b in(-1,1)]+[(f.x+a,f.y+b*.3,z+.76) for a in(-.32,.32) for b in(-1,1)],'second',bev=.05)
+# ---- B as moving parts for the game (picked Jan 1). Each corner: middle of the well x, across y, which way it faces e, height of the leg's pivot. js/99-hammer-gear.js moves them ----
+CORN=dict(f=(8.6,3.75,1,2.75),r=(-9.0,3.3,-1,4.0));HALF=2.2;WID=.95
+def under(u,v):
+    """the angle at which the belly is v metres from the middle"""
+    lo,hi=-89.9,2.
+    for _ in range(28):
+        c=(lo+hi)/2
+        if B0(u,c).y<v:lo=c
+        else:hi=c
+    return lo
+def hinge(k):
+    """ends of both doors' hinges, on the belly"""
+    x,y,e,tz=CORN[k];return {n:[S(x+a*HALF*.97,under(x+a*HALF*.97,y+o*WID),.05) for a in(-1,1)] for n,o in(('o',1),('i',-1))}
+def wells(s):
+    s.wells=[([(x-HALF,-5),(x+HALF,-5),(x+HALF,tz+.65),(x-HALF,tz+.65)],q*y-WID,q*y+WID) for x,y,e,tz in CORN.values() for q in(1,-1)]
+def gearHull(s):
+    """what stays on the hull: the rim of each well, the axles in it"""
+    for x,y,e,tz in CORN.values():
+        rim=[(u,under(u,v)) for u,v in rounded([(x-HALF,y-WID),(x+HALF,y-WID),(x+HALF,y+WID),(x-HALF,y+WID)],.1,.45 if s.lean else .16)]
+        for q in(1,-1):
+            line(s,lambda u,v,h,q=q:(lambda p:V((p.x,p.y*q,p.z)))(S(u,v,h)),rim,.12,.24,'pale')
+            for dx,dz,r in((.9,0,.2),(-1.05,.15,.13)):s.cyl((x+e*dx,q*(y-WID-.1),tz+dz),(x+e*dx,q*(y+WID+.1),tz+dz),r,'metal',n=16)
+            for k in(-1,1):s.hull([(x+e*.9+a,q*y+k*(WID-.05)+b,tz+c) for a,c in((-.42,.66),(.42,.66),(-.3,-.35),(.3,-.35)) for b in(-.07,.07)],'dark',bev=.03)
+def doorPart(s,k,o):
+    """one door, shut: a curved plate with a frame inside. o = 1 outer, -1 inner"""
+    x,y,e,tz=CORN[k];a,b=(y+.02,y+WID-.06) if o>0 else (y-WID+.06,y-.02);n,m=(8,3);F=lambda u,v,h:S(u,under(u,v),h);X=(x-HALF+.08,x+HALF-.08)
+    bm=bmesh.new();G=[[[bm.verts.new(F(X[0]+(X[1]-X[0])*i/n,a+(b-a)*j/m,h)) for j in range(m+1)] for i in range(n+1)] for h in(-.05,.13)];I,O=G
+    for i in range(n):
+        for j in range(m):bm.faces.new((O[i][j],O[i+1][j],O[i+1][j+1],O[i][j+1]));bm.faces.new((I[i][j],I[i][j+1],I[i+1][j+1],I[i+1][j]))
+        for j in(0,m):bm.faces.new((I[i][j],I[i+1][j],O[i+1][j],O[i][j]))
+    for j in range(m):
+        for i in(0,n):bm.faces.new((I[i][j],O[i][j],O[i][j+1],I[i][j+1]))
+    s.add(bm,'main',bev=0,smooth=True)
+    for u in(-1.75,-.6,.6,1.75):s.hull([F(x+u+c,v,h) for c in(-.09,.09) for v in(a+.08,b-.08) for h in(-.17,-.04)],'pale',bev=.0)
+    for v in(a+.1,b-.1):
+        for i in range(4):u0,u1=x-1.75+3.5*i/4,x-1.75+3.5*(i+1)/4;s.hull([F(u,v+c,h) for u in(u0,u1) for c in(-.06,.06) for h in(-.16,-.04)],'second',bev=.0)
+def legParts(s,at):
+    """the parts of a leg round their own pivot, hanging down; at(name) = where each one stands while it is baked"""
+    def part(n):s.part=n;return V(at(n))
+    z=V((0,0,-1));o=part('gleg');R=.42;L=1.3
+    s.lathe([(0,-.12),(R*.8,-.12),(R*1.08,0),(R*1.08,.16),(R,.22),(R,L-.3),(R*1.16,L-.24),(R*1.16,L-.06),(R*1.02,L),(0,L)],o,z,'second',n=28);joint(s,o,(0,1,0),.5,1.5)
+    for t in(.42,):s.lathe([(R*.98,L*t-.06),(R*1.09,L*t-.05),(R*1.09,L*t+.05),(R*.98,L*t+.06)],o,z,'metal',n=28,closed=True)
+    joint(s,o+z*.92,(0,1,0),.3,1.66,'metal')
+    for k in(-1,1):s.tube([o+V((-.3,k*.5,-.1)),o+V((-.44,k*.3,-.45)),o+V((-.44,k*.22,-1.2))],.065,'dark')
+    o=part('grod');s.cyl(o,o+z,.285,'silver',n=24)
+    o=part('gshoe');joint(s,o,(0,1,0),.34,1.0);s.lathe([(0,0),(.4,0),(.43,.08),(.43,.24),(.3,.34),(0,.34)],o+V((0,0,.12)),-z,'dark',n=24);ski(s,(o.x,o.y,o.z-.62),1.55,1.7,1.35,1,.34,.55)
+    s.hull([(o.x+a,o.y+b*.42,o.z-.26) for a in(-.75,.75) for b in(-1,1)]+[(o.x+a,o.y+b*.34,o.z+.12) for a in(-.3,.3) for b in(-1,1)],'second',bev=.05)
+    o=part('gram')
+    for k in(-1,1):s.lathe([(0,-.16),(.15,-.16),(.17,-.1),(.17,.1),(.13,.16),(.13,.86),(.16,.88),(.16,.95),(0,.95)],o+V((0,k*.72,0)),z,'dark',n=16)
+    o=part('gramr')
+    for k in(-1,1):s.cyl(o+V((0,k*.72,0)),o+V((0,k*.72,0))+z,.08,'silver',n=14)
+    o=part('glink')
+    for k in(-1,1):s.hull([o+V((a,k*.2+b,0)) for a in(-.08,.08) for b in(-.06,.06)]+[o+V((a,k*.07+b,-1)) for a in(-.06,.06) for b in(-.05,.05)],'pale',bev=.02)
+    s.part=''
+LEGS=['gleg','grod','gshoe','gram','gramr','glink'];DOORS=['gdfo','gdfi','gdro','gdri']
 GEAR=dict(A=gearA,B=gearB,C=gearC)
 VIEWS['low']=((25,-21,3.2),(1.2,0,3.9),38);VIEWS['corner']=((17.5,-15.5,2.1),(8.6,-4.6,2.1),46);VIEWS['flyg']=((21,-27,2+Z),(.2,0,3.9+Z),40);VIEWS['cornerg']=((17.5,-15.5,1.2+Z),(8.6,-4.6,2.3+Z),46)
 if __name__=='__main__':
