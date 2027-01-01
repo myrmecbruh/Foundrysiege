@@ -262,5 +262,12 @@ def jot_c(load):       # two treads and four swinging flippers at its corners th
     both(b, side); return b
 
 
+# ==================== Salamander: 20 m/s, it keeps its wheels and gets the picked claws (user, Dec 30: "older bots need the new claw visuals") ====================
+def sll_a(load):
+    b = sal_c(load)
+    for s in (-1, 1): port(b, (s*.98, .95, 3.72), (s*.8, .2, .56), .62, s > 0, load)
+    return b
+
+
 FAMS = opt.get('fam', 'dwl').split(','); LOOKS = opt.get('looks', 'A,B,C').split(','); ITEMS = [f'{f}{l}{q}' for f in FAMS for q in LOOKS for l in opt.get('st', 'l')]
 for i_ in ITEMS: CON[i_] = (lambda f, q, l: lambda: shade(part('m', globals()[f'{f}_{q.lower()}'](l))))(i_[:3], i_[4], i_[3] == 'l'); RIG[i_] = lambda a, b, t: None
