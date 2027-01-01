@@ -18,7 +18,7 @@ Artifact slug fc47b8e4-19d6-4bed-af27-534911be4e1f. Bump the version in index.ht
 - RULES: a set can now vanish at any time between two frames. Ask txOK(key) / rgPics / dpReady every frame, never keep the textures themselves, and don't test TXR.tex.x directly unless x is in TX_KEEP. Pictures loaded in another way: MEM.add(id, get, free), free = null if they can only be made smaller. A sound can be missing: sndMake asks for it again.
 - MEM.base (260) stands for the program and the world; check with dev/phone-memory.js, which prints the budget too. Test: node dev/memory-test.js . | ?mem=600 forces a budget on any device; the Debug panel shows the count.
 
-## (next version): opening as one continuous scene, slow giant tentacle, crash over the horizon
+## v3.58: opening as one continuous scene, slow giant tentacle, crash over the horizon
 - User, Dec 28: "maintain consistent positions and animation for mothership, Hammer, planets and sun, etc. Only camera can teleport around for the shots", "clouds should be just blurs ... passing FAST 17,500 mph", "Fender Shot / Wheel Shot", "Tentacle should move slow ... One clean swipe from some monstrosity the size of a city", "Hammer should crash over horizon - we have to search to find it in-game".
 - js/99-mothership.js: `mshWorld(t)` is the one timeline (Hammer, engines, height, turn of the planet, heat; the sun is fixed), `mshShot(t)` only adds a camera. Never move a thing inside a shot. One leap in time, at MSH.cut[3]: orbit to the edge of the air.
 - Clouds: `mshSmear` smears the cloud picture along its length, `mshBank` lets it pass at MSH_SPD 7,800 m/s, S_.air = how thick. They live .115 s.
