@@ -1608,3 +1608,9 @@ Picked by the user from old, current and touch-up side by side. models/welder/sc
 - The post sinks into the solid end blocks of the hull, not into the bay. In the opening they are down (mshAnvil).
 - Model and bake: models/hqplug. anvil_live.py there rebuilds the Anvil in Blender as the game draws it.
 - Test: node dev/cable-tree-test.js . [picture prefix] (pictures 5 to 7).
+
+## v3.65: the combat visor drops over your eyes
+- [gospel] (user, Jan 1): "combat visor drops on automatically when engaging enemies in combat, with visuals (glass dropping down over eyes, red lights on zapper)"; look A, drop plate, picked on a card. [slop]: it comes with the Rangefinder; what counts as a fight; the sounds (old ones, faster).
+- js/99-visor.js, its header explains it. Nine pictures tx/visor1-9.webp, drawn on their own canvas #vis between the world and the HUD, only when something changes. models/visor: visor.py (kit), looks.py (A, B and C), frames.sh. The lip rests on the toolbar (vsLip).
+- ZP.red turns the Zapper's lights red (43-zapper.js). Test: node dev/visor-test.js . [picture prefix]
+- Not live: js/99-moods.js, looks for what enemies do (healing, dodging, retreating, pack, armour), shown to the user, who wants something changed. The shader in 34-enemies.js can already draw them (iE, FOE.e); nothing sets it. Pictures: dev/moods-shots.js, after adding the script to index.html.
