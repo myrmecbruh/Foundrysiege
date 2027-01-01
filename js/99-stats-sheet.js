@@ -71,4 +71,4 @@ function gtUse(text){GT.bad=[];GT.ch=new Map;const M=new Map(GT.L.map(r=>[gtId(r
 // things that keep their own full health follow the sheet and stay as healthy as they were
 function gtWorld(){const fit=(o,m)=>{if(o&&o.mhp&&o.mhp!==m){o.hp=o.hp/o.mhp*m;o.mhp=m}};if(hq)fit(hq,BAL.hqHp);for(const d of CW.L)d.hp=Math.min(d.hp,d.mhp);for(const b of blds||[])if(b.mods)frameCalc(b);else if(b!==hq&&DEF[b.t])fit(b,DEF[b.t].hp);if(P.dead<=0)P.hp=P.hurtT>BAL.healT?BAL.hp:Math.min(P.hp,BAL.hp);flowDirty=true;pnetT=0}
 {const _a=svApply;svApply=function(){const r=_a.apply(this,arguments);gtWorld();return r};
- txWait(fetch('balance/game_stats.csv',{cache:'no-cache',signal:AbortSignal.timeout?AbortSignal.timeout(8000):undefined}).then(r=>{if(!r.ok)throw Error(r.status);return r.text()}).catch(e=>{console.warn('stats sheet not read:',e.message);return null}).then(t=>{gtUse(t);GT.on=1}))}
+ txWait(SHEET.game_stats.then(t=>{gtUse(t);GT.on=1}))}

@@ -79,6 +79,5 @@ function esUse(t,r){ES.bad=[];ES.T=t?esRead(t,ES.C,ES.T0,'trait'):ES.T0;ES.R=r?e
 // names what could not be used on the welcome card
 function esTell(id,name,bad){let p=document.getElementById(id);if(!bad.length){if(p)p.remove();return}console.warn(name+': '+bad.join(' | '));const c=document.querySelector('#ov .card');if(!c)return;if(!p){p=document.createElement('p');p.id=id;p.style.cssText='color:#ff8a7a;font-size:12px;margin:6px 0';c.insertBefore(p,c.children[2]||null)}
  p.textContent=name+': '+bad.slice(0,3).join('. ')+(bad.length>3?'. And '+(bad.length-3)+' more':'')+'. The built-in numbers are used there.'}
-// no-cache: asks the server every time whether the file changed
-{const get=f=>fetch('balance/'+f+'.csv',{cache:'no-cache'}).then(r=>{if(!r.ok)throw Error(r.status);return r.text()}).catch(e=>{console.warn('enemy sheet '+f+' not read:',e.message);return null}),go=()=>Promise.all([get('enemy_traits'),get('enemy_rules')]).then(([t,r])=>{esUse(t,r);ES.on=1});
- if(document.readyState==='complete')go();else addEventListener('load',go)}
+// index.html asks the server at every start whether the files changed. Every script must be there before the numbers are put in place
+{const go=()=>Promise.all([SHEET.enemy_traits,SHEET.enemy_rules]).then(([t,r])=>{esUse(t,r);ES.on=1});if(document.readyState==='complete')go();else addEventListener('load',go)}
