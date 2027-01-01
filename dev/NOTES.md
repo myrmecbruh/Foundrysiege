@@ -1588,3 +1588,10 @@ Picked by the user from old, current and touch-up side by side. models/welder/sc
 - [gospel] (card, Jan 1): the user's ranking, Anvil 100, drones 50, buildings 25, you 10, closeness 20; five rows in balance/enemy_rules.csv, in the code EVW as multiples of a building. Assists (15) wait for the radar ping. An end counts as 25 damage more for a building, 50 for a drone [slop].
 - Enemies still only hurt drones they touch; none goes looking for them yet.
 - Retreating [gospel] (card, Jan 1): gene 22, flee; js/99-flee.js, its header explains it. Row "Retreating" in the traits sheet. It walks back along its own marks, so walls built since may shut the way: then it fights on. Test: node dev/flee-test.js .
+
+## v3.62: hunting drones, fleeing drones, healing
+- [gospel] (user, Jan 1): "Yes, and unarmed drones flee (armed ones engage and try to maintain range)". js/99-hunt.js, its header explains it. Enemies get 'drones' as one more taste (EV_APP); flyers only hurt drones if they have it. All distances [slop].
+- Unarmed: home if the way is clear, else the best of 16 directions away. A drone under your orders only when an enemy is within 10 m; after that it goes on with its order. Charge, rounds and orders come first as before.
+- Armed: backs off when an enemy is closer than 3/4 of its best distance (17 m for the Gun mount), still shooting.
+- Healing [gospel] (card, Jan 1: "Themselves and others"): gene 23, heal; js/99-heal.js. Row "Healing" in the traits sheet, five "Healing" rows in the rules sheet, which need their limits in ES.S (84-enemy-sheet.js) or the sheet fails to load. One on its way home that is well again turns round.
+- Test: node dev/hunt-test.js . Without ?built, which turns the drones off.

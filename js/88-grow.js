@@ -8,7 +8,7 @@ const V=(x,y,z)=>[x,y,z],add=(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]],sub=(a,b)=>[
  cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],len=a=>Math.hypot(a[0],a[1],a[2]),nrm=a=>mul(a,1/(len(a)||1)),mix=(a,b,t)=>a+(b-a)*t,mixV=(a,b,t)=>[mix(a[0],b[0],t),mix(a[1],b[1],t),mix(a[2],b[2],t)],cl=(v,a,b)=>Math.max(a,Math.min(b,v)),TAU=Math.PI*2;
 // genes, all 0..1. Whole numbers come from rounding, so a leg pair can appear or vanish in one generation
 // the last three are behaviour, not shape (85-evolve.js): they cost nothing here
-const GENES=['size','long','bulk','front','arch','neck','tail','legs','legL','legW','splay','wing','jaw','arm','spike','plate','pack','wary','hunt','dodge','climb','flee'];
+const GENES=['size','long','bulk','front','arch','neck','tail','legs','legL','legW','splay','wing','jaw','arm','spike','plate','pack','wary','hunt','dodge','climb','flee','heal'];
 // ---- parts that can grow anywhere (g.x), any number of them, also on each other ----
 // kind  a quarter each: a string of segments, a head on a neck, a leg, a limb with a blade     on  what it grows from: 0 the trunk, n the n-th part
 // at    where along that    sym  below .3 one on the midline, above .93 one on one side, else a pair    up, back  which way it points    size, len

@@ -1,5 +1,5 @@
 // ---------- modules on the drones' backs ----------
-// [gospel] (user, Dec 25 to 27): drones carry modules on their backs, and those dictate what a drone does: armed ones fight, the others run from enemies. "Like Desynced, Modules should be the same cost and process and effect as when built in a frame. They are literally the same object."
+// [gospel] (user, Dec 25 to 27): drones carry modules on their backs, and those dictate what a drone does: armed ones fight, the others run from enemies (99-hunt.js). "Like Desynced, Modules should be the same cost and process and effect as when built in a frame. They are literally the same object."
 // So d.mods holds the same records as a frame's b.mods ({k, ghost, paid, got, wp, ...}, dk = which deck) and goes through the same code: Module tool > ghost > drones bring MOD[k].cost > modWeld with the Zapper > Disassemble gives the parts back. Numbers come from MOD, TUR.gun and 21-gaps.js, never from here.
 // Slot sizes [gospel] (user, Dec 28): a small one takes a module of 1 block, a medium one up to 4, a large one up to 8 (only the Golem has one). Every module may go on a drone if it fits, except input and output [gospel] (Dec 28).
 // BK_AT: the decks per kind, [right, forward, up, half its width in metres, the most blocks it takes]; the Imp and the Mule have none.
@@ -49,7 +49,7 @@ function bkGun(d,dt){const m=bkMod(d,'gun'),g=d._g=d._g||{tc:0,cd:0,ang:d.h,pit:
  const live=g.tgt&&g.tgt.hp>0&&!g.tgt.dead;m.on=!!live;if(!live)g.ang=was+Math.max(-2*dt,Math.min(2*dt,Math.atan2(Math.sin(d.h-was),Math.cos(d.h-was))))}
 // who an armed drone goes for: near itself, or near the HQ
 function bkFoe(d){let t=null,bs=1e9;for(const e of enemies){if(e.dead||e.gd)continue;const x=e.x*S,z=e.y*S,s=Math.hypot(x-d.x,z-d.z);if(s<bs&&(s<BKN.seek||Math.hypot(x-hq.cx*S,z-hq.cy*S)<HQ_R+12)){bs=s;t=e}}return t&&[t,bs]}
-function bkFight(d,dt){const K=bkArm(d).k,gun_=K==='gun',T=TUR[K],near=gun_?BKN.near:T.R*S*.65,far=gun_?gunR()*S:T.R*S,f=bkFoe(d);if(!f)return false;const[t,s]=f;d._j=null;d._s='fighting';if(s<near){cwStop(d);return true}
+function bkFight(d,dt){const K=bkArm(d).k,gun_=K==='gun',T=TUR[K],near=gun_?BKN.near:T.R*S*.65,far=gun_?gunR()*S:T.R*S,f=bkFoe(d);if(!f)return false;const[t,s]=f;d._j=null;d._s='fighting';if(huKeep(d,t,s,near,dt))return true;if(s<near){cwStop(d);return true}
  d._ft=(d._ft||0)-dt;if(!d._p||d._ft<=0){d._ft=1.2;d._gk=null;d._nt=0;const tx=t.x,ty=t.y;if(!cwGo(d,(x,y)=>Math.hypot(x+.5-tx,y+.5-ty)*S<near-2,tx*S,ty*S,'foe')){d._p=null;d.v=0;d._ft=2;return s<far}}if(d._p)cwDrive(d,dt);return true}
 {const _o=cwOne;cwOne=function(d,dt){if(!d.mods||!d.mods.length)return _o(d,dt);const e0=d.e;try{one(d,dt)}finally{const c=CWT[d.k];if(d.e>e0)d.e=e0+(d.e-e0)*c.T*c.mw/bkCap(d);/* more charge takes longer to fill */bkHeal(d,dt*cwX(d))}};
  function one(d,dt){const armed=!!bkArm(d),K=bkAmmo(d);if(armed){d.mg=bkArm(d).k==='arc'?BKN.mag/* lightning needs no rounds, only charge */:d.mg||0;if(bkHas(d,'gun'))bkGun(d,dt*cwX(d))}
