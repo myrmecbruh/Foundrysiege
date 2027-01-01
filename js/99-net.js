@@ -158,7 +158,7 @@ function ntHear(p,m){p.seen=performance.now();
 // once: a browser may say twice that a connection is open, and then everything that guest did counted double (the lost gears of v2.96)
 function ntJoined(c){let p=null;c.once('open',()=>{const link=ntLink(c,m=>{if(p)return ntHear(p,m);if(m.t!=='hi')return;const no=w=>{link.send({t:'no',w});setTimeout(()=>link.close(),1500)};
    if(m.v!==VER)return no('v'+'er:'+VER);const pid=ntClean(m.id).slice(0,24),old=ntNear().find(q=>q.pid===pid);if(old){old.on=false;old.link.close();NT.pl.delete(old.i)}if(!started)return no('wait');if(ntNear().length>=NT.max-1)return no('full');
-   let i=1;while(NT.pl.has(i))i++;p={i,pid,link,on:true,new:true,name:ntClean(m.name||'').trim().slice(0,16)||'Player '+(i+1),look:wdOk(m.look),x:P.x,y:0,z:P.z,yaw:0,pitch:0,dead:0,hp:100,ack:0,no:[],seen:performance.now(),mem:NT.mem[pid]||null};NT.pl.set(i,p);
+   let i=1;while(NT.pl.has(i))i++;p={i,pid,link,on:true,new:true,name:ntClean(m.name||'').trim().slice(0,16)||'Player '+(i+1),look:wdOk(m.look),x:P.x,y:0,z:P.z,yaw:0,pitch:0,dead:0,hp:BAL.hp,ack:0,no:[],seen:performance.now(),mem:NT.mem[pid]||null};NT.pl.set(i,p);
    if(p.mem&&p.mem.P){p.x=ntN(p.mem.P.x);p.z=ntN(p.mem.P.z)}toast(ntEsc(p.name)+' has joined');ntAll({t:'who',who:ntWho(),say:p.name+' has joined'},p);ntMenu()},
   ()=>{if(!p||!p.on)return;p.on=false;NT.pl.delete(p.i);toast(ntEsc(p.name)+' has left');ntAll({t:'who',who:ntWho(),say:p.name+' has left'});ntMenu()})})}
 const ntEsc=s=>ntClean(s);

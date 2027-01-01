@@ -53,9 +53,9 @@ function eqTake(){for(const k of EQ_K)if(inv[k]>0){const n=inv[k],had=EQ.own[k];
 {const _h=hurtPlayer;hurtPlayer=function(d,...a){if(P.dead>0||!(EQ.sh>0)||!eqHas('shield'))return _h.call(this,d,...a);const t=Math.min(EQ.sh,d);EQ.sh-=t;EQ.st=0;if(d-t>0)return _h.call(this,d-t,...a);P.hurtFx=Math.max(P.hurtFx,.35);if(EQ.sh<=0)toast('Shield plates are down',1)}}
 // stride drive and lift pack
 const eqJump=()=>keys[' ']||EQ.btn;
-{const _m=movePlayer;movePlayer=function(dt){const run=eqHas('run'),b=BOON.run;if(run){BOON.run=b*EQ.RUN;if(P.vy===7.5)P.vy=EQ.JUMP}
+{const _m=movePlayer;movePlayer=function(dt){const run=eqHas('run'),b=BOON.run;if(run){BOON.run=b*EQ.RUN;if(P.vy===BAL.jump)P.vy=EQ.JUMP}
   EQ.up=false;if(eqHas('lift')&&!(P.dead>0)&&!OH.on){const res=(pack.resin||0)>0;
-   if(P.ground){EQ.air=0;if(EQ.ft<=0&&res){pack.resin--;if(!pack.resin)delete pack.resin;EQ.ft=EQ.FT}if(EQ.btn&&EQ.ft>0){P.vy=7.5}}
+   if(P.ground){EQ.air=0;if(EQ.ft<=0&&res){pack.resin--;if(!pack.resin)delete pack.resin;EQ.ft=EQ.FT}if(EQ.btn&&EQ.ft>0){P.vy=BAL.jump}}
    else{EQ.air=(EQ.air||0)+dt;if(eqJump()&&EQ.air>.22&&EQ.ft>0){EQ.up=true;EQ.ft=Math.max(0,EQ.ft-dt);P.vy=Math.min(6,P.vy+(22+26)*dt)}}}
   try{return _m.apply(this,arguments)}finally{BOON.run=b}}}
 // prospector: nearest deposit in ring after ring of chunks, about a millisecond a step

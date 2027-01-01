@@ -1509,3 +1509,9 @@ Picked by the user from old, current and touch-up side by side. models/welder/sc
 - Cliffs: climbers go up the outside of the rock models (clFace reads their shape); walking on the height map would hide them inside the rock. Table mountains out in the regions are not climbed.
 - Guards don't climb. Machines are not climbed, only walls.
 - Test: node dev/climb-test.js . [picture prefix].
+
+## v3.51: the user's stats sheet
+- User (Dec 31): "create another spreadsheet that is editable and the game draws from, that lists all gameplay stats for buildings, drones, players etc". balance/game_stats.csv, a number or a cost a row (Group, Thing, Stat, Value, Unit, Built-in). js/99-stats-sheet.js lists what can be edited (GT.L) and puts the values in place before the game starts; bad cells keep the built-in number and are named on the welcome card (#gsbad). A changed number is added to the description of its module or building.
+- RULE: the Value column is the user's. Never change it. After adding a module, recipe, drone, piece of equipment or a stat line: node dev/stats-sheet.js . (adds rows, keeps values).
+- RULE: numbers that were typed in several places now live in BAL (js/00-core.js): player, Anvil, drill, furnace, drawer, generator, battery, Mender. Use BAL.x; a module's power is MOD[k].pow, its health modMax. RELAY_R, HQ_R and BS can change before the game starts, so don't copy them into constants at load.
+- Not in the sheet: Threat and raids, land generation, shapes of modules. Test: node dev/stats-sheet-test.js .
