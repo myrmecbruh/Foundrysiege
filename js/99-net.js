@@ -94,7 +94,7 @@ function ntScan(all){const o=NT.ops;NT.ops=[];
  if(all||NT.tk%5===0)for(const k in NT_W){const v=ntEnc(NT_W[k][0]());if(chk(k,v))o.push(['w',k,v])}
  if(all||NT.tk%30===0){const L=[];for(const n of nodes){const i=n[1]*W+n[0],q=ore.get(i),a=q?q.a:0,w=NT.ore.get(i);if(w!==a){if(w!==undefined)L.push(n[0],n[1],a);NT.ore.set(i,a)}}if(L.length)o.push(['o',L])}
  return o}
-function ntFoes(all){const f=[];for(const e of enemies){if(e.dead||e._n===undefined)continue;const s=Math.round(e.x*50)+','+Math.round(e.y*50)+','+Math.ceil(e.hp);if(!all&&e._s===s)continue;e._s=s;f.push(e._n,Math.round(e.x*50),Math.round(e.y*50),Math.round((e.hd||0)*50),Math.ceil(e.hp))}return f}
+function ntFoes(all){const f=[];for(const e of enemies){if(e.dead||e._n===undefined)continue;const s=Math.round(e.x*50)+','+Math.round(e.y*50)+','+Math.ceil(e.hp)+','+Math.round((e.up||0)*20);if(!all&&e._s===s)continue;e._s=s;f.push(e._n,Math.round(e.x*50),Math.round(e.y*50),Math.round((e.hd||0)*50),Math.ceil(e.hp),Math.round((e.up||0)*20))}return f}
 // who plays: number, name, look (99-wander.js)
 const ntWho=()=>[[0,ntName()||'Host',wdMine()],...ntNear().map(p=>[p.i,p.name,p.look])];
 function ntTick(all){const v={};let iv=false;for(const k in inv)if(NT.inv[k]!==inv[k]){v[k]=NT.inv[k]=inv[k];iv=true}for(const k in NT.inv)if(!(k in inv)){v[k]=0;delete NT.inv[k];iv=true}
@@ -217,7 +217,7 @@ function ntTake(m){if(m.t==='who'){ntRoster(m.who);if(m.say)toast(ntEsc(m.say));
  if(Math.abs(time-m.T)>.4)time=m.T;else time+=(m.T-time)*.1;if(speed!==m.s){speed=m.s;$('bS').textContent=speed+'x'}NT.z=!!m.z;[waveN,waveT]=m.w;warned=!!m.w[2];NT.g=m.g;hq.hp=m.h;hqBurn=m.hb;wbP=m.q;if(spawnQ.length!==m.sq)spawnQ=Array(m.sq).fill({t:'crawl',at:1e12,n:plan&&plan[0]});
  if(m.c){CORE.near=!!m.c[0];CORE.l=m.c[1]}else CORE.near=false;
  for(const[i,x,y,z,yaw,pitch,dead]of m.p){const p=NT.pl.get(i);if(p){if(!p.on){p.x=x;p.y=y;p.z=z}Object.assign(p,{on:true,_x:x,_y:y,_z:z,yaw,pitch,dead})}}
- for(let i=0;i<m.e.length;i+=5){const e=NT.e.get(m.e[i]);if(e){e._x=m.e[i+1]/50;e._y=m.e[i+2]/50;e._hd=m.e[i+3]/50;if(m.e[i+4]<e.hp)e.hit=.1;e.hp=m.e[i+4]}}
+ for(let i=0;i<m.e.length;i+=6){const e=NT.e.get(m.e[i]);if(e){e._up=m.e[i+5]/20;e._x=m.e[i+1]/50;e._y=m.e[i+2]/50;e._hd=m.e[i+3]/50;if(m.e[i+4]<e.hp)e.hit=.1;e.hp=m.e[i+4]}}
  if(m.v)for(const k in m.v)if(ntK(k)||k in inv)NT.hinv[k]=m.v[k];const a=m.a[NT.me]||0,n=NT.un.length;NT.un=NT.un.filter(u=>u.s>a);if(m.v||n!==NT.un.length){inv={...NT.hinv};for(const u of NT.un)for(const k in u.d)inv[k]=(inv[k]||0)+u.d[k];for(const k in inv)if(inv[k]<0)inv[k]=0}}
 // ---- what this player did since ntBase ----
 const NT_NUM=['hp','wp'];
@@ -253,7 +253,7 @@ function ntCatch(){const o=NT.ops;NT.ops=[];const now=performance.now();
 // the picture between two messages: belts, machines, enemies and drones go on by themselves, and nothing they do counts
 function ntSim(dt){time+=dt;waveT=Math.max(0,waveT-dt);lfScan();DRV.t-=dt;if(DRV.t<=0){DRV.t=.5;drvScan()}flowDirty=false;ordT-=dt;if(orderDirty||ordT<=0){buildOrder();ordT=1}flStep(dt);
  let sup=30+(hqBurn>0?75:0),dem=cwMW();const hn=powerStep(dt,sup,dem);[pf,supply,demand]=NT.g||[1,hn.sup,hn.dem];for(const b of order)if(!b.dead)upd(b,dt);
- const k=Math.min(1,dt*10);for(const e of enemies){if(e.hit>0)e.hit-=dt;const dx=(e._x??e.x)-e.x,dy=(e._y??e.y)-e.y,d=Math.hypot(dx,dy);if(d>6){e.x=e._x;e.y=e._y}else{e.x+=dx*k;e.y+=dy*k}if(d>.02)e.ph+=dt*10;if(e._hd!==undefined)e.hd+=Math.atan2(Math.sin(e._hd-e.hd),Math.cos(e._hd-e.hd))*k}
+ const k=Math.min(1,dt*10);for(const e of enemies){if(e.hit>0)e.hit-=dt;const dx=(e._x??e.x)-e.x,dy=(e._y??e.y)-e.y,d=Math.hypot(dx,dy);if(d>6){e.x=e._x;e.y=e._y}else{e.x+=dx*k;e.y+=dy*k}if(e._up!==undefined)e.up=(e.up||0)+(e._up-(e.up||0))*k;if(d>.02)e.ph+=dt*10;if(e._hd!==undefined)e.hd+=Math.atan2(Math.sin(e._hd-e.hd),Math.cos(e._hd-e.hd))*k}
  for(const d of CW.L){if(d.hit>0)d.hit-=dt;const dx=(d._x??d.x)-d.x,dz=(d._z??d.z)-d.z;if(Math.hypot(dx,dz)>12){d.x=d._x;d.z=d._z}else{d.x+=dx*k;d.z+=dz*k}d.v=Math.hypot(dx,dz)*10*Math.min(1,.5);if(d._h!==undefined){const a=Math.atan2(Math.sin(d._h-d.h),Math.cos(d._h-d.h));d._tr=a*5;d.h+=a*k}}
  drStep(dt);if((CW.t-=dt)<=0){CW.t=.4;CW.pw=pwSources()}if((RD.k-=dt)<=0){RD.k=.25;rdScan()}
  for(const n of nests)if(n.hit>0)n.hit-=dt;for(const n of TR.p)if(n.hit>0&&!nests.includes(n))n.hit-=dt;const c=coreMain(),cd=coreOff(P.x/S,P.z/S);CORE.live=cd<150;if(cd<320)coreAsk(coreLook());CORE.open+=dt;for(const q of CORE.p)if(q.hit>0)q.hit-=dt}

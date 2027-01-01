@@ -1500,3 +1500,12 @@ Picked by the user from old, current and touch-up side by side. models/welder/sc
 - User (Dec 31): "put this into a spreadsheet that I can modify on my own that the game draws from." balance/enemy_traits.csv (a row per trait, a column per effect, every column works for every trait) and balance/enemy_rules.csv. js/84-enemy-sheet.js reads them at every start, checks each cell and keeps the built-in number for a bad one; the welcome card names it (#esbad).
 - RULE: the numbers in balance/ are the user's. Never overwrite them. A new trait needs its row in the CSV and in the copy in 84-enemy-sheet.js, an entry in evHas and one in EV_PR (85-evolve.js).
 - The numbers equal v3.48 (4,000 random designs compared, speed and reach within 0.04 %). If a test about balance fails, look first whether the user changed a number. Test: node dev/sheet-test.js .
+
+## v3.50: climbing, and the combat visor
+- Visor [gospel] (user's playtest note 11): "highlights enemies nearby, stats when pointed at". [slop]: it is part of the Rangefinder, which did the first half already, so no new art. grStats, grCard in js/99-gear.js; not in the overhead view.
+- Climbing [gospel] (Dec 31): over walls and cliffs, by chance, paid with Threat; the higher, the longer they are slow. Spiked wall tops: later, need art. js/99-climb.js, its header explains it. Gene 21, climb; row "Climbing" in the traits sheet, "Climbing speed" and "Climbing speed gained" in the rules sheet.
+- evFix now works for any number of genes missing (less than 8), no longer only one. New genes still go at the END.
+- How high an enemy's middle is: eH(e), never EH[e.t], or climbers are aimed at where they aren't.
+- Cliffs: climbers go up the outside of the rock models (clFace reads their shape); walking on the height map would hide them inside the rock. Table mountains out in the regions are not climbed.
+- Guards don't climb. Machines are not climbed, only walls.
+- Test: node dev/climb-test.js . [picture prefix].
