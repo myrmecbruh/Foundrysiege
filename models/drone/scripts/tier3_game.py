@@ -1,6 +1,6 @@
-"""The tier 3 ground drones in the game (user's picks, Dec 28: Porter A, Ram B, Mule C, the crab Golem (gol_d), Pilot A, Tinker C, Overseer B; claws: shutters, "Just do D"). Two sets of pictures, fewer sides: looks=T holds Porter, Ram, Mule and what all share, looks=U the Golem, Pilot and Overseer, looks=V the Tinker on its wheels (not baked: it gets legs, see ladder.py). Built from tier3t.py with the low poly helpers of tier2_game.py.
-Pieces: oneb (Porter), twob (Ram), mfront, mcart, mlink (the Mule's first cart, the others, a coupling), gbody, gthigh, gshin (joint at 0, along +y), pbody, tbody, tring (the Tinker's toothed ring with its tools, middle at 0), tfork (its middle above the wheel's), obody;
-wheels wpor wmul wpil wtin wove (hub outward along +x); rlink (one tread link, outward +z); shut (a closed shutter, outward +z), blade (one of its six, hinge at 0), hose (.2 m of tentacle along +y). The claws are the Imp's.
+"""The tier 3 ground drones in the game (user's picks, Dec 28: Porter A, Ram B, Mule C, the crab Golem (gol_d), Pilot A, Tinker C, Overseer B; claws: shutters, "Just do D"). Two sets of pictures, fewer sides: looks=T holds Porter, Ram, Mule and what all share, looks=U the Golem, Pilot and Overseer, looks=V the Tinker on its four legs (tnl_b of ladder.py: user, Jan 1, "Option B but lose the decorative arms on the ring"). Built from tier3t.py with the low poly helpers of tier2_game.py.
+Pieces: oneb (Porter), twob (Ram), mfront, mcart, mlink (the Mule's first cart, the others, a coupling), gbody, gthigh, gshin (joint at 0, along +y), pbody, tbody, tring (the Tinker's toothed ring, middle at 0), thip, tshin, tfoot (the links of its legs, joint at 0, along +y), tsole (its rubber foot, on the ground at 0), obody;
+wheels wpor wmul wpil wove (hub outward along +x); rlink (one tread link, outward +z); shut (a closed shutter, outward +z), blade (one of its six, hinge at 0), hose (.2 m of tentacle along +y). The claws are the Imp's.
 <body>far: all of it but the wheels, for far away; <wheel>f their wheels. Joints and mounts are printed as RES T3. Baked by drone_bake.py with designs=tier3_game.py looks=T, then U (mm=FRACTION). whole=por (ram mul gol pil tin ove) st=i gives one put together."""
 _g = open(os.path.join(ROOT, 'drone/scripts/tier2_game.py'), encoding='utf-8').read(); exec(compile(_g.split('jou = jou_a')[0], 'tier2_game_load', 'exec'), globals()); _l, _r = _L, _R
 _t = open(os.path.join(ROOT, 'drone/scripts/tier3t.py'), encoding='utf-8').read(); exec(compile(_t.split("\nFAMS = opt")[0], 'tier3t_head', 'exec'), globals()); _L, _R = _l, _r; _mix, _ring, _horn3 = mixs, ring, horn
@@ -115,27 +115,41 @@ def legs(b):
     return b
 
 
-# ---------- the Tinker, its wheels on turning forks ----------
+# ---------- the Tinker: a harvestman, its body low between four long legs ----------
+MT['tin'] = pairs(((1.27, 2.33, 2.82), (.48, .87, .12), .74, None))
+TNA = (30, 150, 232, 308); TNP = [V((2.6, 0, 3.1)), V((4.6, 0, 8.6)), V((6.9, 0, 4.1)), V((7.3, 0, .45))]; TNL = [(q-p).length for p, q in zip(TNP, TNP[1:])]       # hip, knee, ankle, sole
+
+
 def tbody():
-    b = B(); _L(b, [(1.7, 1.2, 'gun'), (1.8, 2.0, 'gun'), (2.3, 2.6, 'steel_e'), (2.5, 2.7, 'steel'), (3.3, 2.7, 'steel_e'), (3.4, 2.5, 'green'), (3.6, 2.3, 'steel_e')], ax='z', seg=30); one(b, 2.6, 2.75, .5); deck(b, 0, 4.0, SM)
-    for a in (90, 210, 330): t = B(); horn(t, [(2.3, 0, 2.7), (3.3, 0, 3.3), (4.3, 0, 3.35)], (.9, .8), (.7, .5), 'steel', (0, 1, 0)); _L(t, [(3.0, .42, 'gun'), (3.05, .56, 'steel_e'), (3.6, .56, 'steel_e'), (3.75, .4, 'green'), (3.8, .15, 'gun')], ax='z', c=(4.3, 0, 0), seg=14); at(b, t, a)
-    for a in (30, 150, 270): t = B(); horn(t, [(2.45, 0, 3.3), (3.5, 0, 4.4), (3.75, 0, 5.9), (3.7, 0, 6.5)], (.7, .4), (.5, .35), 'steel', (0, 1, 0)); _L(t, [(6.2, .3, 'gun'), (6.25, .42, 'copper_e'), (7.05, .42, 'copper_e'), (7.1, .2, 'gun')], ax='z', c=(3.82, 0, 0), seg=12); at(b, t, a)
+    b = B(); _L(b, [(1.6, .8, 'gun'), (1.7, 1.8, 'gun'), (2.3, 2.6, 'steel_e'), (2.5, 2.75, 'steel'), (3.4, 2.75, 'steel_e'), (3.5, 2.55, 'green'), (3.7, 2.3, 'steel_e'), (3.75, 1, 'gun')], ax='z', seg=30); one(b, 2.68, 2.95, .46); deck(b, 0, 4.1, SM); lampb(b, (0, -2.75, 2.95), (0, -1, 0))
+    for a in (90, 210, 330): t = B(); horn(t, [(2.45, 0, 3.4), (3.5, 0, 4.5), (3.75, 0, 6.0), (3.7, 0, 6.6)], (.7, .4), (.5, .35), 'steel', (0, 1, 0)); _L(t, [(6.3, .3, 'gun'), (6.35, .42, 'copper_e'), (7.15, .42, 'copper_e'), (7.2, .2, 'gun')], ax='z', c=(3.82, 0, 0), seg=12); at(b, t, a)
     return b
 
 
-def tfork():       # 0 = the wheel's middle
-    b = B(); horn(b, [(-.62, 0, 1.75), (0, 0, 1.85), (.62, 0, 1.75)], (.7, .3), (.7, .3), 'steel', (0, 1, 0)); [horn(b, [(s*.62, 0, 1.85), (s*.64, -.1, .9), (s*.6, 0, -.1)], (.2, .7), (.18, .5), 'steel_e') for s in (-1, 1)]; return axle(b, -.75, .75, 0, 0, .22)
+def tlink(i):       # one link along +y, its outer side +z
+    L = TNL[i]; w, w2 = ((.72, .56), (.56, .42), (.42, .42))[i]; b = B(); s = (1, 0, 0); horn(b, [(0, 0, 0), (0, L/2, .12*w), (0, L, 0)], (w, 1.2*w), (w2*.85, w2*.95), 'steel', s); joint_(b, (0, 0, 0), .78*w, .68*w)
+    if i < 2: horn(b, [(0, L*.18, .6*w), (0, L/2, .78*w), (0, L*.8, .5*w2)], (.75*w, .15), (.6*w2, .12), 'green', s)
+    if i == 0: b.rod((0, L*.2, -.62*w), (0, L*.6, -.6*w), .2*w, 'gun'); b.rod((0, L*.55, -.6*w), (0, L*.9, -.42*w2), .12*w, 'copper_e')
+    return b
+
+
+def tsole(): return _L(B(), [(0, .53, 'black'), (.16, .59, 'black'), (.34, .58, 'steel_e'), (.44, .45, 'steel'), (.55, .22, 'steel_e'), (.6, .1, 'gun')], ax='z', seg=16)
+
+
+def tlegs(b):
+    for a in TNA:
+        t = B(); [span(t, tlink(i), TNP[i], TNP[i+1], TNL[i], (0, -1, 0)) for i in range(3)]; put(t, tsole(), 1, (7.3, 0, 0)); at(b, t, a)
+    return b
 
 
 def tring():
     b = B(); R = 3.15; ring(b, [(-.28, R-.35, 'steel'), (-.28, R, 'steel_e'), (-.18, R+.12, 'steel_e'), (.18, R+.12, 'steel_e'), (.28, R, 'steel_e'), (.28, R-.35, 'steel')], 40)
     for k in range(40): put(b, B().hull([(s*w, y, z) for s in (-1, 1) for y, w in ((R+.08, .17), (R+.34, .1)) for z in (-.2, .2)], 'steel_e', 0), 1, (0, 0, 0), k*9)
-    for a, kd in ((0, 'torch'), (90, 'drive'), (180, 'grip'), (270, 'torch')): d = V((C_((a+12)*D2R), S1((a+12)*D2R), 0)); t = B(); t.box(-.35, .35, R-.55, R+.1, .2, .65, 'green', 0); at(b, t, a+12-90); tool(b, [d*(R-.2)+V((0, 0, .6)), d*(R-.25)+V((0, 0, 2.2)), d*1.75+V((0, 0, 2.0)), d*1.3+V((0, 0, 1.2))], kd, .44)
     return b
 
 
 # ---------- wheels: name, radius, half width, hub ----------
-WH = dict(wpor=(2.05, .72, 5), wmul=(1.85, .36, 5), wpil=(1.85, 1.0, 6), wtin=(1.4, .38, 6), wove=(1.7, .5, 5))
+WH = dict(wpor=(2.05, .72, 5), wmul=(1.85, .36, 5), wpil=(1.85, 1.0, 6), wove=(1.7, .5, 5))
 PL = dict(por=('wpor', [(3.35, y, 2.1) for y in (4.3, -4.1)]), mul=('wmul', [(2.75, 0, 1.9)]), pil=('wpil', [(3.8, y, 1.9) for y in (5.4, -5.4)]), ove=('wove', [(4.85, y, 1.75) for y in (6.0, -6.0)]))
 BODY = dict(oneb=lambda: mouths(por_a(0), MT['por']), twob=lambda: mouths(ram_b(0), MT['ram']), mfront=lambda: cart(0), mcart=lambda: cart(1), gbody=lambda: mouths(gol_d(0), MT['gol']), pbody=lambda: mouths(pil_a(0), MT['pil']), tbody=lambda: mouths(tbody(), MT['tin']), obody=lambda: mouths(ove_b(0), MT['ove']))
 KEY = dict(por='oneb', ram='twob', mul='mfront', gol='gbody', pil='pbody', tin='tbody', ove='obody')
@@ -150,7 +164,7 @@ def far(k):
     global FAR
     FAR = 1; b = closed(BODY[k](), MT[next((q for q, v in KEY.items() if v == k), 'mul')]); FAR = 0
     if k == 'gbody': legs(b)
-    if k == 'tbody': at(b, tring(), 0, (0, 0, 6.7)); [put(b, tfork(), 1, (C_(a*D2R)*4.3, S1(a*D2R)*4.3, 1.45)) for a in (90, 210, 330)]
+    if k == 'tbody': at(b, tring(), 0, (0, 0, 6.8)); tlegs(b)
     return b
 
 
@@ -174,7 +188,7 @@ def whole(n, st):
     b = BODY[KEY[n]]()
     if n in PL: q, L = PL[n]; [at(b, _wheel(*WH[q]), 90-90*s, (s*x, y, z)) for x, y, z in L for s in (1, -1)]
     if n == 'gol': legs(b)
-    if n == 'tin': at(b, tring(), 0, (0, 0, 6.7)); [(put(b, tfork(), 1, c), at(b, _wheel(1.4, .38, 6), 0, c)) for c in ((C_(a*D2R)*4.3, S1(a*D2R)*4.3, 1.45) for a in (90, 210, 330))]
+    if n == 'tin': at(b, tring(), 0, (0, 0, 6.8)); tlegs(b)
     if n == 'ram':
         for O in TR.values():
             for i, (y, z) in enumerate(O): u, v = O[i-1], O[(i+1) % len(O)]; [put(b, plink(), 1, (0, 0, 0)) if 0 else at(b, slim(plink()), math.degrees(math.atan2(-(v[1]-u[1]), -(v[0]-u[0]))), (s*3.55, y*10, z*10), 'X') for s in (1, -1)]
@@ -188,8 +202,8 @@ def slim(t): bmesh.ops.transform(t.bm, matrix=Mx.Diagonal((.95, 1, 1, 1)), verts
 LOOKS = [opt.get('looks', 'T')]; W_ = opt.get('whole')
 if W_: ITEMS = [n+q for n in W_.split(',') for q in opt.get('st', 'i')]; [(CON.__setitem__(i, (lambda n, q: lambda: shade(part('m', whole(n, q))))(i[:3], i[3])), RIG.__setitem__(i, lambda a, b, t: None)) for i in ITEMS]
 else:
-    FN_ = dict(BODY, mlink=mlink, gthigh=gthigh, gshin=gshin, tring=tring, tfork=tfork, rlink=lambda: slim(plink()), shut=shut, blade=blade, hose=hose, **{k: (lambda a: lambda: _wheel(*a, 26, 16))(a) for k, a in WH.items()}, **{k+'f': (lambda a: lambda: _wheel(*a, 12, 0))(a) for k, a in WH.items()})
-    FF = [k+'far' for k in BODY]; SET_T = 'oneb twob mfront mcart mlink rlink shut blade hose wpor wmul wporf wmulf onebfar twobfar mfrontfar mcartfar'.split(); SET_V = 'tbody tring tfork wtin wtinf tbodyfar'.split(); ITEMS = [k for k in [*FN_, *FF] if ('T' if k in SET_T else 'V' if k in SET_V else 'U') == LOOKS[0]]; FN_ = {k: f for k, f in FN_.items() if k in ITEMS}; FF = [k for k in FF if k in ITEMS]
+    FN_ = dict(BODY, mlink=mlink, gthigh=gthigh, gshin=gshin, tring=tring, thip=lambda: tlink(0), tshin=lambda: tlink(1), tfoot=lambda: tlink(2), tsole=tsole, rlink=lambda: slim(plink()), shut=shut, blade=blade, hose=hose, **{k: (lambda a: lambda: _wheel(*a, 26, 16))(a) for k, a in WH.items()}, **{k+'f': (lambda a: lambda: _wheel(*a, 12, 0))(a) for k, a in WH.items()})
+    FF = [k+'far' for k in BODY]; SET_T = 'oneb twob mfront mcart mlink rlink shut blade hose wpor wmul wporf wmulf onebfar twobfar mfrontfar mcartfar'.split(); SET_V = 'tbody tring thip tshin tfoot tsole tbodyfar'.split(); ITEMS = [k for k in [*FN_, *FF] if ('T' if k in SET_T else 'V' if k in SET_V else 'U') == LOOKS[0]]; FN_ = {k: f for k, f in FN_.items() if k in ITEMS}; FF = [k for k in FF if k in ITEMS]
     for i_ in ITEMS: RIG[i_] = lambda a, b, t: None
     for i_ in FN_: CON[i_] = (lambda f: lambda: shade(part('m', f())))(FN_[i_])
     for i_ in FF: CON[i_] = (lambda q: lambda: thin(shade(part('m', far(q))), .2))(i_[:-3])
