@@ -89,8 +89,12 @@ def pgl_a(load):       # the ingot on four short pillars with cloven feet
     both(b, side); return b
 
 
-def pgl_b(load):       # it strides like a walking excavator: two long shoes swung round by cranks, a belly plate to stand on in between
-    b = B(); dz = 1.75; ingot(b, dz, load); b.lathe([(0, 2.2, 'black'), (.25, 2.35, 'steel_e'), (.6, 2.3, 'steel'), (.75, 1.5, 'gun'), (3.9, 1.4, 'gun')], ax='z', c=(0, -.4, 0), seg=48)
+def pgl_d(load): return pgl_b(load, False)       # the user's pick (Jan 1): "Option B but lose the center pylon thing": without the belly plate and its post
+
+
+def pgl_b(load, post=True):       # it strides like a walking excavator: two long shoes swung round by cranks, a belly plate to stand on in between
+    b = B(); dz = 1.75; ingot(b, dz, load)
+    if post: b.lathe([(0, 2.2, 'black'), (.25, 2.35, 'steel_e'), (.6, 2.3, 'steel'), (.75, 1.5, 'gun'), (3.9, 1.4, 'gun')], ax='z', c=(0, -.4, 0), seg=48)
     for s, up, fw, a in ((1, 0, -.9, 205), (-1, .95, 1.0, 25)):
         t = B(); t.hull([(3.75+k*.95, y+fw, z+up) for k in (-1, 1) for y, z in ((-5.2, .5), (-4.5, 0), (4.5, 0), (5.3, .6), (4.9, .95), (-4.9, .95))], 'steel', .12, 'dark', ins=.3, dep=-.06, minA=4); t.hull([(3.75+k*.8, y+fw, z+up) for k in (-1, 1) for y, z in ((-4.4, -.0), (4.4, -.0), (4.3, .25), (-4.3, .25))], 'black', .05)
         for y in (-2.9, 2.5):
@@ -202,6 +206,88 @@ def jot_a(load):       # the same long body on one long tread a side, both ends 
     both(b, side); return b
 
 
+def band(b, x, C, w, n):       # only the links of a tread, light ones
+    O, H = loop(C, n)
+    for i, (y, z) in enumerate(O): p, q = O[i-1], O[(i+1) % n]; t = B(); t.hull([(s*w, u, h) for s in (-1, 1) for u in (-.2, .2) for h in (0, .09)], 'gun', .03); t.hull([(s*x_, u, h) for s in (-1, 1) for x_, u, h in ((w*.94, -.09, .08), (w*.94, .09, .08), (w*.85, -.05, .2), (w*.85, .05, .2))], 'black', .02); at(b, t, math.degrees(math.atan2(-(q[1]-p[1]), -(q[0]-p[0]))), (x, y, z), 'X')
+    return b
+
+
+def rim(b, x, y, z, r, w, sp=6):       # an open wheel: a thin rim on bent spokes
+    t = B(); ring(t, [(-w, r*.84, 'steel'), (-w, r, 'steel_e'), (w, r, 'steel_e'), (w, r*.84, 'steel')], 40, ax='x')
+    for k in range(sp): u = B(); horn(u, [(0, 0, r*.16), (w*.5, r*.12, r*.5), (0, 0, r*.9)], (.26, .1), (.26, .1), 'steel_e', (1, 0, 0)); at(t, u, k*360/sp, ax='X')
+    t.lathe([(-w*1.05, r*.14, 'gun'), (-w, r*.24, 'steel_e'), (w*.9, r*.24, 'steel'), (w*1.1, r*.18, 'green'), (w*1.15, r*.07, 'gun')], ax='x', seg=24); return at(b, t, 0, (x, y, z))
+
+
+def jot_d(load):       # the user's pick (Jan 1): "A but Lighter like mars rover rather than a tank": a thin body on rocker arms, high over two narrow open treads you can see through; a camera mast for its eye
+    b = B(); z = 4.75; L = 5.2; S0 = [(-L, z, .95, .35, .3, 3.4), (-L+.35, z, 1.45, .6, .5, 3.8), (-2.6, z, 1.6, .66, .55, 4), (2.6, z, 1.6, .66, .55, 4), (L-.35, z, 1.45, .6, .5, 3.8), (L, z, .95, .35, .3, 3.4)]
+    _, S = shell_(b, S0, (-3.7, 3.7)); [hoop(b, near_(S, y), .1, .07) for y in (-3.75, 0, 3.75)]; lampb(b, (0, -L-.02, z), (0, -1, 0)); [slot(b, y, z+.92, i, load, 1.6) for i, y in enumerate((-1.85, 1.85))]
+    for i, (s, q) in enumerate(((1, 1), (-1, 1), (1, -1), (-1, -1))): port(b, (s*.88, q*4.42, z+.44), (s*.5, q*.2, .84), .62, i, load)
+    b.lathe([(z+.2, .36, 'gun'), (z+.6, .34, 'steel_e'), (z+.8, .2, 'steel_e'), (z+2.7, .16, 'steel'), (z+2.75, .3, 'copper_e'), (z+3.0, .3, 'copper_e'), (z+3.05, .15, 'gun')], ax='z', c=(0, 4.75, 0), seg=24)       # the mast
+    b.hull([(s*x, y, h) for s in (-1, 1) for x, y, h in ((.72, 4.5, z+3.05), (.72, 5.1, z+3.05), (.72, 5.1, z+3.6), (.66, 4.5, z+3.65))], 'steel', .08); b.box(-.3, .3, 4.5, 5.0, z+3.6, z+3.72, 'green', .04); [b.lathe([(5.05, .2, 'steel_e'), (5.28, .2, 'steel_e'), (5.28, .15, 'black'), (5.16, .14, 'eye'), (5.18, .02, 'eye')], ax='y', c=(s*.36, 0, z+3.33), seg=24) for s in (-1, 1)]
+
+    def side(t):
+        C = [(4.9, 1.75, .78), (3.3, .8, .74), (-3.3, .8, .74), (-4.9, 1.75, .78)]; band(t, 2.85, C, .44, 52)
+        for y, h, r in C: rim(t, 2.85, y, h, r-.05, .3)
+        for y in (-1.15, 1.15): rim(t, 2.85, y, .62, .56, .26, 5)
+        rod = lambda *P: horn(t, P, (.24, .34), (.2, .28), 'steel', (1, 0, 0))       # the rail the wheels hang on, and the rockers that carry the body
+        rod((3.28, 4.9, 1.75), (3.3, 3.3, .85), (3.3, 2.0, 1.2), (3.3, 0, 1.25)); rod((3.28, -4.9, 1.75), (3.3, -3.3, .85), (3.3, -2.0, 1.2), (3.3, 0, 1.25))
+        for y in (-1.15, 1.15): t.rod((3.25, y, 1.2), (3.25, y, .62), .1, 'steel_e', 12)
+        horn(t, [(2.05, .1, z-.15), (2.6, 1.6, 3.75), (2.85, 2.9, 2.95), (3.25, 3.0, .95)], (.36, .5), (.24, .34), 'steel', (1, 0, 0)); horn(t, [(2.05, -.1, z-.15), (2.6, -1.6, 3.75), (2.85, -2.9, 2.95), (3.25, -3.0, .95)], (.36, .5), (.24, .34), 'steel', (1, 0, 0))
+        t.lathe([(1.4, .3, 'gun'), (1.5, .5, 'steel_e'), (2.2, .5, 'steel'), (2.35, .42, 'green'), (2.42, .15, 'gun')], ax='x', c=(0, 0, z-.15), seg=32); [joint_(t, (2.85, s*2.85, 2.95), .34, .26) for s in (-1, 1)]
+        pipe(t, [(1.5, 1.2, z+.15), (2.1, 1.5, z-.3), (2.5, 2.3, 3.55), (2.8, 3.1, 2.4)], .07)
+        for q in (-1, 1): horn(t, [(2.85, q*3.0, 2.85), (2.85, q*4.1, 2.95), (2.85, q*5.2, 2.78), (2.85, q*5.95, 2.1)], (.85, .08), (.85, .08), 'green')       # a short light mudguard at each end
+    both(b, side); return b
+
+
+def jot_e(load, und=None):       # his change to it (Jan 1): "Rotate body so the two slots are side-by-side with face in front like the Twinbot in Desynced": the same thin body crosswise on two shorter treads, a claw at each of its corners, its two eyes on a short neck in the middle of the front
+    b = B(); z = 3.5 if und else 4.75; L = 5.0; X = 3.3; u = B(); S0 = [(-L, z, .95, .35, .3, 3.4), (-L+.35, z, 1.45, .6, .5, 3.8), (-2.6, z, 1.6, .66, .55, 4), (2.6, z, 1.6, .66, .55, 4), (L-.35, z, 1.45, .6, .5, 3.8), (L, z, .95, .35, .3, 3.4)]
+    _, S = shell_(u, S0, (-3.55, 3.55)); [hoop(u, near_(S, y), .1, .07) for y in (-3.6, 0, 3.6)]; at(b, u, 90)
+    for i, s in enumerate((-1, 1)): u = B(); slot(u, 0, z+.92, i, load, 1.6); at(b, u, 0, (s*1.85, 0, 0))
+    for i, (s, q) in enumerate(((1, 1), (-1, 1), (1, -1), (-1, -1))): port(b, (s*4.25, q*.86, z+.44), (s*.22, q*.5, .84), .62, i, load)
+    lampb(b, (0, -1.6, z), (0, -1, 0))
+    b.hull([(s*x, y, h) for s in (-1, 1) for x, y, h in ((.95, 1.2, z-.45), (.95, 1.2, z+.45), (.7, 2.15, z-.3), (.7, 2.15, z+.3))], 'steel', .1); horn(b, [(0, 1.8, z+.1), (0, 2.45, z+.35), (0, 2.5, z+1.0)], (.5, .5), (.38, .38), 'steel_e', (1, 0, 0)); b.lathe([(z+.85, .3, 'gun'), (z+.9, .46, 'copper_e'), (z+1.12, .46, 'copper_e'), (z+1.16, .2, 'gun')], ax='z', c=(0, 2.5, 0), seg=24)       # a nose, a neck
+    b.hull([(s*x, y, h) for s in (-1, 1) for x, y, h in ((1.12, 2.1, z+1.15), (1.12, 2.95, z+1.15), (1.12, 2.95, z+1.98), (1.02, 2.1, z+2.05))], 'steel', .1); b.box(-.45, .45, 2.15, 2.8, z+2.0, z+2.14, 'green', .05); [b.lathe([(2.9, .33, 'steel_e'), (3.22, .33, 'steel_e'), (3.22, .25, 'black'), (3.05, .23, 'eye'), (3.07, .02, 'eye')], ax='y', c=(s*.55, 0, z+1.57), seg=28) for s in (-1, 1)]
+
+    I = 2.6       # the rail on the inner side: everything that carries stays between the treads (user, Jan 1: "The struts run through the upper side of the treads. Lots of room underneath for structure")
+    def side(t):
+        C = JTC; band(t, X, C, .44, 46); W = [(y, h) for y, h, r in C]+[(-.85, .62), (.85, .62)]
+        for y, h, r in C: rim(t, X, y, h, r-.05, .3)
+        for y in (-.85, .85): rim(t, X, y, .62, .56, .26, 5)
+        rod = lambda *P: horn(t, P, (.26, .42), (.22, .34), 'steel', (1, 0, 0))
+        for q in (1, -1): rod((I, q*4.1, 1.75), (I, q*2.7, 1.0), (I, q*1.5, 1.2), (I, 0, 1.25)); horn(t, [(X, q*2.3, 2.85), (X, q*3.35, 2.95), (X, q*4.4, 2.78), (X, q*5.1, 2.1)], (.85, .08), (.85, .08), 'green'); horn(t, [(I, q*3.5, 1.45), (I-.06, q*3.45, 2.4), (I+.02, q*3.35, 2.85), (X-.1, q*3.35, 2.98)], (.2, .26), (.16, .2), 'steel', (0, 1, 0))
+        for y, h in W: t.rod((I-.16, y, h if h > 1 else .8), (X, y, h), .13, 'steel_e', 16)
+        und(t, I)
+    both(b, side)
+    if und == _keel: b.lathe([(2.35, 1.3, 'gun'), (2.42, 1.4, 'steel_e'), (2.62, 1.4, 'steel_e'), (2.66, 1.2, 'copper_e'), (2.76, 1.2, 'copper_e'), (2.8, 1.45, 'steel_e'), (3.1, 1.5, 'steel')], ax='z', c=(0, 0, 0), seg=40)
+    return b
+
+
+def _rock(t, I):       # one big rocker a side: a hub under the body, two arms down to the rail
+    t.rod((1.7, 0, 3.2), (1.7, 0, 2.3), .36, 'steel_e', 20); t.lathe([(1.0, .3, 'gun'), (1.1, .55, 'steel_e'), (2.3, .55, 'steel'), (2.45, .46, 'green'), (2.52, .15, 'gun')], ax='x', c=(0, 0, 2.3), seg=32)
+    for q in (1, -1): horn(t, [(2.0, q*.2, 2.3), (2.1, q*1.4, 2.25), (2.35, q*2.3, 1.85), (I, q*2.6, 1.1)], (.44, .62), (.28, .4), 'steel', (1, 0, 0)); joint_(t, (I, q*2.6, 1.1), .36, .3)
+    t.lathe([(0, .24, 'steel_e'), (1.2, .24, 'steel_e')], ax='x', c=(0, 0, 2.3), seg=20); pipe(t, [(1.0, .5, 3.1), (1.5, 1.2, 2.9), (1.9, 1.95, 2.6), (2.35, 2.9, 1.5)], .08)
+
+
+def _keel(t, I):       # a low chassis between the treads, two cross beams, the body on a turret ring in the middle
+    t.hull([(x, y, h) for y in (-2.7, 2.7) for x, h in ((0, 1.35), (.95, 1.35), (1.25, 1.7), (1.25, 2.1), (.9, 2.4), (0, 2.4))], 'steel', .1)
+    for q in (1, -1): horn(t, [(.9, q*1.9, 1.9), (1.8, q*1.9, 1.75), (I+.05, q*1.9, 1.15)], (.7, .55), (.5, .4), 'steel', (0, 1, 0)); joint_(t, (I, q*1.9, 1.15), .34, .32); t.box(.3, .95, q*2.72-.04, q*2.72+.04, 1.65, 2.1, 'green', .03)
+    pipe(t, [(1.0, 2.2, 2.2), (1.45, 1.9, 2.5), (1.6, 1.3, 2.75), (1.5, .9, 3.05)], .09)
+
+
+def _coil(t, I):       # four struts with springs from the corners of the body down to the rails, a cross bar between the rails at either end
+    for q in (1, -1):
+        P = V((1.25, q*.9, 2.95)); Q = V((I-.1, q*2.75, 1.15)); D = Q-P; u = D.normalized(); a = u.orthogonal().normalized(); c = u.cross(a); t.rod(tuple(P), tuple(P+D*.5), .3, 'steel_e', 20); t.rod(tuple(P+D*.42), tuple(Q), .17, 'steel_e', 16)
+        for f in (.3, .84): t.rod(tuple(P+D*f), tuple(P+D*(f+.05)), .44, 'green', 24)
+        pipe(t, [tuple(P+D*(.35+.49*k/60)+(a*math.cos(k*.733)+c*math.sin(k*.733))*.35) for k in range(61)], .075, 'copper', .05); joint_(t, tuple(P), .36, .34); joint_(t, tuple(Q), .34, .34)
+        horn(t, [(0, q*2.9, 1.75), (1.4, q*2.9, 1.6), (I, q*2.75, 1.05)], (.42, .34), (.34, .28), 'steel', (0, 1, 0))
+
+
+def jot_f(load): return jot_e(load, _rock)
+def jot_g(load): return jot_e(load, _keel)
+def jot_h(load): return jot_e(load, _coil)
+
+
+JTC = [(4.1, 1.75, .78), (2.6, .8, .74), (-2.6, .8, .74), (-4.1, 1.75, .78)]
 def jot_b(load):       # two equal halves joined at a hinge, each with its own pair of treads, a module and two claws: it bends through corners
     b = B(); z = 3.5
 
@@ -224,6 +310,13 @@ def jot_c(load):       # two treads and four swinging flippers at its corners th
         for q, a in ((1, 30), (-1, 24)): u = B(); tread(u, 0, [(3.5, 0, .5), (0, 0, .92)], .42, 20, [(1.25, -.28, .34), (2.3, -.2, .26)]); u.lathe([(.3, .8, 'steel_e'), (.5, .74, 'green'), (.62, .4, 'green_e'), (.66, .1, 'gun')], ax='x', c=(0, 0, 0), seg=32); T = Mx.Translation((3.95, q*3.3, 1.35)) @ Mx.Scale(q, 4, (0, 1, 0)) @ Mx.Rotation(a*D2R, 4, 'X'); bmesh.ops.transform(u.bm, matrix=T, verts=u.bm.verts); q < 0 and bmesh.ops.reverse_faces(u.bm, faces=u.bm.faces); t.add(u.bm); axle(t, 3.2, 3.7, q*3.3, 1.35, .5)
         horn(t, [(2.8, 3.9, 2.75), (2.8, 2.9, 3.05), (2.8, 0, 3.15), (2.8, -2.9, 3.05), (2.8, -3.9, 2.75)], (1.35, .16), (1.35, .16), 'green')
     both(b, side); return b
+
+
+# ==================== Salamander: 20 m/s, it keeps its wheels and gets the picked claws (user, Dec 30: "older bots need the new claw visuals") ====================
+def sll_a(load):
+    b = sal_c(load)
+    for s in (-1, 1): port(b, (s*.98, .95, 3.72), (s*.8, .2, .56), .62, s > 0, load)
+    return b
 
 
 FAMS = opt.get('fam', 'dwl').split(','); LOOKS = opt.get('looks', 'A,B,C').split(','); ITEMS = [f'{f}{l}{q}' for f in FAMS for q in LOOKS for l in opt.get('st', 'l')]

@@ -7,7 +7,7 @@ scn.world = W_st; ST.hide_render = False; scn.render.film_transparent = True; sc
 for k in ITEMS:
     for n, c in COLS.items(): c.hide_render = n != k
     PARTS[k]['root'].matrix_world = Mx.Scale(.1, 4); bpy.context.view_layer.update(); o = PARTS[k]['m']; vs = [o.matrix_world @ v.co for v in o.data.vertices]
-    for w, d in dict(f=(-.62, .9, .55), b=(.8, -.9, .5)).items():
+    for w, d in dict(f=(-.62, .9, .55), b=(.8, -.9, .5), **({'l': (-.4, .9, .1)} if opt.get('low') else {})).items():
         d = V(d).normalized(); q = (-d).to_track_quat('-Z', 'Y'); R = q.to_matrix().transposed(); p2 = [R @ v for v in vs]; mn = V([min(p[i] for p in p2) for i in range(3)]); mx = V([max(p[i] for p in p2) for i in range(3)])
         c = q @ ((mn+mx)/2); cd.ortho_scale = max(mx.x-mn.x, mx.y-mn.y)*1.06; cam.location = c+d*5; cam.rotation_euler = q.to_euler(); rend(f'{O_}/{k}_{w}.png')
 print('RES stills done')

@@ -34,13 +34,13 @@ function t3Span(A,p,q,L,s,w=1){const d=v3a(q,p,-1),l=Math.hypot(...d)||1e-6,y=v3
 // u: -1 gone behind its shutter, 0 sitting in its mount with what it holds, 1 out at the thing it takes; f: how far its fingers are open. Gives the place of the claw
 function t3Claw(A,m,u,f,p){const[P0,d,w,t0]=m,o=Math.hypot(d[0],d[1])||1,h=[d[0]/o,d[1]/o,0];
  if(u<-.47){const y=zhN([-d[0]*d[2],-d[1]*d[2],1-d[2]*d[2]]),M=t3F(A,P0,v3m(v3x(y,d),w),v3m(y,w),v3m(d,w));if(u<-.98){p('shut',M);return null}for(let k=0;k<6;k++)p('blade',txSpin(txSpin(txSpin(M,2,[0,0,0],(k*60+30)*PI/180),1,[.078,0,.005],-3*(u+1)),2,[0,0,0],-PI/6))}
- if(u<-.7)return null;const T=t0?[t0[0],t0[1],.36]:[P0[0]+h[0]*.45,P0[1]+h[1]*.45,.36],q=Math.max(0,u),e=q*q*(3-2*q),r=Math.hypot(...v3a(T,P0,-1)),S0=v3a(P0,d,.012*w+Math.min(0,u)*.44),C0=v3a(S0,d,r*.6),c=i=>(1-e)**2*S0[i]+2*e*(1-e)*C0[i]+e*e*T[i],E=[c(0),c(1),c(2)];
+ if(u<-.7)return null;const T=t0?[t0[0],t0[1],t0[2]??.36]:[P0[0]+h[0]*.45,P0[1]+h[1]*.45,.36],q=Math.max(0,u),e=q*q*(3-2*q),r=Math.hypot(...v3a(T,P0,-1)),S0=v3a(P0,d,.012*w+Math.min(0,u)*.44),C0=v3a(S0,d,r*.6),c=i=>(1-e)**2*S0[i]+2*e*(1-e)*C0[i]+e*e*T[i],E=[c(0),c(1),c(2)];
  const z=zhN([-d[0]*(1-e),-d[1]*(1-e),-d[2]*(1-e)+e]),y=zhN(v3a(h,z,-v3d(h,z))),s=.94*w,W=t3F(A,E,v3m(v3x(y,z),s),v3m(y,s),v3m(z,s));
  if(e>.02){const a=v3a(P0,d,-.03),R=Math.hypot(...v3a(E,P0,-1)),b=v3a(P0,d,R*.55),g=v3a(E,z,R*.5),N=R>.3?8:4;let l=a;for(let i=1;i<=N;i++){const t=i/N,n=1-t,k=[0,1,2].map(j=>n*n*n*a[j]+3*n*n*t*b[j]+3*n*t*t*g[j]+t*t*t*E[j]);p('hose',t3Span(A,l,k,.2,Math.abs(h[0])<.7?[1,0,0]:[0,1,0],w));l=k}}
  if(txOK('imp')){const G=B=>txPut(IMK.iclaw,B,1,p.g,p.hit,2);G(W);for(let i=0;i<3;i++)txPut(IMK.ifing,txSpin(txAdd(txSpin(W,2,[0,0,0],PI/3+i*PI*2/3),IM.H),0,[0,0,0],f),1,p.g,p.hit,2)}return W}
 // all claws of a body at O, the first of them number i0. st: {n: how many hold something, go: one is at work, dt, sh: all shut (a drone on the stocks)}
-function t3Claws(d,O,mt,i0,st,p){mt.forEach((m,j)=>{const i=i0+j,full=i<st.n,act=st.go&&(i===st.n||i===st.n-1),U=d._cu,F=d._cf;if(st.far){if(full)cwLoad(t3F(O,v3a(m[0],m[1],.2),[1,0,0],[0,1,0],[0,0,1]),d.ld,[0,0,0]);return}
-  const to=(L,v,k)=>{const o=L[i]??v;L[i]=o+Math.max(-k,Math.min(k,v-o))};to(U,act?1:full?0:-1,st.dt*5);to(F,full&&!act?0:act?.35:-.3,st.dt*3);const C=t3Claw(O,m,U[i],F[i],p);if(full&&C)cwLoad(C,d.ld,[0,0,-.172])})}
+function t3Claws(d,O,mt,i0,st,p){const tw=d._tow&&!st.far?cwTowAt(d,O,mt,i0):null;mt.forEach((m,j)=>{const i=i0+j,tow=tw&&tw[0]===j,full=i<st.n&&!tow,act=tow||st.go&&(i===st.n||i===st.n-1),U=d._cu,F=d._cf;if(st.far){if(full)cwLoad(t3F(O,v3a(m[0],m[1],.2),[1,0,0],[0,1,0],[0,0,1]),d.ld,[0,0,0]);return}
+  const to=(L,v,k)=>{const o=L[i]??v;L[i]=o+Math.max(-k,Math.min(k,v-o))};to(U,act?1:full?0:-1,st.dt*5);to(F,tow?.05:full&&!act?0:act?.35:-.3,st.dt*3);const C=t3Claw(O,tow?[m[0],m[1],m[2],tw[1]]:m,U[i],F[i],p);if(full&&C)cwLoad(C,d.ld,[0,0,-.172])})}
 // ---------- treads and legs ----------
 // the links of both treads on one side, rolled s metres
 function t3Tread(A,x,s,p){const L=T3_TR,N=L.length,a=(((-s/.0519)%N)+N)%N,j=Math.floor(a),f=a-j,P=i=>L[((i%N)+N)%N];for(let i=0;i<N;i++){const q=P(i+j),r=P(i+j+1),u=P(i+j-1),v=P(i+j+2),y=q[0]+(r[0]-q[0])*f,z=q[1]+(r[1]-q[1])*f,g=Math.atan2(-((r[1]-u[1])*(1-f)+(v[1]-q[1])*f),-((r[0]-u[0])*(1-f)+(v[0]-q[0])*f));

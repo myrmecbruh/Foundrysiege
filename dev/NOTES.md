@@ -1535,6 +1535,13 @@ Picked by the user from old, current and touch-up side by side. models/welder/sc
 - "Defenders at crash sites are invisible" was NOT reproduced: guards at the Hammer drew at every Threat and after loading. foeAdd now draws a drop for any enemy whose body is missing.
 - Tier goals count only what belts bring to the HQ, on purpose since the parts rework; the goal line now says so.
 
+## v3.60: the speed ladder: legs and treads
+- [gospel] (user, Dec 28 and Jan 1): 10 m/s drones walk, 15 m/s run on treads, 20 and up on wheels; the looks (Dwarf on two legs, Pig on two shoes swung by cranks, Imp on two three-cornered treads, Journeyman light like a Mars rover), and claws behind shutters for the older drones too. [slop]: all movement.
+- js/99-ladder.js draws rover, imp, pig, journ and salam (LGT: mounts, feet or treads of each). lgFeet: two feet planted in the world, prints and dust where they come down (TK_K foot:1); lgLeg the Dwarf's three links; lgShoe the Pig's discs, rods and shoe; lgTail: the Imp carries what it holds over its head, empty the tail is in. Claws are t3Claws (99-tier3.js); a mount's 4th entry is where it reaches: right, forward, up.
+- Gone: js/99-crew-data.js, tx/rover_*, cwPut, cwPutImp, t2Draw. 99-imp-data.js stays for the claw of all drones, 99-tier2-data.js for the Salamander's wheels.
+- Decks moved (BK_AT), springs (RIDE) and tracks (TK_K) follow the new bodies.
+- Tests: dev/ladder-test.js; pictures: dev/ladder-shots.js out [kinds] [walk [m/s]].
+
 ## v3.53: six tier 3 drones
 - Porter, Ram, Mule, Golem, Pilot, Overseer, built in the Droneworks from tier 3 on (DWK.tier, wkLock). [gospel] (user, Dec 28): the looks, the Golem as a crab, the speeds, claws on tentacles behind shutters. Health, claws, recipes and the rest accepted "for playtesting". [slop]: tier lock, turning, all movement. The Tinker is missing: it waits for its legs (`tnl` on the picker).
 - js/99-tier3.js: kinds, T3 (wheels, mounts, lamp of each), t3Claw (one claw; d._cu per mount: -1 shut, 0 holding at its mount, 1 out), t3Feet (the Golem's six feet: planted in the world, two groups of three, they make their own prints and dust, TK_K.golem.foot), t3Tread, the Mule's three carts (d._bd is the bend). Data and pictures come after the start (txLateJs); always ask txOK.
@@ -1569,7 +1576,15 @@ Picked by the user from old, current and touch-up side by side. models/welder/sc
 - Levels: evAmt, evLv, evMean in js/85-evolve.js; in the raid messages and the Rangefinder. Packs are left out of the messages on purpose.
 - To try numbers: node dev/evolve-lab.js . gun 24 6 30 "EV.kill=1".
 
-## v3.60: what the Tide values
+## v3.60: drone wrecks
+- User (Dec 31): "What happens when drones die? I think i want them to be fixable wrecks like frames"; card (Jan 1): "Tow it home first: another drone drags the wreck to the Anvil, where it is repaired for half its parts. Slower, but you never go out yourself." Everything else is [slop] and listed at the top of js/99-drone-wrecks.js.
+- CW.W is the list of wrecks. A dead drone goes there from cwStep through cwWreck (99-crew.js). Job 'tow' (wkTow) in cwJob; d._tow = the wreck on its hose, cwT then gives the pace of its team: P/(P+W) by size (wkSize, the blocks of the decks), [gospel] (user, Jan 1): "speed should be affected by relative size (slot size?) and several can team up if available". w.by leads, w.hs help (wkHelp, wkSide), three at most. wkPull lets the wreck follow the crumbs of its tower's way. wkMend repairs beside the HQ.
+- Drawing: a wreck is drawn by its kind's own CW_DR as a drone without charge; while that runs, txPut is swapped for one that puts soot on everything (lampS 10 and up, the shader's damage). cwRide tilts it. A NEW KIND needs nothing, except by (and cart) in its table, for the length of the hose.
+- The claw that pulls: cwTowAt picks the mount that looks most at the wreck; t3Claws and lgTail send that one there.
+- Saved as SV_W.cww; co-op NT_W.cww (wkNet): while towed only the place where it began is sent, the guest drags it along itself.
+- Test: node dev/drone-wrecks-test.js . [picture prefix] [kinds]
+
+## v3.61: what the Tide values
 - [gospel] (card, Jan 1): the user's ranking, Anvil 100, drones 50, buildings 25, you 10, closeness 20; five rows in balance/enemy_rules.csv, in the code EVW as multiples of a building. Assists (15) wait for the radar ping. An end counts as 25 damage more for a building, 50 for a drone [slop].
 - Enemies still only hurt drones they touch; none goes looking for them yet.
 - Retreating [gospel] (card, Jan 1): gene 22, flee; js/99-flee.js, its header explains it. Row "Retreating" in the traits sheet. It walks back along its own marks, so walls built since may shut the way: then it fights on. Test: node dev/flee-test.js .

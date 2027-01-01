@@ -3,11 +3,11 @@
 // Not a physics engine: six springs a drone (heave, pitch, roll, and two for what hangs in the claws), only for the ones near enough to see it. Looks only: nothing here moves the drone, is saved or goes over the net.
 // The wheels stay where the ground is (A), the body, arms, load and modules move on them (what cwRide returns).
 // A NEW KIND needs a line here: f how fast it rocks (times a second: heavy = slow), z how soon it settles (0 never, 1 at once), pu nose up when it pulls away, pd nose down when it brakes, r lean in turns (radians), b how rough it rides, c height of its middle, w half its track, l half its wheelbase
-const RIDE={rover:{f:2.1,z:.24,pu:.1,pd:.13,r:.09,b:1,c:.3,w:.48,l:.47},
- imp:{f:2.7,z:.17,pu:.05,pd:.34,r:.13,b:1.25,c:.23,w:.22,l:.2}, // on two wheels: its tail comes up when it brakes
+const RIDE={rover:{f:2,z:.3,pu:.05,pd:.12,r:.07,b:.35,c:.6,w:.33,l:.3}/* on two legs, it leans into its run: 99-ladder.js */,
+ imp:{f:2.7,z:.17,pu:.09,pd:.14,r:.1,b:1.1,c:.2,w:.25,l:.2},
  salam:{f:1.9,z:.2,pu:.13,pd:.11,r:.14,b:1.1,c:.28,w:.3,l:.5},
- journ:{f:1.7,z:.27,pu:.06,pd:.08,r:.05,b:.65,c:.2,w:.28,l:.32},
- pig:{f:1.15,z:.3,pu:.06,pd:.075,r:.035,b:.6,c:.25,w:.36,l:.35},
+ journ:{f:1.6,z:.2,pu:.08,pd:.1,r:.07,b:.7,c:.35,w:.33,l:.32},
+ pig:{f:1.15,z:.3,pu:.06,pd:.075,r:.035,b:.35,c:.45,w:.37,l:.4},
  porter:{f:2,z:.22,pu:.1,pd:.11,r:.1,b:1,c:.35,w:.34,l:.42},
  ram:{f:1.05,z:.32,pu:.045,pd:.06,r:.03,b:.5,c:.4,w:.36,l:.55},
  mule:{f:2.3,z:.2,pu:.06,pd:.08,r:.1,b:.9,c:.35,w:.28,l:.3}, // each of its carts

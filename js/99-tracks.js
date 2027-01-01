@@ -8,11 +8,11 @@
 // ---- tracks ----
 // Strips are in place 3 of tx/fx_prints.webp (prints3.py): row 0 tyre, 1 tread, 2 and 3 cloth. A piece of tyre or tread grows with the wheel until the strip is used up or the wheel turns off.
 // at: [right, ahead] of what leaves a track, metres, w half the strip's width (the tyre is .6 of it, the tread .67), L metres one strip covers; k how deep, life seconds, q 0..1 weight for dust and clods, wr wear per metre
-const TK_K={rover:{at:[[.485,-.47],[-.485,-.47]],w:.133,L:1.058,k:.85,life:75,q:.2,wr:5},
- imp:{at:[[.225,.01],[-.225,.01]],w:.07,L:.97,k:.6,life:50,q:.08,wr:3},
+const TK_K={rover:{at:[],foot:1,wr:3}/* feet: lgFeet (99-ladder.js) makes the prints and the dust */,
+ imp:{at:[[.25,-.2],[-.25,-.2]],w:.082,L:.66,k:.7,life:60,q:.1,wr:3,row:1},
  salam:{at:[[0,.66,.083,.82],[.295,-.3],[-.295,-.3]],w:.158,L:.96,k:.8,life:75,q:.24,wr:5},
- journ:{at:[[.275,-.32],[-.275,-.32]],w:.092,L:.667,k:.9,life:80,q:.26,wr:7},
- pig:{at:[[.355,-.35],[-.355,-.35]],w:.149,L:1.196,k:1,life:130,q:.5,wr:10,row:1},
+ journ:{at:[[.33,-.27],[-.33,-.27]],w:.066,L:.45,k:.85,life:80,q:.24,wr:6,row:1},
+ pig:{at:[],foot:1,wr:8},
  porter:{at:[[.335,-.41],[-.335,-.41]],w:.12,L:.96,k:.9,life:85,q:.3,wr:6},
  ram:{at:[[.355,-.6],[-.355,-.6]],w:.149,L:1.196,k:1.1,life:140,q:.6,wr:12,row:1},
  mule:{at:[[.275,-.645],[-.275,-.645]],w:.06,L:.48,k:.7,life:60,q:.16,wr:4},

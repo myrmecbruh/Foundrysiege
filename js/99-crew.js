@@ -132,14 +132,14 @@ function cwRoll(d,dt){const p=d._p;if(!p)return false;let i=d._i||0;const at=k=>
  d._cl=last&&D<1.7?(d._cl||0)+dt:0;
  if(D<(last?.25:.7)||d._cl>1.5&&d.l===p[t][2]){d._cl=0;if(last){d.v=0;d._i=t;return true}d._i=t+1;d._to=t+1;return false}
  const w=Math.atan2(dz,dx),a=Math.atan2(Math.sin(w-d.h),Math.cos(w-d.h)),tr=Math.max(-cwT(d).turn*dt,Math.min(cwT(d).turn*dt,a*7*dt));d.h+=tr;d._tr=tr/dt;
- const over=!d.l&&LG.get(Math.floor(d.z)*LW+Math.floor(d.x))?.6:1,vm=cwT(d).v,up=vm*vm/2/CW_UP,dn=vm*vm/2/CW_DN;
+ const over=!d.l&&LG.get(Math.floor(d.z)*LW+Math.floor(d.x))?.6:1,vm=cwT(d).v,lo=d._tow?vm*.8:0/* a crawl needs no run-up */,up=Math.max(lo,vm*vm/2/CW_UP),dn=Math.max(lo,vm*vm/2/CW_DN);
  // as fast as it may be here to stop at the end, and to be slow enough for the turn at the next corner
  let lim;if(last)lim=.25+Math.sqrt(1.8*dn*Math.max(0,D-.2));else{const[u,v]=at(t+1),q=Math.atan2(v-Z,u-X)-w,c=Math.abs(Math.tan(Math.atan2(Math.sin(q),Math.cos(q))/2)),vc=c<.05?1e3:Math.max(1.2,cwT(d).turn*.9/c);lim=Math.sqrt(vc*vc+1.8*dn*Math.max(0,D-.7));
   let r=D;for(let k=t+1;k<p.length&&r<8;k++)r+=Math.hypot(p[k][0]-p[k-1][0],p[k][1]-p[k-1][1])*S;if(r<8)lim=Math.min(lim,.25+Math.sqrt(1.8*dn*r))}
  const want=Math.min(lim,(d.e>0?vm:0)*over)*Math.max(0,Math.cos(a))**3;d.v=(d.v||0)+Math.max(-dn*dt,Math.min(up*dt,want-(d.v||0)));
  let nx=d.x+Math.cos(d.h)*d.v*dt,nz=d.z+Math.sin(d.h)*d.v*dt;
  // two of them give way to the right
- for(const o of CW.L)if(o!==d&&o.l===d.l){const u=o.x-nx,v=o.z-nz,q=Math.hypot(u,v);if(q<1.5&&q>.01){const f=(1.5-q)*1.6*dt;const ax=nx-u/q*f+Math.sin(d.h)*-f,az=nz-v/q*f+Math.cos(d.h)*f;if(cwOn(d.l,Math.floor(ax/S),Math.floor(az/S))){nx=ax;nz=az}}}
+ for(const o of CW.L)if(o!==d&&o.l===d.l&&!(d._tow&&o._tow===d._tow)){const u=o.x-nx,v=o.z-nz,q=Math.hypot(u,v);if(q<1.5&&q>.01){const f=(1.5-q)*1.6*dt;const ax=nx-u/q*f+Math.sin(d.h)*-f,az=nz-v/q*f+Math.cos(d.h)*f;if(cwOn(d.l,Math.floor(ax/S),Math.floor(az/S))){nx=ax;nz=az}}}
  d.x=nx;d.z=nz;return false}
 const cwStop=d=>{d.v=0;d._tr=0;d._p=null;d._gk=null};
 const cwDrop=(d,x=d.x,z=d.z)=>{if(d.ld){cwHeap(x,z,d.l,{[d.ld.k]:d.ld.n});d.ld=null}};
@@ -222,13 +222,14 @@ function cwOutRoll(t,cam){if(CW_OFF||!CW.L.length)return;if(!CW.roll){const s=ca
  for(const{d,at,w}of CW.roll){let m=(t-at)*4.2;if(m<=0)continue;d._away=0;let i=0,l=0;while(i<w.length-1&&m>(l=Math.hypot(w[i+1][0]-w[i][0],w[i+1][1]-w[i][1]))){m-=l;i++}const a=w[Math.min(i,w.length-2)],b=w[Math.min(i+1,w.length-1)],k=i>=w.length-1?1:m/l;
   d.x=a[0]+(b[0]-a[0])*k;d.z=a[1]+(b[1]-a[1])*k;const h=Math.atan2(b[1]-a[1],b[0]-a[0]),q=Math.atan2(Math.sin(h-d.h),Math.cos(h-d.h));d.h=t===Infinity||!(d._out)?h:d.h+q*.18;d._out=1;d.v=k<1?4.2:0;d._idle=k<1?0:1}
  if(t===Infinity){for(const{d}of CW.roll){d._away=d._out=0;d.v=0}CW.roll=null}}
+let cwWreck=d=>false,cwTowAt=(d,O,mt,i0)=>null,wkNet=null; // what is left of one, and how it is towed home: 99-drone-wrecks.js
 let cwHurt=(d,a)=>{d.hp-=a;d.hit=.15}; // armour on its back: 99-backs-frame.js
 function cwStep(dt){CW.t-=dt;cwAsk-=1;if(CW.t<=0){CW.t=.4;CW.pw=pwSources();cwScan();cwTell();for(const b of blds)if(b.st)for(const k in CWT)if(b.st[k]>=1)cwOut(b,k);for(const d of CW.L){const q=mpCell(d.x/S,d.z/S);if(d._mc!==q&&d.e>0){d._mc=q;mpShow(d.x/S,d.z/S,cwT(d).eye/S)}}}
  for(const k in CWT)if(inv[k]>0){inv[k]--;const r=CWT[k].rec.in;if(CW.L.length>=CW.max){for(const i in r)inv[i]=(inv[i]||0)+r[i];cwFull()}else{const s=cwDoor(CW.nid),d=cwNew((s[0]+.5)*S,(s[1]+.5)*S,k);toast(cwNm(d)+' is ready');snd('c_frame',{at:[d.x,.6,d.z]})}}
  if(!CW.L.length){CW.ft+=dt;if(CW.ft>CW.free){CW.ft=0;const s=cwDoor(),d=cwNew((s[0]+.5)*S,(s[1]+.5)*S,'imp');toast('The HQ has put together a new Imp for you: '+cwNm(d))}}
  for(const d of CW.L.slice()){cwOne(d,dt);
   for(const e of enemies)if(!e.dead&&!EN[e.t].fly&&!d.l&&Math.hypot(e.x*S-d.x,e.y*S-d.z)<1.5+EN[e.t].r){const a=EN[e.t].dmg/EN[e.t].rate*dt,h=d.hp;cwHurt(d,a);evDrone(e,d,a,h)}
-  if(d.hp<=0){cwDrop(d);CW.L.splice(CW.L.indexOf(d),1);d.dead=true;burst(d.x/S,d.z/S,STH*d.l+.6,16,'blast',5);toast(cwNm(d)+' was destroyed'+(CW.L.length?'':'. The HQ builds a new one, it takes a moment'),1)}}
+  if(d.hp<=0){cwDrop(d);CW.L.splice(CW.L.indexOf(d),1);d.dead=true;burst(d.x/S,d.z/S,STH*d.l+.6,16,'blast',5);cwWreck(d)||toast(cwNm(d)+' was destroyed'+(CW.L.length?'':'. The HQ builds a new one, it takes a moment'),1)}}
  cwPick()}
 // you pick up a heap you stand on, as far as it fits
 function cwPick(){if(!(P.dead>0)){bpFar();for(const h of CW.P.slice()){if(Math.hypot(h.x-P.x,h.z-P.z)>1.3||bpLeft(h)||Math.abs(P.y-STH*h.l)>2)continue;let g=0;for(const k in h.it){const m=packAdd(k,h.it[k]);g+=m;h.it[k]-=m;if(!h.it[k])delete h.it[k]}if(g)snd('p_item',{rate:.8});if(!Object.keys(h.it).length)CW.P.splice(CW.P.indexOf(h),1)}}}
@@ -270,37 +271,14 @@ if(!CW_OFF){const _d=actDown;actDown=function(){if(CW.pick&&started&&!over&&!(P.
  $('info').addEventListener('click',e=>{const bt=e.target.closest('button'),d=infoB;if(!bt||!d||d.t!=='crew')return;const a=bt.dataset.a;if(a==='cwwork')cwSet(d,null);else if(a==='cwfol')cwSet(d,{m:'fol'});else if(a==='cwk')cwSet(d,{...d.ord,k:bt.dataset.k});else if(a==='cwgo'||a==='cwroute'){setTool('gun');CW.pick={d,m:a==='cwgo'?'go':'a'};sel=null;cwPickHint()}lastInfo='';if(sel)renderInfo()});
  const _x=clickExtra;clickExtra=function(b){const s=b!==hq&&isGhost(b)?cwState(b):'';return(s?`<div style="color:#cfe8a0">${s}</div>`:'')+_x(b)};
  const _rot=rotBld;rotBld=function(b){if(b&&b.t==='crew')return;_rot(b)}}
-// ---------- looks: 99-crew-data.js, tx/rover_* (models/drone, rover.py) ----------
-const RVK={},RV={x:.36,y:.16,z:.4,L:Math.hypot(.31,.16),a:Math.atan2(-.16,.31),w:.245,o:.125};try{if(gl&&TXR.P)setInit('rover',RVM,RVB64,RVK,'rover')}catch(e){console.error('rover model off:',e)}
+// ---------- looks: 99-ladder.js draws the Dwarf and the Imp, 99-tier3.js the big ones. The claw of them all: 99-imp-data.js, tx/imp_* (models/drone, imp_game.py) ----------
 const IMK={};try{if(gl&&TXR.P)setInit('imp',IMM,IMB64,IMK,'imp')}catch(e){console.error('imp model off:',e)}
-// A: right, forward, up, where it stands, at true height. hs: how far the ground under each wheel (right front, left front, right back, left back) is above that. rs, rl: turn of the wheels right and left
-function cwPut(A,hs,rs,rl,hit,far,g){if(!txOK('rover'))return;const f=far?'f':'',p=(k,B)=>txPut(RVK[k+f],B,1,g,hit,2);p('rbody',A);
- for(let i=0;i<4;i++){const s=i%2?-1:1,fr=i<2,m=fr===(s>0)?'rarm':'rarmb',B=txSpin(txAdd(A,[s*RV.x,(fr?1:-1)*RV.y,RV.z]),2,[0,0,0],s<0?PI:0),d=Math.max(-.95,Math.min(.75,(RV.w+hs[i]-RV.z)/RV.L)),t=Math.asin(d)-RV.a,q=m==='rarm'?1:-1,C=txSpin(B,0,[0,0,0],t*q);p(m,C);
-  p('rwheel',txSpin(txAdd(C,[RV.o,.31*q,-.16]),0,[0,0,0],-t*q-(s>0?rs:-rl)))}}
-// the Imp, by imp_game.py: the wheels' middle, the joints of the tail and the claw's wrist, in metres. rs, rl as above; u 0 the tail as built, 1 stretched to the ground in front; f how far the fingers are out (radians)
-const IM={x:.225,y:.01,z:.23,w:.225,sk:.33,J:[[0,-.15,.51],[0,-.085,.19],[0,.225,.135],[0,.27,-.075]],W:[0,.035,-.085],H:[0,.055,-.035]};
-function cwPutImp(A,rs,rl,u,f,hit,far,g,O=A,sw){if(!txOK('imp'))return null;const p=(k,B)=>txPut(IMK[k],B,1,g,hit,2);for(const s of[1,-1])p(far?'iwheelf':'iwheel',txSpin(txSpin(txAdd(A,[s*IM.x,IM.y,IM.z]),2,[0,0,0],s<0?PI:0),0,[0,0,0],s>0?-rs:rl));
- let B=O;const t=[-1.29,.576,.2,.514];if(far)p('ifar',O);else p('ibody',O);for(let i=0;i<4;i++){B=txSpin(txAdd(B,IM.J[i]),0,[0,0,0],t[i]*u);if(!far&&i<3)p('iarm'+(i+1),B)}
- let C=txAdd(B,IM.W);if(sw)C=txSpin(txSpin(C,0,[0,0,0],sw[0]),1,[0,0,0],sw[1]);if(!far){p('iclaw',C);for(let i=0;i<3;i++)p('ifing',txSpin(txAdd(txSpin(C,2,[0,0,0],PI/3+i*PI*2/3),IM.H),0,[0,0,0],f))}return C}
-// what it holds: on the Dwarf's bed in front or in the Imp's claw (at), the way belts show it
+const IM={H:[0,.055,-.035]}; // a finger's hinge in the claw
+// what it holds, in a claw (at), the way belts show it
 function cwLoad(A,ld,at){const k=ld.k;{const B=txAdd(A,at);if(ITK[k]&&txOK(ITK[k].slice(0,-1))){const s=.075;for(let j=0;j<9;j++)B[j]*=s;txPut(ITK[k],B,1,k==='cell'?.1:1,0,0);const Q=TXR.q[ITK[k]],o=(Q.n-1)*20;Q.a[o+13]-=gY(B[9],B[11])}else if(k==='lm'){if(FOE.ok&&FOE.K.lm)foeAdd('lm',B[9],B[10]-gY(B[9],B[11]),B[11],0,1,0,0,0,0,-.17)}else item3(k,B[9],B[11],B[10]-gY(B[9],B[11]),.2)}}
-// the Imp stands on two wheels and the little one at its tail
-function cwDrawImp(d,D,k){const c=Math.cos(d.h),s=Math.sin(d.h),R0=[-s,c],h=(a,b)=>{const x=d.x+c*b+R0[0]*a,z=d.z+s*b+R0[1]*a;return gY(x,z)+cwH(d,x,z)},r=h(IM.x,0),l=h(-IM.x,0),m=(r+l)/2,e=k*(1.5+(d.v||0)/6),to=(q,v)=>d[q]=(d[q]||0)+(v-(d[q]||0))*Math.min(1,e);
- d._y=d._y===undefined||Math.abs(d._y-m)>1.5?m:d._y+(m-d._y)*Math.min(1,e);to('_pi',Math.max(-.7,Math.min(.7,(m-h(0,-IM.sk))/IM.sk)));to('_ro',Math.max(-.7,Math.min(.7,(r-l)/2/IM.x)));
- const F=zhN([c,d._pi,s]),U=zhN([-c*d._pi-R0[0]*d._ro,1,-s*d._pi-R0[1]*d._ro]),X=zhN([F[1]*U[2]-F[2]*U[1],F[2]*U[0]-F[0]*U[2],F[0]*U[1]-F[1]*U[0]]),A=[...X,...F,...U,d.x,d._y,d.z];
- if(!paused){const w=(d.v||0)/IM.w/60,u=(d._tr||0)*IM.x/IM.w/60;d._rs=((d._rs||0)+w-u)%6.2832;d._rl=((d._rl||0)+w+u)%6.2832;const go=!d.ld&&d._ld>0,rc=go||time<(d._rch||0);to('_u',rc?1:0);to('_f',go?.35:d.ld?0:rc?.3:-.3)}
- const C=cwPutImp(A,d._rs||0,d._rl||0,d._u||0,d._f||0,d.hit>0?.55:0,D>30,d.e>0?1:.05,cwRide(d,A,D),d._q&&D<30?d._q.sw:0);if(d.ld&&C)cwLoad(C,d.ld,[0,0,-.172]);if(!d.l&&!cwRamp(0,...cwTile(d)))mkShade('imp',d.x,d.z,d.h,1);
- if(D<50&&d.e>0)dlHold([d.x+c*1.6,d._y+.35,d.z+s*1.6],3.2,[1,.88,.62],.3);}
-const CW_DR={imp:cwDrawImp};       // kinds with their own way of drawing (d, distance, share of a step)
+const CW_DR={};       // how each kind is drawn: (d, distance, share of a step)
 const cwGoing=(d,D)=>{if(d.ord&&d.ord.m==='go'&&d._gt!==d.ord&&D<90)markRing(d.ord.x,d.ord.z,1.4,[.6,.9,.3])};
-function cwDraw(T){for(const d of CW.L){if(d._away)continue;const k=paused?0:Math.min(1,.2+(d.v||0)/40);const D=Math.hypot(d.x-P.x,d.z-P.z);if(D>190)continue;cwGoing(d,D);if(CW_DR[d.k]){CW_DR[d.k](d,D,k);continue}const c=Math.cos(d.h),s=Math.sin(d.h),R0=[-s,c],hw=[[1,1],[-1,1],[1,-1],[-1,-1]].map(([a,b])=>{const x=d.x+c*b*.47+R0[0]*a*.485,z=d.z+s*b*.47+R0[1]*a*.485;return gY(x,z)+cwH(d,x,z)});
-  const mean=(hw[0]+hw[1]+hw[2]+hw[3])/4,pi=(hw[0]+hw[1]-hw[2]-hw[3])/2/.94,ro=(hw[0]+hw[2]-hw[1]-hw[3])/2/.97;d._y=d._y===undefined||Math.abs(d._y-mean)>1.5?mean:d._y+(mean-d._y)*k;d._pi=(d._pi||0)+(pi*.75-(d._pi||0))*k;d._ro=(d._ro||0)+(ro*.75-(d._ro||0))*k;
-  const F=zhN([c,d._pi,s]),U0=zhN([-c*d._pi-R0[0]*d._ro,1,-s*d._pi-R0[1]*d._ro]),R=[U0[1]*F[2]-U0[2]*F[1],U0[2]*F[0]-U0[0]*F[2],U0[0]*F[1]-U0[1]*F[0]].map(v=>-v),q=R[0]*R0[0]+R[2]*R0[1]<0?-1:1,X=zhN(R.map(v=>v*q)),A0=[...X,...F,...U0,d.x,d._y,d.z],A=cwRide(d,A0,D);
-  // the wheels stay on the ground, whatever the body does
-  const hs=[[1,1],[-1,1],[1,-1],[-1,-1]].map(([a,b],i)=>hw[i]-A[10]-(A[4]*b*.47+A[1]*a*.485));d._hs=(d._hs||hs).map((v,i)=>v+(hs[i]-v)*Math.min(1,k*2.5));
-  if(!paused){const w=(d.v||0)/RV.w/60,u=(d._tr||0)*.485/RV.w/60;d._rs=((d._rs||0)+w-u)%6.2832;d._rl=((d._rl||0)+w+u)%6.2832}
-  cwPut(A,d._hs,d._rs||0,d._rl||0,d.hit>0?.55:0,D>38,d.e>0?1:.05);bkDraw(d,A,d.hit>0?.55:0,d.e>0?1:.05);if(d.ld)cwLoad(A,d.ld,[0,.39,.6]);if(!d.l&&!cwRamp(0,...cwTile(d)))mkShade('rover',d.x,d.z,d.h,1);
-  if(D<50&&d.e>0)dlHold([d.x+c*2.3,d._y+.45,d.z+s*2.3],4.5,[1,.88,.62],.4);}
+function cwDraw(T){for(const d of CW.L){if(d._away)continue;const k=paused?0:Math.min(1,.2+(d.v||0)/40);const D=Math.hypot(d.x-P.x,d.z-P.z);if(D>190)continue;cwGoing(d,D);if(CW_DR[d.k])CW_DR[d.k](d,D,k)}
  for(const h of CW.P){if(Math.hypot(h.x-P.x,h.z-P.z)>90)continue;let i=0;for(const k in h.it)for(let n=Math.min(4,Math.ceil(h.it[k]/6));n>0&&i<14;n--,i++){const a=i*2.4,r=.16*Math.sqrt(i)*1.6;item3(k,h.x+Math.cos(a)*r,h.z+Math.sin(a)*r,STH*h.l+.03+(i%3===2?.12:0),(i*.37)%1)}}}
 MK_SH.rover=[1.6,.8];MK_SH.imp=[1.6,.8];
 if(!CW_OFF){const _z=zhDraw;zhDraw=function(T){_z(T);cwDraw(T)};

@@ -1,4 +1,4 @@
-// ---------- retreating (v3.60) [gospel, Jan 1: badly hurt enemies can evolve retreating, found by chance and paid with Threat; one that gets home gives its Threat back, and survivors teach their fabricator more than the dead do] ----------
+// ---------- retreating (v3.61) [gospel, Jan 1: badly hurt enemies can evolve retreating, found by chance and paid with Threat; one that gets home gives its Threat back, and survivors teach their fabricator more than the dead do] ----------
 // How it goes is Claude's [slop]. The gene is called flee (88-grow.js, always the last), its price is the row Retreating in the traits sheet.
 // A raider with it turns back once its health is under FLE.at[0] + FLE.at[1] x gene, by the way it came: e.tk = a mark every FLE.gap tiles since birth, so it needs no map of its own. Flyers go straight. Nothing stops you shooting it in the back.
 // e.bk: 1 on the way home, 2 = the way is shut or there is no home, so it fights on to the end.
