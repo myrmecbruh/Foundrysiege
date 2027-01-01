@@ -96,10 +96,16 @@ def d_body():
     return collar(b, 2.35, DT, .5)
 
 
+def warn(r=1.5):      # "add warning triangle on cage" [gospel] (user, Jan 1): yellow plate, black rim and mark, round corners; apex +y, faces +z
+    def tri(q, z0, z1, m, bev): return [(q*1.0*C_(a)+q*.2*C_(a+d), q*1.0*S1(a)+q*.2*S1(a+d), z) for a in (math.pi/2, math.pi*7/6, math.pi*11/6) for d in (-1.05, -.5, 0, .5, 1.05) for z in (z0, z1)], m, bev
+    b = B(); b.hull(*tri(r, 0, .24, 'ink', .05)); b.hull(*tri(r*.76, .1, .3, 'yel', .03)); [b.box(x-.2, x+.2, -.5, .1, -.5, .05, 'steel', .06) for x in (-.72, .72)]     # two clamps hold it on the bars
+    b.hull([(x, y, z) for x, y in ((-.17*r, .56*r), (.17*r, .56*r), (-.07*r, -.14*r), (.07*r, -.14*r)) for z in (.2, .37)], 'ink', .03); b.hull([(x*r, y*r, z) for x, y in ((0, -.22), (.12, -.34), (0, -.46), (-.12, -.34)) for z in (.2, .37)], 'ink', .03); return b
+
+
 def d_cage():      # A's cage, grown to fit B's button; hinge at 0
     b = a_cage()
     for v in b.bm.verts: v.co.x *= 1.3; v.co.y *= 1.3; v.co.z *= 1.06
-    return b
+    e = 47*D2R; return put(b, warn(), T_((0, -3.575-3.2*C_(e), .74+2.5*S1(e))) @ RX(47) @ RZ(180))
 
 
 # ---------- C: armoured bud, six petals fold down and the button rises ----------
