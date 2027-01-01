@@ -25,6 +25,7 @@ Hunting you,0.14,,,,,,,,24,
 Dodging,0.4,,,,,,,,,Sidesteps shots; lightning always hits
 Climbing,0.35,,,,,,,,,Goes over walls and cliffs; the higher the slower
 Retreating,0.3,,,,,,,,,Turns back when badly hurt; home again it returns its Threat and reports
+Healing,0.35,,,,,,,,,Mends itself when nothing has hit it for a while; strong ones mend those near them too
 Extra segment,0.19,13.5,-5,,,,,,,Can grow several
 Extra head,0.34,,-3,6.4,,,,,,Can grow several
 Extra limb,0.3,,,4.8,0.343,,,,,Can grow several
@@ -64,7 +65,12 @@ Worth of the Anvil,100,points,What damage to it counts when a fabricator judges 
 Worth of a drone,50,points,
 Worth of a building,25,points,Power counts half more; belts half; walls little
 Worth of you,10,points,
-Worth of getting close,20,points,`,
+Worth of getting close,20,points,
+Healing speed,5,% a second,Of its full health at full strength
+Healing wait,4,seconds,How long nothing may have hit it
+Healing others from,50,% strength,Stronger healers also mend enemies near them
+Healing others reach,8,m,
+Healing others speed,50,%,Of the speed at which it mends itself`,
  // column: [key, least, most]
  C:{'threat cost':['c',0,100],health:['hp',-1000,10000],'speed %':['v',-90,500],'bite damage':['b',-100,10000],'reach m':['r',0,20],'attack wait %':['w',-90,500],'gun damage blocked %':['gun',-300,95],'lightning blocked %':['arc',-300,95],'notices you further m':['see',0,500]},
  // setting: least, most, and where it goes
@@ -73,7 +79,8 @@ Worth of getting close,20,points,`,
   'saving chance':[0,100,v=>{if(SU.p)SU.p0=1;if(SU.p0)SU.p=v/100}],'saving starts after':[0,1000,v=>SU.from=v],'giant price at least':[1,50,v=>SU.n[0]=v],'giant price at most':[1,50,v=>SU.n[1]=Math.max(SU.n[0],v)],
   'dodge length':[.05,2,v=>DG.t=v],'dodge speed':[0,60,v=>DG.v=v/2],'dodge reaction':[0,2,v=>DG.see=v],'dodge rest':[0,60,v=>DG.rest=v],'dodge rest saved':[0,60,v=>DG.quick=v],'climbing speed':[.1,40,v=>CLB.v=v],'climbing speed gained':[0,40,v=>CLB.g=v],
   'savings at the start':[0,10000,v=>HO.h0=v],'savings gained':[0,100,v=>HO.r=v/100],'savings for a raid':[0,100,v=>HO.raid=v/100],'savings for guards':[0,100,v=>HO.guard=v/100],'neighbours send':[0,100,v=>HO.help=v/100],'weight of what killed them':[0,1000,v=>EV.kill=v/100],
-  'worth of the anvil':[0,1e4,v=>esWorth('hq',v)],'worth of a drone':[0,1e4,v=>esWorth('drone',v)],'worth of a building':[.1,1e4,v=>esWorth('one',v)],'worth of you':[0,1e4,v=>esWorth('you',v)],'worth of getting close':[0,1e4,v=>esWorth('near',v)]}};
+  'worth of the anvil':[0,1e4,v=>esWorth('hq',v)],'worth of a drone':[0,1e4,v=>esWorth('drone',v)],'worth of a building':[.1,1e4,v=>esWorth('one',v)],'worth of you':[0,1e4,v=>esWorth('you',v)],'worth of getting close':[0,1e4,v=>esWorth('near',v)],
+  'healing speed':[0,100,v=>0],'healing wait':[0,1000,v=>0],'healing others from':[0,101,v=>0],'healing others reach':[0,200,v=>0],'healing others speed':[0,1000,v=>0]/* 99-heal.js reads these itself */}};
 // the sheet has points, the game multiples of a building
 const ES_W={hq:100,drone:50,one:25,you:10,near:20};function esWorth(k,v){ES_W[k]=v;for(const q in EVW)EVW[q]=ES_W[q]/ES_W.one}
 const esKey=s=>String(s||'').trim().toLowerCase().replace(/\s+/g,' ');

@@ -60,7 +60,7 @@ function grSee(){const L=enemies.filter(e=>!e.dead).map(e=>[grD(e.x*S,e.y*S),e])
   bar2(p[0],p[1],30,e.hp/e.mhp);if(n<=8)rich([Math.ceil(e.hp)+' health · '+Math.round(d)+' m'],p[0],p[1]-12*SCR.ui,'#ffd0c8')}if(on)grCard(grStats(on[0],on[3]),on[1],on[2]);return n}
 // the combat visor (user, Dec 30, note 11 [gospel]: highlights enemies nearby, stats when pointed at), as part of the Rangefinder, which already did the first half [slop]
 // what it reads off an enemy: worth in Threat, health, speed, bite, the traits that cost the most, what its hide keeps out, what it goes for
-const GR_APP={power:'power machines',guns:'turrets',belts:'belts',ghosts:'ghosts'};
+const GR_APP={power:'power machines',guns:'turrets',belts:'belts',ghosts:'ghosts',drones:'drones'};
 function grStats(e,d){const s=EN[e.t],o=[(s.cost?'Worth '+(s.cost<10?s.cost.toFixed(1):Math.round(s.cost))+' Threat':'Enemy')+' · '+Math.round(d)+' m',Math.ceil(e.hp)+' of '+Math.ceil(e.mhp)+' health',(s.spd*S).toFixed(1)+' m/s'+(s.fly?', flies':'')+' · bites for '+Math.round(s.dmg)];
  if(s.g){const t=Object.entries(evAmt(s.g)).sort((a,b)=>b[1]-a[1]).slice(0,4).map(q=>q[0]+' '+evLv(q[1]));if(t.length)o.push('Levels, 1 to 6:');for(let i=0;i<t.length;i+=2)o.push(t.slice(i,i+2).join(', ')+(i+2<t.length?',':''))}
  if(s.gun<.95)o.push('Guns do '+Math.round(s.gun*100)+'% damage');if(s.arc<.95)o.push('Lightning does '+Math.round(s.arc*100)+'% damage');if(GR_APP[s.app])o.push('Goes for '+GR_APP[s.app]);return o}
