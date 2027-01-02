@@ -13,7 +13,7 @@ const hoPay=(n,x)=>{const s=hoOf(n);s.d=(s.d||0)+x};
 // what it adds to its share of a raid
 function hoRaid(n){const x=hoGet(n)*HO.raid;if(x<EV.capMin)return 0;hoPay(n,x);return x}
 // buys for at most B Threat from what n has, no more than room of them. The stand-in's family keeps what the fabricator itself has ready for a raid
-function hoBuy(n,B,room){const s=hoOf(n),u=n.ev||s.ev,g={...n,ev:{id:n.ev&&n.ev.id||(n.fid=n.fid||1e6+Math.floor(Math.random()*1e6)),gen:0,obs:u?u.obs.slice():[],mem:{gun:0,arc:0,zap:0},next:null,bank:0,said:null}},was=nests;nests=was.concat(g);
+function hoBuy(n,B,room){const s=hoOf(n),u=n.ev||s.ev,g={...n,ev:{id:n.ev&&n.ev.id||(n.fid=n.fid||1e6+Math.floor(Math.random()*1e6)),gen:0,obs:u&&u.obs?u.obs.slice():evHeir(n),mem:{gun:0,arc:0,zap:0},next:null,bank:0,said:null}},was=nests;nests=was.concat(g);
  try{const L=evBuy([g],B).slice(0,room).map(l=>l[0]);hoPay(n,L.reduce((a,t)=>a+EN[t].cost,0));return{g,L}}finally{nests=was}}
 // one guard of g, for the land of `at`, paid by n
 function hoOut(t,g,n,at,R){spawn(t,g);const e=enemies[enemies.length-1],a=Math.random()*2*PI,r=2.2+Math.random();e.x=n.cx+Math.cos(a)*r;e.y=n.cy+Math.sin(a)*r;Object.assign(e,{gd:2,tr:hoKey(at),fam:g.ev.id,hx:at.cx,hy:at.cy,hr:R,ho:hoKey(n)});if(n!==at)e.go=1;return e}

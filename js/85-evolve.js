@@ -9,7 +9,7 @@
 // A fabricator keeps its family in n.ev: {id, gen, obs, mem, next, bank, said}
 //   obs  what designs achieved: W = Threat spent on it, A = what it achieved, both fading. A/W is what one point brought
 //   mem  damage taken from guns, arc towers and the Zapper, fading too
-const EV={half:900,kinds:6,lab:.25,cap:.4,capMin:1.3,mut:.3,step:.14,appMut:.1,trust:2,kin:.3,add:.1,dup:.1,del:.14,see:.3,kill:2,niche:.25,one:.22};
+const EV={half:900,kinds:6,lab:.25,cap:.4,capMin:1.3,mut:.3,step:.14,appMut:.1,trust:2,kin:.3,add:.1,dup:.1,del:.14,see:.3,kill:2,near:.5,niche:.25,one:.22};
 const EV_APP=['','power','guns','belts','ghosts','drones'],EV_GN=GROW.GENES,evR=Math.random,evC=(v,m=1)=>Math.max(0,Math.min(m,v)),evN=()=>{let u=0;for(let i=0;i<6;i++)u+=evR();return(u-3)/.707},EV_N=EV_GN.length,EV_P=GROW.PKEY.length;
 const evX=g=>{const o=[];for(let i=EV_N;i+EV_P<=g.length;i+=EV_P)o.push(g.slice(i,i+EV_P));return o},evFix=g=>{if(g.length===16)return g.concat(Array(EV_N-16).fill(0));const k=(EV_N-g.length%EV_P+EV_P*3)%EV_P;/* genes it lacks */return k?[...g.slice(0,EV_N-k),...Array(k).fill(0),...g.slice(EV_N-k)]:g}; // designs from before v2.22 have 16 genes, from before v3.46 19 and then their parts, from before v3.50 20, from before v3.60 21
 const evO=g=>{const o=Object.fromEntries(EV_GN.map((k,i)=>[k,g[i]||0]));o.x=evX(g).map(q=>Object.fromEntries(GROW.PKEY.map((k,i)=>[k,q[i]])));return o};
@@ -61,7 +61,12 @@ function evGrow(){if(!FOE.ok)return;for(const n of nests)if(n.ev)for(const q of 
 function evAsk(t){const s=EN[t];if(!s||!s.g||FOE.K[t]||EVD.ask.has(t))return;if(EVD.wk===null)try{EVD.wk=new Worker('js/88-grow.js');EVD.wk.onmessage=e=>evBody(e.data.id,e.data.b);EVD.wk.onerror=e=>{console.warn('body worker off:',e.message);EVD.wk=false;EVD.ask.clear()}}catch(e){EVD.wk=false}
  if(EVD.wk){EVD.ask.add(t);EVD.wk.postMessage({id:t,g:evO(s.g)})}else if(!EVD.busy){EVD.busy=1;setTimeout(()=>{EVD.busy=0;if(EN[t])evBody(t,GROW.grow(evO(EN[t].g)))},30)}} // no worker: here, one at a time
 // ---- a family ----
-function evFam(n){if(!n.ev||!n.ev.obs){n.ev={id:1+nests.reduce((m,q)=>Math.max(m,q.ev?q.ev.id:0),enemies.reduce((m,e)=>Math.max(m,e.fam||0),0)),gen:0,obs:[],mem:{gun:0,arc:0,zap:0},next:null,bank:0,said:null}}for(const o of n.ev.obs)o.g=evFix(o.g);return n.ev}
+// What a fabricator knows that never fought [gospel, Jan 2: "What its neighbours learned"]: the results of the three nearest that know anything, EV.near of them at most and less the further off they are,
+// so its own soon count for more and it goes its own way. Nothing is sent out for it: it learns what to make, it still pays with its own Threat
+function evHeir(n){if(n.cx===undefined)return[];const L=[],far=(x,y)=>Math.hypot(x-n.cx,y-n.cy),add=(x,y,v)=>{if(v&&v.obs&&v.obs.length)L.push([far(x,y),v.obs])};
+ for(const q of nests)if(q!==n&&!(n.terr&&q.terr===n.terr)&&(q.cx!==n.cx||q.cy!==n.cy))add(q.cx,q.cy,q.ev);if(typeof TR!=='undefined')for(const k in TR.st){const s=TR.st[k];if(s.p&&!s.dead&&k!==n.terr&&s.ev)add(s.p[0]+.5,s.p[1]+.5,s.ev)}
+ return L.sort((a,b)=>a[0]-b[0]).slice(0,3).flatMap(([d,obs],_,a)=>{const w=EV.near/a.length/(1+d/150);return obs.map(o=>{const c={t:null,g:o.g.slice(),a:o.a,W:o.W*w,A:o.A*w};if(o.K){c.K={};for(const z in o.K)c.K[z]=o.K[z].map(x=>x*w)}return c})}).filter(o=>o.W>.02)}
+function evFam(n){if(!n.ev||!n.ev.obs){n.ev={id:1+nests.reduce((m,q)=>Math.max(m,q.ev?q.ev.id:0),enemies.reduce((m,e)=>Math.max(m,e.fam||0),0)),gen:0,obs:evHeir(n),mem:{gun:0,arc:0,zap:0},next:null,bank:0,said:null}}for(const o of n.ev.obs)o.g=evFix(o.g);return n.ev}
 {const _s=spawn;spawn=function(t,n){_s(t,n);if(!n||!n.nest||!EN[t].g)return;const e=enemies[enemies.length-1];e.fam=evFam(n).id;{const q=(n.ev.next||[]).find(q=>q.t===t);if(q&&q.f)e.grp=q.f}e.d0=Math.max(1,Math.hypot(e.x-hq.cx,e.y-hq.cy))}}
 // ---- what one achieves: damage that matters to the factory, and how much bite it brought how close ----
 // What counts how much is the user's ranking [gospel, Jan 1]: the Anvil, drones, other buildings, the player, closeness; here as multiples of a building. Within buildings: power counts half more, belts half, walls and ghosts little [slop]

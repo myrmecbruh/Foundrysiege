@@ -5,7 +5,7 @@
 // Look: every family it breeds gets spires, the bigger families more of them. A spire carries what its family carries; more legs in the families = more spires (three to six).
 // How: fbGenes(n) says what the families carry, in steps of a fifth so it does not change all the time; 88-grow.js (fabL) grows the body in a worker, one for all fabricators that look alike; until it is ready the old model stands in.
 // What it last looked like stays with it while it sleeps: .lk on the nest, or on TR.st[..] out in the regions. Saved. A guest gets look and glow from the host (99-net.js, 'fabs').
-const FB={s0:.8,up:.13,top:1.8,far:220,B:new Map(),of:new WeakMap(),big:new Map(),net:new Map(),n:0,wk:null,busy:0,tidy:0};
+const FB={s0:.8,up:.13,top:1.8,far:220,B:new Map(),of:new WeakMap(),big:new Map(),net:new Map(),heir:new WeakMap(),n:0,wk:null,busy:0,tidy:0};
 const fbKeep=n=>n.terr?TR.st[n.terr]||{}:n,fbAt=n=>n.x+','+n.y;
 // what one design carries: [thorns, plates, wings, jaws, arms, bulk, legs], grown-on parts included
 function fbGene(g){const o=evO(g),p=GROW.plan(o),m=evSum(p),q=v=>Math.round(evC(v)*5)/5,ar=evT(o.arm,.3);
@@ -15,9 +15,12 @@ function fbFams(v){const F=new Map();let L=(v.next||[]).filter(q=>!q.lab&&EN[q.t
  for(const[f,w,g]of L){const a=F.get(f);if(!a)F.set(f,[w,g,w]);else{a[0]+=w;if(w>a[2]){a[2]=w;a[1]=g}}} // a family looks like its most common design
  return[...F.values()].sort((a,b)=>b[0]-a[0]).slice(0,6).map(a=>[a[0],fbGene(a[1])])}
 // [families, which one each spire shows]
-function fbGenes(n){const s=fbKeep(n),v=n.ev||s.ev;if(v&&(v.next&&v.next.length||!s.lk&&v.obs&&v.obs.length)){if(n._fbv!==v.gen||!s.lk){const L=fbFams(v);if(L.length){n._fbv=v.gen;const sum=L.reduce((a,f)=>a+f[0],0),legs=L.reduce((a,f)=>a+f[0]*f[1][6],0)/sum,m=Math.max(L.length,3+Math.round(Math.max(0,legs-1.5)*1.2)),A=[],got=L.map(()=>0);
-  for(let i=0;i<Math.min(6,m);i++){let b=0,bs=-1;L.forEach((f,j)=>{const x=f[0]/(got[j]+1)+(got[j]?0:1e9);if(x>bs){bs=x;b=j}});got[b]++;A.push(b)}
-  const k=Math.floor(A.length/2);s.lk=[L.map(f=>f[1].slice(0,6)),A.map((_,i)=>A[i%2?k+(i+1)/2-1+(A.length%2?1:0):i/2]??A[i])]}}}return s.lk||FB_0}
+function fbLook(L){const sum=L.reduce((a,f)=>a+f[0],0),legs=L.reduce((a,f)=>a+f[0]*f[1][6],0)/sum,m=Math.max(L.length,3+Math.round(Math.max(0,legs-1.5)*1.2)),A=[],got=L.map(()=>0);
+ for(let i=0;i<Math.min(6,m);i++){let b=0,bs=-1;L.forEach((f,j)=>{const x=f[0]/(got[j]+1)+(got[j]?0:1e9);if(x>bs){bs=x;b=j}});got[b]++;A.push(b)}
+ const k=Math.floor(A.length/2);return[L.map(f=>f[1].slice(0,6)),A.map((_,i)=>A[i%2?k+(i+1)/2-1+(A.length%2?1:0):i/2]??A[i])]}
+function fbGenes(n){const s=fbKeep(n),v=n.ev||s.ev;if(v&&(v.next&&v.next.length||!s.lk&&v.obs&&v.obs.length)&&(n._fbv!==v.gen||!s.lk)){const L=fbFams(v);if(L.length){n._fbv=v.gen;s.lk=fbLook(L)}}return s.lk||fbHeir(n)}
+// one that never woke looks like what it would breed: what its neighbours learned. Looked up twice a minute, not saved
+function fbHeir(n){const now=performance.now();let h=FB.heir.get(n);if(!h||now>h[0]){const obs=n.terr||n.ev?evHeir(n):[],L=obs.length?fbFams({obs}):[];FB.heir.set(n,h=[now+3e4,L.length?fbLook(L):FB_0])}return h[1]}
 const FB_0=[[[0,0,0,0,0,.4]],[0,0,0]];
 // what it has put by, as brightness
 const fbCharge=n=>{if(!trOn())return 1;const v=n.ev||fbKeep(n).ev;return Math.min(1.75,.3+.2*Math.log2(1+(hoGet(n)+(v&&v.pot||0))/2))};

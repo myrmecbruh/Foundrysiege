@@ -7,6 +7,7 @@ Giant size,3.4,x a crawler,Beyond this size prices rise even faster
 Giant extra price,0.4,power,How much faster
 Cheapest enemy,0.3,Threat,No enemy costs less than this
 Results fade by half,15,minutes,How long fabricators remember what worked
+Learned from neighbours,50,%,How much of what those near it know a new fabricator starts with
 Experiments,25,%,Share of a raid's Threat spent on trying new things
 Designs in a raid,6,designs,How many kinds 100 Threat can feed; the number grows with the root of Threat
 Dearest design,40,%,Most of its share a fabricator may spend on one enemy

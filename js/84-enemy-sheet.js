@@ -39,6 +39,7 @@ Giant size,3.4,x a crawler,Beyond this size prices rise even faster
 Giant extra price,0.4,power,How much faster
 Cheapest enemy,0.3,Threat,No enemy costs less than this
 Results fade by half,15,minutes,How long fabricators remember what worked
+Learned from neighbours,50,%,How much of what those near it know a new fabricator starts with
 Experiments,25,%,Share of a raid's Threat spent on trying new things
 Designs in a raid,6,designs,How many kinds 100 Threat can feed; the number grows with the root of Threat
 Dearest design,40,%,Most of its share a fabricator may spend on one enemy
@@ -78,7 +79,7 @@ Healing others speed,50,%,Of the speed at which it mends itself`,
  C:{'threat cost':['c',0,100],health:['hp',-1000,10000],'speed %':['v',-90,500],'bite damage':['b',-100,10000],'reach m':['r',0,20],'attack wait %':['w',-90,500],'gun damage blocked %':['gun',-300,95],'lightning blocked %':['arc',-300,95],'notices you further m':['see',0,500]},
  // setting: least, most, and where it goes
  S:{'walking speed':[.5,40],'flying speed':[.5,40],'size price growth':[0,4],'behaviour price growth':[0,3],'giant size':[1,1000],'giant extra price':[0,5],'cheapest enemy':[.05,20],
-  'results fade by half':[.5,1000,v=>EV.half=v*60],experiments:[0,90,v=>EV.lab=v/100],'designs in a raid':[2,20,v=>EV.kinds=v],'dearest design':[5,100,v=>EV.cap=v/100],'change chance':[0,100,v=>EV.mut=v/100],'change size':[0,100,v=>EV.step=v/100],
+  'results fade by half':[.5,1000,v=>EV.half=v*60],'learned from neighbours':[0,100,v=>EV.near=v/100],experiments:[0,90,v=>EV.lab=v/100],'designs in a raid':[2,20,v=>EV.kinds=v],'dearest design':[5,100,v=>EV.cap=v/100],'change chance':[0,100,v=>EV.mut=v/100],'change size':[0,100,v=>EV.step=v/100],
   'saving chance':[0,100,v=>{if(SU.p)SU.p0=1;if(SU.p0)SU.p=v/100}],'saving starts after':[0,1000,v=>SU.from=v],'giant price at least':[1,50,v=>SU.n[0]=v],'giant price at most':[1,50,v=>SU.n[1]=Math.max(SU.n[0],v)],
   'dodge length':[.05,2,v=>DG.t=v],'dodge speed':[0,60,v=>DG.v=v/2],'dodge reaction':[0,2,v=>DG.see=v],'dodge rest':[0,60,v=>DG.rest=v],'dodge rest saved':[0,60,v=>DG.quick=v],'climbing speed':[.1,40,v=>CLB.v=v],'climbing speed gained':[0,40,v=>CLB.g=v],
   'savings at the start':[0,10000,v=>HO.h0=v],'fabricator size':[30,300,v=>FB.s0=v/100],'fabricator growth':[0,100,v=>FB.up=v/100],'largest fabricator':[30,400,v=>FB.top=v/100],'savings gained':[0,100,v=>HO.r=v/100],'savings for a raid':[0,100,v=>HO.raid=v/100],'savings for guards':[0,100,v=>HO.guard=v/100],'neighbours send':[0,100,v=>HO.help=v/100],'weight of what killed them':[0,1000,v=>EV.kill=v/100],
