@@ -21,8 +21,9 @@ Dodging,0.4,,,,,,,,,Sidesteps shots; lightning always hits
 Climbing,0.35,,,,,,,,,Goes over walls and cliffs; the higher the slower
 Retreating,0.3,,,,,,,,,Turns back when badly hurt; home again it returns its Threat and reports
 Healing,0.35,,,,,,,,,Mends itself when nothing has hit it for a while; strong ones mend those near them too
-Spitting metal,0.8,,-8,,,,,,,Throws liquid metal in an arc; needs to see the target or an ally that does
+Spitting metal,0.8,,-8,,,,,,,Throws liquid metal in an arc; needs to see the target or a radar ping
 Lightning strike,0.6,,,,,,,,,Hits at once at short range; only what it sees itself
+Radar ping,0.45,,,,,,,,,Sends out a pulse that marks what it sees for the others; shares the credit for their hits
 Extra segment,0.19,13.5,-5,,,,,,,Can grow several
 Extra head,0.34,,-3,6.4,,,,,,Can grow several
 Extra limb,0.3,,,4.8,0.343,,,,,Can grow several

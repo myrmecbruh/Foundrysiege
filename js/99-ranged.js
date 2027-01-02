@@ -2,24 +2,20 @@
 // Two genes (88-grow.js), found by chance and paid with Threat like every trait; prices in the traits sheet, all numbers in the rules sheet ("Sight of the Tide" to "Lightning strike pause"). Numbers and the how are Claude's [slop].
 //   spit: a sac on the back throws a glob of its own metal in an arc. It lands where the target was going, so a change of direction dodges it. It stands still while it has something to throw at; strong ones reach further than a gun turret.
 //   volt: two horns, and lightning between them that hits at once, but near only. It strikes on the move.
-// Sight: raSees = within its sight and nothing in between (sees() in 68-stilts.js). Lightning needs its own eyes. A spitter may also throw at what another enemy sees, if that one is near enough to be heard: kill the spotter and it is blind.
-//   Nobody is made a spotter: whoever happens to see, tells. Flyers see over walls, so they are good at it.
+// Sight: raSees = within its sight and nothing in between (sees() in 68-stilts.js). Lightning needs its own eyes. A spitter may also throw at what a spotter has marked (99-ping.js), if that one is near enough to be heard: kill the spotter and it is blind.
 // What it shoots at: near things first, by what they are worth to the Tide (EVW, the user's ranking), and what the design has a taste for (EN[t].app).
 // On the enemy: sn, vn = game time the next shot is ready. _rt = its target, _rs = 1 if it sees it itself, 2 if it was told.
 // Globs in the air: RA.G, where a glob is follows from when it left, so a guest in co-op draws them from one message. Not saved.
-const RA={G:[],D:[],seen:new Map,vel:new WeakMap,pts:new Map,g:10,near:5,miss:3,sulk:7};
+const RA={G:[],D:[],vel:new WeakMap,pts:new Map,g:10,near:5,miss:3,sulk:7};
 const raZ=e=>(EN[e.t].z||1)/.78,raR=(e,k)=>k==='spit'?(esR('spit range')+esR('spit range gained')*EN[e.t].spit)*raZ(e)**.25/S:(esR('lightning strike range')+esR('lightning strike range gained')*EN[e.t].volt)*raZ(e)**.25/S;
 const raSight=e=>esR('sight of the tide')/S+(EN[e.t].see||0);
 // a target: o = the thing, x, y in tiles, h = metres above the ground
 const raP=p=>({o:p,k:'p',x:p.x/S,y:p.z/S,h:p.y+1}),raD=d=>({o:d,k:'d',x:d.x/S,y:d.z/S,h:STH*(d.l||0)+.6}),raB=(e,b)=>{const q=rectD(e,b);return{o:b,k:'b',x:q[0],y:q[1],h:Math.min(1.2,(BH[b.t]||2)*.5),cx:b.cx,cy:b.cy}};
 const raOn=T=>T.k==='p'?!(T.o.dead>0):T.k==='d'?T.o.hp>0&&!T.o.dead:!T.o.dead&&!T.o.brk;
 const raNow=(e,T)=>T.k==='p'?raP(T.o):T.k==='d'?raD(T.o):raB(e,T.o);
-function raSees(e,T){const d=Math.hypot(T.x-e.x,T.y-e.y);if(d>raSight(e))return false;return sees({t:'foe',cx:e.x,cy:e.y},Math.max(eH(e),.6)+.35*(EN[e.t].z||1),{nest:1,cx:T.x,cy:T.y,th:T.h})}
-// who sees it: at most the four nearest to it are asked, once every half second for everybody
-function raEyes(T){const c=RA.seen.get(T.o);if(c&&time-c.at<.5&&time>=c.at)return c.L;const L=[];for(const e of enemies){if(e.dead||!EN[e.t]||e.bk===1)continue;const d=Math.hypot(e.x-T.x,e.y-T.y);if(d<=raSight(e))L.push([d,e])}
- const r=L.sort((a,b)=>a[0]-b[0]).slice(0,4).map(q=>q[1]).filter(e=>raSees(e,raNow(e,T)));RA.seen.set(T.o,{at:time,L:r});return r}
-// 1: sees it itself, 2: was told, 0: blind
-function raKnow(e,T,own){if(raSees(e,T))return 1;if(own)return 0;const R=esR('spotters heard within')/S;return raEyes(T).some(o=>o!==e&&!o.dead&&Math.hypot(o.x-e.x,o.y-e.y)<=R)?2:0}
+function raSees(e,T,R=raSight(e)){const d=Math.hypot(T.x-e.x,T.y-e.y);if(d>R)return false;return sees({t:'foe',cx:e.x,cy:e.y},Math.max(eH(e),.6)+.35*(EN[e.t].z||1),{nest:1,cx:T.x,cy:T.y,th:T.h})}
+// 1: sees it itself (or marked it), 2: a spotter's mark is on it (99-ping.js), 0: blind
+function raKnow(e,T,own){if(raSees(e,T))return 1;if(own)return 0;const m=pgBy(e,T.o);return m?m===e?1:2:0}
 const raTaste=(a,b)=>{const has=(...k)=>b.mods&&b.mods.some(m=>k.includes(m.k)&&!m.ghost&&!m.ko);return a==='power'?evPow(b):a==='guns'?b.t==='turret'||b.t==='tesla'||has('gun','arc','flame'):a==='belts'?!!BELTY[b.t]&&!b.mods:false};
 // guards shoot at what is on their land only
 const raMay=(e,x,y)=>e.gd===2?Math.hypot(x-e.hx,y-e.hy)<e.hr+3:e.gd===1?coreOff(x,y)<CORE.wake+12:true;
@@ -31,7 +27,7 @@ function raPick(e,R,own){const a=EN[e.t].app,L=[],put=(T,w)=>{const d=Math.hypot
 function raVel(o){const v=RA.vel.get(o);return v&&time-v.t<1?v:{x:0,y:0}}
 function raWatch(dt){const f=(o,x,y)=>{const v=RA.vel.get(o);if(!v||time-v.t>1){RA.vel.set(o,{x:0,y:0,X:x,Y:y,t:time});return}const k=Math.min(1,dt/.25),a=(x-v.X)/dt,b=(y-v.Y)/dt;if(Math.hypot(a,b)<12){v.x+=(a-v.x)*k;v.y+=(b-v.y)*k}v.X=x;v.Y=y;v.t=time};for(const p of allP())f(p,p.x/S,p.z/S);for(const d of CW.L)f(d,d.x/S,d.z/S)}
 // where its mouth and its horns are at rest: metres, x ahead, y up, z right. Worked out once for a design
-function raPts(t){let p=RA.pts.get(t);if(!p){const o=GROW.limbs(evO(EN[t].g),null);RA.pts.set(t,p={m:o.mz?o.mz[0]:[0,.5,0],u:o.mz?o.mz[1]:[.72,.7,0],r:o.mz?o.mz[2]:.05,v:o.vt||[[.3,.5,0],[.3,.5,0]],hn:o.hn,o:o.ov});if(RA.pts.size>200)RA.pts.delete(RA.pts.keys().next().value)}return p}
+function raPts(t){let p=RA.pts.get(t);if(!p){const o=GROW.limbs(evO(EN[t].g),null);RA.pts.set(t,p={m:o.mz?o.mz[0]:[0,.5,0],u:o.mz?o.mz[1]:[.72,.7,0],r:o.mz?o.mz[2]:.05,pg:o.pg,v:o.vt||[[.3,.5,0],[.3,.5,0]],hn:o.hn,o:o.ov});if(RA.pts.size>200)RA.pts.delete(RA.pts.keys().next().value)}return p}
 // true place of such a point, its height above the ground there
 function raAt(e,p,seen){const x=seen&&e.vx!==undefined?e.vx:e.x*S,z=seen&&e.vz!==undefined?e.vz:e.y*S,a=seen&&e.vh!==undefined?e.vh:e.hd,c=Math.cos(a),s=Math.sin(a);return[x+c*p[0]-s*p[2],(EN[e.t].fly?EH.fly:e.up||0)+p[1],z+s*p[0]+c*p[2]]}
 // ---- getting ready [gospel, Jan 2]: "undulate with pressure lead-up to launching glob", "face correct direction, lead-up animation" ----
@@ -49,7 +45,7 @@ function raTurn(e,x,y,dt){const a=Math.atan2(y-e.y,x-e.x),q=Math.atan2(Math.sin(
 // "glob should arc out at correct angle trajectory of barrel" [gospel, Jan 2]: it always leaves along the barrel, as steep as that stands, and only how hard it is thrown changes with the distance
 function raThrow(e,T,w){const m=raPts(e.t),o=raAt(e,m.m);o[1]+=gY(o[0],o[2]);const G=RA.g*(esR('spit speed')/100)**2,tan0=m.u[1]/Math.max(.1,m.u[0]);let x=T.x*S,z=T.y*S,t=1,V=0;
  for(let i=0;i<3;i++){x=(T.x+w.x*t)*S;z=(T.y+w.y*t)*S;const D=Math.max(1,Math.hypot(x-o[0],z-o[2])),dh=T.h*(T.k==='b'?1:.4)+gY(x,z)-o[1],tan=Math.max(tan0,dh/D+.35);/* something high up close: steeper, or it would never get there */V=Math.sqrt(G*D*D/(2*(D*tan-dh)));t=D/V;if(i===2)return{o,G,D,x,z,V,t,tan}}}
-function raSpit(e,T){const w=raVel(T.o),q=raThrow(e,T,w),off=q.D*(e._rs===2?.06:.025)*Math.sqrt(Math.random()),a=Math.random()*2*PI,x=q.x+Math.cos(a)*off-q.o[0],z=q.z+Math.sin(a)*off-q.o[2],l=Math.hypot(x,z)||1,V=q.V*Math.sqrt(l/q.D),g={o:q.o,v:[x/l*V,V*q.tan,z/l*V],g:q.G,t0:time,z:raZ(e),e,T};
+function raSpit(e,T){const w=raVel(T.o),q=raThrow(e,T,w),off=q.D*(e._rs===2?.06:.025)*Math.sqrt(Math.random()),a=Math.random()*2*PI,x=q.x+Math.cos(a)*off-q.o[0],z=q.z+Math.sin(a)*off-q.o[2],l=Math.hypot(x,z)||1,V=q.V*Math.sqrt(l/q.D),g={o:q.o,v:[x/l*V,V*q.tan,z/l*V],g:q.G,t0:time,z:raZ(e),e,T,sp:T.by===2?pgBy(e,T.o):null};
  e.hd=Math.atan2(z,x);raPut(g);if(typeof NT!=='undefined'&&ntH()&&ntNear().length)NT.ops.push(['tg',g.o.map(q=>Math.round(q*50)/50),g.v.map(q=>Math.round(q*100)/100),Math.round(g.z*100)/100,Math.round(g.g*100)/100])}
 function raPut(g){RA.G.push(g);if(RA.G.length>160)RA.G.shift();snd('e_fizz',{at:[g.o[0],g.o[1]-gY(g.o[0],g.o[2]),g.o[2]],rate:.62/Math.sqrt(g.z),vol:1});snd('e_fabhit',{at:[g.o[0],g.o[1]-gY(g.o[0],g.o[2]),g.o[2]],rate:.8/Math.sqrt(g.z),vol:.5})}
 const raPos=(g,t)=>[g.o[0]+g.v[0]*t,g.o[1]+g.v[1]*t-(g.g||RA.g)*t*t/2,g.o[2]+g.v[2]*t];
@@ -61,7 +57,7 @@ function raLand(g,p){const e=g.e,s=EN[e.t];if(!s)return;const D=esR('spit damage
  for(let j=Math.floor(Y-R/S);j<=Math.floor(Y+R/S);j++)for(let i=Math.floor(X-R/S);i<=Math.floor(X+R/S);i++){const b=enB(j*W+i);if(!b||b.dead||b.ghost||done.has(b))continue;done.add(b);const d=rectD(src,b)[2]*S;if(d<R){damage(b,d<.3?D:D*.5,src);hit=1}}
  for(const d of CW.L)if(d.hp>0&&!d.dead){const q=Math.hypot(d.x-p[0],d.z-p[2],STH*(d.l||0)+.5-h);if(q<R+.5){const a=q<1?D:D*.5,w=d.hp;cwHurt(d,a);evDrone(src,d,a,w);hit=1}}
  for(const q of allP())if(!(q.dead>0)){const r=Math.hypot(q.x-p[0],q.z-p[2],Math.max(0,Math.abs(q.y+.9-h)-.9));if(r<R+.2){raMan(q,(r<.9?D:D*.5)*.6,src);hit=1}}
- e.did=(e.did||0)+src.did;e.rm=hit?0:(e.rm||0)+1;if(e.rm>=RA.miss){e.rm=0;e.ru=time+RA.sulk}} // nothing but misses: it walks on for a while
+ {const was=e.did||0;e.did=was+src.did;pgShare(e,g.sp,was)}e.rm=hit?0:(e.rm||0)+1;if(e.rm>=RA.miss){e.rm=0;e.ru=time+RA.sulk}} // nothing but misses: it walks on for a while
 const raMan=(p,d,e)=>typeof ntAs==='function'?ntAs(p,()=>hurtPlayer(d,e)):hurtPlayer(d,e);
 function raFly(){if(!RA.G.length)return;const guest=typeof NT!=='undefined'&&ntG();RA.G=RA.G.filter(g=>{const t=time-g.t0;if(t<0||t>12)return false;const a=g.at||0;g.at=t;for(let s=Math.max(a,.18);s<=t;s+=.03){const p=raPos(g,s);let hit=raHit(p);if(!hit&&!guest)for(const q of allP())if(!(q.dead>0)&&Math.hypot(q.x-p[0],q.z-p[2])<.55&&Math.abs(p[1]-gY(p[0],p[2])-q.y-.9)<1)hit=true;
    if(hit){RA.D.push({p,t0:time,z:g.z,v:g.v});if(RA.D.length>60)RA.D.shift();snd('e_fabhit',{at:[p[0],p[1]-gY(p[0],p[2]),p[2]],rate:1.5/Math.sqrt(g.z),vol:.7});snd('g_arc',{at:[p[0],p[1]-gY(p[0],p[2]),p[2]],rate:.7/g.z**.2,vol:.55});raBurst(p,raBig(g.z));if(!guest)raLand(g,p);return false}}return true})}
@@ -90,8 +86,8 @@ function raBolt(V,b,z){snd('g_arc',{at:b,rate:1.35/z**.2,vol:.7});if(!zhReady())
   if(e._rt){const T=raOn(e._rt)?Object.assign(raNow(e,e._rt),{by:e._rt.by}):null,d=T?Math.hypot(T.x-e.x,T.y-e.y):0;if(!T)e._rt=null;
    else if(d>RA.near/S){if(e.sn===undefined)e.sn=time+.5;const q=raTurn(e,T.x,T.y,dt);if(!(time<e.sn)&&q<.6&&raPh(e)===null)go('s',T);stay();return}} // stands and throws
   return _u.apply(this,arguments)};
- const _s=step;step=function(dt){_s(dt);if(over||!grid)return;raWatch(dt);raFly();if(RA.seen.size>400)RA.seen.clear()};
- const _n=newGame;newGame=function(){RA.G=[];RA.D=[];RA.seen.clear();return _n.apply(this,arguments)};const _a=svApply;svApply=function(){RA.G=[];RA.D=[];RA.seen.clear();return _a.apply(this,arguments)}}
+ const _s=step;step=function(dt){_s(dt);if(over||!grid)return;raWatch(dt);raFly();};
+ const _n=newGame;newGame=function(){RA.G=[];RA.D=[];return _n.apply(this,arguments)};const _a=svApply;svApply=function(){RA.G=[];RA.D=[];return _a.apply(this,arguments)}}
 // ---- looks: one mesh, shaped in the vertex shader and lit like the bodies, so glob, tail and splash are one liquid ----
 // Instance: A = where it began (or landed) + age in seconds, B = its speed + size, C = kind (0 a glob with its tail, 1 a splash), a number of its own, slope of the ground under a splash
 const RAD={B:[],ok:false,S:56,N:24};
