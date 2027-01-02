@@ -6,7 +6,7 @@ Artifact slug fc47b8e4-19d6-4bed-af27-534911be4e1f. Bump the version in index.ht
 - [gospel] (user, Jan 2): of the ways to spot, "A but they SHARE credit": a trait paid with Threat ("Radar ping"), a pulse you can see marks targets for the others, and who strikes a mark splits what it earns half and half with the spotter (pgShare). All numbers [slop], rows "Ping range" to "Ping mark lasts".
 - It replaces v3.78's free spotting: spitters now take only a mark's word (raKnow, pgBy). Marks also lead designs with a taste for you (foeSee) or for drones (huPick) from further off; those share too (_pm, pgLed). Anyone else strikes as before and shares nothing.
 - The pulse needs a clear line from the spotter (raSees), marks at most 10 things, and every mark ends with its spotter.
-- Body: gene ping, the last in GENES; limbs() gives o.op and o.pg; shader 34-enemies.js iE.y = 3 + phase, 3 at rest. The pulse and the marks are ribbons laid on the land each frame (pgRing).
+- Body: gene ping, the last in GENES; limbs() gives o.op and o.pg; shader 34-enemies.js iE.y = 3 + phase, 3 at rest. The pulse [gospel]: "Fainter, 3dimentional sonar ball, 3 quick pulses" (PG.n, PG.gap); marks and the line where a ball cuts the land are ribbons (pgRing).
 - Trap: evFix can't tell 8 missing genes from a grown part. The next gene needs a version number with the saved design.
 - Co-op: messages tp (lead-up begins) and tk (marked); guests draw the pulse themselves.
 - Tests in dev/ranged-test.js; clip: CLIP=1 node dev/ranged-shots.js . out pulse.
