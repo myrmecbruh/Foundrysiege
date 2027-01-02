@@ -205,6 +205,7 @@ for n_, c_ in dict(ok='#12e028', low='#ffa000', dead='#ff1408').items():
     if 'tip_'+n_ not in M: M['tip_'+n_] = plain('tip_'+n_, c_, 0, .4, 1.6); ML.append('tip_'+n_); MI['tip_'+n_] = len(ML)-1
 ANT = dict(dw=(1.5, -3.0), pg=(-1.9, -4.15), im=(.95, -1.9), jy=(0, -1.0), sa=(.55, -4.2), por=(1.25, -5.35), ram=(1.0, -5.6), mul=(0, -2.3), gol=(1.6, -5.0), pil=(.0, -3.2), tin=(-3.3, -1.9), ove=(1.0, -4.35))       # right, forward; its height is what it stands on
 def antfoot(): b = B(); _L(b, [(-.35, .34, 'gun'), (.02, .36, 'steel_e'), (.14, .36, 'steel'), (.2, .24, 'steel_e'), (.22, .15, 'gun')], ax='z', seg=16); return _L(b, [(z/10, .19 if i % 2 else .13, 'copper_e') for i, z in enumerate(range(2, 9))], ax='z', seg=14)
+def antw(): return B().lathe([(0, .1, 'black'), (1, .1, 'black')], ax='y', seg=8)       # a length of the whip, 1 dm along +y; the game strings them together, thinner towards the tip
 def anttip(m='tip_ok'): return _L(B(), [(-.1, .07, 'gun'), (0, .16, 'steel_e'), (.07, .2, m), (.24, .23, m), (.4, .19, m), (.5, .08, m), (.52, .01, m)], ax='z', seg=16)
 def antat(b, k):
     from mathutils.bvhtree import BVHTree
