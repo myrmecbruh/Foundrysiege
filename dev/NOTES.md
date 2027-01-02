@@ -9,6 +9,15 @@ Artifact slug fc47b8e4-19d6-4bed-af27-534911be4e1f. Bump the version in index.ht
 - The release waits for the Ram's new look [gospel]: all drones change at once. Then set AN.ram.
 - Test: dev/antenna-test.js.
 
+## v3.79: the radar (js/99-ping.js)
+- [gospel] (user, Jan 2): of the ways to spot, "A but they SHARE credit": a trait paid with Threat ("Radar ping"), a pulse you can see marks targets for the others, and who strikes a mark splits what it earns half and half with the spotter (pgShare). All numbers [slop], rows "Ping range" to "Ping mark lasts".
+- It replaces v3.78's free spotting: spitters now take only a mark's word (raKnow, pgBy). Marks also lead designs with a taste for you (foeSee) or for drones (huPick) from further off; those share too (_pm, pgLed). Anyone else strikes as before and shares nothing.
+- The pulse needs a clear line from the spotter (raSees), marks at most 10 things, and every mark ends with its spotter.
+- Body: gene ping, the last in GENES; limbs() gives o.op and o.pg; shader 34-enemies.js iE.y = 3 + phase, 3 at rest. The pulse [gospel]: "Fainter, 3dimentional sonar ball, 3 quick pulses" (PG.n, PG.gap); marks and the line where a ball cuts the land are ribbons (pgRing).
+- Trap: evFix can't tell 8 missing genes from a grown part. The next gene needs a version number with the saved design.
+- Co-op: messages tp (lead-up begins) and tk (marked); guests draw the pulse themselves.
+- Tests in dev/ranged-test.js; clip: CLIP=1 node dev/ranged-shots.js . out pulse.
+
 ## v3.78: attacks from afar (js/99-ranged.js)
 - [gospel] (user, Jan 2): "Both ranged attack options. But remember ranged attacks require vision or communication with a spotter". Two genes at the end of GENES, spit and volt, each paid with Threat (rows "Spitting metal", "Lightning strike"); all numbers are rows in the rules sheet, from "Sight of the Tide" on [slop].
 - Spit: a glob in an arc, aimed at where the target is going; it stands still while it has a target beyond 5 m; after three misses in a row it walks on for 7 s. Lightning: at once, near, on the move, own eyes only.

@@ -6,7 +6,8 @@ function bite(e,b,dt){e.ac-=dt;if(e.ac<=0){e.ac=EN[e.t].rate;damage(b,EN[e.t].dm
 function hurtPlayer(d){if(P.dead>0)return;P.hp-=d;P.hurtT=0;P.hurtFx=1;if(P.hp<=0){P.dead=BAL.down;P.hp=0;toast('You went down. Respawning at HQ…',1)}}
 function rectD(e,b){const tx=Math.max(b.x,Math.min(b.x+b.fw,e.x)),ty=Math.max(b.y,Math.min(b.y+b.fh,e.y));return[tx,ty,Math.hypot(tx-e.x,ty-e.y)]}
 // how near you must be for it to come after you, in tiles; hunters see further (85-evolve.js)
-const foeSee=e=>(EN[e.t].fly?3:5)+(EN[e.t].see||0);
+// one that hunts you also comes for you from afar while a spotter's mark is on you (99-ping.js)
+const foeSee=e=>{const s=(EN[e.t].fly?3:5)+(EN[e.t].see||0);if(!(EN[e.t].see>0)||!PG.M.size)return s;const m=pgBy(e,P);if(!m||m===e)return s;if(Math.hypot(P.x/S-e.x,P.z/S-e.y)>s)e._pm=[m,'p'];return Math.max(s,esR('spotters heard within')/S)};
 function updEnemy(e,dt){if(e.hit>0)e.hit-=dt;
  const px=P.x/S,py=P.z/S,pw=P.dead>0||P.y>2.6&&P.ground&&!EN[e.t].fly?99:Math.hypot(px-e.x,py-e.y),see=foeSee(e),pd=pw<see&&!EN[e.t].fly&&plCross(e.x,e.y,px,py)?99:pw; // not up or down a cliff
  const far=pd>=5&&pd<see&&!EN[e.t].fly?Math.floor(e.y+(py-e.y)/pd*.8)*W+Math.floor(e.x+(px-e.x)/pd*.8):-1; // a hunter's next tile: rock sends it the usual way, a machine is bitten
