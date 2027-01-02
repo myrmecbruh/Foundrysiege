@@ -5,9 +5,10 @@ _k = open(os.path.join(BASE, 'looks.py'), encoding='utf-8').read(); exec(compile
 HZ, TILT = 27.2, 34
 
 
-def body(b, kind=0, lip=14.2):       # one skin: the narrow foot swells out into the round-cornered bowl under the roof
+def body(b, kind=0, lip=14.2, flare=3.1, well=False):       # one skin: the narrow foot swells out into the round-cornered bowl under the roof
     n = 88; e = 9; S = [(.3, -.35, 0, 'gun'), (.6, 0, 0, 'steel_e'), (1.6, .05, 0, 'dark'), (1.75, 0, 0, 'steel_e'), (6.0, 0, 0, 'steel'), (10.0, 0, 0, 'steel')]
-    S += [(10.0+3.1*S1(k/11*math.pi/2), 0, 1-C_(k/11*math.pi/2), 'steel') for k in range(1, 12)]+[(lip-.35, 0, 1, 'steel'), (lip, -.35, 1, 'steel_e'), (lip, -1.2, 1, 'steel_e'), (lip-.4, -1.5, 1, 'steel_e'), (12.4, -2.0, 1, 'gun')]
+    S += [(10.0+flare*S1(k/11*math.pi/2), 0, 1-C_(k/11*math.pi/2), 'steel') for k in range(1, 12)]+[(lip-.35, 0, 1, 'steel'), (lip, -.35, 1, 'steel_e'), (lip, -1.2, 1, 'steel_e'), (lip-.4, -1.5, 1, 'steel_e'), (12.4, -2.0, 1, 'gun')]
+    if well: S[-1:] = [(12.7, -2.0, 1, 'dark'), (11.1, -6.3, 1, 'gun')]
     R = []
     for z, g, q, _ in S: y1 = -.6+(9.4+.6)*q; cy, hy = (y1-9.4)/2, (y1+9.4)/2; R.append([(se(C_((i+.5)*TAU/n), e)*(9.4+g), cy+se(S1((i+.5)*TAU/n), e)*(hy+g), z) for i in range(n)])
     skin(b, R, lambda j, i: S[j+1][3])

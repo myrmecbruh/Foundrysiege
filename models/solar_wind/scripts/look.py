@@ -9,7 +9,7 @@ def okp(k, p):
     if k[0] == 'P': return abs(x) <= 9.9 and abs(y) <= 4.95 and 0 <= z <= 10
     if abs(x) > 9.95 or abs(y) > 9.95 or z < 0: return False
     if k[0] == 'W': return z <= 20
-    return (z <= 20 or len(k) == 2) and (z >= 10 or y <= 0)
+    return (z <= 20 or k[-1] != '0') and (z >= 10 or y <= 0)
 for k in ITEMS:
     me = PARTS[k]['m'].data; P = [v.co for v in me.vertices]; bad = [tuple(round(c, 1) for c in p) for p in P if not okp(k, p)]
     print('RES', k, [(round(min(p[i] for p in P), 1), round(max(p[i] for p in P), 1)) for i in range(3)], sum(len(p.vertices)-2 for p in me.polygons), f'OUTSIDE {len(bad)} {bad[:3]}' if bad else 'ok')
@@ -20,9 +20,9 @@ FM = [(o, Mx.Translation(-V(((lo.x+hi.x)/2, (lo.y+hi.y)/2, lo.z))) @ o.matrix_wo
 scn.render.engine = 'CYCLES'; scn.cycles.device = 'CPU'; scn.cycles.samples = int(opt.get('spp', 16)); scn.cycles.use_denoising = True; scn.cycles.max_bounces = 5; scn.cycles.transparent_max_bounces = 8; scn.render.threads_mode = 'FIXED'; scn.render.threads = int(opt.get('th', 4)); scn.render.use_persistent_data = True
 scn.world = W_st; ST.hide_render = False; scn.render.film_transparent = True; scn.render.use_compositing = False; scn.render.image_settings.color_mode = 'RGBA'; scn.render.resolution_x = scn.render.resolution_y = int(opt.get('px', 560)); cd.type = 'ORTHO'
 for o in ST.objects: o['m0'] = [x for r in o.matrix_world for x in r]; o.data.energy *= 1.5
-for k in [q for q in ITEMS if not (q[-1] == '0')]:
+for k in [q for q in ITEMS if not (q[-1] in '05')]:
     for vw in opt.get('v', 'frame,open,shut').split(','):
-        q = k+'0' if vw == 'shut' else k
+        q = k+'0' if vw == 'shut' else k+'5' if vw == 'half' else k
         if q not in ITEMS: continue
         for n, c in COLS.items(): c.hide_render = n != q
         fr.hide_render = vw != 'frame'; m = Mx.Scale(.1, 4)
