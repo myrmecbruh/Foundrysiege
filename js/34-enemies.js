@@ -35,7 +35,7 @@ void main(){vec3 p,n;vE=0.;if(iC.y<0.){p=aP.xyz*uS*-iC.y;p.y*=iB.x;n=normalize(v
  if(iC.y>0.&&aP.w*32767.>.5){float d=iC.y*(uD-1.),q=dot(aP.xyz,vec3(5.1,3.7,4.3))+sin(aP.x*9.+aP.z*7.)*.6;
   vE=(pow(.5+.5*sin(q*2.2-d*.62),7.)+.7*pow(.5+.5*sin(q*3.7+d*.93+2.),11.))*min(iC.x*1.3,1.);p+=n*vE*uSw;}}
  // bred bodies (85-evolve.js): iD.x stretches the legs up to the belly (a Wraith's limbs outwards), iD.y swells the shell
- if(iC.y>=0.){n=normalize(n);if(uGe.x>0.)p.y+=iD.x*.45*clamp(p.y,0.,uGe.x);else p.xz*=1.+iD.x*.3;p+=n*iD.y*uGe.y;}
+ if(iC.y>=0.){n=normalize(n);if(uGe.x>0.)p.y+=iD.x*.45*clamp(p.y,0.,uGe.x);else p.xz*=1.+iD.x*.3;p+=n*iD.y*uGe.y;p*=1.+iE.y;} // iE.y: a fabricator grows with Threat (99-fab-looks.js)
  float c=cos(iB.z),s=sin(iB.z);p.yz=vec2(c*p.y-s*p.z,s*p.y+c*p.z);n.yz=vec2(c*n.y-s*n.z,s*n.y+c*n.z);
  c=cos(iB.y);s=sin(iB.y);p.xy=vec2(c*p.x-s*p.y,s*p.x+c*p.y);n.xy=vec2(c*n.x-s*n.y,s*n.x+c*n.y);
  c=cos(iA.w);s=sin(iA.w);p.xz=vec2(c*p.x-s*p.z,s*p.x+c*p.z);n.xz=vec2(c*n.x-s*n.z,s*n.x+c*n.z);
@@ -45,7 +45,7 @@ void main(){vec3 p,n;vE=0.;if(iC.y<0.){p=aP.xyz*uS*-iC.y;p.y*=iB.x;n=normalize(v
  // a loose piece lying on the ground (a puddle, a heap) follows the slope under each of its corners
  if(iC.y<0.&&iA.y<.05){float g0=gH(iA.xz),g1=.8*length(p.xz);vW.y+=g0+clamp(gH(vW.xz)-g0,-g1,g1);n=normalize(n-vec3(gH(vW.xz+vec2(.5,0.))-gH(vW.xz-vec2(.5,0.)),0.,gH(vW.xz+vec2(0.,.5))-gH(vW.xz-vec2(0.,.5)))*max(n.y,0.));}else vW.y+=gH(iA.xz);vN=n;vM=uNv>0.?0.:aP.w*32767.;vS=aP.w*4.096;vI=vec2(iB.w,iC.x);gl_Position=uVP*vec4(vW,1.);}`;
  const FS=`#version 300 es
-precision highp float;in vec3 vN,vW,vP;in vec2 vH;in float vM,vE,vS,vPl;uniform float uNv,uT;flat in vec2 vI,vD;out vec4 o;
+precision highp float;in vec3 vN,vW,vP;in vec2 vH;in float vM,vE,vS,vPl;uniform float uNv0,uT,uCh;flat in vec2 vI,vD;out vec4 o;float uNv;
 uniform vec3 uCam,uL,uLC,uHor,uZen,uFog,uGl;uniform float uFD,uDay,uLandOK;uniform sampler2D uLand;
 ${DL_GLSL}// ballistic armour: six-sided plates, q runs -1..1 over one. How far in from the edge (hexO in 88-grow.js)
 float shE(vec2 q){vec2 a=abs(q);return .9-max(a.y,a.y*.5+a.x*.866);}
@@ -58,7 +58,7 @@ vec3 env(vec3 r){float el=r.y,h=max(el,0.);vec3 c=mix(uHor,uZen,pow(h,.45));
  
  if(uLandOK>.5){float u=atan(r.z,r.x)/3.14159265,v=(380.-asin(clamp(el,-1.,1.))*564.68)/500.;if(v>0.&&el>-.15){vec4 t=textureLod(uLand,vec2(u,min(v,.98)),3.);c=mix(c,t.rgb*(.3+.78*uDay),t.a*.9);}}
  vec3 g=(uHor*.10+uLC*max(uL.y,0.)*.07+.012)*mix(1.,.45,clamp(-el,0.,1.));return mix(g,c,smoothstep(-.05,.02,el));}
-void main(){vec3 V=normalize(uCam-vW),N=normalize(vN);if(dot(N,V)<0.)N=normalize(N-V*dot(N,V)*1.02);
+void main(){uNv=uNv0*mix(1.,clamp(vI.y*1.05,.35,2.1),uCh);vec3 V=normalize(uCam-vW),N=normalize(vN);if(dot(N,V)<0.)N=normalize(N-V*dot(N,V)*1.02);
  if(vD.x<0.){float q=acos(clamp(dot(N,V),0.,1.));N=normalize(N+normalize(N-V*dot(N,V)+1e-4)*sin(q*11.+vD.x*16.)*.5*-vD.x);} // armour: rings run over the liquid where a shot came in
  float nv=max(dot(N,V),0.),fr=pow(1.-nv,5.);vec3 R=reflect(-V,N);
  vec3 c=env(R)*mix(vec3(.42,.41,.47),vec3(1.),fr)+uLC*(pow(max(dot(R,uL),0.),420.)*5.+pow(max(dot(R,uL),0.),28.)*.22);
@@ -84,7 +84,7 @@ c=mix(c,vec3(1.),vD.x<0.?vI.x*.2:vI.x);
  float f=1.-exp(-pow(uFD*length(uCam-vW),2.));o=vec4(mix(c,uFog,clamp(f*(vM>.5?.7:1.),0.,1.)),1.);}`;
  FOE.FS=FS;const sh=(t,src)=>{const x=gl.createShader(t);gl.shaderSource(x,src);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(x));return x};
  const p=FOE.p=gl.createProgram();gl.attachShader(p,sh(gl.VERTEX_SHADER,VS));gl.attachShader(p,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(p));
- FOE.u={};for(const n of['uVP','uB','uS','uF','uD','uDB','uSw','uGe','uNv','uCam','uL','uLC','uHor','uZen','uFog','uGl','uFD','uDay','uLandOK','uLand','uPn','uPp','uPc','uT'])FOE.u[n]=gl.getUniformLocation(p,n);
+ FOE.u={};for(const n of['uVP','uB','uS','uF','uD','uDB','uSw','uGe','uNv','uNv0','uCh','uCam','uL','uLC','uHor','uZen','uFog','uGl','uFD','uDay','uLandOK','uLand','uPn','uPp','uPc','uT'])FOE.u[n]=gl.getUniformLocation(p,n);
  FOE.ib=gl.createBuffer();FOE.ia=new Float32Array(16*64);gl.activeTexture(gl.TEXTURE5);
  for(const k in FOE_HEAD){const h=FOE_HEAD[k],t=gl.createTexture(),D=typeof FXD_HEAD!=='undefined'&&FXD_HEAD.anim[k],w=h.nb*12,B=new Uint16Array(w*(h.F+(D?D.F:0)));B.set(new Uint16Array(bin.buffer,h.b,w*h.F));if(D){h.D=D.F;B.set(new Uint16Array(FXD_BIN.buffer,D.b,w*D.F),w*h.F)}h.B=B;gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA16F,h.nb*3,h.F+(h.D||0),0,gl.RGBA,gl.HALF_FLOAT,B);
   for(const[a,b]of[[gl.TEXTURE_MIN_FILTER,gl.NEAREST],[gl.TEXTURE_MAG_FILTER,gl.NEAREST],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,a,b);
@@ -104,13 +104,15 @@ const _enemy3=enemy3;enemy3=function(e,T){if(!FOE.ok)return;let k=FOE_KIND[e.t];
  const b=Math.max(0,Math.min(1,(e.ac||0)/EN[e.t].rate))**2*e.vs,fx=Math.cos(e.vh),fz=Math.sin(e.vh);
  if(k==='drop0'){if(FOE.K.drop0){const z_=EN[e.t].z||1;foeAdd(k,x,(EN[e.t].fly?EH.fly:.3*z_)+.05*Math.sin(T*3+e.ph),z,e.vh,1.05+.12*Math.sin(T*5+e.ph),0,0,e.hit>0?.45:0,0,-.55*z_)}return}
  foeAdd(k,x+fx*s.reach*b,EN[e.t].fly?EH.fly-.15-b*.5:e.up||0,z+fz*s.reach*b,e.vh,e.vp,(!EN[e.t].fly&&[1,2,4].includes(plK(Math.floor(e.x),Math.floor(e.y)))?Math.atan((gY(x+fx*.8,z+fz*.8)-gY(x-fx*.8,z-fz*.8))/1.6):0)-s.dip*b,EN[e.t].fly?e.vb*.6:0,e.hit>0?.45:0,foeGlow(e.hp/e.mhp,T,e.ph),0);};
+// what one looks like: k its body, z how big, g how bright (99-fab-looks.js says it for real)
+let fbOf=n=>({k:'fabricator',z:1,g:1}),fbBig=(x,z)=>1;
 const _fab3=fab3;fab3=function(n,T,rdt){if(!FOE.ok)return;const x=n.cx*S,z=n.cy*S;
- foeAdd('fabricator',x,0,z,-n.x*.7,T/FOE_SET.fabricator.loop+n.y*.13,0,0,n.hit>0?.35:0,hotNests().has(n)?.75+.35*Math.sin(T*9):foeGlow(n.hp/n.mhp,T,n.x));if(n.hit>0)n.hit-=rdt};
+ const b=fbOf(n);FOE.e=[0,b.z-1,0,0];foeAdd(b.k,x,0,z,-n.x*.7,T/FOE_SET.fabricator.loop+n.y*.13,0,0,n.hit>0?.35:0,b.g*(hotNests().has(n)?.75+.35*Math.sin(T*9):foeGlow(n.hp/n.mhp,T,n.x)));FOE.e=[0,0,0,0];if(n.hit>0)n.hit-=rdt};
 // all queued enemies, one draw per kind and level; runs with the other solid things, just before the plants
 function drawFoes(SKY,fog,fd){FOE.crowd=Math.min(1,Math.max(.5,Math.sqrt(40/Math.max(1,enemies.length)))); // more than 40 at once: the lighter models start nearer (v2.27)
  const l=FOE.list;FOE.stats.calls=FOE.stats.tris=0;if(!FOE.ok||!Object.values(l).some(a=>a.length))return;const u=FOE.u,L=SKY.L;
  gl.useProgram(FOE.p);dlSet(u);gl.uniformMatrix4fv(u.uVP,false,VP);gl.uniform3fv(u.uCam,eye());gl.uniform3f(u.uL,L[0],Math.max(.05,L[1]),L[2]);gl.uniform3fv(u.uLC,SKY.LC);gl.uniform3fv(u.uHor,SKY.hor);gl.uniform3fv(u.uZen,SKY.zen);gl.uniform3fv(u.uFog,fog);gl.uniform3f(u.uGl,1,.27,.92);gl.uniform1f(u.uFD,fd);gl.uniform1f(u.uDay,SKY.day);gl.uniform1f(u.uT,time%628.3185);gl.uniform1f(u.uLandOK,landOK);gl.uniform1i(u.uLand,3);gl.uniform1i(u.uB,5);
- gl.activeTexture(gl.TEXTURE5);for(const k in FOE.K){const K=FOE.K[k];let first=true;for(let i=0;i<4;i++){const a=l[k+i];if(!a||!a.length)continue;if(first){gl.bindTexture(gl.TEXTURE_2D,K.t);gl.uniform1f(u.uS,K.h.scale);gl.uniform1f(u.uF,K.h.F);gl.uniform1f(u.uD,K.h.D||1);gl.uniform1f(u.uDB,5.);gl.uniform1f(u.uSw,.032*(FOE_SET[k].r||1)**.7);gl.uniform2fv(u.uGe,FOE_SET[k].gene||[0,0]);gl.uniform1f(u.uNv,K.nerve||0);first=false}
+ gl.activeTexture(gl.TEXTURE5);for(const k in FOE.K){const K=FOE.K[k];let first=true;for(let i=0;i<4;i++){const a=l[k+i];if(!a||!a.length)continue;if(first){gl.bindTexture(gl.TEXTURE_2D,K.t);gl.uniform1f(u.uS,K.h.scale);gl.uniform1f(u.uF,K.h.F);gl.uniform1f(u.uD,K.h.D||1);gl.uniform1f(u.uDB,5.);gl.uniform1f(u.uSw,.032*(FOE_SET[k].r||1)**.7);gl.uniform2fv(u.uGe,FOE_SET[k].gene||[0,0]);gl.uniform1f(u.uNv,K.nerve||0);gl.uniform1f(u.uNv0,K.nerve||0);gl.uniform1f(u.uCh,K.charge||0);first=false}
   if(FOE.ia.length<a.length)FOE.ia=new Float32Array(a.length*2);FOE.ia.set(a);gl.bindVertexArray(K.L[i].vao);gl.bindBuffer(gl.ARRAY_BUFFER,FOE.ib);gl.bufferData(gl.ARRAY_BUFFER,FOE.ia.subarray(0,a.length),gl.DYNAMIC_DRAW);
   gl.drawElementsInstanced(gl.TRIANGLES,K.L[i].n,gl.UNSIGNED_SHORT,0,a.length/16);FOE.stats.calls++;FOE.stats.tris+=K.L[i].n/3*a.length/16;a.length=0}}
  gl.activeTexture(gl.TEXTURE0);gl.bindVertexArray(null);gl.useProgram(prog)}
@@ -119,7 +121,7 @@ const _foeGrass=drawGrass;drawGrass=function(SKY,fog,fd,T){drawFoes(SKY,fog,fd);
 EH.brute=1.9;EH.crawl=.65;EN.crawl.hr=.95;EN.brute.hr=2.3;EN.fly.hr=1.25;
 const _raySph=raySph;raySph=function(o,f,c,r){o=[o[0],o[1]-gY(c[0],c[2]),o[2]]; // c is counted from the ground, o is true
  if(!FOE.ok||FOE.off)return _raySph(o,f,c,r);
- if(r===1.5&&c[1]===.6){let b=-1;for(const[y,q]of[[.6,3],[3.2,2.3],[5.6,1.7]]){const t=_raySph(o,f,[c[0],y,c[2]],q);if(t>0&&(b<0||t<b))b=t}return b}
+ if(r===1.5&&c[1]===.6){let b=-1;const k=fbBig(c[0],c[2]);for(const[y,q]of[[.6,3],[3.2,2.3],[5.6,1.7]]){const t=_raySph(o,f,[c[0],y*k,c[2]],q*k);if(t>0&&(b<0||t<b))b=t}return b}
  return _raySph(o,f,c,r)};
 try{foeInit()}catch(e){console.warn('new enemies off:',e);FOE.ok=false;try{gl.activeTexture(gl.TEXTURE0);gl.bindVertexArray(null)}catch(_){}}
 // a grown body (88-grow.js) takes its place among the kinds

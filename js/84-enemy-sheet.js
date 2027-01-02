@@ -66,6 +66,9 @@ Worth of a drone,50,points,
 Worth of a building,25,points,Power counts half more; belts half; walls little
 Worth of you,10,points,
 Worth of getting close,20,points,
+Fabricator size,80,%,How big one is when Threat is 6; 100 = the old size
+Fabricator growth,13,% of that size,Added each time Threat doubles
+Largest fabricator,180,%,No bigger than this
 Healing speed,5,% a second,Of its full health at full strength
 Healing wait,4,seconds,How long nothing may have hit it
 Healing others from,50,% strength,Stronger healers also mend enemies near them
@@ -78,7 +81,7 @@ Healing others speed,50,%,Of the speed at which it mends itself`,
   'results fade by half':[.5,1000,v=>EV.half=v*60],experiments:[0,90,v=>EV.lab=v/100],'designs in a raid':[2,20,v=>EV.kinds=v],'dearest design':[5,100,v=>EV.cap=v/100],'change chance':[0,100,v=>EV.mut=v/100],'change size':[0,100,v=>EV.step=v/100],
   'saving chance':[0,100,v=>{if(SU.p)SU.p0=1;if(SU.p0)SU.p=v/100}],'saving starts after':[0,1000,v=>SU.from=v],'giant price at least':[1,50,v=>SU.n[0]=v],'giant price at most':[1,50,v=>SU.n[1]=Math.max(SU.n[0],v)],
   'dodge length':[.05,2,v=>DG.t=v],'dodge speed':[0,60,v=>DG.v=v/2],'dodge reaction':[0,2,v=>DG.see=v],'dodge rest':[0,60,v=>DG.rest=v],'dodge rest saved':[0,60,v=>DG.quick=v],'climbing speed':[.1,40,v=>CLB.v=v],'climbing speed gained':[0,40,v=>CLB.g=v],
-  'savings at the start':[0,10000,v=>HO.h0=v],'savings gained':[0,100,v=>HO.r=v/100],'savings for a raid':[0,100,v=>HO.raid=v/100],'savings for guards':[0,100,v=>HO.guard=v/100],'neighbours send':[0,100,v=>HO.help=v/100],'weight of what killed them':[0,1000,v=>EV.kill=v/100],
+  'savings at the start':[0,10000,v=>HO.h0=v],'fabricator size':[30,300,v=>FB.s0=v/100],'fabricator growth':[0,100,v=>FB.up=v/100],'largest fabricator':[30,400,v=>FB.top=v/100],'savings gained':[0,100,v=>HO.r=v/100],'savings for a raid':[0,100,v=>HO.raid=v/100],'savings for guards':[0,100,v=>HO.guard=v/100],'neighbours send':[0,100,v=>HO.help=v/100],'weight of what killed them':[0,1000,v=>EV.kill=v/100],
   'worth of the anvil':[0,1e4,v=>esWorth('hq',v)],'worth of a drone':[0,1e4,v=>esWorth('drone',v)],'worth of a building':[.1,1e4,v=>esWorth('one',v)],'worth of you':[0,1e4,v=>esWorth('you',v)],'worth of getting close':[0,1e4,v=>esWorth('near',v)],
   'healing speed':[0,100,v=>0],'healing wait':[0,1000,v=>0],'healing others from':[0,101,v=>0],'healing others reach':[0,200,v=>0],'healing others speed':[0,1000,v=>0]/* 99-heal.js reads these itself */}};
 // the sheet has points, the game multiples of a building

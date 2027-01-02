@@ -31,7 +31,7 @@ function markNest(n,T,blink){const x=n.cx*S,z=n.cy*S,c=blink?[1,.2,.15]:[1,.8,.2
 const MK_SH={drop0:[1.3,.6,'stalker'],stalker:[2.2,.72],wraith:[3.2,.5],colossus:[4.6,.85],fabricator:[6.4,.85]}; // half size of the picture in metres, strength
 function mkShade(k,x,z,h,a,s=1){if((x-P.x)**2+(z-P.z)**2<13000)MK.sh.push([k,x,z,h,a,s])}
 {const _e=enemy3;enemy3=function(e,T){_e(e,T);if(FOE.ok&&e.vh!==undefined)mkShade(MK_SH[FOE_KIND[e.t]]?FOE_KIND[e.t]:'drop0',e.vx,e.vz,e.vh,1)};
- const _f=fab3;fab3=function(n,T,rdt){_f(n,T,rdt);if(FOE.ok)mkShade('fabricator',n.cx*S,n.cy*S,-n.x*.7,1)}}
+ const _f=fab3;fab3=function(n,T,rdt){_f(n,T,rdt);if(FOE.ok)mkShade('fabricator',n.cx*S,n.cy*S,-n.x*.7,1,fbOf(n).z)}}
 function mkQuads(k,add,g,off){if(!g.length||!ZH.tex[k])return;gl.uniform1f(ZH.u.add,add?1:0);gl.blendFunc(add?gl.ONE:gl.SRC_ALPHA,add?gl.ONE:gl.ONE_MINUS_SRC_ALPHA);gl.bindTexture(gl.TEXTURE_2D,ZH.tex[k]);if(off){gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(-2,-2)}
  gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(g),gl.STREAM_DRAW);gl.drawArrays(gl.TRIANGLES,0,g.length/9);if(off)gl.disable(gl.POLYGON_OFFSET_FILL)}
 function mkPics(){const sh=MK.sh,pil=MK.pil||[];MK.sh=[];MK.pil=[];if(typeof EF!=='undefined')for(const c of EF.dead)if(c.t<2.5)sh.push([c.k,c.x,c.z,c.h,1-c.t/2.5,1-.25*c.t]);if(!ZH.ok||!sh.length&&!pil.length)return;
