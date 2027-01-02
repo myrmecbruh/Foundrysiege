@@ -2,6 +2,35 @@
 
 Artifact slug fc47b8e4-19d6-4bed-af27-534911be4e1f. Bump the version in index.html (welcome card) on every publish. Standing approval to republish.
 
+## v3.73: ballistic armour is part of the skin
+- [gospel] (user, Jan 1): "larger buckler-sizes hexagonal plates that are a part of the mesh of the body and blend smoothly into rough dull textures from the normal Liquid Metal shaders"; "towards the front of body and legs without overlapping other important evolved features". Not wanted: a shell of slabs, small hexagons all over, separate shields.
+- js/88-grow.js: plates() says where they lie, relief() raises the skin there, a leg swells first to make room (limbs with sw). N.w = how sure a corner lies on a plate; lods[].h = a second small buffer, where on the plate (attribute 9, aH). More of the trait: further back, more legs. A plate that would sit on a spike, wing, blade or grown part is left out.
+- js/34-enemies.js: vPl, vH and shE() in the fragment shader turn the mirror rough from a plate's edge inwards, with dents and scratches.
+- A body with plates is meshed 16 percent finer: about 1.5 times as long to grow, in the worker.
+- Pictures: node dev/moods-shots.js . /tmp/mood_ pl0,pl1,pl2 (needs js/99-moods.js in index.html, see v3.65).
+
+## v3.69: one order for each part
+[gospel] (user, Jan 1): "for all part requests, place one order". The HQ's bench and a drone's press both made the part a ghost lacked.
+- wbO (js/30-workbench.js) keeps which crafts in wbQ ghosts ordered (automatic queue, C, "Craft its parts"). wbTrim() compares them four times a second with wbNeed(): what ghosts lack, less what drones make or carry, heaps, and storage parts a drone can reach. Too many: dropped. Missing again (the drone was lost): back, never more than was ordered.
+- Crafts picked by hand, blueprint and tutorial orders are never dropped. The craft under way is finished.
+- A drone's press or drawer skips what the bench makes in any case (wbSure) and makes no more than all ghosts lack.
+- New code that orders parts for ghosts: wbOrder(c, what), not wbQ.push. Co-op: 'q+' carries a flag for it. Saved as wbO.
+- Test: dev/one-order-test.js.
+
+## v3.68: tricone bits on the drills
+- [gospel] (user, Dec 28): "replace with those real tricone drill heads"; (Jan 1): "Drill head C with round studs like B".
+- js/68-tricone.js (drillDepth and drillPose moved here from 68-stilts.js), 68-tricone-data.js, tx/tricone_*; art and how to bake it: models/tricone/README.md. The housing is still drill0; drill1 and drill2 in 31-textured-data.js (the old shaft core and screw) are no longer drawn.
+- The bit turns clockwise seen from above, like a real one; each cone turns back 1.5 times as fast (TRC.ROLL), so its foot stands nearly still on the rock. Game space is mirrored against Blender: the same sums hold, but clockwise is +T there.
+- tcParts(C, a, put) gives the body and three cones, for anything that draws a drill: ghosts, knocked-out drills, wrecks, drones' backs, the icon. From 24 m the cones lose their studs.
+- Shaft: each section is stretched to reach from the one above to the next, so there are no gaps at any depth.
+- Test: node dev/tricone-test.js . [picture prefix]
+
+## v3.66: DO NOT TOUCH button (js/99-dnt.js)
+- User, Dec 30: "Add a DO NOT TOUCH button inside the Anvil, that ads 50 temporary threat for the next wave each time you press it", "real art". Jan 1: "Put the button on the ceiling. Console B, cage A, no pedestal", then "Button is good, add warning triangle on cage".
+- DNT.n waits beside Threat and is spent whole in suRaid(): bought with evBuy, counted in SU.out, so it is in the raid's announced and survived Threat. Never add it to threat(), the raid's T, a pot or the hoard.
+- The words are page text, shown only while you aim at it from within DNT.far; no letters on the model. [slop]: the guard opening by itself, sounds, the +50 beside the Threat number.
+- Model: models/dnt (README there). DNT_P in js/99-dnt-data.js says where the pieces sit. Test: node dev/dnt-test.js . [picture prefix]
+
 ## v3.63: liquid metal drips upwards
 - User, Dec 30: "Dropped liquid metal give me some options of it dripping upwards against gravity"; picked C, "Threads that snap", of four on Jan 1. The other three stay in models/liquid_metal/drip (drip.py a, b, d).
 - js/87-drip-data.js (loads late, about 0.9 MB as gzip) is a 4 s loop of 96 whole meshes, about 1,100 triangles each; lqFrame (js/87-liquid.js) picks the frame. Heaps share 8 moments, so at most 8 draw calls. Beyond LQD.D (45 m, half on phones, less with automatic quality) the still heap of v1.96 is drawn.
@@ -1411,7 +1440,7 @@ Picked by the user from old, current and touch-up side by side. models/welder/sc
 
 ## Small playtest fixes (v3.26)
 [gospel] (user, Dec 30), from the playtest of v3.25.
-- Automatic build queue (wbAuto, js/30-workbench.js): "Automatic but slow". A new ghost queues what all ghosts still lack; no limit on the queue; the bench is no faster. Clear stays cleared until the next new ghost. C still queues by hand. Parts already queued are made even if a factory delivers them first.
+- Automatic build queue (wbAuto, js/30-workbench.js): "Automatic but slow". A new ghost queues what all ghosts still lack; no limit on the queue; the bench is no faster. Clear stays cleared until the next new ghost. C still queues by hand. Since v3.69 a part that arrives another way is dropped from the queue.
 - Number keys: 1 belts, 2 build menu, 3 blueprints, 4 frame, 5 wall, 6 router, 7 junction, 8 pipe, 9 belt motor, 0 structures. The wheel goes along the bar, with the belt row in its place.
 - Minimap: 99-territory.js and 99-endings.js left the canvas in screen coordinates for whatever drew after them, the drones. A wrapper of minimap() that changes the transform has to restore it.
 - beltBack (js/03-buildings.js): items on a belt, router or junction are given back by remove(). Whoever swaps one piece for another sets it.it to null first.
@@ -1600,3 +1629,36 @@ Picked by the user from old, current and touch-up side by side. models/welder/sc
 - Armed: backs off when an enemy is closer than 3/4 of its best distance (17 m for the Gun mount), still shooting.
 - Healing [gospel] (card, Jan 1: "Themselves and others"): gene 23, heal; js/99-heal.js. Row "Healing" in the traits sheet, five "Healing" rows in the rules sheet, which need their limits in ES.S (84-enemy-sheet.js) or the sheet fails to load. One on its way home that is well again turns round.
 - Test: node dev/hunt-test.js . Without ?built, which turns the drones off.
+
+## v3.70: the Hammer's landing gear
+- Look B of three (models/hq/options/gear.py), picked by the user [gospel]. js/99-hammer-gear.js moves it: a pose's `g` is 0 folded to 1 down. The opening and the pick-up set it; a pose without `g` has its doors shut.
+- HAM_CORN and HAM_HINGE must match gear.py (CORN) and what game.py prints as "RES hinges". Every part is drawn by txPut; new letters go in HAM_GEAR, which the space part needs too (js/99-mothership.js keys).
+- Down, the shoes hang .45 m lower than the Anvil's floor and the rods give way on the ground (hamLeg, sink).
+- round3.py finish(): the exact cutter sometimes leaves the cutting block in place. It is now also caught when the block hangs below the hull.
+
+## Power connectors on the Anvil's corners (v3.64)
+- [gospel] (user, Dec 28): "power connectors on each corner of Anvil"; picked look A, the insulator post (Jan 1): "but only extends up when connected, otherwise retracts inside"; no lids, its own cap plugs the hole (card, Jan 1). [slop]: speed (1.1 s), the door sound.
+- js/83-hqplug.js draws base and post on the four corners (one mesh set, mirrored) and moves HPL.t (0 sunk, 1 up). A loaded game starts with the right ones up. Looks only, nothing saved or synced: every player works it out from the cables.
+- js/82-cables.js: a cable of the HQ starts at the corner on the side it goes to (hqCorner), at one of eight sockets (hqPlug), and rides up with the post. HQ_PLUG holds the places. Reach is still measured from the middle of the HQ.
+- The post sinks into the solid end blocks of the hull, not into the bay. In the opening they are down (mshAnvil).
+- Model and bake: models/hqplug. anvil_live.py there rebuilds the Anvil in Blender as the game draws it.
+- Test: node dev/cable-tree-test.js . [picture prefix] (pictures 5 to 7).
+
+## v3.65: the combat visor drops over your eyes
+- [gospel] (user, Jan 1): "combat visor drops on automatically when engaging enemies in combat, with visuals (glass dropping down over eyes, red lights on zapper)"; look A, drop plate, picked on a card. [slop]: it comes with the Rangefinder; what counts as a fight; the sounds (old ones, faster).
+- js/99-visor.js, its header explains it. Nine pictures tx/visor1-9.webp, drawn on their own canvas #vis between the world and the HUD, only when something changes. models/visor: visor.py (kit), looks.py (A, B and C), frames.sh. The lip rests on the toolbar (vsLip).
+- ZP.red turns the Zapper's lights red (43-zapper.js). Test: node dev/visor-test.js . [picture prefix]
+- Not live: js/99-moods.js, looks for healing, dodging and packs, shown to the user, who wants the healing changed. To try it: its script tag before 99-visor.js, and NS one higher. It sets iE (FOE.e) for the shader in 34-enemies.js and draws the healing threads itself. Pictures: dev/moods-shots.js.
+
+## v3.67: the module pole
+- [gospel] (user, Dec 30): a standalone pole of 1 x 1 m for one single-block module, for long power lines without dozens of relay frames, dragged out in a row. Look: "Pole a, but twice as tall, retain girth" (Jan 1), so the slot is 4 m up. [slop]: 2 rods and 1 iron plate, 80 health, one every 12 m (the relay's reach in the stats sheet), a relay goes up with it unless E, R or Rotate picks another module or none, at most 24 in one drag.
+- js/99-pole.js; its header explains the code. In the build menu under Frames. A pole is a frame (FR.mpole, mods) that stands in a lane like a belt (BELTY, LG), its x and y are halves of a tile. So BELTY[b.t] with b.mods is a pole: code about moving items asks BELTY[b.t]&&!b.mods, code about what stands in a lane just BELTY[b.t].
+- A drag that begins at a relay, on a pole or in a frame, carries its line on. Each pole stands as far along as the relay reaches and steps aside where something is in the way (plRow). Nothing is built before you let go; right-click or another tool cancels.
+- Poles stand on the ground only, not on upper floors. Belts fit beside one in the same tile, raised belts pass over it from 5 m.
+- A relay up there does not rise (99-popup.js): it has no frame to rise out of.
+- Model: models/pole (README). Test: node dev/pole-test.js . [picture prefix].
+- Mesh zero is 2 m above the ground (plMx, pole_pack.py): a corner holds 4 m at most either way. Look out for the names of js/01-plateau.js (plMake, plErr, plCross): they begin with pl too.
+
+## v3.72: relays reach twice as far
+- [gospel] (user, Jan 1): "Double relay range". 12 m became 24 m, in balance/game_stats.csv (the value the game reads) and RELAY_R (js/21-gaps.js). A power cell still doubles it: 48 m. It holds for relays in frames, on poles and on drones, and a dragged pole line puts one pole every 24 m. The HQ's 34 m is unchanged.
+- The tests take their distances from RELAY_R where they can. Older notes above still say 12 m.

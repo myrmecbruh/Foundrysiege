@@ -1,4 +1,4 @@
-// ---------- frames over ore stand on legs, drills reach down to the ore, guns tilt and need a clear view (v1.72) ----------
+// ---------- frames over ore stand on legs, guns tilt and need a clear view (v1.72) ----------
 // Models: 67-stilts-data.js and tx/stilts_*, made in Blender by models/stilts. A raised frame has b.up (metres) and b.hole (its tiles over ore, "i,j"); slot numbers still start at 0.
 const UPH=3,STK={};
 const _stMk=mk;mk=function(){const b=_stMk.apply(this,arguments);if(FR[b.t]||PRESET[b.t]){const h=new Set();if(ore)for(let j=0;j<b.fh;j++)for(let i=0;i<b.fw;i++)if(ore.get((b.y+j)*W+b.x+i))h.add(i+','+j);if(h.size){b.up=UPH;b.hole=h}}return b};
@@ -9,13 +9,7 @@ const legA=([x,z,s,t])=>[s,0,0,0,0,t,0,1,0,x,0,z];
 function stiltsDraw(b,hit){if(!txOK('stilts'))return;for(const l of legsOf(b))txPut(STK.leg,legA(l),1,0,hit,0)}
 // a wreck's legs lie bent beside it
 function stiltsWreck(b,P,sd){if(!txOK('stilts'))return;legsOf(b).forEach((l,n)=>{const s=sd+n*53+7;P.push([STK.leg,wrPose(legA(l),wrTurn(s,.9,1.4),[l[0],0,l[1]],[0,.15,0]),1])})}
-// ---------- drill: the bit goes down on a shaft of three sections that slide out of each other ----------
-// how far down the bit goes to bite into the crystal under it; kept once the ore is gone
-function drillDepth(b,m){if(m.dep)return m.dep;let top=0;for(const v of m.vx){const x=b.x+(v[0]>>1),y=b.y+(v[1]>>1);if(ore.get(y*W+x))top=Math.max(top,terrH((x+.5)*S,(y+.5)*S))}return m.dep=Math.max(.8,b.up-top+.45)}
-function drillPose(b,m,A,T,on,pw,L){const a=m.ko?0:-T*(on?7:0),C=txSpin(A,2,[1,1,0],a);if(!b.up||TXG){txPut('drill2',C,...L);return C}
- const D=drillDepth(b,m),dt=Math.min(.1,Math.max(0,T-(m._t??T)));m._t=T;const to=on||(pw&&m.ext>.5&&stN(b)>=b.fx.cap)?D:0;m.ext=m.ext===undefined?0:m.ext+Math.max(-.9*dt,Math.min(.9*dt,to-m.ext));
- const e=m.ext-(on&&m.ext>=D-.01?.12+.12*Math.sin(T*1.6):0);if(e>.05&&txOK('stilts'))for(let k=1;k<4;k++)txPut(STK['t'+k],txAdd(C,[1,1,-e*k/4]),L[0],0,L[2],0);
- txPut('drill2',txAdd(C,[0,0,-e]),...L);return C}
+// the drill and its shaft: 68-tricone.js
 // ---------- guns: barrels hinge on a drum at the front of each pod ----------
 const gunH=(b,m)=>(b.up||0)+Math.max(...m.vx.map(v=>v[2]))+1.44; // the barrels' hinge once the gun is up (99-popup.js)
 function gunTilt(B,b,L){const to=Math.max(-1.1,Math.min(1.4,b.pit||0));b.vp=(b.vp||0)+(to-(b.vp||0))*.2;const D=txSpin(B,0,[0,1.2,.57],b.vp);txPut('gun2',D,...L);if(txOK('stilts'))for(const x of[.3,1.7])txPut(STK.drum,txAdd(D,[x,1.2,.57]),L[0],0,L[2],0)}

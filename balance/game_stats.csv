@@ -96,7 +96,7 @@ Module,Assembler arm,Speed with a fitted processor,2,times,2
 Module,Power relay,Cost,3 Wire + 1 Rod,items,3 Wire + 1 Rod
 Module,Power relay,Health,40,,40
 Module,Power relay,Tier,1,1 to 3,1
-Module,Power relay,Reach,12,m,12
+Module,Power relay,Reach,24,m,24
 Module,Small Battery,Cost,2 Wire + 4 Iron plate,items,2 Wire + 4 Iron plate
 Module,Small Battery,Health,40,,40
 Module,Small Battery,Tier,2,1 to 3,2
@@ -240,6 +240,8 @@ Building,Frame 1x2x2,Cost,4 Frame kit,items,4 Frame kit
 Building,Frame 1x2x2,Health,600,,600
 Building,Frame 1x1x2,Cost,2 Frame kit,items,2 Frame kit
 Building,Frame 1x1x2,Health,300,,300
+Building,Module pole,Cost,2 Rod + 1 Iron plate,items,2 Rod + 1 Iron plate
+Building,Module pole,Health,80,,80
 Building,Conveyor,Cost,1 Iron plate,items,1 Iron plate
 Building,Conveyor,Health,20,,20
 Building,Conveyor,Speed,120,items/min,120

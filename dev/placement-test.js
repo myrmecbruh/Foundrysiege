@@ -20,9 +20,9 @@ const srv=http.createServer((q,r)=>{let u=q.url.split('?')[0];if(u==='/')u='/ind
   let q=free(hq.cx+25|0,hq.cy|0);P.x=(q[0]+.5)*S;P.z=(q[1]+3.5)*S;P.y=0;let g=at('fr1',q[0],q[1]);const A=add(g,'store',sl(0),1),B=add(g,'relay',[[0,1,1]],1),D=add(g,'beacon',[[1,1,1]],1);
   pack={wire:4,rod:1,fe:1};P.pitch=1;for(let i=0;i<40;i++)modWeld(g,.17);ck('ghosts with parts get welded past one without',A.ghost&&!B.ghost&&!D.ghost,[A,B,D].map(m=>m.k+(m.ghost?' ghost':' built')).join());
   A.ghost=1;B.ghost=1;D.ghost=1;B.paid=D.paid=0;pack={wire:4,rod:1,fe:9};look((q[0]+.75)*S,1.5,(q[1]+.75)*S);ck('the aimed ghost goes first',modNext(g)===D,modNext(g).k);
-  // relay reach, as in the user's v1.69 screenshot: second pole 17 m from the first, 43 m from the HQ
+  // relay reach, after the user's v1.69 screenshot: the second pole 5 m further from the first than a relay reaches
   for(const x of blds.slice())if(x!==hq)destroy(x,true);const hx_=hq.cx*S,hz=hq.cy*S;let p1=null,p2=null;
-  for(let a=0;a<64&&!p2;a++){const c=Math.cos(a*PI/32),s=Math.sin(a*PI/32),T1=[Math.round((hx_+c*27)/S),Math.round((hz+s*27)/S)],T2=[Math.round((hx_+c*44)/S),Math.round((hz+s*44)/S)],cl=q=>q[0]>2&&q[1]>2&&q[0]<HW-3&&q[1]<HH-3&&!canPlace('fr1',q[0],q[1],0);P.x=hx_;P.z=hz;if(cl(T1)&&cl(T2)){p1=at('fr1',...T1);p2=at('fr1',...T2)}}
+  for(let a=0;a<64&&!p2;a++){const c=Math.cos(a*PI/32),s=Math.sin(a*PI/32),T1=[Math.round((hx_+c*27)/S),Math.round((hz+s*27)/S)],T2=[Math.round((hx_+c*(32+RELAY_R))/S),Math.round((hz+s*(32+RELAY_R))/S)],cl=q=>q[0]>2&&q[1]>2&&q[0]<HW-3&&q[1]<HH-3&&!canPlace('fr1',q[0],q[1],0);P.x=hx_;P.z=hz;if(cl(T1)&&cl(T2)){p1=at('fr1',...T1);p2=at('fr1',...T2)}}
   add(p1,'relay',[[0,0,1]]);add(p1,'beacon',[[1,1,1]]);const R2=add(p2,'relay',[[0,0,1]],1);add(p2,'beacon',[[1,1,1]]);buildNets();powerStep(.1,10,0);pack={wire:3,rod:1};P.x=hx_;for(let i=0;i<20;i++)modWeld(p2,.17);buildNets();powerStep(.1,10,0);
   ck('first pole powered, second not',p1.npf>0&&!(p2.npf>0));ck('second pole says how far off it is',/m out of reach/.test(pwDead(p2)),pwDead(p2)+', poles '+Math.hypot(p1.cx-p2.cx,p1.cy-p2.cy)*S+' m apart');ck('toast on welding it',/has no power/.test(document.getElementById('toasts').textContent),[...document.querySelectorAll('.toast')].map(t=>t.textContent).slice(-1)[0]);
   setTool('fr1');ck('range outline',pwOutline().length>80,pwOutline().length+' markers');

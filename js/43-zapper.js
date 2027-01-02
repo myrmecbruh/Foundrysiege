@@ -60,7 +60,7 @@ function zapParts(J,spin,hot,dr){const r=J.r+spin,nz=J.nz,I=zT(0,0,0),D=PI/180,q
   const H=zM(ring,zR(0,90*i+45+sl)),Ar=zM(H,zM(zT(AX,0,AZ),zR(1,-arm))),Y=zM(Ar,zM(zT(LA,0,0),zR(1,pit+arm))),Pl=zM(Y,zM(zR(2,tu),zT(-ZP.PX,0,-ZP.PZ)));
   dr('lug0',H,undefined,i);dr('arm'+i%2,Ar,undefined,i);dr('yoke0',Y,undefined,i);dr('p'+i%2,Pl,undefined,i);dr('cyA0',zM(H,zLook(s1,sub(e1,s1),up)),undefined,i);dr('rdA0',zM(H,zLook(e1,sub(s1,e1),up)),undefined,i);dr('cyB0',zM(Ar,zLook(s2,sub(e2,s2),up)),undefined,i);dr('rdB0',zM(Ar,zLook(e2,sub(s2,e2),up)),undefined,i);out.push(Pl)}return out}
 // ---------- drawing ----------
-const zPut=(k,A,g)=>txPut(ZP.key[k],A,.74,g===undefined?ZP.lit:g,0,0);
+const zPut=(k,A,g)=>txPut(ZP.key[k],A,.74,(g===undefined?ZP.lit:g)*(ZP.red>.5?1.5:1),0,ZP.red>.5?8:0); // ZP.red: its lights turn red in a fight (99-visor.js)
 function zapDraw(T){if(!ZP.ok||!TXR.on||!TXR.P)return false;const now=performance.now()/1000,dt=paused?0:Math.min(.05,now-ZP.last);ZP.last=now;
  if(!ZP.J){ZP.J=zHold('idle',45);ZP.B=ZP.from=zHold('idle',45);ZP.at=ZP.AT.idle.slice();ZP.pf=ZP.at.slice()}
  if(!paused){const p=zapWant(now);if(p!==ZP.pose)zapGo(p)}

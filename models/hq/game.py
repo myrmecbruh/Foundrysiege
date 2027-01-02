@@ -5,8 +5,10 @@ HERE=os.path.dirname(os.path.abspath(__file__));sys.path.insert(0,HERE+'/options
 import numpy as np
 import round2,round3
 from round3 import *
+import gear
 WORK,SET=sys.argv[1].rstrip('/')+'/',sys.argv[2];D=WORK+SET+'/';RES=2048
 for d in('bake','ps'):os.makedirs(D+d,exist_ok=True)
+AT={n:(40+6*i,8,0) for i,n in enumerate(gear.LEGS)} # the legs' parts stand apart while they are baked, and are moved back to their pivots
 class Lite(Ship):
     """the same shapes with the corners the game can afford"""
     def add(s,bm,mat,bev=.05,smooth=False,**k):
@@ -43,7 +45,10 @@ m=scene();skins(m);m['flame']=flame();paint(m,**COAT2['B'])
 for o in list(bpy.data.objects):bpy.data.objects.remove(o)
 s=Lite(m);OBS=[]
 if SET=='anvil':B2(s,False);s.carve()
-else:s.mats=coat3(m);H3(s);finish(s)
+else:
+    s.mats=coat3(m);s.gear='B';s.lean=True;gear.wells(s);gear.gearHull(s);H3(s)
+    for n in gear.DOORS:s.part=n;gear.doorPart(s,n[2],1 if n[3]=='o' else -1)
+    gear.legParts(s,lambda n:AT[n]);s.part='';finish(s)
 TOP=[(sum(len(p.vertices)-2 for p in o.data.polygons),o.get('by','?')) for o in s.objs] if 'count' in sys.argv else []
 def half(objs,name):
     """one mesh of the y>0 side"""
@@ -62,7 +67,7 @@ def half(objs,name):
     me=bpy.data.meshes.new(name);bm.to_mesh(me);bm.free();[me.materials.append(q) for q in mats];o=bpy.data.objects.new(name,me);bpy.context.scene.collection.objects.link(o)
     me.polygons.foreach_set('use_smooth',[True]*len(me.polygons));me.set_sharp_from_angle(angle=math.radians(34));return o
 OBS.append(half([o for o in s.objs if not o.get('part')],'anvil' if SET=='anvil' else 'hammer'))
-if SET=='hammer':OBS+=[half([o for o in s.objs if o.get('part')==n],n) for n in('podf','podr')] # the swivelling thruster boxes
+if SET=='hammer':OBS+=[half([o for o in s.objs if o.get('part')==n],n) for n in['podf','podr']+gear.DOORS+gear.LEGS] # the swivelling thruster boxes, the landing gear
 for o in s.objs:bpy.data.objects.remove(o)
 if SET=='anvil':
     want=['door','doorlow','intake']
@@ -95,7 +100,11 @@ print('RES picture filled',round(float(fill()),3),flush=True)
 if 'uv' in sys.argv:sys.exit()
 for o in OBS:
     me=o.data;cn=me.corner_normals;uv=me.uv_layers['uv'].data;out[o.name]=np.array([(*me.vertices[me.loops[l].vertex_index].co,*cn[l].vector,*uv[l].uv) for p in me.polygons for l in p.loop_indices],np.float32)
+for n in gear.LEGS:
+    if n in out:out[n][:,:3]-=np.array(AT[n],np.float32)
+if SET=='hammer':print('RES hinges',{k:{n:[[round(c,3) for c in p] for p in P] for n,P in gear.hinge(k).items()} for k in'fr'},gear.CORN,flush=True)
 np.savez(D+'bake/meshes.npz',**out)
+if 'mesh' in sys.argv:sys.exit()
 # ---- bake; the whole ship shades itself, so its other half stands beside it ----
 mate=OBS[0].copy();mate.matrix_world=M.Scale(-1,4,V((0,1,0)));scn.collection.objects.link(mate)
 for i,o in enumerate(OBS[1:] if SET=='anvil' else []):o.matrix_world=M.Translation((60+30*i,0,0))

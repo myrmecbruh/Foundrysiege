@@ -158,7 +158,8 @@ function mshBank(L,S_,t0){const V=S_.V,U=[-V[1],V[0],0],a=Math.random()*6.28,r=9
 function mshAnvil(q){if(!TXR.tex.hqhull||!TXR.tex.hqbay)return;const X=hamAxes(q),f=X[0],r=X[1],u=X[2],m=(x,y,z)=>f.map((v,i)=>v*x+u[i]*y+r[i]*z),put=(k,a,b,c,o,l)=>{hqPut(k,[...m(...a),...m(...b),...m(...c),...m(...o).map((v,i)=>v+q.p[i])],0,l||0);const Q=TXR.q[k];Q.a[(Q.n-1)*20+16]=.42}; // in the shade of the hold
  for(const s of[1,-1])put('hqhull0',[2,0,0],[0,0,2*s],[0,2,0],[0,0,0]);put('hqbay0',[2,0,0],[0,0,2],[0,2,0],[0,0,0],2.1);
  for(const s of[1,-1])for(let k=0;k<6;k++)put(k<4?'hqhull1':'hqhull2',[2,0,0],[0,0,2*s],[0,2,0],[0,4.24-.6667*k,s*(3.53-.052*k)]);
- for(const[x,z,dx,dz]of HQP)put('hqhull3',[2*dz,0,-2*dx],[2*dx,0,2*dz],[0,2,0],[x,0,z])}
+ for(const[x,z,dx,dz]of HQP)put('hqhull3',[2*dz,0,-2*dx],[2*dx,0,2*dz],[0,2,0],[x,0,z])
+ if(HPLK.base&&txOK('hqplug'))hplParts([0,0,0,0],put)}
 function mshRender(F,dt){const T=F.t,S_=mshShot(Math.min(T,MSH.len-.001)),A=VW/VH,q=S_.q;MSH.T=T;mshFly(S_,dt);if(!MSH.sm)mshShade(MSH_SUN);
  bloomBegin();gl.viewport(0,0,gc.width,gc.height);gl.clearColor(0,0,0,1);gl.enable(gl.DEPTH_TEST);gl.depthMask(true);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
  const sk=S_.shake,tm=T*1.,j=i=>(mshJ(tm,31+i*5,i*2)+mshJ(tm,47,i*3)*.6)*sk,e=S_.e.map((v,i)=>v+j(i)*.10),lk=S_.look.map((v,i)=>v+j(i+3)*(S_.ship?.5:.55)),C=mshView(e,lk,S_.roll+j(6)*.012),tn=S_.fov*(A<1.5?1.1:1),P_=mshLens(tn,A,S_.near,S_.far),M=mMul(P_,C.V);MSH.S=S_;
@@ -170,7 +171,7 @@ function mshRender(F,dt){const T=F.t,S_=mshShot(Math.min(T,MSH.len-.001)),A=VW/V
  const st=HAM.st;HAM.st={tl:[0,1,2,3].map(i=>S_.tl+(S_.heat>.3?.12*mshJ(T,11+i*2,i):0))};const on=CAM.on;CAM.on=false;for(const k in TXR.q)TXR.q[k].n=0;hamPut(q);mshAnvil(q);
  // its sisters in the berths
  if(S_.ship&&!S_.far_)for(let i=0;i<(SMALL?1:10);i++){const b={p:[9790-(i%5)*95,-589,(i>4?700:835)-(i%2)*8],yaw:0,pitch:0,roll:0,main:0,k:0};hamPut(b);mshAnvil(b)}
- CAM.on=on;const keys=['hammera','hammerb','hammerc','hqhull0','hqbay0','hqhull1','hqhull2','hqhull3'],hot=S_.heat||0,u=TXR.u;
+ CAM.on=on;const keys=['hammera','hammerb','hammerc',...HAM_GEAR,'hqhull0','hqbay0','hqhull1','hqhull2','hqhull3'],hot=S_.heat||0,u=TXR.u;
  gl.useProgram(TXR.P);gl.uniformMatrix4fv(u.uVP,false,M);gl.uniform3fv(u.uL,S_.sun);gl.uniform3fv(u.uLC,S_.cloud?[1.6,1.35,1.2]:[1.5+hot*.2,1.3,1.12]);gl.uniform3fv(u.uCam,e);gl.uniform3f(u.uFog,.2,.16,.3);const wm=S_.n===1?[.52,.40,.30]:null,am=S_.ship?.8:S_.cloud?2.6:.9;gl.uniform3f(u.uSky,...(wm||[.13*am,.13*am,.24*am]));gl.uniform3f(u.uGnd,...(wm?wm.map(v=>v*.6):[.26*am+hot*1.1,.2*am+hot*.42,.3*am+hot*.14]));gl.uniform1f(u.uFD,0);gl.uniform1i(u.uPn,0);gl.uniform1f(u._lf,0);gl.uniform1i(u.uC,7);gl.uniform1i(u.uNr,8);gl.uniform1i(u.uM,9);
  const each=n_=>{for(const k of keys){const Q=TXR.q[k],v=TXR.vao[k];if(!Q||!Q.n||!v||n_&&k==='hqbay0')continue;const n=n_?Math.min(n_,Q.n):Q.n;if(!n_)TXR.tex[k.slice(0,-1)].forEach((x,i)=>{gl.activeTexture(gl.TEXTURE7+i);gl.bindTexture(gl.TEXTURE_2D,x)});gl.bindVertexArray(v[0]);gl.bindBuffer(gl.ARRAY_BUFFER,TXR.ib);gl.bufferData(gl.ARRAY_BUFFER,Q.a.subarray(0,n*20),gl.DYNAMIC_DRAW);gl.drawArraysInstanced(gl.TRIANGLES,0,v[1],n)}gl.bindVertexArray(null)};each();
  // see-through: glowing air, flames, sparks, clouds

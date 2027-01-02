@@ -15,14 +15,20 @@ const srv=http.createServer((q,r)=>{let u=q.url.split('?')[0];if(u==='/')u='/ind
   const at=(r,w=0)=>[Math.floor(H[0])+(DX[D[0]]?DX[D[0]]*r:D[1]+w),Math.floor(H[1])+(DY[D[0]]?DY[D[0]]*r:D[1]+w)];
   const tick=()=>{for(let i=0;i<3;i++){pnetT=0;step(.02)}},put=(r,w,L,t='fr1')=>{const[x,y]=at(r,w),k=canPlace,p=plErr;let f;try{f=mk(t,x,y,0);frameInit(f,null)}finally{}f.ghost=0;f.paid=1;f.wp=1;f.hp=f.mhp;f.age0=0;for(const[m,v]of L)f.mods.push({k:m,vx:v,face:-1,ghost:0,paid:1,wp:1,p:0});frameCalc(f);blds.push(f);for(let j=0;j<f.fh;j++)for(let i=0;i<f.fw;i++)grid.set((f.y+j)*W+f.x+i,f);orderDirty=true;return f};
   const rl=[['relay',[[0,0,1]]]],dr=[['drawer',[[0,0,0],[1,0,0],[0,0,1]]]],pop=()=>{for(const o of blds.slice())if(o!==hq)destroy(o,true);tick()},up=f=>pnLinks.filter(([A,B])=>B.b===f||A.b===f),src=f=>{const q=up(f);return q.length===1?q[0].find(n=>n.b!==f):null};
-  // near the HQ: straight from it. Tile = 2 m, HQ 34 m, relay 12 m
+  // near the HQ: straight from it. Tile = 2 m, HQ 34 m, relay 24 m
   let a=put(10,0,dr);tick();ck('a frame near the HQ hangs on it, and works',src(a)?.hq&&a.npf>0,up(a).length);
   {const[s,l]=up(a)[0],C=[[0,0],[1,0],[0,1],[1,1]].map(([i,j])=>[(a.x+i)*S,(a.y+j)*S]).sort((p,q)=>Math.hypot(p[0]-s.p[0],p[1]-s.p[1])-Math.hypot(q[0]-s.p[0],q[1]-s.p[1]))[0];const e=cbEnd(l);ck('on its closest upper corner',Math.hypot(e[0]-C[0],e[2]-C[1])<.2&&Math.abs(e[1]-gY(e[0],e[2])-BH[a.t]-(a.up||0))<.01,e)}
+  {const l=up(a)[0],e=cbEnd(l[0],l[1]),q=[[1,1],[1,-1],[-1,1],[-1,-1]].map(([i,j])=>[hq.cx*S+i*HQ_PLUG[0],hq.cy*S+j*HQ_PLUG[1]]),d=c=>Math.hypot(c[0]-l[1].p[0],c[1]-l[1].p[1]),n=q.slice().sort((u,v)=>d(u)-d(v))[0];
+   ck('from the nearest corner of the Anvil',Math.abs(Math.hypot(e[0]-n[0],e[2]-n[1])-HQ_PLUG[3])<1e-6,e);ck('each side has its own corner',new Set([[1,1],[1,-1],[-1,1],[-1,-1]].map(([i,j])=>cbEnd({hq:1},{p:[hq.cx*S+i*20,hq.cy*S+j*20]}).map(v=>v.toFixed(1)).join())).size===4)}
+  // the post of a corner stands up only while a cable hangs there
+  {const wait=s=>{const n=performance.now;let t=n.call(performance);performance.now=()=>t;HPL.last=t;for(let i=0;i<s*20;i++){t+=50;cbTick();hplStep()}performance.now=n},l=up(a)[0],i=hqCorner(l[1].p[0],l[1].p[1]),top=()=>cbEnd(l[0],l[1])[1]-gY(hq.cx*S,hq.cy*S);HPL.hq=hq;HPL.t=[0,0,0,0];
+   ck('a cable that connects starts at the roof',top()<6.4,top());wait(.9);const h=top();wait(2);ck('its post rises, the others stay in',HPL.t.every((t,k)=>t===(k===i?1:0))&&h>6.3&&h<top()&&Math.abs(top()-HQ_PLUG[2])<1e-6,[h,top(),HPL.t]);
+   const L=pnLinks;pnLinks=[];wait(2);ck('without a cable it sinks back in',HPL.t.every(t=>t===0),HPL.t);pnLinks=L;HPL.hq=null;wait(.05);ck('a loaded game starts with it up',HPL.t[i]===1,HPL.t)}
   let p=put(12,0,[['store',SLAB]]),q=put(12,1,[]);tick();ck('no cable to what needs no power',!up(p).length&&!up(q).length&&!vmPower(p));
   let r=put(13,0,rl);tick();ck('a nearer relay takes it over',src(a)?.b===r&&up(r).some(l=>l[0].hq),[!!src(a)?.b]);cbTick();cbTick();
   const n0=CB.off.length;put(9,1,rl);tick();cbTick();ck('changing over drops no cable',CB.off.length===n0&&CB.on.size===pnLinks.length,[n0,CB.off.length]);pop();
   // a chain outwards with branches
-  const R=[put(15,0,rl),put(20,0,rl),put(25,0,rl),put(25,1,rl)],F=[put(17,1,dr),put(22,1,dr),put(27,1,dr),put(28,0,dr),put(29,0,dr)],far=put(38,0,dr);tick();
+  const R=[put(15,0,rl),put(24,0,rl),put(33,0,rl),put(33,1,rl)],F=[put(17,1,dr),put(26,1,dr),put(35,1,dr),put(39,0,dr),put(40,0,dr)],far=put(48,0,dr);tick();
   ck('the chain carries power out',[...R,...F].every(f=>f.npf>0),[...R,...F].map(f=>f.npf));ck('too far: none',!(far.npf>0)&&!up(far).length);ck('each frame has one cable, from the nearest relay',F.every(f=>{const s=src(f);if(!s||!s.b)return false;const d=n=>pwRect(f,...slotW(n,n.mods[0].vx[0]).filter((_,i)=>i!==1));return Math.abs(d(s.b)-Math.min(...R.map(d)))<1e-6}));
   ck('a tree: one cable less than there are ends',pnLinks.length===R.length+F.length,[pnLinks.length,R.length+F.length]);ck('frames are leaves',F.every(f=>up(f).length===1));
   AHD.t=-1;P.x=far.cx*S+3;P.z=far.cy*S+3;time+=5;ck('the far one shows an open plug',ahScan().some(o=>o.b===far)&&/out of reach/.test(pwDead(far)),pwDead(far));
@@ -47,5 +53,8 @@ const srv=http.createServer((q,r)=>{let u=q.url.split('?')[0];if(u==='/')u='/ind
   await snap('1_tree',()=>{const m=[(R1.cx+R2.cx)/2*S,(R1.cy+R2.cy)/2*S],d=[hq.cx*S-m[0],hq.cy*S-m[1]],l=Math.hypot(...d);at(m[0]-d[0]/l*4-d[1]/l*17,m[1]-d[1]/l*4+d[0]/l*17,9,m[0]+d[0]/l*3,1,m[1]+d[1]/l*3)});
   await snap('2_corner',()=>{const f=blds.find(b=>b.mods&&b.mods.some(m=>m.k==='press')),e=cbEnd(pnLinks.find(l=>l[1].b===f)[1]),dx=e[0]-f.cx*S,dz=e[2]-f.cy*S;at(e[0]+Math.sign(dx)*2.6+1.2,e[2]+Math.sign(dz)*2.2,0,e[0],1.7,e[2])});
   await snap('3_hq',()=>{at(hq.cx*S+15,hq.cy*S+20,3,hq.cx*S,5,hq.cy*S)});
+  const roof=t=>{const i=HPL.t.findIndex(v=>v===1),x=i>1?-1:1,z=i&1?-1:1;if(t!==undefined)HPL.t[i]=t;cbTick();at(hq.cx*S+x*9.2,hq.cy*S+z*6.2,6.4,hq.cx*S+x*5,6.4,hq.cy*S+z*2.6)};
+  await pg.evaluate('window.roof='+roof);await pg.evaluate(()=>{const c=document.getElementById('bar');window.__st=hplStep;hplStep=()=>{}});
+  await snap('5_up',()=>roof());await snap('6_rising',()=>roof(.5));await snap('7_down',()=>{for(const c of CB.on.values())if(c.A.hq||c.B.hq)c.p.forEach(q=>q[1]-=99);HPL.t=HPL.t.map(t=>t?1:0);roof(0)});await pg.evaluate(()=>{hplStep=__st;HPL.hq=null;CB.on.clear();CB.sig=null});
   await snap('4_view',()=>{const m=[R2.cx*S,R2.cy*S];at(m[0]+12,m[1]+14,8,m[0],0,m[1]);viewSet('power')})}
  console.log(errs.slice(0,5).join('\n')||'no errors');await b.close();srv.close();process.exit(errs.length||out.some(l=>l.startsWith('FAIL'))?1:0)});
