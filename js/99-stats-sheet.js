@@ -22,6 +22,7 @@ const GT={L:[],bad:[],on:0,ch:new Map()};
  GT.L.push({g:M,th:n('relay'),st:'Reach',u:'m',lo:1,hi:500,f:1,m:'relay',get:()=>RELAY_R,set:v=>RELAY_R=v});
  {const i=GT.L.length;gun(M,n('gun'),TUR.gun);gun(M,n('arc'),TUR.arc);gun(M,n('flame'),TUR.flame);for(const r of GT.L.slice(i))r.m=r.th===n('gun')?'gun':r.th===n('arc')?'arc':'flame'}
  Q('flame','Burning on','damage/s',TUR.flame,'burn',0,1e5);Q('flame','Burns on for','s',TUR.flame,'burnT',0,600);Q('flame','One resin fuel lasts','s',TUR.flame,'fuel',.1,600);
+ Q('solar','Power at noon','MW',WEA,'solar',0,1e5);Q('wind','Power in full wind','MW',WEA,'wind',0,1e5);
  Q('cond','Water','a minute',FL,'cond',0,1e5);Q('pump','Liquid','a minute',FL,'pump',0,1e5);Q('jacket','Water use','a minute',FL,'jacket',0,1e4);Q('jacket','Speed with water','times',HEAT.wet,'w',.1,20);Q('jacket','Speed with ferrofluid','times',HEAT.wet,'m',.1,20);
  Q('fill','Bottles','a minute',BOT,'rate',.1,6000);Q('fill','In one bottle','',BOT,'vol',.1,1e3);Q('charg','Energy in a cell','MJ',BOT,'mj',1,1e6);GT.L.push({g:M,th:n('charg'),st:'Power, also of a socket',u:'MW',lo:.1,hi:1e4,f:1,m:'charg',get:()=>BOT.mw,set:v=>{BOT.mw=v;MOD.charg.pow=v}});
  Q('burn','Heat','a minute',GAS,'burn',0,1e5);Q('burn','Heat in one coal','',GAS,'coal',.1,1e4);Q('turb','Power','MW',GAS,'mw',0,1e5);Q('turb','Water use','a minute',GAS,'steam',0,1e4);Q('sep','Oxygen','a minute',GAS,'oxy',0,1e5);Q('sep','Nitrogen','a minute',GAS,'nit',0,1e5);Q('gun','Speed with nitrogen','times',GAS,'rate',.1,20);Q('harm','Closes its holes','health/s',GAS,'heal',0,1e4);

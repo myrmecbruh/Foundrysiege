@@ -37,7 +37,7 @@ function setOpt(b,k,v){if(k==='r'){b.r=+v;b.prog=0}else if(k==='off')b.off=!!+v;
 function cycleOpt(b){if(!b)return;const c=(k,arr)=>{b[k]=arr[(arr.indexOf(b[k])+1)%arr.length]};switch(b.t){case 'asm':b.r^=1;b.prog=0;break;case 'smelter':c('sel',['auto','io','co']);break;case 'gen':c('mode',['always','demand']);break;case 'turret':c('pri',['near','tough','fly']);break;case 'split':c('mode',['even','over','sort']);break;case 'belt':evBack(b);break}}
 $('info').addEventListener('click',e=>{const bt=e.target.closest('button');const b=infoB;if(!b||!bt)return;const a=bt.dataset.a;if(a==='set')setOpt(b,bt.dataset.k,bt.dataset.v);if(a==='rot')rotBld(b);if(a==='rev')evBack(b);if(a==='del'){remove(b);sel=null}if(['craft','wbclr','take','stash','tkg'].includes(a))hqAction(a,bt.dataset.k);lastInfo='';renderInfo()});
 function hud(){const st=(id,html,cls)=>{const e=$(id);e.innerHTML=html;e.className='chip '+(cls||'')};
- st('hPw',ic('pow')+' '+supply+'/'+demand+' MW',pf<1?'bad':'');
+ st('hPw',ic('pow')+' '+Math.round(supply)+'/'+ +demand.toFixed(1)+' MW',pf<1?'bad':'');
  {const t=threat(),f=v=>Math.round(v).toLocaleString('en'),h=`<div><span>Best survived</span><i>${TH.best?f(TH.best):'none yet'}</i></div>`+(TH.home>=1||TH.out>=1?`<small>${[TH.home>=1?'Plateau +'+f(TH.home):'',TH.out>=1?'Outposts +'+f(TH.out):''].filter(Boolean).join(' · ')}</small>`:'');if(h!==hud.h){hud.h=h;$('thd').innerHTML=h}const n=f(t);if(n!==hud.n){hud.n=n;$('thv').textContent=n}suBar()}
  st('hWv',enemies.length?'Raid '+waveN+' · '+enemies.length+' enemies':'Raid '+(waveN+1)+' in '+Math.floor(waveT/60)+':'+String(Math.floor(waveT%60)).padStart(2,'0'),enemies.length?'bad':waveT<60?'warn':'');
  // health shows only while something is hurt

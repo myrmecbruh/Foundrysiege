@@ -20,7 +20,7 @@ const LBP={
  fire:{n:'Fire line',t:'argun',r:1,mod:['flame'],eq:['eqshield','eqmineb'],bon:1},
  shell:{n:'Hard shell',t:'argun',r:2,mod:['harm'],eq:['eqarcs','eqharp'],up:['gun']},
  guard:{n:'Guard crew',t:'argun',r:3},
- steam:{n:'Full steam',t:'arpow',r:1,mod:['turb'],eq:['eqtap'],bon:1},
+ steam:{n:'More power',t:'arpow',r:1,mod:['solar','wind','turb'],eq:['eqtap'],bon:1},
  stored:{n:'Stored power',t:'arpow',r:2,up:['battery','relay']},
  hands:{n:'Fast hands',t:'arweld',r:1,mod:['welder'],eq:['eqwelds','eqpatch'],bon:1},
  crew:{n:'Bigger crew',t:'arweld',r:2,mod:['works','bay'],eq:['eqrack','eqflareb']},

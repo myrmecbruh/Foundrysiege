@@ -140,12 +140,12 @@ Module,Condenser,Power use,20,MW,20
 Module,Condenser,Tier,1,1 to 3,1
 Module,Condenser,Water,30,a minute,30
 Module,Pump,Cost,2 Motor + 2 Gear + 6 Iron plate,items,2 Motor + 2 Gear + 6 Iron plate
-Module,Pump,Health,160,,160
+Module,Pump,Health,160,,120
 Module,Pump,Power use,10,MW,10
 Module,Pump,Tier,1,1 to 3,1
 Module,Pump,Liquid,240,a minute,240
 Module,Water jacket,Cost,6 Copper plate + 4 Iron plate,items,6 Copper plate + 4 Iron plate
-Module,Water jacket,Health,160,,160
+Module,Water jacket,Health,160,,200
 Module,Water jacket,Tier,1,1 to 3,1
 Module,Water jacket,Water use,10,a minute,10
 Module,Water jacket,Speed with water,1.5,times,1.5
@@ -226,6 +226,15 @@ Module,Welder,Reach,7,m,7
 Module,Welder,Healing,5,health/s,5
 Module,Welder,One iron plate heals,25,health,25
 Module,Welder,Building speed,0.5,times yours,0.5
+Module,Solar panel,Cost,4 Iron plate + 6 Copper plate + 2 Circuit + 2 Gear,items,4 Iron plate + 6 Copper plate + 2 Circuit + 2 Gear
+Module,Solar panel,Health,240,,240
+Module,Solar panel,Power at noon,10,MW,10
+Module,Wind turbine,Cost,6 Iron plate + 3 Gear + 6 Wire + 1 Motor,items,6 Iron plate + 3 Gear + 6 Wire + 1 Motor
+Module,Wind turbine,Health,320,,320
+Module,Wind turbine,Power in full wind,20,MW,20
+Module,Access port,Cost,4 Iron plate,items,4 Iron plate
+Module,Access port,Health,80,,80
+Module,Access port,Tier,1,1 to 3,1
 Module,Lab,Cost,2 Motor + 4 Circuit + 10 Wire + 4 Armour plate,items,2 Motor + 4 Circuit + 10 Wire + 4 Armour plate
 Module,Lab,Health,480,,480
 Module,Lab,Power use,12,MW,12

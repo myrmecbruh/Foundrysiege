@@ -39,6 +39,7 @@ let netFrame=dt=>false; // a guest in a shared game: true = this frame's moving 
 let mapSeed=0; // the map's own seed, fixed for a game: seed itself is rnd()'s running state and changes on every roll (flora, ground stains)
 function rnd(){seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}
 function hash(i){let t=Math.imul(i^0x9e3779b9,0x85ebca6b);t^=t>>>13;t=Math.imul(t,0xc2b2ae35);return((t^t>>>16)>>>0)/4294967296}
-const haze=()=>pollution/250; // haze in the air: looks and sound only. What draws raids is threat(), 04-enemies.js
+let stormHz=()=>0; // blown dust: 99-sunwind.js
+const haze=()=>pollution/250+stormHz(); // haze in the air: looks and sound only. What draws raids is threat(), 04-enemies.js
 function toast(m,r){const d=document.createElement('div');d.className='toast'+(r?' r':'');d.innerHTML=m;$('toasts').appendChild(d);setTimeout(()=>d.remove(),3000);while($('toasts').children.length>3)$('toasts').firstChild.remove()}
 

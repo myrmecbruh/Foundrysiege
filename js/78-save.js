@@ -21,7 +21,7 @@ function svDec(v){if(v===null||typeof v!=='object')return v;if(Array.isArray(v))
 // a building is saved as what makes it differ from a new one of its kind in that place (a belt is about 30 letters)
 function svB(b){const o=svEnc(b),n=svEnc(mk(b.t,b.x,b.y,b.d)),d={t:b.t,x:b.x,y:b.y,d:b.d};for(const k in o)if(!(k in d)&&JSON.stringify(o[k])!==JSON.stringify(n[k]))d[k]=o[k];const gone=Object.keys(n).filter(k=>!(k in o));if(gone.length)d.$x=gone;return d}
 const PW_OLD=[]; // the power hookups of older games: 98-unpowered.js
-const svMods=b=>{if(b.mods){const h=b.mods.filter(m=>m.k==='power'&&m.vx);if(h.length)PW_OLD.push([b,h]);b.mods=b.mods.filter(m=>MOD[m.k]&&m.vx);frameCalc(b)}if(b.preset&&!DEF[b.preset])b.preset=null;return b};
+let svMods=b=>{if(b.mods){const h=b.mods.filter(m=>m.k==='power'&&m.vx);if(h.length)PW_OLD.push([b,h]);b.mods=b.mods.filter(m=>MOD[m.k]&&m.vx);frameCalc(b)}if(b.preset&&!DEF[b.preset])b.preset=null;return b};
 function svNewB(d){if(!DEF[d.t])return null;const b=mk(d.t,d.x,d.y,d.d),o=svDec(d);for(const k of o.$x||[])delete b[k];delete o.$x;return Object.assign(b,o)}
 const svBits=a=>{let s='';for(let i=0;i<a.length;i+=8){let c=0;for(let j=0;j<8;j++)if(a[i+j])c|=1<<j;s+=String.fromCharCode(c)}return btoa(s)},svUnbits=(s,a)=>{const r=atob(s);for(let i=0;i<a.length;i++)a[i]=r.charCodeAt(i>>3)>>(i&7)&1;return a};
 // ---- the whole game ----

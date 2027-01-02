@@ -52,8 +52,8 @@ function fgMoments(){if(FG.hq!==hq){FG.hq=hq;FG.on=false;FG.warn=!!warned;FG.tie
  if(FG.on&&time-FG.wT>6&&!spawnQ.length&&!enemies.length){FG.on=false;snd('w_clear')}
  if(tier>FG.tier)snd('w_tier');FG.tier=tier;if(TUT.on&&TUT.i>FG.tut)snd('w_step');FG.tut=TUT.i}
 // ---------- weather ----------
-function fgWorld(){const day=Math.max(0,Math.min(1,skyState(time).day)),smog=Math.min(1,haze()/45),inn=hqBay()?.6:1;
+function fgWorld(){const day=Math.max(0,Math.min(1,skyState(time).day)),smog=Math.min(1,pollution/250/45),inn=hqBay()?.6:1;
  sndLoop('day','w_day',day>.04,{vol:Math.sqrt(day)*(1-.35*smog)*inn,fade:1.2});sndLoop('night','w_night',day<.96,{vol:Math.sqrt(1-day)*(1-.35*smog)*inn,fade:1.2});sndLoop('smog','w_smog',smog>.06,{vol:Math.sqrt(smog)*1.2*inn,fade:1.2})}
-function fgQuiet(){for(const id in SND.loops)if(/^[ef]e_|^e[nd]_|^(day|night|smog)$/.test(id))sndLoop(id,SND.loops[id].n,false)}
+function fgQuiet(){for(const id in SND.loops)if(/^[ef]e_|^e[nd]_|^(day|night|smog|storm)$/.test(id))sndLoop(id,SND.loops[id].n,false)}
 {const _w=win;win=function(){const o=over;_w.apply(this,arguments);if(!o&&over)snd('w_win')};const _l=lose;lose=function(){const o=over;_l.apply(this,arguments);if(!o&&over)snd('w_lose')}}
 const _fgRender=render;render=function(T,rdt){_fgRender(T,rdt);if(!SND.ctx||!grid)return;try{if(!started||over){if(!FG.q){FG.q=1;fgQuiet()}return}FG.q=0;if(paused)return;const n=acNow();if(n-FG.t>=.1){FG.t=n;fgFoes();fgMoments();fgWorld()}}catch(e){FG.err=e.message}};

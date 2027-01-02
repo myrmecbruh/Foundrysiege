@@ -4,13 +4,13 @@
 // Active: turrets when loaded and an enemy is within reach + PU.far tiles, the drone bay while its drone is about to leave, out or landing (it charges tucked away), dish and bed while they work, radar and relay as long as they have power.
 // How far one is out is worked out from the game's clock whenever somebody asks (puP), so it is never saved or sent, and is the same for the simulation and the picture.
 // Meshes and movement: 99-popup-data.js, pictures tx/popup_* (the new steel; the heads keep their own), made by models/popup. The gun's turret is still drawn from gun1 and gun2, as on ships and drones.
-const PU={t:{gun:1.2,flame:1.3,arc:1.3,radar:2.2,dish:2.6,relay:2.2,bay:2,bed:2.4},far:10,hold:{gun:5,flame:5,arc:5,dish:6,bed:6,bay:1},up:{gun:.76,flame:.74,arc:.96,relay:.9,bay:.84,bed:.52,dish:.96},gate:{gun:.86,flame:.74},
+const PU={t:{gun:1.2,flame:1.3,arc:1.3,radar:2.2,dish:2.6,relay:2.2,bay:2,bed:2.4,solar:3.4},far:10,hold:{gun:5,flame:5,arc:5,dish:6,bed:6,bay:1},up:{gun:.76,flame:.74,arc:.96,relay:.9,bay:.84,bed:.52,dish:.96},gate:{gun:.86,flame:.74},
  shoe:{gun:['shoe_big',0],flame:['shoe_big',0],bay:['shoe_big',0],bed:['shoe_big',0],dish:['shoe_big',0],radar:['shoe_small',0],relay:['shoe_small',0],arc:['shoe_small',.66]},s:new WeakMap(),K:null,V:[],N:{},ok:false};
 const puIs=m=>!!PU.t[m.k],puE=(p,a,b)=>{const t=Math.min(1,Math.max(0,(p-a)/(b-a)));return t*t*t*(t*(6*t-15)+10)};
 const puS=m=>{let s=PU.s.get(m);if(!s)PU.s.set(m,s={p:0,t:time,c:-9,w:false,l:-99,a:0});return s};
 const puPow=(b,m)=>!m.ghost&&!m.ko&&!b.dead&&!b.ghost&&!b.off&&!!b.fx&&!!b.fx.power&&b.npf>0&&!(b.fx.sw&&!swOK(b));
 const puFoe=(b,R)=>{const r=(R+PU.far)**2,n=(R+1)**2;return enemies.some(e=>!e.dead&&(e.x-b.cx)**2+(e.y-b.cy)**2<r)||nests.some(e=>(e.cx-b.cx)**2+(e.cy-b.cy)**2<n)};
-function puWant(b,m){if(m.k==='bay')return!!m.dr&&(m.dr.s!=='dock'||m.dr._up>time&&puPow(b,m));if(!puPow(b,m))return false; // a bay waits for its drone, power or not
+function puWant(b,m){if(m.k==='bay')return!!m.dr&&(m.dr.s!=='dock'||m.dr._up>time&&puPow(b,m));if(m.k==='solar')return weaUp(b,m);if(!puPow(b,m))return false; // a solar panel waits for the sun (99-sunwind.js), a bay waits for its drone, power or not
  switch(m.k){case 'gun':return(b.st.am>0||b.st.amp>0)&&puFoe(b,gunR(b));case 'flame':return(m.fuel>0||b.st.resin>0)&&puFoe(b,TUR.flame.R);case 'arc':return puFoe(b,TUR.arc.R);case 'dish':case 'bed':return!!m.on}return true}
 // how far out, 0 tucked away .. 1 up
 function puP(b,m){if(!puIs(m)||m.ghost||m.ko||!b.fx)return 0;const s=puS(m);if(time<s.t){s.t=time;s.c=-9;s.l=-99}if(time-s.c>=.2){s.c=time;if(puWant(b,m)){s.w=true;s.l=time}else s.w=(puPow(b,m)||m.k==='bay')&&time-s.l<(PU.hold[m.k]||0)}
