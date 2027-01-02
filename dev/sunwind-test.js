@@ -9,7 +9,7 @@ const srv=http.createServer((q,r)=>{let u=decodeURIComponent(q.url.split('?')[0]
  const r=await pg.evaluate(()=>{window.__stop=1;document.getElementById('go').click();paused=true;const o={};WEA.force=0;CW.L=[];
   const run=(s,d=1/10)=>{for(let i=0;i<s/d;i++){waveT=999;enemies=[];step(d)}},hour=h=>grsSetHour(h);
   P.x=(hq.cx-6)*S;P.z=(hq.cy+8)*S;for(let j=-16;j<=16;j++)for(let i=6;i<=30;i++)rock.set(Math.floor(hq.cy+j)*W+Math.floor(hq.cx+i),0);
-  const fr=(t,dx,dy,mods)=>{let x=Math.floor(hq.cx+dx),y=Math.floor(hq.cy+dy),f=null;for(let n=0;n<9&&!f;n++)f=place(t,x+n,y,0,true);f.ghost=0;f.paid=1;f.hp=f.mhp;for(const[k,vx]of mods||[])f.mods.push({k,vx,face:-1,ghost:0,paid:1,wp:1,p:0});frameCalc(f);orderDirty=true;return f},U=(v,x,y,z)=>v.map(q=>[q[0]+x,q[1]+y,q[2]+z]);
+  const fr=(t,dx,dy,mods)=>{let x=Math.floor(hq.cx+dx),y=Math.floor(hq.cy+dy),f=null;for(let n=0;n<60&&!f;n++)f=place(t,x+n%10,y+(n/10|0),0,true);f.ghost=0;f.paid=1;f.hp=f.mhp;for(const[k,vx]of mods||[])f.mods.push({k,vx,face:-1,ghost:0,paid:1,wp:1,p:0});frameCalc(f);orderDirty=true;return f},U=(v,x,y,z)=>v.map(q=>[q[0]+x,q[1]+y,q[2]+z]);
   // fits
   const sv=MOD.solar.or[0],e5=fr('fr5',9,-12);o.fit=[modFit(e5,'solar',sv,-1),modFit(e5,'solar',U(sv,0,0,2),-1),modFit(e5,'wind',CUBE,-1),MOD.solar.or.length,MOD.solar.or.every(v=>!!txR(e5,{k:'solar',vx:U(v,0,0,2),face:-1}))];destroy(e5,true);
   const A=fr('fr1',9,-8,[['solar',sv]]),a=A.mods[0];hour(12);run(6);o.noon=[a.on,a.mw,puP(A,a),A.npf>0,A.fsup];o.why=vmWhy(A);

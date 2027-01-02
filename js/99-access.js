@@ -16,11 +16,12 @@ cwPort=function(b){const L=accLive(b);if(!L.length)return null;const y=b.up||0,f
 const accWants=b=>!!b.fx&&!b.ghost&&!b.dead&&!accLive(b).length&&b.mods.some(m=>m.k==='store'&&!m.ghost);
 {const _p=framePanel;framePanel=function(b){const h=_p(b);if(!b.fx||b.ghost)return h;const q=cwPort(b);if(q){const w=b._ca&&b._ca.w;return h+(typeof w==='string'?`<div style="color:#ffc24a">Access port: ${w[0].toLowerCase()+w.slice(1)}</div>`:'')}return accWants(b)?h+'<div style="color:#ffc24a">Drones can\'t get at this storage: fit an Access port (Logistics)</div>':h};
  const _a=svApply;svApply=function(s){const old=!s.world.acc,r=_a.apply(this,arguments);if(old){const R=new Set();for(const d of CW.L)if(d.ord&&d.ord.m==='route')for(const b of[d.ord.a,d.ord.b])if(b!==hq&&!accLive(b).length)R.add(b);for(const b of blds)if(b.mods&&accWants(b))R.add(b);if(R.size)toast('New: drones load and unload a machine only at an Access port. '+R.size+' of your machines need'+(R.size>1?'':'s')+' one (Build, Logistics)',1)}return r}}
+BKNO.access='An Access port only serves a machine: a drone is loaded by its claws';
 SV_W.acc=[()=>1,()=>{}];
 // ---------- the pump and the jacket in their new shapes ----------
 {const turn=(v0,fs)=>{const out=[],seen=new Set(),q=[MODNORM(v0)];while(q.length){const v=q.shift(),k=JSON.stringify(v);if(seen.has(k))continue;seen.add(k);out.push(v);for(const f of fs)q.push(MODNORM(v.map(f)))}return out};
  MOD.pump.v=[[0,0,0],[1,0,0],[0,1,0]];MOD.pump.or=turn(MOD.pump.v,[MODROT.rz]);MOD.jacket.v=[[0,0,0],[1,0,0],[0,1,0],[0,0,1],[1,0,1]];MOD.jacket.or=turn(MOD.jacket.v,[MODROT.rz,MODROT.rx]);TXV.pump=MOD.pump.v;TXV.jacket=MOD.jacket.v;delete TXFRONT.jacket;
- MOD.jacket.d='A coil plate with its pump at the back. '+MOD.jacket.d}
+ MOD.jacket.d='A coil plate with its pump at the back. '+MOD.jacket.d.replace(' Also fits on the back of a Pig and of bigger drones.',' Also fits on a Golem\'s back.')}
 // from before v3.75: the pump gives one slot back; the jacket takes one beside it for its pump if there is room, else it stays flat and only its picture reaches over
 function accOld(b){if(!b.mods||!FR[b.t])return;const D=fdim(b);for(const m of b.mods){if(!m.vx)continue;if(m.k==='pump'&&m.vx.length===4)m.vx=m.vx.slice(0,3);if(m.k!=='jacket'||m.vx.length!==4)continue;const has=new Set(m.vx.map(v=>v.join())),occ=fOcc(b);let best=null;
   for(const o of MOD.jacket.or)for(let x=-1;x<D[0];x++)for(let y=-1;y<D[1];y++)for(let z=-1;z<D[2];z++){const vx=o.map(v=>[v[0]+x,v[1]+y,v[2]+z]),e=vx.filter(v=>!has.has(v.join()));if(e.length!==1||e[0].some((c,i)=>c<0||c>=D[i])||occ.has(e[0].join()))continue;if(!best||e[0][2]<best[1])best=[vx,e[0][2]]}

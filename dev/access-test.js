@@ -9,7 +9,7 @@ const srv=http.createServer((q,r)=>{let u=decodeURIComponent(q.url.split('?')[0]
  const r=await pg.evaluate(()=>{window.__stop=1;document.getElementById('go').click();paused=true;WEA.force=0;const o={},said=[],_t=toast;toast=(m,r)=>{said.push(m);_t(m,r)};
   const run=(s,f)=>{for(let i=0;i<s*20;i++){waveT=999;enemies=[];step(1/20);if(f&&f())return i/20}return f?-1:s};
   P.x=(hq.cx-6)*S;P.z=(hq.cy+8)*S;for(let j=-16;j<=16;j++)for(let i=5;i<=30;i++)rock.set(Math.floor(hq.cy+j)*W+Math.floor(hq.cx+i),0);
-  const fr=(t,dx,dy,mods)=>{let x=Math.floor(hq.cx+dx),y=Math.floor(hq.cy+dy),f=null;for(let n=0;n<9&&!f;n++)f=place(t,x+n,y,0,true);f.ghost=0;f.paid=1;f.hp=f.mhp;for(const[k,vx]of mods||[])f.mods.push({k,vx,face:-1,ghost:0,paid:1,wp:1,p:0});frameCalc(f);orderDirty=true;return f};
+  const fr=(t,dx,dy,mods)=>{let x=Math.floor(hq.cx+dx),y=Math.floor(hq.cy+dy),f=null;for(let n=0;n<60&&!f;n++)f=place(t,x+n%10,y+(n/10|0),0,true);f.ghost=0;f.paid=1;f.hp=f.mhp;for(const[k,vx]of mods||[])f.mods.push({k,vx,face:-1,ghost:0,paid:1,wp:1,p:0});frameCalc(f);orderDirty=true;return f};
   const A=fr('fr2',9,-4,[]),D=fdim(A),L=D[0]>D[1]?0:1,at=(u,v,z)=>L?[v,u,z]:[u,v,z]; // u along the frame
   const mid=[at(1,0,0),at(1,1,0)],end=[at(0,0,1),at(0,1,1)],side=[at(1,0,1),at(2,0,1)];o.fit=[modFit(A,'access',mid,-1),modFit(A,'access',end,-1),modFit(A,'access',side,-1)];
   A.mods.push({k:'store',vx:[at(0,0,0),at(1,0,0),at(0,1,0),at(1,1,0)],face:-1,ghost:0,paid:1,wp:1,p:0});A.st={steel:30};inv.steel=0;frameCalc(A);run(3);o.none=[CW.st.length,cwAny('steel'),/Access port/.test(framePanel(A))];
