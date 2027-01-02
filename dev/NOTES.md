@@ -2,12 +2,20 @@
 
 Artifact slug fc47b8e4-19d6-4bed-af27-534911be4e1f. Bump the version in index.html (welcome card) on every publish. Standing approval to republish.
 
+## v3.74: what the Tide can do is plain to see
+- [gospel] (user, Jan 1 and 2): "snapping drips like LM picks"; many fine threads; "have the drips go up from the body on self-healing"; slow; "smoothly emerge from the skin of the creature like a blob mesh"; healing others: "looks good. Leave as is"; healing itself must not get repetitive. Packs: "thin faint connective static". Energy armour: rings. Retreating: no visual.
+- js/99-moods.js. Healing threads are one mesh bent in a vertex shader of its own, lit by the Tide's fragment shader (FOE.FS). 16 floats a thread (MO.B). iA.w = a whole number (the seed) + how far along it is.
+- Healing itself (fre): each place has its own pace and rests; where, how tall, how thick, how many beads, the lean and when each neck snaps are drawn anew every time. The lowest bead often sinks back. Feet only on the broad back (`skin` in js/88-grow.js).
+- Healing another: 7 necks, evenly, from one body to the other. Don't change it.
+- Nothing is saved or sent: every screen works it out from the enemies it sees.
+- Pictures: node dev/moods-shots.js . /tmp/mood_ heal,mend,pack,dodge,arm ; film: LOOKS=b N=120 NEAR=2.3 node dev/moods-shots.js . /tmp/clip/ heal
+
 ## v3.73: ballistic armour is part of the skin
 - [gospel] (user, Jan 1): "larger buckler-sizes hexagonal plates that are a part of the mesh of the body and blend smoothly into rough dull textures from the normal Liquid Metal shaders"; "towards the front of body and legs without overlapping other important evolved features". Not wanted: a shell of slabs, small hexagons all over, separate shields.
 - js/88-grow.js: plates() says where they lie, relief() raises the skin there, a leg swells first to make room (limbs with sw). N.w = how sure a corner lies on a plate; lods[].h = a second small buffer, where on the plate (attribute 9, aH). More of the trait: further back, more legs. A plate that would sit on a spike, wing, blade or grown part is left out.
 - js/34-enemies.js: vPl, vH and shE() in the fragment shader turn the mirror rough from a plate's edge inwards, with dents and scratches.
 - A body with plates is meshed 16 percent finer: about 1.5 times as long to grow, in the worker.
-- Pictures: node dev/moods-shots.js . /tmp/mood_ pl0,pl1,pl2 (needs js/99-moods.js in index.html, see v3.65).
+- Pictures: node dev/moods-shots.js . /tmp/mood_ pl0,pl1,pl2 (js/99-moods.js).
 
 ## v3.69: one order for each part
 [gospel] (user, Jan 1): "for all part requests, place one order". The HQ's bench and a drone's press both made the part a ghost lacked.
@@ -1648,7 +1656,7 @@ Picked by the user from old, current and touch-up side by side. models/welder/sc
 - [gospel] (user, Jan 1): "combat visor drops on automatically when engaging enemies in combat, with visuals (glass dropping down over eyes, red lights on zapper)"; look A, drop plate, picked on a card. [slop]: it comes with the Rangefinder; what counts as a fight; the sounds (old ones, faster).
 - js/99-visor.js, its header explains it. Nine pictures tx/visor1-9.webp, drawn on their own canvas #vis between the world and the HUD, only when something changes. models/visor: visor.py (kit), looks.py (A, B and C), frames.sh. The lip rests on the toolbar (vsLip).
 - ZP.red turns the Zapper's lights red (43-zapper.js). Test: node dev/visor-test.js . [picture prefix]
-- Not live: js/99-moods.js, looks for healing, dodging and packs, shown to the user, who wants the healing changed. To try it: its script tag before 99-visor.js, and NS one higher. It sets iE (FOE.e) for the shader in 34-enemies.js and draws the healing threads itself. Pictures: dev/moods-shots.js.
+- js/99-moods.js is live since v3.74, see there.
 
 ## v3.67: the module pole
 - [gospel] (user, Dec 30): a standalone pole of 1 x 1 m for one single-block module, for long power lines without dozens of relay frames, dragged out in a row. Look: "Pole a, but twice as tall, retain girth" (Jan 1), so the slot is 4 m up. [slop]: 2 rods and 1 iron plate, 80 health, one every 12 m (the relay's reach in the stats sheet), a relay goes up with it unless E, R or Rotate picks another module or none, at most 24 in one drag.
