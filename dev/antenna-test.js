@@ -1,0 +1,22 @@
+// The antenna on every drone: its light, its sway (js/99-antenna.js). usage: node dev/antenna-test.js [game dir] [prefix for pictures]
+const {chromium}=require('playwright'),fs=require('fs'),path=require('path'),http=require('http');const dir=path.resolve(process.argv[2]||'.'),shot=process.argv[3];
+const T={'.html':'text/html','.js':'text/javascript','.css':'text/css','.webp':'image/webp','.png':'image/png','.jpg':'image/jpeg'},T0=Date.now();
+const srv=http.createServer((q,r)=>{let u=decodeURIComponent(q.url.split('?')[0]);if(u==='/')u='/index.html';fs.readFile(path.join(dir,u),(e,d)=>{if(e){r.writeHead(404);r.end();return}r.writeHead(200,{'content-type':T[path.extname(u)]||'application/octet-stream'});r.end(d)})}).listen(0,async()=>{
+ const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});const pg=await b.newPage({viewport:{width:960,height:540}});const errs=[];pg.on('pageerror',e=>errs.push(e.message+' '+e.stack));pg.on('console',m=>{if(m.text().startsWith('# '))console.log(m.text(),((Date.now()-T0)/1000|0)+' s');if(m.type()==='error'&&!/GL Driver/.test(m.text()))errs.push(m.text())});
+ let fail=0;const ck=(l,ok,x)=>{if(!ok)fail++;console.log((ok?'ok   ':'FAIL ')+l+(x!==undefined?' ['+JSON.stringify(x)+']':''))};
+ await pg.addInitScript(()=>{localStorage.setItem('fs-tut','skip');window.requestAnimationFrame=(r=>f=>window.__stop?0:r(f))(window.requestAnimationFrame.bind(window))});
+ await pg.goto(`http://localhost:${srv.address().port}/?all`,{waitUntil:'domcontentloaded',timeout:90000});await pg.waitForFunction(()=>typeof TXR!=='undefined'&&TXR.pend===0&&!document.getElementById('load'),null,{timeout:120000});
+ if(errs.length)console.log(errs.join('\n'));
+const r=await pg.evaluate(()=>{const o={};try{window.__stop=1;document.getElementById('go').click();waveT=1e9;const real=!!LDM.antfoot;o.real=real;if(!real){LDM.antfoot=LDM.shut;for(const k of['antfoot','antw','anttip'])LGK[k]=LGK.shut}
+  const pn=performance.now.bind(performance);let now=pn();performance.now=()=>now;let Q=[];const put=txPut;txPut=(k,A,b,g,h,l)=>{Q.push([k,A.slice(),l])};const keys={};for(const k of['antfoot','antw','anttip'])keys[k]=LGK[k]='@'+k;
+  const fr=(d,D=5)=>{now+=1000/60;time+=1/60;Q=[];CW_DR[d.k](d,D,.5);return{foot:Q.find(q=>q[0]==='@antfoot'),w:Q.filter(q=>q[0]==='@antw'),tip:Q.find(q=>q[0]==='@anttip'),body:Q.find(q=>/body|one|two|mcart/.test(q[0]))}};
+  const lean=f=>{const a=f.foot[1],b=f.tip[1];return[b[9]-a[9],b[10]-a[10],b[11]-a[11]]};CW.L=[];P.x=hq.cx*S;P.z=hq.cy*S;let y=0;o.k={};
+  for(const k in CWT){if(!CW_DR[k])continue;const d=cwNew((hq.cx+9)*S,(hq.cy+y++%5)*S,k);CW.L=[d];d.h=0;d.e=1;d.l=0;let f;for(let i=0;i<90;i++)f=fr(d);if(!f.tip){o.k[k]='none';continue}const L0=Math.hypot(...lean(f)),s=[f.tip[2]];
+   const pw=CW.pw;CW.pw=[];s.push(fr(d).tip[2]);d.e=0;s.push(fr(d).tip[2]);CW.pw=pw;s.push(fr(d).tip[2]);d.e=1;
+   const rest=lean(f)[0];let back=0,fwd=-9,mx=0,mn=9,nan=0;d.v=CWT[k].v;for(let i=0;i<120;i++){d.x+=d.v/60;f=fr(d);const q=lean(f);back=Math.min(back,q[0]-rest);const l=Math.hypot(...q);mx=Math.max(mx,l);mn=Math.min(mn,l);if(!(l>0))nan++}const ride=lean(f)[0]-rest;d.v=0;let w=0,p=null;for(let i=0;i<150;i++){f=fr(d);const q=lean(f)[0]-rest;fwd=Math.max(fwd,q);if(p!==null&&p*q<0)w++;p=q}
+   o.k[k]={L:+L0.toFixed(2),s,back:+back.toFixed(2),ride:+ride.toFixed(2),fwd:+fwd.toFixed(2),w,end:+(lean(f)[0]-rest).toFixed(3),mx:+mx.toFixed(2),mn:+mn.toFixed(2),nan,far:fr(d,50).w.length,no:!fr(d,120).tip}}
+  {const d={x:P.x+4,z:P.z,e:1,k:'moth'};Q=[];now+=16;drPut([.9,0,0,0,.9,0,0,0,.9,d.x,3,d.z],0,0,0,0,0,false,d);o.moth=Q.filter(q=>/^@an/.test(q[0])).length;o.tx=txOK('drone')}
+  txPut=put;performance.now=pn;const t=pn();}catch(e){o.err=e.stack}return o});
+ if(r.err)console.log(r.err);const V=Object.entries(r.k||{}),all=f=>V.filter(([,q])=>q==='none'||!f(q)).map(([k,q])=>[k,q]);const c=(l,f)=>{const b=all(f);ck(l,V.length>11&&!b.length,b.length?b:undefined)};
+ c('green in the network, yellow outside it, red without charge',q=>q.s.join()==='2,1,3,3');c('bends back as it drives, swings on when it stops, comes to rest',q=>q.back<-.04&&q.fwd>.01&&q.w>1&&Math.abs(q.end)<.01);c('the whip keeps its length',q=>q.mx<.45&&q.mn>.2&&!q.nan);c('simpler far away, gone beyond that',q=>q.far===2&&q.no);console.log(JSON.stringify(r.k));
+ ck('the Moth has one too',r.moth>=3,[r.moth,r.tx]);ck('no errors',!errs.length,errs.slice(0,4));console.log(fail?'FAILED '+fail:'PASS');await b.close();srv.close();process.exit(fail?1:0)});

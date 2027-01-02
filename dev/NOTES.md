@@ -2,6 +2,13 @@
 
 Artifact slug fc47b8e4-19d6-4bed-af27-534911be4e1f. Bump the version in index.html (welcome card) on every publish. Standing approval to republish.
 
+## Not released yet: antennas with a status light (js/99-antenna.js)
+- Every drone has a bending antenna on its back. Tip: green inside a power network, yellow outside it (running on its battery), red without charge [gospel]. `cwLamp(d)` is the one place that decides; drones under construction and wrecks follow their own path in t2Part and 99-drone-wrecks.js.
+- `AN` holds the foot of the antenna per kind, in the model's metres. A new kind needs a line there. `anDraw(d,O,D,g,hit,k,s)` goes after the body is drawn. The bend is one damped spring per drone, kept on the drone (not saved).
+- It draws only when the pieces antfoot, antw and anttip are in js/99-ladder-data.js (set L of run_all.py), so the code is harmless before the bake.
+- The release waits for the Ram's new look [gospel]: all drones change at once. Then set AN.ram.
+- Test: dev/antenna-test.js.
+
 ## v3.78: attacks from afar (js/99-ranged.js)
 - [gospel] (user, Jan 2): "Both ranged attack options. But remember ranged attacks require vision or communication with a spotter". Two genes at the end of GENES, spit and volt, each paid with Threat (rows "Spitting metal", "Lightning strike"); all numbers are rows in the rules sheet, from "Sight of the Tide" on [slop].
 - Spit: a glob in an arc, aimed at where the target is going; it stands still while it has a target beyond 5 m; after three misses in a row it walks on for 7 s. Lightning: at once, near, on the move, own eyes only.

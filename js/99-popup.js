@@ -43,7 +43,7 @@ function puDraw(b,m,T,L,live){if(!PU.ok||!txOK('popup')||!PU.N[m.k])return false
  return true}
 // the parked drone sits on the pad, legs folded while it is tucked away
 const puDeck=p=>.4+PU.up.bay*puE(p,0,1)-.099*(1-puE(p,.3,1));
-function puDrone(m,A,p){const d=m.dr;if(d&&d.s!=='dock'||!d&&!TXG)return;const B=txAdd(A,[1,1,puDeck(p)]);B[10]+=gY(B[9],B[11]);if(d&&!paused)d._r=(d._r||0)+(d._rv=(d._rv||0)*.96);drPut(B,0,d&&d._r||0,-.69*(1-puE(p,.3,1)),d?d.lm/DR.cap:0,0,(A[9]-P.x)**2+(A[11]-P.z)**2>3600)}
+function puDrone(m,A,p){const d=m.dr;if(d&&d.s!=='dock'||!d&&!TXG)return;const B=txAdd(A,[1,1,puDeck(p)]);B[10]+=gY(B[9],B[11]);if(d&&!paused)d._r=(d._r||0)+(d._rv=(d._rv||0)*.96);drPut(B,0,d&&d._r||0,-.69*(1-puE(p,.3,1)),d?d.lm/DR.cap:0,0,(A[9]-P.x)**2+(A[11]-P.z)**2>3600,!TXG&&d)}
 // where a point of the bed or the arc tower is now, in the world (without the ground's height)
 const puAt=(b,m,v)=>{const A=puA(b,puR(b,m));return[0,1,2].map(i=>A[9+i]+A[i]*v[0]+A[3+i]*v[1]+A[6+i]*v[2])};
 // what goes on around it: idle sparks between the arc tower's coils, spitting metal when it is knocked out

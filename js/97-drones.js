@@ -50,7 +50,7 @@ function drStep(dt){const L=[];for(const b of[...blds,...bkFrames('bay')]){if(!b
 // ---------- looks: meshes 97-drones-data.js, pictures tx/drone_* (models/drone) ----------
 const DRK={};try{if(gl&&TXR.P){setInit('drone',DRM,DRB64,DRK,'drones');TXR.vao.bay0=TXR.vao[DRK.d_bay];TXR.vao.bay1=TXR.vao[DRK.d_bay1];TXL.of.bay='drone';TXM.bay={m:[DRM.d_bay,DRM.d_bay1]};Object.defineProperty(TXR.tex,'bay',{get:()=>TXR.tex.drone,enumerable:false})}}catch(e){console.error('drone models off:',e)}
 // the whole drone; A = right, forward, up, origin at its feet, at true height (32-textured.js adds no ground to these). tilt of the ducts, turn of the rotors, claw 0 standing on its legs .. 1 shut, share of a full load it holds
-function drPut(A,tilt,rot,claw,fill,hit,far){if(!txOK('drone'))return;A=A.map((v,i)=>i<9?v*.86:v);/* so it fits over its bay's frame (99-popup.js) */const p=(k,B,g=1)=>txPut(DRK['d_'+k],B,1,g,hit,2);p('body',A);DR_P.duct.forEach((c,i)=>{const B=txSpin(txAdd(A,c),0,[0,0,0],tilt);p('duct',B);if(!far)p('rot',txSpin(B,2,[0,0,0],i?rot:-rot));
+function drPut(A,tilt,rot,claw,fill,hit,far,d){if(!txOK('drone'))return;A=A.map((v,i)=>i<9?v*.86:v);/* so it fits over its bay's frame (99-popup.js) */const p=(k,B,g=1)=>txPut(DRK['d_'+k],B,1,g,hit,2);p('body',A);if(d)anDraw(d,A,Math.hypot(A[9]-P.x,A[11]-P.z),1,hit,'moth');DR_P.duct.forEach((c,i)=>{const B=txSpin(txAdd(A,c),0,[0,0,0],tilt);p('duct',B);if(!far)p('rot',txSpin(B,2,[0,0,0],i?rot:-rot));
   p('leg',txSpin(txAdd(txSpin(A,2,[0,0,0],(i*120-60)*Math.PI/180),DR_P.leg),0,[0,0,0],-DR_P.shut*claw))});
  if(!far&&fill>.01){const B=txAdd(A,DR_P.liq),k=Math.cbrt(Math.min(1,fill));for(let i=0;i<9;i++)B[i]*=k;p('liq',B)}}
 {const _l=txLook;txLook=(b,m)=>m.k==='bay'?[m._ch?.6+.4*Math.sin(time*5):b.npf>0?1:.05,m.on?2:b.npf>0?1:0]:_l(b,m);
@@ -62,7 +62,7 @@ function drDraw(T){for(const{b,m}of DR.L){const d=m.dr,sz=b.dr?bkSize(b.dr,m):1;
   const lx=d.vx*.028+Math.sin(T*1.7+d.x)*.012,lz=d.vz*.028+Math.sin(T*1.3+d.z)*.012;d._lx=(d._lx||0)+(lx-(d._lx||0))*k;d._lz=(d._lz||0)+(lz-(d._lz||0))*k;const n=Math.hypot(d._lx,1,d._lz),U=[d._lx/n,1/n,d._lz/n],q=c*U[0]+s*U[2],F=zhN([c-U[0]*q,-U[1]*q,s-U[2]*q]),R=[U[1]*F[2]-U[2]*F[1],U[2]*F[0]-U[0]*F[2],U[0]*F[1]-U[1]*F[0]];
   d._ti=(d._ti||0)+(vf*.045-(d._ti||0))*k;d._rv=.62;d._r=(d._r||0)+(paused?0:.62);// the claw: open to land and over a heap (not wide while it holds something), shut round its load
   const near=d._q&&d.s==='go'&&Math.hypot(d._q.x*S-d.x,d._q.y*S-d.z)<3,H=d.s==='back'&&drHome(b,m),claw=H&&Math.hypot(H[0]-d.x,H[2]-d.z)<3?0:near?d.lm?.6:0:d.s==='give'&&d._po?.6:1;d._pr=(d._pr||0)+(claw-(d._pr||0))*k*.6;d._fl=(d._fl||0)+(d.lm/DR.cap-(d._fl||0))*k;
-  const y=d.y+Math.sin(T*2.1+d.z)*.02;drPut([...[...R,...F,...U].map(v=>v*sz),d.x,y,d.z],-d._ti,d._r,d._pr,d._fl,0,D>70);
+  const y=d.y+Math.sin(T*2.1+d.z)*.02;const O=[...[...R,...F,...U].map(v=>v*sz),d.x,y,d.z];drPut(O,-d._ti,d._r,d._pr,d._fl,0,D>70,d);
   const g=gY(d.x,d.z),up=y-g;if(up<14)mkShade('drone',d.x,d.z,d.h,Math.max(0,1-up/14),1+up*.05);
   if(D<60)dlHold([d.x+c*.8,y+.5,d.z+s*.8],4,[1,.85,.55],.5);
   // drops climb into the claw, or fall from it into the HQ
