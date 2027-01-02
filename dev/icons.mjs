@@ -13,6 +13,8 @@ else if(k==='lift'){dim=[1,.75,2.45];const _p=txPut,_l=lfPiece,b={x:0,y:0,up:0,t
  for(const d of draws){d[1][9]-=l[0];d[1][11]-=l[1]-.1}}
 else{const key=txName(k),v=TXV[k];dim=[0,1,2].map(i=>Math.max(...v.map(c=>c[i]))+1);for(const s of k==='lab'?['0','1','2','3']:['0','1'])if(TXR.vao[key+s])draws.push([key+s,[1,0,0,0,0,1,0,1,0,0,0,0]]);
  if(k==='works')draws[1][1]=wkRotor(draws[1][1]);
+ // parts that are put together in code: solar panel open, turbine with its blades out, access port half open (99-sunwind.js, 99-access.js)
+ const I=[1,0,0,0,0,1,0,1,0,0,0,0],add=(q,B)=>draws.push([q,B]);if(k==='solar'){dim[2]=3.1;draws[1][1]=weaSolar(I,1,-.3,.25,add)}if(k==='wind')draws[1][1]=weaDrum(I,.2,1,add);if(k==='access')draws[1][1]=accVisor(I,.6);if(k==='pump')draws[1][1]=accBeam(I,0,false);
  if(k==='drill'){draws.length=1;tcParts([1,0,0,0,0,1,0,1,0,1,TRC.IN,1],0,(q,B)=>draws.push([q,B]))}
  // the ones that rise out of their frame (99-popup.js) are shown out, the Drone bay with its drone on it
  if(PU.N[k]){draws=[];dim[2]+={radar:1.25,dish:.75,bay:.95}[k]||PU.up[k];const _p=txPut,_u=puP;txPut=(q,B)=>draws.push([q,B.slice()]);puP=()=>1;TXG=1;try{puDraw({x:0,y:0,cx:1,cy:1,up:0,t:'fr1',fw:1,fh:1,mods:[],st:{},npf:0},{k,vx:v,_a:${+(rest[1]||3.9)}},0,[1,0,0,0],true)}finally{txPut=_p;puP=_u;TXG=0}}}

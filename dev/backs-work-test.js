@@ -17,7 +17,7 @@ window.lookF=d=>{d._y=undefined;const g=eye()[1],t=gY(d.x,d.z)+.65;P.yaw=Math.at
   // storage bay: four more
   reset();const s0=mk('pig',9,9,['store']);o.cap=[cwT(s0).cap,cwT(mk('pig',9,12,[])).cap];
   // own work from a storage; an output comes first
-  reset();const SL=[[0,0,0],[1,0,0],[0,1,0],[1,1,0]],box=fr('fr1',8,-3,[['store',SL]]);box.st={fe:9};const gh=place('fr1',Math.floor(hq.cx)+14,Math.floor(hq.cy)-3,0,true);gh.ghost=1;gh.cost={fe:3};gh.paid=0;gh.wp=0;const w=free('pig',5,-6,[]);let src=0;run(60,()=>{if(w._j&&w._j.src===box)src=1;return gh.got&&gh.got.fe>=3});o.store=[src,gh.got,box.st.fe];
+  reset();const SL=[[0,0,0],[1,0,0],[0,1,0],[1,1,0]],box=fr('fr1',8,-3,[['store',SL],['access',[[0,0,1],[1,0,1]]],['access',[[0,1,1],[1,1,1]]]]);box.st={fe:9};const gh=place('fr1',Math.floor(hq.cx)+14,Math.floor(hq.cy)-3,0,true);gh.ghost=1;gh.cost={fe:3};gh.paid=0;gh.wp=0;const w=free('pig',5,-6,[]);let src=0;run(60,()=>{if(w._j&&w._j.src===box)src=1;return gh.got&&gh.got.fe>=3});o.store=[src,gh.got,box.st.fe];
   const port=fr('fr1',8,4,[['store',SL.map(v=>[v[0],v[1],1])],['out',[[1,0,0]],0]]);port.st={cu:30};o.ports=[cwFree(port,'cu')];port._ot=time;o.ports.push(cwFree(port,'cu'));
   // press on its own work: a ghost wants gears, there is only iron. It is pressed on the way.
   // One order [gospel]: the HQ's bench and the press never make the same part, so 3 iron go and nothing is left over
@@ -35,7 +35,7 @@ window.lookF=d=>{d._y=undefined;const g=eye()[1],t=gY(d.x,d.z)+.65;P.yaw=Math.at
   a1.mods[0].dr._q={a:a1};a1.mods[0].dr._q.b=a1.mods[0].dr._q;reset();CW.L=[a1,mk('pig',12,-10,['press'])];CW.L[1].pr='rod';sel=infoB=CW.L[1];lastInfo='';renderInfo();o.panel=/data-a="bkpr"/.test($('info').innerHTML);sel=null;
   loadGame(JSON.parse(JSON.stringify(svMake())));o.load=[CW.L.length,CW.L.map(d=>d.mods[0]&&d.mods[0].k),CW.L[1]&&CW.L[1].pr];run(1);}catch(e){o.err=e.stack}return o});
  console.log(JSON.stringify(r));if(r.err)process.exit(1);
- ck('every module of up to 4 blocks fits on a Pig, ports do not',Object.entries(r.why).every(([k,w])=>['in','out','lift'].includes(k)?w[1]:w[2]<=4?!w[1]:w[1]),Object.entries(r.why).filter(([k,w])=>w[1]).map(([k,w])=>k+': '+w[1]));
+ ck('every module of up to 4 blocks fits on a Pig, ports do not',Object.entries(r.why).every(([k,w])=>['in','out','lift','access'].includes(k)?w[1]:w[2]<=4?!w[1]:w[1]),Object.entries(r.why).filter(([k,w])=>w[1]).map(([k,w])=>k+': '+w[1]));
  ck('storage bay: four more',r.cap[0]===r.cap[1]+4,r.cap);ck('brings parts from a storage',r.store[0]===1&&r.store[1]&&r.store[1].fe===3&&r.store[2]===6,r.store);ck('an output that moves things comes first',r.ports[0]>0&&r.ports[1]===0,r.ports);
  ck('press: makes what a ghost waits for, on the way',r.press[0]&&r.press[0].gear===1&&r.press[0].rod===2&&r.press[1]===3&&r.press[2]===1,r.press);ck('drawer on a route',r.draw[0].wire>=4,r.draw);ck('cell charger on a route',r.charg[0].celc===2,r.charg);
  ck('socket: charge outside power range',r.sock[0]===1&&r.sock[1]===0&&r.sock[2]>.6&&r.sock[3]<120,r.sock);ck('drill on its own',r.drill[1]>0&&Object.keys(r.drill[2]).length>0,r.drill);ck('drill where it is sent, stays',r.post[1]>=4&&r.post[2]==='go',r.post);

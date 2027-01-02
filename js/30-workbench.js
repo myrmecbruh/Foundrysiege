@@ -30,7 +30,7 @@ function wbMark(q){for(const k of q){wbO.a[k]=(wbO.a[k]||0)+1;wbO.b[k]=(wbO.b[k]
 // what ghosts lack, less what drones make or carry, what lies in heaps, and what waits in a storage for a drone to bring it
 function wbNeed(){const{need}=ghostNeeds(),less=(k,n)=>{if(need[k])need[k]=Math.max(0,need[k]-n)};
  for(const d of CW.L){const j=d._j;if(j&&j.raw&&!(d.ld&&d.ld.k===j.k))less(j.k,j.n);else if(d.ld&&!(d.ord&&d.ord.m==='route'))less(d.ld.k,d.ld.n)}for(const h of CW.P)for(const k in h.it)less(k,h.it[k]);
- if(CW.L.some(d=>d.e>0&&!d.ord)){const go=o=>o._cw&&o._cw.w===1,w={};for(const g of CW.gh||[])if(g.w&&go(g.o))for(const k in g.w)w[k]=(w[k]||0)+g.w[k];for(const s of CW.st||[])if(go(s.o))for(const k in w){const n=Math.min(w[k],cwFree(s.o,k,1));w[k]-=n;less(k,n)}}return need}
+ if(CW.L.some(d=>d.e>0&&!d.ord)){const go=o=>o._cw&&o._cw.w===1,ga=o=>o._ca&&o._ca.w===1,w={};for(const g of CW.gh||[])if(g.w&&go(g.o))for(const k in g.w)w[k]=(w[k]||0)+g.w[k];for(const s of CW.st||[])if(ga(s.o))for(const k in w){const n=Math.min(w[k],cwFree(s.o,k,1));w[k]-=n;less(k,n)}}return need}
 function wbOrder(c,what,quiet){wbSync();const p=wbPlan(c,true);if(quiet&&!p.q.length)return;wbEnqueue(p.q,p.short,what,c);wbMark(p.q);wbO.g=1/* 99-net.js: a guest's order is one for ghosts too */}
 function wbTrim(){wbSync();const{a,b}=wbO,K=Object.keys(b).filter(k=>b[k]>0);if(!K.length)return;const on=wbP>=0?1:0,cut=(q,k,n)=>{for(let i=q.length-1;i>=on&&n>0;i--)if(q[i]===k){q.splice(i,1);n--}},cur=k=>on&&wbQ[0]===k&&a[k]>0?1:0;
  const all=wbQ,own=all.slice(),q=all.slice();for(const k of K)cut(own,k,(a[k]||0)-cur(k));wbQ=own;const p=wbCnt(wbPlan(wbNeed(),true).q);wbQ=all;let ch=0;

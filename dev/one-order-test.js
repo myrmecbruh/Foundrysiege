@@ -20,7 +20,7 @@ const srv=http.createServer((q,r)=>{let u=q.url.split('?')[0];if(u==='/')u='/ind
   // C twice
   craftMissing();const c=n('gear');craftMissing();o.c=[c,n('gear')];
   // what waits in a storage is brought, not made, if a drone can get to both
-  fresh({gear:2},{});go();const fr=cwFree;cwFree=(b,k)=>b.st[k]||0;const s={st:{gear:1},_cw:{t:time,w:1}};CW.st=[{o:s,q:0,x:0,z:0}];CW.gh=[{o:g,w:{gear:2}}];CW.L=[{id:98,k:'rover',e:1,x:0,z:0,mods:[]}];go();o.far=n('gear');g._cw={t:time,w:1};go();o.store=n('gear');cwFree=fr;CW.st=[];CW.L=[];
+  fresh({gear:2},{});go();const fr=cwFree;cwFree=(b,k)=>b.st[k]||0;const s={st:{gear:1},_ca:{t:time,w:1}};CW.st=[{o:s,q:0,x:0,z:0}];CW.gh=[{o:g,w:{gear:2}}];CW.L=[{id:98,k:'rover',e:1,x:0,z:0,mods:[]}];go();o.far=n('gear');g._cw={t:time,w:1};go();o.store=n('gear');cwFree=fr;CW.st=[];CW.L=[];
   // orders that nobody can fill end: made once, even if the part keeps vanishing
   fresh({gear:2},{fe:900});let m=0;go();for(let i=0;i<4000;i++){const a=inv.gear;partsStep(.1);if(inv.gear>a){m+=inv.gear-a;inv.gear=0}}o.end=m;
   // a guest's order in co-op is one for ghosts too, one picked by hand is not

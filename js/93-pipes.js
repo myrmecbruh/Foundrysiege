@@ -108,7 +108,7 @@ function flDuck(ex,d){if(!flPipe(ex)||ex.brk)return false;const L=[0,1,2,3].map(
 {const b=tbs.pipe=mkTool('Pipe',()=>setTool('pipe')),k=b.querySelector('.k');k.innerHTML=costStr(DEF.pipe.cost);bar.insertBefore(b,tbs.belt.nextSibling);const h=document.createElement('div');h.className='hk';h.innerHTML=KH('8');b.appendChild(h);HOTBAR.push(()=>setTool('pipe'));}
 // ---------- looks: meshes 92-pipes-data.js, pictures tx/fluid_* (models/pipes) ----------
 const FLK={};Object.assign(TXV,{pport:[[0,0,0]],jacket:TXV.fan,cond:CUBE,pump:SLAB});TXFRONT.jacket=1;TXPORT.pport=1;
-try{if(gl&&TXR.P){setInit('fluid',FLM,FLB64,FLK,'pipes');for(const[k,a,b]of[['pport','m_port'],['jacket','m_jacket'],['cond','m_cond','m_cond1'],['pump','m_pump','m_pump1']]){TXR.vao[k+'0']=TXR.vao[FLK[a]];if(b)TXR.vao[k+'1']=TXR.vao[FLK[b]];TXM[k]={m:[FLM[a],b?FLM[b]:[0,0]]};TXL.of[k]='fluid';Object.defineProperty(TXR.tex,k,{get:()=>TXR.tex.fluid,enumerable:false})}}}catch(e){console.error('pipe models off:',e)}
+try{if(gl&&TXR.P){setInit('fluid',FLM,FLB64,FLK,'pipes');for(const[k,a,b]of[['pport','m_port'],['cond','m_cond','m_cond1']]){TXR.vao[k+'0']=TXR.vao[FLK[a]];if(b)TXR.vao[k+'1']=TXR.vao[FLK[b]];TXM[k]={m:[FLM[a],b?FLM[b]:[0,0]]};TXL.of[k]='fluid';Object.defineProperty(TXR.tex,k,{get:()=>TXR.tex.fluid,enumerable:false})}}}catch(e){console.error('pipe models off:',e)}
 // glow and lamp of the water machines; their moving part
 txLook=(b,m)=>{if(!FLM_K.includes(m.k))return null;const w=!!b._fl&&b._fl.vol>.5;return WORK[m.k]?[m.on?1:w?.5:.08,m.on?2:b.npf>0?1:0]:[w?1:.08,w?2:3]};
 txTurn=(m,A,T)=>m.k==='cond'?txSpin(A,2,[1,1,1],m.on?T*7:0):m.k==='pump'?txSpin(A,0,[0,1,.8],m.on?.085*Math.sin(T*3.4):0):A; // the pump's beam rocks

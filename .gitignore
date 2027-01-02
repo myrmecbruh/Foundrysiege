@@ -24,3 +24,6 @@ models/dnt/look/
 models/hqplug/bake/
 models/hqplug/out/
 models/hqplug/log.txt
+models/solar_wind/*/bake/
+models/solar_wind/*/ps/
+models/solar_wind/*/out/

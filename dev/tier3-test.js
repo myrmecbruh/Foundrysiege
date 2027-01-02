@@ -16,7 +16,7 @@ const srv=http.createServer((q,r)=>{let u=decodeURIComponent(q.url.split('?')[0]
   // which modules fit
   reset();const fit=k=>{const d=mk(k,9,9);return(BK_AT[k]||[]).map((_,i)=>Math.max(0,...MODS.filter(m=>!bkWhy(d,i,m)).map(m=>MOD[m].v.length)))};o.fit=Object.fromEntries(KS.map(k=>[k,fit(k)]));o.why=[bkWhy(mk('pig',9,12),0,'furnace'),bkWhy(mk('mule',9,13),0,'repair')];
   // furnace on a route
-  reset();const st=place('fr1',Math.floor(hq.cx)+13,Math.floor(hq.cy)+4,0,true);Object.assign(st,{ghost:0,paid:1,hp:st.mhp});st.mods=[{k:'store',vx:[[0,0,0],[1,0,0],[0,1,0],[1,1,0]],face:-1,ghost:0,paid:1,wp:1,p:0}];frameCalc(st);inv.io=30;const g=mk('golem',7,3,['furnace']);g.ord={m:'route',a:hq,b:st,k:'io'};run(150,()=>st.st.fe>=8);o.furn=[st.st.fe||0,st.st.io||0];
+  reset();const st=place('fr1',Math.floor(hq.cx)+13,Math.floor(hq.cy)+4,0,true);Object.assign(st,{ghost:0,paid:1,hp:st.mhp});st.mods=[{k:'store',vx:[[0,0,0],[1,0,0],[0,1,0],[1,1,0]],face:-1,ghost:0,paid:1,wp:1,p:0},{k:'access',vx:[[0,1,1],[1,1,1]],face:-1,ghost:0,paid:1,wp:1,p:0}];frameCalc(st);inv.io=30;const g=mk('golem',7,3,['furnace']);g.ord={m:'route',a:hq,b:st,k:'io'};run(150,()=>st.st.fe>=8);o.furn=[st.st.fe||0,st.st.io||0];
   // generator core: coal from the HQ, charge outside power range
   reset();inv.coal=10;const n=mk('golem',7,3,['gencore']);run(30,()=>n.mods[0].held>=4);o.gen=[n.mods[0].held,inv.coal];n.x=(hq.cx+70)*S;n.ord={m:'go',x:n.x,z:n.z,l:0};n.e=.3;run(3);o.gen.push(n.mods[0].on,n.e>.3,n._in,bkSay(n,n.mods[0]));
   // arc emitter: fights, needs no rounds, leaves the charge alone while nobody is near

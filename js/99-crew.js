@@ -64,10 +64,11 @@ const cwIn=(x,z)=>CW.pw.some(s=>(s.p[0]-x)**2+(s.p[1]-z)**2<=(s.hq?HQ_R:s.r)**2)
 // ghosts: {o, x, z, y height, r half size, w what it lacks}
 const cwOwed=o=>{if(!STT[o.t])return ghostOwed(o);const w={};if(o.ghost)for(const k in o.cost){const n=o.cost[k]-(o.got&&o.got[k]||0);if(n>0)w[k]=n}return w};
 const cwBox=o=>({x0:o.x*S,z0:o.y*S,x1:(o.x+(o.fw||0))*S,z1:(o.y+(o.fh||0))*S,y:STT[o.t]?STH*o.l:BELTY[o.t]?evLow(o):o.up||0});
+let cwPort=b=>null; // where drones may load and unload machine b: 99-access.js
 const cwGap=(q,x,z)=>Math.hypot(Math.max(q.x0-x,0,x-q.x1),Math.max(q.z0-z,0,z-q.z1));
 function cwScan(){const L=[];const add=o=>{const w=cwOwed(o);if(!Object.keys(w).length){if(CW_SELF[o.t]&&o.ghost)L.push({o,w:null});return}const q=cwBox(o);L.push({o,w,q,x:(q.x0+q.x1)/2,z:(q.z0+q.z1)/2})};
  for(const b of blds)if(!b.dead&&(b.ghost||b.mods&&b.mods.some(m=>m.ghost&&!m.paid)))add(b);for(const p of STR.L)if(p.ghost)add(p);CW.gh=L;
- CW.st=blds.filter(b=>!b.dead&&!b.ghost&&b.fx&&b.st&&b.mods&&b.mods.some(m=>m.k==='store'&&!m.ghost)).map(b=>{const q=cwBox(b);return{o:b,q,x:(q.x0+q.x1)/2,z:(q.z0+q.z1)/2}});
+ CW.st=blds.filter(b=>!b.dead&&!b.ghost&&b.fx&&b.st&&b.mods&&b.mods.some(m=>m.k==='access')).map(b=>{const q=cwPort(b);return q&&{o:b,q,x:(q.x0+q.x1)/2,z:(q.z0+q.z1)/2}}).filter(Boolean);
  // one iron plate lays two belts: the second one is done together with its neighbour
  for(const g of L)if(!g.w){const b=g.o;if(!b.cost||!Object.keys(b.cost).length){const n=b.lx!==undefined&&[0,1,2,3].some(q=>[LG.get((b.ly+DY[q])*LW+b.lx+DX[q]),...evLst(b.lx+DX[q],b.ly+DY[q])].some(c=>c&&c.ghost&&c.t===b.t&&Object.keys(cwOwed(c)).length));if(n)continue}cwDone(b)}}
 // everything is there: belts, walls and the like finish by themselves
@@ -79,17 +80,17 @@ const cwComing=(o,k,not)=>CW.L.reduce((s,d)=>d===not||!d._j||d._j.t!=='haul'||d.
 const cwLacks=(g,k,d)=>Math.max(0,(g.w[k]||0)-cwComing(g.o,k,d));
 const cwSafe=(x,z)=>!enemies.some(e=>!e.dead&&Math.hypot(e.x*S-x,e.y*S-z)<CW.safe);
 // may stand at a tile to hand something over at box q?
-const cwBy=(q,r)=>(x,y,l)=>Math.abs(STH*l-q.y)<=CW.lift&&cwGap(q,(x+.5)*S,(y+.5)*S)<=(r||CW.near)&&!cwRamp(l,x,y);
+const cwBy=(q,r)=>(x,y,l)=>Math.abs(STH*l-q.y)<=CW.lift&&(q.f?q.f.some(p=>cwGap(p,(x+.5)*S,(y+.5)*S)<=CW.near&&((x+.5)*S-(p.nx>0?p.x1:p.x0))*p.nx+((y+.5)*S-(p.nz>0?p.z1:p.z0))*p.nz>0):cwGap(q,(x+.5)*S,(y+.5)*S)<=(r||CW.near))&&!cwRamp(l,x,y);
 const cwHQ=()=>({x0:hq.x*S,z0:hq.y*S,x1:(hq.x+hq.fw)*S,z1:(hq.y+hq.fh)*S,y:0});
 // a free tile beside the HQ, to start looking from
 function cwDoor(n=0){const c=[];for(let y=hq.y-1;y<=hq.y+hq.fh;y++)for(let x=hq.x-1;x<=hq.x+hq.fw;x++)if(x<hq.x||y<hq.y||x>=hq.x+hq.fw||y>=hq.y+hq.fh)if(cwG(x,y)===1)c.push([x,y]);if(c.length)return c[(n*7)%c.length];for(let r=2;r<9;r++)for(let j=-r;j<hq.fh+r;j++)for(let i=-r;i<hq.fw+r;i++)if(cwG(hq.x+i,hq.y+j))return[hq.x+i,hq.y+j];return[hq.x-1,hq.y-1]}
 // can a drone get from the HQ to box q and back on one charge? Kept for a while; asked for one thing at a time, because a search takes a moment. 1 yes, 0 not known yet, else a sentence
 let cwAsk=0;
-function cwReach(o,q){const c=o._cw;if(c&&(c.w===1?time-c.t<60:time-c.t<8&&time>=c.t))return c.w;if(cwAsk>0)return c?c.w:0;cwAsk=1;const s=cwDoor(),cx=(q.x0+q.x1)/2/S,cy=(q.z0+q.z1)/2/S;let w=1;
+function cwReach(o,q){const K=q.f?'_ca':'_cw',c=o[K];if(c&&(c.w===1?time-c.t<60:time-c.t<8&&time>=c.t))return c.w;if(cwAsk>0)return c?c.w:0;cwAsk=1;const s=cwDoor(),cx=(q.x0+q.x1)/2/S,cy=(q.z0+q.z1)/2/S;let w=1;
  const p=cwPath(s[0],s[1],0,cwBy(q),cx,cy);if(!p)w=q.y>CW.lift?'It is '+Math.round(q.y)+' m up: drones need a ramp to a floor near it':'No way there for a drone: cliffs, water or machines are in the way';
  else{let n=0;for(const t of p)if(!cwIn((t[0]+.5)*S,(t[1]+.5)*S))n+=S*1.12;if(2*n/CWT.rover.v>CWT.rover.T*.7)w='Too far for a drone\'s charge: bring power closer with relays'}
- o._cw={t:time,w};return w}
-// ---------- where parts come from: the HQ and storages ----------
+ o[K]={t:time,w};return w}
+// ---------- where parts come from: the HQ and machines with an Access port ----------
 // [gospel] (user, Dec 28): "belts should be off limits to drones. They can access resources waiting in storages. Outputs get priority over drones when it comes to moving resources, as players deliberately built them."
 // How many of k a drone may take from machine b: none while an output port that sends k is moving things out (b._ot, 19-frames.js), else all but the one the port sends next. own: for its own work it also leaves what the machine works with
 function cwFree(b,k,own){let n=b.st&&b.st[k]||0;if(!n||!b.fx||b.dead||b.ghost)return 0;const uses=frameUses(b).has(k)&&!b.fx.prod.has(k);if(own&&uses)return 0;
@@ -99,7 +100,7 @@ function cwFrom(d,k,x,z,most){const C=[];const add=(o,n,a,b)=>{n=Math.min(n,most
  for(const s of CW.st||[]){const n=cwFree(s.o,k,1);if(n>0&&cwSafe(s.x,s.z)&&cwReach(s.o,s.q)===1)add(s.o,n,s.x,s.z)}if(!C.length)return null;C.sort((a,b)=>a[0]-b[0]);return{o:C[0][1],n:C[0][2]}}
 const cwAny=k=>Math.max(inv[k]||0,...(CW.st||[]).map(s=>cwFree(s.o,k,1)));
 // drives to the HQ or to machine b. true = there
-function cwAtSrc(d,b,dt){if(!b||b===hq)return cwAtHQ(d,dt);const g=cwGo(d,cwBy(cwBox(b)),b.cx*S,b.cy*S,b);if(g===1&&cwDrive(d,dt)){d._p=[];return true}return g===2}
+function cwAtSrc(d,b,dt){if(!b||b===hq)return cwAtHQ(d,dt);const q=cwPort(b);if(!q)return false;const g=cwGo(d,cwBy(q),b.cx*S,b.cy*S,b);if(g===1&&cwDrive(d,dt)){d._p=[];return true}return g===2}
 const cwTake=(b,k,n)=>{if(!b||b===hq)inv[k]-=n;else stTake(b,k,n)};
 // ---------- choosing work ----------
 function cwPlanFor(d,k,g0,most){const st=[],used=new Set();let left=most,x=g0.x,z=g0.z,g=g0;while(g&&left>0){const n=Math.min(left,cwLacks(g,k,d));used.add(g);if(n>0){st.push({o:g.o,q:g.q,n});left-=n;x=g.x;z=g.z}
@@ -165,7 +166,7 @@ const cwPop=(d,k,up)=>{d._rch=time+.3;if(pops.length<40)pops.push({x:d.x,y:STH*d
 const cwEnd=d=>{if(d._j&&d._j.t!=='park')d._idle=undefined;d._j=null;d._w=0;cwStop(d)};
 function cwJob(d,j,dt){const K=j.k&&IT[j.k].n.toLowerCase();
  if(j.t==='haul'){j.st=j.st.filter(s=>!s.o.dead&&(cwOwed(s.o)[j.k]||0)>0&&(s.n=Math.min(s.n,cwOwed(s.o)[j.k]))>0);if(!j.st.length){cwEnd(d);return}
-  if(!d.ld&&j.raw)return cwRaw(d,j,dt);if(!d.ld){const b=j.src||hq,has=()=>b===hq?inv[j.k]||0:cwFree(b,j.k,1);d._s='fetching '+K+(b===hq?'':' from a storage');if(has()<=0){cwEnd(d);return}if(!cwAtSrc(d,b,dt)){cwNoWay(d);return}const n=Math.min(cwT(d).cap,has(),j.st.reduce((a,s)=>a+s.n,0));if((d._ld=(d._ld||0)+dt)<.35){d.v=0;return}d._ld=0;cwTake(b,j.k,n);d.ld={k:j.k,n};cwPop(d,j.k,1);cwStop(d);return}
+  if(!d.ld&&j.raw)return cwRaw(d,j,dt);if(!d.ld){const b=j.src||hq,has=()=>b===hq?inv[j.k]||0:cwFree(b,j.k,1);d._s='fetching '+K+(b===hq?'':' from a machine');if(has()<=0){cwEnd(d);return}if(!cwAtSrc(d,b,dt)){cwNoWay(d);return}const n=Math.min(cwT(d).cap,has(),j.st.reduce((a,s)=>a+s.n,0));if((d._ld=(d._ld||0)+dt)<.35){d.v=0;return}d._ld=0;cwTake(b,j.k,n);d.ld={k:j.k,n};cwPop(d,j.k,1);cwStop(d);return}
   const s=j.st[0];d._s='bringing '+K;if(!cwSafe(s.q.x0,s.q.z0)){cwEnd(d);d._j={t:'home'};return}
   // whatever of the load belongs within reach is handed over on the way past
   const by=q=>Math.abs(STH*d.l-q.y)<=CW.lift&&cwGap(q,d.x,d.z)<=CW.near+.2;d._gv=(d._gv||0)-dt;const near=j.st.find(q=>by(q.q));
@@ -192,7 +193,7 @@ function cwOrder(d,dt){const o=d.ord;d._j=null;
    if(!cwGo(d,(x,y,q)=>q===l&&Math.hypot(x+.5-tx,y+.5-ty)<1.7,P.x,P.z,'fol')){d._s='can\'t reach you';d._ft=2;d._p=null;d.v=0}}if(d._p)cwDrive(d,dt);return}
  // a route: one item from a to b
  if(o.a.dead||o.b.dead){toast(cwNm(d)+'\'s route has lost '+(o.a.dead?'its start':'its end')+': back to work');d.ord=null;cwStop(d);return}
- const nm=b=>b===hq?'the HQ':DEF[b.t].n,go=b=>{const q=b===hq?cwHQ():cwBox(b);const g=cwGo(d,cwBy(q,b===hq?2.4:CW.near),b.cx*S,b.cy*S,b);if(!g){d._s='no way to '+nm(b);return false}if(d._p.length&&!cwDrive(d,dt))return false;d._p=[];return true};
+ const nm=b=>b===hq?'the HQ':DEF[b.t].n,go=b=>{const q=b===hq?cwHQ():cwPort(b);if(!q){d._s=nm(b)+' needs an Access port';d.v=0;return false}const g=cwGo(d,cwBy(q,b===hq?2.4:CW.near),b.cx*S,b.cy*S,b);if(!g){d._s='no way to '+nm(b);return false}if(d._p.length&&!cwDrive(d,dt))return false;d._p=[];return true};
  const ok=cwMade(d,o.k),cap=cwMost(d,o.k);if(d.ld&&d.ld.k!==o.k&&d.ld.k!==ok){d._s='bringing '+IT[d.ld.k].n.toLowerCase()+' to the HQ first';if(go(hq)){inv[d.ld.k]=(inv[d.ld.k]||0)+d.ld.n;cwPop(d,d.ld.k);d.ld=null}return}
  const it=IT[o.k].n.toLowerCase();
  if(!d._in&&d.e<.25&&!d.ld||d._cg){d._cg=d.e<.9;d._s='charging, then on with its route';if(cwAtHQ(d,dt)&&d._in)d.v=0;return}
@@ -241,7 +242,7 @@ function packWarn(){if(!started||over||P.dead>0||OH.on||packUsed()<PACK_STACKS)r
 function cwTell(){if(time<(CW.told.why||0))return;const g=CW.gh.find(g=>g.w&&g.o._cw&&typeof g.o._cw.w==='string'&&time-g.o._cw.t<9);if(g){CW.told.why=time+45;toast('Your drones can\'t supply '+(DEF[g.o.t].n||'a ghost').toLowerCase()+': '+g.o._cw.w,1)}}
 // a line for a ghost: what the drones are doing about it. '' = all its parts are there
 function cwState(o){if(CW_OFF||o.paid&&!(o.mods&&o.mods.some(m=>m.ghost&&!m.paid)))return'';const w=cwOwed(o),ks=Object.keys(w);if(!ks.length)return o.ghost?'Parts are here: weld it with the Zapper':'';
- if(o._cw&&typeof o._cw.w==='string')return o._cw.w;const c=ks.reduce((a,k)=>a+cwComing(o,k),0),m=ks.filter(k=>!(cwAny(k)>0)&&!cwComing(o,k));return c?'Drones are bringing '+c+' part'+(c>1?'s':''):m.length===ks.length?'Waiting for '+m.map(k=>IT[k].n.toLowerCase()).join(', ')+' at the HQ or in a storage':'Waiting for a drone'}
+ if(o._cw&&typeof o._cw.w==='string')return o._cw.w;const c=ks.reduce((a,k)=>a+cwComing(o,k),0),m=ks.filter(k=>!(cwAny(k)>0)&&!cwComing(o,k));return c?'Drones are bringing '+c+' part'+(c>1?'s':''):m.length===ks.length?'Waiting for '+m.map(k=>IT[k].n.toLowerCase()).join(', ')+' at the HQ or in a machine with an Access port':'Waiting for a drone'}
 if(!CW_OFF){const _s=step;step=function(dt){_s(dt);if(!over)cwStep(dt)};const _n=newGame;newGame=function(){CW.L=[];const r=_n.apply(this,arguments);for(const k in CWT)inv[k]=0;cwStart();return r};
  // the zapper builds a floor, wall, ramp or roof from your own parts
  const _f=fire;fire=function(){const p=tool==='gun'&&aim.hit&&!aim.b&&aim.st;if(!p||!p.ghost||aim.t>16)return _f.apply(this,arguments);zapFire('weld',aim.t);P.kick=1;const miss=payParts(cwOwed(p),nearHQ());if(miss){if(time>weldMsgT){weldMsgT=time+2;toast('Need '+costStr(miss)+', or wait for your drones',1)}return}cwDone(p)};
@@ -266,7 +267,7 @@ if(!CW_OFF){const _d=actDown;actDown=function(){if(CW.pick&&started&&!over&&!(P.
   let h=`<h3><button data-a="close" class="ix" title="Close">✕</button>${cwNm(d)}</h3><div class="hpb"><i style="width:${Math.max(0,d.hp/d.mhp*100)|0}%"></i></div><div>${(d._s||'waiting')[0].toUpperCase()+(d._s||'waiting').slice(1)}</div><div>Health ${Math.ceil(d.hp)}/${d.mhp}</div><div>${ic('pow')} Charge ${Math.round(d.e*100)}%${d._in?` · draws ${cwT(d).mw+(d.e<.98?cwT(d).chg:0)} MW`:' · '+(d.e*cwT(d).T/60).toFixed(1)+' min left'}</div><div>${cwT(d).cap>1?"Claws":"Claw"}: ${d.ld?ic(d.ld.k)+' '+IT[d.ld.k].n.toLowerCase()+(d.ld.n>1?' ×'+d.ld.n:''):'empty'}</div><div>Speed ${cwT(d).v} m/s · sees ${cwT(d).eye} m</div>`;
   h+=L('Orders')+`<div class="seg" style="flex-wrap:wrap">${b('work','Own work',!o)}${b('go','Go there',o&&o.m==='go')}${b('fol','Follow me',o&&o.m==='fol')}${b('route','Route',o&&o.m==='route')}</div>`;
   if(o&&o.m==='route'&&!o.a.dead&&!o.b.dead)h+=L(`From ${nm(o.a)} to ${nm(o.b)}, until you say otherwise`)+`<div class="seg" style="flex-wrap:wrap">${[...new Set([o.k,...cwItems(o.a,o.b,d)])].map(k=>`<button data-a="cwk" data-k="${k}"${k===o.k?' class="on"':''}>${ic(k)}</button>`).join('')}</div>`;
-  else h+=`<div class="lbl">${['','One item','Two items','Three items','Four items','Five items','Six items'][cwT(d).cap]||cwT(d).cap+' items'} a trip. On its own it brings parts from the HQ and from storages to ghosts, then heaps and liquid metal to the HQ. In power range it charges.</div>`;
+  else h+=`<div class="lbl">${['','One item','Two items','Three items','Four items','Five items','Six items'][cwT(d).cap]||cwT(d).cap+' items'} a trip. On its own it brings parts from the HQ and from machines with an Access port to ghosts, then heaps and liquid metal to the HQ. In power range it charges.</div>`;
   if(h!==lastInfo){$('info').innerHTML=h;lastInfo=h}};
  $('info').addEventListener('click',e=>{const bt=e.target.closest('button'),d=infoB;if(!bt||!d||d.t!=='crew')return;const a=bt.dataset.a;if(a==='cwwork')cwSet(d,null);else if(a==='cwfol')cwSet(d,{m:'fol'});else if(a==='cwk')cwSet(d,{...d.ord,k:bt.dataset.k});else if(a==='cwgo'||a==='cwroute'){setTool('gun');CW.pick={d,m:a==='cwgo'?'go':'a'};sel=null;cwPickHint()}lastInfo='';if(sel)renderInfo()});
  const _x=clickExtra;clickExtra=function(b){const s=b!==hq&&isGhost(b)?cwState(b):'';return(s?`<div style="color:#cfe8a0">${s}</div>`:'')+_x(b)};
