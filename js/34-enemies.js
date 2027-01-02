@@ -47,9 +47,9 @@ void main(){vec3 p,n;vE=0.;if(iC.y<0.){p=aP.xyz*uS*-iC.y;p.y*=iB.x;n=normalize(v
  const FS=`#version 300 es
 precision highp float;in vec3 vN,vW,vP;in vec2 vH;in float vM,vE,vS,vPl;uniform float uNv,uT;flat in vec2 vI,vD;out vec4 o;
 uniform vec3 uCam,uL,uLC,uHor,uZen,uFog,uGl;uniform float uFD,uDay,uLandOK;uniform sampler2D uLand;
-${DL_GLSL}// ballistic armour: shields, q runs -1..1 over one, t its outline (88-grow.js SH). How far in from the edge, and the height of its relief
-float shE(vec2 q,int t){vec2 a=vec2(q.x,abs(q.y));return t==0?1.-length(q):t==1?.9-max(a.y,a.y*.5+abs(a.x)*.866):min(min(.95-a.x,.74-a.y),.80+a.x*.584-a.y*.811);}
-float shH(vec2 q,int t){float d=shE(q,t),h=.05*smoothstep(.0,.05,d)-.035*smoothstep(.13,.17,d);float l=length(q);if(t==0)h+=.05*smoothstep(.34,.26,l)-.012*smoothstep(.02,.0,abs(l-.58));else if(t==1)h+=.03*smoothstep(.42,.47,d);else h+=.05*smoothstep(.10,.0,abs(q.y));return h;}
+${DL_GLSL}// ballistic armour: six-sided plates, q runs -1..1 over one. How far in from the edge (hexO in 88-grow.js)
+float shE(vec2 q){vec2 a=abs(q);return .9-max(a.y,a.y*.5+a.x*.866);}
+vec2 shD(vec2 q){vec2 a=abs(q),g=sign(q);return a.y>a.y*.5+a.x*.866?vec2(0.,g.y):vec2(.866,.5)*g;} // the way to that edge
 float h1(vec2 p){p=fract(p*vec2(.1031,.1130)+.31);p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x*17.);}
 vec3 vnz(vec2 p){vec2 i=floor(p),f=p-i,u=f*f*(3.-2.*f),d=6.*f*(1.-f);float a=h1(i),b=h1(i+vec2(1.,0.)),c=h1(i+vec2(0.,1.)),e=h1(i+1.),k=a-b-c+e;return vec3(a+(b-a)*u.x+(c-a)*u.y+k*u.x*u.y,d*(vec2(b-a,c-a)+k*u.yx));} // value and slope
 // what the mirror sees: sky, painted horizon, sun or moon, dark ground
@@ -68,18 +68,21 @@ void main(){vec3 V=normalize(uCam-vW),N=normalize(vN);if(dot(N,V)<0.)N=normalize
  if(uNv>0.){float a=abs(vS),w=fwidth(vS);c=mix(c,mix(uGl,vec3(1.,.80,.98),.55*smoothstep(uNv*.5,0.,a))*vI.y,(1.-smoothstep(uNv,uNv+max(w,uNv*.3),a))*min(1.,uNv/max(w,1e-5)));c+=uGl*.16*vI.y*exp(-a/uNv*.45);} // grown bodies (88-grow.js): the nerve is a distance, so it stays a clean line
 if(vD.x<0.)c+=uGl*.9*-vD.x*pow(.5+.5*sin(acos(clamp(dot(N,V),0.,1.))*11.+vD.x*16.),5.);
  if(vD.x>0.){float q=length(vP),b=pow(.5+.5*sin(q*9.+uT*7.),3.)*vD.x,a=uNv>0.?exp(-abs(vS)/uNv*.9):step(.5,vM);c+=mix(uGl,vec3(1.,.85,.98),b)*(b*(1.1*a+.06)+.5*pow(1.-nv,2.)*vD.x);} // healing: light runs in along the nerves
- if(uNv>0.){vec3 px=dFdx(vW),py=dFdy(vW);vec2 tx=dFdx(vH),ty=dFdy(vH);if(vPl>.5){ // an inert shield, hard against the liquid it grows from
-  vec2 id=floor((vH+4.)/8.),q=vH-id*8.;int t=int(id.y+.5);float w=clamp(length(tx)+length(ty),.002,.5),far=1.-smoothstep(.06,.25,w),dt=tx.x*ty.y-tx.y*ty.x;dt=abs(dt)<1e-9?1e-9:dt;
+ if(uNv>0.){vec3 px=dFdx(vW),py=dFdy(vW);vec2 tx=dFdx(vH),ty=dFdy(vH);if(vPl>.02){ // an inert plate: the liquid goes rough and dull from its edge inwards
+  vec2 id=floor((vH+4.)/8.),q=vH-id*8.;float w=clamp(length(tx)+length(ty),.002,.5),far=1.-smoothstep(.06,.25,w),dt=tx.x*ty.y-tx.y*ty.x;dt=abs(dt)<1e-9?1e-9:dt;
   vec3 T=(px*ty.y-py*tx.y)/dt,B=(py*tx.x-px*ty.x)/dt;T/=max(length(T),1e-5);B/=max(length(B),1e-5);if(!(dot(T,T)<2.&&dot(B,B)<2.)){T=vec3(0.);B=T;}
-  float e=max(.012,w*.5),h0=shH(q,t),d=shE(q,t);vec2 gr=vec2(shH(q+vec2(e,0.),t)-h0,shH(q+vec2(0.,e),t)-h0)/e;vec2 o_=id*5.3+2.;vec3 dn=vnz(q*2.3+o_)+vnz(q*5.1+o_+4.)*.45;
+  float d=shE(q);vec2 o_=id*5.3+2.;vec3 dn=vnz(q*2.3+o_)+vnz(q*5.1+o_+4.)*.45;
+  {float bv=smoothstep(-.07,-.01,d)*smoothstep(.16,.04,d)*.42+smoothstep(.24,.28,d)*smoothstep(.37,.33,d)*.45;vec2 hd=shD(q)*bv*far*smoothstep(.2,.8,vPl);N=normalize(N+T*hd.x+B*hd.y);if(dot(N,V)<0.)N=normalize(N-V*dot(N,V)*1.02);vec3 R2=reflect(-V,N);float n2=max(dot(N,V),0.);if(bv>.01)c=mix(c,env(R2)*mix(vec3(.42,.41,.47),vec3(1.),pow(1.-n2,5.))+uLC*pow(max(dot(R2,uL),0.),60.)*.6,min(1.,bv*1.6)*smoothstep(.2,.8,vPl)*far);c*=1.-.14*far*smoothstep(.2,.8,vPl)*smoothstep(.035,.0,abs(d+.055));} // the six edges stay clear: a bevel in the mirror and a dark line round it
   float sc=0.;for(int i=0;i<4;i++){float a=6.28*h1(id+float(i)*2.7),ca=cos(a),sa=sin(a);vec2 k=vec2(ca*q.x+sa*q.y,ca*q.y-sa*q.x)*vec2(1.1,9.+float(i)*5.)+float(i)*3.7+id.x;vec2 c2=floor(k);float v=abs(k.y-c2.y-.5+(fract(k.x)-.5)*.5*(h1(c2+1.)-.5));sc+=step(.70,h1(c2))*smoothstep(.12,.03,v)*smoothstep(.0,.25,fract(k.x))*smoothstep(1.,.6,fract(k.x));}sc=min(sc,1.)*far;
-  float pit=smoothstep(.80,.9,vnz(q*4.3+o_*1.7).x);vec2 sl=(gr*.9+dn.yz*.10+vec2(pit*.15))*far;vec3 M=normalize(N-T*sl.x-B*sl.y);if(dot(M,V)<0.)M=N;float dl=max(dot(M,uL),0.),ew=clamp(smoothstep(.07,.0,d)+smoothstep(.02,.0,abs(d-.13))*.5,0.,1.)*(.35+.65*vnz(q*9.+o_).x)*far;
-  vec3 al=vec3(.19,.185,.205)*(.8+.35*h1(id+.7))*(.80+.40*dn.x)*(1.-.35*smoothstep(.10,.16,d)*smoothstep(.24,.16,d));al=mix(al,vec3(.42,.41,.44),clamp(sc*.5+ew*.65,0.,.8));vec3 H=normalize(uL+V);
+  float pit=smoothstep(.80,.9,vnz(q*4.3+o_*1.7).x);float rg=clamp((d+.06+(vnz(q*3.1+o_).x-.5)*.10+(vnz(q*8.+o_).x-.5)*.05)/.36,0.,1.)*vPl;rg=rg*rg*(3.-2.*rg); // 0 liquid .. 1 rough
+  vec2 sl=(dn.yz*.13+(vnz(q*17.+o_).yz)*.035+vec2(pit*.15))*far*rg;vec3 M=normalize(N-T*sl.x-B*sl.y);if(dot(M,V)<0.)M=N;float dl=max(dot(M,uL),0.),ew=(smoothstep(.07,.02,abs(d-.09))+smoothstep(.04,.01,abs(d-.30))*.6)*(.2+.5*vnz(q*9.+o_).x)*far;
+  vec3 al=vec3(.225,.22,.235)*(.8+.35*h1(id+.7))*(.80+.40*dn.x);al=mix(al,vec3(.42,.41,.44),clamp(sc*.5+ew*.65,0.,.8));vec3 H=normalize(uL+V);
   vec3 m=al*(uHor*.75+uZen*(.45+.55*M.y)+uLC*dl*1.15)+uLC*pow(max(dot(M,H),0.),22.)*dl*(.10+.35*ew+.2*sc)+uHor*.10*pow(1.-max(dot(M,V),0.),4.);if(uPn>0){vec3 ps;vec3 pd=ptL(vW,M,V,12.,ps);m+=al*pd+ps*.15;}
-  c=m;}}
+  // half way the mirror is only blurred: soft light of sky and ground, still tinted like the liquid
+  vec3 bl=mix(uHor*.16+vec3(.02),mix(uHor,uZen,.5)*.55,smoothstep(-.5,.7,R.y))*vec3(.62,.60,.70)+uLC*pow(max(dot(M,H),0.),40.)*.5;c=mix(mix(c,bl,smoothstep(.0,.55,rg)),m,smoothstep(.25,1.,rg));}}
 c=mix(c,vec3(1.),vD.x<0.?vI.x*.2:vI.x);
  float f=1.-exp(-pow(uFD*length(uCam-vW),2.));o=vec4(mix(c,uFog,clamp(f*(vM>.5?.7:1.),0.,1.)),1.);}`;
- const sh=(t,src)=>{const x=gl.createShader(t);gl.shaderSource(x,src);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(x));return x};
+ FOE.FS=FS;const sh=(t,src)=>{const x=gl.createShader(t);gl.shaderSource(x,src);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(x));return x};
  const p=FOE.p=gl.createProgram();gl.attachShader(p,sh(gl.VERTEX_SHADER,VS));gl.attachShader(p,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(p));
  FOE.u={};for(const n of['uVP','uB','uS','uF','uD','uDB','uSw','uGe','uNv','uCam','uL','uLC','uHor','uZen','uFog','uGl','uFD','uDay','uLandOK','uLand','uPn','uPp','uPc','uT'])FOE.u[n]=gl.getUniformLocation(p,n);
  FOE.ib=gl.createBuffer();FOE.ia=new Float32Array(16*64);gl.activeTexture(gl.TEXTURE5);
@@ -122,7 +125,10 @@ try{foeInit()}catch(e){console.warn('new enemies off:',e);FOE.ok=false;try{gl.ac
 // a grown body (88-grow.js) takes its place among the kinds
 function foeGrown(k,b){const t=gl.createTexture(),h={...b.h,B:b.bones};gl.activeTexture(gl.TEXTURE5);gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA16F,h.nb*3,h.F+h.D,0,gl.RGBA,gl.HALF_FLOAT,b.bones);
  for(const[a,c]of[[gl.TEXTURE_MIN_FILTER,gl.NEAREST],[gl.TEXTURE_MAG_FILTER,gl.NEAREST],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,a,c);gl.activeTexture(gl.TEXTURE0);
- FOE.K[k]={h,t,L:h.lods.map(l=>foeVao(b.bin,l)),seams:foeSeams2(b),nerve:b.nerve};FOE_SET[k]={walk:b.walk,loop:b.loop,lod:[8+6*b.z,20+12*b.z,50+22*b.z],r:h.scale,reach:.3*b.z,dip:.1,mid:b.fly?0:.7*b.z}}
+ FOE.K[k]={h,t,L:h.lods.map(l=>foeVao(b.bin,l)),seams:foeSeams2(b),skin:foeSkin(b),nerve:b.nerve};FOE_SET[k]={walk:b.walk,loop:b.loop,lod:[8+6*b.z,20+12*b.z,50+22*b.z],r:h.scale,reach:.3*b.z,dip:.1,mid:b.fly?0:.7*b.z}}
+// where the liquid can rise out of a body (88-grow.js skin), the same numbers a corner as the seams
+function foeSkin(b){const h=b.h,l=h.lods[1],dv=new DataView(b.bin.buffer,b.bin.byteOffset),S=b.skin||[],o=[],st=Math.max(1,S.length/160);for(let j=0;j<S.length;j+=st){const a=l.v+S[j|0]*20,g=n=>dv.getInt16(a+n*2,true)/32767*h.scale,c=i=>dv.getInt8(a+i)/127;o.push([g(0),g(1),g(2),c(8),c(9),c(10),...b.bin.subarray(a+12,a+16),...Array.from(b.bin.subarray(a+16,a+20),v=>v/255),c(11)])}
+ const f=o.filter(q=>q[14]<.05);return f.length>12?f:o}
 // a few hundred corners close to a grown body's nerve, for the arcs when it dies
 function foeSeams2(b){const h=b.h,l=h.lods[1],dv=new DataView(b.bin.buffer,b.bin.byteOffset),o=[];for(let i=0;i<l.nv;i++){const a=l.v+i*20;if(Math.abs(dv.getInt16(a+6,true))>120*(1+b.z))continue;const g=(n,k)=>dv.getInt16(a+n*2,true)/32767*k;
  o.push([g(0,h.scale),g(1,h.scale),g(2,h.scale),dv.getInt8(a+8)/127,dv.getInt8(a+9)/127,dv.getInt8(a+10)/127,b.bin[a+12],b.bin[a+13],b.bin[a+14],b.bin[a+15],b.bin[a+16]/255,b.bin[a+17]/255,b.bin[a+18]/255,b.bin[a+19]/255])}
