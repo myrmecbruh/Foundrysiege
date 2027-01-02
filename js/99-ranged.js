@@ -41,7 +41,7 @@ function raLoad(e,k){e._ck=k;e._c0=time;snd('e_fizz',{at:fgE(e),rate:k==='s'?.42
 function raPh(e){if(e._c0===undefined||e._c0===null)return null;const l=raLead(e._ck),t=time-e._c0;if(t<0)return null;if(t<l)return Math.max(.002,t/l);const q=(t-l)/RA_REC;if(q<1)return 1+Math.max(.002,q);e._c0=null;return null}
 const raBusy=e=>{const p=raPh(e);return p!==null&&p<=1};
 // how far the horns lean at that moment: the same as hornA in 34-enemies.js
-const raStep=(a,b,x)=>{x=Math.max(0,Math.min(1,(x-a)/(b-a)));return x*x*(3-2*x)},raHornA=c=>{if(c>1){const k=raStep(0,.08,c-1);return .36*(1-k)-.38*Math.exp(-(c-1)*4)*Math.cos((c-1)*8)*k}return .36*raStep(0,.8,c)};
+const raStep=(a,b,x)=>{x=Math.max(0,Math.min(1,(x-a)/(b-a)));return x*x*(3-2*x)},raWhip=c=>Math.max(0,Math.min(1,(c-.85)/.15))**2,raHornA=c=>{const q=Math.max(0,c-1.08),k=raWhip(c);return c>1?-.42*Math.exp(-q*4)*Math.cos(q*8):.36*raStep(0,.8,c)*(1-k)-.42*k};
 function raHorn(e,p,ph){const o=raPts(e.t).o;if(!ph||!o)return raAt(e,p,1);const a=raHornA(ph),x=p[0]-o[2],y=p[1]-o[3],c=Math.cos(a),s=Math.sin(a);return raAt(e,[o[2]+c*x-s*y,o[3]+s*x+c*y,p[2]*(1+.15*raStep(0,.8,Math.min(1,ph)))],1)}
 // turns on the spot; returns how far it still has to
 function raTurn(e,x,y,dt){const a=Math.atan2(y-e.y,x-e.x),q=Math.atan2(Math.sin(a-e.hd),Math.cos(a-e.hd)),m=Math.min(Math.abs(q),dt*5);e.hd+=Math.sign(q)*m;return Math.abs(q)-m}
@@ -144,7 +144,8 @@ function raDraw(){if(typeof NT!=='undefined'&&ntG())raFly();RAD.B.length=0;
   if(lo&&P_.hn){n++;const[a,b]=P_.hn,k=Math.min(a.length-1,1+Math.floor((ph*ph*4.2%1)*a.length));raArc(raHorn(e,a[k],ph),raHorn(e,b[k],ph),.20+.16*ph,.06,.5+.5*ph);if(ph>.45){const t=a.length-1;raArc(raHorn(e,a[t],ph),raHorn(e,b[t],ph),.16+.26*ph,.05,ph)}const q=raHorn(e,a[a.length-1],ph);dlHold(q,3+4*ph,DL_MAG,.6+2.6*ph*ph);continue}
   if(now<(e._rz||0)&&e._rz-now<2)continue;n++;e._rz=now+.07+zhR()*(zhR()<.3?.5:.12);const V=P_.v.map(p=>raHorn(e,p,ph));raArc(V[0],V[1],.15,.06+zhR()*.08,.8)}}
 // the whole body takes part: it sinks back while it gathers itself and is thrown back by what it flings; a strike jerks it forward
-{const _e=enemy3,_a=foeAdd;let Q=null;enemy3=function(e,T){const s=EN[e.t],ph=s&&(s.spit||s.volt)&&!e.dead?raPh(e):null;if(ph===null)return _e.apply(this,arguments);const z=s.z||1,sp=e._ck==='s',q=ph-1,w=ph>1?Math.exp(-q*4.2)*Math.sin(Math.min(q*9,9.42)):0,c=raStep(0,1,Math.min(1,ph))*(ph>1?Math.exp(-q*12):1);
+{const _e=enemy3,_a=foeAdd;let Q=null;enemy3=function(e,T){const s=EN[e.t],ph=s&&(s.spit||s.volt)&&!e.dead?raPh(e):null;if(ph===null)return _e.apply(this,arguments);const z=s.z||1,sp=e._ck==='s',q=ph-1,w=sp?ph>1?Math.exp(-q*4.2)*Math.sin(Math.min(q*9,9.42)):0:ph>1?Math.exp(-Math.max(0,q-.08)*4.2)*Math.cos(Math.max(0,q-.08)*8):raWhip(ph),c=raStep(0,1,Math.min(1,ph))*(sp?ph>1?Math.exp(-q*12):1:ph>1?0:1-raWhip(ph)); // a strike is at its furthest the moment it lands
+  
   Q={pitch:sp?.05*c+.24*w:.10*c-.13*w,back:sp?.10*c+.42*w:.08*c-.20*w,down:sp?.07*c*(1+.25*Math.sin(ph*ph*40))-.02*w:.03*c,z};FOE.e[1]=sp?ph:-ph;try{return _e.apply(this,arguments)}finally{FOE.e[1]=0;Q=null}};
  foeAdd=function(k,x,y,z,yaw,ph,pitch){if(!Q||!EN[k])return _a.apply(this,arguments);const a=[...arguments],q=Q;Q=null;a[1]-=Math.cos(yaw)*q.back*q.z;a[3]-=Math.sin(yaw)*q.back*q.z;a[2]=Math.max(0,y-q.down*q.z);a[6]=pitch+q.pitch;return _a(...a)}}
 {const _z=zhDraw;zhDraw=function(T){_z(T);raDraw()}}

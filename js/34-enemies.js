@@ -29,7 +29,8 @@ mat3x4 pose(int f){return bone(int(aJ.x),f)*aW.x+bone(int(aJ.y),f)*aW.y+bone(int
 float sacD(float h,float c){float g=exp(-pow((h-.26)/.27,2.));if(c>1.)return-.075*g*exp(-(c-1.)*6.)*cos((c-1.)*26.)+.03*sin(h*13.-(c-1.)*30.)*exp(-(c-1.)*5.);
  return.075*c*g+.040*smoothstep(0.,.25,c)*(1.-.45*h)*sin(h*12.-c*c*40.)+.105*smoothstep(.66,.74,c)*(1.-.35*h)*exp(-pow((h-mix(.18,1.08,smoothstep(.70,1.,c)))/.13,2.));}
 float sacA(float c){return c>1.?.62*exp(-(c-1.)*4.)*sin((c-1.)*13.):-.13*smoothstep(.45,1.,c);}
-float hornA(float c){return c>1.?mix(.36,-.38*exp(-(c-1.)*4.)*cos((c-1.)*8.),smoothstep(0.,.08,c-1.)):.36*smoothstep(0.,.8,c)+.022*c*sin(c*95.);}
+// the whip forward ends, at its furthest, the moment it strikes (c = 1)
+float hornA(float c){float q=max(0.,c-1.08),k=clamp((c-.85)/.15,0.,1.);return c>1.?-.42*exp(-q*4.)*cos(q*8.):mix(.36*smoothstep(0.,.8,c)+.022*c*sin(c*95.),-.42,k*k);}
 // iC.y: 0 alive, 0..1 = how far through dying (rows after the walk loop, see 72-enemy-fx.js), below 0 = a loose piece without bones, size -iC.y, squashed to iB.x
 void main(){vec3 p,n;vE=0.;vG=0.;if(iC.y<0.){p=aP.xyz*uS*-iC.y;p.y*=iB.x;n=normalize(vec3(aN.x,aN.y/max(iB.x,.03),aN.z));}else{
  float ft=fract(iB.x)*uF;int f0=int(ft)%int(uF),f1=(f0+1)%int(uF);mat3x4 M=pose(f0)*(1.-fract(ft))+pose(f1)*fract(ft);
