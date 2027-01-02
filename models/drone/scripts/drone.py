@@ -229,11 +229,25 @@ def yoke_(b, r, z, w=1.0):      # hinge lugs for the three legs
 def eyes_(b, y, z): b.hull([(x*s, y+q, z+h) for s in (-1, 1) for x, q, h in ((1.0, -1.0, -.5), (1.0, -1.0, .75), (.8, .1, -.35), (.8, .1, .45))], 'steel', .12); b.box(-.6, .6, y+.02, y+.2, z-.16, z+.24, 'eye', .04); return b
 
 
-def eyes3_(b):       # the Moth's three eyes: tall ovals side by side (user, Jan 2: the number of eyes is the tier, a set of its own for every drone)
-    b.hull([(x*s, y, z) for s in (-1, 1) for x, y, z in ((1.25, 2.3, 5.1), (1.25, 2.3, 6.4), (1.15, 3.35, 5.15), (1.15, 3.35, 6.2))], 'steel', .12)
-    for x in (-.72, 0, .72):
-        t = B(); t.lathe([(-.3, 1.1, 'gun'), (-.1, 1.4, 'steel_e'), (.12, 1.4, 'steel'), (.22, 1.2, 'steel_e'), (.16, 1.02, 'black'), (.03, .95, 'black'), (.03, .6, 'eye'), (.12, .4, 'eye'), (.13, .02, 'eye')], ax='z', seg=28)
-        bmesh.ops.transform(t.bm, matrix=Mx.Translation((x, 3.4, 5.68)) @ V((0, 1, 0)).to_track_quat('Z', 'Y').to_matrix().to_4x4() @ Mx.Diagonal((.24, .36, 1, 1)), verts=t.bm.verts); b.add(t.bm)
+def poly_(P, o):       # a convex outline (anticlockwise), its edges moved out by o
+    R = []
+    for k in range(len(P)):
+        a, b, c = (V((*P[(k+i) % len(P)], 0)) for i in (-1, 0, 1)); u, w = (b-a).normalized(), (c-b).normalized(); m = V((u.y+w.y, -u.x-w.x, 0)); R.append(b+m*(o/max(.2, 1+u.dot(w))))
+    return R
+
+
+def eye_s(b, c, d, P, rim=.13, up=None):       # (as in imp.py) an eye of any shape: P its outline as seen from in front, on a plane that looks along d
+    X = Mx.Translation(c) @ V(d).to_track_quat('Z', 'Y').to_matrix().to_4x4(); t = bmesh.new(); L = [(-.35, rim, 'gun'), (-.1, rim, 'steel_e'), (.13, rim, 'steel'), (.2, rim*.5, 'steel_e'), (.15, .01, 'black'), (.03, -.01, 'black'), (.03, -.045, 'eye'), (.09, -.085, 'eye')]
+    G = [[t.verts.new(X @ V((q.x, q.y, z))) for q in poly_(P, o)] for z, o, _ in L]; n = len(P)
+    for (g, h), (_, _, m) in zip(zip(G, G[1:]), L[1:]):
+        for k in range(n): t.faces.new((g[k], g[(k+1) % n], h[(k+1) % n], h[k])).material_index = MI[m]
+    t.faces.new(G[-1]).material_index = MI['eye']; return b.add(t)
+
+
+def eyes3_(b):       # the Moth's three eyes: cells of a honeycomb
+    C6 = lambda r, a, c=(0, 0): [(c[0]+r*C_((a+60*i)*D2R), c[1]+r*S1((a+60*i)*D2R)) for i in range(6)]; P = [(0, .4), (-.69, -.4), (.69, -.4)]
+    b.hull([(x, y, 5.72+z) for p in P for x, z in C6(.66, 90, (p[0], p[1]*1.5)) for y in (2.3, 3.3)], 'steel', .06)
+    for x, z in P: eye_s(b, (x, 3.34, 5.72+z*1.5), (0, 1, 0), C6(.48, 90), .1)
     return b
 
 

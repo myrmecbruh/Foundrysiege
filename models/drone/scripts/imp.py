@@ -83,8 +83,29 @@ def eyes_p(b, c, d, P, plate=True):       # round eyes (x, y, r) on one plate th
 def eyes_n(b, c, r, d, n): s = 1.56*r; return eyes_p(b, c, d, [(x, y, r) for x, y in {1: [(0, 0)], 2: [(-s, 0), (s, 0)], 3: [(-s, -.58*s), (s, -.58*s), (0, 1.15*s)], 4: [(x, y) for x in (-s, s) for y in (-s, s)]}[n]], n > 1)
 
 
-def eye_o(b, c, d, w, h, roll=0):       # an oval eye, turned by roll degrees
-    t = B(); eye_(t, (0, 0, 0), 1, (0, 0, 1)); bmesh.ops.transform(t.bm, matrix=Mx.Translation(c) @ V(d).to_track_quat('Z', 'Y').to_matrix().to_4x4() @ Mx.Rotation(math.radians(roll), 4, 'Z') @ Mx.Diagonal((w, h, .9, 1)), verts=t.bm.verts); return b.add(t.bm)
+def poly_(P, o):       # a convex outline (anticlockwise), its edges moved out by o
+    R = []
+    for k in range(len(P)):
+        a, b, c = (V((*P[(k+i) % len(P)], 0)) for i in (-1, 0, 1)); u, w = (b-a).normalized(), (c-b).normalized(); m = V((u.y+w.y, -u.x-w.x, 0)); R.append(b+m*(o/max(.2, 1+u.dot(w))))
+    return R
+
+
+def eye_s(b, c, d, P, rim=.13, up=None):       # an eye of any shape: P its outline as seen from in front, on a plane that looks along d
+    X = Mx.Translation(c) @ V(d).to_track_quat('Z', 'Y').to_matrix().to_4x4(); t = bmesh.new(); L = [(-.35, rim, 'gun'), (-.1, rim, 'steel_e'), (.13, rim, 'steel'), (.2, rim*.5, 'steel_e'), (.15, .01, 'black'), (.03, -.01, 'black'), (.03, -.045, 'eye'), (.09, -.085, 'eye')]
+    G = [[t.verts.new(X @ V((q.x, q.y, z))) for q in poly_(P, o)] for z, o, _ in L]; n = len(P)
+    for (g, h), (_, _, m) in zip(zip(G, G[1:]), L[1:]):
+        for k in range(n): t.faces.new((g[k], g[(k+1) % n], h[(k+1) % n], h[k])).material_index = MI[m]
+    t.faces.new(G[-1]).material_index = MI['eye']; return b.add(t)
+
+
+def box_(w, h, k=.3): k *= min(w, h); return [(w, -h+k), (w, h-k), (w-k, h), (-w+k, h), (-w, h-k), (-w, -h+k), (-w+k, -h), (w-k, -h)]       # a slit or a square with cut corners, half width and height
+
+
+def ngon_(r, n, a=0, c=(0, 0)): return [(c[0]+r*math.cos(math.radians(a+360*i/n)), c[1]+r*math.sin(math.radians(a+360*i/n))) for i in range(n)]
+
+
+def wedge_(r0, r1, a, w, n=4):       # a piece of a ring, flat enough to stay convex
+    f = lambda r, q: (r*math.cos(math.radians(a+q)), r*math.sin(math.radians(a+q))); return [f(r0, -w), *(f(r1, -w+2*w*i/n) for i in range(n+1)), f(r0, w)]
 
 
 def eye_(b, c, r=.62, d=(0, 1, 0)):       # one round eye in a turned socket

@@ -57,9 +57,9 @@ function t3Feet(d,LG,A,G,dt,D){const c=Math.cos(d.h),s=Math.sin(d.h),W=(x,y)=>[d
    else if(q.s){q.s=0;q.y=gY(q.x,q.z)+cwH(d,q.x,q.z);if(D<TK.far&&!d.l&&EF.ok&&tkFree(q.x,q.z)){const m=efGround(q.x,q.z);if(m.p)efPrint({pr:1,half:LG.pr,life:80},q.x,q.z,d.h,m.p*.9);efStepFx(m,q.x,q.z,.1+.02*V);wrAdd(q.x,q.z,3)}}})}
  const X=A.slice(0,3),F=A.slice(3,6),U=A.slice(6,9);return g.F.map((q,i)=>{const v=[q.x-A[9],q.y-A[10],q.z-A[11]],b=[v3d(v,X),v3d(v,F),v3d(v,U)],l=L[i],r=Math.hypot(b[0],b[1]),o=q.s?1.05:1;/* never under its own body */return r<LG.near?[l.f[0],l.f[1],b[2]]:[b[0]*o,b[1]*o,b[2]]})}
 // ---------- a whole drone ----------
-const t3P=(g,hit)=>{const p=(q,B)=>txPut(T3K[q],B,1,g,hit,2);p.g=g;p.hit=hit;return p};
+const t3P=(g,hit,s=2)=>{const p=(q,B)=>txPut(T3K[q],B,1,g,hit,s);p.g=g;p.hit=hit;return p};
 function t3Draw(d,D,k){const m=T3[d.k],far=D>T3F.d;if(!txOK(m.set)||!far&&!txOK('tier3t'))return;const now=performance.now()/1000,dt=paused?0:Math.min(.1,now-(d._3t||now));d._3t=now;d._cu=d._cu||[];d._cf=d._cf||[];
- const e=Math.min(1,k),hit=d.hit>0?.55:0,g=d.e>0?1:.05,p=t3P(g,hit),K=d._kc=d._kc||[{},{},{}],cr=d.l||cwRamp(0,...cwTile(d)),st={n:d.ld?Math.min(d.ld.n,cwT(d).cap):0,go:d._ld>0||time<(d._rch||0),dt,far};
+ const e=Math.min(1,k),hit=d.hit>0?.55:0,g=d.e>0?1:.05,p=t3P(g,hit,cwLamp(d)),K=d._kc=d._kc||[{},{},{}],cr=d.l||cwRamp(0,...cwTile(d)),st={n:d.ld?Math.min(d.ld.n,cwT(d).cap):0,go:d._ld>0||time<(d._rch||0),dt,far};
  if(!paused){const w=(d.v||0)/60,u=(d._tr||0)*m.bx/60;d._mr=((d._mr||0)+w-u)%1e4;d._ml=((d._ml||0)+w+u)%1e4}
  // where a body at x, z looking h stands on the ground. q keeps what is smoothed
  const stand=(x,z,h,q)=>{const c=Math.cos(h),s=Math.sin(h),R0=[-s,c],G=(a,b)=>{const X=x+c*b+R0[0]*a,Z=z+s*b+R0[1]*a;return gY(X,Z)+cwH(d,X,Z)},hw=[[1,1],[-1,1],[1,-1],[-1,-1]].map(([a,b])=>G(a*m.bx,b*m.by)),mean=(hw[0]+hw[1]+hw[2]+hw[3])/4,to=(n,v)=>q[n]=(q[n]||0)+(Math.max(-.7,Math.min(.7,v))-(q[n]||0))*e;
@@ -70,8 +70,8 @@ function t3Draw(d,D,k){const m=T3[d.k],far=D>T3F.d;if(!txOK(m.set)||!far&&!txOK(
   for(const i of[1,2]){const q=d._q;let B=C[i].A;if(q&&O[0]!==C[0].A){const s=i===1?1:-1,M=[0,0,.35],y=q.y*(s>0?.9:.7);B=txSpin(txSpin(B,0,M,q.p*(s>0?1:-.6)),1,M,q.r*(s>0?.8:1.15));for(let r=0;r<3;r++)B[9+r]+=C[i].A[6+r]*y}O[i]=B}
   for(const i of[1,0,2]){p((i===1?'mfront':'mcart')+(far?'far':''),O[i]);wheels(C[i].A,C[i].G,K[1])}
   if(!far)for(const[a,b]of[[1,0],[0,2]]){const s=txAdd(O[a],[0,-.19,.44]),t=txAdd(O[b],[0,.19,.44]),f=[t[9]-s[9],t[10]-s[10],t[11]-s[11]],l=Math.hypot(...f)||1,I=[1,0,0,0,1,0,0,0,1,(s[9]+t[9])/2,(s[10]+t[10])/2,(s[11]+t[11])/2],y=v3m(f,1/l),x=zhN(v3a(O[a].slice(0,3),y,-v3d(O[a].slice(0,3),y)));p('mlink',t3F(I,[0,0,0],x,v3m(y,l/.26),v3x(x,y)))}
-  [1,0,2].forEach((i,j)=>t3Claws(d,O[i],m.mt,j*4,st,p))}
- else{const{A,G}=stand(d.x,d.z,d.h,d),O=cwRide(d,A,D);p(m.b+(far?'far':''),O);bkDraw(d,O,hit,g);if(!far||!m.legs)wheels(A,G,K[0]);if(m.tr&&!far){t3Tread(A,.355,d._mr||0,p);t3Tread(A,-.355,d._ml||0,p)}
+  [1,0,2].forEach((i,j)=>t3Claws(d,O[i],m.mt,j*4,st,p));anDraw(d,O[2],D,g,hit)}
+ else{const{A,G}=stand(d.x,d.z,d.h,d),O=cwRide(d,A,D);p(m.b+(far?'far':''),O);anDraw(d,O,D,g,hit);bkDraw(d,O,hit,g);if(!far||!m.legs)wheels(A,G,K[0]);if(m.tr&&!far){t3Tread(A,.355,d._mr||0,p);t3Tread(A,-.355,d._ml||0,p)}
   if(m.legs&&!far)t3Feet(d,m.legs,O,G,dt,D).forEach((f,i)=>t3Leg(O,m.legs,m.legs.leg[i].h,f,p));if(m.ring&&!far){const on=(d.mods||[]).some(q=>!q.ghost&&!q.ko&&q.on);d._rw=(d._rw||0)+((on?2.4:0)-(d._rw||0))*Math.min(1,dt*3);d._ra=((d._ra||0)+d._rw*dt)%6.2832;p('tring',txSpin(txAdd(O,[0,0,m.ring]),2,[0,0,0],d._ra))};t3Claws(d,O,m.mt,0,st,p)}
  if(!cr)mkShade(d.k,d.x,d.z,d.h,1);const c=Math.cos(d.h),s=Math.sin(d.h);if(D<50&&d.e>0)dlHold([d.x+c*(m.lamp[0]+1.6),d._y+m.lamp[1],d.z+s*(m.lamp[0]+1.6)],4.5,[1,.88,.62],.38)}
 for(const k in T3){CW_DR[k]=t3Draw;MK_SH[k]=[1.6,.8]}

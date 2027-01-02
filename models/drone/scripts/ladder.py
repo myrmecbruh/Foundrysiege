@@ -76,7 +76,7 @@ def dwl_c(load):       # a drill rig's tripod: three thick telescoping struts ro
 def ingot(b, dz, load, ports=True):       # the picked cast block, its sloped nose, chimney, mast and hitches
     e = 7; S0 = [(-4.7, 3.6, 2.0, 1.2, 1.3, e), (-4.35, 3.6, 2.4, 1.65, 1.5, e), (-1, 3.6, 2.5, 1.75, 1.6, e), (2.0, 3.6, 2.5, 1.75, 1.6, e), (3.0, 3.4, 2.45, 1.5, 1.45, e), (4.6, 2.75, 2.3, .75, .95, e), (5.35, 2.4, 2.1, .32, .65, e), (5.5, 2.35, 1.95, .15, .45, e)]
     t = B(); _, S = shell_(t, S0, (-3.6, 1.6)); [hoop(t, near_(S, y), .16, .1) for y in (-3.7, 1.75)]; hoop(t, near_(S, -.9), .1, .05, 'gun'); hitch(t, 5.55, 2.2); hitch(t, -4.75, 3.0, -1)
-    both(t, lambda u: eye_o(u, (1.35, 5.05, 2.95), (.12, 1, .42), .3, .5))       # two eyes: tier 2
+    both(t, lambda u: eye_s(u, (1.3, 5.1, 2.95), (.12, 1, .42), [(.52*C_(a*D2R), .52*S1(a*D2R)+.16) for a in range(180, 361, 20)]))       # two eyes: tier 2
     slot(t, -.95, 5.55, 0, load, 2.7); stack(t, 1.85, -4.15, 5.0, 1.7)
     for s in (-1, 1): port(t, (s*1.05, 3.55, 4.62), (0, .58, .82), .84, 1+(s > 0), load)
     return put(b, t, 1, (0, 0, dz))

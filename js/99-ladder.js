@@ -39,12 +39,12 @@ function lgWalk(d,m,A,O,G,dt,D,p){const g=d._g2;g.F.forEach((q,i)=>{const s=i?-1
 function lgTail(d,O,m,st,p){const U=d._cu,F=d._cf,tw=d._tow&&!st.far?cwTowAt(d,O,m.mt,0):null,full=st.n>0,act=st.go||tw,to=(L,i,v,k)=>{const o=L[i]??v;L[i]=o+Math.max(-k,Math.min(k,v-o));return L[i]};if(st.far){if(full)cwLoad(t3F(O,[0,.2,.62],[1,0,0],[0,1,0],[0,0,1]),d.ld,[0,0,0]);return}
  const u=to(U,0,act||full?1:-1,st.dt*5),v=to(U,1,act?1:0,st.dt*4),f=to(F,0,full&&!act?0:act?.35:-.3,st.dt*3),M=m.mt[0],C=t3Claw(O,[M[0],M[1],M[2],tw?tw[1]:[0,.31+.33*v,.74-.38*v]],u,f,p);if(full&&C)cwLoad(C,d.ld,[0,0,-.172])}
 // ---------- a whole drone ----------
-const lgP=(g,hit)=>{const p=(q,B)=>txPut(LGK[q],B,1,g,hit,2);p.g=g;p.hit=hit;return p};
+const lgP=(g,hit,s=2)=>{const p=(q,B)=>txPut(LGK[q],B,1,g,hit,s);p.g=g;p.hit=hit;return p};
 function lgDraw(d,D,k){if(!txOK('ladder'))return;const m=LGT[d.k],far=D>LGF.d,now=performance.now()/1000,dt=paused?0:Math.min(.1,now-(d._3t||now));d._3t=now;d._cu=d._cu||[];d._cf=d._cf||[];
- const e=Math.min(1,k),hit=d.hit>0?.55:0,g=d.e>0?1:.05,p=lgP(g,hit),st={n:d.ld?Math.min(d.ld.n,m.mt.length):0,go:d._ld>0||time<(d._rch||0),dt,far};if(!paused){const w=(d.v||0)/60,u=(d._tr||0)*m.bx/60;d._mr=((d._mr||0)+w-u)%1e4;d._ml=((d._ml||0)+w+u)%1e4}
+ const e=Math.min(1,k),hit=d.hit>0?.55:0,g=d.e>0?1:.05,p=lgP(g,hit,cwLamp(d)),st={n:d.ld?Math.min(d.ld.n,m.mt.length):0,go:d._ld>0||time<(d._rch||0),dt,far};if(!paused){const w=(d.v||0)/60,u=(d._tr||0)*m.bx/60;d._mr=((d._mr||0)+w-u)%1e4;d._ml=((d._ml||0)+w+u)%1e4}
  const c=Math.cos(d.h),s=Math.sin(d.h),R0=[-s,c],G=(a,b)=>{const X=d.x+c*b+R0[0]*a,Z=d.z+s*b+R0[1]*a;return gY(X,Z)+cwH(d,X,Z)},hw=[[1,1],[-1,1],[1,-1],[-1,-1]].map(([a,b])=>G(a*m.bx,b*m.by)),mean=(hw[0]+hw[1]+hw[2]+hw[3])/4,to=(n,v)=>d[n]=(d[n]||0)+(Math.max(-.7,Math.min(.7,v))-(d[n]||0))*e;
  d._y=d._y===undefined||Math.abs(d._y-mean)>1.5?mean:d._y+(mean-d._y)*e;const lv=d.k==='rover'?.4:1;/* two legs keep it nearly upright on a slope */to('_pi',(hw[0]+hw[1]-hw[2]-hw[3])/4/m.by*lv);to('_ro',(hw[0]+hw[2]-hw[1]-hw[3])/4/m.bx*lv);const F=zhN([c,d._pi,s]),U=zhN([-c*d._pi-R0[0]*d._ro,1,-s*d._pi-R0[1]*d._ro]),A=[...zhN(v3x(F,U)),...F,...U,d.x,d._y,d.z];
- let O=cwRide(d,A,D);if(m.feet&&!far)O=lgBob(O,lgFeet(d,m,G,dt,D),m.mt[0][0][2]*.7,d.k==='rover'?1:.6);p(m.b+(far?'far':''),O);bkDraw(d,O,hit,g);
+ let O=cwRide(d,A,D);if(m.feet&&!far)O=lgBob(O,lgFeet(d,m,G,dt,D),m.mt[0][0][2]*.7,d.k==='rover'?1:.6);p(m.b+(far?'far':''),O);anDraw(d,O,D,g,hit);bkDraw(d,O,hit,g);
  if(!far){if(m.feet)lgWalk(d,m,A,O,G,dt,D,p);if(m.tr)lgTreads(A,m.tr,d._mr||0,d._ml||0,p)}
  if(m.wh&&txOK('tier2'))for(const[x,y,z,r,q,both]of m.wh){const sd=both?0:x>0?1:-1,o=(sd>0?d._mr:sd<0?d._ml:(d._mr+d._ml)/2)||0;txPut(T2K[q+(far?'f':'')],txSpin(txSpin(txAdd(A,[x,y,z]),2,[0,0,0],sd<0?PI:0),0,[0,0,0],(sd<0?1:-1)*(o/r%6.2832)),1,g,hit,2)}
  if(m.tail)lgTail(d,O,m,st,p);else t3Claws(d,O,m.mt,0,st,p);if(!d.l&&!cwRamp(0,...cwTile(d)))mkShade(d.k,d.x,d.z,d.h,1);if(D<50&&d.e>0)dlHold([d.x+c*(m.lamp[0]+1.6),d._y+m.lamp[1],d.z+s*(m.lamp[0]+1.6)],d.k==='imp'?3.2:4,[1,.88,.62],.35)}

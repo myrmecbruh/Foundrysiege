@@ -223,6 +223,7 @@ function cwOutRoll(t,cam){if(CW_OFF||!CW.L.length)return;if(!CW.roll){const s=ca
  for(const{d,at,w}of CW.roll){let m=(t-at)*4.2;if(m<=0)continue;d._away=0;let i=0,l=0;while(i<w.length-1&&m>(l=Math.hypot(w[i+1][0]-w[i][0],w[i+1][1]-w[i][1]))){m-=l;i++}const a=w[Math.min(i,w.length-2)],b=w[Math.min(i+1,w.length-1)],k=i>=w.length-1?1:m/l;
   d.x=a[0]+(b[0]-a[0])*k;d.z=a[1]+(b[1]-a[1])*k;const h=Math.atan2(b[1]-a[1],b[0]-a[0]),q=Math.atan2(Math.sin(h-d.h),Math.cos(h-d.h));d.h=t===Infinity||!(d._out)?h:d.h+q*.18;d._out=1;d.v=k<1?4.2:0;d._idle=k<1?0:1}
  if(t===Infinity){for(const{d}of CW.roll){d._away=d._out=0;d.v=0}CW.roll=null}}
+let anDraw=()=>{},cwLamp=()=>2; // the antenna and its light: 99-antenna.js
 let cwWreck=d=>false,cwTowAt=(d,O,mt,i0)=>null,wkNet=null; // what is left of one, and how it is towed home: 99-drone-wrecks.js
 let cwHurt=(d,a)=>{d.hp-=a;d.hit=.15}; // armour on its back: 99-backs-frame.js
 function cwStep(dt){CW.t-=dt;cwAsk-=1;if(CW.t<=0){CW.t=.4;CW.pw=pwSources();cwScan();cwTell();for(const b of blds)if(b.st)for(const k in CWT)if(b.st[k]>=1)cwOut(b,k);for(const d of CW.L){const q=mpCell(d.x/S,d.z/S);if(d._mc!==q&&d.e>0){d._mc=q;mpShow(d.x/S,d.z/S,cwT(d).eye/S)}}}
