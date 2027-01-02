@@ -21,7 +21,7 @@ function foeInit(){const bin=Uint8Array.from(atob(FOE_BIN),c=>c.charCodeAt(0));
 precision highp float;precision highp int;precision highp sampler2D;
 layout(location=0)in vec4 aP;layout(location=1)in vec4 aN;layout(location=2)in uvec4 aJ;layout(location=3)in vec4 aW;layout(location=4)in vec4 iA;layout(location=5)in vec4 iB;layout(location=6)in vec2 iC;layout(location=7)in vec2 iD;layout(location=8)in vec4 iE;layout(location=9)in vec2 aH; // iE: what it is doing, 99-moods.js: x healing (below 0: a shot runs off its armour), y free, zw how far its body trails behind a dodge
 
-uniform mat4 uVP;uniform sampler2D uB;uniform float uS,uF,uD,uDB,uSw;uniform vec2 uGe;uniform float uNv;uniform vec4 uO0,uO1;uniform vec3 uO2;out vec3 vN,vW,vP;out vec2 vH;out float vM,vE,vS,vPl,vG;flat out vec2 vI,vD;
+uniform mat4 uVP;uniform sampler2D uB;uniform float uS,uF,uD,uDB,uSw;uniform vec2 uGe;uniform float uNv;uniform vec4 uO0,uO1,uO3;uniform vec3 uO2;uniform float uO4;out vec3 vN,vW,vP;out vec2 vH;out float vM,vE,vS,vPl,vG;flat out vec2 vI,vD;
 ${LIFT_GLSL}
 mat3x4 bone(int i,int f){return mat3x4(texelFetch(uB,ivec2(i*3,f),0),texelFetch(uB,ivec2(i*3+1,f),0),texelFetch(uB,ivec2(i*3+2,f),0));}
 mat3x4 pose(int f){return bone(int(aJ.x),f)*aW.x+bone(int(aJ.y),f)*aW.y+bone(int(aJ.z),f)*aW.z+bone(int(aJ.w),f)*aW.w;}
@@ -41,7 +41,13 @@ void main(){vec3 p,n;vE=0.;vG=0.;if(iC.y<0.){p=aP.xyz*uS*-iC.y;p.y*=iB.x;n=norma
  if(iC.y>0.&&aP.w*32767.>.5){float d=iC.y*(uD-1.),q=dot(aP.xyz,vec3(5.1,3.7,4.3))+sin(aP.x*9.+aP.z*7.)*.6;
   vE=(pow(.5+.5*sin(q*2.2-d*.62),7.)+.7*pow(.5+.5*sin(q*3.7+d*.93+2.),11.))*min(iC.x*1.3,1.);p+=n*vE*uSw;}}
  // bred bodies (85-evolve.js): iD.x stretches the legs up to the belly (a Wraith's limbs outwards), iD.y swells the shell
- if(iC.y>=0.){n=normalize(n);if(uGe.x>0.)p.y+=iD.x*.45*clamp(p.y,0.,uGe.x);else p.xz*=1.+iD.x*.3;p+=n*iD.y*uGe.y;vec4 O=iE.y>0.?uO0:uO1;if(iE.y!=0.&&O.y>0.){float om=0.,hh=0.;for(int i=0;i<4;i++){float j=float(aJ[i]),w=aW[i]*step(O.x-.5,j)*step(j,O.y+.5);om+=w;hh+=w*(mod(j-O.x,8.)+.5)/8.;}
+ if(iC.y>=0.){n=normalize(n);if(uGe.x>0.)p.y+=iD.x*.45*clamp(p.y,0.,uGe.x);else p.xz*=1.+iD.x*.3;p+=n*iD.y*uGe.y;vec4 O=iE.y>0.?uO0:uO1;
+  // the radar (99-ping.js), 3 + phase: the cradle closes while the core swells, then flies open. uO3 = its bones, middle of the core; uO4 = its length
+  if(iE.y>2.5){float c=iE.y-3.,om=0.,ow=0.;for(int i=0;i<4;i++){float j=float(aJ[i]);om+=aW[i]*step(uO3.x-.5,j)*step(j,uO3.y+.5);ow+=aW[i]*step(abs(j-uO3.y),.5);}
+   if(om>.01){vec3 q=p-vec3(uO3.zw,0.);float b=c-1.,sq=c<1.?1.-.40*smoothstep(0.,.8,c)+.03*c*sin(c*80.):1.+.75*smoothstep(0.,.07,b)*exp(-b*4.)*cos(b*9.)-.40*(1.-smoothstep(0.,.07,b)),co=c<1.?1.+.35*c*c+.08*c*sin(c*60.):1.-.55*exp(-b*5.)*cos(b*8.),up=q.y/uO4,k=om*smoothstep(-.45,-.05,up);
+    q.xz*=mix(1.,sq,k*(1.-ow));q.y*=mix(1.,2.-sq,k*(1.-ow)*step(0.,q.y)*.35);q*=mix(1.,co,ow);p=vec3(uO3.zw,0.)+q;
+    vG=om*(c<1.?c*.25+1.3*c*pow(.5+.5*sin(up*13.-c*c*40.),6.)+ow*(.6+1.6*c*c):1.7*exp(-b*5.)+ow*.6);}}
+  else if(iE.y!=0.&&O.y>0.){float om=0.,hh=0.;for(int i=0;i<4;i++){float j=float(aJ[i]),w=aW[i]*step(O.x-.5,j)*step(j,O.y+.5);om+=w;hh+=w*(mod(j-O.x,8.)+.5)/8.;}
    if(om>.01){float c=abs(iE.y),A=0.,z=uO2.z;vec2 r=p.xy-O.zw;if(iE.y>0.){vec2 ax=vec2(.45,.893);float L=uO2.x,h=clamp(dot(r,ax)/L,0.,1.25),d=sacD(h,c)*z*om,e=(sacD(h+.03,c)-sacD(h-.03,c))*z*om/(.06*L);p+=n*d;n=normalize(n-vec3(ax,0.)*e*.8);r=p.xy-O.zw;A=sacA(c)*om*smoothstep(-.05,.35,h);
      vG=om*(c>1.?.9*exp(-(c-1.)*7.):c*c*.22+1.5*smoothstep(.02,.10,sacD(h,c))*c*c);}
     else{float h=hh/om;A=hornA(c)*om;p.z*=1.+.22*om*h*(c>1.?exp(-(c-1.)*9.):smoothstep(0.,.8,c));vG=om*(c>1.?1.4*exp(-(c-1.)*8.):c*.18+1.5*c*pow(.5+.5*sin(h*8.-c*c*46.),5.));}
@@ -95,7 +101,7 @@ c=mix(c,vec3(1.),vD.x<0.?vI.x*.2:vI.x);
  float f=1.-exp(-pow(uFD*length(uCam-vW),2.));o=vec4(mix(c,uFog,clamp(f*(vM>.5?.7:1.),0.,1.)),1.);}`;
  FOE.FS=FS;const sh=(t,src)=>{const x=gl.createShader(t);gl.shaderSource(x,src);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(x));return x};
  const p=FOE.p=gl.createProgram();gl.attachShader(p,sh(gl.VERTEX_SHADER,VS));gl.attachShader(p,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(p));
- FOE.u={};for(const n of['uVP','uB','uS','uF','uD','uDB','uSw','uGe','uNv','uNv0','uCh','uCam','uL','uLC','uHor','uZen','uFog','uGl','uO0','uO1','uO2','uFD','uDay','uLandOK','uLand','uPn','uPp','uPc','uT'])FOE.u[n]=gl.getUniformLocation(p,n);
+ FOE.u={};for(const n of['uVP','uB','uS','uF','uD','uDB','uSw','uGe','uNv','uNv0','uCh','uCam','uL','uLC','uHor','uZen','uFog','uGl','uO0','uO1','uO2','uO3','uO4','uFD','uDay','uLandOK','uLand','uPn','uPp','uPc','uT'])FOE.u[n]=gl.getUniformLocation(p,n);
  FOE.ib=gl.createBuffer();FOE.ia=new Float32Array(16*64);gl.activeTexture(gl.TEXTURE5);
  for(const k in FOE_HEAD){const h=FOE_HEAD[k],t=gl.createTexture(),D=typeof FXD_HEAD!=='undefined'&&FXD_HEAD.anim[k],w=h.nb*12,B=new Uint16Array(w*(h.F+(D?D.F:0)));B.set(new Uint16Array(bin.buffer,h.b,w*h.F));if(D){h.D=D.F;B.set(new Uint16Array(FXD_BIN.buffer,D.b,w*D.F),w*h.F)}h.B=B;gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA16F,h.nb*3,h.F+(h.D||0),0,gl.RGBA,gl.HALF_FLOAT,B);
   for(const[a,b]of[[gl.TEXTURE_MIN_FILTER,gl.NEAREST],[gl.TEXTURE_MAG_FILTER,gl.NEAREST],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,a,b);
@@ -123,7 +129,7 @@ const _fab3=fab3;fab3=function(n,T,rdt){if(!FOE.ok)return;const x=n.cx*S,z=n.cy*
 function drawFoes(SKY,fog,fd){FOE.crowd=Math.min(1,Math.max(.5,Math.sqrt(40/Math.max(1,enemies.length)))); // more than 40 at once: the lighter models start nearer (v2.27)
  const l=FOE.list;FOE.stats.calls=FOE.stats.tris=0;if(!FOE.ok||!Object.values(l).some(a=>a.length))return;const u=FOE.u,L=SKY.L;
  gl.useProgram(FOE.p);dlSet(u);gl.uniformMatrix4fv(u.uVP,false,VP);gl.uniform3fv(u.uCam,eye());gl.uniform3f(u.uL,L[0],Math.max(.05,L[1]),L[2]);gl.uniform3fv(u.uLC,SKY.LC);gl.uniform3fv(u.uHor,SKY.hor);gl.uniform3fv(u.uZen,SKY.zen);gl.uniform3fv(u.uFog,fog);gl.uniform3f(u.uGl,1,.27,.92);gl.uniform1f(u.uFD,fd);gl.uniform1f(u.uDay,SKY.day);gl.uniform1f(u.uT,time%628.3185);gl.uniform1f(u.uLandOK,landOK);gl.uniform1i(u.uLand,3);gl.uniform1i(u.uB,5);
- gl.activeTexture(gl.TEXTURE5);for(const k in FOE.K){const K=FOE.K[k];let first=true;for(let i=0;i<4;i++){const a=l[k+i];if(!a||!a.length)continue;if(first){gl.bindTexture(gl.TEXTURE_2D,K.t);gl.uniform1f(u.uS,K.h.scale);gl.uniform1f(u.uF,K.h.F);gl.uniform1f(u.uD,K.h.D||1);gl.uniform1f(u.uDB,5.);gl.uniform1f(u.uSw,.032*(FOE_SET[k].r||1)**.7);gl.uniform2fv(u.uGe,FOE_SET[k].gene||[0,0]);gl.uniform1f(u.uNv,K.nerve||0);gl.uniform1f(u.uNv0,K.nerve||0);gl.uniform1f(u.uCh,K.charge||0);{const a=K.h.og,b=K.h.ov;gl.uniform4f(u.uO0,...(a?a.slice(0,4):[0,0,0,0]));gl.uniform4f(u.uO1,...(b?b.slice(0,4):[0,0,0,0]));gl.uniform3f(u.uO2,a?a[4]:1,b?b[4]:1,K.h.z||1)}first=false}
+ gl.activeTexture(gl.TEXTURE5);for(const k in FOE.K){const K=FOE.K[k];let first=true;for(let i=0;i<4;i++){const a=l[k+i];if(!a||!a.length)continue;if(first){gl.bindTexture(gl.TEXTURE_2D,K.t);gl.uniform1f(u.uS,K.h.scale);gl.uniform1f(u.uF,K.h.F);gl.uniform1f(u.uD,K.h.D||1);gl.uniform1f(u.uDB,5.);gl.uniform1f(u.uSw,.032*(FOE_SET[k].r||1)**.7);gl.uniform2fv(u.uGe,FOE_SET[k].gene||[0,0]);gl.uniform1f(u.uNv,K.nerve||0);gl.uniform1f(u.uNv0,K.nerve||0);gl.uniform1f(u.uCh,K.charge||0);{const a=K.h.og,b=K.h.ov;gl.uniform4f(u.uO0,...(a?a.slice(0,4):[0,0,0,0]));gl.uniform4f(u.uO1,...(b?b.slice(0,4):[0,0,0,0]));{const c=K.h.op||[0,-1,0,0,1];gl.uniform4f(u.uO3,c[0],c[1],c[2],c[3]);gl.uniform1f(u.uO4,c[4])}gl.uniform3f(u.uO2,a?a[4]:1,b?b[4]:1,K.h.z||1)}first=false}
   if(FOE.ia.length<a.length)FOE.ia=new Float32Array(a.length*2);FOE.ia.set(a);gl.bindVertexArray(K.L[i].vao);gl.bindBuffer(gl.ARRAY_BUFFER,FOE.ib);gl.bufferData(gl.ARRAY_BUFFER,FOE.ia.subarray(0,a.length),gl.DYNAMIC_DRAW);
   gl.drawElementsInstanced(gl.TRIANGLES,K.L[i].n,gl.UNSIGNED_SHORT,0,a.length/16);FOE.stats.calls++;FOE.stats.tris+=K.L[i].n/3*a.length/16;a.length=0}}
  gl.activeTexture(gl.TEXTURE0);gl.bindVertexArray(null);gl.useProgram(prog)}

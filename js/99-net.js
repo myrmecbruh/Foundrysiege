@@ -210,7 +210,7 @@ const NT_GOT={
  w(k,v){if(Object.prototype.hasOwnProperty.call(NT_W,k))NT_W[k][1](ntDec(v))},
  o(L){for(let i=0;i<L.length;i+=3){const j=L[i+1]*W+L[i],o=ore.get(j),a=L[i+2];if(o){if(a>0)o.a=a;else{ore.set(j,null);groundDirty=true}}else oreD.set(j,a)}},
  wr(x,y){const w=wrecks.get(y*W+x);if(w)clearWreck(w)},
- tc(i,k){const e=NT.e.get(i);if(e&&!e.dead)raLoad(e,k)},tg(o,v,z,g){raPut({o,v,z:ntN(z)||1,g:ntN(g)||10,t0:time})},tv(V,b,z){raBolt(V,b,ntN(z)||1)}, // 99-ranged.js: it gets ready, a glob on its way, a strike of lightning
+ tc(i,k){const e=NT.e.get(i);if(e&&!e.dead)raLoad(e,k)},tg(o,v,z,g){raPut({o,v,z:ntN(z)||1,g:ntN(g)||10,t0:time})},tp(i){const e=NT.e.get(i);if(e&&!e.dead)pgLoad(e)},tk(i,k,x,z,sec){pgGot(i,k,x,z,sec)},/* 99-ping.js */tv(V,b,z){raBolt(V,b,ntN(z)||1)}, // 99-ranged.js: it gets ready, a glob on its way, a strike of lightning
  m(t,r){NT.say2=1;try{ntToast(ntSayIn(t),r)}finally{NT.say2=0}},
  lose(){lose()},win(){win()},end(k){if(END_TXT[k])endShow(k)},
  hp(d,i){if(i===NT.me)NT.hurt=(NT.hurt||0)+ntN(d)},eq(k,i){if(i===NT.me&&EQ_L[k])NT.eqGot=k},pk(k,n){if(ntK(k))grGot(k,ntN(n))}};
@@ -279,7 +279,7 @@ const ntOwn=f=>function(){NT.own++;try{return f.apply(this,arguments)}finally{NT
  const _u=updEnemy;updEnemy=function(e,dt){return ntH()&&ntNear().length?ntAs(ntClose(e.x,e.y),()=>_u(e,dt)):_u(e,dt)};
  const _cl=coreLash;coreLash=function(c){return ntAs(ntClose(c.cx,c.cy),()=>_cl(c))};
  const _co=cwOrder;cwOrder=function(d,dt){const o=d.ord;if(o&&o.m==='fol'&&o.who){const p=NT.pl.get(o.who);if(!p||!p.on){cwSet(d,null);return}return ntAs(p,()=>_co(d,dt))}return _co(d,dt)};
- const _hp=hurtPlayer;hurtPlayer=function(d,e){if(NT.sim)return;if(NT.as){const p=NT.as;if(p.dead>0)return;if(e&&e.fam)e.did=(e.did||0)+d*EVW.you;NT.ops.push(['hp',Math.round(d*10)/10,p.i]);return}return _hp.apply(this,arguments)};
+ const _hp=hurtPlayer;hurtPlayer=function(d,e){if(NT.sim)return;if(NT.as){const p=NT.as;if(p.dead>0)return;if(e&&e.fam){const was=e.did||0;e.did=was+d*EVW.you;pgLed(e,'p',was)}NT.ops.push(['hp',Math.round(d*10)/10,p.i]);return}return _hp.apply(this,arguments)};
  const _h=hurt;hurt=function(t,d,src){if(!ntG()||NT.fx)return _h.apply(this,arguments);if(NT.sim||!t||t.dead)return;if(GR.f&&!GR.hit)GR.hit=t;t.hit=.1;NT.ops.push(['u',t.core?'c':t.terr?'t':t.nest?'n':'e',t.core?t.i??-1:t.terr||t._n,d,src])};
  const _d=damage;damage=function(){if(ntG())return;return _d.apply(this,arguments)};
  const _x=destroy;destroy=function(b,silent){if(ntG()&&NT.sim&&!NT.fx)return;if(!silent)b._loud=1;return _x.apply(this,arguments)};
