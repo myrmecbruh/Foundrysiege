@@ -119,7 +119,7 @@ function grow(g,q=1){const pl=plan(g),R0=limbs(g,null),{S:sh,W:sw}=plates(g,R0,p
    const r=R[R[b].sw?R[b].on:b];let sv=4;if(r.s){const rel=[x-r.a[0],y-r.a[1],z-r.a[2]],t=cl(dot(rel,r.d)*r.il,0,1),c=sub(rel,mul(r.d,t));if(r.s===1)sv=(c[1]-(.22+.1*Math.sin(x*9/pl.z))*(r.ra+(r.rb-r.ra)*t));else if(r.s===2)sv=nz*r.z>-.1?dot(c,r.n):4;else sv=ny>0?x-mix(r.a[0],r.b[0],t)-.02*pl.z:4}
    if(hx){let e1=1e9,e2=1e9,Q1=0,A=[0,0,9];for(let k=0;k<sh.length;k++){const q=sh[k],w=(x-q.c[0])**2+(y-q.c[1])**2+(z-q.c[2])**2,o=onPlate(q,x,y,z),e=w>q.q2||Math.abs(o[2])>2?9:hexO(o[0],o[1])+o[3];if(e<e1){e2=e1;e1=e;Q1=k;A=o}else if(e<e2)e2=e}
     N[i*20+11]=127*ss(.18,.07,e1)*ss(0,.08,e2-e1);hx[i*2]=(cl(A[0],-3,3)+8*(Q1%7))*512;hx[i*2+1]=(cl(A[1],-3,3)+8)*512}
-   if(lods.length===1&&ny>.5&&R[b].body)skin.push(i);
+   if(lods.length===1&&ny>.6&&R[b].body&&Math.min(R[b].ra,R[b].rb)>.62*pl.R)skin.push(i);
    I[i*10]=x/mx*32767;I[i*10+1]=y/mx*32767;I[i*10+2]=z/mx*32767;I[i*10+3]=cl(sv,-4,4)*8000;N[i*20+8]=nx*127;N[i*20+9]=ny*127;N[i*20+10]=nz*127;for(let k=0;k<4;k++){U[i*20+12+k]=w[k]?w[k][0]:0;U[i*20+16+k]=w[k]?w[k][1]/s*255:0}}
   const ix=new Uint16Array(m.T.length+(m.T.length&1));ix.set(m.T);lods.push({v:off,nv,i:off+B.byteLength,ni:m.T.length,h:hx?off+B.byteLength+ix.byteLength:0});parts.push(new Uint8Array(B),new Uint8Array(ix.buffer));off+=B.byteLength+ix.byteLength;if(hx){parts.push(new Uint8Array(hx.buffer));off+=hx.byteLength}}
  const bin=new Uint8Array(off);{let o=0;for(const p of parts){bin.set(p,o);o+=p.length}}
