@@ -91,7 +91,7 @@ function trMarks(){const px=P.x/S,py=P.z/S,M=TR.p.length?trMine():[];
     if(P.dead<=0&&me<R&&!n.told){n.told=1;toast('You are on a fabricator\'s land: guards are coming, paid from the '+Math.round(hoGet(n)).toLocaleString('en')+' Threat it has not spent. Destroy it to free the land and gain parts',1)}if(me>R+20)n.told=0;
     if(n.b&&!n.toldB){n.toldB=1;s.seen=1;toast('Your machines stand on a fabricator\'s land, '+endWay(n.cx,n.cy)+'. Its guards attack them until it is destroyed',1)}if(!n.b)n.toldB=0}}
 // ---- looks: the fabricator's own model, and along the edge of its land the marker of 83-markers.js in the enemies' magenta ----
-{const _d=drawFoes;drawFoes=function(){for(const n of TR.p){const x=n.cx*S,z=n.cy*S;if(!nests.includes(n)&&Math.hypot(x-P.x,z-P.z)<230){fab3(n,time,0);dlHold([x,3.2,z],20,DL_MAG,3.8*foeGlow(n.hp/n.mhp,time,n.x))}}return _d.apply(this,arguments)};
+{const _d=drawFoes;drawFoes=function(){for(const n of TR.p){const x=n.cx*S,z=n.cy*S;if(!nests.includes(n)&&Math.hypot(x-P.x,z-P.z)<230){fab3(n,time,0);const b=fbOf(n);dlHold([x,3.2*b.z,z],20*b.z,DL_MAG,3.8*b.g*foeGlow(n.hp/n.mhp,time,n.x))}}return _d.apply(this,arguments)};
  const _z=zhDraw;zhDraw=function(T){_z(T);for(const n of TR.p){const x=n.cx*S,z=n.cy*S,d=Math.hypot(x-P.x,z-P.z),R=trR(TR.st[n.terr])*S;if(!MK.ok||Math.abs(d-R)>60)continue;const N=Math.round(2*PI*R/5);for(let i=0;i<N;i++){const a=i/N*2*PI,X=x+Math.cos(a)*R,Z=z+Math.sin(a)*R;if((X-P.x)**2+(Z-P.z)**2<3600&&!(rgLiq(X,Z)>0))mkPut('warn',X,terrH(X,Z)+.02,Z,-a-PI/2,0,1.1,1.3,1.1,[1,.2,.86],.55)}}}}
 // ---- maps ----
 const trSeen=()=>trOn()?Object.values(TR.st).filter(s=>s.seen&&s.p&&!s.dead):[];

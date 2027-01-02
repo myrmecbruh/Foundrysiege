@@ -1,4 +1,4 @@
-// ---------- drone access port; the reshaped pump and water jacket (v3.75) ----------
+// ---------- drone access port; the reshaped pump and water jacket (v3.76) ----------
 // [gospel] (user, Dec 30 and 31): "drone access port (lets drones access frame inventory)", needed on EVERY frame, a Storage bay or not. So drones on their own (CW.st) and on a Route load and unload a machine only at its port. Parts for what is being built, welding and the HQ need none.
 // Where a drone stands for it: in front of the long side (cwPort, asked for in 99-crew.js). Slots and looks are the user's picks; price, that the long side has to face out, and the words are Claude's [slop].
 // [gospel] (user, Jan 1, Module shape editor): the pump takes three slots, the water jacket five. Older games: accOld().
@@ -22,7 +22,7 @@ SV_W.acc=[()=>1,()=>{}];
 {const turn=(v0,fs)=>{const out=[],seen=new Set(),q=[MODNORM(v0)];while(q.length){const v=q.shift(),k=JSON.stringify(v);if(seen.has(k))continue;seen.add(k);out.push(v);for(const f of fs)q.push(MODNORM(v.map(f)))}return out};
  MOD.pump.v=[[0,0,0],[1,0,0],[0,1,0]];MOD.pump.or=turn(MOD.pump.v,[MODROT.rz]);MOD.jacket.v=[[0,0,0],[1,0,0],[0,1,0],[0,0,1],[1,0,1]];MOD.jacket.or=turn(MOD.jacket.v,[MODROT.rz,MODROT.rx]);TXV.pump=MOD.pump.v;TXV.jacket=MOD.jacket.v;delete TXFRONT.jacket;
  MOD.jacket.d='A coil plate with its pump at the back. '+MOD.jacket.d.replace(' Also fits on the back of a Pig and of bigger drones.',' Also fits on a Golem\'s back.')}
-// from before v3.75: the pump gives one slot back; the jacket takes one beside it for its pump if there is room, else it stays flat and only its picture reaches over
+// from before v3.76: the pump gives one slot back; the jacket takes one beside it for its pump if there is room, else it stays flat and only its picture reaches over
 function accOld(b){if(!b.mods||!FR[b.t])return;const D=fdim(b);for(const m of b.mods){if(!m.vx)continue;if(m.k==='pump'&&m.vx.length===4)m.vx=m.vx.slice(0,3);if(m.k!=='jacket'||m.vx.length!==4)continue;const has=new Set(m.vx.map(v=>v.join())),occ=fOcc(b);let best=null;
   for(const o of MOD.jacket.or)for(let x=-1;x<D[0];x++)for(let y=-1;y<D[1];y++)for(let z=-1;z<D[2];z++){const vx=o.map(v=>[v[0]+x,v[1]+y,v[2]+z]),e=vx.filter(v=>!has.has(v.join()));if(e.length!==1||e[0].some((c,i)=>c<0||c>=D[i])||occ.has(e[0].join()))continue;if(!best||e[0][2]<best[1])best=[vx,e[0][2]]}
   if(best)m.vx=best[0]}}

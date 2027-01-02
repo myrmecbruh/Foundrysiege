@@ -2,7 +2,7 @@
 
 Artifact slug fc47b8e4-19d6-4bed-af27-534911be4e1f. Bump the version in index.html (welcome card) on every publish. Standing approval to republish.
 
-## v3.75: solar panel, wind turbine, storms, drone access port, new pump and water jacket
+## v3.76: solar panel, wind turbine, storms, drone access port, new pump and water jacket
 - [gospel] (user, Dec 28 to Jan 2): solar rises above the roof, opens like a flower, follows the sun, three petals, large triangular cells; wind is an upright drum with eight blades, half a generator at best, weaker the more stands beside it, modules in its own frame included; every region its own wind; rare storms of a minute or two: full wind, no sun; the Lab teaches both early (package More power, was Full steam). Drones need an Access port on EVERY frame, a Storage bay or not. Pump 3 slots, jacket 5 (Module shape editor).
 - js/99-sunwind.js: all of it follows from the clock and mapSeed, nothing is saved or sent. weaStorm(t), weaWind(regions), weaOpen (16 ways, 8 m), weaShade (30 m towards the sun), weaF = share of the best now. WEA.force = 0..1 sets the storm in tests; use 0 in any test that measures power or light.
 - puP (99-popup.js) runs the panel's rise; PU.t.solar also leaves out the crossbeam of longer frames. weaSolar and weaDrum place the parts, also for the icons.
@@ -11,6 +11,15 @@ Artifact slug fc47b8e4-19d6-4bed-af27-534911be4e1f. Bump the version in index.ht
 - Art: models/solar_wind (README), tx/sunw_*, tx/portw_*. The old pump and jacket meshes in 92-pipes-data.js are unused.
 - [slop]: numbers, which region has which wind, storm looks, the long side of the port facing out, the notice in old saves.
 - Tests: node dev/sunwind-test.js . [picture prefix] [names]; node dev/access-test.js . [picture prefix].
+
+## v3.75: fabricators show their danger
+- [gospel] (user, Jan 1): "fabricators communicate their dangers to let players strategize: growing based on threat level, glow intensity based on charge, changing look based on their family lines"; look A "Spires grow the parts" (card, Jan 2). [slop]: all numbers; charge = unspent Threat (hoGet) plus what is saved for a giant; more legs = more spires.
+- js/99-fab-looks.js, its header explains it. Body: fabL in js/88-grow.js (g.fab, g.F families, g.A which one each spire shows), grown in a worker at size 1; the size is iE.y in the shader (FOE.e[1]), so it grows without a new mesh. The old model stands in until the first body is ready.
+- fbOf(n) = {k body, z size, g brightness}: use it for anything drawn at a fabricator (lights, shade, hits, death do). fbBig(x, z) = its size at a place.
+- Brightness also widens the nerves (uCh, only for bodies with K.charge).
+- The user's sheet: three new rows in balance/enemy_rules.csv (size, growth, largest). Saved: lk. Co-op: 'fabs' in 99-net.js.
+- Test and pictures: node dev/fab-looks-test.js . [picture prefix].
+- evolve-parts' "bite breeds heads and blades" fails now and then by chance, on main too (1 in 4 on Jan 2).
 
 ## v3.74: what the Tide can do is plain to see
 - [gospel] (user, Jan 1 and 2): "snapping drips like LM picks"; many fine threads; "have the drips go up from the body on self-healing"; slow; "smoothly emerge from the skin of the creature like a blob mesh"; healing others: "looks good. Leave as is"; healing itself must not get repetitive. Packs: "thin faint connective static". Energy armour: rings. Retreating: no visual.

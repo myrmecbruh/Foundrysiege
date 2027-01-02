@@ -82,9 +82,9 @@ function efWalk(e,T){const t=e.t,k=EF_SET[t],s=EN[t],x=e.vx,z=e.vz,d=Math.hypot(
   if(Math.floor(b+ph-.5)>Math.floor(a+ph-.5)&&d<45&&Math.random()<.2+k.load){const[px,pz]=efAt(x,z,e.vh,f-k.step,r);if(efFree(px,pz))efStepFx(efGround(px,pz),px,pz,k.load,true)}}}
 {const _e=enemy3;enemy3=function(e,T){_e(e,T);if(EF.ok&&e.vh!==undefined)efWalk(e,T)}}
 // ---- dying ----
-function efDie(t){const k=t.nest?'fabricator':FOE_KIND[t.t],x=(t.nest?t.cx:t.x)*S,z=(t.nest?t.cy:t.y)*S;if(Math.hypot(x-P.x,z-P.z)>190)return;
- const S0=EF_SET[k],A0=FXD_HEAD.anim[k];if(EF.dead.length>45)EF.dead.shift();if(S0&&A0)EF.dead.push({k,x,z,y:!t.nest&&EN[t.t].fly?EH.fly-.15:0,h:t.nest?-t.x*.7:t.vh??t.hd,ph:t.nest?EF.T/FOE_SET.fabricator.loop+t.y*.13:t.vp??0,roll:!t.nest&&EN[t.t].fly?(t.vb||0)*.6:0,t:0,i:0,sd:Math.random()*9,lm:0,sh:0});
- const s=S0?S0.sz:.6*(EN[t.t].z||1),y=k==='fabricator'?3.4:eH(t);efDrops(x,y,z,Math.round(5+7*s),.06+.05*s,2.5+1.5*s);
+function efDie(t){const fb=t.nest&&!t.core?fbOf(t):null,k=fb?fb.k:t.nest?'fabricator':FOE_KIND[t.t],x=(t.nest?t.cx:t.x)*S,z=(t.nest?t.cy:t.y)*S;if(Math.hypot(x-P.x,z-P.z)>190)return;
+ const S0=EF_SET[k],A0=FXD_HEAD.anim[k];if(EF.dead.length>45)EF.dead.shift();if(S0&&A0)EF.dead.push({k,x,z,y:!t.nest&&EN[t.t].fly?EH.fly-.15:0,h:t.nest?-t.x*.7:t.vh??t.hd,ph:t.nest?EF.T/FOE_SET.fabricator.loop+t.y*.13:t.vp??0,roll:!t.nest&&EN[t.t].fly?(t.vb||0)*.6:0,t:0,i:0,sd:Math.random()*9,lm:0,sh:0,fz:fb?fb.z-1:0});
+ const s=S0?S0.sz:.6*(EN[t.t].z||1),y=t.nest?3.4*(fb?fb.z:1):eH(t);efDrops(x,y,z,Math.round(5+7*s),.06+.05*s,2.5+1.5*s);
  efSp('flash','b',[x,y,z],[0,0,0],.8*s+.3,[1,.55,.95],1,.2,true,1.6);for(let i=0;i<8+8*s;i++)efSp('spark','st',[x,y,z],[efR(-1,1)*5,efR(-.2,1)*5,efR(-1,1)*5],efR(.06,.12)*(1+s*.3),Math.random()<.4?[1,.9,1]:[1,.35,.9],1,efR(.3,.7),true,0,1)}
 {const _h=hurt;hurt=function(t){const was=t.dead||(t.nest&&!nests.includes(t));if(!EF.ok||was)return _h.apply(this,arguments);_h.apply(this,arguments);if(t.dead||(t.nest&&!nests.includes(t)))efDie(t)}}
 // ---- the glowing nerves short out: arcs jump between them, to the ground and into the air while the body falls and melts ----
@@ -95,7 +95,7 @@ const efSurge=(c,t)=>Math.max(0,Math.sin(t*5.3+c.sd*2))**4; // 0..1, a few times
 // where nerve corner i of corpse c is now (world metres, lifted l off the skin)
 function efSeam(c,i,l){const K=FOE.K[c.k],h=K.h,q=K.seams[i],B=h.B,d=Math.max(1e-4,Math.min(1,c.t/FXD_HEAD.anim[c.k].T))*(h.D-1),k=efS(d/5),w0=((c.ph%1+1)%1*h.F|0)%h.F,g0=h.F+Math.min(h.D-1,Math.round(d)),p=[0,0,0],n=[0,0,0];
  for(const[f,wf]of k<1?[[w0,1-k],[g0,k]]:[[g0,1]])for(let b=0;b<4;b++){const w=q[10+b]*wf;if(!w)continue;const o=(f*h.nb+q[6+b])*12;for(let r=0;r<3;r++){const m=o+r*4,x=efHalf(B[m]),y=efHalf(B[m+1]),z=efHalf(B[m+2]);p[r]+=w*(x*q[0]+y*q[1]+z*q[2]+efHalf(B[m+3]));n[r]+=w*(x*q[3]+y*q[4]+z*q[5])}}
- const nl=Math.hypot(...n)||1,ge=FOE_SET[c.k].gene||[0,0];if(ge[0])p[1]+=c.lm*.45*Math.max(0,Math.min(ge[0],p[1]));else{p[0]*=1+c.lm*.3;p[2]*=1+c.lm*.3}for(let r=0;r<3;r++)p[r]+=n[r]/nl*(l+c.sh*ge[1]);const a=c.roll*Math.max(0,1-c.t*4),ca=Math.cos(a),sa=Math.sin(a),y=ca*p[1]-sa*p[2],z=sa*p[1]+ca*p[2],s=EF_SET[c.k],m1=FXD_HEAD.anim[c.k].melt[1];
+ const nl=Math.hypot(...n)||1,ge=FOE_SET[c.k].gene||[0,0];if(ge[0])p[1]+=c.lm*.45*Math.max(0,Math.min(ge[0],p[1]));else{p[0]*=1+c.lm*.3;p[2]*=1+c.lm*.3}for(let r=0;r<3;r++)p[r]=(p[r]+n[r]/nl*(l+c.sh*ge[1]))*(1+(c.fz||0));const a=c.roll*Math.max(0,1-c.t*4),ca=Math.cos(a),sa=Math.sin(a),y=ca*p[1]-sa*p[2],z=sa*p[1]+ca*p[2],s=EF_SET[c.k],m1=FXD_HEAD.anim[c.k].melt[1];
  const[X,Z]=efAt(c.x,c.z,c.h,p[0],z);return{p:[X,Math.max(.03,c.y-s.sink*efS((c.t-m1+.35)/1.05)+y),Z],n:n.map(x=>x/nl)}}
 function efArcMove(q,dt){const a=q.at;q.p=efSeam(a.c,a.i,a.l).p;q.b=a.j>=0?efSeam(a.c,a.j,a.l).p:a.g?a.g:q.p.map((x,i)=>x+a.o[i]);if((a.f-=dt)<0){a.f=efR(.025,.06);q.k='arc'+(Math.random()*4|0);q.a=efR(.55,1.15)}}
 // one arc from nerve i: kind 0 to another nerve, 1 to the ground, 2 out into the air
@@ -124,9 +124,9 @@ function efStep(T){EF.T=T;if(!EF.ok){if(!EF.bad&&FOE.ok&&ZH.ok&&typeof FXD_HEAD!
   while(c.i<A.hits.length&&A.hits[c.i][0]<=t){const[,f,l,p]=A.hits[c.i++],[hx_,hz]=efAt(c.x,c.z,c.h,f,-l),q=Math.min(1.6,.35+p*.45);if(!efFree(hx_,hz))continue;const g=efGround(hx_,hz);efStepFx(g,hx_,hz,Math.min(1,q*.75));efDrops(hx_,.15+q*.2,hz,Math.round(2+q*4),.04+q*.06,1.4+q*1.6)}
   const under=m1+.7;if(t<under){const off=Math.min(1,1.6*Math.max(0,1-t/(m0+.8*(m1-m0)))),g=t<.12?2.4:off*(Math.sin(t*37+c.sd)*Math.sin(t*23+c.sd*3)>-.25*off?1.05+1.1*efSurge(c,t):.3);
    {const f=DL_FOE[c.k==='fabricator'?'nest':c.k]||DL_FOE.crawl;dlHold([c.x,c.y+Math.max(.35,f[0]*Math.max(.2,off)),c.z],f[1],DL_MAG,f[2]*Math.min(1.8,g)*.4*Math.min(1,(under-t)*2))} // real light that follows its glow (06-lights.js)
-   foeAdd(c.k,c.x,c.y-s.sink*efS((t-m1+.35)/1.05),c.z,c.h,c.ph,0,c.roll*Math.max(0,1-t*4),t<.1?.6:0,g,Math.max(1e-4,Math.min(1,t/A.T)),c.lm,c.sh)}
+   FOE.e=[0,c.fz||0,0,0];foeAdd(c.k,c.x,c.y-s.sink*efS((t-m1+.35)/1.05),c.z,c.h,c.ph,0,c.roll*Math.max(0,1-t*4),t<.1?.6:0,g,Math.max(1e-4,Math.min(1,t/A.T)),c.lm,c.sh);FOE.e=[0,0,0,0]}
   efNerves(c,t,dt,m0,m1);
-  const a=m0+.45*(m1-m0),end=m1+s.stay,up=efS((t-a)/(m1-a+.4)),dry=efS((end-t)/4);if(up>0&&dry>0)foeAdd(s.puddle||'puddle_'+c.k,c.x,.012,c.z,c.h,Math.max(.02,up*dry),0,0,0,0,-(.72+.28*up)*(.86+.14*dry)*(s.pk||1));
+  const a=m0+.45*(m1-m0),end=m1+s.stay,up=efS((t-a)/(m1-a+.4)),dry=efS((end-t)/4);if(up>0&&dry>0)foeAdd(s.puddle||'puddle_'+c.k,c.x,.012,c.z,c.h,Math.max(.02,up*dry),0,0,0,0,-(.72+.28*up)*(.86+.14*dry)*(s.pk||1)*(1+(c.fz||0)));
   if(t>m1&&!c.st){c.st=1;const B=EF_STAIN[c.k],[px,pz]=efAt(c.x,c.z,c.h,B[0],B[1]);efSp('stain','fl',[px,.016,pz],[0,0,0],B[2],[1,1,1],.8,s.stay+22,false)}
   if(t>end)c.gone=1}
  EF.dead=EF.dead.filter(c=>!c.gone);

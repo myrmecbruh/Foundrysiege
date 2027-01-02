@@ -1,4 +1,4 @@
-// ---------- solar panel, wind turbine, storms (v3.75) ----------
+// ---------- solar panel, wind turbine, storms (v3.76) ----------
 // [gospel] (user, Dec 28 to Jan 2): free but unsteady, weak for their size, dependent on place. Solar: rises above the roof, opens like a flower by day, follows the sun; three petals that fold flat. Wind: an upright drum whose blades open when there is wind,
 // half a fuel generator at its best, "reduced performance with blocking stuff near it horizontally, including modules within its own frame", and every region has its own wind. Storms: rare, a minute or two, full wind and no sun. Both raise Threat less than a generator (they make no smoke).
 // Which region has which wind, all numbers, the shade and how storms look and sound are Claude's [slop].
