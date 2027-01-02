@@ -130,7 +130,7 @@ html.nar #mix{height:min(420px,calc(var(--H)*.56))}
 .pgr{display:flex;align-items:center;gap:6px;margin-top:3px}.pgr span:last-child{color:#9aa2ae;font-size:11px}
 #ov button.alt{background:#1a1d22;color:#e8e6df;border:1px solid #3a414c}#cont small{display:block;font-weight:400;font-size:12px;opacity:.75}
 
-body.touch #bT kbd{display:none}
+body.touch #bT kbd{display:none}body.guest #bT{display:none}body.guest #thp::after{content:'Only the host can call a raid early';display:block;margin-top:9px;font-size:13px;opacity:.75}
 
 /* fullscreen map (87-map.js) */
 #map{position:fixed;inset:0;z-index:9;display:none;background:#0c1118;user-select:none;-webkit-user-select:none}#map canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:var(--cu)}#map canvas:active{cursor:var(--cd)}

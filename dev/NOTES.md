@@ -2,6 +2,12 @@
 
 Artifact slug fc47b8e4-19d6-4bed-af27-534911be4e1f. Bump the version in index.html (welcome card) on every publish. Standing approval to republish.
 
+## v3.77: newcomers learn from their neighbours; only the host taunts
+- [gospel] (card, Jan 2): a fabricator that first wakes knows "What its neighbours learned". evHeir(n) in js/85-evolve.js: the results of the three nearest that know anything, at half strength (sheet row "Learned from neighbours"), less the further off, as its first `obs`. Its own raids soon count for more. Guards and waves of one that never woke use the same (hoBuy).
+- On its spires one that never woke shows that too (fbHeir, 99-fab-looks.js), looked up twice a minute, not saved.
+- [gospel] (user, Jan 2): "Only allow host to call waves early in multiplayer." A guest has no Taunt button (body.guest), N says why, and the host has no 'ta' any more.
+- [gospel] (card, Jan 2): no reward for taunting early. Tests: dev/fab-looks-test.js, dev/net-test.js.
+
 ## v3.76: solar panel, wind turbine, storms, drone access port, new pump and water jacket
 - [gospel] (user, Dec 28 to Jan 2): solar rises above the roof, opens like a flower, follows the sun, three petals, large triangular cells; wind is an upright drum with eight blades, half a generator at best, weaker the more stands beside it, modules in its own frame included; every region its own wind; rare storms of a minute or two: full wind, no sun; the Lab teaches both early (package More power, was Full steam). Drones need an Access port on EVERY frame, a Storage bay or not. Pump 3 slots, jacket 5 (Module shape editor).
 - js/99-sunwind.js: all of it follows from the clock and mapSeed, nothing is saved or sent. weaStorm(t), weaWind(regions), weaOpen (16 ways, 8 m), weaShade (30 m towards the sun), weaF = share of the best now. WEA.force = 0..1 sets the storm in tests; use 0 in any test that measures power or light.

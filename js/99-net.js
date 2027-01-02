@@ -148,7 +148,7 @@ const NT_DO={
  u(p,k,id,d,src){const t=k==='c'?CORE.p.find(q=>(q.i??-1)===id):k==='t'?TR.p.find(n=>n.terr===id):k==='n'?nests.find(n=>n._n===id):NT.e.get(id);if(t&&!t.dead&&d>0&&d<500)hurt(t,d,typeof src==='string'?src:undefined)},
  o(p,x,y,n){const i=y*W+x,o=ore.get(i);if(!o)return;o.a-=Math.max(0,ntN(n));if(o.a<=0){ore.set(i,null);groundDirty=true}},
  wr(p,x,y){const w=wrecks.get(y*W+x);if(w)clearWreck(w)},
- ta(){taunt()},ru(p,v){for(const k of['got','seen','giv'])Object.assign(RU[k],v[k]);for(const k in v.n)RU.n[k]=(RU.n[k]||0)+ntN(v.n[k]);RU.thr+=ntN(v.thr);if(v.thr)thCalc()},
+ ru(p,v){for(const k of['got','seen','giv'])Object.assign(RU[k],v[k]);for(const k in v.n)RU.n[k]=(RU.n[k]||0)+ntN(v.n[k]);RU.thr+=ntN(v.thr);if(v.thr)thCalc()},
  lb(p,a,k,n){if(a==='go'&&LBP[k])lbStart(k);if(a==='stop')lbStop(null);if(a==='art'&&ART[k]&&n>0&&n<100)lbTake(k,Math.floor(n));if(a==='stock'&&ART[k]&&inv[k]>0){const q=Math.floor(inv[k]);inv[k]-=q;lbTake(k,q)}if(a==='out'&&ART[k])LB.out[k]=(LB.out[k]||0)+1;if(a==='pod')LB.pod=1},
  fit(p,k){if(!SHP.parts.some(q=>q[0]===k))return;(END.fit=END.fit||{})[k]=1;if(shpFit()===3&&!shpUpNow())hamRise()},
  ha(p,a){if(a==='sheng'&&shpUpNow()&&!shpOn())shpStart();if(a==='shoff'&&shpOn())shpStop();if(a==='shgo'&&shpOn()&&!END.eng)shpFly()}};
@@ -173,7 +173,7 @@ function ntStop(){if(ntH()){ntAll({t:'bye'});const q=NT.peer;NT.role=null;for(co
 addEventListener('pagehide',()=>{if(ntH())ntAll({t:'bye'});else if(ntG()&&NT.up)try{ntSendMe(1)}catch(e){}});
 const ntUrl=()=>location.origin+location.pathname+location.search+'#join='+NT.code;
 // ---------- a guest ----------
-function ntJoin(code){NT.role='g';NT.code=code;NT.t0=performance.now();ntClock();ntCard('Looking for the game…');return ntLoad().then(ntTry,()=>ntCard('Could not load the co-op code. Reload the page to try again.',1))}
+function ntJoin(code){NT.role='g';document.body.classList.add('guest');NT.code=code;NT.t0=performance.now();ntClock();ntCard('Looking for the game…');return ntLoad().then(ntTry,()=>ntCard('Could not load the co-op code. Reload the page to try again.',1))}
 function ntTry(){let done=false;const q=NT.peer=ntPeer(),again=w=>{if(done)return;done=true;try{q.destroy()}catch(e){}NT.up=false;NT.link=null;if(NT.end)return;if(performance.now()-NT.t0>60000)return ntCard(w||'The game cannot be reached. Is the host still playing? Some networks also block direct connections between players.',1);ntCard(NT.had?'Connection lost. Trying again…':'Looking for the game…');setTimeout(ntTry,3000)};
  const to=setTimeout(()=>{if(!NT.link)again()},15000);
  q.once('open',()=>{const c=q.connect(NT_PRE+NT.code,{reliable:true,serialization:'raw'});c.once('open',()=>{clearTimeout(to);NT.heard=performance.now();NT.link=ntLink(c,m=>{NT.heard=performance.now();
@@ -288,7 +288,7 @@ const ntOwn=f=>function(){NT.own++;try{return f.apply(this,arguments)}finally{NT
  const _l=lose;lose=function(){if(NT.sim&&!NT.q2&&ntG()&&!NT.told)return;if(ntH()&&!over)NT.ops.push(['lose']);return _l.apply(this,arguments)};NT_GOT.lose=()=>{if(!over){NT.told=1;try{lose()}finally{NT.told=0}}};
  const _v=win;win=function(){if(ntG()&&!NT.told)return;if(ntH()&&!over)NT.ops.push(['win']);return _v.apply(this,arguments)};NT_GOT.win=()=>{if(!over){NT.told=1;try{win()}finally{NT.told=0}}};
  const _e=endShow;endShow=function(k){if(ntH())NT.ops.push(['end',k]);return _e.apply(this,arguments)};
- const _sw=startWave;startWave=function(){if(ntG())return;return _sw.apply(this,arguments)};const _t=taunt;taunt=function(){if(!ntG())return _t();if(started&&!over)NT.ops.push(['ta'])};
+ const _sw=startWave;startWave=function(){if(ntG())return;return _sw.apply(this,arguments)};const _t=taunt;taunt=function(){if(!ntG())return _t();if(started&&!over)toast('Only the host can call a raid early')}/* [gospel, Jan 2]; the host listens to no such wish either */;
  const _cn=cwNew;cwNew=function(x,z,k){return ntG()?cwDress({id:0,k,x,z,l:0,h:0,hp:1}):_cn.apply(this,arguments)};
  const _cs=cwSet;cwSet=function(d,o){if(ntG()&&!NT.sim)NT.ops.push(['c',d.id,o?ntEnc(o):null]);return _cs.apply(this,arguments)};
  const _q=eqTake;eqTake=function(){if(ntG()&&!NT.eqOk)return;if(ntH())for(const k in NT.eq)if(inv[k]>0){const p=NT.pl.get(NT.eq[k]);delete NT.eq[k];if(p&&p.on){inv[k]=0;NT.ops.push(['eq',k,p.i])}}return _q.apply(this,arguments)};
