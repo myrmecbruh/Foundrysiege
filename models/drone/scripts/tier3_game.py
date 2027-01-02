@@ -70,7 +70,7 @@ def OM(p, d, w): return Mx.Translation(V(p)) @ V(d).normalized().to_track_quat('
 # ---------- the Mule's carts ----------
 def cart(i):
     b = B(); M_, _, z = ten_d(b, 'h'); MT['mul'] = [(tuple(p), tuple(d), 1., None) for p, d in M_]
-    if i == 0: one(b, 2.75, z, .5)
+    if i == 0: one(b, 2.75, z, .5, n=4)
     else: lampb(b, (0, -2.85, z), (0, -1, 0))
     return b
 

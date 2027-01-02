@@ -249,8 +249,7 @@ def jot_e(load, und=None):       # his change to it (Jan 1): "Rotate body so the
     for i, s in enumerate((-1, 1)): u = B(); slot(u, 0, z+.92, i, load, 1.6); at(b, u, 0, (s*1.85, 0, 0))
     for i, (s, q) in enumerate(((1, 1), (-1, 1), (1, -1), (-1, -1))): port(b, (s*4.25, q*.86, z+.44), (s*.22, q*.5, .84), .62, i, load)
     lampb(b, (0, -1.6, z), (0, -1, 0))
-    b.hull([(s*x, y, h) for s in (-1, 1) for x, y, h in ((.95, 1.2, z-.45), (.95, 1.2, z+.45), (.7, 2.15, z-.3), (.7, 2.15, z+.3))], 'steel', .1); horn(b, [(0, 1.8, z+.1), (0, 2.45, z+.35), (0, 2.5, z+1.0)], (.5, .5), (.38, .38), 'steel_e', (1, 0, 0)); b.lathe([(z+.85, .3, 'gun'), (z+.9, .46, 'copper_e'), (z+1.12, .46, 'copper_e'), (z+1.16, .2, 'gun')], ax='z', c=(0, 2.5, 0), seg=24)       # a nose, a neck
-    b.hull([(s*x, y, h) for s in (-1, 1) for x, y, h in ((1.12, 2.1, z+1.15), (1.12, 2.95, z+1.15), (1.12, 2.95, z+1.98), (1.02, 2.1, z+2.05))], 'steel', .1); b.box(-.45, .45, 2.15, 2.8, z+2.0, z+2.14, 'green', .05); [b.lathe([(2.9, .33, 'steel_e'), (3.22, .33, 'steel_e'), (3.22, .25, 'black'), (3.05, .23, 'eye'), (3.07, .02, 'eye')], ax='y', c=(s*.55, 0, z+1.57), seg=28) for s in (-1, 1)]
+    for s in (-1, 1): b.lathe([(-1.0, .2, 'gun'), (-.95, .46, 'steel_e'), (-.7, .6, 'steel'), (.3, .62, 'steel_e'), (.36, .66, 'green'), (.6, .66, 'green_e'), (.64, .5, 'gun')], ax='y', c=(s*5.5, 0, z), seg=30); eye_(b, (s*5.5, .78, z), .42)       # an eye at each end of the body (user, Jan 2)
 
     I = 2.6       # the rail on the inner side: everything that carries stays between the treads (user, Jan 1: "The struts run through the upper side of the treads. Lots of room underneath for structure")
     def side(t):

@@ -67,8 +67,8 @@ def horns_(b, c, s=1.0, sp=.95):         # what gives it its name: two stubby ae
     return b
 
 
-def eyes_n(b, c, r, d, n):       # the number of eyes tells the tier (user, Jan 2): one, two side by side, or three in a triangle, on one plate
-    s = 1.56*r; P = {1: [(0, 0)], 2: [(-s, 0), (s, 0)], 3: [(-s, -.58*s), (s, -.58*s), (0, 1.15*s)]}[n]; X = Mx.Translation(c) @ V(d).to_track_quat('Z', 'Y').to_matrix().to_4x4()
+def eyes_n(b, c, r, d, n):       # the number of eyes tells the tier (user, Jan 2): one, two side by side, three in a triangle or four in a square, on one plate
+    s = 1.56*r; P = {1: [(0, 0)], 2: [(-s, 0), (s, 0)], 3: [(-s, -.58*s), (s, -.58*s), (0, 1.15*s)], 4: [(x, y) for x in (-s, s) for y in (-s, s)]}[n]; X = Mx.Translation(c) @ V(d).to_track_quat('Z', 'Y').to_matrix().to_4x4()
     if n > 1: b.hull([X @ V((x+1.6*r*k*math.cos(a*math.pi/6), y+1.6*r*k*math.sin(a*math.pi/6), z)) for x, y in P for a in range(12) for z, k in ((-.5, .8), (-.12, 1), (.02, .96))], 'steel_e', 0)
     for x, y in P: eye_(b, X @ V((x, y, 0)), r, d)
     return b

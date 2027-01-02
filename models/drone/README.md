@@ -55,3 +55,5 @@ User (Dec 28): "strict ladder": 10 m/s drones walk, 15 m/s run on treads, 20 and
 ## Eyes show the tier (Jan 2)
 
 User (Jan 2): "drones: number of eyes indicate tier". `eyes_n` in imp.py sets one, two side by side or three in a triangle on one plate. Dwarf: one wide eye (`eyes1`); Pig and Salamander: two; all of tier 3: three; the Imp and the Journeyman already fitted. The Overseer's ring on top is dark now and the Tinker's eyes sit on its front post, so that the count is clear. Needs new bakes of the letters L, T, U and V once the user has said yes to the picture.
+
+Later that day: "can we stretch it to 4 or 6 tiers? arrange by lineage". Charts of both shown; the models now follow the 4 tier chart (Mule, Golem, Overseer four eyes, Pilot two), waiting for the pick. Journeyman: "put journeyman eyes on opposite ends of the body": one in a barrel at each end, the neck and its head are gone. The Ram's body is being redesigned elsewhere.
