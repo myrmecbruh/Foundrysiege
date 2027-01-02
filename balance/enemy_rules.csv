@@ -43,3 +43,15 @@ Healing wait,4,seconds,How long nothing may have hit it
 Healing others from,50,% strength,Stronger healers also mend enemies near them
 Healing others reach,8,m,
 Healing others speed,50,%,Of the speed at which it mends itself
+Sight of the Tide,26,m,How far an enemy sees a target to shoot at; Notices you further adds to it
+Spotters heard within,60,m,How far an enemy can be from the one that sees the target for it
+Spit range,15,m,At no strength; a gun turret reaches 30 m
+Spit range gained,23,m,Added at full strength
+Spit speed,17,m/s,Slower is easier to dodge
+Spit damage,14,health,At full strength; small crawler
+Spit splash,1.7,m,What lands within this is hurt too
+Spit pause,2.6,seconds,Between two shots
+Lightning strike range,5,m,At no strength
+Lightning strike range gained,5,m,Added at full strength
+Lightning strike damage,11,health,At full strength; small crawler
+Lightning strike pause,1.7,seconds,Between two strikes

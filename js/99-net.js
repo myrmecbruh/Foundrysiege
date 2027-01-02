@@ -210,6 +210,7 @@ const NT_GOT={
  w(k,v){if(Object.prototype.hasOwnProperty.call(NT_W,k))NT_W[k][1](ntDec(v))},
  o(L){for(let i=0;i<L.length;i+=3){const j=L[i+1]*W+L[i],o=ore.get(j),a=L[i+2];if(o){if(a>0)o.a=a;else{ore.set(j,null);groundDirty=true}}else oreD.set(j,a)}},
  wr(x,y){const w=wrecks.get(y*W+x);if(w)clearWreck(w)},
+ tg(o,v,z){raPut({o,v,z:ntN(z)||1,t0:time})},tv(V,b,z){raBolt(V,b,ntN(z)||1)}, // 99-ranged.js: a glob on its way, a strike of lightning
  m(t,r){NT.say2=1;try{ntToast(ntSayIn(t),r)}finally{NT.say2=0}},
  lose(){lose()},win(){win()},end(k){if(END_TXT[k])endShow(k)},
  hp(d,i){if(i===NT.me)NT.hurt=(NT.hurt||0)+ntN(d)},eq(k,i){if(i===NT.me&&EQ_L[k])NT.eqGot=k},pk(k,n){if(ntK(k))grGot(k,ntN(n))}};
