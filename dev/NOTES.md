@@ -2,6 +2,15 @@
 
 Artifact slug fc47b8e4-19d6-4bed-af27-534911be4e1f. Bump the version in index.html (welcome card) on every publish. Standing approval to republish.
 
+## v3.75: fabricators show their danger
+- [gospel] (user, Jan 1): "fabricators communicate their dangers to let players strategize: growing based on threat level, glow intensity based on charge, changing look based on their family lines"; look A "Spires grow the parts" (card, Jan 2). [slop]: all numbers; charge = unspent Threat (hoGet) plus what is saved for a giant; more legs = more spires.
+- js/99-fab-looks.js, its header explains it. Body: fabL in js/88-grow.js (g.fab, g.F families, g.A which one each spire shows), grown in a worker at size 1; the size is iE.y in the shader (FOE.e[1]), so it grows without a new mesh. The old model stands in until the first body is ready.
+- fbOf(n) = {k body, z size, g brightness}: use it for anything drawn at a fabricator (lights, shade, hits, death do). fbBig(x, z) = its size at a place.
+- Brightness also widens the nerves (uCh, only for bodies with K.charge).
+- The user's sheet: three new rows in balance/enemy_rules.csv (size, growth, largest). Saved: lk. Co-op: 'fabs' in 99-net.js.
+- Test and pictures: node dev/fab-looks-test.js . [picture prefix].
+- evolve-parts' "bite breeds heads and blades" fails now and then by chance, on main too (1 in 4 on Jan 2).
+
 ## v3.74: what the Tide can do is plain to see
 - [gospel] (user, Jan 1 and 2): "snapping drips like LM picks"; many fine threads; "have the drips go up from the body on self-healing"; slow; "smoothly emerge from the skin of the creature like a blob mesh"; healing others: "looks good. Leave as is"; healing itself must not get repetitive. Packs: "thin faint connective static". Energy armour: rings. Retreating: no visual.
 - js/99-moods.js. Healing threads are one mesh bent in a vertex shader of its own, lit by the Tide's fragment shader (FOE.FS). 16 floats a thread (MO.B). iA.w = a whole number (the seed) + how far along it is.
