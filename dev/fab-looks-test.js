@@ -1,0 +1,29 @@
+// fabricators show their danger (99-fab-looks.js). usage: node dev/fab-looks-test.js [game dir] [picture prefix]
+const {chromium}=require('playwright'),fs=require('fs'),path=require('path'),http=require('http');const dir=path.resolve(process.argv[2]||'.'),out=process.argv[3];
+const T={'.html':'text/html','.js':'text/javascript','.css':'text/css','.webp':'image/webp','.png':'image/png','.jpg':'image/jpeg','.csv':'text/csv'};
+const srv=http.createServer((q,r)=>{let u=decodeURIComponent(q.url.split('?')[0]);if(u==='/')u='/index.html';fs.readFile(path.join(dir,u),(e,d)=>{if(e){r.writeHead(404);r.end();return}r.writeHead(200,{'content-type':T[path.extname(u)]||'application/octet-stream'});r.end(d)})}).listen(0,async()=>{
+ const b=await chromium.launch(),pg=await b.newPage({viewport:out?{width:1000,height:1000}:{width:500,height:400}}),errs=[];pg.on('pageerror',e=>errs.push(e.message));pg.on('console',m=>{if(/error|warning/.test(m.type())&&!/GL Driver|GPU stall|Failed to load/.test(m.text()))errs.push(m.text().slice(0,300))});
+ await pg.addInitScript(()=>{localStorage.setItem('fs-tut','skip');window.requestAnimationFrame=(r=>f=>window.__stop?0:r(f))(window.requestAnimationFrame.bind(window))});
+ await pg.goto(`http://localhost:${srv.address().port}/?all`,{waitUntil:'domcontentloaded',timeout:120000});await pg.waitForFunction(()=>typeof TXR!=='undefined'&&TXR.pend===0&&!document.getElementById('load'),null,{timeout:180000});
+ await pg.evaluate(()=>{window.__stop=1;zapDraw=()=>false;document.getElementById('go').click();enemies=[];spawnQ=[];CW.L=[];saveGame=()=>{};hurtPlayer=()=>{};P.hp=1e9;
+  let s=null;for(let r=18;r<46&&!s;r+=2)for(let k=0;k<24&&!s;k++){const x=Math.floor(hq.cx+Math.cos(k*PI/12)*r),y=Math.floor(hq.cy+Math.sin(k*PI/12)*r);let g=true;for(let i=-9;i<=9&&g;i++)for(let j=-9;j<=9;j++){const c=(y+j)*W+x+i;if(rock.get(c)||ore.get(c)||grid.get(c)||plK(x+i,y+j)){g=false;break}}if(g)s=[x,y]}window.__C=s;
+  window.__n=nests[0];Object.assign(__n,{x:s[0],y:s[1],cx:s[0]+.5,cy:s[1]+.5});nests=[__n];plan=null;hotNests=()=>new Set();
+  window.__look=(d,h,p)=>{P.x=__n.cx*S;P.z=__n.cy*S+d;P.y=h;const e=eye();P.yaw=Math.atan2(e[0]-__n.cx*S,e[2]-__n.cy*S);P.pitch=p};
+  // a family that carries these, as its next designs; h = unspent Threat
+  window.__mk=(fams,h,thr)=>{const v=evFam(__n);v.gen++;v.next=fams.map((ch,i)=>{const q=EV_OLD[0].slice(0,EV_N);for(const k of['jaw','arm','spike','plate','wing'])q[EV_GN.indexOf(k)]=0;q[EV_GN.indexOf('legs')]=.5;for(const k in ch)q[EV_GN.indexOf(k)]=ch[k];return{t:evNew(q,''),s:1,w:1-i*.1,lab:0,f:i+1}});__n.d=HO.h0+HO.c-h;thCalc=()=>{TH.t=time;TH.n=blds.length;TH.hq=hq;return TH.v=thr};thCalc();FB.of.delete(__n)};
+  window.__pic=()=>{for(let i=0;i<3;i++){time+=.03;render(time,1/30)}return gl.canvas.toDataURL('image/jpeg',.9)}});
+ const grown=async()=>{await pg.evaluate(()=>render(time,.01));await pg.waitForFunction(()=>{const o=FB.of.get(__n);if(o)o.t=0;fbOf(__n);return o&&o.k!=='fabricator'&&FB.B.get(JSON.stringify(fbSeen(__n).lk)).k===o.k},null,{timeout:60000,polling:200});await pg.evaluate(()=>{const o=FB.of.get(__n);o.z=o.tz;o.g=o.tg})};
+ let bad=0;const ck=(n,c,x)=>{if(!c)bad++;console.log((c?'ok   ':'FAIL ')+n,JSON.stringify(x))},save=async n=>{if(out)fs.writeFileSync(out+n+'.jpg',Buffer.from((await pg.evaluate(()=>__pic())).split(',')[1],'base64'))};
+ const info=()=>pg.evaluate(()=>{const o=FB.of.get(__n),w=fbSeen(__n);return{k:o.k,z:+o.z.toFixed(3),g:+o.g.toFixed(3),lk:w.lk,tris:FOE.K[o.k].h.lods.map(l=>l.ni/3),bones:FOE.K[o.k].h.nb}});
+ const C={plain:[[{}],0,6],spike:[[{spike:.9}],30,40],plate:[[{plate:.9,jaw:.9,bulk:.7}],30,40],wing:[[{wing:.9,legs:0}],30,40],arm:[[{arm:.9,legs:1}],30,40],mixed:[[{spike:.9},{plate:.9},{wing:.9,legs:0}],30,40],big:[[{spike:1,bulk:.6},{arm:.9}],400,900]},R={};
+ await pg.evaluate(()=>__look(13,1.2,.06));for(const n in C){await pg.evaluate(c=>__mk(...c),C[n]);await grown();R[n]=await info();if(n==='big')await pg.evaluate(()=>__look(19,1.2,.1));await save(n)}
+ ck('each family has its own body',new Set(Object.values(R).map(r=>r.k)).size===7,Object.values(R).map(r=>[r.k,r.bones,r.tris[0]]));
+ ck('grows with Threat',R.plain.z<R.spike.z&&R.spike.z<R.big.z&&R.big.z<=1.8,[R.plain.z,R.spike.z,R.big.z]);ck('glows with what it has not spent',R.plain.g<R.spike.g&&R.spike.g<R.big.g,[R.plain.g,R.spike.g,R.big.g]);
+ ck('every family has its spire',new Set(R.mixed.lk[1]).size===3&&R.mixed.lk[0].length===3,R.mixed.lk);ck('more legs, more spires',R.arm.lk[1].length>R.spike.lk[1].length,[R.arm.lk[1].length,R.spike.lk[1].length]);
+ ck('a shot hits the top of a big one',await pg.evaluate(()=>{const z=FB.of.get(__n).z,x=__n.cx*S,y=__n.cy*S;return raySph([x-30,5.6*z+gY(x,y),y],[1,0,0],[x,.6,y],1.5)>0}));
+ const sv=await pg.evaluate(()=>{svRefs();const e=svEnc(__n);return[!!e.lk,'_fbv'in e]});ck('its look is saved',sv[0]&&!sv[1],sv);
+ const net=await pg.evaluate(()=>{const w=JSON.parse(JSON.stringify(Object.fromEntries([[fbAt(__n),[[[[0,0,.8,0,0,.4]],[0,0,0]],1.2]]])));const h=ntG;try{NT.role='g';FB.net=new Map(Object.entries(w));return fbSeen(__n)}finally{NT.role=''}});ck('a guest sees what the host says',net.g===1.2&&net.lk[0][0][2]===.8,net);
+ const die=await pg.evaluate(()=>{const k=FB.of.get(__n).k,n=__n;hurt(n,1e9);const c=EF.dead.find(c=>c.k===k),z=c&&c.fz;window.__c=c;const t0=performance.now();return[!!c,z,nests.length]});ck('falls with its own body',die[0]&&die[1]>.3,die);
+ for(const[n,t]of[['die1',1],['die2',2.2],['die3',4]]){await pg.evaluate(t=>{__c.t=t;FOE.list={};render(time,.01)},t);await save(n)}
+ ck('unused bodies go',await pg.evaluate(()=>{time+=200;EF.dead=[];fbTidy();return FB.B.size===0&&!Object.keys(FOE.K).some(k=>/^fab\d/.test(k))}));
+ ck('no errors',!errs.length,errs);console.log(bad?'FAIL':'PASS');await b.close();srv.close();process.exit(bad?1:0)});

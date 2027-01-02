@@ -34,6 +34,9 @@ Worth of a drone,50,points,
 Worth of a building,25,points,Power counts half more; belts half; walls little
 Worth of you,10,points,
 Worth of getting close,20,points,
+Fabricator size,80,%,How big one is when Threat is 6; 100 = the old size
+Fabricator growth,13,% of that size,Added each time Threat doubles
+Largest fabricator,180,%,No bigger than this
 Healing speed,5,% a second,Of its full health at full strength
 Healing wait,4,seconds,How long nothing may have hit it
 Healing others from,50,% strength,Stronger healers also mend enemies near them
