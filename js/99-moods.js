@@ -11,7 +11,7 @@ const MO={far:60,trail:.9,sec:5.5,link:8,arcs:0,at:-1,B:[],ok:false};
 const MO_SEG=9,MO_RI=18,MO_SI=12;
 function moInit(){const VS=`#version 300 es
 precision highp float;layout(location=0)in vec3 aV;layout(location=1)in vec4 iA;layout(location=2)in vec4 iB;layout(location=3)in vec4 iC;layout(location=4)in vec4 iD; // foot + how far along 0..1, its normal + size, end + length, the end's normal + healing (below 0: rises free)
-uniform mat4 uVP;out vec3 vN,vW,vP;out vec2 vH;out float vM,vE,vS,vPl;flat out vec2 vI,vD;
+uniform mat4 uVP;out vec3 vN,vW,vP;out vec2 vH;out float vM,vE,vS,vPl,vG;flat out vec2 vI,vD;
 float u,z,L,N,rs,hd;bool fre;float S0;float ss(float a,float b,float x){return smoothstep(a,b,x);}
 float h1(float x){return fract(sin(x*91.7+rs*37.3)*437.5);}
 float grow(){return fre?pow(ss(.06,.56,u),1.25):ss(.07,.43,u);}
@@ -38,7 +38,7 @@ void main(){u=fract(iA.w);rs=floor(iA.w)/64.;z=iB.w;L=iC.w;hd=abs(iD.w);fre=iD.w
  X+=(vec3(sin(t*7.+rs*20.+u*5.),0.,cos(t*6.+rs*9.+u*4.)))*(fre?.02+.05*h1(33.):.022)*z*ss(.08,.4,t)*(fre?1.:ss(1.,.7,t));
  vec3 U=normalize(cross(T,abs(T.y)>.8?vec3(1.,.1,0.):vec3(0.,1.,.1))),V=cross(T,U),O=U*cos(aV.z)+V*sin(aV.z);vec2 D=b-a;
  float ft=j<.5?1.:j>N+.5?-1.:0.,cv=.5/(.30*z);vec3 n=O*D.x*(j>N+.5?-1.:1.)-T*D.y*(j>N+.5?-1.:1.);if(ft!=0.)n=-n*sign(D.x*(j>N+.5?-1.:1.)+1e-9)*-1.;if(ft!=0.){n=normalize(n+T*ft*1e-5);if(dot(n,T)*ft<0.)n-=2.*dot(n,T)*T;n=normalize(n+O*p.y*2.*cv*(1.-s));X-=T*ft*(p.y*p.y*cv+.006*z);} // the foot follows the round of the body
- float ln=length(n);vN=ln>1e-9?n/ln:(s<.5?-T:T);vW=X+O*p.y;vP=vW-A;vH=vec2(0.);vM=0.;vE=0.;vS=9.;vPl=0.;vI=vec2(0.,1.);vD=vec2(hd,0.);gl_Position=uVP*vec4(vW,1.);}`;
+ float ln=length(n);vN=ln>1e-9?n/ln:(s<.5?-T:T);vW=X+O*p.y;vP=vW-A;vH=vec2(0.);vM=0.;vE=0.;vG=0.;vS=9.;vPl=0.;vI=vec2(0.,1.);vD=vec2(hd,0.);gl_Position=uVP*vec4(vW,1.);}`;
  const sh=(t,src)=>{const x=gl.createShader(t);gl.shaderSource(x,src);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(x));return x},p=MO.p=gl.createProgram();gl.attachShader(p,sh(gl.VERTEX_SHADER,VS));gl.attachShader(p,sh(gl.FRAGMENT_SHADER,FOE.FS));gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(p));
  MO.u={};for(const n in FOE.u)MO.u[n]=gl.getUniformLocation(p,n);const v=[],x=[];for(let j=0;j<MO_SEG;j++){const b=v.length/3;for(let r=0;r<=MO_RI;r++)for(let i=0;i<=MO_SI;i++)v.push(j,r/MO_RI,i/MO_SI*Math.PI*2);for(let r=0;r<MO_RI;r++)for(let i=0;i<MO_SI;i++){const a=b+r*(MO_SI+1)+i,c=a+MO_SI+1;x.push(a,a+1,c,a+1,c+1,c)}}
  MO.vao=gl.createVertexArray();gl.bindVertexArray(MO.vao);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(v),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,3,gl.FLOAT,false,0,0);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(x),gl.STATIC_DRAW);MO.n=x.length;
