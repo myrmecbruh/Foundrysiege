@@ -2,6 +2,13 @@
 
 Artifact slug fc47b8e4-19d6-4bed-af27-534911be4e1f. Bump the version in index.html (welcome card) on every publish. Standing approval to republish.
 
+## v3.73: ballistic armour is part of the skin
+- [gospel] (user, Jan 1): "larger buckler-sizes hexagonal plates that are a part of the mesh of the body and blend smoothly into rough dull textures from the normal Liquid Metal shaders"; "towards the front of body and legs without overlapping other important evolved features". Not wanted: a shell of slabs, small hexagons all over, separate shields.
+- js/88-grow.js: plates() says where they lie, relief() raises the skin there, a leg swells first to make room (limbs with sw). N.w = how sure a corner lies on a plate; lods[].h = a second small buffer, where on the plate (attribute 9, aH). More of the trait: further back, more legs. A plate that would sit on a spike, wing, blade or grown part is left out.
+- js/34-enemies.js: vPl, vH and shE() in the fragment shader turn the mirror rough from a plate's edge inwards, with dents and scratches.
+- A body with plates is meshed 16 percent finer: about 1.5 times as long to grow, in the worker.
+- Pictures: node dev/moods-shots.js . /tmp/mood_ pl0,pl1,pl2 (needs js/99-moods.js in index.html, see v3.65).
+
 ## v3.69: one order for each part
 [gospel] (user, Jan 1): "for all part requests, place one order". The HQ's bench and a drone's press both made the part a ghost lacked.
 - wbO (js/30-workbench.js) keeps which crafts in wbQ ghosts ordered (automatic queue, C, "Craft its parts"). wbTrim() compares them four times a second with wbNeed(): what ghosts lack, less what drones make or carry, heaps, and storage parts a drone can reach. Too many: dropped. Missing again (the drone was lost): back, never more than was ordered.
@@ -1641,7 +1648,7 @@ Picked by the user from old, current and touch-up side by side. models/welder/sc
 - [gospel] (user, Jan 1): "combat visor drops on automatically when engaging enemies in combat, with visuals (glass dropping down over eyes, red lights on zapper)"; look A, drop plate, picked on a card. [slop]: it comes with the Rangefinder; what counts as a fight; the sounds (old ones, faster).
 - js/99-visor.js, its header explains it. Nine pictures tx/visor1-9.webp, drawn on their own canvas #vis between the world and the HUD, only when something changes. models/visor: visor.py (kit), looks.py (A, B and C), frames.sh. The lip rests on the toolbar (vsLip).
 - ZP.red turns the Zapper's lights red (43-zapper.js). Test: node dev/visor-test.js . [picture prefix]
-- Not live: js/99-moods.js, looks for what enemies do (healing, dodging, retreating, pack, armour), shown to the user, who wants something changed. The shader in 34-enemies.js can already draw them (iE, FOE.e); nothing sets it. Pictures: dev/moods-shots.js, after adding the script to index.html.
+- Not live: js/99-moods.js, looks for healing, dodging and packs, shown to the user, who wants the healing changed. To try it: its script tag before 99-visor.js, and NS one higher. It sets iE (FOE.e) for the shader in 34-enemies.js and draws the healing threads itself. Pictures: dev/moods-shots.js.
 
 ## v3.67: the module pole
 - [gospel] (user, Dec 30): a standalone pole of 1 x 1 m for one single-block module, for long power lines without dozens of relay frames, dragged out in a row. Look: "Pole a, but twice as tall, retain girth" (Jan 1), so the slot is 4 m up. [slop]: 2 rods and 1 iron plate, 80 health, one every 12 m (the relay's reach in the stats sheet), a relay goes up with it unless E, R or Rotate picks another module or none, at most 24 in one drag.

@@ -68,3 +68,5 @@ function moPack(e,T,D){if(D>45||!ZH.tex.arc0||T===e._ps)return;if(MO.at!==T){MO.
  const q=e.dg>0?1:0,l=MO.trail*(s.z||1);e._mx=ease(e._mx||0,q*(e.dgx||0)*l,q?16:9);e._mz=ease(e._mz||0,q*(e.dgy||0)*l,q?16:9);
  E[0]=e._ma>.02?-e._ma*Math.min(1,1.6*(1-s.arc)):e._mk>.02?e._mk:0;E[2]=Math.abs(e._mx)>.01?e._mx:0;E[3]=Math.abs(e._mz)>.01?e._mz:0;FOE.g=1+.6*q;
  try{return _e.apply(this,arguments)}finally{E[0]=E[2]=E[3]=0;FOE.g=1;if(e.vx!==undefined){if(e._mk>.05||s.heal>0)e._mI=moLast(e);if(e._mk>.05)moHeal(e,T,D);if(s.pack>0&&e.bk!==1)moPack(e,T,D)}}}}
+// the threads take the place of the magenta sparks of 99-heal.js
+{const _b=burst;burst=function(x,y,h,n,k){if(k==='mend'&&MO.ok)return;return _b.apply(this,arguments)}}

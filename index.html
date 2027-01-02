@@ -27,15 +27,15 @@ addEventListener('orientationchange',()=>{for(const t of[120,500])setTimeout(()=
 <div id="load"><div class="lc"><h1>Foundry Siege</h1><div class="lbar"><i id="lfill"></i></div><div id="lmsg">Loading game code…</div>
 <!-- CHANGELOG: newest first, keep exactly 5, one short line each. Each new version adds its line on top and drops the bottom one. -->
 <ul id="lchg">
+<li><b>v3.73</b> You can see how well the Tide is armoured against bullets: big hexagonal plates rise out of its skin, rough and dull, front first</li>
 <li><b>v3.72</b> Power relays reach twice as far: 24 m, or 48 m with a power cell</li>
 <li><b>v3.71</b> Finished paint for the Hammer and its landing gear</li>
 <li><b>v3.70</b> The Hammer lands on four thick hydraulic legs that fold into its belly</li>
 <li><b>v3.69</b> One order for each part: the workbench no longer makes what a drone or a machine already delivers</li>
-<li><b>v3.68</b> Drills have real tricone bits: three copper cones with round carbide studs roll over the ore as the bit turns</li>
 </ul></div></div>
 <script>/* loading screen: counts the game's scripts, then the textures each module asks for (every new Image), then hides once the world is built and drawn */
 /* the user's spreadsheets, asked for before anything else so no picture can hold them up: 84-enemy-sheet.js, 99-stats-sheet.js */window.SHEET={};for(const f of['enemy_traits','enemy_rules','game_stats'])SHEET[f]=fetch('balance/'+f+'.csv',{cache:'no-cache',signal:AbortSignal.timeout?AbortSignal.timeout(60000):undefined}).then(r=>{if(!r.ok)throw Error(r.status);return r.text()}).catch(e=>{console.warn('sheet '+f+' not read:',e.message);return null});
-(function(){const NS=209,L={s:0,i:0,id:0,ready:false},f=document.getElementById('lfill'),m=document.getElementById('lmsg');
+(function(){const NS=208,L={s:0,i:0,id:0,ready:false},f=document.getElementById('lfill'),m=document.getElementById('lmsg');
  const show=()=>{const p=L.ready?1:Math.min(.98,.55*L.s/NS+(L.i?.43*L.id/L.i:0));f.style.width=(p*100).toFixed(1)+'%';m.textContent=L.s<NS?'Loading game code… '+L.s+'/'+NS:L.id<L.i||typeof TXR==='undefined'||TXR.pend>0?'Loading textures… '+L.id+'/'+L.i:'Building the world…'};
  document.addEventListener('load',e=>{if(e.target&&e.target.tagName==='SCRIPT'){L.s++;show()}},true);
  const I=window.Image;window.Image=function(w,h){const i=new I(w,h);L.i++;let d=false;const ok=()=>{if(d)return;d=true;L.id++;show();check()};i.addEventListener('load',ok);i.addEventListener('error',ok);show();return i};window.Image.prototype=I.prototype;
@@ -47,7 +47,7 @@ addEventListener('orientationchange',()=>{for(const t of[120,500])setTimeout(()=
 <canvas id="mm" width="288" height="192"></canvas><button id="thr" aria-haspopup="true" aria-expanded="false"><span>Threat</span><em id="thx"></em><b id="thv"></b><i id="tho"></i></button><div id="thp"><div id="thd"></div><button id="bT" title="Call the next raid now">Taunt next raid <kbd data-ak="n">N</kbd></button></div><div id="fps"></div>
 <div id="sndp"></div><div id="mix"></div>
 <div id="dbg"><h4>Debug <button id="dbX">×</button></h4><div id="memv"></div><div class="tabs"><button data-t="rk" class="on">Rocks</button><button data-t="vs">Visuals</button><button data-t="gr">Grass</button><button data-t="gd">Ground</button></div><div id="tabGd" style="display:none"></div><div id="tabG" style="display:none"></div><div id="tabV" style="display:none"></div><div id="tabR"><div id="dbR"></div><div class="row"><button id="dbReset">Reset</button></div><div class="pr"><input id="pnm" placeholder="Preset name" maxlength="24"><button id="psv">Save preset</button></div><div id="pls"></div><div class="row"><button id="pcp">Copy values</button></div></div><div class="lbl">` toggles · Alt frees the mouse</div></div><div id="toasts"></div><div id="info"></div><div id="hint"></div><button id="act">FIRE</button><div id="bar"></div>
-<div id="ov"><div class="card"><h1>Foundry Siege</h1><div style="font-size:12px;color:#8e96a3;margin:-2px 0 6px">v3.72 · 1 Jan 2027</div><p class="lg">An endless world, huge machines, and time to build, until the Tide, a force of living liquid metal, comes for it.</p><ul>
+<div id="ov"><div class="card"><h1>Foundry Siege</h1><div style="font-size:12px;color:#8e96a3;margin:-2px 0 6px">v3.73 · 2 Jan 2027</div><p class="lg">An endless world, huge machines, and time to build, until the Tide, a force of living liquid metal, comes for it.</p><ul>
 <li><b>Build.</b> Mine ore with the Zapper, craft parts at the workbench in the <b>Anvil</b>, the pod that is your HQ, place Frames as ghosts, fit modules from the Build menu <span class="pc">(<span data-ak="b">B</span>)</span> and weld them with the Zapper.</li>
 <li><b>Connect.</b> Belt ore and parts between machine ports. Power reaches 34 m from the HQ; chain Power poles beyond that. Furnaces and generators get hot: a fan or a water jacket must touch them. <span class="lg">Where a pipe or a line of poles would be too long, bottles, gas tanks and charged cells can ride the belts. Grow beds raise sap, copper ore and quartz from the seeds of wild plants.</span><span class="lg"> Steel needs heat: fit a burner beside the furnace.</span></li>
 <li><b>Defend.</b> If the Anvil falls, the run is over and its save is gone. <span class="lg">You start on a plateau: at first, enemies only come up its ramps.</span> The first raid comes in about 10 minutes. The HQ's roof guns reach 28 m, so guard what is further out with turrets. <b>Threat</b>, under the minimap, is what they can spend on enemies<span class="lg">: it starts at 6 and grows with every machine, most of all down below. Fabricators save what they don't spend, and attacking one calls a wave</span>. Destroyed enemies leave <b>liquid metal</b>: walk by to take it.<span class="lg"> Hits land on the side they come from, so armour that side.</span> Enemies evolve<span class="lg">: every raid brings several designs, and each fabricator spends more on what worked and on what outlasts the weapons that killed them</span>, so mix your weapons.<span class="lg"> A flamethrower burns through armour plates and lightning spikes, but it needs resin.</span></li>
@@ -242,7 +242,6 @@ addEventListener('orientationchange',()=>{for(const t of[120,500])setTimeout(()=
 <script src="js/99-flee.js"></script>
 <script src="js/99-hunt.js"></script>
 <script src="js/99-heal.js"></script>
-<script src="js/99-moods.js"></script>
 <script src="js/99-visor.js"></script>
 <script src="js/99-drone-wrecks.js"></script><script src="js/99-net.js"></script>
 <script src="js/99-hq-ports.js"></script>
