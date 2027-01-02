@@ -8,28 +8,34 @@ const MO={far:60,trail:.9,sec:5.5,link:8,arcs:0,at:-1,B:[],ok:false};
 // One thread is one mesh, shaped in the vertex shader at every moment, so it has no frames: a foot that swells out of the skin and is tangent to it, and a chain of beads on it. While they hang
 // together necks join them; then the necks close one by one, the foot sinks back into the skin and the beads round off and go on, upwards until they are gone, or over into the body being mended.
 // Its foot stands on a corner of the body's own skin (FOE.K[k].skin), moved by the same bones. It is lit by the enemies' own shader, so skin and thread are one metal.
-const MO_SEG=9,MO_RI=12,MO_SI=12;
+const MO_SEG=9,MO_RI=18,MO_SI=12;
 function moInit(){const VS=`#version 300 es
 precision highp float;layout(location=0)in vec3 aV;layout(location=1)in vec4 iA;layout(location=2)in vec4 iB;layout(location=3)in vec4 iC;layout(location=4)in vec4 iD; // foot + how far along 0..1, its normal + size, end + length, the end's normal + healing (below 0: rises free)
 uniform mat4 uVP;out vec3 vN,vW,vP;out vec2 vH;out float vM,vE,vS,vPl;flat out vec2 vI,vD;
-float u,z,L,N,rs,hd;bool fre;float ss(float a,float b,float x){return smoothstep(a,b,x);}
+float u,z,L,N,rs,hd;bool fre;float S0;float ss(float a,float b,float x){return smoothstep(a,b,x);}
 float h1(float x){return fract(sin(x*91.7+rs*37.3)*437.5);}
-float snap(float j){return j>N-.5&&fre?1.:ss(0.,.085,u-.45-.075*h1(j+2.));} // the neck below bead j, 0 whole .. 1 gone
-float grow(){return ss(.07,.43,u);}
+float grow(){return fre?pow(ss(.06,.56,u),1.25):ss(.07,.43,u);}
+float thr(){return z*.0185*S0*ss(.03,.16,u)*(1.-.30*grow());} // a free thread: even and thin as honey, until it gives
+float bul(){return ss(.47,.60,u);}float ts(float j){return .52+.17*h1(j+2.);}
+float snap(float j){return j>N-.5&&fre?1.:fre?ss(0.,.045,u-ts(j)):ss(0.,.085,u-.45-.075*h1(j+2.));} // the neck below bead j, 0 whole .. 1 gone
 float foot(){return z*(.046*ss(0.,.12,u)+.050*ss(.10,.3,u)*(1.-snap(0.)))*(1.-ss(.58,.86,u));}
-float span(){return L*(fre?.50:1.)*grow();}
-float R_(float j){float a=ss(.05,.24,u)*(.82+.36*h1(j)),t=fre&&j>N-1.5?1.35:1.;return z*(fre?.036:.033)*a*t;}
-float C_(float j){float hf=foot(),l=max(span()-hf,0.)/(2.*N),c=hf+l*(2.*j+1.),q=max(0.,u-.45)/.55;return c+(fre?L*.62*pow(q,1.35)*(.85+.05*j+.2*h1(j+5.)):L*1.25*pow(q,1.5));}
+float span(){return L*(fre?.62:1.)*grow();}
+float R_(float j){if(fre){float T=thr(),tip=j>N-1.5?1.:0.;return mix(mix(T,z*.040*S0*ss(.05,.25,u),tip),z*.040*S0*(tip>0.?1.12:.42+.62*h1(j)),bul());}return z*.033*ss(.05,.24,u)*(.82+.36*h1(j));}
+float E_(float j){float hf=foot(),l=max(span()-hf,0.)/(2.*N);return hf+2.*l*(j+(fre&&j>.5&&j<N-.5?.75*(h1(j+30.)-.5):0.));} // where part j begins
+float C_(float j){float q=max(0.,u-.45)/.55,c=.5*(E_(j)+E_(j+1.));if(!fre)return c+L*1.25*pow(q,1.5);
+ if(j<.5&&h1(40.)>.45)return mix(c,0.,ss(ts(1.),ts(1.)+.16,u)); // the lowest often falls back into the skin
+ return c+L*.72*pow(max(0.,u-ts(j))/.5,1.45)*(.8+.5*h1(j+5.));}
+float nk_(){return fre?thr()*(1.-.72*bul()):0.;}
 // (along, out) at s in 0..1 on part j: 0 the foot, 1..N the beads, N+1 the swelling where it arrives
-vec2 prof(float j,float s){float nk=mix(.86,.40,ss(.22,.42,u));if(j<.5||j>N+.5){bool e=j>.5;float F=z*(e?.125:.14),hf=e?z*.085*ss(.36,.47,u)*(1.-ss(.74,1.,u)):foot(),k=e?ss(.47,.56,u):max(1.-ss(.09,.22,u),snap(0.)),n=R_(0.)*nk*(1.-k);if(e&&fre)return vec2(0.);
+vec2 prof(float j,float s){float nk=mix(.86,.40,ss(.22,.42,u));if(j<.5||j>N+.5){bool e=j>.5;float F=z*(e?.125:.14),hf=e?z*.085*ss(.36,.47,u)*(1.-ss(.74,1.,u)):foot(),k=e?ss(.47,.56,u):max(1.-ss(.09,.22,u),snap(0.)),n=(fre?nk_():R_(0.)*nk)*(1.-k);if(e&&fre)return vec2(0.);
   F*=ss(0.,.10,e?u-.34:u);vec2 a=vec2(hf*s*s,n+(F-n)*(1.-s)*(1.-s)),b=vec2(hf*(.5-.5*cos(3.14159*s)),F*(1.-s));vec2 p=mix(a,b,k);return e?vec2(L-p.x,p.y):p;}
- j-=1.;if(j>N-.5)return vec2(0.);float l=max(span()-foot(),0.)/(2.*N),R=R_(j),c=C_(j),k=s<.5?snap(j):snap(j+1.);if(!fre&&j>N-1.5&&s>=.5)k=max(1.-ss(.36,.43,u),snap(j+1.));
- float gone=fre?1.-ss(.70,.99,u+.02*(h1(j+9.)-.5)):1.-ss(L-z*.02,L+z*.05,c);float n=R*nk*(1.-k),q=3.14159*s,sn=sin(q);float lr=mix(l,R*gone,k);
- return vec2(c+lr*mix(2.*s-1.,-cos(q),k),mix(n+(R-n)*sn*sn,R*sn,k)*gone);}
+ j-=1.;if(j>N-.5)return vec2(0.);float l=.5*(E_(j+1.)-E_(j)),R=R_(j),c=C_(j),k=s<.5?snap(j):snap(j+1.);if(!fre&&j>N-1.5&&s>=.5)k=max(1.-ss(.36,.43,u),snap(j+1.));
+ float gone=fre?1.-ss(.76,.99,u+.10*(h1(j+9.)-.5)):1.-ss(L-z*.02,L+z*.05,c);float n=min(R,fre?nk_():R*nk)*(1.-k),q=3.14159*s,sn=sin(q);float w=fre?.38*sin((u-ts(j))*85.)*exp(-max(0.,u-ts(j))*26.)*k:0.,lr=mix(l,R*gone*(1.+w),k);R*=1.-.45*w;
+ return vec2(c+lr*mix(2.*s-1.,-cos(q),k),mix(n+(R-n)*pow(sn*sn,fre?clamp(.62*l/max(R,1e-4),1.,5.):1.),R*sn,k)*gone);}
 vec3 P0,P1,P2,P3;vec3 bz(float t){float q=1.-t;return P0*q*q*q+3.*P1*q*q*t+3.*P2*q*t*t+P3*t*t*t;}vec3 bt(float t){float q=1.-t;return normalize((P1-P0)*q*q+2.*(P2-P1)*q*t+(P3-P2)*t*t);}
-void main(){u=iA.w;z=iB.w;L=iC.w;hd=abs(iD.w);fre=iD.w<0.;N=fre?6.:7.;rs=fract(iA.x*3.1+iC.z*1.7);vec3 A=iA.xyz,nA=iB.xyz,E=iC.xyz,nE=iD.xyz;P0=A;P3=E;float d=distance(A,E);P1=A+nA*d*.34;P2=fre?mix(A,E,.66):E+nE*d*.34;
+void main(){u=fract(iA.w);rs=floor(iA.w)/64.;z=iB.w;L=iC.w;hd=abs(iD.w);fre=iD.w<0.;S0=fre?.62+.85*h1(21.)*h1(22.)+.25*h1(23.):1.;N=fre?floor(2.+4.99*h1(11.)):7.;vec3 A=iA.xyz,nA=iB.xyz,E=iC.xyz,nE=iD.xyz;P0=A;P3=E;float d=distance(A,E);P1=A+nA*d*.34;P2=fre?mix(A,E,.66):E+nE*d*.34;
  float j=aV.x,s=aV.y,e=.012;vec2 p=prof(j,s),a=prof(j,max(0.,s-e)),b=prof(j,min(1.,s+e));float t=clamp(p.x/L,0.,1.);vec3 T=bt(t),X=bz(t)+T*(p.x-t*L);
- X+=(vec3(sin(t*7.+rs*20.+u*5.),0.,cos(t*6.+rs*9.+u*4.)))*.022*z*ss(.08,.4,t)*(fre?1.:ss(1.,.7,t));
+ X+=(vec3(sin(t*7.+rs*20.+u*5.),0.,cos(t*6.+rs*9.+u*4.)))*(fre?.02+.05*h1(33.):.022)*z*ss(.08,.4,t)*(fre?1.:ss(1.,.7,t));
  vec3 U=normalize(cross(T,abs(T.y)>.8?vec3(1.,.1,0.):vec3(0.,1.,.1))),V=cross(T,U),O=U*cos(aV.z)+V*sin(aV.z);vec2 D=b-a;
  float ft=j<.5?1.:j>N+.5?-1.:0.,cv=.5/(.30*z);vec3 n=O*D.x*(j>N+.5?-1.:1.)-T*D.y*(j>N+.5?-1.:1.);if(ft!=0.)n=-n*sign(D.x*(j>N+.5?-1.:1.)+1e-9)*-1.;if(ft!=0.){n=normalize(n+T*ft*1e-5);if(dot(n,T)*ft<0.)n-=2.*dot(n,T)*T;n=normalize(n+O*p.y*2.*cv*(1.-s));X-=T*ft*(p.y*p.y*cv+.006*z);} // the foot follows the round of the body
  float ln=length(n);vN=ln>1e-9?n/ln:(s<.5?-T:T);vW=X+O*p.y;vP=vW-A;vH=vec2(0.);vM=0.;vE=0.;vS=9.;vPl=0.;vI=vec2(0.,1.);vD=vec2(hd,0.);gl_Position=uVP*vec4(vW,1.);}`;
@@ -50,8 +56,11 @@ function moSkin(k,I,i){const K=FOE.K[k],h=K.h,q=K.skin[i%K.skin.length],B=h.B,ft
 function moLast(e){for(let L=0;L<4;L++){const a=FOE.list[e.t+L];if(a&&a.length&&a[a.length-16]===e.vx&&a[a.length-14]===e.vz)return a.slice(-16)}return null}
 function moHeal(e,T,D){const K=FOE.K[e.t];if(!MO.ok||D>40||!K||!K.skin||!K.skin.length)return;const I=e._mI;if(!I)return;const z=EN[e.t].z||1,q=e._mf&&!e._mf.dead&&e._mf._mI?e._mf:null,H=e._mk,t=T/MO.sec+(e.ph||0),pk=(i,c)=>Math.floor(Math.abs(Math.sin(i*12.9898+c*78.233+(e.ph||0)*9.1)*43758.5453)%1*997);
  if(q){for(let i=0;i<4;i++){const v=t+i/4,c=Math.floor(v),Q=FOE.K[q.t];if(!Q||!Q.skin||!Q.skin.length)return;let a,b,bd=1e9;for(let k=0;k<6;k++){const s=moSkin(q.t,q._mI,pk(i*7+k,c)),d=Math.hypot(s.p[0]-I[0],s.p[2]-I[2]);if(d<bd){bd=d;a=s}}bd=1e9;for(let k=0;k<6;k++){const s=moSkin(e.t,I,pk(i*7+k,c+40)),d=Math.hypot(s.p[0]-a.p[0],s.p[2]-a.p[2]);if(d<bd){bd=d;b=s}}
-   const d=Math.hypot(...a.p.map((v,r)=>v-b.p[r]));MO.B.push(...a.p,v-c,...a.n,z*Math.min(1,H*1.5),...b.p,d*1.12,...b.n,Math.max(.01,H))}return}
- for(let i=0;i<8;i++){const v=t+i*.618,c=Math.floor(v),s=moSkin(e.t,I,pk(i,c)),h=(1.0+.45*(i*.382%1))*z;MO.B.push(...s.p,v-c,...s.n,z*Math.min(1,H*1.5),s.p[0]+s.n[0]*.16*z,s.p[1]+h,s.p[2]+s.n[2]*.16*z,h*1.02,0,1,0,-Math.max(.01,H))}}
+   const d=Math.hypot(...a.p.map((v,r)=>v-b.p[r]));MO.B.push(...a.p,v-c+(pk(i+50,c)%64),...a.n,z*Math.min(1,H*1.5),...b.p,d*1.12,...b.n,Math.max(.01,H))}return}
+ // itself: no two alike. Each place has its own pace and rests in between; where, how tall, how thick, how many beads and which way it leans are drawn anew every time
+ const R=(i,c,k)=>{const x=Math.sin(i*41.3+c*17.9+k*7.7+(e.ph||0)*5.3)*9631.7;return x-Math.floor(x)};
+ for(let i=0;i<11;i++){const v=T/(MO.sec*(.72+.13*((i*5)%11)*.85))+(e.ph||0)*3+i*.618,c=Math.floor(v),u=(v-c)*(1.05+.5*R(i,c,0));if(u>=1)continue;const s=moSkin(e.t,I,pk(i,c)),q=R(i,c,1),h=(.55+1.05*q*q+.3*R(i,c,2))*z,a=R(i,c,3)*6.283,l=(.05+.28*R(i,c,4))*h,o=.14*z;
+  MO.B.push(...s.p,u+(pk(i+50,c)%64),...s.n,z*Math.min(1,H*1.5),s.p[0]+s.n[0]*o+Math.cos(a)*l,s.p[1]+h,s.p[2]+s.n[2]*o+Math.sin(a)*l,h*1.04,0,1,0,-Math.max(.01,H))}}
 // who mends it: a strong healer near enough, unless it heals by itself
 function moFrom(e){const s=EN[e.t];if(s.heal>0)return null;const R=esR('healing others reach')/S*1.2;let b=null,bd=R;for(const o of enemies){if(o===e||o.dead||!(EN[o.t].heal*100>=esR('healing others from')))continue;const d=Math.hypot(o.x-e.x,o.y-e.y);if(d<bd){bd=d;b=o}}return b}
 // ---- a pack: thin, faint static from each to the nearest mate that it isn't linked with already ----
