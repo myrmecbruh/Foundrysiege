@@ -21,12 +21,17 @@ function foeInit(){const bin=Uint8Array.from(atob(FOE_BIN),c=>c.charCodeAt(0));
 precision highp float;precision highp int;precision highp sampler2D;
 layout(location=0)in vec4 aP;layout(location=1)in vec4 aN;layout(location=2)in uvec4 aJ;layout(location=3)in vec4 aW;layout(location=4)in vec4 iA;layout(location=5)in vec4 iB;layout(location=6)in vec2 iC;layout(location=7)in vec2 iD;layout(location=8)in vec4 iE;layout(location=9)in vec2 aH; // iE: what it is doing, 99-moods.js: x healing (below 0: a shot runs off its armour), y free, zw how far its body trails behind a dodge
 
-uniform mat4 uVP;uniform sampler2D uB;uniform float uS,uF,uD,uDB,uSw;uniform vec2 uGe;uniform float uNv;out vec3 vN,vW,vP;out vec2 vH;out float vM,vE,vS,vPl;flat out vec2 vI,vD;
+uniform mat4 uVP;uniform sampler2D uB;uniform float uS,uF,uD,uDB,uSw;uniform vec2 uGe;uniform float uNv;uniform vec4 uO0,uO1;uniform vec3 uO2;out vec3 vN,vW,vP;out vec2 vH;out float vM,vE,vS,vPl,vG;flat out vec2 vI,vD;
 ${LIFT_GLSL}
 mat3x4 bone(int i,int f){return mat3x4(texelFetch(uB,ivec2(i*3,f),0),texelFetch(uB,ivec2(i*3+1,f),0),texelFetch(uB,ivec2(i*3+2,f),0));}
 mat3x4 pose(int f){return bone(int(aJ.x),f)*aW.x+bone(int(aJ.y),f)*aW.y+bone(int(aJ.z),f)*aW.z+bone(int(aJ.w),f)*aW.w;}
+// what it throws and strikes with (99-ranged.js). iE.y: 0..1 pressure builds up in the sac, 1..2 after the throw; the same below 0 for the horns. uO0 = first and last bone of the sac, its foot; uO1 = of the horns; uO2 = length of each, size of the body
+float sacD(float h,float c){float g=exp(-pow((h-.26)/.27,2.));if(c>1.)return-.075*g*exp(-(c-1.)*6.)*cos((c-1.)*26.)+.03*sin(h*13.-(c-1.)*30.)*exp(-(c-1.)*5.);
+ return.075*c*g+.040*smoothstep(0.,.25,c)*(1.-.45*h)*sin(h*12.-c*c*40.)+.105*smoothstep(.66,.74,c)*(1.-.35*h)*exp(-pow((h-mix(.18,1.08,smoothstep(.70,1.,c)))/.13,2.));}
+float sacA(float c){return c>1.?.62*exp(-(c-1.)*4.)*sin((c-1.)*13.):-.13*smoothstep(.45,1.,c);}
+float hornA(float c){return c>1.?mix(.36,-.38*exp(-(c-1.)*4.)*cos((c-1.)*8.),smoothstep(0.,.08,c-1.)):.36*smoothstep(0.,.8,c)+.022*c*sin(c*95.);}
 // iC.y: 0 alive, 0..1 = how far through dying (rows after the walk loop, see 72-enemy-fx.js), below 0 = a loose piece without bones, size -iC.y, squashed to iB.x
-void main(){vec3 p,n;vE=0.;if(iC.y<0.){p=aP.xyz*uS*-iC.y;p.y*=iB.x;n=normalize(vec3(aN.x,aN.y/max(iB.x,.03),aN.z));}else{
+void main(){vec3 p,n;vE=0.;vG=0.;if(iC.y<0.){p=aP.xyz*uS*-iC.y;p.y*=iB.x;n=normalize(vec3(aN.x,aN.y/max(iB.x,.03),aN.z));}else{
  float ft=fract(iB.x)*uF;int f0=int(ft)%int(uF),f1=(f0+1)%int(uF);mat3x4 M=pose(f0)*(1.-fract(ft))+pose(f1)*fract(ft);
  if(iC.y>0.){float d=iC.y*(uD-1.);int g0=int(uF)+int(d),g1=min(g0+1,int(uF+uD)-1);float k=smoothstep(0.,uDB,d);M=M*(1.-k)+(pose(g0)*(1.-fract(d))+pose(g1)*fract(d))*k;
   n=vec3(dot(cross(M[1].xyz,M[2].xyz),aN.xyz),dot(cross(M[2].xyz,M[0].xyz),aN.xyz),dot(cross(M[0].xyz,M[1].xyz),aN.xyz));n/=max(length(n),1e-6);}
@@ -35,7 +40,11 @@ void main(){vec3 p,n;vE=0.;if(iC.y<0.){p=aP.xyz*uS*-iC.y;p.y*=iB.x;n=normalize(v
  if(iC.y>0.&&aP.w*32767.>.5){float d=iC.y*(uD-1.),q=dot(aP.xyz,vec3(5.1,3.7,4.3))+sin(aP.x*9.+aP.z*7.)*.6;
   vE=(pow(.5+.5*sin(q*2.2-d*.62),7.)+.7*pow(.5+.5*sin(q*3.7+d*.93+2.),11.))*min(iC.x*1.3,1.);p+=n*vE*uSw;}}
  // bred bodies (85-evolve.js): iD.x stretches the legs up to the belly (a Wraith's limbs outwards), iD.y swells the shell
- if(iC.y>=0.){n=normalize(n);if(uGe.x>0.)p.y+=iD.x*.45*clamp(p.y,0.,uGe.x);else p.xz*=1.+iD.x*.3;p+=n*iD.y*uGe.y;p*=1.+iE.y;} // iE.y: a fabricator grows with Threat (99-fab-looks.js)
+ if(iC.y>=0.){n=normalize(n);if(uGe.x>0.)p.y+=iD.x*.45*clamp(p.y,0.,uGe.x);else p.xz*=1.+iD.x*.3;p+=n*iD.y*uGe.y;vec4 O=iE.y>0.?uO0:uO1;if(iE.y!=0.&&O.y>0.){float om=0.,hh=0.;for(int i=0;i<4;i++){float j=float(aJ[i]),w=aW[i]*step(O.x-.5,j)*step(j,O.y+.5);om+=w;hh+=w*(mod(j-O.x,8.)+.5)/8.;}
+   if(om>.01){float c=abs(iE.y),A=0.,z=uO2.z;vec2 r=p.xy-O.zw;if(iE.y>0.){vec2 ax=vec2(.45,.893);float L=uO2.x,h=clamp(dot(r,ax)/L,0.,1.25),d=sacD(h,c)*z*om,e=(sacD(h+.03,c)-sacD(h-.03,c))*z*om/(.06*L);p+=n*d;n=normalize(n-vec3(ax,0.)*e*.8);r=p.xy-O.zw;A=sacA(c)*om*smoothstep(-.05,.35,h);
+     vG=om*(c>1.?.9*exp(-(c-1.)*7.):c*c*.22+1.5*smoothstep(.02,.10,sacD(h,c))*c*c);}
+    else{float h=hh/om;A=hornA(c)*om;p.z*=1.+.22*om*h*(c>1.?exp(-(c-1.)*9.):smoothstep(0.,.8,c));vG=om*(c>1.?1.4*exp(-(c-1.)*8.):c*.18+1.5*c*pow(.5+.5*sin(h*8.-c*c*46.),5.));}
+    float ca=cos(A),sa=sin(A);p.xy=O.zw+vec2(ca*r.x-sa*r.y,sa*r.x+ca*r.y);n.xy=vec2(ca*n.x-sa*n.y,sa*n.x+ca*n.y);}}else p*=1.+iE.y;} // iE.y: a fabricator grows with Threat (99-fab-looks.js)
  float c=cos(iB.z),s=sin(iB.z);p.yz=vec2(c*p.y-s*p.z,s*p.y+c*p.z);n.yz=vec2(c*n.y-s*n.z,s*n.y+c*n.z);
  c=cos(iB.y);s=sin(iB.y);p.xy=vec2(c*p.x-s*p.y,s*p.x+c*p.y);n.xy=vec2(c*n.x-s*n.y,s*n.x+c*n.y);
  c=cos(iA.w);s=sin(iA.w);p.xz=vec2(c*p.x-s*p.z,s*p.x+c*p.z);n.xz=vec2(c*n.x-s*n.z,s*n.x+c*n.z);
@@ -45,7 +54,7 @@ void main(){vec3 p,n;vE=0.;if(iC.y<0.){p=aP.xyz*uS*-iC.y;p.y*=iB.x;n=normalize(v
  // a loose piece lying on the ground (a puddle, a heap) follows the slope under each of its corners
  if(iC.y<0.&&iA.y<.05){float g0=gH(iA.xz),g1=.8*length(p.xz);vW.y+=g0+clamp(gH(vW.xz)-g0,-g1,g1);n=normalize(n-vec3(gH(vW.xz+vec2(.5,0.))-gH(vW.xz-vec2(.5,0.)),0.,gH(vW.xz+vec2(0.,.5))-gH(vW.xz-vec2(0.,.5)))*max(n.y,0.));}else vW.y+=gH(iA.xz);vN=n;vM=uNv>0.?0.:aP.w*32767.;vS=aP.w*4.096;vI=vec2(iB.w,iC.x);gl_Position=uVP*vec4(vW,1.);}`;
  const FS=`#version 300 es
-precision highp float;in vec3 vN,vW,vP;in vec2 vH;in float vM,vE,vS,vPl;uniform float uNv0,uT,uCh;flat in vec2 vI,vD;out vec4 o;float uNv;
+precision highp float;in vec3 vN,vW,vP;in vec2 vH;in float vM,vE,vS,vPl,vG;uniform float uNv0,uT,uCh;flat in vec2 vI,vD;out vec4 o;float uNv;
 uniform vec3 uCam,uL,uLC,uHor,uZen,uFog,uGl;uniform float uFD,uDay,uLandOK;uniform sampler2D uLand;
 ${DL_GLSL}// ballistic armour: six-sided plates, q runs -1..1 over one. How far in from the edge (hexO in 88-grow.js)
 float shE(vec2 q){vec2 a=abs(q);return .9-max(a.y,a.y*.5+a.x*.866);}
@@ -80,11 +89,12 @@ if(vD.x<0.)c+=uGl*.9*-vD.x*pow(.5+.5*sin(acos(clamp(dot(N,V),0.,1.))*11.+vD.x*16
   vec3 m=al*(uHor*.75+uZen*(.45+.55*M.y)+uLC*dl*1.15)+uLC*pow(max(dot(M,H),0.),22.)*dl*(.10+.35*ew+.2*sc)+uHor*.10*pow(1.-max(dot(M,V),0.),4.);if(uPn>0){vec3 ps;vec3 pd=ptL(vW,M,V,12.,ps);m+=al*pd+ps*.15;}
   // half way the mirror is only blurred: soft light of sky and ground, still tinted like the liquid
   vec3 bl=mix(uHor*.16+vec3(.02),mix(uHor,uZen,.5)*.55,smoothstep(-.5,.7,R.y))*vec3(.62,.60,.70)+uLC*pow(max(dot(M,H),0.),40.)*.5;c=mix(mix(c,bl,smoothstep(.0,.55,rg)),m,smoothstep(.25,1.,rg));}}
+if(vG>.003)c+=mix(uGl,vec3(1.,.82,.98),clamp(vG*.45-.15,0.,.8))*vG*(.30+.9*pow(1.-nv,1.6)); // pressure and charge shine through the metal
 c=mix(c,vec3(1.),vD.x<0.?vI.x*.2:vI.x);
  float f=1.-exp(-pow(uFD*length(uCam-vW),2.));o=vec4(mix(c,uFog,clamp(f*(vM>.5?.7:1.),0.,1.)),1.);}`;
  FOE.FS=FS;const sh=(t,src)=>{const x=gl.createShader(t);gl.shaderSource(x,src);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(x));return x};
  const p=FOE.p=gl.createProgram();gl.attachShader(p,sh(gl.VERTEX_SHADER,VS));gl.attachShader(p,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(p));
- FOE.u={};for(const n of['uVP','uB','uS','uF','uD','uDB','uSw','uGe','uNv','uNv0','uCh','uCam','uL','uLC','uHor','uZen','uFog','uGl','uFD','uDay','uLandOK','uLand','uPn','uPp','uPc','uT'])FOE.u[n]=gl.getUniformLocation(p,n);
+ FOE.u={};for(const n of['uVP','uB','uS','uF','uD','uDB','uSw','uGe','uNv','uNv0','uCh','uCam','uL','uLC','uHor','uZen','uFog','uGl','uO0','uO1','uO2','uFD','uDay','uLandOK','uLand','uPn','uPp','uPc','uT'])FOE.u[n]=gl.getUniformLocation(p,n);
  FOE.ib=gl.createBuffer();FOE.ia=new Float32Array(16*64);gl.activeTexture(gl.TEXTURE5);
  for(const k in FOE_HEAD){const h=FOE_HEAD[k],t=gl.createTexture(),D=typeof FXD_HEAD!=='undefined'&&FXD_HEAD.anim[k],w=h.nb*12,B=new Uint16Array(w*(h.F+(D?D.F:0)));B.set(new Uint16Array(bin.buffer,h.b,w*h.F));if(D){h.D=D.F;B.set(new Uint16Array(FXD_BIN.buffer,D.b,w*D.F),w*h.F)}h.B=B;gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA16F,h.nb*3,h.F+(h.D||0),0,gl.RGBA,gl.HALF_FLOAT,B);
   for(const[a,b]of[[gl.TEXTURE_MIN_FILTER,gl.NEAREST],[gl.TEXTURE_MAG_FILTER,gl.NEAREST],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,a,b);
@@ -112,7 +122,7 @@ const _fab3=fab3;fab3=function(n,T,rdt){if(!FOE.ok)return;const x=n.cx*S,z=n.cy*
 function drawFoes(SKY,fog,fd){FOE.crowd=Math.min(1,Math.max(.5,Math.sqrt(40/Math.max(1,enemies.length)))); // more than 40 at once: the lighter models start nearer (v2.27)
  const l=FOE.list;FOE.stats.calls=FOE.stats.tris=0;if(!FOE.ok||!Object.values(l).some(a=>a.length))return;const u=FOE.u,L=SKY.L;
  gl.useProgram(FOE.p);dlSet(u);gl.uniformMatrix4fv(u.uVP,false,VP);gl.uniform3fv(u.uCam,eye());gl.uniform3f(u.uL,L[0],Math.max(.05,L[1]),L[2]);gl.uniform3fv(u.uLC,SKY.LC);gl.uniform3fv(u.uHor,SKY.hor);gl.uniform3fv(u.uZen,SKY.zen);gl.uniform3fv(u.uFog,fog);gl.uniform3f(u.uGl,1,.27,.92);gl.uniform1f(u.uFD,fd);gl.uniform1f(u.uDay,SKY.day);gl.uniform1f(u.uT,time%628.3185);gl.uniform1f(u.uLandOK,landOK);gl.uniform1i(u.uLand,3);gl.uniform1i(u.uB,5);
- gl.activeTexture(gl.TEXTURE5);for(const k in FOE.K){const K=FOE.K[k];let first=true;for(let i=0;i<4;i++){const a=l[k+i];if(!a||!a.length)continue;if(first){gl.bindTexture(gl.TEXTURE_2D,K.t);gl.uniform1f(u.uS,K.h.scale);gl.uniform1f(u.uF,K.h.F);gl.uniform1f(u.uD,K.h.D||1);gl.uniform1f(u.uDB,5.);gl.uniform1f(u.uSw,.032*(FOE_SET[k].r||1)**.7);gl.uniform2fv(u.uGe,FOE_SET[k].gene||[0,0]);gl.uniform1f(u.uNv,K.nerve||0);gl.uniform1f(u.uNv0,K.nerve||0);gl.uniform1f(u.uCh,K.charge||0);first=false}
+ gl.activeTexture(gl.TEXTURE5);for(const k in FOE.K){const K=FOE.K[k];let first=true;for(let i=0;i<4;i++){const a=l[k+i];if(!a||!a.length)continue;if(first){gl.bindTexture(gl.TEXTURE_2D,K.t);gl.uniform1f(u.uS,K.h.scale);gl.uniform1f(u.uF,K.h.F);gl.uniform1f(u.uD,K.h.D||1);gl.uniform1f(u.uDB,5.);gl.uniform1f(u.uSw,.032*(FOE_SET[k].r||1)**.7);gl.uniform2fv(u.uGe,FOE_SET[k].gene||[0,0]);gl.uniform1f(u.uNv,K.nerve||0);gl.uniform1f(u.uNv0,K.nerve||0);gl.uniform1f(u.uCh,K.charge||0);{const a=K.h.og,b=K.h.ov;gl.uniform4f(u.uO0,...(a?a.slice(0,4):[0,0,0,0]));gl.uniform4f(u.uO1,...(b?b.slice(0,4):[0,0,0,0]));gl.uniform3f(u.uO2,a?a[4]:1,b?b[4]:1,K.h.z||1)}first=false}
   if(FOE.ia.length<a.length)FOE.ia=new Float32Array(a.length*2);FOE.ia.set(a);gl.bindVertexArray(K.L[i].vao);gl.bindBuffer(gl.ARRAY_BUFFER,FOE.ib);gl.bufferData(gl.ARRAY_BUFFER,FOE.ia.subarray(0,a.length),gl.DYNAMIC_DRAW);
   gl.drawElementsInstanced(gl.TRIANGLES,K.L[i].n,gl.UNSIGNED_SHORT,0,a.length/16);FOE.stats.calls++;FOE.stats.tris+=K.L[i].n/3*a.length/16;a.length=0}}
  gl.activeTexture(gl.TEXTURE0);gl.bindVertexArray(null);gl.useProgram(prog)}

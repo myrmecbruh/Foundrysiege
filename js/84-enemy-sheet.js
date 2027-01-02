@@ -81,14 +81,16 @@ Sight of the Tide,26,m,How far an enemy sees a target to shoot at; Notices you f
 Spotters heard within,60,m,How far an enemy can be from the one that sees the target for it
 Spit range,15,m,At no strength; a gun turret reaches 30 m
 Spit range gained,23,m,Added at full strength
-Spit speed,17,m/s,Slower is easier to dodge
+Spit speed,100,%,100 = a true throw along its barrel; lower hangs in the air longer and is easier to dodge
+Spit lead-up,1,seconds,Pressure builds up before it throws
 Spit damage,14,health,At full strength; small crawler
 Spit splash,1.7,m,What lands within this is hurt too
 Spit pause,2.6,seconds,Between two shots
 Lightning strike range,5,m,At no strength
 Lightning strike range gained,5,m,Added at full strength
 Lightning strike damage,11,health,At full strength; small crawler
-Lightning strike pause,1.7,seconds,Between two strikes`,
+Lightning strike pause,2.1,seconds,Between two strikes
+Lightning strike lead-up,0.8,seconds,It stops and turns to you first`,
  // column: [key, least, most]
  C:{'threat cost':['c',0,100],health:['hp',-1000,10000],'speed %':['v',-90,500],'bite damage':['b',-100,10000],'reach m':['r',0,20],'attack wait %':['w',-90,500],'gun damage blocked %':['gun',-300,95],'lightning blocked %':['arc',-300,95],'notices you further m':['see',0,500]},
  // setting: least, most, and where it goes
@@ -99,7 +101,7 @@ Lightning strike pause,1.7,seconds,Between two strikes`,
   'savings at the start':[0,10000,v=>HO.h0=v],'fabricator size':[30,300,v=>FB.s0=v/100],'fabricator growth':[0,100,v=>FB.up=v/100],'largest fabricator':[30,400,v=>FB.top=v/100],'savings gained':[0,100,v=>HO.r=v/100],'savings for a raid':[0,100,v=>HO.raid=v/100],'savings for guards':[0,100,v=>HO.guard=v/100],'neighbours send':[0,100,v=>HO.help=v/100],'weight of what killed them':[0,1000,v=>EV.kill=v/100],
   'worth of the anvil':[0,1e4,v=>esWorth('hq',v)],'worth of a drone':[0,1e4,v=>esWorth('drone',v)],'worth of a building':[.1,1e4,v=>esWorth('one',v)],'worth of you':[0,1e4,v=>esWorth('you',v)],'worth of getting close':[0,1e4,v=>esWorth('near',v)],
   'healing speed':[0,100,v=>0],'healing wait':[0,1000,v=>0],'healing others from':[0,101,v=>0],'healing others reach':[0,200,v=>0],'healing others speed':[0,1000,v=>0]/* 99-heal.js reads these itself */,
-  'sight of the tide':[0,300],'spotters heard within':[0,2000],'spit range':[0,200],'spit range gained':[0,200],'spit speed':[3,100],'spit damage':[0,10000],'spit splash':[.3,30],'spit pause':[.2,100],'lightning strike range':[0,100],'lightning strike range gained':[0,100],'lightning strike damage':[0,10000],'lightning strike pause':[.2,100]/* 99-ranged.js */}};
+  'sight of the tide':[0,300],'spotters heard within':[0,2000],'spit range':[0,200],'spit range gained':[0,200],'spit speed':[20,400],'spit lead-up':[.1,10],'spit damage':[0,10000],'spit splash':[.3,30],'spit pause':[.2,100],'lightning strike range':[0,100],'lightning strike range gained':[0,100],'lightning strike damage':[0,10000],'lightning strike pause':[.2,100],'lightning strike lead-up':[.1,10]/* 99-ranged.js */}};
 // the sheet has points, the game multiples of a building
 const ES_W={hq:100,drone:50,one:25,you:10,near:20};function esWorth(k,v){ES_W[k]=v;for(const q in EVW)EVW[q]=ES_W[q]/ES_W.one}
 const esKey=s=>String(s||'').trim().toLowerCase().replace(/\s+/g,' ');

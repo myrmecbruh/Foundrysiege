@@ -63,14 +63,14 @@ function limbs(g,ph){if(g.fab)return fabL(g,ph);const P=plan(g),{z,n,R,L,leg,H,f
  if(g.arm>.3)for(const s of[-1,1]){const h0=at(.93),rr=rad(.93),l=z*(.3+.75*g.arm),sw=mv?Math.sin(TAU*(p+(s>0?.5:0)))*.1:0,a=add(h0,[0,rr*.2,s*rr*.7]),b=add(a,[l*(.28+sw),l*.42,s*l*.3]),c=add(b,[l*(.62+sw),-l*.34,-s*l*.12]),t=z*(.03+.035*g.arm);
   o.push({a,b,ra:t*1.5,rb:t,bu:t*.2,n:[0,0,1],f:1.2,k:t*1.3,s:2,z:s},{a:b,b:c,ra:t*1.45,rb:z*.012,bu:t*.6,n:[0,0,1],f:3,k:t*.6,s:0})}
  // what it attacks with from afar (99-ranged.js) [gospel, Jan 2: "Both ranged attack options"]. o.mz = the mouth [place, way it points], o.vt = the two tips lightning leaves from
- if(g.spit>.3){const G=g.spit,rr=rad(.42),q=at(.42),w=mv?Math.sin(TAU*p*2)*.03:0,r0=z*(.13+.12*G)*(1+w),a=add(q,[-r0*.35,rr*.75+r0*.45,0]),b=add(a,[r0*.95,r0*1.0,0]),L2=z*(.22+.34*G),u=nrm([.72,.7,0]),c=add(b,mul(u,L2)),rn=z*(.05+.04*G),sd=[0,0,1],vv=cross(sd,u);
+ if(g.spit>.3){const i0=o.length,G=g.spit,rr=rad(.42),q=at(.42),w=mv?Math.sin(TAU*p*2)*.03:0,r0=z*(.13+.12*G)*(1+w),a=add(q,[-r0*.35,rr*.75+r0*.45,0]),b=add(a,[r0*.95,r0*1.0,0]),L2=z*(.22+.34*G),u=nrm([.72,.7,0]),c=add(b,mul(u,L2)),rn=z*(.05+.04*G),sd=[0,0,1],vv=cross(sd,u);
   const m=add(b,mul(nrm([.45,.9,0]),L2*.45));o.push({a,b,ra:r0*.94,rb:r0*.86,bu:r0*.16,n:[0,0,1],f:1,k:r0*.55,s:1},{a:b,b:m,ra:r0*.66,rb:rn*1.25,bu:0,n:[0,0,1],f:1,k:r0*.6,s:1},{a:m,b:c,ra:rn*1.25,rb:rn*1.1,bu:0,n:[0,0,1],f:1,k:rn*.8,s:9,mr:rn});
   for(let i=0;i<6;i++){const e=i/6*TAU+.3,d=add(mul(vv,Math.cos(e)),mul(sd,Math.sin(e))),s0=add(c,mul(d,rn*.8)),l=rn*(2.0+.3*Math.cos(e)),h=add(s0,add(mul(u,l*.55),mul(d,l*(.22+w*2)))),nn=nrm(cross(u,d));o.push({a:s0,b:h,ra:rn*.6,rb:rn*.42,bu:0,n:nn,f:.999,k:rn*.5,s:10},{a:h,b:add(h,add(mul(u,l*.34),mul(d,l*(.5+w*3)))),ra:rn*.42,rb:rn*.09,bu:0,n:nn,f:.999,k:rn*.12,s:10})}
-  o.mz=[add(c,mul(u,rn*1.6)),u]}
- if(g.volt>.3){const G=g.volt,rr=rad(.86),q=at(.86),l=z*(.5+.75*G),t=z*(.045+.04*G);o.vt=[];
+  o.mz=[add(c,mul(u,rn*1.6)),u,rn];o.og=[i0,o.length-1,a[0],a[1]-r0*.6,len(sub(o.mz[0],[a[0],a[1]-r0*.6,0]))]}
+ if(g.volt>.3){const i0=o.length,G=g.volt,rr=rad(.86),q=at(.86),l=z*(.5+.75*G),t=z*(.045+.04*G);o.vt=[];o.hn=[];
   // each horn is one curve: out and up from the shoulder, over the head, the tips towards each other
-  for(const s of[-1,1]){const w=mv?Math.sin(TAU*p+s)*.02*l:0,a0=add(q,[0,rr*.5,s*rr*.55]),B=[[0,0,0],[-.38,.55,.62],[.10,1.12,.42],[.86,.66,.07]].map(c=>add(a0,[c[0]*l,c[1]*l+(c[1]>1?w:0),s*(c[2]*l+(c[1]>.6?w:0))])),N=8,f=y=>{const e=1-y;return add(add(mul(B[0],e*e*e),mul(B[1],3*e*e*y)),add(mul(B[2],3*e*y*y),mul(B[3],y*y*y)))};let a=a0,r=t*1.45;
-   for(let i=1;i<=N;i++){const b=f(i/N),rb=t*(1.45*Math.pow(1-i/N,.8)+.1);o.push({a,b,ra:r,rb,bu:0,n:[0,0,1],f:1.2,k:i===1?t*1.8:t*.25,s:i>2&&i<8?2:0,z:s});a=b;r=rb}o.vt.push(a)}}
+  for(const s of[-1,1]){const w=mv?Math.sin(TAU*p+s)*.02*l:0,a0=add(q,[0,rr*.5,s*rr*.55]),B=[[0,0,0],[-.38,.55,.62],[.10,1.12,.42],[.86,.66,.07]].map(c=>add(a0,[c[0]*l,c[1]*l+(c[1]>1?w:0),s*(c[2]*l+(c[1]>.6?w:0))])),N=8,f=y=>{const e=1-y;return add(add(mul(B[0],e*e*e),mul(B[1],3*e*e*y)),add(mul(B[2],3*e*y*y),mul(B[3],y*y*y)))};let a=a0,r=t*1.45;const hn=[a0];o.hn.push(hn);
+   for(let i=1;i<=N;i++){const b=f(i/N),rb=t*(1.45*Math.pow(1-i/N,.8)+.1);o.push({a,b,ra:r,rb,bu:0,n:[0,0,1],f:1.2,k:i===1?t*1.8:t*.25,s:i>2&&i<8?2:0,z:s});a=b;r=rb;hn.push(b)}o.vt.push(a)}o.ov=[i0,o.length-1,q[0],q[1],l]}
  // parts anywhere: each copy keeps its own line (pts, r), so the next part can grow from it
  const made=new Map(),low=(v,r)=>[v[0],fly?v[1]:Math.max(r,v[1]),v[2]],trunk={at,dir,r:rad,s:0};
  const line=(pts,r,s)=>{const m=pts.length-1,f=t=>{const q=cl(t,0,1)*m,i=Math.min(m-1,q|0);return[i,q-i]};return{at:t=>{const[i,u]=f(t);return mixV(pts[i],pts[i+1],u)},dir:t=>{const[i]=f(t);return nrm(sub(pts[i+1],pts[i]))},r,s}};
@@ -157,7 +157,7 @@ function grow(g,q=1){const pl=plan(g),R0=limbs(g,null),{S:sh,W:sw}=plates(g,R0,p
    const o=(f*nb+j)*12,H=rest[j];for(let r2=0;r2<3;r2++){const e=r2===1?1-.965*m:1+.3*m,c0=r2===1?G*(1-e):0;let tr=a[r2];for(let c=0;c<3;c++){const v=x[0][r2]*H[0][c]+x[1][r2]*H[1][c]+x[2][r2]*H[2][c];tr-=v*r.a[c];B2[o+r2*4+c]=toHalf(v*e)}B2[o+r2*4+3]=toHalf(tr*e+c0)}}}
  const all=new Uint16Array(A.length+B2.length);all.set(A);all.set(B2,A.length);
  const legs=pl.walk,feet=[];if(legs)for(let i=0;i<pl.legs;i++)for(const s of[-1,1]){const t=pl.legs===1?.55:mix(.12,.88,i/(pl.legs-1)),rr=pl.R*(.42+.75*Math.sin(Math.PI*cl(t*.8+.12,0,1)));feet.push([(t-.5)*pl.L+(t-.5)*pl.leg*.75+pl.leg*STRIDE*.25,s*(rr*.62+pl.leg*(.32+.55*g.splay)),i*.5+(s>0?.5:0)])}feet.push(...R0.feet);
- return{bin,bones:all,skin,h:{scale:mx,F:FRAMES,D:DEATH,nb,lods},anim:{F:DEATH,T,melt:[m0,m1],ground:G,hits:[[pl.fly?1:.42,0,0,.35*pl.z]]},feet,walk:legs?pl.leg*STRIDE:pl.fly?0:pl.L*1.7,loop:.55+.35*pl.z*.5,fly:pl.fly,vol,low,z:pl.z,nerve:.007+.006*pl.z}}
+ return{bin,bones:all,skin,h:{og:R0.og,ov:R0.ov,z:pl.z,scale:mx,F:FRAMES,D:DEATH,nb,lods},anim:{F:DEATH,T,melt:[m0,m1],ground:G,hits:[[pl.fly?1:.42,0,0,.35*pl.z]]},feet,walk:legs?pl.leg*STRIDE:pl.fly?0:pl.L*1.7,loop:.55+.35*pl.z*.5,fly:pl.fly,vol,low,z:pl.z,nerve:.007+.006*pl.z}}
 return{GENES,PKEY,PMIN,PMAX,plan,grow,limbs}})();
 if(typeof document==='undefined'&&typeof self!=='undefined'&&self.postMessage)self.onmessage=e=>{const b=GROW.grow(e.data.g,e.data.q);self.postMessage({id:e.data.id,b},[b.bin.buffer,b.bones.buffer])};
 if(typeof module!=='undefined')module.exports=GROW;

@@ -18,7 +18,7 @@ const r=await pg.evaluate(()=>{window.__hold=1;document.getElementById('go').cli
   const keep=(...L)=>{const p=L.map(e=>[e.x,e.y]);return()=>L.forEach((e,i)=>{e.x=p[i][0];e.y=p[i][1]})};
   o.reach=[R(raR({t:TS},'spit')*S),R(raR({t:TW},'spit')*S),R(raR({t:TV},'volt')*S)];
   // sees you at 20 m: stands still and hits you
-  {clear();me(X+10,Y);const e=foe(TS,X,Y);run(6);o.stand=[R(Math.hypot(e.x-X,e.y-Y)),R(hp0-P.hp),R(e.did||0)]}
+  {clear();me(X+10,Y);const e=foe(TS,X,Y);run(9);o.stand=[R(Math.hypot(e.x-X,e.y-Y)),R(hp0-P.hp),R(e.did||0)]}
   // you step aside all the time: it misses most
   {clear();me(X+10,Y);const e=foe(TS,X,Y),k=keep(e);let n=0;run(12,()=>{k();n++;P.z=(Y+Math.sin(n/30*3.2)*1.9)*S});o.dodge=R(hp0-P.hp)}
   // 34 m away is beyond its own sight: blind alone, with a spotter it throws, and no more once the spotter is dead
@@ -30,6 +30,10 @@ const r=await pg.evaluate(()=>{window.__hold=1;document.getElementById('go').cli
   {clear();P.dead=1e9;const d=cwNew((X+8)*S,Y*S,'rover');d.l=0;d.e=1;CW.L=[d];const e=foe(TS,X,Y),k=keep(e),h=d.hp;run(6,()=>{k();if(d.hp>0){d.x=(X+8)*S;d.z=Y*S}});o.drone=[h,R(d.hp),R(e.did||0)]}
   {clear();P.dead=1e9;const b=put0(X+11,Y);const e=foe(TS,X,Y),k=keep(e),h=b.hp;run(6,k);o.mach=[h,R(b.hp),R(e.did||0)]}
   function put0(x,y){const b={t:'turret',x:Math.floor(x),y:Math.floor(y),fw:1,fh:1,cx:Math.floor(x)+.5,cy:Math.floor(y)+.5,hp:500,mhp:500,d:0,am:0,tc:0,cd:0,hit:0,lx:0,ly:0,off:true};blds.push(b);grid.set(b.y*W+b.x,b);return b}
+  // the lead-up: nothing leaves before the sac is full, it faces its target by then, and the glob goes along the barrel
+  {clear();me(X+10,Y);const e=foe(TS,X,Y);e.hd=2;e.sn=0;let c=null,g=null;run(6,()=>{if(c===null&&e._c0!=null)c=time;if(!g&&RA.G.length){const q=RA.G[0],u=raPts(TS).u;g=[R(q.t0-c),R(Math.atan2(q.v[1],Math.hypot(q.v[0],q.v[2]))-Math.atan2(u[1],u[0])),R(Math.cos(Math.atan2(q.v[2],q.v[0])-e.hd))]}});o.lead=g}
+  // lightning: gone during its lead-up, and it strikes the air
+  {clear();me(X+4,Y);const v=foe(TV,X,Y),k=keep(v);v.hd=2.5;let c=null,n=0,f=null;const b=raBolt;raBolt=function(...a){n++;if(f===null)f=R(time-c);return b.apply(this,a)};run(3,()=>{k();if(c===null&&v._c0!=null){c=time;me(X+30,Y)}});raBolt=b;o.fizz=[n,f,hp0-P.hp]}
   // nothing but misses: it walks on
   {clear();P.dead=1e9;const e=foe(TS,X,Y);e.rm=2;raLand({e,z:1},[X*S,gY(X*S,Y*S),(Y+2)*S]);o.sulk=R(e.ru-time)}
   {o.txt=Object.keys(evAmt(EN[TS].g)).concat(Object.keys(evAmt(EN[TV].g))).filter(k=>/spit|strike/.test(k))}
@@ -37,6 +41,7 @@ const r=await pg.evaluate(()=>{window.__hold=1;document.getElementById('go').cli
   return o});
  console.log(JSON.stringify(r));
  ck('both cost Threat, more when stronger',r.cost[1]>r.cost[2]&&r.cost[2]>r.cost[0]&&r.cost[3]>r.cost[0],r.cost);ck('designs of every age get the new genes',r.fix.every(q=>q[0]===25&&q[1]===33),r.fix);ck('strong spitters outrange a gun turret, weak ones do not',r.reach[0]>30&&r.reach[1]<30,r.reach);
+ ck('a glob waits for the lead-up, faces its target and leaves along the barrel',r.lead&&r.lead[0]>.9&&r.lead[0]<1.15&&Math.abs(r.lead[1])<.03&&r.lead[2]>.99,r.lead);ck('whoever leaves during the lead-up is not struck',r.fizz[0]===1&&r.fizz[1]>.7&&r.fizz[2]===0,r.fizz);
  ck('it stands and hits who stands still',r.stand[0]<1.2&&r.stand[1]>10&&r.stand[2]>0,r.stand);ck('moving about dodges most of it',r.dodge<r.stand[1]*1.2,r.dodge);
  ck('blind without a spotter',r.blind[1]===0&&!r.blind[2],r.blind);ck('a spotter tells it',r.told[0]>3&&r.told[1]===2,r.told);ck('kill the spotter and it is blind again',r.dead[0]===0&&!r.dead[1],r.dead);ck('nothing through a wall',r.wall===0,r.wall);
  ck('lightning hits near you',r.volt[0]>10&&r.volt[1]>0,r.volt);ck('lightning does not take a spotter\'s word',r.voltFar<=0,r.voltFar);ck('it hits drones',r.drone[1]<r.drone[0]&&r.drone[2]>0,r.drone);ck('it hits machines',r.mach[1]<r.mach[0]&&r.mach[2]>0,r.mach);ck('after nothing but misses it walks on',r.sulk>5,r.sulk);ck('named in levels',r.txt.length===2,r.txt);ck('120 of them are cheap',r.ms<12,r.ms);ck('no errors',!errs.length,errs.slice(0,3));
