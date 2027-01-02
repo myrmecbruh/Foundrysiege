@@ -18,11 +18,25 @@ const live=g=>{const o=[],L=g.x||[];let nb=0;L.forEach((q,i)=>{const p=q.on>0?o.
  if(nb+c>PBONES||n>8)return;nb+=c;o.push({...q,i,p,k,one,odd,n})});return o};
 const FRAMES=24,DEATH=32;
 const STRIDE=1.9; // metres walked per loop, in leg lengths
-const plan=g=>{const X=live(g),xl=X.reduce((a,q)=>a+(q.k===2?q.n/2:0),0),z=.55+2.1*g.size*g.size,n=2+Math.round(g.long*4),legs=Math.round(g.legs*4),fly=g.wing>.45,R=z*(.15+.2*g.bulk),L=z*(.5+1.1*g.long),leg=z*(.5+1.1*g.legL);const walk=!fly&&(legs>0||xl>0);return{z,n,legs,fly,R,L,leg,X,xl,walk,H:fly?0:walk?leg*.62+R*.3:R*.85}};
+const plan=g=>{if(g.fab)return{z:g.fab,n:1,legs:0,fly:false,R:.3*g.fab,L:6*g.fab,leg:1,X:[],xl:0,walk:false,H:0};const X=live(g),xl=X.reduce((a,q)=>a+(q.k===2?q.n/2:0),0),z=.55+2.1*g.size*g.size,n=2+Math.round(g.long*4),legs=Math.round(g.legs*4),fly=g.wing>.45,R=z*(.15+.2*g.bulk),L=z*(.5+1.1*g.long),leg=z*(.5+1.1*g.legL);const walk=!fly&&(legs>0||xl>0);return{z,n,legs,fly,R,L,leg,X,xl,walk,H:fly?0:walk?leg*.62+R*.3:R*.85}};
 // two bones from h to f, knee towards pole
 function knee(h,f,a,b,pole){let d=sub(f,h),l=len(d);const m=(a+b)*.995;if(l>m){f=add(h,mul(d,m/l));d=sub(f,h);l=m}const u=mul(d,1/l),x=cl((a*a-b*b+l*l)/(2*l),-a,a),y=Math.sqrt(Math.max(0,a*a-x*x)),p=nrm(sub(pole,mul(u,dot(pole,u))));return[add(h,add(mul(u,x),mul(p,y))),f]}
 // every limb at moment ph of its loop (null = at rest): a, b ends, ra, rb radii, bu bulge, n thin axis, f how thin, k how softly it flows into the rest, s nerve side
-function limbs(g,ph){const P=plan(g),{z,n,R,L,leg,H,fly,legs,X}=P,step=legs||P.walk,o=[],feet=o.feet=[],mv=ph!==null,p=ph||0,sn=q=>mv?Math.sin(TAU*q):0;
+// ---- a fabricator [gospel, Jan 1]: "growing based on threat level, glow intensity based on charge, changing look based on their family lines" ----
+// g.fab = how big (1 = as it always was). Its spires carry what its family carries: legs = more spires, bulk = thick ones, spikes = thorns, plates, wings = blades that fan out, jaws = tips that close, blade arms = scythes
+function fabL(g,ph){const z=g.fab,o=[],mv=ph!==null,p=ph||0,sn=q=>mv?Math.sin(TAU*q):0,m=3+Math.round(Math.max(0,g.legs-.3)*4.2),th=(.8+.55*g.bulk)*(g.plate>.2?1.15+.25*g.plate:1)*Math.sqrt(3/m),N=11,q_=(v,k=z)=>mul(v,k);o.feet=[];o.S=[];
+ o.push({a:[-.05*z,.05*z,0],b:[.05*z,.05*z,0],ra:2.75*z,rb:2.75*z,bu:0,n:[0,1,0],f:7,k:.5*z,s:0,body:1},{a:[-.02*z,.45*z,0],b:[.02*z,.45*z,0],ra:1.05*z,rb:1.05*z,bu:0,n:[0,1,0],f:3.6,k:.3*z,s:8,body:1});
+ if(!g.hang)o.push({a:[-.01*z,(3.75+.12*sn(p))*z,0],b:[.01*z,(3.75+.12*sn(p))*z,0],ra:.62*z,rb:.62*z,bu:0,n:[0,1,0],f:1,k:.05*z,s:7});
+ for(let i=0;i<m;i++){const arc=(a,V,l,r0,r1,n,f,k,bu=0)=>{let q=a;const c=V.length;for(let j=0;j<c;j++){const b=add(q,mul(V[j],l/c));o.push({a:q,b,ra:mix(r0,r1,Math.pow(j/c,1.5)),rb:mix(r0,r1,Math.pow((j+1)/c,1.5)),bu,n,f,k:j?.025*z:k,s:0});q=b}},A=i/m*TAU+.5,O=[Math.cos(A),0,Math.sin(A)],Q=[-Math.sin(A),0,Math.cos(A)],hi=6.7*(i%2&&m>4?.8:1),pr=t=>{const f=[2.75,2.2,2.02,2.0,1.95,1.7,1.25,.6],u=t*7,j=Math.min(6,u|0),w=u-j,a=f[Math.max(0,j-1)],b=f[j],c=f[j+1],d=f[Math.min(7,j+2)];return b+.5*w*(c-a+w*(2*a-5*b+4*c-d+w*(3*(b-c)+d-a)))},at=t=>add(add(q_(O,pr(t)*z),[0,(.15+hi*t)*z,0]),q_(Q,sn(p+i/m)*.16*t*t*z)),rr=t=>z*th*(.58*Math.pow(1-t,.75)+.035),base=o.length;
+  for(let j=0;j<N;j++){const t=j/N,u=(j+1)/N;o.push({a:at(t),b:at(u),ra:rr(t),rb:rr(u),bu:0,n:Q,f:1.15,k:j?rr(t)*.07+.01*z:.55*z,s:4,o:O,body:1})}
+  if(g.spike>.3){const c=3+Math.round(g.spike*3);for(let j=0;j<c;j++){const t=mix(.12,.82,j/(c-1)),l=z*(.5+1.15*g.spike)*(1-.45*t),a=add(at(t),q_(O,rr(t)*.5));o.push({a,b:add(a,add(q_(O,l*.85),[0,l*.55,0])),ra:z*(.1+.11*g.spike)*(1-.4*t),rb:.02*z,bu:0,n:Q,f:1.3,k:.16*z,s:0})}}
+  const V=(x,y,q=0)=>add(add(mul(O,x),[0,y,0]),mul(Q,q)),bend=(a0,a1,c,sd=0,sw=0)=>Array.from({length:c},(_,j)=>{const e=mix(a0,a1,j/(c-1))+sw*j/c;return V(Math.cos(e),Math.sin(e),sd)});
+  if(g.wing>.45)for(const[t,l,e]of[[.27,2.9,.25],[.5,2.7,.5],[.7,2.1,.8]])arc(at(t),bend(e-.2,e+1.25,5,0,sn(p-t)*.25),l*(.6+.6*g.wing)*z,.46*z,.12*z,Q,2.1,.14*z);
+  if(g.jaw>.45)for(const s_ of[-1,1]){const l=z*(1.5+1.5*g.jaw),op=.12*sn(p*2+i/m);arc(at(.66),Array.from({length:6},(_,j)=>{const e=mix(1.35+op,-1.1,j/5);return nrm(add(add(mul(Q,s_*Math.sin(e)*1.25),mul(O,mix(.5,-1.15,j/5))),[0,.7,0]))}),l,.27*z,.05*z,Q,1.05,.2*z)}
+  if(g.arm>.3){const l=z*(1.1+1.1*g.arm),sw=sn(p+i/m)*.1,a=at(.42),b=add(a,mul(V(Math.cos(.95+sw),Math.sin(.95+sw)),l));o.push({a,b,ra:.3*z*th,rb:.15*z,bu:0,n:Q,f:1.1,k:.3*z,s:0});arc(b,bend(.35,-1.75,6,0,sw),l*1.75,.38*z,.11*z,Q,2.1,.12*z)}
+  if(g.plate>.2&&!mv)for(const[t,r]of[[.13,.62],[.34,.55],[.54,.44],[.71,.33]].slice(0,1+Math.ceil(g.plate*3))){const c=at(t),X=nrm(sub(at(t+.05),at(t-.05))),M=nrm(sub(O,mul(X,dot(O,X)))),h=rr(t),R=r*z,up=.085*z;o.S.push({c,X,Y:cross(M,X),m:M,r:R,lx:1.25,h,up,q2:(h+up*3+R*1.9)**2})}}
+ return o}
+function limbs(g,ph){if(g.fab)return fabL(g,ph);const P=plan(g),{z,n,R,L,leg,H,fly,legs,X}=P,step=legs||P.walk,o=[],feet=o.feet=[],mv=ph!==null,p=ph||0,sn=q=>mv?Math.sin(TAU*q):0;
  const bob=fly?sn(p)*.09*z:step?Math.abs(sn(p))*-.05*leg:0,wv=step||fly?.035:.16,sp=[];
  for(let i=0;i<=n;i++){const t=i/n,x=(t-.5)*L,w=(1-t)*.75+.25,up=Math.max(0,t-.6)/.4;sp.push([x,H+bob+g.arch*z*.38*Math.sin(Math.PI*t)+up*up*g.neck*z*.55-(fly?.0:0),sn(p-x/(L*1.15))*wv*z*(step||fly?w:1)])}
  const rad=t=>R*(.42+.75*Math.sin(Math.PI*cl(t*.8+.12,0,1))+.5*(g.front-.5)*(t-.4)*2);
@@ -91,7 +105,7 @@ function mesh(R,cell,S=[]){let lo=[1e9,1e9,1e9],hi=[-1e9,-1e9,-1e9];for(const q 
 // Front of the trunk first, pairs over the shoulders with single ones between, then thighs and shins, front legs first; more of the trait reaches further back.
 // A plate that would sit on something else that grew (wing, spike, blade, grown part) is left out.
 const ss=(a,b,x)=>{x=cl((x-a)/(b-a),0,1);return x*x*(3-2*x)},hexO=(a,b)=>{b=Math.abs(b);return Math.max(b,b*.5+Math.abs(a)*.866)-.9}; // below 0 inside, corners along the limb; the same in 34-enemies.js
-function plates(g,o,P){const{z,n,R}=P,G=g.plate,S=[],W=[];if(G<=.2)return{S,W};
+function plates(g,o,P){const{z,n,R}=P,G=g.plate,S=[],W=[];if(g.fab)return{S:o.S,W};if(G<=.2)return{S,W};
  const surf=(L,c,m,h,hi)=>{const F=p=>{let f=9;for(const q of L){const d=dist(q,...p);if(d<q.k*1.5+.1*z)f=f>8?d:smin(f,d,q.k)}return f};for(let i=0;i<60&&h<hi&&F(add(c,mul(m,h)))<0;i++)h+=.01*z;return h},O=prep(o.map(q=>({...q}))),O1=O.filter(q=>q.body),
   // c on the axis of the limb, m the way out, X along it; up = how far it rises
   put=(L,c,X,m,r,lx,rr,up)=>{m=nrm(m);X=nrm(sub(X,mul(m,dot(X,m))));const h=surf(L,c,m,rr*.5,rr*2);for(const q of o)if(!q.body&&q.hl===undefined&&q!==o[n]&&len(sub(q.a,add(c,mul(m,h))))<r*1.02)return;S.push({c,X,Y:cross(m,X),m,r,lx,h,up,q2:(h+up*3+r*lx*1.5)**2})};
@@ -114,9 +128,10 @@ function grow(g,q=1){const pl=plan(g),R0=limbs(g,null),{S:sh,W:sw}=plates(g,R0,p
  vol=M[0].vol;for(let i=0;i<M[0].P.length;i+=3){low=Math.min(low,M[0].P[i+1]);for(let r=0;r<3;r++)mx=Math.max(mx,Math.abs(M[0].P[i+r]))}mx*=1.06;
  for(const m of M){Q=RL[lods.length];const nv=m.P.length/3,hx=sh.length?new Int16Array(nv*2):null,B=new ArrayBuffer(nv*20),I=new Int16Array(B),N=new Int8Array(B),U=new Uint8Array(B),e=cell*.5;
   for(let i=0;i<nv;i++){let x=m.P[i*3],y=m.P[i*3+1],z=m.P[i*3+2];let nx=0,ny=0,nz=0;for(let it=0;it<2;it++){const f=near(x,y,z,D);nx=near(x+e,y,z,D)-near(x-e,y,z,D);ny=near(x,y+e,z,D)-near(x,y-e,z,D);nz=near(x,y,z+e,D)-near(x,y,z-e,D);const l=Math.hypot(nx,ny,nz)||1;nx/=l;ny/=l;nz/=l;if(it===0&&Math.abs(f)<cell*2){const s=cl(f/(l/(2*e)),-cell,cell);x-=nx*s;y-=ny*s;z-=nz*s}}
+   if(g.fab){const e=.15*pl.z;nx+=(near(x+e,y,z,D)-near(x-e,y,z,D))/e*2;ny+=(near(x,y+e,z,D)-near(x,y-e,z,D))/e*2;nz+=(near(x,y,z+e,D)-near(x,y,z-e,D))/e*2;const l=Math.hypot(nx,ny,nz)||1;nx/=l;ny/=l;nz/=l}
    near(x,y,z,D);let b=0;for(let j=1;j<nb;j++)if(D[j]<D[b])b=j;const w=[];for(let j=0;j<nb;j++){const c=R[j].on??j,v=Math.exp(-(D[j]-D[b])/(.35*R[j].k+.012*pl.z));if(v>.02){const o=w.find(q=>q[0]===c);o?o[1]+=v:w.push([c,v])}}w.sort((a,b)=>b[1]-a[1]);w.length=Math.min(4,w.length);const s=w.reduce((a,q)=>a+q[1],0);
    // where the glowing nerve runs: signed distance to it across the skin, in 1/8000 m
-   const r=R[R[b].sw?R[b].on:b];let sv=4;if(r.s){const rel=[x-r.a[0],y-r.a[1],z-r.a[2]],t=cl(dot(rel,r.d)*r.il,0,1),c=sub(rel,mul(r.d,t));if(r.s===1)sv=(c[1]-(.22+.1*Math.sin(x*9/pl.z))*(r.ra+(r.rb-r.ra)*t));else if(r.s===2)sv=nz*r.z>-.1?dot(c,r.n):4;else sv=ny>0?x-mix(r.a[0],r.b[0],t)-.02*pl.z:4}
+   const r=R[R[b].sw?R[b].on:b];let sv=4;if(r.s>3){const c=sub([x,y,z],mixV(r.a,r.b,cl(dot(sub([x,y,z],r.a),r.d)*r.il,0,1)));sv=r.s===4?(nx*r.o[0]+nz*r.o[2]>.1?dot(c,r.n):4):r.s===7?(c[1]*.8+c[0]*.5+.1*pl.z*Math.sin(Math.atan2(z,x)*3))*.45:ny>.5?Math.hypot(x,z)-.62*pl.z:4}else if(r.s){const rel=[x-r.a[0],y-r.a[1],z-r.a[2]],t=cl(dot(rel,r.d)*r.il,0,1),c=sub(rel,mul(r.d,t));if(r.s===1)sv=(c[1]-(.22+.1*Math.sin(x*9/pl.z))*(r.ra+(r.rb-r.ra)*t));else if(r.s===2)sv=nz*r.z>-.1?dot(c,r.n):4;else sv=ny>0?x-mix(r.a[0],r.b[0],t)-.02*pl.z:4}
    if(hx){let e1=1e9,e2=1e9,Q1=0,A=[0,0,9];for(let k=0;k<sh.length;k++){const q=sh[k],w=(x-q.c[0])**2+(y-q.c[1])**2+(z-q.c[2])**2,o=onPlate(q,x,y,z),e=w>q.q2||Math.abs(o[2])>2?9:hexO(o[0],o[1])+o[3];if(e<e1){e2=e1;e1=e;Q1=k;A=o}else if(e<e2)e2=e}
     N[i*20+11]=127*ss(.18,.07,e1)*ss(0,.08,e2-e1);hx[i*2]=(cl(A[0],-3,3)+8*(Q1%7))*512;hx[i*2+1]=(cl(A[1],-3,3)+8)*512}
    if(lods.length===1&&ny>.6&&R[b].body&&Math.min(R[b].ra,R[b].rb)>.62*pl.R)skin.push(i);

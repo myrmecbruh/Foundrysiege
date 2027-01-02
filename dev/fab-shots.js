@@ -1,0 +1,12 @@
+// pictures of fabricators that show their danger (88-grow.js fabL). usage: node dev/fab-shots.js . <out prefix> dev/fab-shots-looks.js (4 times look A, 4 times look B, 3 sizes)
+const {chromium}=require('playwright'),fs=require('fs'),path=require('path'),http=require('http');const dir=path.resolve(process.argv[2]),out=process.argv[3],code=process.argv[4]?fs.readFileSync(process.argv[4],'utf8'):'';
+const T={'.html':'text/html','.js':'text/javascript','.css':'text/css','.webp':'image/webp','.png':'image/png','.jpg':'image/jpeg'};
+const srv=http.createServer((q,r)=>{let u=decodeURIComponent(q.url.split('?')[0]);if(u==='/')u='/index.html';fs.readFile(path.join(dir,u),(e,d)=>{if(e){r.writeHead(404);r.end();return}r.writeHead(200,{'content-type':T[path.extname(u)]||'application/octet-stream'});r.end(d)})}).listen(0,async()=>{
+ const b=await chromium.launch(),pg=await b.newPage({viewport:{width:1000,height:1000}});pg.on('pageerror',e=>console.log(e.stack.slice(0,500)));pg.on('console',m=>{if(/error|warning/.test(m.type())&&!/GL Driver|GPU stall/.test(m.text()))console.log(m.text().slice(0,400))});
+ await pg.addInitScript(()=>{localStorage.setItem('fs-tut','skip');window.requestAnimationFrame=(r=>f=>window.__stop?0:r(f))(window.requestAnimationFrame.bind(window))});
+ await pg.goto(`http://localhost:${srv.address().port}/?all`,{waitUntil:'domcontentloaded',timeout:120000});await pg.waitForFunction(()=>typeof TXR!=='undefined'&&TXR.pend===0&&!document.getElementById('load'),null,{timeout:180000});
+ await pg.evaluate(()=>{window.__stop=1;zapDraw=()=>false;document.getElementById('go').click();enemies=[];spawnQ=[];CW.L=[];saveGame=()=>{};updEnemy=()=>{};hurt=()=>{};P.hp=1e9;
+  let s=null;for(let r=18;r<46&&!s;r+=2)for(let k=0;k<24&&!s;k++){const x=Math.floor(hq.cx+Math.cos(k*PI/12)*r),y=Math.floor(hq.cy+Math.sin(k*PI/12)*r);let g=true;for(let i=-9;i<=9&&g;i++)for(let j=-9;j<=9;j++){const c=(y+j)*W+x+i;if(rock.get(c)||ore.get(c)||grid.get(c)||plK(x+i,y+j)){g=false;break}}if(g)s=[x,y]}window.__C=s;
+  window.__look=(d,h,p)=>{P.x=__C[0]*S;P.z=__C[1]*S+d;P.y=h;const e=eye();P.yaw=Math.atan2(e[0]-__C[0]*S,e[2]-__C[1]*S);P.pitch=p};window.__pic=()=>{for(let i=0;i<3;i++){time+=.03;render(time,1/30)}return gl.canvas.toDataURL('image/jpeg',.9)}});
+ const L=await pg.evaluate(code||`(()=>{const d=drawFoes;drawFoes=(...a)=>{foeAdd('fabricator',__C[0]*S,0,__C[1]*S,.6,.2,0,0,0,1);d(...a)};__look(13,0,.0);return [__pic()]})()`);
+ L.forEach((v,i)=>fs.writeFileSync(out+i+'.jpg',Buffer.from(v.split(',')[1],'base64')));await b.close();srv.close()});
