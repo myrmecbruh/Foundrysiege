@@ -67,6 +67,13 @@ def horns_(b, c, s=1.0, sp=.95):         # what gives it its name: two stubby ae
     return b
 
 
+def eyes_n(b, c, r, d, n):       # the number of eyes tells the tier (user, Jan 2): one, two side by side, or three in a triangle, on one plate
+    s = 1.56*r; P = {1: [(0, 0)], 2: [(-s, 0), (s, 0)], 3: [(-s, -.58*s), (s, -.58*s), (0, 1.15*s)]}[n]; X = Mx.Translation(c) @ V(d).to_track_quat('Z', 'Y').to_matrix().to_4x4()
+    if n > 1: b.hull([X @ V((x+1.6*r*k*math.cos(a*math.pi/6), y+1.6*r*k*math.sin(a*math.pi/6), z)) for x, y in P for a in range(12) for z, k in ((-.5, .8), (-.12, 1), (.02, .96))], 'steel_e', 0)
+    for x, y in P: eye_(b, X @ V((x, y, 0)), r, d)
+    return b
+
+
 def eye_(b, c, r=.62, d=(0, 1, 0)):       # one round eye in a turned socket
     t = B(); t.lathe([(-.35, r*1.1, 'gun'), (-.1, r*1.42, 'steel_e'), (.16, r*1.42, 'steel'), (.3, r*1.2, 'steel_e'), (.22, r*1.02, 'black'), (.04, r*.95, 'black'), (.04, r*.55, 'eye'), (.16, r*.35, 'eye')], seg=36, ax='z')
     bmesh.ops.transform(t.bm, matrix=Mx.Translation(c) @ V(d).to_track_quat('Z', 'Y').to_matrix().to_4x4(), verts=t.bm.verts); return b.add(t.bm)

@@ -42,7 +42,7 @@ def leg(b, hip, knee, foot, w=1., pad=.75):       # thigh, shin, a ram beside th
     return b.lathe([(0, pad*w*.96, 'black'), (.14*w, pad*w*1.1, 'black'), (.3*w, pad*w*1.06, 'steel_e'), (.42*w, pad*w*.8, 'steel'), (.7*w, pad*w*.4, 'steel_e')], ax='z', c=(F.x, F.y, 0), seg=32)
 
 
-def one(b, y, z, r=.55, x=0, d=(0, 1, 0)): return eye_(b, (x, y, z), r, d)       # a single headlamp
+def one(b, y, z, r=.55, x=0, d=(0, 1, 0)): return eyes_n(b, (x, y, z), r*.8, d, 3)       # its eyes: three, for tier 3
 
 
 def ped(b, x, y, z, r=.85): return b.lathe([(z-.6, r, 'gun'), (z-.4, r*1.06, 'steel_e'), (z-.1, r*1.06, 'steel'), (z+.1, r*.85, 'steel_e'), (z+.12, r*.5, 'gun')], ax='z', c=(x, y, 0), seg=28)       # an arm's turntable
@@ -133,7 +133,7 @@ def ram_b(load):       # a hydraulic ram on four short treads: the whole front i
         for y in (2.0, -4.1): tread(t, 3.55, [(y-1.35, 1.05, .85), (y+1.35, 1.05, .85), (y, 2.9, .75)], .95, 24, [(y, .72, .42)]); axle(t, 1.7, 2.8, y, 2.7, .8); fender(t, 3.55, y, 2.4, 1.72, 2.0, 50, 130)
         b_ = [(1.55, 3.2, 5.2), (1.85, 4.5, 5.35), (1.75, 5.9, 5.3)]; pipe(t, b_, .17, 'black'); beam(t, (1.95, 3.0, 3.0), (1.95, -5.0, 3.0), .35, .75, 'steel_e'); pipe(t, [(1.4, -5.6, 5.4), (1.95, -5.0, 5.1), (2.05, -2.6, 5.05), (1.5, -1.9, 5.3)], .17)
     both(b, side); [horn(b, [(-1.9, y, 4.7), (0, y, 5.95), (1.9, y, 4.7)], (.7, .4), (.7, .4), 'steel', (0, 1, 0)) for y in (-1.6, 1.6)]
-    deck(b, .1, 6.45, MD, 'gunA' if load else None); deck(b, -4.55, 6.3, SM, 'cell' if load else None); lamp1(b, [(0, 2.6, 5.7), (0, 3.1, 6.35), (0, 3.4, 6.6)], .4)
+    deck(b, .1, 6.45, MD, 'gunA' if load else None); deck(b, -4.55, 6.3, SM, 'cell' if load else None); lamp1(b, [(0, 2.6, 5.7), (0, 3.1, 6.35), (0, 3.4, 6.9)], .4, 8, 3)
     for s in (-1, 1): arm(b, [(s*1.75, 3.1, 4.9), (s*3.3, 4.4, 6.9), (s*3.6, 6.6, 5.9)], 90, load, s > 0, .95); arm(b, [(s*1.75, -5.3, 4.7), (s*2.6, -6.6, 6.2), (s*2.4, -8.4, 5.0)], 90, load, 2 if s > 0 else 0, .95)
     return b
 
@@ -262,6 +262,7 @@ def gol_d(load):       # a crab after the user's sketch (Dec 28): a deep bowl wi
     b = B(); crabhull(b); deck(b, 0, 8.3, LG, 'furnaceA' if load else None)
     for a in (9, 94.5, 133.5, 172): [sweep(b, [tuple(polar(s*a, r+.0, z)) for z, r in mixs(BOWL, 4)[3:]], .085, 'gun', 8) for s in (-1, 1)]       # the seams between its plates
     b.lathe([(2.75, .4, 'gun'), (2.85, 1.3, 'steel_e'), (3.15, 1.5, 'steel'), (3.4, 1.9, 'gun')], ax='z', seg=44)
+    eyes_n(b, (0, 5.95, 6.4), .4, (0, 1, -.06), 3)
     for s in (-1, 1): [crableg(b, s*h, s*f) for h, f in CLEG]
     return b
 
@@ -289,7 +290,7 @@ def pil_a(load):       # four balloon wheels on long arching arms, a lamp on a t
             horn(t, [(1.5, 0, 5.7), (2.7, q*1.6, 6.9), (3.5, q*4.0, 6.0), (3.55, q*5.3, 3.8)], (.75, .8), (.6, .65), 'steel'); horn(t, [(2.3, q*1.0, 7.05), (3.0, q*2.4, 7.35), (3.55, q*4.3, 6.45)], (.55, .14), (.5, .12), 'green'); horn(t, [(3.55, q*5.3, 4.1), (2.6, q*5.4, 3.5), (2.55, q*5.4, 1.95)], (.6, .6), (.5, .5), 'steel', (0, 1, 0)); at(t, wheel3(1.85, 1.0, 6), 0, (3.8, q*5.4, 1.9)); axle(t, 2.3, 3.0, q*5.4, 1.9, .5); spring(t, (3.4, q*3.6, 6.0), (2.75, q*5.1, 3.1), .27)
         joint_(t, (1.75, 0, 5.75), .95, .55); pipe(t, [(1.6, -.6, 6.4), (2.6, -1.8, 6.75), (3.2, -4.0, 5.7), (3.0, -5.2, 3.6)], .1, 'copper')
     both(b, side); deck(b, -1.1, 7.05, SM, 'beaconD' if load else None)
-    b.lathe([(6.2, .6, 'steel_e'), (6.6, .5, 'steel'), (6.7, .28, 'steel_e'), (10.9, .22, 'steel_e'), (11.0, .4, 'steel_e'), (11.3, .4, 'gun')], ax='z', c=(0, 1.9, 0), seg=26); t = B(); eye_(t, (0, .75, 0), .62); t.lathe([(-.7, .3, 'gun'), (-.6, .6, 'steel_e'), (.4, .82, 'green'), (.5, .75, 'steel_e')], ax='y', seg=32); at(b, t, -4, (0, 1.9, 11.8), 'X')
+    b.lathe([(6.2, .6, 'steel_e'), (6.6, .5, 'steel'), (6.7, .28, 'steel_e'), (10.9, .22, 'steel_e'), (11.0, .4, 'steel_e'), (11.3, .4, 'gun')], ax='z', c=(0, 1.9, 0), seg=26); t = B(); eyes_n(t, (0, .75, 0), .46, (0, 1, 0), 3); t.lathe([(-.7, .3, 'gun'), (-.6, .6, 'steel_e'), (.4, .82, 'green'), (.5, .75, 'steel_e')], ax='y', seg=32); at(b, t, -4, (0, 1.9, 11.8), 'X')
     for s in (-1, 1): arm(b, [(s*.8, 2.8, 5.4), (s*1.5, 4.6, 6.6), (s*1.5, 6.6, 5.4)], 90, load, s > 0, .85); arm(b, [(s*.8, -3.0, 5.4), (s*1.5, -4.8, 6.6), (s*1.5, -6.7, 5.4)], 90, load, 2 if s > 0 else 0, .85)
     return b
 
@@ -382,8 +383,8 @@ def tin_c(load):       # a lathe on three wheels: a toothed ring turns round the
 
 
 # ==================== Overseer: the best of them ====================
-def crown(b, y, z, r=.9, x=0):       # a lit band of lamps all round: it sees every way
-    return b.lathe([(z-.5, r*.7, 'gun'), (z-.3, r*1.05, 'steel_e'), (z, r*1.1, 'steel_e'), (z+.05, r*.92, 'eye'), (z+.5, r*.92, 'eye'), (z+.55, r*1.1, 'steel_e'), (z+.8, r*1.05, 'green'), (z+1.15, r*.6, 'green'), (z+1.2, r*.25, 'steel_e'), (z+1.9, r*.12, 'steel_e')], ax='z', c=(x, y, 0), seg=40)
+def crown(b, y, z, r=.9, x=0, lit='eye'):       # a lit band of lamps all round: it sees every way
+    return b.lathe([(z-.5, r*.7, 'gun'), (z-.3, r*1.05, 'steel_e'), (z, r*1.1, 'steel_e'), (z+.05, r*.92, lit), (z+.5, r*.92, lit), (z+.55, r*1.1, 'steel_e'), (z+.8, r*1.05, 'green'), (z+1.15, r*.6, 'green'), (z+1.2, r*.25, 'steel_e'), (z+1.9, r*.12, 'steel_e')], ax='z', c=(x, y, 0), seg=40)
 
 
 def ove_a(load):       # a long command car: a sweeping hull over four tall wheels, a lit crown up front
@@ -400,7 +401,7 @@ def ove_a(load):       # a long command car: a sweeping hull over four tall whee
 
 
 def ove_b(load):       # stands tall on four legs that end in wheels: it rolls on roads and steps over the rest
-    b = B(); H = 7.0; S = cast(b, [(-4.8, H, .8, .7, .6, 2.6), (-4.2, H, 1.7, 1.15, 1.1, 3), (-1.5, H, 2.2, 1.35, 1.35, 3.6), (1.6, H+.1, 2.2, 1.4, 1.35, 3.6), (3.8, H+.1, 1.7, 1.25, 1.2, 3), (4.9, H, 1.1, .85, .85, 2.6), (5.3, H, .7, .5, .5, 2.4)], 3, (2.0, 4.4), (-4.0, 1.9, 4.4)); crown(b, 3.55, H+2.0, .8); one(b, 5.2, H, .55); lampb(b, (0, -4.9, H), (0, -1, 0)); b.lathe([(H-1.9, .9, 'gun'), (H-1.7, 1.3, 'steel_e'), (H-1.2, 1.6, 'gun')], ax='z', seg=36)
+    b = B(); H = 7.0; S = cast(b, [(-4.8, H, .8, .7, .6, 2.6), (-4.2, H, 1.7, 1.15, 1.1, 3), (-1.5, H, 2.2, 1.35, 1.35, 3.6), (1.6, H+.1, 2.2, 1.4, 1.35, 3.6), (3.8, H+.1, 1.7, 1.25, 1.2, 3), (4.9, H, 1.1, .85, .85, 2.6), (5.3, H, .7, .5, .5, 2.4)], 3, (2.0, 4.4), (-4.0, 1.9, 4.4)); crown(b, 3.55, H+2.0, .8, 0, 'black'); one(b, 5.35, H-.35, .5); lampb(b, (0, -4.9, H), (0, -1, 0)); b.lathe([(H-1.9, .9, 'gun'), (H-1.7, 1.3, 'steel_e'), (H-1.2, 1.6, 'gun')], ax='z', seg=36)
 
     def side(t):
         for q in (-1, 1):

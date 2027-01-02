@@ -31,6 +31,9 @@ def toes(b, x, y, L=1.5, w=.62, A=(-32, 0, 32), h=.75):       # a foot with toes
 def eyes2(b, y, z, x=.95, w=.5, h=.2): return [b.hull([(q*x+s*(w+.14), v, z+k*(h+.13)) for s in (-1, 1) for k in (-1, 1) for v in (y-.3, y+.02)], 'steel_e', .05) and b.box(q*x-w, q*x+w, y, y+.09, z-h, z+h, 'eye', .05) for q in (-1, 1)]       # the Dwarf's two square lamps
 
 
+def eyes1(b, y, z, w=.8, h=.3): b.hull([(s*(w+.16), v, z+k*(h+.15)) for s in (-1, 1) for k in (-1, 1) for v in (y-.3, y+.02)], 'steel_e', .05); return b.box(-w, w, y, y+.09, z-h, z+h, 'eye', .05)       # the Dwarf's one wide eye: tier 1
+
+
 def mast2(b, x, y, z, h=3.6): b.rod((x, y, z), (x, y, z+h), .13, 'steel_e', 12); return b.lathe([(z+h-.1, .1, 'gun'), (z+h, .29, 'strip'), (z+h+.42, .29, 'strip'), (z+h+.52, .1, 'gun')], ax='z', c=(x, y, 0), seg=22)       # the Dwarf's signal lamp
 
 
@@ -47,7 +50,7 @@ def dwl_a(load):       # the Dwarf as it is, its four wheel arms turned into fou
 
 def dwl_b(load):       # two stout legs under a barrel chest: a small heavy-set walker
     b = B(); z = 7.3; S0 = [(-3.4, z, 1.3, .9, .8, 3), (-3.0, z, 2.1, 1.5, 1.4, 3.4), (-1, z, 2.55, 1.75, 1.8, 3.6), (1.6, z, 2.55, 1.7, 1.9, 3.6), (3.0, z-.15, 2.2, 1.25, 1.55, 3.4), (3.6, z-.25, 1.6, .8, .95, 3)]
-    _, S = shell_(b, S0, (-9, -8)); [hoop(b, near_(S, y), .16, .1) for y in (-2.7, 2.35)]; eyes2(b, 3.62, z-.2, .8, .46, .2); lampb(b, (0, -3.45, z), (0, -1, 0))
+    _, S = shell_(b, S0, (-9, -8)); [hoop(b, near_(S, y), .16, .1) for y in (-2.7, 2.35)]; eyes1(b, 3.62, z-.2); lampb(b, (0, -3.45, z), (0, -1, 0))
     slot(b, -.95, z+1.85, 0, load, 1.9); port(b, (0, 2.3, z+1.28), (0, .42, .9), .95, 0, load); mast2(b, 1.75, -2.85, z+1.0, 2.6)
     b.lathe([(-2.2, .7, 'gun'), (-2.1, 1.05, 'steel_e'), (2.1, 1.05, 'steel'), (2.2, .7, 'gun')], ax='x', c=(0, -.2, z-1.9), seg=32)
 
@@ -73,6 +76,7 @@ def dwl_c(load):       # a drill rig's tripod: three thick telescoping struts ro
 def ingot(b, dz, load, ports=True):       # the picked cast block, its sloped nose, chimney, mast and hitches
     e = 7; S0 = [(-4.7, 3.6, 2.0, 1.2, 1.3, e), (-4.35, 3.6, 2.4, 1.65, 1.5, e), (-1, 3.6, 2.5, 1.75, 1.6, e), (2.0, 3.6, 2.5, 1.75, 1.6, e), (3.0, 3.4, 2.45, 1.5, 1.45, e), (4.6, 2.75, 2.3, .75, .95, e), (5.35, 2.4, 2.1, .32, .65, e), (5.5, 2.35, 1.95, .15, .45, e)]
     t = B(); _, S = shell_(t, S0, (-3.6, 1.6)); [hoop(t, near_(S, y), .16, .1) for y in (-3.7, 1.75)]; hoop(t, near_(S, -.9), .1, .05, 'gun'); hitch(t, 5.55, 2.2); hitch(t, -4.75, 3.0, -1)
+    both(t, lambda u: eye_(u, (1.35, 5.1, 2.95), .42, (.12, 1, .42)))       # two eyes: tier 2
     slot(t, -.95, 5.55, 0, load, 2.7); stack(t, 1.85, -4.15, 5.0, 1.7); mast(t, -1.9, -4.15, 5.05)
     for s in (-1, 1): port(t, (s*1.05, 3.55, 4.62), (0, .58, .82), .84, 1+(s > 0), load)
     return put(b, t, 1, (0, 0, dz))
