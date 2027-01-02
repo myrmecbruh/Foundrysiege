@@ -121,7 +121,7 @@ TNA = (30, 150, 232, 308); TNP = [V((2.6, 0, 3.1)), V((4.6, 0, 8.6)), V((6.9, 0,
 
 
 def tbody():
-    b = B(); _L(b, [(1.6, .8, 'gun'), (1.7, 1.8, 'gun'), (2.3, 2.6, 'steel_e'), (2.5, 2.75, 'steel'), (3.4, 2.75, 'steel_e'), (3.5, 2.55, 'green'), (3.7, 2.3, 'steel_e'), (3.75, 1, 'gun')], ax='z', seg=30); one(b, 4.3, 5.0, .46); deck(b, 0, 4.1, SM); lampb(b, (0, -2.75, 2.95), (0, -1, 0))
+    b = B(); _L(b, [(1.6, .8, 'gun'), (1.7, 1.8, 'gun'), (2.3, 2.6, 'steel_e'), (2.5, 2.75, 'steel'), (3.4, 2.75, 'steel_e'), (3.5, 2.55, 'green'), (3.7, 2.3, 'steel_e'), (3.75, 1, 'gun')], ax='z', seg=30); eyes_p(b, (0, 4.3, 4.85), (0, 1, 0), [(0, 0, .58)]+[(1.2*C_(a*D2R), 1.2*S1(a*D2R), .25) for a in (48, 90, 132)]); deck(b, 0, 4.1, SM); lampb(b, (0, -2.75, 2.95), (0, -1, 0))
     for a in (90, 210, 330): t = B(); horn(t, [(2.45, 0, 3.4), (3.5, 0, 4.5), (3.75, 0, 6.0), (3.7, 0, 6.6)], (.7, .4), (.5, .35), 'steel', (0, 1, 0)); _L(t, [(6.3, .3, 'gun'), (6.35, .42, 'copper_e'), (7.15, .42, 'copper_e'), (7.2, .2, 'gun')], ax='z', c=(3.82, 0, 0), seg=12); at(b, t, a)
     return b
 
@@ -183,6 +183,7 @@ def whole(n, st):
         for i, (x, y, a) in enumerate([(.55, 6.45, 10), (0, 0, 0), (.55, -6.45, -10)]):
             t = cart(min(i, 1)); [at(t, _wheel(1.85, .36, 5), 90-90*s, (s*2.75, 0, 1.9)) for s in (1, -1)]
             for j, (p, d, w, _) in enumerate(MT['mul']): o = OUT.get((i, j)) if st == 'r' else None; low(t, p, d, w, st, i*4+j, o and o[1])
+            if i == 2: antenna(t, 'mul')
             at(b, t, -a, (x, y, 0))
         [at(b, mlink(), -q*5, (.05, q*3.22, 4.4)) for q in (1, -1)]; return b
     b = BODY[KEY[n]]()
@@ -199,8 +200,22 @@ def whole(n, st):
 def slim(t): bmesh.ops.transform(t.bm, matrix=Mx.Diagonal((.95, 1, 1, 1)), verts=t.bm.verts); return t
 
 
+# ---------- the antenna on every drone's back (user, Jan 2): flexible, its tip lit green in the network, yellow on battery, red when dead ----------
+for n_, c_ in dict(ok='#12e028', low='#ffa000', dead='#ff1408').items():
+    if 'tip_'+n_ not in M: M['tip_'+n_] = plain('tip_'+n_, c_, 0, .4, 1.6); ML.append('tip_'+n_); MI['tip_'+n_] = len(ML)-1
+ANT = dict(dw=(1.5, -3.0), pg=(-1.9, -4.15), im=(.95, -1.9), jy=(0, -1.0), sa=(.55, -4.2), por=(1.25, -5.35), ram=(1.0, -5.6), mul=(0, -2.3), gol=(1.6, -5.0), pil=(.0, -3.2), tin=(-3.3, -1.9), ove=(1.0, -4.35))       # right, forward; its height is what it stands on
+def antfoot(): b = B(); _L(b, [(-.35, .34, 'gun'), (.02, .36, 'steel_e'), (.14, .36, 'steel'), (.2, .24, 'steel_e'), (.22, .15, 'gun')], ax='z', seg=16); return _L(b, [(z/10, .19 if i % 2 else .13, 'copper_e') for i, z in enumerate(range(2, 9))], ax='z', seg=14)
+def anttip(m='tip_ok'): return _L(B(), [(-.1, .07, 'gun'), (0, .16, 'steel_e'), (.07, .2, m), (.24, .23, m), (.4, .19, m), (.5, .08, m), (.52, .01, m)], ax='z', seg=16)
+def antat(b, k):
+    from mathutils.bvhtree import BVHTree
+    x, y = ANT[k]; h = BVHTree.FromBMesh(b.bm).ray_cast(V((x, y, 30)), V((0, 0, -1)))[0]; print('RES ANT', k, [round(c/10, 4) for c in h]); return h
+def antenna(b, k, st=None):
+    p = antat(b, k); st = st or opt.get('tip', 'ok'); t = antfoot(); P = [(0, 0, .6), (0, -.12, 1.7), (0, -.45, 2.8), (0, -1.05, 3.7)]; horn(t, P, (.16, .16), (.08, .08), 'black', (1, 0, 0)); u = anttip('tip_'+st); bmesh.ops.transform(u.bm, matrix=Mx.Translation(P[-1]) @ Mx.Rotation(33*D2R, 4, 'X'), verts=u.bm.verts); t.add(u.bm)
+    bmesh.ops.transform(t.bm, matrix=Mx.Translation(p), verts=t.bm.verts); return b.add(t.bm)
+
+
 LOOKS = [opt.get('looks', 'T')]; W_ = opt.get('whole')
-if W_: ITEMS = [n+q for n in W_.split(',') for q in opt.get('st', 'i')]; [(CON.__setitem__(i, (lambda n, q: lambda: shade(part('m', whole(n, q))))(i[:3], i[3])), RIG.__setitem__(i, lambda a, b, t: None)) for i in ITEMS]
+if W_: ITEMS = [n+q for n in W_.split(',') for q in opt.get('st', 'i')]; [(CON.__setitem__(i, (lambda n, q: lambda: shade(part('m', whole(n, q) if n == 'mul' else antenna(whole(n, q), n))))(i[:3], i[3])), RIG.__setitem__(i, lambda a, b, t: None)) for i in ITEMS]
 else:
     FN_ = dict(BODY, mlink=mlink, gthigh=gthigh, gshin=gshin, tring=tring, thip=lambda: tlink(0), tshin=lambda: tlink(1), tfoot=lambda: tlink(2), tsole=tsole, rlink=lambda: slim(plink()), shut=shut, blade=blade, hose=hose, **{k: (lambda a: lambda: _wheel(*a, 26, 16))(a) for k, a in WH.items()}, **{k+'f': (lambda a: lambda: _wheel(*a, 12, 0))(a) for k, a in WH.items()})
     FF = [k+'far' for k in BODY]; SET_T = 'oneb twob mfront mcart mlink rlink shut blade hose wpor wmul wporf wmulf onebfar twobfar mfrontfar mcartfar'.split(); SET_V = 'tbody tring thip tshin tfoot tsole tbodyfar'.split(); ITEMS = [k for k in [*FN_, *FF] if ('T' if k in SET_T else 'V' if k in SET_V else 'U') == LOOKS[0]]; FN_ = {k: f for k, f in FN_.items() if k in ITEMS}; FF = [k for k in FF if k in ITEMS]

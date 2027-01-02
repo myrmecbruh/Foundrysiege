@@ -108,7 +108,7 @@ def farL(k):
 
 
 KS = ('dw', 'pg', 'im', 'jy', 'sa'); LOOKS = [opt.get('looks', 'L')]; W_ = opt.get('whole')
-if W_: ITEMS = W_.split(','); [(CON.__setitem__(i, (lambda k: lambda: shade(part('m', feet(shutall(body(k), k), k))))(i)), RIG.__setitem__(i, lambda a, b, t: None)) for i in ITEMS]
+if W_: ITEMS = W_.split(','); [(CON.__setitem__(i, (lambda k: lambda: shade(part('m', antenna(feet(shutall(body(k), k), k), k))))(i)), RIG.__setitem__(i, lambda a, b, t: None)) for i in ITEMS]
 else:
     FN_ = {k+'body': (lambda k: lambda: body(k))(k) for k in KS}; FN_.update(dwleg1=lambda: dwleg(0), dwleg2=lambda: dwleg(1), dwleg3=lambda: dwleg(2), dwfoot=dwfoot, pgdisc=pgdisc, pgrod=pgrod, pgshoe=pgshoe, jyrim=jyrim, tlink=tlink, shut=shut, blade=blade, hose=hose); FF = {k+'bodyfar': k for k in KS}; ITEMS = [*FN_, *FF]
     for i_ in ITEMS: RIG[i_] = lambda a, b, t: None

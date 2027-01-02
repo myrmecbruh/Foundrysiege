@@ -59,6 +59,11 @@ def claw_(n=3, r=1.35, L=2.5, open_=0):       # wrist at 0, pointing down; curve
     return b
 
 
+def knobs_(b, c, sp=.8):       # two dull little horns (user, Jan 2: "two little bump knobs, like cute dull horns")
+    for q in (-1, 1): t = B(); t.lathe([(-.3, .42, 'gun'), (.02, .44, 'steel_e'), (.1, .36, 'steel'), (.34, .31, 'steel'), (.52, .22, 'steel'), (.6, .1, 'steel'), (.61, .01, 'steel')], ax='z', seg=28); bmesh.ops.transform(t.bm, matrix=Mx.Translation((c[0]+q*sp, c[1], c[2])) @ Mx.Rotation(math.radians(q*20), 4, 'Y') @ Mx.Rotation(math.radians(-8), 4, 'X'), verts=t.bm.verts); b.add(t.bm)
+    return b
+
+
 def horns_(b, c, s=1.0, sp=.95):         # what gives it its name: two stubby aerials swept back
     x, y, z = c
     for q in (-1, 1):
@@ -67,11 +72,19 @@ def horns_(b, c, s=1.0, sp=.95):         # what gives it its name: two stubby ae
     return b
 
 
-def eyes_n(b, c, r, d, n):       # the number of eyes tells the tier (user, Jan 2): one, two side by side, three in a triangle or four in a square, on one plate
-    s = 1.56*r; P = {1: [(0, 0)], 2: [(-s, 0), (s, 0)], 3: [(-s, -.58*s), (s, -.58*s), (0, 1.15*s)], 4: [(x, y) for x in (-s, s) for y in (-s, s)]}[n]; X = Mx.Translation(c) @ V(d).to_track_quat('Z', 'Y').to_matrix().to_4x4()
-    if n > 1: b.hull([X @ V((x+1.6*r*k*math.cos(a*math.pi/6), y+1.6*r*k*math.sin(a*math.pi/6), z)) for x, y in P for a in range(12) for z, k in ((-.5, .8), (-.12, 1), (.02, .96))], 'steel_e', 0)
-    for x, y in P: eye_(b, X @ V((x, y, 0)), r, d)
+# Eyes (user, Jan 2): the number of eyes tells the tier, and every drone has a set of its own, sometimes of its own shape
+def eyes_p(b, c, d, P, plate=True):       # round eyes (x, y, r) on one plate that looks along d
+    X = Mx.Translation(c) @ V(d).to_track_quat('Z', 'Y').to_matrix().to_4x4()
+    if plate: b.hull([X @ V((x+1.6*r*k*math.cos(a*math.pi/6), y+1.6*r*k*math.sin(a*math.pi/6), z)) for x, y, r in P for a in range(12) for z, k in ((-.5, .8), (-.12, 1), (.02, .96))], 'steel_e', 0)
+    for x, y, r in P: eye_(b, X @ V((x, y, 0)), r, d)
     return b
+
+
+def eyes_n(b, c, r, d, n): s = 1.56*r; return eyes_p(b, c, d, [(x, y, r) for x, y in {1: [(0, 0)], 2: [(-s, 0), (s, 0)], 3: [(-s, -.58*s), (s, -.58*s), (0, 1.15*s)], 4: [(x, y) for x in (-s, s) for y in (-s, s)]}[n]], n > 1)
+
+
+def eye_o(b, c, d, w, h, roll=0):       # an oval eye, turned by roll degrees
+    t = B(); eye_(t, (0, 0, 0), 1, (0, 0, 1)); bmesh.ops.transform(t.bm, matrix=Mx.Translation(c) @ V(d).to_track_quat('Z', 'Y').to_matrix().to_4x4() @ Mx.Rotation(math.radians(roll), 4, 'Z') @ Mx.Diagonal((w, h, .9, 1)), verts=t.bm.verts); return b.add(t.bm)
 
 
 def eye_(b, c, r=.62, d=(0, 1, 0)):       # one round eye in a turned socket

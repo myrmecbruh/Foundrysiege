@@ -229,12 +229,26 @@ def yoke_(b, r, z, w=1.0):      # hinge lugs for the three legs
 def eyes_(b, y, z): b.hull([(x*s, y+q, z+h) for s in (-1, 1) for x, q, h in ((1.0, -1.0, -.5), (1.0, -1.0, .75), (.8, .1, -.35), (.8, .1, .45))], 'steel', .12); b.box(-.6, .6, y+.02, y+.2, z-.16, z+.24, 'eye', .04); return b
 
 
+def eyes3_(b):       # the Moth's three eyes: tall ovals side by side (user, Jan 2: the number of eyes is the tier, a set of its own for every drone)
+    b.hull([(x*s, y, z) for s in (-1, 1) for x, y, z in ((1.25, 2.3, 5.1), (1.25, 2.3, 6.4), (1.15, 3.35, 5.15), (1.15, 3.35, 6.2))], 'steel', .12)
+    for x in (-.72, 0, .72):
+        t = B(); t.lathe([(-.3, 1.1, 'gun'), (-.1, 1.4, 'steel_e'), (.12, 1.4, 'steel'), (.22, 1.2, 'steel_e'), (.16, 1.02, 'black'), (.03, .95, 'black'), (.03, .6, 'eye'), (.12, .4, 'eye'), (.13, .02, 'eye')], ax='z', seg=28)
+        bmesh.ops.transform(t.bm, matrix=Mx.Translation((x, 3.4, 5.68)) @ V((0, 1, 0)).to_track_quat('Z', 'Y').to_matrix().to_4x4() @ Mx.Diagonal((.24, .36, 1, 1)), verts=t.bm.verts); b.add(t.bm)
+    return b
+
+
+def whip_(b, p):       # the antenna of tier3_game.py, for stills
+    if 'ok' not in MI: M['ok'] = plain('tip_ok', '#12e028', 0, .4, 1.6); ML.append('ok'); MI['ok'] = len(ML)-1
+    b.lathe([(z+p[2], r, m) for z, r, m in ((-.35, .34, 'gun'), (.02, .36, 'steel_e'), (.14, .36, 'steel'), (.2, .24, 'steel_e'), (.22, .15, 'gun'))]+[(p[2]+z/10, .19 if z % 2 else .13, 'copper_e') for z in range(3, 9)], ax='z', c=(p[0], p[1], 0), seg=16)
+    Q = [V(p)+V((0, -.07*z*z, z)) for z in (.6, 1.2, 1.8, 2.4, 3.0, 3.6)]; [b.rod(a, c, .08, 'black', 10) for a, c in zip(Q, Q[1:])]; q = Q[-1]; return b.lathe([(q[2]+z, r, 'ok') for z, r in ((-.05, .1), (.07, .2), (.24, .23), (.4, .19), (.5, .08), (.52, .01))], ax='z', c=(q[0], q[1], 0), seg=16)
+
+
 # D: a round hub with an orange-peel grab: three curved shells stand on their points and close into a bowl
 def d_body():
     b = B(); b.lathe([(4.3, 1.5, 'steel_e'), (4.5, 2.3, 'gun'), (5.0, 2.75, 'steel_e'), (6.2, 2.75, 'dark'), (6.5, 2.6, 'green'), (6.9, 2.45, 'green_e'), (7.25, 2.0, 'steel_e'), (7.65, 1.1, 'steel'), (7.8, .5, 'gun')], ax='z')
     for a in A3:
         t = B(); t.hull([(s*x, y, z) for s in (-1, 1) for x, y, z in ((1.0, 2.2, 5.4), (1.0, 2.2, 6.5), (.55, 3.6, 5.75), (.55, 3.6, 6.4))], 'steel', .12); t.rod((.95, 2.0, 7.0), (.55, 3.5, 6.55), .16, 'copper', 8); at(b, t, a)
-    yoke_(b, 2.7, 4.0, 1.15); eyes_(b, 3.3, 5.6); return lampb(b, (0, -2.85, 5.9), (0, -1, 0))
+    yoke_(b, 2.7, 4.0, 1.15); eyes3_(b); return lampb(b, (0, -2.85, 5.9), (0, -1, 0))
 
 
 def d_duct(): return duct_(2.15, .95)
@@ -356,7 +370,7 @@ def tri(q, grip=0., bay=True, load=1.):
         if load and grip and not S['liq']: put(f('liq'), L @ Mx.Translation((0, -1.35, -3.15)) @ Mx.Rotation(S['shut']*D2R, 4, 'X') @ Mx.Translation((0, 0, -1.15)))
     if load and grip and S['liq']: put(f('liq'), o @ Mx.Translation(S['liq']))
     if bay: put(b_bay(), Mx()); put(b_bay1(), Mx())
-    return b
+    return whip_(b, (10*bay+1.0, 10*bay-.95, DECK*bay+7.2)) if 'ant' in opt else b
 
 
 if 'tri' in opt: ITEMS = [f'{k}{q}' for q in LOOKS for k in ('grip', 'stand', 'land')]; FN = {f'{k}{q}': (lambda q, g, h: lambda: tri(q, g, h))(q, g, h) for q in LOOKS for k, g, h in (('grip', 1, False), ('stand', 0, False), ('land', 0, True))}

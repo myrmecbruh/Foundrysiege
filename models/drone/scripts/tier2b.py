@@ -14,7 +14,7 @@ def fork(b, y, r, P, w=.98):       # two legs that hold a wheel between them
     return axle(b, -w-.08, w+.08, y, r+.05, .42)
 
 
-def lamp1(b, P, r=.52, a=8, n=1): horn(b, P, (1.0, .8), (.9, .9), 'steel'); t = B(); eyes_n(t, (0, 0, 0), r, (0, 1, 0), n); q = P[-1]; return at(b, t, a, (0, q[1]+.15, q[2]), 'X')
+def lamp1(b, P, r=.52, a=8, n=1): horn(b, P, (1.0, .8), (.9, .9), 'steel'); t = B(); n and eyes_n(t, (0, 0, 0), r, (0, 1, 0), n); q = P[-1]; return at(b, t, a, (0, q[1]+.15, q[2]), 'X')
 
 
 def rear(b, y, r, w, x, z0=4.0):       # the driven pair: a gearbox between the wheels on two arms from the body
@@ -56,7 +56,7 @@ def sal_c(load):       # low and stretched: a long raked fork, a fat pair behind
     _, S = shell_(b, S0, (-3.6, 1.9)); [hoop(b, near_(S, y), .12, .08) for y in (-3.7, 2.0)]; hoop(b, near_(S, .7), .1, .05, 'gun')
     R = 1.9; y = 6.6; at(b, wheel3(R, .5, 5), 0, (0, y, R+.05)); both(b, lambda t: at(t, wheel3(.7, .1, 6), 0, (.5, y, R+.05)) and None); axle(b, -.92, .92, y, R+.05, .36); fender(b, 0, y, R+.05, R+.36, 1.1, 55, 160)
     for s in (-1, 1): horn(b, [(s*.62, 2.5, 5.0), (s*.78, 4.4, 3.7), (s*.82, y, R+.05)], (.36, .42), (.32, .4), 'steel_e', (1, 0, 0))
-    horn(b, [(-.95, 2.5, 5.0), (0, 2.45, 5.1), (.95, 2.5, 5.0)], (.5, .4), (.5, .4), 'steel', (0, 1, 0)); horn(b, [(-.98, 3.7, 4.2), (0, 3.6, 4.35), (.98, 3.7, 4.2)], (.45, .35), (.45, .35), 'steel', (0, 1, 0)); lamp1(b, [(0, 2.6, 4.4), (0, 3.3, 5.0), (0, 3.8, 5.0)], .44, 8, 2)
+    horn(b, [(-.95, 2.5, 5.0), (0, 2.45, 5.1), (.95, 2.5, 5.0)], (.5, .4), (.5, .4), 'steel', (0, 1, 0)); horn(b, [(-.98, 3.7, 4.2), (0, 3.6, 4.35), (.98, 3.7, 4.2)], (.45, .35), (.45, .35), 'steel', (0, 1, 0)); lamp1(b, [(0, 2.6, 4.4), (0, 3.2, 4.9), (0, 3.45, 4.95)], .01, 8, 0); b.hull([(s*x, y, z) for s in (-1, 1) for x, y, z in ((.9, 3.2, 5.35), (1.25, 3.3, 5.5), (.5, 3.2, 4.45), (.85, 3.9, 5.3), (1.15, 3.8, 5.4), (.45, 3.9, 4.55))], 'steel', .1); [eye_o(b, (s*.62, 3.92, 4.98), (s*.12, 1, .05), .58, .3, s*32) for s in (-1, 1)]
 
     def side(t):
         q = B(); at(q, wheel3(r, .95, 5), 0, (0, 0, 0)); at(q, wheel3(.95, .2, 6), 0, (.95, 0, 0)); put(t, q, 1, (2.95, -3.0, r+.05)); axle(t, .9, 2.1, -3.0, r+.05, .75); fender(t, 2.95, -3.0, r+.05, r+.4, 1.95, 25, 150)

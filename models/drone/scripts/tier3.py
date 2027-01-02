@@ -262,7 +262,7 @@ def gol_d(load):       # a crab after the user's sketch (Dec 28): a deep bowl wi
     b = B(); crabhull(b); deck(b, 0, 8.3, LG, 'furnaceA' if load else None)
     for a in (9, 94.5, 133.5, 172): [sweep(b, [tuple(polar(s*a, r+.0, z)) for z, r in mixs(BOWL, 4)[3:]], .085, 'gun', 8) for s in (-1, 1)]       # the seams between its plates
     b.lathe([(2.75, .4, 'gun'), (2.85, 1.3, 'steel_e'), (3.15, 1.5, 'steel'), (3.4, 1.9, 'gun')], ax='z', seg=44)
-    eyes_n(b, (0, 5.95, 6.3), .38, (0, 1, -.06), 4)
+    [eye_(b, polar(a, 5.72, 7.62), .33, polar(a, 1, 0)) for a in (-22, -11, 0, 11, 22)]
     for s in (-1, 1): [crableg(b, s*h, s*f) for h, f in CLEG]
     return b
 
@@ -401,7 +401,7 @@ def ove_a(load):       # a long command car: a sweeping hull over four tall whee
 
 
 def ove_b(load):       # stands tall on four legs that end in wheels: it rolls on roads and steps over the rest
-    b = B(); H = 7.0; S = cast(b, [(-4.8, H, .8, .7, .6, 2.6), (-4.2, H, 1.7, 1.15, 1.1, 3), (-1.5, H, 2.2, 1.35, 1.35, 3.6), (1.6, H+.1, 2.2, 1.4, 1.35, 3.6), (3.8, H+.1, 1.7, 1.25, 1.2, 3), (4.9, H, 1.1, .85, .85, 2.6), (5.3, H, .7, .5, .5, 2.4)], 3, (2.0, 4.4), (-4.0, 1.9, 4.4)); crown(b, 3.55, H+2.0, .8, 0, 'black'); one(b, 5.35, H-.45, .48, n=4); lampb(b, (0, -4.9, H), (0, -1, 0)); b.lathe([(H-1.9, .9, 'gun'), (H-1.7, 1.3, 'steel_e'), (H-1.2, 1.6, 'gun')], ax='z', seg=36)
+    b = B(); H = 7.0; S = cast(b, [(-4.8, H, .8, .7, .6, 2.6), (-4.2, H, 1.7, 1.15, 1.1, 3), (-1.5, H, 2.2, 1.35, 1.35, 3.6), (1.6, H+.1, 2.2, 1.4, 1.35, 3.6), (3.8, H+.1, 1.7, 1.25, 1.2, 3), (4.9, H, 1.1, .85, .85, 2.6), (5.3, H, .7, .5, .5, 2.4)], 3, (2.0, 4.4), (-4.0, 1.9, 4.4)); crown(b, 3.55, H+2.0, .8, 0, 'black'); eyes_p(b, (0, 5.35, H-.45), (0, 1, 0), [(.78*C_(a*60*D2R), .78*S1(a*60*D2R), .27) for a in range(6)]); lampb(b, (0, -4.9, H), (0, -1, 0)); b.lathe([(H-1.9, .9, 'gun'), (H-1.7, 1.3, 'steel_e'), (H-1.2, 1.6, 'gun')], ax='z', seg=36)
 
     def side(t):
         for q in (-1, 1):
