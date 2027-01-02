@@ -40,7 +40,7 @@ function limbs(g,ph){const P=plan(g),{z,n,R,L,leg,H,fly,legs,X}=P,step=legs||P.w
  if(!fly||legs)for(let i=0;i<legs;i++)for(const s of[-1,1]){const t=legs===1?.55:mix(.12,.88,i/(legs-1)),h0=at(t),rr=rad(t),hip=add(h0,[0,-rr*.05,s*rr*.62]),w=leg*(.32+.55*g.splay),fx=h0[0]+(t-.5)*leg*.75,lt=leg*.03;
   let fo;if(fly)fo=[hip[0]-leg*.45,hip[1]-leg*.5+sn(p+i*.2)*.04*leg,hip[2]+s*w*.3];else if(!mv)fo=[fx,lt,s*(rr*.62+w)];else{const u=(p+(i*.5+(s>0?.5:0)))%1;let x,y=lt;if(u<duty)x=st*(.5-u/duty);else{const v=(u-duty)/(1-duty),e=v*v*(3-2*v);x=st*(e-.5);y+=Math.sin(Math.PI*v)*leg*.24}fo=[fx+x,y,s*(rr*.62+w)]}
   const l1=leg*.56,l2=leg*.72,[k,f2]=knee(hip,fo,l1,l2,[(t-.5)*.5,1,s*(.35+.4*g.splay)]),tw=z*(.028+.075*g.legW),m=nrm(sub(k,hip)),sd=nrm(cross(m,[0,1,0]));
-  o.push({a:hip,b:k,ra:tw*1.45,rb:tw*.72,bu:tw*.35,n:sd,f:1.25,k:tw*1.5,s:2,z:s},{a:k,b:f2,ra:tw*.85,rb:Math.max(.011*z,tw*.13),bu:tw*.12,n:sd,f:1.35,k:tw*.5,s:0})}
+  o.push({a:hip,b:k,ra:tw*1.45,rb:tw*.72,bu:tw*.35,n:sd,f:1.25,k:tw*1.5,s:2,z:s,hl:i*4+s+1,hf:legs===1?.7:i/(legs-1),lo:0,hw:tw},{hl:i*4+s+1.5,hf:legs===1?.7:i/(legs-1),lo:1,hw:tw*.75,a:k,b:f2,ra:tw*.85,rb:Math.max(.011*z,tw*.13),bu:tw*.12,n:sd,f:1.35,k:tw*.5,s:0})}
  // wings: two swept blades a side, beating
  if(fly){const W=z*(.7+1.25*g.wing);for(const s of[-1,1])for(const[t,k,sw,off]of g.wing>.75?[[.72,1,.35,0],[.35,.72,.8,.18]]:[[.62,1,.45,0]]){const h0=at(t),rr=rad(t),fl=mv?Math.sin(TAU*(p-off)):.25,f2=mv?Math.sin(TAU*(p-off-.13)):.1,a=add(h0,[0,rr*.4,s*rr*.5]),A=.16+.5*fl,B=.02+.62*f2,l=W*k;
    const b=add(a,[-l*.1,Math.sin(A)*l*.42,s*Math.cos(A)*l*.42]),c=add(b,[-l*sw*.75,Math.sin(B)*l*.6,s*Math.cos(B)*l*.6]),c2=add(a,[-l*(.28+sw*.35),Math.sin(A)*l*.2,s*l*.24]),up=n_=>nrm(cross(n_,[1,0,0]));
@@ -65,8 +65,6 @@ function limbs(g,ph){const P=plan(g),{z,n,R,L,leg,H,fly,legs,X}=P,step=legs||P.w
    const[kn,f2]=knee(a,fo,far*.46,far*.58,[(q.back-.5)*.6,1,(q.one?0:s)*.6+.01]),sd2=nrm(cross(nrm(sub(kn,a)),[.01,1,.02]));o.push({a,b:kn,ra:tw*1.4,rb:tw*.75,bu:tw*.3,n:sd2,f:1.25,k:tw*1.5,s:2,z:z1},{a:kn,b:f2,ra:tw*.85,rb:Math.max(.011*z,tw*.13),bu:tw*.1,n:sd2,f:1.35,k:tw*.5,s:0})}
   else{const l=z*(.25+.85*q.len),tw=z*(.022+.045*q.size),b1=low(add(a,add(mul(v,l*.42),[0,l*.08,0])),tw),b2=low(add(b1,add(mul(v,l*.2),[l*(.2+.07*sn(p+w)),l*.12,0])),tw),b3=low(add(b2,[l*(.42+.07*sn(p+w)),-l*.2,-v[2]*l*.12]),z*.012);
    o.push({a,b:b1,ra:tw*1.5,rb:tw,bu:tw*.2,n:[0,0,1],f:1.2,k:tw*1.3,s:2,z:z1},{a:b1,b:b2,ra:tw,rb:tw*1.1,bu:0,n:[0,0,1],f:1.4,k:tw,s:2,z:z1},{a:b2,b:b3,ra:tw*1.5,rb:z*.01,bu:tw*.5,n:[0,0,1],f:2.8,k:tw*.6,s:0});mine.push(line([a,b1,b2],y=>tw*1.1,s))}}}
- // plates over the back, then spikes
- if(g.plate>.2){const c=Math.max(2,n);for(let i=0;i<c;i++){const t=(i+.5)/c,q=at(t),d=dir(t),rr=rad(t),w=rr*(.75+.75*g.plate),e=add(q,[0,rr*(.42+.3*g.plate),0]);o.push({a:add(e,mul(d,-L/c*.62)),b:add(e,add(mul(d,L/c*.3),[0,rr*.12,0])),ra:w*.9,rb:w*.72,bu:w*.1,n:[0,1,0],f:2.1,k:rr*.1,s:0,on:Math.min(n-1,t*n|0)})}}
  if(g.spike>.3){const c=2+Math.round(g.spike*3);for(let i=0;i<c;i++){const t=mix(.1,.92,i/(c-1)),q=at(t),rr=rad(t),l=z*(.12+.42*g.spike)*(.55+.45*Math.sin(Math.PI*t)),a=add(q,[0,rr*(.55+.3*g.plate),0]);o.push({a,b:add(a,[-l*.75,l*.8,0]),ra:z*(.03+.045*g.spike),rb:z*.01,bu:0,n:[0,0,1],f:1.9,k:z*.05,s:0,on:Math.min(n-1,t*n|0)})}}
  return o}
 function dist(q,x,y,z){const ax=x-q.a[0],ay=y-q.a[1],az=z-q.a[2];let t=(ax*q.d[0]+ay*q.d[1]+az*q.d[2])*q.il;t=t<0?0:t>1?1:t;const X=ax-q.d[0]*t,Y=ay-q.d[1]*t,Z=az-q.d[2]*t,h=X*q.n[0]+Y*q.n[1]+Z*q.n[2];return Math.sqrt(X*X+Y*Y+Z*Z+h*h*(q.f*q.f-1))-(q.ra+(q.rb-q.ra)*t+q.bu*4*t*(1-t))}
@@ -75,10 +73,11 @@ function prep(L){for(const q of L){q.d=sub(q.b,q.a);const l2=dot(q.d,q.d);q.il=1
 // rest and posed frames of a limb
 const frame=q=>{const x=nrm(q.d),y=q.n;return[x,y,cross(x,y)]};
 const toHalf=(()=>{const f=new Float32Array(1),u=new Uint32Array(f.buffer);return v=>{f[0]=v;const x=u[0],s=x>>>16&32768,e=(x>>>23&255)-112;if(e<=0)return e<-10?s:s|((x&8388607|8388608)>>1-e)+4096>>13;return e>30?s|31743:s|(e<<10)+((x&8388607)+4096>>13)}})();
-function mesh(R,cell){let lo=[1e9,1e9,1e9],hi=[-1e9,-1e9,-1e9];for(const q of R)for(const p of[q.a,q.b])for(let i=0;i<3;i++){lo[i]=Math.min(lo[i],p[i]-q.R);hi[i]=Math.max(hi[i],p[i]+q.R)}
+function mesh(R,cell,S=[]){let lo=[1e9,1e9,1e9],hi=[-1e9,-1e9,-1e9];for(const q of R)for(const p of[q.a,q.b])for(let i=0;i<3;i++){lo[i]=Math.min(lo[i],p[i]-q.R);hi[i]=Math.max(hi[i],p[i]+q.R)}
  lo[2]=-Math.max(-lo[2],hi[2]);const nx=Math.ceil((hi[0]-lo[0])/cell)+3,ny=Math.ceil((hi[1]-lo[1])/cell)+3,nz=Math.ceil(-lo[2]*2/cell)+3,F=new Float32Array(nx*ny*nz).fill(9),X=i=>lo[0]+(i-1)*cell,Y=i=>lo[1]+(i-1)*cell,Z=i=>lo[2]+(i-1)*cell,id=(i,j,k)=>(k*ny+j)*nx+i;
  for(const q of R){const r=[0,1,2].map(i=>[Math.max(0,Math.floor((Math.min(q.a[i],q.b[i])-q.R-lo[i])/cell)+1),Math.min([nx,ny,nz][i]-1,Math.ceil((Math.max(q.a[i],q.b[i])+q.R-lo[i])/cell)+1)]);
   for(let k=r[2][0];k<=r[2][1];k++)for(let j=r[1][0];j<=r[1][1];j++){let m=id(r[0][0],j,k);for(let i=r[0][0];i<=r[0][1];i++,m++){const d=dist(q,X(i),Y(j),Z(k));if(d<q.k*1.5+cell*2)F[m]=F[m]>8?d:smin(F[m],d,q.k)}}}
+ if(S.length)for(let k=0,m=0;k<nz;k++)for(let j=0;j<ny;j++)for(let i=0;i<nx;i++,m++)if(F[m]>-cell*2&&F[m]<S[0].up*2+cell*2)F[m]-=relief(S,X(i),Y(j),Z(k));
  const vi=new Int32Array(nx*ny*nz).fill(-1),P=[],T=[];let vol=0;
  for(let k=0;k<nz-1;k++)for(let j=0;j<ny-1;j++)for(let i=0;i<nx-1;i++){const m=id(i,j,k);let c=0;const v=[];for(let b=0;b<8;b++){const f=F[m+(b&1)+(b>>1&1)*nx+(b>>2)*nx*ny];v.push(f);if(f<0)c++}vol+=c/8;if(!c||c===8)continue;
   let x=0,y=0,z=0,n=0;for(let a=0;a<8;a++)for(const e of[1,2,4]){if(a&e)continue;const b=a|e,f=v[a],h=v[b];if(f<0===h<0)continue;const t=f/(f-h);x+=(a&1)+(e===1?t:0);y+=(a>>1&1)+(e===2?t:0);z+=(a>>2)+(e===4?t:0);n++}
@@ -86,25 +85,47 @@ function mesh(R,cell){let lo=[1e9,1e9,1e9],hi=[-1e9,-1e9,-1e9];for(const q of R)
  const quad=(a,b,c,d,fl)=>{if(a<0||b<0||c<0||d<0)return;fl?T.push(a,c,b,a,d,c):T.push(a,b,c,a,c,d)};
  for(let k=1;k<nz-1;k++)for(let j=1;j<ny-1;j++)for(let i=1;i<nx-1;i++){const m=id(i,j,k),s=F[m]<0;if(s!==F[m+1]<0)quad(vi[m],vi[m-nx],vi[m-nx-nx*ny],vi[m-nx*ny],s);if(s!==F[m+nx]<0)quad(vi[m],vi[m-nx*ny],vi[m-1-nx*ny],vi[m-1],s);if(s!==F[m+nx*ny]<0)quad(vi[m],vi[m-1],vi[m-1-nx],vi[m-nx],s)}
  return{P,T,vol:vol*cell**3}}
+// ---- ballistic armour [gospel, Jan 1]: "larger buckler-sized hexagonal plates that are a part of the mesh of the body and blend smoothly into rough dull textures from the normal Liquid Metal" ----
+// No part of its own: the skin itself rises over a six-sided patch (relief), which runs round the limb it lies on, so it always fits. On a leg the metal first swells, to make room
+// for a plate that size. The shader (34-enemies.js) turns the metal rough from the patch's edge inwards.
+// Front of the trunk first, pairs over the shoulders with single ones between, then thighs and shins, front legs first; more of the trait reaches further back.
+// A plate that would sit on something else that grew (wing, spike, blade, grown part) is left out.
+const ss=(a,b,x)=>{x=cl((x-a)/(b-a),0,1);return x*x*(3-2*x)},hexO=(a,b)=>{b=Math.abs(b);return Math.max(b,b*.5+Math.abs(a)*.866)-.9}; // below 0 inside, corners along the limb; the same in 34-enemies.js
+function plates(g,o,P){const{z,n,R}=P,G=g.plate,S=[],W=[];if(G<=.2)return{S,W};
+ const surf=(L,c,m,h,hi)=>{const F=p=>{let f=9;for(const q of L){const d=dist(q,...p);if(d<q.k*1.5+.1*z)f=f>8?d:smin(f,d,q.k)}return f};for(let i=0;i<60&&h<hi&&F(add(c,mul(m,h)))<0;i++)h+=.01*z;return h},O=prep(o.map(q=>({...q}))),O1=O.filter(q=>q.body),
+  // c on the axis of the limb, m the way out, X along it; up = how far it rises
+  put=(L,c,X,m,r,lx,rr,up)=>{m=nrm(m);X=nrm(sub(X,mul(m,dot(X,m))));const h=surf(L,c,m,rr*.5,rr*2);for(const q of o)if(!q.body&&q.hl===undefined&&q!==o[n]&&len(sub(q.a,add(c,mul(m,h))))<r*1.02)return;S.push({c,X,Y:cross(m,X),m,r,lx,h,up,q2:(h+up*3+r*lx*1.5)**2})};
+ const T=o.slice(0,n),l=T.reduce((a,q)=>a+len(sub(q.b,q.a)),0),at=u=>{let d=u*l;for(let i=0;i<n;i++){const q=T[i],e=len(sub(q.b,q.a));if(d<=e||i===n-1)return[i,mixV(q.a,q.b,d/e),nrm(sub(q.b,q.a)),mix(q.ra,q.rb,cl(d/e,0,1))];d-=e}},
+  r0=z*(.165+.06*G)*(.75+.5*g.bulk),step=r0*1.66/l,u0=.95-r0*.75/l,rows=Math.max(1,Math.round(mix(.3,1,G)/step));
+ for(let i=0;i<rows;i++){const u=u0-i*step;if(u<.0)break;const[,c,d,rr]=at(u),sd=nrm(cross(d,[0,1,0])),up=nrm(cross(sd,d));for(const s of i%2===0?[-1,1]:[0]){const an=s*Math.min(1.1,r0*1.0/(rr*1.12));put(O1,c,d,add(mul(up,Math.cos(an)),mul(sd,Math.sin(an))),r0,1,rr,.048*z)}}
+ o.forEach((q,i)=>{if(q.hl===undefined)return;const cov=G*1.9-.3-(1-q.hf)*1.0-q.lo*.25;if(cov<=0)return;const d=nrm(sub(q.b,q.a)),l2=len(sub(q.b,q.a)),t=q.lo?.32:.52,c=mixV(q.a,q.b,t),rr=mix(q.ra,q.rb,t),m=nrm([.75,q.lo?.15:.75,(q.z||1)*.75]),M=nrm(sub(m,mul(d,dot(m,d)))),r=Math.min(l2*.36,Math.max(rr*1.9,z*.125)*(q.lo?.88:1)),e=Math.max(rr,r*.62),b=add(c,mul(M,e*.25));
+  const w={on:i,sw:1,a:sub(b,mul(d,r*.55)),b:add(b,mul(d,r*.55)),ra:e*.86,rb:e*.86,bu:e*.05,n:M,f:1.12,k:e*.9,s:0};W.push(w);put([O[i],prep([{...w}])[0]],c,mul(d,-1),M,r,1.2,rr,.028*z)});
+ return{S,W}}
+// where a point lies on a plate: along and across it (-1..1), measured round the limb
+const onPlate=(q,x,y,z)=>{const w=[x-q.c[0],y-q.c[1],z-q.c[2]],a=dot(w,q.X)/(q.r*q.lx),Y=dot(w,q.Y),M=dot(w,q.m),f=Math.atan2(Y,M);return[a,f*q.h/q.r,f,Math.max(0,Math.hypot(Y,M)-q.h-q.up*2)*5/q.r]}; // the last: off the limb it lies on, onto one that only starts there
+const relief=(S,x,y,z)=>{let h=0;for(const q of S){const X=x-q.c[0],Y=y-q.c[1],Z=z-q.c[2];if(X*X+Y*Y+Z*Z>q.q2)continue;const o=onPlate(q,x,y,z);if(Math.abs(o[2])>2)continue;const e=hexO(o[0],o[1])+o[3];h=Math.max(h,q.up*(ss(.07,-.07,e)+.3*ss(-.22,-.34,e)))}return h};
 // the whole body: levels of detail, bones per frame, what its shape can do
-function grow(g,q=1){const pl=plan(g),R0=limbs(g,null),R=prep(R0),nb=R.length,span=Math.max(pl.L+(g.tail>.2?pl.z*g.tail:0),pl.walk?pl.leg*2.2:0,pl.fly?pl.z*(1.4+2*g.wing):0,pl.X.length?Math.max(...[0,1,2].map(i=>Math.max(...R.map(q=>Math.max(q.a[i],q.b[i])))-Math.min(...R.map(q=>Math.min(q.a[i],q.b[i])))))*.8:0);let cell=cl(span/72,.02*pl.z,Math.max(.07,.026*pl.z))/q; // giants: the grid grows with them, or it would never finish
+function grow(g,q=1){const pl=plan(g),R0=limbs(g,null),{S:sh,W:sw}=plates(g,R0,pl),all_=ph=>{const o=limbs(g,ph);for(const q of sw)o.push({...q});return o};R0.push(...sw);const R=prep(R0),nb=R.length,span=Math.max(pl.L+(g.tail>.2?pl.z*g.tail:0),pl.walk?pl.leg*2.2:0,pl.fly?pl.z*(1.4+2*g.wing):0,pl.X.length?Math.max(...[0,1,2].map(i=>Math.max(...R.map(q=>Math.max(q.a[i],q.b[i])))-Math.min(...R.map(q=>Math.min(q.a[i],q.b[i])))))*.8:0);let cell=cl(span/72,.02*pl.z,Math.max(.07,.026*pl.z))/q*(sh.length?.84:1); // giants: the grid grows with them, or it would never finish
 
- let Q=R;const near=(x,y,z,D)=>{let f=9;for(let i=0;i<nb;i++){const d=D[i]=dist(Q[i],x,y,z);if(d<R[i].k*1.5+cell*2)f=f>8?d:smin(f,d,R[i].k)}return f},D=new Float32Array(nb),lods=[],parts=[];
+ let Q=R;const near=(x,y,z,D)=>{let f=9;for(let i=0;i<nb;i++){const d=D[i]=dist(Q[i],x,y,z);if(d<R[i].k*1.5+cell*2)f=f>8?d:smin(f,d,R[i].k)}return sh.length&&f<8?f-relief(sh,x,y,z):f},D=new Float32Array(nb),lods=[],parts=[],skin=[];
  // nothing may get thinner than the grid can hold, so each coarser level has thicker tips
- const thick=c=>R.map(o=>{const r={...o},m=c*.85;r.ra=Math.max(r.ra,m*(r.f>2?1.6:1));r.rb=Math.max(r.rb,m);r.f=Math.min(r.f,Math.max(1,Math.max(r.ra,r.rb)/(c*.75)));r.R=Math.max(r.ra,r.rb)+r.bu+r.k*1.5;return r}),KS=[1,1.7,3,5],mk=()=>{RL=KS.map(k=>thick(cell*k));return KS.map((k,i)=>mesh(RL[i],cell*k))};let RL,off=0,vol=0,mx=0,low=1e9;
+ const thick=c=>R.map(o=>{const r={...o},m=c*.85;r.ra=Math.max(r.ra,m*(r.f>2?1.6:1));r.rb=Math.max(r.rb,m);r.f=Math.min(r.f,Math.max(1,Math.max(r.ra,r.rb)/(c*.75)));r.R=Math.max(r.ra,r.rb)+r.bu+r.k*1.5;return r}),KS=[1,1.7,3,5],mk=()=>{RL=KS.map(k=>thick(cell*k));return KS.map((k,i)=>mesh(RL[i],cell*k,sh))};let RL,off=0,vol=0,mx=0,low=1e9;
  let M=mk();while(M[0].P.length>18e4){cell*=1.25;M=mk()} // corners are counted in 16 bits
  vol=M[0].vol;for(let i=0;i<M[0].P.length;i+=3){low=Math.min(low,M[0].P[i+1]);for(let r=0;r<3;r++)mx=Math.max(mx,Math.abs(M[0].P[i+r]))}mx*=1.06;
- for(const m of M){Q=RL[lods.length];const nv=m.P.length/3,B=new ArrayBuffer(nv*20),I=new Int16Array(B),N=new Int8Array(B),U=new Uint8Array(B),e=cell*.5;
+ for(const m of M){Q=RL[lods.length];const nv=m.P.length/3,hx=sh.length?new Int16Array(nv*2):null,B=new ArrayBuffer(nv*20),I=new Int16Array(B),N=new Int8Array(B),U=new Uint8Array(B),e=cell*.5;
   for(let i=0;i<nv;i++){let x=m.P[i*3],y=m.P[i*3+1],z=m.P[i*3+2];let nx=0,ny=0,nz=0;for(let it=0;it<2;it++){const f=near(x,y,z,D);nx=near(x+e,y,z,D)-near(x-e,y,z,D);ny=near(x,y+e,z,D)-near(x,y-e,z,D);nz=near(x,y,z+e,D)-near(x,y,z-e,D);const l=Math.hypot(nx,ny,nz)||1;nx/=l;ny/=l;nz/=l;if(it===0&&Math.abs(f)<cell*2){const s=cl(f/(l/(2*e)),-cell,cell);x-=nx*s;y-=ny*s;z-=nz*s}}
    near(x,y,z,D);let b=0;for(let j=1;j<nb;j++)if(D[j]<D[b])b=j;const w=[];for(let j=0;j<nb;j++){const c=R[j].on??j,v=Math.exp(-(D[j]-D[b])/(.35*R[j].k+.012*pl.z));if(v>.02){const o=w.find(q=>q[0]===c);o?o[1]+=v:w.push([c,v])}}w.sort((a,b)=>b[1]-a[1]);w.length=Math.min(4,w.length);const s=w.reduce((a,q)=>a+q[1],0);
    // where the glowing nerve runs: signed distance to it across the skin, in 1/8000 m
-   const r=R[b];let sv=4;if(r.s){const rel=[x-r.a[0],y-r.a[1],z-r.a[2]],t=cl(dot(rel,r.d)*r.il,0,1),c=sub(rel,mul(r.d,t));if(r.s===1)sv=(c[1]-(.22+.1*Math.sin(x*9/pl.z))*(r.ra+(r.rb-r.ra)*t));else if(r.s===2)sv=nz*r.z>-.1?dot(c,r.n):4;else sv=ny>0?x-mix(r.a[0],r.b[0],t)-.02*pl.z:4}
+   const r=R[R[b].sw?R[b].on:b];let sv=4;if(r.s){const rel=[x-r.a[0],y-r.a[1],z-r.a[2]],t=cl(dot(rel,r.d)*r.il,0,1),c=sub(rel,mul(r.d,t));if(r.s===1)sv=(c[1]-(.22+.1*Math.sin(x*9/pl.z))*(r.ra+(r.rb-r.ra)*t));else if(r.s===2)sv=nz*r.z>-.1?dot(c,r.n):4;else sv=ny>0?x-mix(r.a[0],r.b[0],t)-.02*pl.z:4}
+   if(hx){let e1=1e9,e2=1e9,Q1=0,A=[0,0,9];for(let k=0;k<sh.length;k++){const q=sh[k],w=(x-q.c[0])**2+(y-q.c[1])**2+(z-q.c[2])**2,o=onPlate(q,x,y,z),e=w>q.q2||Math.abs(o[2])>2?9:hexO(o[0],o[1])+o[3];if(e<e1){e2=e1;e1=e;Q1=k;A=o}else if(e<e2)e2=e}
+    N[i*20+11]=127*ss(.18,.07,e1)*ss(0,.08,e2-e1);hx[i*2]=(cl(A[0],-3,3)+8*(Q1%7))*512;hx[i*2+1]=(cl(A[1],-3,3)+8)*512}
+   if(lods.length===1&&ny>.5&&R[b].body)skin.push(i);
    I[i*10]=x/mx*32767;I[i*10+1]=y/mx*32767;I[i*10+2]=z/mx*32767;I[i*10+3]=cl(sv,-4,4)*8000;N[i*20+8]=nx*127;N[i*20+9]=ny*127;N[i*20+10]=nz*127;for(let k=0;k<4;k++){U[i*20+12+k]=w[k]?w[k][0]:0;U[i*20+16+k]=w[k]?w[k][1]/s*255:0}}
-  const ix=new Uint16Array(m.T.length+(m.T.length&1));ix.set(m.T);lods.push({v:off,nv,i:off+B.byteLength,ni:m.T.length});parts.push(new Uint8Array(B),new Uint8Array(ix.buffer));off+=B.byteLength+ix.byteLength}
+  const ix=new Uint16Array(m.T.length+(m.T.length&1));ix.set(m.T);lods.push({v:off,nv,i:off+B.byteLength,ni:m.T.length,h:hx?off+B.byteLength+ix.byteLength:0});parts.push(new Uint8Array(B),new Uint8Array(ix.buffer));off+=B.byteLength+ix.byteLength;if(hx){parts.push(new Uint8Array(hx.buffer));off+=hx.byteLength}}
  const bin=new Uint8Array(off);{let o=0;for(const p of parts){bin.set(p,o);o+=p.length}}
- const rest=R.map(frame),A=new Uint16Array(nb*12*FRAMES);for(let f=0;f<FRAMES;f++){const Q=prep(limbs(g,f/FRAMES));for(let j=0;j<nb;j++){const F=frame(Q[j]),G=rest[j],o=(f*nb+j)*12;for(let r=0;r<3;r++){let t=Q[j].a[r];for(let c=0;c<3;c++){const v=F[0][r]*G[0][c]+F[1][r]*G[1][c]+F[2][r]*G[2][c];t-=v*R[j].a[c];A[o+r*4+c]=toHalf(v)}A[o+r*4+3]=toHalf(t)}}}
+ const rest=R.map(frame),A=new Uint16Array(nb*12*FRAMES);for(let f=0;f<FRAMES;f++){const Q=prep(all_(f/FRAMES));for(let j=0;j<nb;j++){const F=frame(Q[j]),G=rest[j],o=(f*nb+j)*12;for(let r=0;r<3;r++){let t=Q[j].a[r];for(let c=0;c<3;c++){const v=F[0][r]*G[0][c]+F[1][r]*G[1][c]+F[2][r]*G[2][c];t-=v*R[j].a[c];A[o+r*4+c]=toHalf(v)}A[o+r*4+3]=toHalf(t)}}}
  // dying: the skeleton goes slack from the root outwards, lies down on the ground and then runs out flat
- const T=2.3+.8*pl.z,m0=(pl.fly?1.25:.8)+.25*pl.z,m1=T-.15,G=pl.fly?-FLY:0,B2=new Uint16Array(nb*12*DEATH),S=(a,b,x)=>{x=cl((x-a)/(b-a),0,1);return x*x*(3-2*x)},Q0=limbs(g,null);
+ const T=2.3+.8*pl.z,m0=(pl.fly?1.25:.8)+.25*pl.z,m1=T-.15,G=pl.fly?-FLY:0,B2=new Uint16Array(nb*12*DEATH),S=(a,b,x)=>{x=cl((x-a)/(b-a),0,1);return x*x*(3-2*x)},Q0=all_(null);
  for(let f=0;f<DEATH;f++){const t=f/(DEATH-1)*T,drop=pl.fly?Math.max(G,-4.9*t*t*1.1):0,tf=pl.fly?.95:0,m=S(m0,m1,t),fr=[],nw=new Map();
   for(let j=0;j<nb;j++){const q=Q0[j],r=R[j],k=S(tf+.05+(q.body?0:.1),tf+.5+.12*pl.z,t);let a=nw.get(q.a);
    if(!a){if(q.body&&!j)a=[q.a[0],mix(q.a[1],pl.fly?r.ra*.8:r.ra*.8,k)+drop,q.a[2]];else{let b=0,bd=1e9;for(let i=0;i<j;i++)if(Q0[i].body){const d=dist(R[i],...q.a);if(d<bd){bd=d;b=i}}const F=fr[b],w=sub(q.a,R[b].a),l=[0,1,2].map(i=>dot(w,rest[b][i]));a=add(F.a,add(mul(F.x[0],l[0]),add(mul(F.x[1],l[1]),mul(F.x[2],l[2]))));if(k>0)a[1]=mix(a[1],Math.max(G+r.ra*.7,a[1]),k)}}
@@ -113,7 +134,7 @@ function grow(g,q=1){const pl=plan(g),R0=limbs(g,null),R=prep(R0),nb=R.length,sp
    const o=(f*nb+j)*12,H=rest[j];for(let r2=0;r2<3;r2++){const e=r2===1?1-.965*m:1+.3*m,c0=r2===1?G*(1-e):0;let tr=a[r2];for(let c=0;c<3;c++){const v=x[0][r2]*H[0][c]+x[1][r2]*H[1][c]+x[2][r2]*H[2][c];tr-=v*r.a[c];B2[o+r2*4+c]=toHalf(v*e)}B2[o+r2*4+3]=toHalf(tr*e+c0)}}}
  const all=new Uint16Array(A.length+B2.length);all.set(A);all.set(B2,A.length);
  const legs=pl.walk,feet=[];if(legs)for(let i=0;i<pl.legs;i++)for(const s of[-1,1]){const t=pl.legs===1?.55:mix(.12,.88,i/(pl.legs-1)),rr=pl.R*(.42+.75*Math.sin(Math.PI*cl(t*.8+.12,0,1)));feet.push([(t-.5)*pl.L+(t-.5)*pl.leg*.75+pl.leg*STRIDE*.25,s*(rr*.62+pl.leg*(.32+.55*g.splay)),i*.5+(s>0?.5:0)])}feet.push(...R0.feet);
- return{bin,bones:all,h:{scale:mx,F:FRAMES,D:DEATH,nb,lods},anim:{F:DEATH,T,melt:[m0,m1],ground:G,hits:[[pl.fly?1:.42,0,0,.35*pl.z]]},feet,walk:legs?pl.leg*STRIDE:pl.fly?0:pl.L*1.7,loop:.55+.35*pl.z*.5,fly:pl.fly,vol,low,z:pl.z,nerve:.007+.006*pl.z}}
+ return{bin,bones:all,skin,h:{scale:mx,F:FRAMES,D:DEATH,nb,lods},anim:{F:DEATH,T,melt:[m0,m1],ground:G,hits:[[pl.fly?1:.42,0,0,.35*pl.z]]},feet,walk:legs?pl.leg*STRIDE:pl.fly?0:pl.L*1.7,loop:.55+.35*pl.z*.5,fly:pl.fly,vol,low,z:pl.z,nerve:.007+.006*pl.z}}
 return{GENES,PKEY,PMIN,PMAX,plan,grow,limbs}})();
 if(typeof document==='undefined'&&typeof self!=='undefined'&&self.postMessage)self.onmessage=e=>{const b=GROW.grow(e.data.g,e.data.q);self.postMessage({id:e.data.id,b},[b.bin.buffer,b.bones.buffer])};
 if(typeof module!=='undefined')module.exports=GROW;
